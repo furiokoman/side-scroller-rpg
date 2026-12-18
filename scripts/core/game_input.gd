@@ -1,0 +1,38 @@
+extends Node
+## Autoload "GameInput": registers all input actions in code.
+##
+## Keeping the key map here (instead of the editor's Input Map) makes it easy to
+## read, diff and extend. Touch buttons (see ui/touch_button.gd) press the very
+## same actions, so gameplay code never needs to know where input came from.
+
+## action name -> list of keys / mouse buttons
+const BINDINGS := {
+	"move_left":  [KEY_A, KEY_LEFT],
+	"move_right": [KEY_D, KEY_RIGHT],
+	"jump":       [KEY_W, KEY_UP, KEY_SPACE],
+	"dash":       [KEY_SHIFT],
+	"attack":     [KEY_J, MOUSE_BUTTON_LEFT],
+	# Reserved for the next steps (specials, ultimate). Already mapped so the
+	# keys feel consistent from day one.
+	"special_1":  [KEY_K],
+	"special_2":  [KEY_L],
+	"ultimate":   [KEY_U],
+	"restart":    [KEY_R],
+}
+
+
+func _enter_tree() -> void:
+	for action: String in BINDINGS:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action, 0.2)
+		for code: int in BINDINGS[action]:
+			var ev: InputEvent
+			if action == "attack" and code == MOUSE_BUTTON_LEFT:
+				var mb := InputEventMouseButton.new()
+				mb.button_index = MOUSE_BUTTON_LEFT
+				ev = mb
+			else:
+				var key := InputEventKey.new()
+				key.physical_keycode = code
+				ev = key
+			InputMap.action_add_event(action, ev)

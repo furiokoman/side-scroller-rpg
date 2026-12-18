@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/world/parallax_background.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/world/stage.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/training_dummy.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/fx/shake_camera.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="7"]
+[ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="8"]
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1")
+
+[node name="BackgroundLayer" type="CanvasLayer" parent="."]
+layer = -10
+
+[node name="Background" type="Node2D" parent="BackgroundLayer"]
+script = ExtResource("2")
+
+[node name="Stage" type="Node2D" parent="."]
+script = ExtResource("3")
+
+[node name="Dummies" type="Node2D" parent="."]
+
+[node name="Dummy1" parent="Dummies" instance=ExtResource("5")]
+position = Vector2(600, 0)
+
+[node name="Dummy2" parent="Dummies" instance=ExtResource("5")]
+position = Vector2(1400, 0)
+
+[node name="Dummy3" parent="Dummies" instance=ExtResource("5")]
+position = Vector2(1520, 0)
+
+[node name="HeavyDummy" parent="Dummies" instance=ExtResource("5")]
+position = Vector2(2200, 0)
+max_hp = 800
+weight = 1.6
+
+[node name="Dummy4" parent="Dummies" instance=ExtResource("5")]
+position = Vector2(2530, -180)
+
+[node name="Dummy5" parent="Dummies" instance=ExtResource("5")]
+position = Vector2(3000, 0)
+
+[node name="Player" parent="." instance=ExtResource("4")]
+position = Vector2(200, 0)
+
+[node name="FX" type="Node2D" parent="."]
+z_index = 50
+
+[node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
+position = Vector2(200, -80)
+limit_left = -40
+limit_right = 5040
+limit_bottom = 140
+zoom = Vector2(1.15, 1.15)
+script = ExtResource("6")
+target = NodePath("../Player")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("7")
+
+[node name="TouchControls" type="CanvasLayer" parent="."]
+script = ExtResource("8")

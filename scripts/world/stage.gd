@@ -1,0 +1,57 @@
+extends Node2D
+## Builds the level geometry from data and draws it procedurally.
+## Step 1 is a training ground; later steps will generate stages with waves.
+
+## Ground is one long strip; the level is linear, left to right.
+@export var length := 5000.0
+@export var ground_y := 0.0
+
+## Floating platforms to test jumps: Rect2(x, y, width, height)
+const PLATFORMS := [
+	Rect2(700, -170, 220, 24),
+	Rect2(1050, -300, 200, 24),
+	Rect2(2400, -180, 260, 24),
+	Rect2(3300, -200, 200, 24),
+	Rect2(3600, -340, 200, 24),
+]
+
+
+func _ready() -> void:
+	_add_solid(Rect2(0, ground_y, length, 400))           # ground
+	_add_solid(Rect2(-200, ground_y - 2000, 200, 2400))   # left wall
+	_add_solid(Rect2(length, ground_y - 2000, 200, 2400)) # right wall
+	for r: Rect2 in PLATFORMS:
+		_add_solid(r, true)
+
+
+func _add_solid(r: Rect2, one_way := false) -> void:
+	var body := StaticBody2D.new()
+	body.collision_layer = 1
+	body.collision_mask = 0
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = r.size
+	shape.shape = rect
+	shape.position = r.get_center()
+	shape.one_way_collision = one_way
+	body.add_child(shape)
+	add_child(body)
+
+
+func _draw() -> void:
+	# Ground
+	draw_rect(Rect2(-200, ground_y, length + 400, 400), Color(0.16, 0.12, 0.14))
+	draw_rect(Rect2(-200, ground_y, length + 400, 8), Color(0.45, 0.32, 0.3))
+	# Stone tiles
+	var x := 0.0
+	while x < length:
+		draw_line(Vector2(x, ground_y + 8), Vector2(x, ground_y + 60), Color(0.1, 0.08, 0.1), 2.0)
+		x += 96.0
+	# Distance markers every 500 px (later: meters until boss)
+	for m in range(500, int(length), 500):
+		draw_line(Vector2(m, ground_y), Vector2(m, ground_y - 40), Color(0.6, 0.5, 0.45), 3.0)
+		draw_string(ThemeDB.fallback_font, Vector2(m + 6, ground_y - 28), "%dm" % (m / 50), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.8, 0.7, 0.6))
+	# Platforms
+	for r: Rect2 in PLATFORMS:
+		draw_rect(r, Color(0.3, 0.2, 0.22))
+		draw_rect(Rect2(r.position, Vector2(r.size.x, 5)), Color(0.6, 0.45, 0.4))

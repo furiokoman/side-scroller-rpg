@@ -1,0 +1,37 @@
+extends Camera2D
+## Follow camera with trauma-based screen shake.
+## Shake decays in real time so it keeps moving during hitstop.
+
+@export var target: Node2D
+@export var look_ahead := 90.0
+@export var follow_speed := 6.0
+@export var max_shake := 18.0
+
+var _shake := 0.0
+var _last_us := 0
+var _look := 0.0
+
+
+func _ready() -> void:
+	_last_us = Time.get_ticks_usec()
+	if target:
+		global_position = target.global_position
+
+
+func add_shake(amount: float) -> void:
+	_shake = minf(_shake + amount, max_shake)
+
+
+func _process(delta: float) -> void:
+	var now := Time.get_ticks_usec()
+	var real_dt := minf((now - _last_us) / 1_000_000.0, 0.1)
+	_last_us = now
+
+	if target:
+		var facing: float = target.get("facing") if target.get("facing") != null else 1.0
+		_look = lerpf(_look, facing * look_ahead, 1.0 - exp(-3.0 * delta))
+		var goal := target.global_position + Vector2(_look, -80)
+		global_position = global_position.lerp(goal, 1.0 - exp(-follow_speed * delta))
+
+	_shake = maxf(0.0, _shake - 40.0 * real_dt)
+	offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake if _shake > 0.0 else Vector2.ZERO
