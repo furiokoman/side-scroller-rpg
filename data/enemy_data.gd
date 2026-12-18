@@ -68,16 +68,23 @@ const STAGE := {
 }
 
 
-## Look and boss name per stage (cycles every 4 stages). Palette index
+## Look, boss name and boss move set per stage (cycles every 4 stages).
+## Boss attacks (boss.gd): dash, volley, slam, cero (big slow energy ball,
+## jump over it), blink (teleports behind you, then strikes). Listing an
+## attack twice makes it more likely. Palette index
 ## matches parallax_background.gd PALETTES.
 const THEMES := [
-	{"name": "Nachtdorf", "boss": "Hollow-Kommandant", "skyline": "roofs",
+	{"name": "Nachtdorf", "boss": "Arrancar-Kommandant", "skyline": "roofs",
+	 "attacks": ["dash", "volley", "slam", "cero"],
 	 "ground": Color(0.16, 0.12, 0.14), "edge": Color(0.45, 0.32, 0.3), "boss_tint": Color(1, 1, 1)},
-	{"name": "Hafen im Nebel", "boss": "Meereskaiser", "skyline": "masts",
+	{"name": "Hafen im Nebel", "boss": "Marine-Vizeadmiral", "skyline": "masts",
+	 "attacks": ["slam", "dash", "slam", "volley"],
 	 "ground": Color(0.1, 0.13, 0.17), "edge": Color(0.35, 0.45, 0.5), "boss_tint": Color(0.6, 0.85, 1.0)},
-	{"name": "Wüstenfestung", "boss": "Sandkönig", "skyline": "towers",
+	{"name": "Wüstenfestung", "boss": "Saiyajin-Krieger", "skyline": "towers",
+	 "attacks": ["volley", "cero", "dash", "slam"],
 	 "ground": Color(0.3, 0.2, 0.12), "edge": Color(0.75, 0.55, 0.3), "boss_tint": Color(1.0, 0.8, 0.45)},
-	{"name": "Waldtempel", "boss": "Waldwächter", "skyline": "pines",
+	{"name": "Waldtempel", "boss": "Akatsuki-Ninja", "skyline": "pines",
+	 "attacks": ["blink", "volley", "blink", "dash"],
 	 "ground": Color(0.1, 0.14, 0.1), "edge": Color(0.35, 0.5, 0.3), "boss_tint": Color(0.6, 1.0, 0.6)},
 ]
 

@@ -172,9 +172,12 @@ const MODES := {
 					 "stats": {"damage_mult": 0.6, "knockback_mult": 0.5, "move_speed_mult": 0.15}},
 }
 
-## XP needed for the next level.
+## XP needed for the next level. Grows quadratically so the tree (96 ranks)
+## is complete around stage 15 of one clean run, instead of stage 6 before.
+## Later stages give more XP (EnemyData.STAGE_SCALING), which keeps levels
+## coming at a steady pace.
 static func xp_for_level(level: int) -> int:
-	return 6 + level * 2
+	return int(round(10.0 + 3.0 * level + 0.6 * level * level))
 
 
 static func find(id: String) -> Dictionary:

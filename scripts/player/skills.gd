@@ -158,7 +158,9 @@ func _release_kamehameha() -> void:
 	player.charging = false
 	var f: float = player.facing
 	var origin: Vector2 = player.global_position + Vector2(f * 30.0, -48.0)
-	if t < 0.25:
+	# Not enough energy for the beam: fire the quick blast instead of
+	# wasting the charge.
+	if t < 0.25 or player.energy < float(s.charge_cost):
 		# Tap: quick ki blast
 		if _pay(s):
 			Sfx.play("shot", 1.3)

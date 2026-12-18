@@ -23,7 +23,7 @@ var _frame_y := -80.0
 func _ready() -> void:
 	_last_us = Time.get_ticks_usec()
 	if DisplayServer.is_touchscreen_available():
-		_frame_y = -32.0
+		_frame_y = 8.0   # ground ~250 px down: U / DASH no longer cover the fighters
 		limit_bottom = 320
 	if target:
 		global_position = target.global_position

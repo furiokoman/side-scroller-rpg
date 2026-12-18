@@ -157,14 +157,25 @@ func _on_boss_defeated() -> void:
 	await get_tree().create_timer(1.0, true, false, true).timeout
 	Engine.time_scale = 1.0
 	Sfx.play("victory", 1.0)
-	hud.overlay("STAGE %d GESCHAFFT!" % GameState.stage, "Level %d  ·  %d Gegner besiegt  ·  Tippen oder J: nächste Stage" % [GameState.level, GameState.kills])
+	var sub := "Level %d  ·  %d Gegner besiegt" % [GameState.level, GameState.kills]
+	if GameState.stage % GameState.CHECKPOINT_EVERY == 0 and GameState.stage >= GameState.best_stage:
+		sub += "  ·  Neuer Checkpoint: Stage %d" % (GameState.stage + 1)
+	hud.overlay("STAGE %d GESCHAFFT!" % GameState.stage, sub, [["next", "Nächste Stage" + _key("J"), Color(0.4, 1.0, 0.6)]])
 
 
 func _on_player_died() -> void:
 	_set_mode(GameMode.GAME_OVER)
 	Sfx.play("gameover", 1.0)
 	await get_tree().create_timer(0.8).timeout
-	hud.overlay("GAME OVER", "Stage %d  ·  %d Gegner  ·  Level %d und Skillbaum bleiben  ·  Tippen oder J: neuer Run" % [GameState.stage, GameState.kills, GameState.level])
+	GameState.best_stage = maxi(GameState.best_stage, GameState.stage)
+	var cp := GameState.checkpoint()
+	var buttons := []
+	if cp > 1:
+		buttons.append(["checkpoint", "Ab Stage %d" % cp + _key("J"), Color(0.4, 1.0, 0.6)])
+		buttons.append(["stage1", "Ab Stage 1" + _key("K"), Color(0.6, 0.8, 1.0)])
+	else:
+		buttons.append(["stage1", "Neuer Run" + _key("J"), Color(0.4, 1.0, 0.6)])
+	hud.overlay("GAME OVER", "Stage %d  ·  %d Gegner  ·  Level %d und Skillbaum bleiben" % [GameState.stage, GameState.kills, GameState.level], buttons)
 
 
 # ---------------------------------------------------------------------------
@@ -252,17 +263,46 @@ func _unhandled_input(event: InputEvent) -> void:
 		_restart(false)
 		return
 	if mode in [GameMode.GAME_OVER, GameMode.VICTORY] and _mode_time > 1.5:
-		var confirm: bool = event.is_action_pressed("attack") or event.is_action_pressed("jump") \
-			or (event is InputEventScreenTouch and event.pressed)
-		if confirm:
-			_restart(mode == GameMode.VICTORY)
+		_end_screen_input(event)
 
 
-func _restart(next_stage: bool) -> void:
+## Key hint for overlay buttons (keyboard only).
+func _key(k: String) -> String:
+	return "" if DisplayServer.is_touchscreen_available() else "  (%s)" % k
+
+
+## Game over / stage clear: tap a button, or J (default) / K (stage 1).
+func _end_screen_input(event: InputEvent) -> void:
+	var tap := Vector2(-1, -1)
+	if event is InputEventScreenTouch and event.pressed:
+		tap = event.position
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		tap = event.position
+	var choice := ""
+	if tap.x >= 0.0:
+		choice = hud.button_at(tap)
+		if choice == "" and mode == GameMode.VICTORY:
+			choice = "next"   # stage clear: tapping anywhere goes on
+	elif event.is_action_pressed("attack") or event.is_action_pressed("jump"):
+		choice = "next" if mode == GameMode.VICTORY else "checkpoint"
+	elif event.is_action_pressed("skill_1") and mode == GameMode.GAME_OVER:
+		choice = "stage1"
+	match choice:
+		"next":
+			_restart(true)
+		"checkpoint":
+			_restart(false, GameState.checkpoint())
+		"stage1":
+			_restart(false, 1)
+
+
+## next_stage = stage cleared. Otherwise a new run from `start_stage`
+## (-1 = the latest checkpoint).
+func _restart(next_stage: bool, start_stage := -1) -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	if next_stage:
 		GameState.next_stage()
 	else:
-		GameState.new_run()
+		GameState.new_run(GameState.checkpoint() if start_stage < 0 else start_stage)
 	get_tree().reload_current_scene()

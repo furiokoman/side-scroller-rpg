@@ -18,6 +18,8 @@ var _banner_t := 0.0
 var _warning_t := 0.0
 var _overlay_title := ""
 var _overlay_sub := ""
+var _overlay_buttons := []     # [id, label, color]
+var _button_rects := {}        # id -> Rect2 (screen space)
 
 # Smoothly trailing values for the "damage chunk" effect on bars.
 var _hp_trail := 1.0
@@ -50,9 +52,18 @@ func warning() -> void:
 	_warning_t = 2.2
 
 
-func overlay(title: String, sub: String) -> void:
+func overlay(title: String, sub: String, buttons := []) -> void:
 	_overlay_title = title
 	_overlay_sub = sub
+	_overlay_buttons = buttons
+
+
+## Id of the overlay button at a screen position ("" = none).
+func button_at(pos: Vector2) -> String:
+	for id: String in _button_rects:
+		if _button_rects[id].grow(8).has_point(pos):
+			return id
+	return ""
 
 
 func _process(delta: float) -> void:
@@ -121,10 +132,14 @@ func _on_draw() -> void:
 		_bar(Rect2(64, y2 - 10, 176, 8), float(GameState.xp) / float(GameState.xp_needed()), Color(0.4, 1.0, 0.65))
 		var sk = player.skills
 		var slots := []
-		for b: Array in SkillData.SKILL_BUTTONS:
+		# On touch every skill has its own button with name + cooldown, so
+		# the list would only cover the fight.
+		var show_list := not DisplayServer.is_touchscreen_available()
+		for b: Array in (SkillData.SKILL_BUTTONS if show_list else []):
 			if GameState.has_skill(b[1]):
 				slots.append([b[2], SkillData.SKILLS[GameState.effective_skill(b[1])].name, sk.ready_ratio(b[1]) if sk else 1.0, SkillData.PATHS[b[3]].color])
-		slots.append(["U", SkillData.MODES[GameState.evolution if GameState.evolution != "" else "overdrive"].name, player.overdrive / 100.0, Color(1.0, 0.75, 0.2)])
+		if show_list:
+			slots.append(["U", SkillData.MODES[GameState.evolution if GameState.evolution != "" else "overdrive"].name, player.overdrive / 100.0, Color(1.0, 0.75, 0.2)])
 		for i in slots.size():
 			var sy := y2 + 22.0 + i * 19.0
 			var ratio: float = slots[i][2]
@@ -193,6 +208,20 @@ func _on_draw() -> void:
 		_text(Vector2(vp.x * 0.5, vp.y * 0.45), _overlay_title, 64, Color(1, 0.85, 0.4), true, 10)
 		var a := 0.6 + 0.4 * sin(_time * 4.0)
 		_text(Vector2(vp.x * 0.5, vp.y * 0.45 + 50), _overlay_sub, 22, Color(1, 1, 1, a), true, 4)
+		_button_rects.clear()
+		var bw := 230.0
+		var gap := 24.0
+		var n := _overlay_buttons.size()
+		var bx := vp.x * 0.5 - (bw * n + gap * (n - 1)) * 0.5
+		var by := minf(vp.y * 0.45 + 80.0, vp.y - 70.0)
+		for i in n:
+			var b: Array = _overlay_buttons[i]
+			var r := Rect2(bx + i * (bw + gap), by, bw, 54)
+			_button_rects[b[0]] = r
+			var c: Color = b[2]
+			_canvas.draw_rect(r, Color(c, 0.25 if i == 0 else 0.15))
+			_canvas.draw_rect(r, Color(c, 0.9), false, 3.0)
+			_text(Vector2(r.get_center().x, r.position.y + 35), b[1], 22, Color.WHITE, true, 4)
 
 	# --- Controls help (keyboard only, first seconds) ---
 	if not DisplayServer.is_touchscreen_available() and _time < 12.0:
