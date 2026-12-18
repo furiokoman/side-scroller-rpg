@@ -5,8 +5,10 @@ extends CharacterBody2D
 ## Graphics are procedural (see _draw), no image files needed.
 
 signal hit_landed(target: Node, damage: int, crit: bool)
+signal damaged(amount: int)
+signal died
 
-enum State { NORMAL, DASH, ATTACK }
+enum State { NORMAL, DASH, ATTACK, HURT, DEAD }
 
 const Afterimage := preload("res://scripts/fx/afterimage.gd")
 const ENEMY_LAYER := 1 << 2  # physics layer 3 "enemies"
@@ -19,6 +21,15 @@ const C := PlayerData.COMBAT
 var facing := 1.0
 var state := State.NORMAL
 var invulnerable := false
+
+# --- resources (HUD reads these) ---
+## Runtime copy of PlayerData.STATS; upgrades modify this, not the constants.
+var stats: Dictionary = PlayerData.STATS.duplicate()
+var hp := 0.0
+var energy := 0.0
+var overdrive := 0.0
+var _hurt_time := 0.0
+var _iframes := 0.0
 
 # --- movement timers ---
 var _coyote := 0.0
@@ -48,6 +59,53 @@ var _hitbox_shape := RectangleShape2D.new()
 
 func _ready() -> void:
 	add_to_group("player")
+	hp = stats.max_hp
+	energy = stats.max_energy
+
+
+## Hurtbox used by enemies and projectiles (feet at the origin).
+func hurtbox() -> Rect2:
+	return Rect2(global_position + Vector2(-16, -84), Vector2(32, 84))
+
+
+func is_alive() -> bool:
+	return state != State.DEAD
+
+
+## Called by enemies / projectiles. Returns true if the hit connected.
+func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
+	if state == State.DEAD or invulnerable or _iframes > 0.0:
+		return false
+	var dmg := int(round(damage * (1.0 - clampf(stats.armor, 0.0, 0.8))))
+	hp -= dmg
+	add_overdrive(dmg * stats.overdrive_per_damage_taken)
+	damaged.emit(dmg)
+	GameFeel.damage_number(global_position + Vector2(0, -100), dmg, false, Color(1.0, 0.35, 0.35))
+	GameFeel.shake(6.0)
+	GameFeel.hitstop(0.05)
+	velocity = knockback
+	_attack_queued = false
+	if hp <= 0.0:
+		hp = 0.0
+		state = State.DEAD
+		died.emit()
+		return true
+	state = State.HURT
+	_hurt_time = stats.hurt_stun
+	_iframes = stats.hurt_iframes
+	return true
+
+
+func heal(amount: float) -> void:
+	hp = minf(hp + amount, stats.max_hp)
+
+
+func add_overdrive(amount: float) -> void:
+	overdrive = clampf(overdrive + amount, 0.0, 100.0)
+
+
+func add_energy(amount: float) -> void:
+	energy = clampf(energy + amount, 0.0, stats.max_energy)
 
 
 func _physics_process(delta: float) -> void:
@@ -63,6 +121,11 @@ func _physics_process(delta: float) -> void:
 			_state_dash(delta)
 		State.ATTACK:
 			_state_attack(delta)
+		State.HURT:
+			_state_hurt(delta)
+		State.DEAD:
+			velocity.x = move_toward(velocity.x, 0.0, M.ground_friction * delta)
+			_apply_gravity(delta, 1.0)
 
 	move_and_slide()
 	_after_move()
@@ -86,6 +149,14 @@ func _state_normal(delta: float) -> void:
 		_try_dash(dir)
 	elif Input.is_action_just_pressed("attack"):
 		_start_attack(0 if _since_attack > C.combo_reset else _combo_index)
+
+
+func _state_hurt(delta: float) -> void:
+	_hurt_time -= delta
+	velocity.x = move_toward(velocity.x, 0.0, M.ground_friction * 0.5 * delta)
+	_apply_gravity(delta, 1.0)
+	if _hurt_time <= 0.0:
+		state = State.NORMAL
 
 
 func _state_dash(delta: float) -> void:
@@ -148,6 +219,8 @@ func _tick_timers(delta: float) -> void:
 	_jump_buffer -= delta
 	_dash_cooldown -= delta
 	_since_attack += delta
+	_iframes -= delta
+	add_energy(stats.energy_regen * delta)
 	if Input.is_action_just_pressed("jump"):
 		_jump_buffer = M.jump_buffer
 	if is_on_floor():
@@ -269,6 +342,8 @@ func _deal_damage(target: Node, move: Dictionary) -> void:
 
 	target.take_hit(damage, kb, crit)
 	hit_landed.emit(target, damage, crit)
+	add_energy(stats.energy_per_hit)
+	add_overdrive(stats.overdrive_per_hit)
 
 	# Game feel: freeze, shake, spark.
 	GameFeel.hitstop(float(move.hitstop) + (0.015 if crit else 0.0))
@@ -309,10 +384,18 @@ func _sword_angle() -> float:
 
 func _draw() -> void:
 	var f := facing
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(_squash.x, _squash.y))
+	# Blink while invulnerable after a hit.
+	if _iframes > 0.0 and state != State.HURT and int(_iframes * 20.0) % 2 == 0:
+		return
+	if state == State.DEAD:
+		draw_set_transform(Vector2(0, -10), PI * 0.5 * -f, Vector2.ONE)
+	else:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(_squash.x, _squash.y))
 
 	var flash := invulnerable and state == State.DASH
 	var coat := Color(0.10, 0.10, 0.16) if not flash else Color(0.6, 0.9, 1.0)
+	if state == State.HURT:
+		coat = Color(0.9, 0.3, 0.3)
 	var trim := Color(0.95, 0.95, 1.0)
 	var skin := Color(1.0, 0.82, 0.66)
 	var hair := Color(1.0, 0.55, 0.15)

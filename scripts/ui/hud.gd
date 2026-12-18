@@ -1,11 +1,27 @@
 extends CanvasLayer
-## Heads-up display for step 1: hit counter, controls help, rotate hint.
-## HP / Energy / Overdrive bars arrive in step 2.
+## Heads-up display: HP / Energy / Overdrive bars, hit counter, banners,
+## boss bar, boss warning and the game over / victory overlay.
+## Everything is drawn procedurally on one Control.
+
+var player: Node        # set by main.gd
+var boss: Node          # set while a boss is alive
 
 var _hits := 0
 var _hit_timer := 0.0
 var _pop := 0.0
 var _canvas: Control
+var _time := 0.0
+
+var _banner_title := ""
+var _banner_sub := ""
+var _banner_t := 0.0
+var _warning_t := 0.0
+var _overlay_title := ""
+var _overlay_sub := ""
+
+# Smoothly trailing values for the "damage chunk" effect on bars.
+var _hp_trail := 1.0
+var _boss_trail := 1.0
 
 
 func _ready() -> void:
@@ -24,43 +40,130 @@ func register_hit(_damage: int, _crit: bool) -> void:
 	_pop = 1.0
 
 
+func banner(title: String, sub: String) -> void:
+	_banner_title = title
+	_banner_sub = sub
+	_banner_t = 2.2
+
+
+func warning() -> void:
+	_warning_t = 2.2
+
+
+func overlay(title: String, sub: String) -> void:
+	_overlay_title = title
+	_overlay_sub = sub
+
+
 func _process(delta: float) -> void:
-	_hit_timer -= delta
+	# HUD animations run in real time (not slowed by hitstop / slow motion).
+	var dt := delta / maxf(Engine.time_scale, 0.05) if Engine.time_scale > 0.0 else 0.016
+	_time += dt
+	_hit_timer -= dt
 	if _hit_timer <= 0.0:
 		_hits = 0
-	_pop = maxf(0.0, _pop - delta * 6.0)
+	_pop = maxf(0.0, _pop - dt * 6.0)
+	_banner_t = maxf(0.0, _banner_t - dt)
+	_warning_t = maxf(0.0, _warning_t - dt)
+	if is_instance_valid(player):
+		_hp_trail = move_toward(_hp_trail, player.hp / player.stats.max_hp, dt * 0.5)
+	if is_instance_valid(boss):
+		_boss_trail = move_toward(_boss_trail, boss.hp / boss.max_hp, dt * 0.4)
 	_canvas.queue_redraw()
 
 
-func _on_draw() -> void:
+# ---------------------------------------------------------------------------
+# Drawing
+# ---------------------------------------------------------------------------
+
+func _text(pos: Vector2, text: String, size: int, color: Color, center := false, outline := 6) -> void:
 	var font := ThemeDB.fallback_font
+	var p := pos
+	if center:
+		p.x -= font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x * 0.5
+	if outline > 0:
+		_canvas.draw_string_outline(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, outline, Color(0, 0, 0, color.a * 0.8))
+	_canvas.draw_string(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
+
+func _bar(rect: Rect2, ratio: float, color: Color, trail := -1.0, glow := false) -> void:
+	_canvas.draw_rect(rect.grow(3), Color(0, 0, 0, 0.6))
+	_canvas.draw_rect(rect, Color(0.15, 0.12, 0.18, 0.9))
+	if trail > ratio:
+		_canvas.draw_rect(Rect2(rect.position, Vector2(rect.size.x * trail, rect.size.y)), Color(1, 1, 1, 0.6))
+	var fill := Rect2(rect.position, Vector2(rect.size.x * clampf(ratio, 0.0, 1.0), rect.size.y))
+	var c := color
+	if glow:
+		c = color.lightened(0.25 + 0.25 * sin(_time * 8.0))
+	_canvas.draw_rect(fill, c)
+	_canvas.draw_rect(Rect2(fill.position, Vector2(fill.size.x, rect.size.y * 0.35)), Color(1, 1, 1, 0.18))
+
+
+func _on_draw() -> void:
 	var vp := _canvas.get_viewport_rect().size
 
-	# Combo counter (right side)
+	# --- Player bars (top left) ---
+	if is_instance_valid(player):
+		var x := 20.0
+		var y := 18.0
+		_bar(Rect2(x, y, 300, 18), player.hp / player.stats.max_hp, Color(0.9, 0.25, 0.3), _hp_trail)
+		_text(Vector2(x + 6, y + 15), "HP %d" % int(ceil(player.hp)), 14, Color.WHITE, false, 4)
+		_bar(Rect2(x, y + 26, 240, 12), player.energy / player.stats.max_energy, Color(0.3, 0.6, 1.0))
+		_text(Vector2(x + 248, y + 38), "ENERGY", 12, Color(0.7, 0.85, 1.0), false, 3)
+		var od_full: bool = player.overdrive >= 100.0
+		_bar(Rect2(x, y + 44, 240, 10), player.overdrive / 100.0, Color(1.0, 0.75, 0.2), -1.0, od_full)
+		_text(Vector2(x + 248, y + 55), "OVERDRIVE" + ("  [U] BEREIT!" if od_full else ""), 12, Color(1.0, 0.85, 0.4), false, 3)
+
+	# --- Stage label (top center) ---
+	_text(Vector2(vp.x * 0.5, 28), "STAGE %d" % GameState.stage, 18, Color(1, 1, 1, 0.7), true, 4)
+
+	# --- Boss bar ---
+	if is_instance_valid(boss) and boss.hp > 0.0:
+		var w := minf(640.0, vp.x - 120.0)
+		var r := Rect2((vp.x - w) * 0.5, 104, w, 16)
+		_bar(r, boss.hp / boss.max_hp, Color(0.75, 0.15, 0.35), _boss_trail)
+		_text(Vector2(vp.x * 0.5, 98), boss.data.name, 18, Color(1.0, 0.8, 0.85), true, 4)
+
+	# --- Combo counter (right side) ---
 	if _hits >= 2:
 		var size := int(46 + _pop * 14)
-		var text := "%d HITS" % _hits
-		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-		var p := Vector2(vp.x - w - 40, 110)
 		var a := clampf(_hit_timer * 2.0, 0.0, 1.0)
-		_canvas.draw_string_outline(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, 8, Color(0, 0, 0, a))
-		_canvas.draw_string(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(1, 0.8, 0.3, a))
+		var text := "%d HITS" % _hits
+		var w2 := ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		_text(Vector2(vp.x - w2 - 40, 170), text, size, Color(1, 0.8, 0.3, a), false, 8)
 
-	# Controls help (keyboard only)
-	if not DisplayServer.is_touchscreen_available():
-		var lines := [
-			"A/D oder Pfeile: Laufen    W/Leertaste: Springen (2x)",
-			"Shift: Dash    J/Linksklick: 3er-Kombo    R: Neustart",
-		]
-		for i in lines.size():
-			var pos := Vector2(20, 30 + i * 22)
-			_canvas.draw_string_outline(font, pos, lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 4, Color(0, 0, 0, 0.6))
-			_canvas.draw_string(font, pos, lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.75))
+	# --- Banner (wave start, cleared, ...) ---
+	if _banner_t > 0.0:
+		var a := clampf(_banner_t * 2.0, 0.0, 1.0) * clampf((2.2 - _banner_t) * 6.0, 0.0, 1.0)
+		var y := vp.y * 0.3
+		_canvas.draw_rect(Rect2(0, y - 52, vp.x, 80 if _banner_sub != "" else 64), Color(0, 0, 0, 0.35 * a))
+		_text(Vector2(vp.x * 0.5, y), _banner_title, 44, Color(1, 1, 1, a), true)
+		if _banner_sub != "":
+			_text(Vector2(vp.x * 0.5, y + 22), _banner_sub, 18, Color(1, 0.9, 0.7, a), true, 4)
 
-	# Portrait phone: ask to rotate
+	# --- Boss warning ---
+	if _warning_t > 0.0:
+		var blink := 0.5 + 0.5 * sin(_time * 14.0)
+		var y := vp.y * 0.42
+		_canvas.draw_rect(Rect2(0, y - 60, vp.x, 90), Color(0.6, 0.0, 0.1, 0.45))
+		_canvas.draw_rect(Rect2(0, y - 64, vp.x, 4), Color(1, 0.2, 0.2, 0.9))
+		_canvas.draw_rect(Rect2(0, y + 30, vp.x, 4), Color(1, 0.2, 0.2, 0.9))
+		_text(Vector2(vp.x * 0.5, y), "! WARNING !", 56, Color(1, 0.3 + 0.5 * blink, 0.3, 1), true, 8)
+		_text(Vector2(vp.x * 0.5, y + 24), "Ein mächtiger Gegner nähert sich", 18, Color(1, 0.85, 0.85), true, 4)
+
+	# --- Game over / victory overlay ---
+	if _overlay_title != "":
+		_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0, 0, 0, 0.6))
+		_text(Vector2(vp.x * 0.5, vp.y * 0.45), _overlay_title, 64, Color(1, 0.85, 0.4), true, 10)
+		var a := 0.6 + 0.4 * sin(_time * 4.0)
+		_text(Vector2(vp.x * 0.5, vp.y * 0.45 + 50), _overlay_sub, 22, Color(1, 1, 1, a), true, 4)
+
+	# --- Controls help (keyboard only, first seconds) ---
+	if not DisplayServer.is_touchscreen_available() and _time < 12.0:
+		var a := clampf(12.0 - _time, 0.0, 1.0) * 0.75
+		_text(Vector2(20, vp.y - 40), "A/D: Laufen   W/Leertaste: Springen (2x)   Shift: Dash   J/Klick: Kombo   R: Neustart", 15, Color(1, 1, 1, a), false, 4)
+
+	# --- Portrait phone: ask to rotate ---
 	if vp.y > vp.x:
-		_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0, 0, 0, 0.8))
-		var msg := "Bitte Handy quer halten"
-		var fs := 40
-		var w2 := font.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		_canvas.draw_string(font, Vector2((vp.x - w2) * 0.5, vp.y * 0.5), msg, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color.WHITE)
+		_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0, 0, 0, 0.85))
+		_text(Vector2(vp.x * 0.5, vp.y * 0.5), "Bitte Handy quer halten", 40, Color.WHITE, true)
