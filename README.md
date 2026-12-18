@@ -19,10 +19,10 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 | Springen (Doppelsprung) | W / ↑ / Leertaste | JUMP |
 | Dash (mit i-Frames) | Shift | DASH |
 | 3-Hit-Kombo | J / Linksklick | ATK |
-| Spezial 1 (Projektil/Strahl, Kamehameha: halten) | K | K |
-| Spezial 2 (AoE/Klone/Haki) | L | L |
+| Skills (sobald gelernt): 1 Getsuga · 2 Kamehameha (halten = Strahl) · 3 Aura-Schub · 4 Rasengan · 5 Klone · 6 Königshaki | 1–6 (K = 1, L = 2) | eigener Button pro Skill |
 | Evolution (bei vollem Overdrive) | U | U |
-| Level-up-Karte wählen | 1 / 2 / 3 oder A/D + J | Karte antippen |
+| Skillbaum öffnen / schließen | Tab / B | BAUM oben rechts |
+| Im Skillbaum | Pfeile, Enter/J = lernen, E = Evolution auf U | Knoten antippen, nochmal tippen oder „Lernen“ |
 | Pause | Esc / P | II oben rechts |
 | Ton an/aus | M | im Pausemenü |
 | Neustart | R | im Pausemenü |
@@ -31,16 +31,16 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 
 ```
 data/player_data.gd        Alle Spieler-Werte + Kombo-Daten (Balancing hier)
-data/skill_data.gd         Pfade, Skills, Upgrade-Karten, Evolutionen, Fusionen (neue Fähigkeiten hier eintragen)
+data/skill_data.gd         Pfade, Skills, Skillbaum-Knoten, Evolutionen, Fusionen (neue Fähigkeiten hier eintragen)
 scenes/                    main, player, training_dummy
 scripts/core/              Autoloads: GameInput (Tasten), GameFeel (Hitstop, Shake, FX), GameState, Sfx (Sounds per Code)
 scripts/player/player.gd   Bewegung, Sprung, Dash, Kombo, Schadensformel, Zeichnen der Figur
-scripts/player/skills.gd   K / L / U, Evolutions-Modi, passive Auren
-scripts/core/game_state.gd Stage, Level, XP, Build (bleibt über Stages erhalten)
+scripts/player/skills.gd   Skills 1–6 / U, Evolutions-Modi, passive Auren
+scripts/core/game_state.gd Stage, Level, XP, Skillpunkte, gelernte Knoten (bleiben über Stages erhalten)
 data/enemy_data.gd         Gegnerwerte + Stage-Ablauf (Wellen, Boss)
 scripts/enemies/           Gegner, Boss, Projektile (Schnittstelle: take_hit(damage, knockback, crit))
 scripts/fx/                Schadenszahlen, Treffer-Funken, Afterimages, Kamera-Shake
-scripts/ui/                HUD und Touch-Steuerung
+scripts/ui/                HUD, Skillbaum, Menüs, Touch-Steuerung
 scripts/world/             Stage-Geometrie, Wellen-Director (Arena-Lock), Parallax-Hintergrund
 .github/workflows/         Web-Export + Deploy auf GitHub Pages
 ```
@@ -49,16 +49,24 @@ scripts/world/             Stage-Geometrie, Wellen-Director (Arena-Lock), Parall
 
 1. ✅ Grundgerüst & Kampf (Bewegung, Sprung, Dash, Kombo, Game Feel, Touch, Web-Deploy)
 2. ✅ Gegner & Stage (3 Gegnertypen, Wellen, Boss, HP/Energy/Overdrive)
-3. ✅ Level-up & Evolutionen (4 Pfade, Karten-Auswahl, Evolutionen, Fusionen)
+3. ✅ Level-up & Evolutionen (4 Skillbäume, Evolutionen, Fusionen)
 4. ✅ Feinschliff (Titelmenü, Pause, synthetische Sounds, Stage-Farbpaletten, Statistik)
 
-## Level-up-System
+## Skillbäume
 
-Gegner lassen grüne Essenz-Orbs fallen. Bei jedem Level-up pausiert das Spiel und du wählst 1 von 3 Karten.
-Karten gehören zu 4 Pfaden (Schwert/Bleach, Energie/Dragon Ball, Technik/Naruto, Kraft/One Piece):
+Gegner lassen grüne Essenz-Orbs fallen (spätere Stages geben mehr). Jedes Level gibt
+2 Skillpunkte, jedes 5. Level einen Bonuspunkt. Leveln ist endlos.
+Den Skillbaum kannst du jederzeit öffnen, das Spiel pausiert solange.
 
-- **Passiv**: Werte-Boni (bis Stufe 3)
-- **Aktiv**: belegt K oder L (Getsuga Tensho, Kamehameha, Rasengan, Aura-Schub, Schattendoppelgänger, Königshaki)
-- **Technik**: Shunpo (Dash schneidet), Rüstungshaki (3. Kombo-Treffer doppelt)
-- **Evolution** (ab 3 Karten in einem Pfad): Bankai, Super-Saiyajin, Sage-Modus, Gear-Modus, per U aktivieren
-- **Fusion** (zwei Pfade auf Stufe 2, seltene Karte): Getsuga-Kamehameha, Haki-Doppelgänger, Shunpo-Rasengan, Super-Gear
+4 Bäume (Schwert/Bleach, Energie/Dragon Ball, Technik/Naruto, Kraft/One Piece) mit je 4 Stufen:
+
+| Stufe | frei ab (Punkte im Baum) | Inhalt |
+|---|---|---|
+| 1 | 0 | erster aktiver Skill + Passiv |
+| 2 | 3 | zwei Passive (bis Rang 5) |
+| 3 | 8 | zweiter aktiver Skill oder Technik (Shunpo, Rüstungshaki) |
+| 4 | 15 | Evolution (Bankai, Super-Saiyajin, Sage-Modus, Gear-Modus) |
+
+- **Fusionen** brauchen je 10 Punkte in zwei Bäumen: Getsuga-Kamehameha, Haki-Doppelgänger, Shunpo-Rasengan, Super-Gear.
+- Mehrere Evolutionen gelernt? Im Baum wählen, welche U auslöst.
+- Alles gelernt (96 Ränge, etwa ab Stage 9): jedes weitere Level gibt **Meisterschaft** (+2 % Schaden, +4 max HP).

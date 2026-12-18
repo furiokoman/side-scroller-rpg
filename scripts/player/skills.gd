@@ -1,10 +1,8 @@
 extends Node
-## SkillRunner: lives under the Player and handles the specials
-##   K = special_1 (projectile / beam), L = special_2 (AoE / clones / haki),
-##   U = ultimate (evolution mode when the Overdrive bar is full),
-## plus passive effects that tick on their own (Reiatsu pressure, Super-Gear).
-## Which skill sits in K / L comes from GameState (chosen level-up cards);
-## numbers come from SkillData.SKILLS.
+## SkillRunner: lives under the Player and handles the learned skills
+## (one button each, see SkillData.SKILL_BUTTONS), U = ultimate (evolution
+## mode when the Overdrive bar is full), plus passive effects that tick on
+## their own (Reiatsu pressure, Super-Gear). Numbers: SkillData.SKILLS.
 
 signal mode_started(mode_name: String)
 signal mode_ended
@@ -21,11 +19,11 @@ var mode := ""
 var mode_time := 0.0
 var mode_duration := 1.0
 
-var k_cd := 0.0
-var l_cd := 0.0
-var k_cd_max := 1.0
-var l_cd_max := 1.0
+## skill id -> remaining cooldown / full cooldown
+var cooldowns := {}
+var cooldown_max := {}
 var charge_t := -1.0          # >= 0 while charging a Kamehameha
+var _charge_action := ""
 
 var _aura_tick := 0.0
 var _gear_tick := 0.0
@@ -43,39 +41,55 @@ func mode_bonus(key: String) -> float:
 	return float(SkillData.MODES[mode].stats.get(key, 0.0))
 
 
+## 0..1, 1 = ready (for HUD / touch buttons).
+func ready_ratio(skill: String) -> float:
+	var cd: float = cooldowns.get(skill, 0.0)
+	if cd <= 0.0:
+		return 1.0
+	return 1.0 - clampf(cd / maxf(float(cooldown_max.get(skill, 1.0)), 0.01), 0.0, 1.0)
+
+
 func _physics_process(delta: float) -> void:
 	if delta <= 0.0 or not player.is_alive():
 		charge_t = -1.0
 		return
-	k_cd -= delta
-	l_cd -= delta
+	for k in cooldowns:
+		cooldowns[k] = float(cooldowns[k]) - delta
 	_tick_mode(delta)
 	_tick_passives(delta)
 
 	var can_act: bool = player.state == player.State.NORMAL or player.state == player.State.ATTACK
-	# --- K ---
-	var k := GameState.effective_k()
+	# Kamehameha charging: release the button to fire.
 	if charge_t >= 0.0:
 		charge_t += delta
-		if not Input.is_action_pressed("special_1") or not can_act:
+		if not Input.is_action_pressed(_charge_action) or not can_act:
 			_release_kamehameha()
-	elif can_act and Input.is_action_just_pressed("special_1") and k_cd <= 0.0:
-		if k == "kamehameha":
-			charge_t = 0.0
-			player.charging = true
-			player.state = player.State.NORMAL
-		else:
-			_use_k(k)
-	# --- L ---
-	if can_act and charge_t < 0.0 and Input.is_action_just_pressed("special_2") and l_cd <= 0.0:
-		_use_l(GameState.l_skill)
-	# --- U ---
+	elif can_act:
+		for b: Array in SkillData.SKILL_BUTTONS:
+			var action: String = b[0]
+			var skill: String = b[1]
+			if not Input.is_action_just_pressed(action):
+				continue
+			if not GameState.has_skill(skill):
+				GameFeel.text_popup(player.global_position + Vector2(0, -110), "Noch nicht gelernt", Color(0.8, 0.8, 0.9))
+				Sfx.play("no", 1.0)
+				break
+			if float(cooldowns.get(skill, 0.0)) > 0.0:
+				break
+			if skill == "kamehameha":
+				charge_t = 0.0
+				_charge_action = action
+				player.charging = true
+				player.state = player.State.NORMAL
+			else:
+				_use(GameState.effective_skill(skill), skill)
+			break
 	if Input.is_action_just_pressed("ultimate") and can_act:
 		_try_ultimate()
 
 
 # ---------------------------------------------------------------------------
-# K skills
+# Skills
 # ---------------------------------------------------------------------------
 
 func _pay(skill: Dictionary, cost_key := "cost") -> bool:
@@ -88,23 +102,24 @@ func _pay(skill: Dictionary, cost_key := "cost") -> bool:
 	return true
 
 
-func _cooldown(base: float) -> float:
-	return base * (1.0 - clampf(player.stat("cooldown_reduction"), 0.0, 0.6))
+func _set_cooldown(skill: String, base: float) -> void:
+	var cd := base * (1.0 - clampf(player.stat("cooldown_reduction"), 0.0, 0.6))
+	cooldowns[skill] = cd
+	cooldown_max[skill] = cd
 
 
-func _use_k(id: String) -> void:
+## `id` = what fires (fusions may upgrade it), `button_skill` = whose
+## cooldown it uses.
+func _use(id: String, button_skill: String) -> void:
 	var s: Dictionary = SkillData.SKILLS[id]
 	if not _pay(s):
 		return
-	k_cd_max = _cooldown(s.cd)
-	k_cd = k_cd_max
+	_set_cooldown(button_skill, s.cd)
 	player.state = player.State.NORMAL
 	var f: float = player.facing
 	var origin: Vector2 = player.global_position + Vector2(f * 30.0, -48.0)
+	var center: Vector2 = player.global_position + Vector2(0, -44)
 	match id:
-		"energy_shot":
-			Sfx.play("shot")
-			_projectile("shot", origin, Vector2(f * 950.0, 0), s.damage, false, 0.9)
 		"getsuga":
 			Sfx.play("wave")
 			_projectile("getsuga", origin, Vector2(f * 820.0, 0), s.damage, true, 1.1)
@@ -118,7 +133,22 @@ func _use_k(id: String) -> void:
 			_beam(origin, f, 1100.0, 110.0, s.damage, Color(0.15, 0.6, 1.0), Color(0.6, 0.0, 0.1))
 			GameFeel.shake(12.0)
 			GameFeel.hitstop(0.06)
-	player.velocity.x -= f * 80.0  # small recoil
+		"aura_burst":
+			explode(center, s.radius, s.damage, Color(1.0, 0.85, 0.3), 650.0)
+			player._iframes = maxf(player._iframes, 0.3)
+			# Zanzoken: reflect enemy projectiles nearby
+			for p in get_tree().get_nodes_in_group("enemy_projectiles"):
+				if p.global_position.distance_to(center) < s.radius * player.stat("explosion_mult") + 60.0:
+					p.reflect()
+		"clones":
+			Sfx.play("dash", 1.4)
+			var n := int(player.stat("clone_count"))
+			for i in n:
+				_spawn_clone(s.duration, (i - (n - 1) * 0.5) * 60.0)
+		"haoshoku":
+			_haoshoku(s)
+	if id in ["getsuga", "rasengan", "getsuga_kamehameha"]:
+		player.velocity.x -= f * 80.0  # small recoil
 
 
 func _release_kamehameha() -> void:
@@ -133,16 +163,14 @@ func _release_kamehameha() -> void:
 		if _pay(s):
 			Sfx.play("shot", 1.3)
 			_projectile("ki", origin, Vector2(f * 1000.0, 0), s.damage, false, 0.9)
-			k_cd_max = _cooldown(s.cd)
-			k_cd = k_cd_max
+			_set_cooldown("kamehameha", s.cd)
 		return
 	if not _pay(s, "charge_cost"):
 		return
 	var k := clampf(t / float(s.charge_time), 0.25, 1.0)
 	_beam(origin, f, 900.0, 40.0 + 40.0 * k, s.beam_damage * k, Color(0.4, 0.8, 1.0), Color(1, 1, 1))
 	GameFeel.shake(4.0 + 8.0 * k)
-	k_cd_max = _cooldown(1.0)
-	k_cd = k_cd_max
+	_set_cooldown("kamehameha", 1.0)
 
 
 func _projectile(style: String, pos: Vector2, vel: Vector2, dmg: float, pierce: bool, life: float) -> Node2D:
@@ -173,37 +201,6 @@ func _beam(origin: Vector2, f: float, length: float, height: float, dmg: float, 
 	fx.color = color
 	fx.core = core
 	GameFeel.fx_root.add_child(fx)
-
-
-# ---------------------------------------------------------------------------
-# L skills
-# ---------------------------------------------------------------------------
-
-func _use_l(id: String) -> void:
-	var s: Dictionary = SkillData.SKILLS[id]
-	if not _pay(s):
-		return
-	l_cd_max = _cooldown(s.cd)
-	l_cd = l_cd_max
-	player.state = player.State.NORMAL
-	var center: Vector2 = player.global_position + Vector2(0, -44)
-	match id:
-		"shockwave":
-			explode(center, s.radius, s.damage, Color(0.8, 0.9, 1.0), 350.0)
-		"aura_burst":
-			explode(center, s.radius, s.damage, Color(1.0, 0.85, 0.3), 650.0)
-			player._iframes = maxf(player._iframes, 0.3)
-			# Zanzoken: reflect enemy projectiles nearby
-			for p in get_tree().get_nodes_in_group("enemy_projectiles"):
-				if p.global_position.distance_to(center) < s.radius * player.stat("explosion_mult") + 60.0:
-					p.reflect()
-		"clones":
-			Sfx.play("dash", 1.4)
-			var n := int(player.stat("clone_count"))
-			for i in n:
-				_spawn_clone(s.duration, (i - (n - 1) * 0.5) * 60.0)
-		"haoshoku":
-			_haoshoku(s)
 
 
 ## Area damage around `center`, pushing enemies outward. Radius scales with
@@ -344,10 +341,3 @@ func alive_enemies() -> Array:
 	return out
 
 
-# HUD helpers
-func k_ready_ratio() -> float:
-	return 1.0 - clampf(k_cd / maxf(k_cd_max, 0.01), 0.0, 1.0)
-
-
-func l_ready_ratio() -> float:
-	return 1.0 - clampf(l_cd / maxf(l_cd_max, 0.01), 0.0, 1.0)
