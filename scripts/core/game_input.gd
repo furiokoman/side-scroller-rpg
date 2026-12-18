@@ -23,6 +23,23 @@ const BINDINGS := {
 }
 
 
+## On phones/tablets the game renders at this (smaller) base height, so
+## characters, text and buttons appear ~1.5x larger than on desktop.
+const TOUCH_VIEW_HEIGHT := 480
+
+
+func _ready() -> void:
+	if DisplayServer.is_touchscreen_available():
+		var root := get_tree().root
+		root.content_scale_size = Vector2i(854, TOUCH_VIEW_HEIGHT)
+
+
+## Short rumble on phones (ignored where unsupported).
+func vibrate(ms: int) -> void:
+	if DisplayServer.is_touchscreen_available():
+		Input.vibrate_handheld(ms)
+
+
 func _enter_tree() -> void:
 	for action: String in BINDINGS:
 		if not InputMap.has_action(action):

@@ -194,6 +194,7 @@ func _open_level_up() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = true
 	Sfx.play("levelup", 1.0)
+	GameInput.vibrate(60)
 	level_up.show_cards(GameState.roll_cards())
 
 

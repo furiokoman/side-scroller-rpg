@@ -285,6 +285,7 @@ func _try_ultimate() -> void:
 			player.energy = player.stats.max_energy
 	player.refresh_stats()
 	Sfx.play("aura", 1.0)
+	GameInput.vibrate(150)
 	mode_started.emit(m.name)
 
 

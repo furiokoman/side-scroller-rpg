@@ -135,7 +135,7 @@ func _draw_title(vp: Vector2) -> void:
 
 	var a := 0.55 + 0.45 * sin(_t * 4.0)
 	var touch := DisplayServer.is_touchscreen_available()
-	_text(Vector2(vp.x * 0.5, vp.y * 0.62), "Tippen zum Starten" if touch else "J / Leertaste / Klick zum Starten", 30, Color(1, 1, 1, a), 6)
+	_text(Vector2(vp.x * 0.5, vp.y * 0.62), "Tippen zum Starten (Vollbild)" if touch else "J / Leertaste / Klick zum Starten", 30, Color(1, 1, 1, a), 6)
 
 	var lines := [
 		"Laufen A/D  ·  Springen W  ·  Dash Shift  ·  Kombo J",

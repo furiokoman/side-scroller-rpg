@@ -15,8 +15,16 @@ var _last_us := 0
 var _look := 0.0
 
 
+## Vertical framing. On touch devices the ground sits higher on screen so
+## the on-screen buttons sit on the ground band instead of over the fight.
+var _frame_y := -80.0
+
+
 func _ready() -> void:
 	_last_us = Time.get_ticks_usec()
+	if DisplayServer.is_touchscreen_available():
+		_frame_y = -32.0
+		limit_bottom = 320
 	if target:
 		global_position = target.global_position
 
@@ -33,7 +41,7 @@ func _process(delta: float) -> void:
 	if target:
 		var facing: float = target.get("facing") if target.get("facing") != null else 1.0
 		_look = lerpf(_look, facing * look_ahead, 1.0 - exp(-3.0 * delta))
-		var goal := target.global_position + Vector2(_look, -80)
+		var goal := target.global_position + Vector2(_look, _frame_y)
 		var half_w := get_viewport_rect().size.x / zoom.x * 0.5
 		if clamp_x.y - clamp_x.x <= half_w * 2.0:
 			goal.x = (clamp_x.x + clamp_x.y) * 0.5

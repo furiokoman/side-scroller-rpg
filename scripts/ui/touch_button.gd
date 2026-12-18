@@ -10,7 +10,30 @@ extends Control
 ## Movement buttons let a finger slide from one to the other.
 @export var slide_in := false
 
+## Optional small text under the label (e.g. the skill on K / L / U).
+var sub_label := ""
+## 0..1: cooldown / charge fill. 1 = ready.
+var ready_ratio := 1.0
+## Pulsing glow (e.g. U when the Overdrive bar is full).
+var glow := false
+
 var _finger := -1
+var _t := 0.0
+
+
+func set_state(sub: String, ratio: float, glowing: bool) -> void:
+	if sub == sub_label and absf(ratio - ready_ratio) < 0.01 and glowing == glow and not glow:
+		return
+	sub_label = sub
+	ready_ratio = ratio
+	glow = glowing
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if glow:
+		_t += delta
+		queue_redraw()
 
 
 func _ready() -> void:
@@ -67,8 +90,14 @@ func _notification(what: int) -> void:
 func _draw() -> void:
 	var c := size * 0.5
 	var pressed := _finger != -1
-	draw_circle(c, radius, Color(color, 0.35 if pressed else 0.16))
-	draw_arc(c, radius, 0, TAU, 40, Color(color, 0.7 if pressed else 0.45), 3.0)
+	var ready := ready_ratio >= 1.0
+	if glow:
+		draw_circle(c, radius * (1.15 + 0.08 * sin(_t * 8.0)), Color(color, 0.25))
+	draw_circle(c, radius, Color(color, 0.4 if pressed else (0.18 if ready else 0.08)))
+	# Cooldown: arc fills up clockwise until the skill is ready again.
+	if not ready:
+		draw_arc(c, radius - 4.0, -PI / 2, -PI / 2 + TAU * ready_ratio, 32, Color(color, 0.8), 6.0)
+	draw_arc(c, radius, 0, TAU, 40, Color(color, 0.75 if pressed else (0.5 if ready else 0.25)), 3.0)
 	# "<" and ">" are drawn as triangles (fonts may lack arrow glyphs).
 	if label == "<" or label == ">":
 		var d := -1.0 if label == "<" else 1.0
@@ -78,6 +107,15 @@ func _draw() -> void:
 		]), Color(1, 1, 1, 0.85))
 		return
 	var font := ThemeDB.fallback_font
-	var fs := int(radius * 0.42)
+	var fs := int(radius * (0.42 if label.length() > 1 else 0.6))
+	var text_col := Color(1, 1, 1, 0.95 if ready else 0.45)
+	var y := fs * 0.35 - (radius * 0.18 if sub_label != "" else 0.0)
 	var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	draw_string(font, c + Vector2(-w * 0.5, fs * 0.35), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(1, 1, 1, 0.9))
+	draw_string_outline(font, c + Vector2(-w * 0.5, y), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.5))
+	draw_string(font, c + Vector2(-w * 0.5, y), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, text_col)
+	if sub_label != "":
+		var sfs := 11
+		var sw := font.get_string_size(sub_label, HORIZONTAL_ALIGNMENT_LEFT, -1, sfs).x
+		var sp := c + Vector2(-minf(sw, radius * 2.3) * 0.5, radius * 0.45)
+		draw_string_outline(font, sp, sub_label, HORIZONTAL_ALIGNMENT_LEFT, radius * 2.3, sfs, 3, Color(0, 0, 0, 0.7))
+		draw_string(font, sp, sub_label, HORIZONTAL_ALIGNMENT_LEFT, radius * 2.3, sfs, Color(1, 1, 1, 0.85 if ready else 0.5))
