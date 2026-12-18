@@ -9,12 +9,17 @@ enum GameMode { MENU, PLAYING, LEVEL_UP, BOSS_WARNING, GAME_OVER, VICTORY }
 @onready var fx: Node2D = $FX
 @onready var hud: CanvasLayer = $HUD
 @onready var director: Node2D = $Director
+@onready var level_up: CanvasLayer = $LevelUp
+@onready var touch: CanvasLayer = $TouchControls
+
+const XpOrb := preload("res://scripts/fx/xp_orb.gd")
 
 ## HP restored after each cleared wave.
 const WAVE_CLEAR_HEAL := 20
 
 var mode := GameMode.PLAYING
 var _mode_time := 0.0
+var _mode_before_level_up := GameMode.PLAYING
 
 
 func _ready() -> void:
@@ -32,8 +37,14 @@ func _ready() -> void:
 	director.boss_warning.connect(_on_boss_warning)
 	director.boss_spawned.connect(_on_boss_spawned)
 	director.enemy_killed.connect(_on_enemy_killed)
+	level_up.card_chosen.connect(_on_card_chosen)
+	player.skills.mode_started.connect(func(n: String) -> void: hud.banner(n, "Evolution aktiviert!"))
 
 	hud.banner("STAGE %d" % GameState.stage, "Lauf nach rechts!")
+	if GameState.pending_levels > 0:
+		# Level-ups earned at the end of the last stage.
+		await get_tree().create_timer(0.5).timeout
+		_open_level_up()
 
 
 func _process(delta: float) -> void:
@@ -55,6 +66,7 @@ func _on_hit_landed(_target: Node, damage: int, crit: bool) -> void:
 
 func _on_enemy_killed(e: Enemy) -> void:
 	player.add_overdrive(player.stats.overdrive_per_kill)
+	_drop_xp(e.global_position + Vector2(0, -40), int(e.data.xp))
 	if e.type_key == "boss":
 		_on_boss_defeated()
 
@@ -64,6 +76,7 @@ func _on_wave_started(index: int, total: int) -> void:
 
 
 func _on_wave_cleared(_index: int) -> void:
+	_vacuum_orbs()
 	player.heal(WAVE_CLEAR_HEAL)
 	hud.banner("GESCHAFFT", "+%d HP  ·  Weiter nach rechts →" % WAVE_CLEAR_HEAL)
 
@@ -83,6 +96,7 @@ func _on_boss_spawned(boss: Enemy) -> void:
 func _on_boss_defeated() -> void:
 	_set_mode(GameMode.VICTORY)
 	hud.boss = null
+	_vacuum_orbs()
 	GameFeel.shake(16.0)
 	# Dramatic slow motion
 	Engine.time_scale = 0.3
@@ -95,6 +109,58 @@ func _on_player_died() -> void:
 	_set_mode(GameMode.GAME_OVER)
 	await get_tree().create_timer(0.8).timeout
 	hud.overlay("GAME OVER", "Stage %d  ·  Tippen oder J: nochmal" % GameState.stage)
+
+
+# ---------------------------------------------------------------------------
+# XP & level-up
+# ---------------------------------------------------------------------------
+
+func _drop_xp(pos: Vector2, total: int) -> void:
+	var count := clampi(total / 3, 1, 6)
+	for i in count:
+		var orb := XpOrb.new()
+		orb.amount = total / count + (1 if i < total % count else 0)
+		orb.position = pos
+		orb.collected.connect(_on_xp_collected)
+		fx.add_child(orb)
+
+
+## Pulls every orb on the field to the player (after a wave / the boss).
+func _vacuum_orbs() -> void:
+	for orb in fx.get_children():
+		if orb.has_signal("collected"):
+			orb.pull()
+
+
+func _on_xp_collected(amount: int) -> void:
+	GameState.pending_levels += GameState.add_xp(amount)
+	if GameState.pending_levels > 0 and mode in [GameMode.PLAYING, GameMode.BOSS_WARNING]:
+		_open_level_up()
+
+
+func _open_level_up() -> void:
+	_mode_before_level_up = mode
+	_set_mode(GameMode.LEVEL_UP)
+	touch.release_all()
+	for a in ["move_left", "move_right", "attack", "jump", "dash", "special_1", "special_2", "ultimate"]:
+		Input.action_release(a)
+	Engine.time_scale = 1.0
+	get_tree().paused = true
+	level_up.show_cards(GameState.roll_cards())
+
+
+func _on_card_chosen(card: Dictionary) -> void:
+	GameState.apply_card(card)
+	if card.kind == "heal":
+		player.heal(40.0)
+	player.refresh_stats()
+	GameFeel.text_popup(player.global_position + Vector2(0, -120), card.name, Color(1.0, 0.9, 0.5))
+	GameState.pending_levels -= 1
+	if GameState.pending_levels > 0:
+		level_up.show_cards(GameState.roll_cards())
+		return
+	get_tree().paused = false
+	_set_mode(_mode_before_level_up)
 
 
 # ---------------------------------------------------------------------------
@@ -114,6 +180,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _restart(next_stage: bool) -> void:
 	Engine.time_scale = 1.0
+	get_tree().paused = false
 	if next_stage:
 		GameState.stage += 1
 	else:

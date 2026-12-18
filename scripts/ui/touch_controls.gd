@@ -7,8 +7,11 @@ const TouchButton := preload("res://scripts/ui/touch_button.gd")
 ## action, label, radius, color, offset from the bottom-right corner
 const RIGHT_BUTTONS := [
 	["attack", "ATK", 70.0, Color(1.0, 0.45, 0.4), Vector2(-120, -120)],
-	["jump", "JUMP", 52.0, Color(0.6, 0.9, 1.0), Vector2(-260, -90)],
-	["dash", "DASH", 48.0, Color(0.6, 1.0, 0.7), Vector2(-130, -280)],
+	["jump", "JUMP", 52.0, Color(0.6, 0.9, 1.0), Vector2(-265, -85)],
+	["dash", "DASH", 46.0, Color(0.6, 1.0, 0.7), Vector2(-250, -215)],
+	["special_1", "K", 44.0, Color(0.5, 0.75, 1.0), Vector2(-120, -275)],
+	["special_2", "L", 44.0, Color(0.85, 0.6, 1.0), Vector2(-370, -95)],
+	["ultimate", "U", 40.0, Color(1.0, 0.8, 0.3), Vector2(-80, -400)],
 ]
 const LEFT_BUTTONS := [
 	["move_left", "<", 62.0, Color.WHITE, Vector2(100, -110)],
@@ -55,6 +58,12 @@ func _layout() -> void:
 	for b in _left:
 		var off: Vector2 = b.get_meta("offset")
 		b.position = Vector2(0, vp.y) + off - b.size * 0.5
+
+
+## Lets go of every button (used when the game pauses for a level-up).
+func release_all() -> void:
+	for b in _right + _left:
+		b.force_release()
 
 
 func _input(event: InputEvent) -> void:

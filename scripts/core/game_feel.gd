@@ -52,6 +52,16 @@ func damage_number(pos: Vector2, amount: int, crit := false, color := Color.WHIT
 	fx_root.add_child(n)
 
 
+## Floating text (e.g. "Ausgewichen!", "Keine Energie!").
+func text_popup(pos: Vector2, text: String, color := Color.WHITE) -> void:
+	if not fx_root:
+		return
+	var n := DamageNumber.new()
+	n.setup_text(text, color)
+	n.position = pos
+	fx_root.add_child(n)
+
+
 func hit_spark(pos: Vector2, direction: float, color := Color.WHITE, size := 1.0) -> void:
 	if not fx_root:
 		return

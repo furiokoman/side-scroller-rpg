@@ -19,15 +19,22 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 | Springen (Doppelsprung) | W / ↑ / Leertaste | JUMP |
 | Dash (mit i-Frames) | Shift | DASH |
 | 3-Hit-Kombo | J / Linksklick | ATK |
+| Spezial 1 (Projektil/Strahl, Kamehameha: halten) | K | K |
+| Spezial 2 (AoE/Klone/Haki) | L | L |
+| Evolution (bei vollem Overdrive) | U | U |
+| Level-up-Karte wählen | 1 / 2 / 3 oder A/D + J | Karte antippen |
 | Neustart | R | – |
 
 ## Projektstruktur
 
 ```
 data/player_data.gd        Alle Spieler-Werte + Kombo-Daten (Balancing hier)
+data/skill_data.gd         Pfade, Skills, Upgrade-Karten, Evolutionen, Fusionen (neue Fähigkeiten hier eintragen)
 scenes/                    main, player, training_dummy
 scripts/core/              Autoloads: GameInput (Tastenbelegung), GameFeel (Hitstop, Shake, FX)
-scripts/player/player.gd   Bewegung, Sprung, Dash, Kombo, Zeichnen der Figur
+scripts/player/player.gd   Bewegung, Sprung, Dash, Kombo, Schadensformel, Zeichnen der Figur
+scripts/player/skills.gd   K / L / U, Evolutions-Modi, passive Auren
+scripts/core/game_state.gd Stage, Level, XP, Build (bleibt über Stages erhalten)
 data/enemy_data.gd         Gegnerwerte + Stage-Ablauf (Wellen, Boss)
 scripts/enemies/           Gegner, Boss, Projektile (Schnittstelle: take_hit(damage, knockback, crit))
 scripts/fx/                Schadenszahlen, Treffer-Funken, Afterimages, Kamera-Shake
@@ -40,5 +47,16 @@ scripts/world/             Stage-Geometrie, Wellen-Director (Arena-Lock), Parall
 
 1. ✅ Grundgerüst & Kampf (Bewegung, Sprung, Dash, Kombo, Game Feel, Touch, Web-Deploy)
 2. ✅ Gegner & Stage (3 Gegnertypen, Wellen, Boss, HP/Energy/Overdrive)
-3. Level-up & Evolutionen (4 Pfade, Karten-Auswahl, Evolutionen, Fusionen)
+3. ✅ Level-up & Evolutionen (4 Pfade, Karten-Auswahl, Evolutionen, Fusionen)
 4. Feinschliff (Grafik, Sound, Menüs)
+
+## Level-up-System
+
+Gegner lassen grüne Essenz-Orbs fallen. Bei jedem Level-up pausiert das Spiel und du wählst 1 von 3 Karten.
+Karten gehören zu 4 Pfaden (Schwert/Bleach, Energie/Dragon Ball, Technik/Naruto, Kraft/One Piece):
+
+- **Passiv**: Werte-Boni (bis Stufe 3)
+- **Aktiv**: belegt K oder L (Getsuga Tensho, Kamehameha, Rasengan, Aura-Schub, Schattendoppelgänger, Königshaki)
+- **Technik**: Shunpo (Dash schneidet), Rüstungshaki (3. Kombo-Treffer doppelt)
+- **Evolution** (ab 3 Karten in einem Pfad): Bankai, Super-Saiyajin, Sage-Modus, Gear-Modus, per U aktivieren
+- **Fusion** (zwei Pfade auf Stufe 2, seltene Karte): Getsuga-Kamehameha, Haki-Doppelgänger, Shunpo-Rasengan, Super-Gear

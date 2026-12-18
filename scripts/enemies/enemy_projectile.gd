@@ -54,11 +54,9 @@ func reflect() -> void:
 
 func _hit_enemies() -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
-		if e.ai == e.AI.DEAD:
+		if not e.has_method("hurtbox_rect") or e.ai == e.AI.DEAD:
 			continue
-		var sz: Vector2 = e.data.size
-		var r := Rect2(e.global_position + Vector2(-sz.x * 0.5, -sz.y), sz)
-		if r.intersects(_rect()):
+		if e.hurtbox_rect().intersects(_rect()):
 			e.take_hit(damage * 2, knockback, false)
 			GameFeel.hit_spark(global_position, signf(velocity.x), Color(0.6, 0.9, 1.0))
 			queue_free()

@@ -18,6 +18,13 @@ func setup(amount: int, crit: bool, color := Color.WHITE) -> void:
 	z_index = 100
 
 
+func setup_text(text: String, color: Color) -> void:
+	_text = text
+	_color = color
+	_velocity = Vector2(0, -90)
+	z_index = 100
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	position += _velocity * delta
