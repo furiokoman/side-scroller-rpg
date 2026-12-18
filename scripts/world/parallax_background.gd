@@ -5,6 +5,14 @@ extends Node2D
 
 var _seed_peaks: Array[float] = []
 
+## One color set per stage (cycles): sky top, sky bottom, far, mid, near, moon.
+const PALETTES := [
+	[Color(0.08, 0.07, 0.2), Color(0.55, 0.25, 0.35), Color(0.2, 0.13, 0.28), Color(0.14, 0.09, 0.2), Color(0.09, 0.06, 0.13), Color(1.0, 0.95, 0.85)],
+	[Color(0.02, 0.05, 0.12), Color(0.15, 0.3, 0.45), Color(0.1, 0.18, 0.28), Color(0.06, 0.12, 0.2), Color(0.04, 0.07, 0.12), Color(0.85, 0.95, 1.0)],
+	[Color(0.3, 0.12, 0.1), Color(0.95, 0.55, 0.25), Color(0.45, 0.2, 0.18), Color(0.3, 0.12, 0.12), Color(0.16, 0.07, 0.07), Color(1.0, 0.85, 0.5)],
+	[Color(0.05, 0.1, 0.08), Color(0.3, 0.45, 0.3), Color(0.12, 0.22, 0.15), Color(0.08, 0.15, 0.1), Color(0.04, 0.09, 0.06), Color(0.95, 1.0, 0.85)],
+]
+
 
 func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
@@ -22,21 +30,23 @@ func _draw() -> void:
 	var cam := get_viewport().get_camera_2d()
 	var cam_x := cam.get_screen_center_position().x if cam else 0.0
 
-	# Sky gradient (dusk)
-	var top := Color(0.08, 0.07, 0.2)
-	var bottom := Color(0.55, 0.25, 0.35)
+	var pal: Array = PALETTES[(GameState.stage - 1) % PALETTES.size()]
+	# Sky gradient
+	var top: Color = pal[0]
+	var bottom: Color = pal[1]
 	var bands := 24
 	for i in bands:
 		var y0 := size.y * i / bands
 		draw_rect(Rect2(0, y0, size.x, size.y / bands + 1), top.lerp(bottom, float(i) / bands))
 
 	# Moon
-	draw_circle(Vector2(size.x * 0.78 - cam_x * 0.02, size.y * 0.22), 46, Color(1.0, 0.95, 0.85, 0.9))
-	draw_circle(Vector2(size.x * 0.78 - cam_x * 0.02, size.y * 0.22), 70, Color(1.0, 0.9, 0.8, 0.08))
+	var moon: Color = pal[5]
+	draw_circle(Vector2(size.x * 0.78 - cam_x * 0.02, size.y * 0.22), 46, Color(moon, 0.9))
+	draw_circle(Vector2(size.x * 0.78 - cam_x * 0.02, size.y * 0.22), 70, Color(moon, 0.08))
 
-	_mountains(size, cam_x * 0.1, size.y * 0.62, 260.0, 160.0, Color(0.2, 0.13, 0.28), 0)
-	_mountains(size, cam_x * 0.25, size.y * 0.72, 180.0, 110.0, Color(0.14, 0.09, 0.2), 16)
-	_rooftops(size, cam_x * 0.5, size.y * 0.82, Color(0.09, 0.06, 0.13))
+	_mountains(size, cam_x * 0.1, size.y * 0.62, 260.0, 160.0, pal[2], 0)
+	_mountains(size, cam_x * 0.25, size.y * 0.72, 180.0, 110.0, pal[3], 16)
+	_rooftops(size, cam_x * 0.5, size.y * 0.82, pal[4])
 
 
 ## Jagged mountain silhouette that repeats endlessly.

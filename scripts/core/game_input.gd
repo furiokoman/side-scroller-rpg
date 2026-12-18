@@ -18,6 +18,8 @@ const BINDINGS := {
 	"special_2":  [KEY_L],
 	"ultimate":   [KEY_U],
 	"restart":    [KEY_R],
+	"pause":      [KEY_ESCAPE, KEY_P],
+	"mute":       [KEY_M],
 }
 
 

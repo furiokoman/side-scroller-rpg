@@ -1,4 +1,4 @@
-# Side Scroller RPG
+# Spirit Clash (Side Scroller RPG)
 
 Lineares 2D-Side-Scrolling-Action-RPG (inspiriert von *Bleach Training*),
 das Kräfte aus Bleach, Dragon Ball, Naruto und One Piece mischt.
@@ -23,7 +23,9 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 | Spezial 2 (AoE/Klone/Haki) | L | L |
 | Evolution (bei vollem Overdrive) | U | U |
 | Level-up-Karte wählen | 1 / 2 / 3 oder A/D + J | Karte antippen |
-| Neustart | R | – |
+| Pause | Esc / P | II oben rechts |
+| Ton an/aus | M | im Pausemenü |
+| Neustart | R | im Pausemenü |
 
 ## Projektstruktur
 
@@ -31,7 +33,7 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 data/player_data.gd        Alle Spieler-Werte + Kombo-Daten (Balancing hier)
 data/skill_data.gd         Pfade, Skills, Upgrade-Karten, Evolutionen, Fusionen (neue Fähigkeiten hier eintragen)
 scenes/                    main, player, training_dummy
-scripts/core/              Autoloads: GameInput (Tastenbelegung), GameFeel (Hitstop, Shake, FX)
+scripts/core/              Autoloads: GameInput (Tasten), GameFeel (Hitstop, Shake, FX), GameState, Sfx (Sounds per Code)
 scripts/player/player.gd   Bewegung, Sprung, Dash, Kombo, Schadensformel, Zeichnen der Figur
 scripts/player/skills.gd   K / L / U, Evolutions-Modi, passive Auren
 scripts/core/game_state.gd Stage, Level, XP, Build (bleibt über Stages erhalten)
@@ -48,7 +50,7 @@ scripts/world/             Stage-Geometrie, Wellen-Director (Arena-Lock), Parall
 1. ✅ Grundgerüst & Kampf (Bewegung, Sprung, Dash, Kombo, Game Feel, Touch, Web-Deploy)
 2. ✅ Gegner & Stage (3 Gegnertypen, Wellen, Boss, HP/Energy/Overdrive)
 3. ✅ Level-up & Evolutionen (4 Pfade, Karten-Auswahl, Evolutionen, Fusionen)
-4. Feinschliff (Grafik, Sound, Menüs)
+4. ✅ Feinschliff (Titelmenü, Pause, synthetische Sounds, Stage-Farbpaletten, Statistik)
 
 ## Level-up-System
 

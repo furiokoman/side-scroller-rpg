@@ -11,6 +11,7 @@ enum GameMode { MENU, PLAYING, LEVEL_UP, BOSS_WARNING, GAME_OVER, VICTORY }
 @onready var director: Node2D = $Director
 @onready var level_up: CanvasLayer = $LevelUp
 @onready var touch: CanvasLayer = $TouchControls
+@onready var menu: CanvasLayer = $Menu
 
 const XpOrb := preload("res://scripts/fx/xp_orb.gd")
 
@@ -38,6 +39,15 @@ func _ready() -> void:
 	director.boss_spawned.connect(_on_boss_spawned)
 	director.enemy_killed.connect(_on_enemy_killed)
 	level_up.card_chosen.connect(_on_card_chosen)
+	menu.start_pressed.connect(_on_start_pressed)
+	menu.resume_pressed.connect(func() -> void: _set_paused(false))
+	menu.restart_pressed.connect(func() -> void: _restart(false))
+	menu.pause_requested.connect(func() -> void: _set_paused(true))
+	if GameState.show_title:
+		_set_mode(GameMode.MENU)
+		menu.open("title")
+		get_tree().paused = true
+		return
 	player.skills.mode_started.connect(func(n: String) -> void: hud.banner(n, "Evolution aktiviert!"))
 
 	hud.banner("STAGE %d" % GameState.stage, "Lauf nach rechts!")
@@ -49,6 +59,38 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_mode_time += delta
+
+
+func _on_start_pressed() -> void:
+	GameState.show_title = false
+	menu.close()
+	get_tree().paused = false
+	_set_mode(GameMode.PLAYING)
+	Sfx.play("levelup", 1.0)
+	hud.banner("STAGE %d" % GameState.stage, "Lauf nach rechts!")
+
+
+## Pause menu (Esc / P / II button). Only while actually playing.
+func _set_paused(on: bool) -> void:
+	if on:
+		if mode not in [GameMode.PLAYING, GameMode.BOSS_WARNING] or get_tree().paused:
+			return
+		touch.release_all()
+		_release_actions()
+		Engine.time_scale = 1.0
+		get_tree().paused = true
+		menu.open("pause")
+		Sfx.play("pick", 1.0)
+	else:
+		if menu.screen != "pause":
+			return
+		menu.close()
+		get_tree().paused = false
+
+
+func _release_actions() -> void:
+	for a in ["move_left", "move_right", "attack", "jump", "dash", "special_1", "special_2", "ultimate"]:
+		Input.action_release(a)
 
 
 func _set_mode(m: GameMode) -> void:
@@ -65,6 +107,8 @@ func _on_hit_landed(_target: Node, damage: int, crit: bool) -> void:
 
 
 func _on_enemy_killed(e: Enemy) -> void:
+	GameState.kills += 1
+	Sfx.play("enemy_die")
 	player.add_overdrive(player.stats.overdrive_per_kill)
 	_drop_xp(e.global_position + Vector2(0, -40), int(e.data.xp))
 	if e.type_key == "boss":
@@ -84,6 +128,7 @@ func _on_wave_cleared(_index: int) -> void:
 func _on_boss_warning() -> void:
 	_set_mode(GameMode.BOSS_WARNING)
 	hud.warning()
+	Sfx.play("warning", 1.0)
 	GameFeel.shake(4.0)
 
 
@@ -102,13 +147,15 @@ func _on_boss_defeated() -> void:
 	Engine.time_scale = 0.3
 	await get_tree().create_timer(1.0, true, false, true).timeout
 	Engine.time_scale = 1.0
-	hud.overlay("STAGE %d GESCHAFFT!" % GameState.stage, "Tippen oder J: nächste Stage (stärkere Gegner)")
+	Sfx.play("victory", 1.0)
+	hud.overlay("STAGE %d GESCHAFFT!" % GameState.stage, "Level %d  ·  %d Gegner besiegt  ·  Tippen oder J: nächste Stage" % [GameState.level, GameState.kills])
 
 
 func _on_player_died() -> void:
 	_set_mode(GameMode.GAME_OVER)
+	Sfx.play("gameover", 1.0)
 	await get_tree().create_timer(0.8).timeout
-	hud.overlay("GAME OVER", "Stage %d  ·  Tippen oder J: nochmal" % GameState.stage)
+	hud.overlay("GAME OVER", "Stage %d  ·  Level %d  ·  %d Gegner  ·  Tippen oder J: nochmal" % [GameState.stage, GameState.level, GameState.kills])
 
 
 # ---------------------------------------------------------------------------
@@ -133,6 +180,7 @@ func _vacuum_orbs() -> void:
 
 
 func _on_xp_collected(amount: int) -> void:
+	Sfx.play("orb")
 	GameState.pending_levels += GameState.add_xp(amount)
 	if GameState.pending_levels > 0 and mode in [GameMode.PLAYING, GameMode.BOSS_WARNING]:
 		_open_level_up()
@@ -142,14 +190,15 @@ func _open_level_up() -> void:
 	_mode_before_level_up = mode
 	_set_mode(GameMode.LEVEL_UP)
 	touch.release_all()
-	for a in ["move_left", "move_right", "attack", "jump", "dash", "special_1", "special_2", "ultimate"]:
-		Input.action_release(a)
+	_release_actions()
 	Engine.time_scale = 1.0
 	get_tree().paused = true
+	Sfx.play("levelup", 1.0)
 	level_up.show_cards(GameState.roll_cards())
 
 
 func _on_card_chosen(card: Dictionary) -> void:
+	Sfx.play("pick", 1.0)
 	GameState.apply_card(card)
 	if card.kind == "heal":
 		player.heal(40.0)
@@ -168,6 +217,12 @@ func _on_card_chosen(card: Dictionary) -> void:
 # ---------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		_set_paused(true)
+		return
+	if event.is_action_pressed("mute"):
+		Sfx.toggle_mute()
+		return
 	if event.is_action_pressed("restart"):
 		_restart(false)
 		return

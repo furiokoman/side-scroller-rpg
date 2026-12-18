@@ -82,6 +82,7 @@ func _pay(skill: Dictionary, cost_key := "cost") -> bool:
 	var cost: float = skill[cost_key]
 	if player.energy < cost:
 		GameFeel.text_popup(player.global_position + Vector2(0, -110), "Keine Energie!", Color(0.5, 0.7, 1.0))
+		Sfx.play("no", 1.0)
 		return false
 	player.energy -= cost
 	return true
@@ -102,11 +103,14 @@ func _use_k(id: String) -> void:
 	var origin: Vector2 = player.global_position + Vector2(f * 30.0, -48.0)
 	match id:
 		"energy_shot":
+			Sfx.play("shot")
 			_projectile("shot", origin, Vector2(f * 950.0, 0), s.damage, false, 0.9)
 		"getsuga":
+			Sfx.play("wave")
 			_projectile("getsuga", origin, Vector2(f * 820.0, 0), s.damage, true, 1.1)
 			GameFeel.shake(4.0)
 		"rasengan":
+			Sfx.play("aura", 1.6)
 			var p := _projectile("rasengan", origin, Vector2(f * 420.0, 0), s.damage, true, 0.9)
 			p.explode_damage = s.explode_damage
 			p.tick_rate = 0.09
@@ -127,6 +131,7 @@ func _release_kamehameha() -> void:
 	if t < 0.25:
 		# Tap: quick ki blast
 		if _pay(s):
+			Sfx.play("shot", 1.3)
 			_projectile("ki", origin, Vector2(f * 1000.0, 0), s.damage, false, 0.9)
 			k_cd_max = _cooldown(s.cd)
 			k_cd = k_cd_max
@@ -159,6 +164,7 @@ func _beam(origin: Vector2, f: float, length: float, height: float, dmg: float, 
 	for e in alive_enemies():
 		if rect.intersects(e.hurtbox_rect()):
 			player.deal_damage(e, dmg, Vector2(f * 400.0, -150.0), "skill")
+	Sfx.play("beam")
 	var fx := BeamFx.new()
 	fx.position = origin
 	fx.facing = f
@@ -192,6 +198,7 @@ func _use_l(id: String) -> void:
 				if p.global_position.distance_to(center) < s.radius * player.stat("explosion_mult") + 60.0:
 					p.reflect()
 		"clones":
+			Sfx.play("dash", 1.4)
 			var n := int(player.stat("clone_count"))
 			for i in n:
 				_spawn_clone(s.duration, (i - (n - 1) * 0.5) * 60.0)
@@ -208,6 +215,7 @@ func explode(center: Vector2, radius: float, dmg: float, color: Color, push := 4
 		if c.distance_to(center) <= r + 20.0:
 			var dir: float = signf(c.x - center.x) if c.x != center.x else player.facing
 			player.deal_damage(e, dmg, Vector2(dir * push, -220.0), "skill")
+	Sfx.play("explosion")
 	var ring := RingFx.new()
 	ring.position = center
 	ring.radius = r
@@ -236,6 +244,7 @@ func _haoshoku(s: Dictionary) -> void:
 	GameFeel.fx_root.add_child(ring)
 	GameFeel.shake(10.0)
 	GameFeel.hitstop(0.08)
+	Sfx.play("aura", 0.6)
 
 
 func _spawn_clone(duration: float, offset: float) -> Node2D:
@@ -275,6 +284,7 @@ func _try_ultimate() -> void:
 		"super_saiyan":
 			player.energy = player.stats.max_energy
 	player.refresh_stats()
+	Sfx.play("aura", 1.0)
 	mode_started.emit(m.name)
 
 
