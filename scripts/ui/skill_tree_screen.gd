@@ -36,6 +36,7 @@ func open() -> void:
 	is_open = true
 	visible = true
 	_t = 0.0
+	_flash.clear()   # pop times are relative to _t, which just reset
 	# Start on something learnable, if anything is.
 	for u: Dictionary in SkillData.UPGRADES:
 		if GameState.can_learn(u):
@@ -250,7 +251,9 @@ func _draw_node(u: Dictionary, r: Rect2, col: Color) -> void:
 	# Pop after learning
 	var pop := 0.0
 	if _flash.has(u.id):
-		pop = maxf(0.0, 0.25 - (_t - float(_flash[u.id]))) * 16.0
+		var age := _t - float(_flash[u.id])
+		if age >= 0.0 and age < 0.25:
+			pop = (0.25 - age) * 16.0
 	var rr := r.grow(pop)
 	_canvas.draw_rect(rr, bg)
 	var border := Color(1, 1, 1, 0.15)

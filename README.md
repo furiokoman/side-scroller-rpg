@@ -52,6 +52,14 @@ scripts/world/             Stage-Geometrie, Wellen-Director (Arena-Lock), Parall
 3. ✅ Level-up & Evolutionen (4 Skillbäume, Evolutionen, Fusionen)
 4. ✅ Feinschliff (Titelmenü, Pause, synthetische Sounds, Stage-Farbpaletten, Statistik)
 
+## Stages
+
+Stage 1 ist handgebaut. Ab Stage 2 wird jede Stage aus ihrer Nummer erzeugt
+(`EnemyData.layout`): länger, mehr Wellen, mehr und härtere Gegner, eigene Plattformen.
+Vier Kulissen wechseln sich ab (Nachtdorf, Hafen im Nebel, Wüstenfestung, Waldtempel),
+jede mit eigenem Boss-Namen und eigener Farbe (`EnemyData.THEMES`).
+Gegner erscheinen immer innerhalb der Arena und können sie nicht verlassen.
+
 ## Fortschritt
 
 Level, Skillpunkte und Skillbaum bleiben erhalten, wenn du stirbst: der nächste Run startet

@@ -29,12 +29,17 @@ var _walls: Array[Node] = []
 var _in_arena := false
 var _boss_started := false
 var _boss_warning_t := -1.0
+var _layout: Dictionary
+
+
+func _ready() -> void:
+	_layout = EnemyData.layout(GameState.stage)
 
 
 func _physics_process(delta: float) -> void:
 	if delta <= 0.0 or not is_instance_valid(player):
 		return
-	var waves: Array = EnemyData.STAGE.waves
+	var waves: Array = _layout.waves
 
 	# Trigger the next wave / boss when the player reaches its position.
 	if not _in_arena:
@@ -42,7 +47,7 @@ func _physics_process(delta: float) -> void:
 			var w: Dictionary = waves[_next_wave]
 			if player.global_position.x >= w.at:
 				_start_wave(_next_wave)
-		elif not _boss_started and player.global_position.x >= EnemyData.STAGE.boss_at:
+		elif not _boss_started and player.global_position.x >= _layout.boss_at:
 			_start_boss()
 
 	# Staggered spawning
@@ -66,7 +71,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _start_wave(index: int) -> void:
-	var w: Dictionary = EnemyData.STAGE.waves[index]
+	var w: Dictionary = _layout.waves[index]
 	_next_wave = index + 1
 	_lock_arena(w.at)
 	var side: String = w.side
@@ -78,12 +83,12 @@ func _start_wave(index: int) -> void:
 		_spawn_queue.append([key, s])
 		i += 1
 	_spawn_timer = 0.3
-	wave_started.emit(index + 1, EnemyData.STAGE.waves.size())
+	wave_started.emit(index + 1, _layout.waves.size())
 
 
 func _start_boss() -> void:
 	_boss_started = true
-	_lock_arena(EnemyData.STAGE.boss_at)
+	_lock_arena(_layout.boss_at)
 	_boss_warning_t = BOSS_WARNING_TIME
 	boss_warning.emit()
 
@@ -91,6 +96,9 @@ func _start_boss() -> void:
 func _spawn_boss() -> void:
 	var boss: Enemy = BossScript.new()
 	boss.setup("boss", GameState.enemy_mult())
+	var th := EnemyData.theme(GameState.stage)
+	boss.display_name = th.boss
+	boss.modulate = th.boss_tint
 	boss.position = Vector2(_arena_center + _arena_half * 0.6, -500)
 	boss.arena = Vector2(_arena_center - _arena_half, _arena_center + _arena_half)
 	boss.died.connect(_on_enemy_died)
@@ -103,7 +111,10 @@ func _spawn(key: String, side: String) -> void:
 	var e: Enemy = EnemyScript.new()
 	e.setup(key, GameState.enemy_mult())
 	var dir := 1.0 if side == "right" else -1.0
-	e.position = Vector2(_arena_center + dir * (_arena_half + 70.0), -10.0)
+	# Spawn INSIDE the arena near its edge, dropping in from above, so no
+	# enemy is ever outside the walls (the player can't leave either).
+	var inset: float = float(e.data.size.x) * 0.5 + 20.0
+	e.position = Vector2(_arena_center + dir * (_arena_half - inset), -260.0)
 	e.facing = -dir
 	e.arena = Vector2(_arena_center - _arena_half, _arena_center + _arena_half)
 	e.died.connect(_on_enemy_died)

@@ -1,26 +1,24 @@
 extends Node2D
 ## Builds the level geometry from data and draws it procedurally.
-## Step 1 is a training ground; later steps will generate stages with waves.
+## Every stage has its own layout and look (see EnemyData.layout / THEMES).
 
 ## Ground is one long strip; the level is linear, left to right.
-@export var length: float = EnemyData.STAGE.length
-@export var ground_y := 0.0
-
-## Floating platforms to test jumps: Rect2(x, y, width, height)
-const PLATFORMS := [
-	Rect2(700, -170, 220, 24),
-	Rect2(1050, -300, 200, 24),
-	Rect2(2400, -180, 260, 24),
-	Rect2(3300, -200, 200, 24),
-	Rect2(3600, -340, 200, 24),
-]
+## Length and platforms come from EnemyData.layout(stage).
+var length := 5600.0
+var ground_y := 0.0
+var platforms: Array = []
+var _theme: Dictionary
 
 
 func _ready() -> void:
+	var lay := EnemyData.layout(GameState.stage)
+	length = lay.length
+	platforms = lay.platforms
+	_theme = EnemyData.theme(GameState.stage)
 	_add_solid(Rect2(0, ground_y, length, 400))           # ground
 	_add_solid(Rect2(-200, ground_y - 2000, 200, 2400))   # left wall
 	_add_solid(Rect2(length, ground_y - 2000, 200, 2400)) # right wall
-	for r: Rect2 in PLATFORMS:
+	for r: Rect2 in platforms:
 		_add_solid(r, true)
 
 
@@ -40,8 +38,10 @@ func _add_solid(r: Rect2, one_way := false) -> void:
 
 func _draw() -> void:
 	# Ground
-	draw_rect(Rect2(-200, ground_y, length + 400, 400), Color(0.16, 0.12, 0.14))
-	draw_rect(Rect2(-200, ground_y, length + 400, 8), Color(0.45, 0.32, 0.3))
+	var ground: Color = _theme.ground
+	var edge: Color = _theme.edge
+	draw_rect(Rect2(-200, ground_y, length + 400, 400), ground)
+	draw_rect(Rect2(-200, ground_y, length + 400, 8), edge)
 	# Stone tiles
 	var x := 0.0
 	while x < length:
@@ -52,6 +52,6 @@ func _draw() -> void:
 		draw_line(Vector2(m, ground_y), Vector2(m, ground_y - 40), Color(0.6, 0.5, 0.45), 3.0)
 		draw_string(ThemeDB.fallback_font, Vector2(m + 6, ground_y - 28), "%dm" % (m / 50), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.8, 0.7, 0.6))
 	# Platforms
-	for r: Rect2 in PLATFORMS:
-		draw_rect(r, Color(0.3, 0.2, 0.22))
-		draw_rect(Rect2(r.position, Vector2(r.size.x, 5)), Color(0.6, 0.45, 0.4))
+	for r: Rect2 in platforms:
+		draw_rect(r, ground.lightened(0.15))
+		draw_rect(Rect2(r.position, Vector2(r.size.x, 5)), edge.lightened(0.2))

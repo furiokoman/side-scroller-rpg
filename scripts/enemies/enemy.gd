@@ -26,7 +26,8 @@ var stunned := 0.0          # extra stun from skills (Haki etc.)
 ## Arena bounds (x = left, y = right). Once inside, the enemy can't leave,
 ## so knockback never pushes it off-screen.
 var arena := Vector2(-INF, INF)
-var _entered_arena := false
+## Shown name (the boss name changes per stage).
+var display_name := ""
 
 var _t := 0.0               # time in current AI state
 var _poise_left := 0.0
@@ -43,6 +44,8 @@ func setup(key: String, mult: float) -> void:
 	type_key = key
 	data = EnemyData.TYPES[key]
 	level_mult = mult
+	if display_name == "":
+		display_name = data.name
 
 
 func _ready() -> void:
@@ -132,6 +135,7 @@ func _physics_process(delta: float) -> void:
 		if is_on_floor():
 			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 		move_and_slide()
+		_keep_in_arena()
 		if _death_t > 0.6:
 			_death_burst()
 			queue_free()
@@ -154,12 +158,11 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+## Enemies can never leave the arena: hard clamp after every move
+## (walking, knockback, separation, death flight).
 func _keep_in_arena() -> void:
 	var margin: float = data.size.x * 0.5
 	var x := global_position.x
-	if not _entered_arena:
-		_entered_arena = x > arena.x + margin and x < arena.y - margin
-		return
 	if x < arena.x + margin or x > arena.y - margin:
 		global_position.x = clampf(x, arena.x + margin, arena.y - margin)
 		velocity.x = 0.0
