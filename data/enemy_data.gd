@@ -66,3 +66,74 @@ const STAGE := {
 	],
 	"boss_at": 4900.0,
 }
+
+
+## Look and boss name per stage (cycles every 4 stages). Palette index
+## matches parallax_background.gd PALETTES.
+const THEMES := [
+	{"name": "Nachtdorf", "boss": "Hollow-Kommandant", "skyline": "roofs",
+	 "ground": Color(0.16, 0.12, 0.14), "edge": Color(0.45, 0.32, 0.3), "boss_tint": Color(1, 1, 1)},
+	{"name": "Hafen im Nebel", "boss": "Meereskaiser", "skyline": "masts",
+	 "ground": Color(0.1, 0.13, 0.17), "edge": Color(0.35, 0.45, 0.5), "boss_tint": Color(0.6, 0.85, 1.0)},
+	{"name": "Wüstenfestung", "boss": "Sandkönig", "skyline": "towers",
+	 "ground": Color(0.3, 0.2, 0.12), "edge": Color(0.75, 0.55, 0.3), "boss_tint": Color(1.0, 0.8, 0.45)},
+	{"name": "Waldtempel", "boss": "Waldwächter", "skyline": "pines",
+	 "ground": Color(0.1, 0.14, 0.1), "edge": Color(0.35, 0.5, 0.3), "boss_tint": Color(0.6, 1.0, 0.6)},
+]
+
+## Stage 1 platforms (hand-made). Later stages are generated.
+const STAGE1_PLATFORMS := [
+	Rect2(700, -170, 220, 24),
+	Rect2(1050, -300, 200, 24),
+	Rect2(2400, -180, 260, 24),
+	Rect2(3300, -200, 200, 24),
+	Rect2(3600, -340, 200, 24),
+]
+
+
+static func theme(stage: int) -> Dictionary:
+	return THEMES[(stage - 1) % THEMES.size()]
+
+
+## Layout of a stage: length, waves, boss_at, platforms. Stage 1 is the
+## hand-made STAGE; every later stage is generated from its number (same
+## stage = same layout), longer, with more waves and more / tougher enemies.
+static func layout(stage: int) -> Dictionary:
+	if stage <= 1:
+		var l: Dictionary = STAGE.duplicate(true)
+		l.platforms = STAGE1_PLATFORMS
+		return l
+	var rng := RandomNumberGenerator.new()
+	rng.seed = stage * 7919 + 13
+	var extra := mini(stage - 1, 5)
+	var length := 5600.0 + extra * 500.0
+	var boss_at := length - 700.0
+	var wave_count := 4 + mini((stage - 1) / 2, 3)
+	var waves := []
+	var span := (boss_at - 1000.0) - 900.0
+	for i in wave_count:
+		var at := 900.0 + span * i / maxf(wave_count - 1, 1)
+		var n := mini(3 + i + stage / 2, 10)
+		var enemies := []
+		for k in n:
+			var r := rng.randf()
+			var brute_chance := minf(0.08 + stage * 0.03, 0.3)
+			var archer_chance := minf(0.25 + stage * 0.02, 0.4)
+			if i > 0 and r < brute_chance:
+				enemies.append("brute")
+			elif r < brute_chance + archer_chance:
+				enemies.append("archer")
+			else:
+				enemies.append("grunt")
+		var side: String = "right" if i == 0 else ["both", "both", "left", "right"][rng.randi() % 4]
+		waves.append({"at": at, "side": side, "enemies": enemies})
+	var platforms := []
+	var x := 600.0
+	while x < boss_at - 500.0:
+		var w := rng.randf_range(170.0, 280.0)
+		var y := -rng.randf_range(150.0, 230.0)
+		platforms.append(Rect2(x, y, w, 24))
+		if rng.randf() < 0.45:   # a second, higher step
+			platforms.append(Rect2(x + w * 0.6, y - rng.randf_range(120.0, 150.0), rng.randf_range(160.0, 220.0), 24))
+		x += rng.randf_range(450.0, 900.0)
+	return {"length": length, "waves": waves, "boss_at": boss_at, "platforms": platforms}

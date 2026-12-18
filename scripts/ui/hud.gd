@@ -149,7 +149,7 @@ func _on_draw() -> void:
 			_canvas.draw_arc(pp + Vector2(0, -110), 18, -PI / 2, -PI / 2 + TAU * k, 24, Color(0.5, 0.85, 1.0), 4.0)
 
 	# --- Stage label (top center) ---
-	_text(Vector2(vp.x * 0.5, 28), "STAGE %d" % GameState.stage, 18, Color(1, 1, 1, 0.7), true, 4)
+	_text(Vector2(vp.x * 0.5, 28), "STAGE %d  ·  %s" % [GameState.stage, EnemyData.theme(GameState.stage).name], 18, Color(1, 1, 1, 0.7), true, 4)
 
 	# --- Boss bar ---
 	if is_instance_valid(boss) and boss.hp > 0.0:
@@ -158,7 +158,7 @@ func _on_draw() -> void:
 		var bx := maxf((vp.x - w) * 0.5, 260.0)
 		var r := Rect2(bx, 104, w, 16)
 		_bar(r, boss.hp / boss.max_hp, Color(0.75, 0.15, 0.35), _boss_trail)
-		_text(Vector2(bx + w * 0.5, 98), boss.data.name, 18, Color(1.0, 0.8, 0.85), true, 4)
+		_text(Vector2(bx + w * 0.5, 98), boss.display_name, 18, Color(1.0, 0.8, 0.85), true, 4)
 
 	# --- Combo counter (right side) ---
 	if _hits >= 2:

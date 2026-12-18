@@ -31,6 +31,7 @@ func _ready() -> void:
 	hud.player = player
 	director.player = player
 	director.camera = camera
+	camera.limit_right = int(EnemyData.layout(GameState.stage).length) + 40
 
 	player.hit_landed.connect(_on_hit_landed)
 	player.died.connect(_on_player_died)
@@ -58,7 +59,7 @@ func _ready() -> void:
 		return
 	player.skills.mode_started.connect(func(n: String) -> void: hud.banner(n, "Evolution aktiviert!"))
 
-	hud.banner("STAGE %d" % GameState.stage, "Lauf nach rechts!")
+	hud.banner("STAGE %d" % GameState.stage, EnemyData.theme(GameState.stage).name + "  ·  Lauf nach rechts!")
 
 
 func _process(delta: float) -> void:
@@ -75,7 +76,7 @@ func _on_start_pressed() -> void:
 	get_tree().paused = false
 	_set_mode(GameMode.PLAYING)
 	Sfx.play("levelup", 1.0)
-	hud.banner("STAGE %d" % GameState.stage, "Lauf nach rechts!")
+	hud.banner("STAGE %d" % GameState.stage, EnemyData.theme(GameState.stage).name + "  ·  Lauf nach rechts!")
 
 
 ## Pause menu (Esc / P / II button). Only while actually playing.

@@ -46,7 +46,15 @@ func _draw() -> void:
 
 	_mountains(size, cam_x * 0.1, size.y * 0.62, 260.0, 160.0, pal[2], 0)
 	_mountains(size, cam_x * 0.25, size.y * 0.72, 180.0, 110.0, pal[3], 16)
-	_rooftops(size, cam_x * 0.5, size.y * 0.82, pal[4])
+	match String(EnemyData.theme(GameState.stage).skyline):
+		"masts":
+			_masts(size, cam_x * 0.5, size.y * 0.82, pal[4])
+		"towers":
+			_towers(size, cam_x * 0.5, size.y * 0.82, pal[4])
+		"pines":
+			_pines(size, cam_x * 0.5, size.y * 0.82, pal[4])
+		_:
+			_rooftops(size, cam_x * 0.5, size.y * 0.82, pal[4])
 
 
 ## Jagged mountain silhouette that repeats endlessly.
@@ -86,3 +94,70 @@ func _rooftops(size: Vector2, scroll: float, base_y: float, color: Color) -> voi
 		# Lit windows
 		if r > 0.4:
 			draw_rect(Rect2(x + w * 0.3, base_y - h + 20, 12, 16), Color(1.0, 0.75, 0.4, 0.5))
+
+
+## Harbor: ship hulls with masts and furled sails.
+func _masts(size: Vector2, scroll: float, base_y: float, color: Color) -> void:
+	var spacing := 360.0
+	var start := floori(scroll / spacing) - 1
+	for i in int(size.x / spacing) + 3:
+		var idx := start + i
+		var r := _seed_peaks[posmod(idx * 5, _seed_peaks.size())]
+		var x := idx * spacing - scroll
+		var w := 180.0 + r * 80.0
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(x, base_y - 40), Vector2(x + w, base_y - 40), Vector2(x + w - 30, base_y), Vector2(x + 30, base_y),
+		]), color)
+		draw_rect(Rect2(x, base_y, w, size.y), color)
+		for m in [0.35, 0.7]:
+			var mx: float = x + w * m
+			var mh := 150.0 + r * 70.0
+			draw_rect(Rect2(mx - 3, base_y - 40 - mh, 6, mh), color)
+			draw_rect(Rect2(mx - 30, base_y - 40 - mh * 0.8, 60, 8), color)
+			draw_rect(Rect2(mx - 22, base_y - 40 - mh * 0.5, 44, 7), color)
+		if r > 0.5:
+			draw_circle(Vector2(x + w * 0.85, base_y - 55), 6, Color(1.0, 0.8, 0.45, 0.5))
+
+
+## Desert fortress: blocky towers with battlements.
+func _towers(size: Vector2, scroll: float, base_y: float, color: Color) -> void:
+	var spacing := 280.0
+	var start := floori(scroll / spacing) - 1
+	for i in int(size.x / spacing) + 3:
+		var idx := start + i
+		var r := _seed_peaks[posmod(idx * 7, _seed_peaks.size())]
+		var x := idx * spacing - scroll
+		var w := 90.0 + r * 70.0
+		var h := 110.0 + r * 140.0
+		draw_rect(Rect2(x, base_y - h, w, size.y), color)
+		var bw := w / 5.0
+		for k in 3:
+			draw_rect(Rect2(x + k * bw * 2.0, base_y - h - 14, bw, 14), color)
+		draw_rect(Rect2(x + w, base_y - 50, spacing - w, size.y), color)
+		if r > 0.35:
+			draw_rect(Rect2(x + w * 0.45, base_y - h + 30, 8, 18), Color(1.0, 0.7, 0.35, 0.45))
+
+
+## Forest temple: layered pine trees with an occasional torii gate.
+func _pines(size: Vector2, scroll: float, base_y: float, color: Color) -> void:
+	var spacing := 120.0
+	var start := floori(scroll / spacing) - 1
+	for i in int(size.x / spacing) + 3:
+		var idx := start + i
+		var r := _seed_peaks[posmod(idx * 3 + 1, _seed_peaks.size())]
+		var x := idx * spacing - scroll
+		var h := 120.0 + r * 120.0
+		var w := 50.0 + r * 30.0
+		for k in 3:
+			var ty: float = base_y - h + k * h * 0.28
+			var tw: float = w * (0.55 + k * 0.3)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(x, ty), Vector2(x + tw, ty + h * 0.4), Vector2(x - tw, ty + h * 0.4),
+			]), color)
+		draw_rect(Rect2(x - 6, base_y - 20, 12, size.y), color)
+		if posmod(idx, 9) == 4:   # torii gate
+			var gx := x + 50.0
+			draw_rect(Rect2(gx, base_y - 110, 10, size.y), Color(0.55, 0.15, 0.12))
+			draw_rect(Rect2(gx + 90, base_y - 110, 10, size.y), Color(0.55, 0.15, 0.12))
+			draw_rect(Rect2(gx - 20, base_y - 122, 140, 12), Color(0.6, 0.17, 0.13))
+			draw_rect(Rect2(gx - 5, base_y - 95, 110, 7), Color(0.55, 0.15, 0.12))
