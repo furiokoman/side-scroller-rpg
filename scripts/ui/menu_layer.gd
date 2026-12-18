@@ -9,10 +9,12 @@ signal resume_pressed
 signal restart_pressed
 signal pause_requested
 signal tree_requested
+signal wipe_pressed
 
 var screen := ""            # "", "title", "pause"
 var _t := 0.0
 var _canvas: Control
+var _wipe_armed := 0.0       # >0: next tap on "wipe" really deletes
 var _buttons := {}          # id -> Rect2 (rebuilt every draw)
 var _pause_btn := Rect2()
 
@@ -37,6 +39,7 @@ func close() -> void:
 
 
 func _process(delta: float) -> void:
+	_wipe_armed = maxf(0.0, _wipe_armed - delta)
 	_t += delta
 	_canvas.queue_redraw()
 
@@ -87,6 +90,12 @@ func _press(id: String) -> void:
 			Sfx.toggle_mute()
 		"tree":
 			tree_requested.emit()
+		"wipe":
+			if _wipe_armed > 0.0:
+				_wipe_armed = 0.0
+				wipe_pressed.emit()
+			else:
+				_wipe_armed = 3.0
 
 
 func _text(pos: Vector2, text: String, size: int, color: Color, outline := 6) -> void:
@@ -138,16 +147,18 @@ func _draw_title(vp: Vector2) -> void:
 	_text(Vector2(vp.x * 0.5, cy + bob), "SPIRIT CLASH", 78, Color(1.0, 0.85, 0.35), 12)
 	_text(Vector2(vp.x * 0.5, cy + 46), "Schwert · Energie · Technik · Kraft", 24, Color(0.9, 0.9, 1.0), 5)
 
+	if GameState.has_progress():
+		_text(Vector2(vp.x * 0.5, cy + 84), "Run %d  ·  Level %d  ·  Rekord: Stage %d" % [GameState.runs, GameState.level, GameState.best_stage], 20, Color(0.6, 1.0, 0.7), 4)
 	var a := 0.55 + 0.45 * sin(_t * 4.0)
 	var touch := DisplayServer.is_touchscreen_available()
 	_text(Vector2(vp.x * 0.5, vp.y * 0.62), "Tippen zum Starten (Vollbild)" if touch else "J / Leertaste / Klick zum Starten", 30, Color(1, 1, 1, a), 6)
 
 	var lines := [
 		"Laufen A/D  ·  Springen W  ·  Dash Shift  ·  Kombo J",
-		"Spezial K / L  ·  Evolution U (Overdrive voll)  ·  Pause Esc",
+		"Skills 1-6  ·  Evolution U  ·  Skillbaum Tab  ·  Pause Esc",
 	] if not touch else [
-		"Links: laufen  ·  Rechts: ATK, JUMP, DASH, K, L, U",
-		"Handy quer halten  ·  II oben rechts = Pause",
+		"Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U",
+		"BAUM oben rechts = Skillbaum  ·  II = Pause",
 	]
 	for k in lines.size():
 		_text(Vector2(vp.x * 0.5, vp.y * 0.76 + k * 28), lines[k], 18, Color(0.85, 0.85, 0.95, 0.85), 4)
@@ -156,7 +167,7 @@ func _draw_title(vp: Vector2) -> void:
 func _draw_pause(vp: Vector2) -> void:
 	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0, 0, 0, 0.7))
 	_text(Vector2(vp.x * 0.5, 80), "PAUSE", 56, Color(1, 0.85, 0.4), 10)
-	_text(Vector2(vp.x * 0.5, 116), "Stage %d  ·  Level %d" % [GameState.stage, GameState.level], 20, Color.WHITE, 4)
+	_text(Vector2(vp.x * 0.5, 116), "Stage %d  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d" % [GameState.stage, GameState.level, GameState.runs, GameState.best_stage], 20, Color.WHITE, 4)
 
 	# Build overview: path levels
 	var x := vp.x * 0.5 - 300.0
@@ -188,5 +199,13 @@ func _draw_pause(vp: Vector2) -> void:
 	var tree_label := "Skillbaum" + (" (%d)" % GameState.skill_points if GameState.skill_points > 0 else "")
 	_button("resume", Rect2(bx0, by, bw, 54), "Weiter", Color(0.4, 1.0, 0.6))
 	_button("tree", Rect2(bx0 + (bw + gap), by, bw, 54), tree_label, Color(1.0, 0.85, 0.35))
-	_button("restart", Rect2(bx0 + (bw + gap) * 2.0, by, bw, 54), "Neustart", Color(1.0, 0.45, 0.4))
+	_button("restart", Rect2(bx0 + (bw + gap) * 2.0, by, bw, 54), "Neuer Run", Color(1.0, 0.45, 0.4))
 	_button("sound", Rect2(bx0 + (bw + gap) * 3.0, by, bw, 54), "Ton: " + ("aus" if Sfx.muted else "an"), Color(0.6, 0.8, 1.0))
+	# Small, out of the way: wipe the saved progress (tap twice).
+	var wr := Rect2(vp.x - 230, vp.y - 50, 214, 36)
+	_buttons["wipe"] = wr
+	var armed := _wipe_armed > 0.0
+	_canvas.draw_rect(wr, Color(0.8, 0.2, 0.2, 0.35 if armed else 0.12))
+	_canvas.draw_rect(wr, Color(1.0, 0.4, 0.4, 0.9 if armed else 0.4), false, 2.0)
+	var wl := "Wirklich alles löschen?" if armed else "Fortschritt löschen"
+	_text(Vector2(wr.get_center().x, wr.position.y + 24), wl, 15, Color(1, 0.85, 0.85, 1.0 if armed else 0.6), 3)

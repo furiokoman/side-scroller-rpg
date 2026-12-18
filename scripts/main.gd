@@ -47,6 +47,9 @@ func _ready() -> void:
 	menu.start_pressed.connect(_on_start_pressed)
 	menu.resume_pressed.connect(func() -> void: _set_paused(false))
 	menu.restart_pressed.connect(func() -> void: _restart(false))
+	menu.wipe_pressed.connect(func() -> void:
+		GameState.reset()
+		_restart(false))
 	menu.pause_requested.connect(func() -> void: _set_paused(true))
 	if GameState.show_title:
 		_set_mode(GameMode.MENU)
@@ -160,7 +163,7 @@ func _on_player_died() -> void:
 	_set_mode(GameMode.GAME_OVER)
 	Sfx.play("gameover", 1.0)
 	await get_tree().create_timer(0.8).timeout
-	hud.overlay("GAME OVER", "Stage %d  ·  Level %d  ·  %d Gegner  ·  Tippen oder J: nochmal" % [GameState.stage, GameState.level, GameState.kills])
+	hud.overlay("GAME OVER", "Stage %d  ·  %d Gegner  ·  Level %d und Skillbaum bleiben  ·  Tippen oder J: neuer Run" % [GameState.stage, GameState.kills, GameState.level])
 
 
 # ---------------------------------------------------------------------------
@@ -258,7 +261,7 @@ func _restart(next_stage: bool) -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	if next_stage:
-		GameState.stage += 1
+		GameState.next_stage()
 	else:
-		GameState.reset()
+		GameState.new_run()
 	get_tree().reload_current_scene()

@@ -20,13 +20,42 @@ var flags := {}              # shunpo, armament, fusions ...
 var show_title := true
 ## Run statistics (for the game over screen).
 var kills := 0
+## Meta statistics (saved).
+var runs := 1
+var best_stage := 1
+
+const SAVE_PATH := "user://save.cfg"
+const SAVE_VERSION := 1
+
+
+func _ready() -> void:
+	load_progress()
 
 
 func enemy_mult() -> float:
 	return 1.0 + EnemyData.STAGE_SCALING * (stage - 1)
 
 
+## New run after death / "Neustart": back to stage 1, tree stays.
+func new_run() -> void:
+	best_stage = maxi(best_stage, stage)
+	stage = 1
+	kills = 0
+	runs += 1
+	save_progress()
+
+
+## Stage cleared: go on and remember the record.
+func next_stage() -> void:
+	stage += 1
+	best_stage = maxi(best_stage, stage)
+	save_progress()
+
+
+## Wipes ALL progress (pause menu, needs a second tap).
 func reset() -> void:
+	runs = 1
+	best_stage = 1
 	stage = 1
 	level = 1
 	xp = 0
@@ -37,6 +66,7 @@ func reset() -> void:
 	flags = {}
 	kills = 0
 	build_changed.emit()
+	save_progress()
 
 
 func xp_needed() -> int:
@@ -61,6 +91,7 @@ func add_xp(amount: int) -> int:
 		leveled_up.emit(level)
 	if gained > 0:
 		build_changed.emit()
+		save_progress()
 	return gained
 
 
@@ -129,6 +160,7 @@ func learn(id: String) -> bool:
 		mastery += skill_points
 		skill_points = 0
 	build_changed.emit()
+	save_progress()
 	return true
 
 
@@ -175,3 +207,57 @@ func effective_skill(skill: String) -> String:
 	if skill == "getsuga" and has_flag("getsuga_kamehameha"):
 		return "getsuga_kamehameha"
 	return skill
+
+
+# ---------------------------------------------------------------------------
+# Save / load
+# ---------------------------------------------------------------------------
+
+func save_progress() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("meta", "version", SAVE_VERSION)
+	cfg.set_value("meta", "runs", runs)
+	cfg.set_value("meta", "best_stage", best_stage)
+	cfg.set_value("progress", "level", level)
+	cfg.set_value("progress", "xp", xp)
+	cfg.set_value("progress", "skill_points", skill_points)
+	cfg.set_value("progress", "mastery", mastery)
+	cfg.set_value("progress", "build", build)
+	cfg.set_value("progress", "evolution", evolution)
+	var err := cfg.save(SAVE_PATH)
+	if err != OK:
+		push_warning("Speichern fehlgeschlagen: %d" % err)
+
+
+func load_progress() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) != OK:
+		return
+	runs = int(cfg.get_value("meta", "runs", 1))
+	best_stage = int(cfg.get_value("meta", "best_stage", 1))
+	level = int(cfg.get_value("progress", "level", 1))
+	xp = int(cfg.get_value("progress", "xp", 0))
+	skill_points = int(cfg.get_value("progress", "skill_points", 0))
+	mastery = int(cfg.get_value("progress", "mastery", 0))
+	evolution = String(cfg.get_value("progress", "evolution", ""))
+	build = {}
+	flags = {}
+	var saved: Dictionary = cfg.get_value("progress", "build", {})
+	var refund := 0
+	for id: String in saved:
+		var u := SkillData.find(id)
+		if u.is_empty():
+			refund += int(saved[id])   # node removed in an update: give the points back
+			continue
+		var r := mini(int(saved[id]), int(u.max))
+		refund += int(saved[id]) - r
+		build[id] = r
+		if u.kind in ["modifier", "fusion"]:
+			flags[u.flag] = true
+	skill_points += refund
+	if evolution != "" and not SkillData.MODES.has(evolution):
+		evolution = ""
+
+
+func has_progress() -> bool:
+	return level > 1 or runs > 1 or not build.is_empty()
