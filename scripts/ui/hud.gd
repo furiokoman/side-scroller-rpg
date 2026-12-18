@@ -145,10 +145,12 @@ func _on_draw() -> void:
 
 	# --- Boss bar ---
 	if is_instance_valid(boss) and boss.hp > 0.0:
-		var w := minf(640.0, vp.x - 120.0)
-		var r := Rect2((vp.x - w) * 0.5, 104, w, 16)
+		# Keep clear of the skill list on the left and the pause button.
+		var w := minf(640.0, vp.x - 260.0 - 90.0)
+		var bx := maxf((vp.x - w) * 0.5, 260.0)
+		var r := Rect2(bx, 104, w, 16)
 		_bar(r, boss.hp / boss.max_hp, Color(0.75, 0.15, 0.35), _boss_trail)
-		_text(Vector2(vp.x * 0.5, 98), boss.data.name, 18, Color(1.0, 0.8, 0.85), true, 4)
+		_text(Vector2(bx + w * 0.5, 98), boss.data.name, 18, Color(1.0, 0.8, 0.85), true, 4)
 
 	# --- Combo counter (right side) ---
 	if _hits >= 2:

@@ -5,7 +5,9 @@ extends CanvasLayer
 
 signal card_chosen(card: Dictionary)
 
-const INPUT_DELAY := 0.4   # avoids picking a card by accident while mashing
+## Avoids picking a card by accident while mashing (longer on touch,
+## where the attack finger may still be on the screen).
+var INPUT_DELAY := 0.65 if DisplayServer.is_touchscreen_available() else 0.4
 
 var _cards: Array[Dictionary] = []
 var _rects: Array[Rect2] = []

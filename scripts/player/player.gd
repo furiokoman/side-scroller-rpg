@@ -125,6 +125,7 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 	add_overdrive(final_dmg * stats.overdrive_per_damage_taken)
 	damaged.emit(final_dmg)
 	Sfx.play("hurt")
+	GameInput.vibrate(45)
 	GameFeel.damage_number(global_position + Vector2(0, -100), final_dmg, false, Color(1.0, 0.35, 0.35))
 	GameFeel.shake(6.0)
 	GameFeel.hitstop(0.05)
