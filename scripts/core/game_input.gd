@@ -12,11 +12,15 @@ const BINDINGS := {
 	"jump":       [KEY_W, KEY_UP, KEY_SPACE],
 	"dash":       [KEY_SHIFT],
 	"attack":     [KEY_J, MOUSE_BUTTON_LEFT],
-	# Reserved for the next steps (specials, ultimate). Already mapped so the
-	# keys feel consistent from day one.
-	"special_1":  [KEY_K],
-	"special_2":  [KEY_L],
+	# One key per skill (see SkillData.SKILL_BUTTONS)
+	"skill_1":    [KEY_1, KEY_K],
+	"skill_2":    [KEY_2, KEY_L],
+	"skill_3":    [KEY_3],
+	"skill_4":    [KEY_4],
+	"skill_5":    [KEY_5],
+	"skill_6":    [KEY_6],
 	"ultimate":   [KEY_U],
+	"skill_tree": [KEY_TAB, KEY_B],
 	"restart":    [KEY_R],
 	"pause":      [KEY_ESCAPE, KEY_P],
 	"mute":       [KEY_M],

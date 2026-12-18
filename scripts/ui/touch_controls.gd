@@ -12,9 +12,16 @@ const RIGHT_BUTTONS := [
 	["attack", "ATK", 58.0, Color(1.0, 0.45, 0.4), Vector2(-82, -86)],
 	["jump", "JUMP", 42.0, Color(0.6, 0.9, 1.0), Vector2(-200, -58)],
 	["dash", "DASH", 36.0, Color(0.6, 1.0, 0.7), Vector2(-196, -158)],
-	["special_1", "K", 40.0, Color(0.5, 0.75, 1.0), Vector2(-305, -62)],
-	["special_2", "L", 36.0, Color(0.85, 0.6, 1.0), Vector2(-298, -160)],
-	["ultimate", "U", 34.0, Color(1.0, 0.8, 0.3), Vector2(-400, -110)],
+	["ultimate", "U", 28.0, Color(1.0, 0.8, 0.3), Vector2(-84, -188)],
+	# Skill buttons 1-6 (only shown once learned), two rows of three.
+	["skill_1", "1", 30.0, Color(0.5, 0.75, 1.0), Vector2(-292, -50)],
+	["skill_2", "2", 30.0, Color(0.5, 0.75, 1.0), Vector2(-362, -50)],
+	["skill_3", "3", 30.0, Color(0.5, 0.75, 1.0), Vector2(-432, -50)],
+	["skill_4", "4", 30.0, Color(0.5, 0.75, 1.0), Vector2(-300, -126)],
+	["skill_5", "5", 30.0, Color(0.5, 0.75, 1.0), Vector2(-370, -126)],
+	["skill_6", "6", 30.0, Color(0.5, 0.75, 1.0), Vector2(-440, -126)],
+	# Top right, next to the pause button (positive y = from the top).
+	["skill_tree", "BAUM", 26.0, Color(1.0, 0.85, 0.35), Vector2(-104, 36)],
 ]
 const LEFT_BUTTONS := [
 	["move_left", "<", 54.0, Color.WHITE, Vector2(76, -80)],
@@ -57,19 +64,20 @@ func _layout() -> void:
 	var vp := get_viewport().get_visible_rect().size
 	for b in _right:
 		var off: Vector2 = b.get_meta("offset")
-		b.position = Vector2(vp.x, vp.y) + off - b.size * 0.5
+		var base := Vector2(vp.x, 0.0 if off.y > 0.0 else vp.y)
+		b.position = base + off - b.size * 0.5
 	for b in _left:
 		var off: Vector2 = b.get_meta("offset")
 		b.position = Vector2(0, vp.y) + off - b.size * 0.5
 
 
-## Lets go of every button (used when the game pauses for a level-up).
+## Lets go of every button (used when the game pauses).
 func release_all() -> void:
 	for b in _right + _left:
 		b.force_release()
 
 
-## Shows the equipped skill and its cooldown on K / L / U.
+## Shows learned skills with their cooldowns, U and the skill point badge.
 func _process(_delta: float) -> void:
 	if not visible:
 		return
@@ -78,17 +86,32 @@ func _process(_delta: float) -> void:
 		return
 	var sk = player.skills
 	for b in _right:
-		match b.action:
-			"special_1":
-				var ratio: float = sk.k_ready_ratio()
-				if sk.charge_t >= 0.0:
-					ratio = clampf(sk.charge_t, 0.0, 1.0)
-				b.set_state(SkillData.SKILLS[GameState.effective_k()].name, ratio, sk.charge_t >= 1.0)
-			"special_2":
-				b.set_state(SkillData.SKILLS[GameState.l_skill].name, sk.l_ready_ratio(), false)
-			"ultimate":
-				var mode_name: String = SkillData.MODES[GameState.evolution if GameState.evolution != "" else "overdrive"].name
-				b.set_state(mode_name, player.overdrive / 100.0, player.overdrive >= 100.0 and sk.mode == "")
+		var a: String = b.action
+		if a == "ultimate":
+			var mode_name: String = SkillData.MODES[GameState.evolution if GameState.evolution != "" else "overdrive"].name
+			b.set_state(mode_name, player.overdrive / 100.0, player.overdrive >= 100.0 and sk.mode == "")
+		elif a == "skill_tree":
+			var pts := GameState.skill_points
+			b.set_state(("+%d" % pts) if pts > 0 else "", 1.0, pts > 0)
+		elif a.begins_with("skill_"):
+			var skill := _skill_for(a)
+			b.visible = GameState.has_skill(skill)
+			if not b.visible:
+				continue
+			var eff := GameState.effective_skill(skill)
+			var ratio: float = sk.ready_ratio(skill)
+			var charging: bool = skill == "kamehameha" and sk.charge_t >= 0.0
+			if charging:
+				ratio = clampf(sk.charge_t, 0.0, 1.0)
+			b.color = SkillData.PATHS[SkillData.find(skill).path].color
+			b.set_state(SkillData.SKILLS[eff].name, ratio, charging and sk.charge_t >= 1.0)
+
+
+func _skill_for(action: String) -> String:
+	for d: Array in SkillData.SKILL_BUTTONS:
+		if d[0] == action:
+			return d[1]
+	return ""
 
 
 func _input(event: InputEvent) -> void:

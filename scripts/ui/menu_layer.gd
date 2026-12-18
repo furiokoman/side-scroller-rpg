@@ -8,6 +8,7 @@ signal start_pressed
 signal resume_pressed
 signal restart_pressed
 signal pause_requested
+signal tree_requested
 
 var screen := ""            # "", "title", "pause"
 var _t := 0.0
@@ -70,7 +71,7 @@ func _input(event: InputEvent) -> void:
 						_press(id)
 						return
 		"":
-			if tap_pos.x >= 0.0 and _pause_btn.grow(10).has_point(tap_pos):
+			if tap_pos.x >= 0.0 and not get_tree().paused and _pause_btn.grow(10).has_point(tap_pos):
 				get_viewport().set_input_as_handled()
 				pause_requested.emit()
 
@@ -84,6 +85,8 @@ func _press(id: String) -> void:
 			restart_pressed.emit()
 		"sound":
 			Sfx.toggle_mute()
+		"tree":
+			tree_requested.emit()
 
 
 func _text(pos: Vector2, text: String, size: int, color: Color, outline := 6) -> void:
@@ -107,6 +110,8 @@ func _on_draw() -> void:
 
 	# Small pause button (top right) while playing
 	if screen == "":
+		if get_tree().paused:   # e.g. skill tree open
+			return
 		_pause_btn = Rect2(vp.x - 62, 14, 44, 44)
 		_canvas.draw_rect(_pause_btn, Color(0, 0, 0, 0.35))
 		_canvas.draw_rect(Rect2(_pause_btn.position + Vector2(13, 11), Vector2(6, 22)), Color(1, 1, 1, 0.8))
@@ -164,7 +169,7 @@ func _draw_pause(vp: Vector2) -> void:
 		_canvas.draw_rect(Rect2(bx, y, 140, 56), Color(info.color, 0.2))
 		_canvas.draw_rect(Rect2(bx, y, 140, 6), info.color)
 		_text(Vector2(bx + 70, y + 28), info.short, 18, Color.WHITE, 3)
-		_text(Vector2(bx + 70, y + 50), "Stufe %d" % lvl, 16, info.color.lightened(0.3), 3)
+		_text(Vector2(bx + 70, y + 50), "%d Punkte" % lvl, 16, info.color.lightened(0.3), 3)
 		i += 1
 
 	var names: Array[String] = []
@@ -173,11 +178,15 @@ func _draw_pause(vp: Vector2) -> void:
 		if not u.is_empty():
 			var n := int(GameState.build[id])
 			names.append(u.name + ("" if n == 1 else " x%d" % n))
-	var listing := ", ".join(names) if not names.is_empty() else "Noch keine Karten"
+	var listing := ", ".join(names) if not names.is_empty() else "Noch nichts gelernt"
 	_canvas.draw_multiline_string(ThemeDB.fallback_font, Vector2(x, y + 92), listing, HORIZONTAL_ALIGNMENT_CENTER, 600, 16, 4, Color(0.85, 0.85, 0.95))
 
-	var bw := 200.0
+	var bw := 170.0
+	var gap := 16.0
 	var by := minf(y + 190, vp.y - 80)
-	_button("resume", Rect2(vp.x * 0.5 - bw * 1.5 - 20, by, bw, 54), "Weiter", Color(0.4, 1.0, 0.6))
-	_button("restart", Rect2(vp.x * 0.5 - bw * 0.5, by, bw, 54), "Neustart", Color(1.0, 0.45, 0.4))
-	_button("sound", Rect2(vp.x * 0.5 + bw * 0.5 + 20, by, bw, 54), "Ton: " + ("aus" if Sfx.muted else "an"), Color(0.6, 0.8, 1.0))
+	var bx0 := vp.x * 0.5 - (bw * 4.0 + gap * 3.0) * 0.5
+	var tree_label := "Skillbaum" + (" (%d)" % GameState.skill_points if GameState.skill_points > 0 else "")
+	_button("resume", Rect2(bx0, by, bw, 54), "Weiter", Color(0.4, 1.0, 0.6))
+	_button("tree", Rect2(bx0 + (bw + gap), by, bw, 54), tree_label, Color(1.0, 0.85, 0.35))
+	_button("restart", Rect2(bx0 + (bw + gap) * 2.0, by, bw, 54), "Neustart", Color(1.0, 0.45, 0.4))
+	_button("sound", Rect2(bx0 + (bw + gap) * 3.0, by, bw, 54), "Ton: " + ("aus" if Sfx.muted else "an"), Color(0.6, 0.8, 1.0))

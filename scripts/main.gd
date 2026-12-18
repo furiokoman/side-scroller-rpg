@@ -2,14 +2,14 @@ extends Node2D
 ## Main scene: wires level, player, stage director, camera, FX and UI, and
 ## runs the game state machine.
 
-enum GameMode { MENU, PLAYING, LEVEL_UP, BOSS_WARNING, GAME_OVER, VICTORY }
+enum GameMode { MENU, PLAYING, SKILL_TREE, BOSS_WARNING, GAME_OVER, VICTORY }
 
 @onready var player: CharacterBody2D = $Player
 @onready var camera: Camera2D = $Camera
 @onready var fx: Node2D = $FX
 @onready var hud: CanvasLayer = $HUD
 @onready var director: Node2D = $Director
-@onready var level_up: CanvasLayer = $LevelUp
+@onready var tree: CanvasLayer = $SkillTree
 @onready var touch: CanvasLayer = $TouchControls
 @onready var menu: CanvasLayer = $Menu
 
@@ -20,7 +20,8 @@ const WAVE_CLEAR_HEAL := 20
 
 var mode := GameMode.PLAYING
 var _mode_time := 0.0
-var _mode_before_level_up := GameMode.PLAYING
+var _mode_before_tree := GameMode.PLAYING
+var _tree_closed_at := 0
 
 
 func _ready() -> void:
@@ -38,7 +39,11 @@ func _ready() -> void:
 	director.boss_warning.connect(_on_boss_warning)
 	director.boss_spawned.connect(_on_boss_spawned)
 	director.enemy_killed.connect(_on_enemy_killed)
-	level_up.card_chosen.connect(_on_card_chosen)
+	tree.closed.connect(_close_tree)
+	GameState.build_changed.connect(func() -> void: player.refresh_stats())
+	menu.tree_requested.connect(func() -> void:
+		_set_paused(false)
+		_open_tree())
 	menu.start_pressed.connect(_on_start_pressed)
 	menu.resume_pressed.connect(func() -> void: _set_paused(false))
 	menu.restart_pressed.connect(func() -> void: _restart(false))
@@ -51,14 +56,14 @@ func _ready() -> void:
 	player.skills.mode_started.connect(func(n: String) -> void: hud.banner(n, "Evolution aktiviert!"))
 
 	hud.banner("STAGE %d" % GameState.stage, "Lauf nach rechts!")
-	if GameState.pending_levels > 0:
-		# Level-ups earned at the end of the last stage.
-		await get_tree().create_timer(0.5).timeout
-		_open_level_up()
 
 
 func _process(delta: float) -> void:
 	_mode_time += delta
+	# Polled (not an event) so the touch "BAUM" button works too. Short guard
+	# so the key that closed the tree doesn't reopen it in the same frame.
+	if Input.is_action_just_pressed("skill_tree") and Time.get_ticks_msec() - _tree_closed_at > 300:
+		_open_tree()
 
 
 func _on_start_pressed() -> void:
@@ -89,7 +94,7 @@ func _set_paused(on: bool) -> void:
 
 
 func _release_actions() -> void:
-	for a in ["move_left", "move_right", "attack", "jump", "dash", "special_1", "special_2", "ultimate"]:
+	for a in ["move_left", "move_right", "attack", "jump", "dash", "ultimate"] + _skill_actions():
 		Input.action_release(a)
 
 
@@ -162,7 +167,9 @@ func _on_player_died() -> void:
 # XP & level-up
 # ---------------------------------------------------------------------------
 
-func _drop_xp(pos: Vector2, total: int) -> void:
+func _drop_xp(pos: Vector2, base_xp: int) -> void:
+	# Later stages give more XP, so the tree keeps filling up.
+	var total := int(round(base_xp * GameState.enemy_mult()))
 	var count := clampi(total / 3, 1, 6)
 	for i in count:
 		var orb := XpOrb.new()
@@ -181,36 +188,49 @@ func _vacuum_orbs() -> void:
 
 func _on_xp_collected(amount: int) -> void:
 	Sfx.play("orb")
-	GameState.pending_levels += GameState.add_xp(amount)
-	if GameState.pending_levels > 0 and mode in [GameMode.PLAYING, GameMode.BOSS_WARNING]:
-		_open_level_up()
+	var pts_before := GameState.skill_points
+	var gained := GameState.add_xp(amount)
+	var new_pts := GameState.skill_points - pts_before
+	if gained <= 0:
+		return
+	Sfx.play("levelup", 1.0)
+	GameInput.vibrate(60)
+	player.heal(10.0 * gained)
+	var sub := "Skillbaum: Tab / B" if not DisplayServer.is_touchscreen_available() else "Skillbaum: Taste BAUM"
+	if GameState.tree_complete():
+		hud.banner("LEVEL %d" % GameState.level, "Meisterschaft +%d  ·  mehr Schaden und HP" % gained)
+	else:
+		hud.banner("LEVEL %d" % GameState.level, "+%d Skillpunkte  ·  %s" % [new_pts, sub])
+	GameFeel.text_popup(player.global_position + Vector2(0, -120), "LEVEL UP!", Color(0.6, 1.0, 0.7))
 
 
-func _open_level_up() -> void:
-	_mode_before_level_up = mode
-	_set_mode(GameMode.LEVEL_UP)
+func _skill_actions() -> Array:
+	var out := []
+	for b: Array in SkillData.SKILL_BUTTONS:
+		out.append(b[0])
+	return out
+
+
+## Skill tree overlay (pauses the game). Allowed any time while playing.
+func _open_tree() -> void:
+	if mode not in [GameMode.PLAYING, GameMode.BOSS_WARNING] or get_tree().paused:
+		return
+	_mode_before_tree = mode
+	_set_mode(GameMode.SKILL_TREE)
 	touch.release_all()
 	_release_actions()
 	Engine.time_scale = 1.0
 	get_tree().paused = true
-	Sfx.play("levelup", 1.0)
-	GameInput.vibrate(60)
-	level_up.show_cards(GameState.roll_cards())
+	Sfx.play("pick", 1.2)
+	tree.open()
 
 
-func _on_card_chosen(card: Dictionary) -> void:
-	Sfx.play("pick", 1.0)
-	GameState.apply_card(card)
-	if card.kind == "heal":
-		player.heal(40.0)
-	player.refresh_stats()
-	GameFeel.text_popup(player.global_position + Vector2(0, -120), card.name, Color(1.0, 0.9, 0.5))
-	GameState.pending_levels -= 1
-	if GameState.pending_levels > 0:
-		level_up.show_cards(GameState.roll_cards())
-		return
+func _close_tree() -> void:
+	_tree_closed_at = Time.get_ticks_msec()
+	Input.action_release("skill_tree")
 	get_tree().paused = false
-	_set_mode(_mode_before_level_up)
+	_set_mode(_mode_before_tree)
+	player.refresh_stats()
 
 
 # ---------------------------------------------------------------------------

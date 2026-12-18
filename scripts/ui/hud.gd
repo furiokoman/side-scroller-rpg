@@ -120,21 +120,29 @@ func _on_draw() -> void:
 		_text(Vector2(20, y2), "LV %d" % GameState.level, 16, Color(0.6, 1.0, 0.75), false, 4)
 		_bar(Rect2(64, y2 - 10, 176, 8), float(GameState.xp) / float(GameState.xp_needed()), Color(0.4, 1.0, 0.65))
 		var sk = player.skills
-		var slots := [
-			["K", SkillData.SKILLS[GameState.effective_k()].name, sk.k_ready_ratio() if sk else 1.0],
-			["L", SkillData.SKILLS[GameState.l_skill].name, sk.l_ready_ratio() if sk else 1.0],
-			["U", SkillData.MODES[GameState.evolution if GameState.evolution != "" else "overdrive"].name, player.overdrive / 100.0],
-		]
+		var slots := []
+		for b: Array in SkillData.SKILL_BUTTONS:
+			if GameState.has_skill(b[1]):
+				slots.append([b[2], SkillData.SKILLS[GameState.effective_skill(b[1])].name, sk.ready_ratio(b[1]) if sk else 1.0, SkillData.PATHS[b[3]].color])
+		slots.append(["U", SkillData.MODES[GameState.evolution if GameState.evolution != "" else "overdrive"].name, player.overdrive / 100.0, Color(1.0, 0.75, 0.2)])
 		for i in slots.size():
 			var sy := y2 + 22.0 + i * 19.0
-			var ready: bool = slots[i][2] >= 1.0
+			var ratio: float = slots[i][2]
+			var ready := ratio >= 1.0
 			var col := Color(1, 1, 1, 0.9) if ready else Color(1, 1, 1, 0.4)
 			_canvas.draw_rect(Rect2(20, sy - 13, 18, 16), Color(0, 0, 0, 0.5))
-			_canvas.draw_rect(Rect2(20, sy + 3 - 16 * slots[i][2], 18, 16 * slots[i][2]), Color(0.4, 0.6, 1.0, 0.6) if i < 2 else Color(1.0, 0.75, 0.2, 0.7))
+			_canvas.draw_rect(Rect2(20, sy + 3 - 16 * ratio, 18, 16 * ratio), Color(slots[i][3], 0.65))
 			_text(Vector2(25, sy), slots[i][0], 13, Color.WHITE, false, 3)
 			_text(Vector2(44, sy), slots[i][1], 14, col, false, 3)
+		var pts := GameState.skill_points
+		if pts > 0:
+			var blink := 0.65 + 0.35 * sin(_time * 5.0)
+			_text(Vector2(250, y2), "+%d Skillpunkt%s%s" % [pts, "e" if pts > 1 else "", "" if DisplayServer.is_touchscreen_available() else "  [Tab]"], 15, Color(0.5, 1.0, 0.6, blink), false, 4)
+		elif GameState.mastery > 0:
+			_text(Vector2(250, y2), "Meisterschaft %d" % GameState.mastery, 14, Color(1.0, 0.85, 0.4), false, 4)
+		var mode_y := y2 + 22.0 + slots.size() * 19.0 - 8.0
 		if sk and sk.mode != "":
-			_bar(Rect2(20, y2 + 82, 220, 6), sk.mode_time / sk.mode_duration, SkillData.MODES[sk.mode].color, -1.0, true)
+			_bar(Rect2(20, mode_y, 220, 6), sk.mode_time / sk.mode_duration, SkillData.MODES[sk.mode].color, -1.0, true)
 		if sk and sk.charge_t >= 0.0:
 			var k := clampf(sk.charge_t / 1.0, 0.0, 1.0)
 			var pp: Vector2 = player.get_global_transform_with_canvas().origin
@@ -189,7 +197,7 @@ func _on_draw() -> void:
 	# --- Controls help (keyboard only, first seconds) ---
 	if not DisplayServer.is_touchscreen_available() and _time < 12.0:
 		var a := clampf(12.0 - _time, 0.0, 1.0) * 0.75
-		_text(Vector2(20, vp.y - 40), "A/D: Laufen  W: Springen  Shift: Dash  J: Kombo  K/L: Spezial  U: Evolution  R: Neustart", 15, Color(1, 1, 1, a), false, 4)
+		_text(Vector2(20, vp.y - 40), "A/D: Laufen  W: Springen  Shift: Dash  J: Kombo  1-6: Skills  U: Evolution  Tab: Skillbaum", 15, Color(1, 1, 1, a), false, 4)
 
 	# --- Portrait phone: ask to rotate ---
 	if vp.y > vp.x:

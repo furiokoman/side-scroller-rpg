@@ -1,21 +1,21 @@
 extends Node
 ## Autoload "GameState": everything that survives scene reloads:
-## current stage, player level / XP and the build (chosen upgrade cards).
-## The build is kept across stages and reset on game over.
+## current stage, player level / XP, skill points and the skill tree
+## (learned ranks). The build is kept across stages and reset on game over.
 
 signal leveled_up(new_level: int)
+signal build_changed
 
 var stage := 1
 var level := 1
 var xp := 0
-## upgrade id -> how many times it was taken
+var skill_points := 0
+## Mastery ranks gained after the whole tree is maxed (endless leveling).
+var mastery := 0
+## node id -> learned rank
 var build := {}
-var k_skill := "energy_shot"
-var l_skill := "shockwave"
-var evolution := ""          # mode id for U ("" = generic overdrive)
+var evolution := ""          # mode id used by U ("" = generic overdrive)
 var flags := {}              # shunpo, armament, fusions ...
-## Level-ups not yet turned into a card choice (e.g. gained after the boss).
-var pending_levels := 0
 ## Shows the title screen once per app start.
 var show_title := true
 ## Run statistics (for the game over screen).
@@ -30,20 +30,21 @@ func reset() -> void:
 	stage = 1
 	level = 1
 	xp = 0
+	skill_points = 0
+	mastery = 0
 	build = {}
-	k_skill = "energy_shot"
-	l_skill = "shockwave"
 	evolution = ""
 	flags = {}
-	pending_levels = 0
 	kills = 0
+	build_changed.emit()
 
 
 func xp_needed() -> int:
 	return SkillData.xp_for_level(level)
 
 
-## Adds XP and returns how many levels were gained.
+## Adds XP and returns how many levels were gained. Every level gives skill
+## points; once the tree is complete it gives mastery instead.
 func add_xp(amount: int) -> int:
 	xp += amount
 	var gained := 0
@@ -51,11 +52,23 @@ func add_xp(amount: int) -> int:
 		xp -= xp_needed()
 		level += 1
 		gained += 1
+		if tree_complete():
+			mastery += 1
+		else:
+			skill_points += SkillData.POINTS_PER_LEVEL
+			if level % SkillData.BONUS_POINT_EVERY == 0:
+				skill_points += 1
 		leveled_up.emit(level)
+	if gained > 0:
+		build_changed.emit()
 	return gained
 
 
-## Path level = number of cards taken from that path.
+func rank(id: String) -> int:
+	return int(build.get(id, 0))
+
+
+## Points spent in one tree.
 func path_level(path: String) -> int:
 	var n := 0
 	for id: String in build:
@@ -65,7 +78,7 @@ func path_level(path: String) -> int:
 	return n
 
 
-## The path with the most cards (for visuals). "" if none.
+## The tree with the most points (for visuals). "" if none.
 func dominant_path() -> String:
 	var best := ""
 	var best_n := 0
@@ -81,7 +94,67 @@ func has_flag(f: String) -> bool:
 	return flags.has(f)
 
 
-## Full stat sheet: core player stats + build bonuses.
+func has_skill(skill: String) -> bool:
+	return rank(skill) > 0
+
+
+## Is the node's tier open (enough points in its tree / both trees)?
+func tier_open(u: Dictionary) -> bool:
+	if u.kind == "fusion":
+		for p: String in u.requires:
+			if path_level(p) < int(u.requires[p]):
+				return false
+		return true
+	return path_level(u.path) >= int(SkillData.TIER_POINTS.get(int(u.tier), 0))
+
+
+func can_learn(u: Dictionary) -> bool:
+	return skill_points > 0 and rank(u.id) < int(u.max) and tier_open(u)
+
+
+func learn(id: String) -> bool:
+	var u := SkillData.find(id)
+	if u.is_empty() or not can_learn(u):
+		return false
+	skill_points -= 1
+	build[id] = rank(id) + 1
+	match u.kind:
+		"modifier", "fusion":
+			flags[u.flag] = true
+		"evolution":
+			if evolution == "":
+				evolution = u.mode
+	# Points left over after finishing the tree become mastery.
+	if tree_complete() and skill_points > 0:
+		mastery += skill_points
+		skill_points = 0
+	build_changed.emit()
+	return true
+
+
+func tree_complete() -> bool:
+	for u: Dictionary in SkillData.UPGRADES:
+		if rank(u.id) < int(u.max):
+			return false
+	return true
+
+
+## Total and spent points, for the tree screen.
+func total_ranks() -> int:
+	var n := 0
+	for u: Dictionary in SkillData.UPGRADES:
+		n += int(u.max)
+	return n
+
+
+func spent_ranks() -> int:
+	var n := 0
+	for id: String in build:
+		n += int(build[id])
+	return n
+
+
+## Full stat sheet: core player stats + learned passives + mastery.
 func compute_stats() -> Dictionary:
 	var s: Dictionary = PlayerData.STATS.duplicate()
 	s.merge(SkillData.BASE_STATS)
@@ -91,68 +164,14 @@ func compute_stats() -> Dictionary:
 			continue
 		for key: String in u.stats:
 			s[key] = s.get(key, 0.0) + float(u.stats[key]) * int(build[id])
+	for key: String in SkillData.MASTERY_STATS:
+		s[key] = s.get(key, 0.0) + float(SkillData.MASTERY_STATS[key]) * mastery
+	s.dodge = minf(s.dodge, 0.5)
 	return s
 
 
-# ---------------------------------------------------------------------------
-# Level-up cards
-# ---------------------------------------------------------------------------
-
-func _available(u: Dictionary) -> bool:
-	if int(build.get(u.id, 0)) >= int(u.max):
-		return false
-	if u.kind == "active" and (k_skill == u.skill or l_skill == u.skill):
-		return false
-	if u.has("requires"):
-		for p: String in u.requires:
-			if path_level(p) < int(u.requires[p]):
-				return false
-	return true
-
-
-## Picks `count` different cards, weighted by kind.
-func roll_cards(count := 3) -> Array[Dictionary]:
-	var pool: Array[Dictionary] = []
-	for u: Dictionary in SkillData.UPGRADES:
-		if _available(u):
-			pool.append(u)
-	var picks: Array[Dictionary] = []
-	while picks.size() < count and not pool.is_empty():
-		var total := 0.0
-		for u in pool:
-			total += float(SkillData.WEIGHTS.get(u.kind, 1.0))
-		var r := randf() * total
-		for u in pool:
-			r -= float(SkillData.WEIGHTS.get(u.kind, 1.0))
-			if r <= 0.0:
-				picks.append(u)
-				pool.erase(u)
-				break
-	while picks.size() < count:
-		picks.append(SkillData.HEAL_CARD)
-	return picks
-
-
-## Applies a chosen card to the build.
-func apply_card(u: Dictionary) -> void:
-	if u.kind == "heal":
-		return  # handled by the player directly
-	build[u.id] = int(build.get(u.id, 0)) + 1
-	match u.kind:
-		"active":
-			var skill: Dictionary = SkillData.SKILLS[u.skill]
-			if skill.slot == "K":
-				k_skill = u.skill
-			else:
-				l_skill = u.skill
-		"modifier", "fusion":
-			flags[u.flag] = true
-		"evolution":
-			evolution = u.mode
-
-
-## Skill actually used on K (fusions can upgrade it).
-func effective_k() -> String:
-	if has_flag("getsuga_kamehameha"):
+## Skill actually fired by a button (fusions can upgrade it).
+func effective_skill(skill: String) -> String:
+	if skill == "getsuga" and has_flag("getsuga_kamehameha"):
 		return "getsuga_kamehameha"
-	return k_skill
+	return skill
