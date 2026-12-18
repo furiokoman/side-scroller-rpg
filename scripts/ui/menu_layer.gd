@@ -199,7 +199,8 @@ func _draw_pause(vp: Vector2) -> void:
 	var tree_label := "Skillbaum" + (" (%d)" % GameState.skill_points if GameState.skill_points > 0 else "")
 	_button("resume", Rect2(bx0, by, bw, 54), "Weiter", Color(0.4, 1.0, 0.6))
 	_button("tree", Rect2(bx0 + (bw + gap), by, bw, 54), tree_label, Color(1.0, 0.85, 0.35))
-	_button("restart", Rect2(bx0 + (bw + gap) * 2.0, by, bw, 54), "Neuer Run", Color(1.0, 0.45, 0.4))
+	var cp := GameState.checkpoint()
+	_button("restart", Rect2(bx0 + (bw + gap) * 2.0, by, bw, 54), "Neuer Run" + (" (St. %d)" % cp if cp > 1 else ""), Color(1.0, 0.45, 0.4))
 	_button("sound", Rect2(bx0 + (bw + gap) * 3.0, by, bw, 54), "Ton: " + ("aus" if Sfx.muted else "an"), Color(0.6, 0.8, 1.0))
 	# Small, out of the way: wipe the saved progress (tap twice).
 	var wr := Rect2(vp.x - 230, vp.y - 50, 214, 36)

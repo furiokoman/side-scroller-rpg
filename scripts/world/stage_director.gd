@@ -99,6 +99,7 @@ func _spawn_boss() -> void:
 	var th := EnemyData.theme(GameState.stage)
 	boss.display_name = th.boss
 	boss.modulate = th.boss_tint
+	boss.attacks = th.get("attacks", boss.ATTACKS)
 	boss.position = Vector2(_arena_center + _arena_half * 0.6, -500)
 	boss.arena = Vector2(_arena_center - _arena_half, _arena_center + _arena_half)
 	boss.died.connect(_on_enemy_died)

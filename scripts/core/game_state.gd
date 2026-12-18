@@ -36,10 +36,25 @@ func enemy_mult() -> float:
 	return 1.0 + EnemyData.STAGE_SCALING * (stage - 1)
 
 
-## New run after death / "Neustart": back to stage 1, tree stays.
-func new_run() -> void:
+## Checkpoints: every CHECKPOINT_EVERY stages (1, 4, 7, ...) a new run can
+## start from, once that stage has been reached. Keeps runs from always
+## replaying the (by then trivial) first stages.
+const CHECKPOINT_EVERY := 3
+
+
+## Highest checkpoint stage reached so far (1 if none).
+func checkpoint() -> int:
+	var cp := 1
+	while cp + CHECKPOINT_EVERY <= best_stage:
+		cp += CHECKPOINT_EVERY
+	return cp
+
+
+## New run after death / "Neuer Run": the tree stays. Starts at stage 1 or
+## at a checkpoint (see checkpoint()).
+func new_run(start_stage := 1) -> void:
 	best_stage = maxi(best_stage, stage)
-	stage = 1
+	stage = clampi(start_stage, 1, checkpoint())
 	kills = 0
 	runs += 1
 	save_progress()
@@ -218,6 +233,8 @@ func save_progress() -> void:
 	cfg.set_value("meta", "version", SAVE_VERSION)
 	cfg.set_value("meta", "runs", runs)
 	cfg.set_value("meta", "best_stage", best_stage)
+	# Current stage too, so closing the browser tab doesn't end the run.
+	cfg.set_value("progress", "stage", stage)
 	cfg.set_value("progress", "level", level)
 	cfg.set_value("progress", "xp", xp)
 	cfg.set_value("progress", "skill_points", skill_points)
@@ -235,6 +252,8 @@ func load_progress() -> void:
 		return
 	runs = int(cfg.get_value("meta", "runs", 1))
 	best_stage = int(cfg.get_value("meta", "best_stage", 1))
+	stage = maxi(1, int(cfg.get_value("progress", "stage", 1)))
+	best_stage = maxi(best_stage, stage)
 	level = int(cfg.get_value("progress", "level", 1))
 	xp = int(cfg.get_value("progress", "xp", 0))
 	skill_points = int(cfg.get_value("progress", "skill_points", 0))

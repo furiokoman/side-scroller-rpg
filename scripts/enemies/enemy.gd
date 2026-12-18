@@ -122,7 +122,10 @@ func _set_ai(next: AI) -> void:
 func _physics_process(delta: float) -> void:
 	if delta <= 0.0:
 		return
-	_t += delta
+	# A stunned enemy's attack timers stand still, so it can't strike the
+	# moment the stun ends (it used to finish its windup during the stun).
+	if stunned <= 0.0:
+		_t += delta
 	_anim += delta
 	_flash = maxf(0.0, _flash - delta)
 	_hp_bar = maxf(0.0, _hp_bar - delta)

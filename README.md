@@ -56,14 +56,23 @@ scripts/world/             Stage-Geometrie, Wellen-Director (Arena-Lock), Parall
 
 Stage 1 ist handgebaut. Ab Stage 2 wird jede Stage aus ihrer Nummer erzeugt
 (`EnemyData.layout`): länger, mehr Wellen, mehr und härtere Gegner, eigene Plattformen.
-Vier Kulissen wechseln sich ab (Nachtdorf, Hafen im Nebel, Wüstenfestung, Waldtempel),
-jede mit eigenem Boss-Namen und eigener Farbe (`EnemyData.THEMES`).
+Vier Kulissen wechseln sich ab, jede mit eigenem Boss und eigenem Angriffs-Set (`EnemyData.THEMES`):
+
+| Kulisse | Boss | Besonderer Angriff |
+|---|---|---|
+| Nachtdorf | Arrancar-Kommandant | Cero: große Energiekugel am Boden (drüberspringen) |
+| Hafen im Nebel | Marine-Vizeadmiral | springt oft und schickt Schockwellen (springen) |
+| Wüstenfestung | Saiyajin-Krieger | Ki-Salven und Cero |
+| Waldtempel | Akatsuki-Ninja | teleportiert sich hinter dich und schlägt zu (wegdashen) |
+
 Gegner erscheinen immer innerhalb der Arena und können sie nicht verlassen.
 
 ## Fortschritt
 
-Level, Skillpunkte und Skillbaum bleiben erhalten, wenn du stirbst: der nächste Run startet
-wieder bei Stage 1, aber du bist stärker und kommst weiter. Gespeichert wird lokal
+Level, Skillpunkte und Skillbaum bleiben erhalten, wenn du stirbst: du bist im nächsten Run
+stärker und kommst weiter. **Checkpoints:** Stage 4, 7, 10 … werden freigeschaltet, sobald du sie
+erreichst. Nach dem Tod wählst du „Ab Stage N“ (letzter Checkpoint) oder „Ab Stage 1“.
+Auch die aktuelle Stage wird gespeichert: Tab schließen oder Handy sperren beendet den Run nicht. Gespeichert wird lokal
 (`user://save.cfg`, im Browser im Speicher der Seite), also auch nach dem Neuladen.
 Im Pausemenü löscht „Fortschritt löschen“ (zweimal tippen) alles.
 
@@ -84,4 +93,6 @@ Den Skillbaum kannst du jederzeit öffnen, das Spiel pausiert solange.
 
 - **Fusionen** brauchen je 10 Punkte in zwei Bäumen: Getsuga-Kamehameha, Haki-Doppelgänger, Shunpo-Rasengan, Super-Gear.
 - Mehrere Evolutionen gelernt? Im Baum wählen, welche U auslöst.
-- Alles gelernt (96 Ränge, etwa ab Stage 9): jedes weitere Level gibt **Meisterschaft** (+2 % Schaden, +4 max HP).
+- XP pro Level steigt quadratisch (`SkillData.xp_for_level`): Stage 1 bringt etwa Level 6,
+  der ganze Baum ist in einem durchgehenden Run etwa ab Stage 15 voll.
+- Alles gelernt (96 Ränge): jedes weitere Level gibt **Meisterschaft** (+2 % Schaden, +4 max HP).

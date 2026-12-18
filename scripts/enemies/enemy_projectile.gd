@@ -1,7 +1,8 @@
 extends Node2D
 ## Enemy projectile. Moves in a straight line (optionally with gravity),
 ## hits the player's hurtbox, disappears after its lifetime.
-## Styles: "kunai" (ninja), "orb" (boss energy ball), "wave" (ground shockwave).
+## Styles: "kunai" (ninja), "orb" (boss energy ball), "wave" (ground shockwave),
+## "cero" (big slow boss ball, jump over it).
 
 var velocity := Vector2.ZERO
 var damage := 5
@@ -64,6 +65,8 @@ func _hit_enemies() -> void:
 
 
 func _rect() -> Rect2:
+	if style == "cero":
+		return Rect2(global_position - Vector2(30, 30), Vector2(60, 60))
 	if style == "wave":
 		return Rect2(global_position + Vector2(-18, -50), Vector2(36, 50))
 	return Rect2(global_position - Vector2(12, 8), Vector2(24, 16))
@@ -79,6 +82,13 @@ func _draw() -> void:
 			draw_circle(Vector2.ZERO, 10.0, c)
 			draw_circle(Vector2.ZERO, 5.0, Color(1, 0.9, 0.9))
 			draw_line(Vector2.ZERO, Vector2(-d * 30.0, 0), Color(c, 0.4), 8.0)
+		"cero":
+			var c := Color(0.95, 0.15, 0.3) * tint
+			var pulse := 1.0 + sin(_t * 25.0) * 0.08
+			draw_circle(Vector2.ZERO, 46.0 * pulse, Color(c, 0.2))
+			draw_circle(Vector2.ZERO, 32.0 * pulse, Color(c, 0.55))
+			draw_circle(Vector2.ZERO, 18.0, Color(1, 0.85, 0.9))
+			draw_line(Vector2.ZERO, Vector2(-d * 70.0, 0), Color(c, 0.35), 30.0)
 		"wave":
 			var k := 0.8 + sin(_t * 30.0) * 0.2
 			draw_colored_polygon(PackedVector2Array([

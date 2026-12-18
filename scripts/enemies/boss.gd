@@ -1,13 +1,19 @@
 extends Enemy
-## Stage boss ("Hollow-Kommandant"). Three telegraphed attacks:
+## Stage boss. Name, tint and move set come from the stage theme
+## (EnemyData.THEMES). Telegraphed attacks:
 ##   dash   : glows, then rushes across the arena (jump or dash through it)
 ##   volley : fires energy orbs at low/high height (dash through them)
 ##   slam   : leaps at the player and sends shockwaves along the ground (jump)
+##   cero   : charges a big slow energy ball at ground level (jump over it)
+##   blink  : vanishes, reappears behind the player and strikes (dash away)
 ## Below 50 % HP it enters phase 2: faster, more orbs, red aura.
 
 signal phase_changed(phase: int)
 
 const ATTACKS := ["dash", "volley", "slam"]
+
+## Move set of this boss (set by the stage director from the theme).
+var attacks: Array = ATTACKS
 
 var phase := 1
 var _attack := ""
@@ -73,10 +79,12 @@ func _think(delta: float) -> void:
 
 
 func _pick_attack(dist: float) -> void:
-	var options := ATTACKS.duplicate()
-	options.erase(_last_attack)       # never the same attack twice in a row
-	if dist > 450.0:
-		options.erase("slam")
+	var options := attacks.duplicate()
+	while options.size() > 1 and options.has(_last_attack):
+		options.erase(_last_attack)   # never the same attack twice in a row
+	if dist > 450.0 and options.size() > 1:
+		while options.has("slam") and options.size() > 1:
+			options.erase("slam")
 	_attack = options.pick_random()
 	_last_attack = _attack
 	_set_ai(AI.WINDUP)
@@ -97,6 +105,29 @@ func _begin_attack(dx: float) -> void:
 			var air_time := 0.9
 			velocity = Vector2(clampf(dx / air_time, -700.0, 700.0), -900.0)
 			_airborne = true
+		"cero":
+			Sfx.play("beam", 0.6)
+			GameFeel.shake(6.0)
+			var p := EnemyProjectile.new()
+			p.style = "cero"
+			p.velocity = Vector2(facing * 420.0 * _speed_mult(), 0.0)
+			p.damage = int(round(damage() * 1.6))
+			p.knockback = Vector2(facing * 420.0, -380.0)
+			p.lifetime = 3.2
+			p.position = global_position + Vector2(facing * 70.0, -44.0)
+			get_parent().add_child(p)
+		"blink":
+			# Reappear behind the player (inside the arena) and lunge.
+			GameFeel.hit_spark(global_position + Vector2(0, -80), facing, Color(0.6, 0.2, 0.8), 2.0)
+			var behind: float = player.global_position.x - player.facing * 110.0
+			var margin: float = data.size.x * 0.5 + 10.0
+			if behind < arena.x + margin or behind > arena.y - margin:
+				behind = player.global_position.x + player.facing * 110.0
+			global_position.x = clampf(behind, arena.x + margin, arena.y - margin)
+			facing = signf(player.global_position.x - global_position.x)
+			velocity = Vector2.ZERO
+			_flash = 0.15
+			Sfx.play("dash", 0.5)
 
 
 func _run_attack(delta: float) -> void:
@@ -106,6 +137,21 @@ func _run_attack(delta: float) -> void:
 			if _t > 0.45:
 				velocity.x = move_toward(velocity.x, 0.0, FRICTION * 2.0 * delta)
 			if _t > 0.6:
+				_set_ai(AI.RECOVER)
+		"cero":
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t > 0.5:
+				_set_ai(AI.RECOVER)
+		"blink":
+			# Short pause after appearing (time to react), then a lunge.
+			if _t < 0.32 / _speed_mult():
+				velocity.x = 0.0
+			else:
+				if absf(velocity.x) < 1.0 and _t < 0.4:
+					velocity.x = facing * 700.0
+				velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+				_contact_damage()
+			if _t > 0.75:
 				_set_ai(AI.RECOVER)
 		"volley":
 			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
