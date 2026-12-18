@@ -1,0 +1,73 @@
+class_name PlayerData
+## All player tuning in one place. Balance the game by editing numbers here,
+## not by digging through player.gd. Later upgrades (level-up cards) will
+## modify copies of these values at runtime.
+
+const MOVEMENT := {
+	"run_speed": 340.0,
+	"ground_accel": 3200.0,
+	"ground_friction": 2800.0,
+	"air_accel": 2000.0,
+	"gravity": 2000.0,
+	"max_fall_speed": 1100.0,
+	"jump_velocity": -780.0,
+	"jump_cut": 0.45,          # velocity kept when jump is released early
+	"coyote_time": 0.10,       # still allowed to jump shortly after leaving ground
+	"jump_buffer": 0.12,       # jump pressed shortly before landing still counts
+	"air_jumps": 1,            # double jump
+}
+
+const DASH := {
+	"speed": 1000.0,
+	"duration": 0.16,
+	"cooldown": 0.45,
+	"invulnerable": true,      # i-frames while dashing
+	"afterimage_every": 0.025,
+}
+
+const COMBAT := {
+	"crit_chance": 0.10,
+	"crit_multiplier": 1.75,
+	"combo_reset": 0.45,       # seconds after a swing before the combo starts over
+	"air_gravity_scale": 0.35, # hang time while attacking in the air
+}
+
+## The basic 3-hit combo (J / left click / touch "ATK").
+##   startup/active/recovery : seconds per phase of the swing
+##   hitbox                  : size of the hit rectangle in front of the player
+##   lunge                   : forward push at swing start (px/s)
+##   knockback               : pushes the enemy (x is multiplied by facing)
+##   hitstop / shake         : game feel per hit
+##   arc                     : sword angle from -> to, in degrees (0 = forward)
+const COMBO := [
+	{
+		"name": "Slash",
+		"damage": 10,
+		"startup": 0.04, "active": 0.08, "recovery": 0.16,
+		"hitbox": Vector2(110, 80),
+		"lunge": 160.0,
+		"knockback": Vector2(170, -40),
+		"hitstop": 0.035, "shake": 2.0,
+		"arc": Vector2(-110, 40),
+	},
+	{
+		"name": "Back Slash",
+		"damage": 12,
+		"startup": 0.04, "active": 0.08, "recovery": 0.18,
+		"hitbox": Vector2(115, 85),
+		"lunge": 180.0,
+		"knockback": Vector2(200, -60),
+		"hitstop": 0.04, "shake": 2.5,
+		"arc": Vector2(60, -100),
+	},
+	{
+		"name": "Finisher",
+		"damage": 24,
+		"startup": 0.08, "active": 0.10, "recovery": 0.32,
+		"hitbox": Vector2(140, 100),
+		"lunge": 320.0,
+		"knockback": Vector2(650, -320),
+		"hitstop": 0.06, "shake": 7.0,
+		"arc": Vector2(-150, 70),
+	},
+]
