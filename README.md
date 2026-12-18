@@ -25,7 +25,7 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 | Im Skillbaum | Pfeile, Enter/J = lernen, E = Evolution auf U | Knoten antippen, nochmal tippen oder „Lernen“ |
 | Pause | Esc / P | II oben rechts |
 | Ton an/aus | M | im Pausemenü |
-| Neustart | R | im Pausemenü |
+| Neuer Run (Baum bleibt) | R | im Pausemenü |
 
 ## Projektstruktur
 
@@ -51,6 +51,13 @@ scripts/world/             Stage-Geometrie, Wellen-Director (Arena-Lock), Parall
 2. ✅ Gegner & Stage (3 Gegnertypen, Wellen, Boss, HP/Energy/Overdrive)
 3. ✅ Level-up & Evolutionen (4 Skillbäume, Evolutionen, Fusionen)
 4. ✅ Feinschliff (Titelmenü, Pause, synthetische Sounds, Stage-Farbpaletten, Statistik)
+
+## Fortschritt
+
+Level, Skillpunkte und Skillbaum bleiben erhalten, wenn du stirbst: der nächste Run startet
+wieder bei Stage 1, aber du bist stärker und kommst weiter. Gespeichert wird lokal
+(`user://save.cfg`, im Browser im Speicher der Seite), also auch nach dem Neuladen.
+Im Pausemenü löscht „Fortschritt löschen“ (zweimal tippen) alles.
 
 ## Skillbäume
 
