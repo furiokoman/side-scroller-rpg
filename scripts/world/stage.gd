@@ -3,7 +3,7 @@ extends Node2D
 ## Step 1 is a training ground; later steps will generate stages with waves.
 
 ## Ground is one long strip; the level is linear, left to right.
-@export var length := 5000.0
+@export var length: float = EnemyData.STAGE.length
 @export var ground_y := 0.0
 
 ## Floating platforms to test jumps: Rect2(x, y, width, height)

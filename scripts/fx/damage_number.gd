@@ -5,11 +5,13 @@ const LIFETIME := 0.8
 
 var _text := ""
 var _crit := false
+var _color := Color.WHITE
 var _t := 0.0
 var _velocity := Vector2.ZERO
 
 
-func setup(amount: int, crit: bool) -> void:
+func setup(amount: int, crit: bool, color := Color.WHITE) -> void:
+	_color = color
 	_text = str(amount) + ("!" if crit else "")
 	_crit = crit
 	_velocity = Vector2(randf_range(-40, 40), -170 if crit else -130)
@@ -31,7 +33,7 @@ func _draw() -> void:
 	# Pop: start big, settle to 1.0 quickly.
 	var pop := 1.0 + maxf(0.0, 0.12 - _t) * (6.0 if _crit else 3.0)
 	var alpha := clampf((LIFETIME - _t) / 0.3, 0.0, 1.0)
-	var color := Color(1.0, 0.85, 0.2, alpha) if _crit else Color(1, 1, 1, alpha)
+	var color := Color(1.0, 0.85, 0.2, alpha) if _crit else Color(_color, alpha)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * pop)
 	var w := font.get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 	var p := Vector2(-w * 0.5, 0)

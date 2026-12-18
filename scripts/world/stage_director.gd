@@ -1,0 +1,168 @@
+extends Node2D
+## Runs the stage from EnemyData.STAGE: when the player walks past a wave
+## point, the arena locks (walls + camera), enemies spawn from the sides,
+## and the arena opens again once all of them are dead. After the last wave
+## the boss arena starts with a warning.
+
+signal wave_started(index: int, total: int)
+signal wave_cleared(index: int)
+signal boss_warning
+signal boss_spawned(boss: Enemy)
+signal enemy_killed(enemy: Enemy)
+
+const EnemyScript := preload("res://scripts/enemies/enemy.gd")
+const BossScript := preload("res://scripts/enemies/boss.gd")
+const ARENA_WALL_LAYER := 1 << 3
+const SPAWN_INTERVAL := 0.45
+const BOSS_WARNING_TIME := 2.2
+
+var player: Node2D
+var camera  # shake_camera.gd (untyped: custom clamp_x property)
+
+var _next_wave := 0
+var _alive: Array[Enemy] = []
+var _spawn_queue: Array = []          # [type_key, side]
+var _spawn_timer := 0.0
+var _arena_center := 0.0
+var _arena_half := 0.0
+var _walls: Array[Node] = []
+var _in_arena := false
+var _boss_started := false
+var _boss_warning_t := -1.0
+
+
+func _physics_process(delta: float) -> void:
+	if delta <= 0.0 or not is_instance_valid(player):
+		return
+	var waves: Array = EnemyData.STAGE.waves
+
+	# Trigger the next wave / boss when the player reaches its position.
+	if not _in_arena:
+		if _next_wave < waves.size():
+			var w: Dictionary = waves[_next_wave]
+			if player.global_position.x >= w.at:
+				_start_wave(_next_wave)
+		elif not _boss_started and player.global_position.x >= EnemyData.STAGE.boss_at:
+			_start_boss()
+
+	# Staggered spawning
+	if not _spawn_queue.is_empty():
+		_spawn_timer -= delta
+		if _spawn_timer <= 0.0:
+			_spawn_timer = SPAWN_INTERVAL
+			var entry: Array = _spawn_queue.pop_front()
+			_spawn(entry[0], entry[1])
+
+	# Boss warning countdown
+	if _boss_warning_t >= 0.0:
+		_boss_warning_t -= delta
+		if _boss_warning_t < 0.0:
+			_spawn_boss()
+
+	# Wave cleared?
+	if _in_arena and not _boss_started and _spawn_queue.is_empty() and _alive.is_empty():
+		_unlock_arena()
+		wave_cleared.emit(_next_wave - 1)
+
+
+func _start_wave(index: int) -> void:
+	var w: Dictionary = EnemyData.STAGE.waves[index]
+	_next_wave = index + 1
+	_lock_arena(w.at)
+	var side: String = w.side
+	var i := 0
+	for key: String in w.enemies:
+		var s := side
+		if side == "both":
+			s = "right" if i % 2 == 0 else "left"
+		_spawn_queue.append([key, s])
+		i += 1
+	_spawn_timer = 0.3
+	wave_started.emit(index + 1, EnemyData.STAGE.waves.size())
+
+
+func _start_boss() -> void:
+	_boss_started = true
+	_lock_arena(EnemyData.STAGE.boss_at)
+	_boss_warning_t = BOSS_WARNING_TIME
+	boss_warning.emit()
+
+
+func _spawn_boss() -> void:
+	var boss: Enemy = BossScript.new()
+	boss.setup("boss", GameState.enemy_mult())
+	boss.position = Vector2(_arena_center + _arena_half * 0.6, -500)
+	boss.arena = Vector2(_arena_center - _arena_half, _arena_center + _arena_half)
+	boss.died.connect(_on_enemy_died)
+	add_child(boss)
+	_alive.append(boss)
+	boss_spawned.emit(boss)
+
+
+func _spawn(key: String, side: String) -> void:
+	var e: Enemy = EnemyScript.new()
+	e.setup(key, GameState.enemy_mult())
+	var dir := 1.0 if side == "right" else -1.0
+	e.position = Vector2(_arena_center + dir * (_arena_half + 70.0), -10.0)
+	e.facing = -dir
+	e.arena = Vector2(_arena_center - _arena_half, _arena_center + _arena_half)
+	e.died.connect(_on_enemy_died)
+	add_child(e)
+	_alive.append(e)
+
+
+func _on_enemy_died(e: Enemy) -> void:
+	_alive.erase(e)
+	enemy_killed.emit(e)
+
+
+func alive_count() -> int:
+	return _alive.size() + _spawn_queue.size()
+
+
+# ---------------------------------------------------------------------------
+# Arena lock
+# ---------------------------------------------------------------------------
+
+func _lock_arena(center: float) -> void:
+	_in_arena = true
+	_arena_center = center
+	var view_half := 640.0
+	if camera:
+		view_half = get_viewport_rect().size.x / camera.zoom.x * 0.5
+	# The whole arena fits on screen, so you always see every enemy.
+	_arena_half = view_half - 30.0
+	for x in [center - _arena_half, center + _arena_half]:
+		var wall := StaticBody2D.new()
+		wall.collision_layer = ARENA_WALL_LAYER
+		wall.collision_mask = 0
+		var shape := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = Vector2(40, 3000)
+		shape.shape = rect
+		wall.position = Vector2(x + (20.0 if x > center else -20.0), -1500)
+		wall.add_child(shape)
+		add_child(wall)
+		_walls.append(wall)
+	if camera:
+		camera.clamp_x = Vector2(center - _arena_half, center + _arena_half)
+	queue_redraw()
+
+
+func _unlock_arena() -> void:
+	_in_arena = false
+	for w in _walls:
+		w.queue_free()
+	_walls.clear()
+	if camera:
+		camera.clamp_x = Vector2(-INF, INF)
+	queue_redraw()
+
+
+func _draw() -> void:
+	if not _in_arena:
+		return
+	# Glowing barrier lines at the arena edges.
+	for x in [_arena_center - _arena_half, _arena_center + _arena_half]:
+		draw_rect(Rect2(x - 3, -800, 6, 800), Color(0.6, 0.3, 1.0, 0.35))
+		draw_rect(Rect2(x - 1, -800, 2, 800), Color(0.9, 0.8, 1.0, 0.6))

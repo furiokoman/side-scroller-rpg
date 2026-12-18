@@ -3,6 +3,20 @@ class_name PlayerData
 ## not by digging through player.gd. Later upgrades (level-up cards) will
 ## modify copies of these values at runtime.
 
+## Resources: HP, Energy (Reiatsu/Ki/Chakra/Haki) and the Overdrive bar.
+const STATS := {
+	"max_hp": 100.0,
+	"max_energy": 100.0,
+	"energy_regen": 7.0,        # per second, always
+	"energy_per_hit": 3.0,      # melee hits refill energy faster
+	"overdrive_per_hit": 2.5,   # 0..100, full = evolution ready (U)
+	"overdrive_per_kill": 6.0,
+	"overdrive_per_damage_taken": 0.3,
+	"hurt_stun": 0.28,          # no control after being hit
+	"hurt_iframes": 0.9,        # invulnerable after being hit
+	"armor": 0.0,               # 0.0..0.8 damage reduction
+}
+
 const MOVEMENT := {
 	"run_speed": 340.0,
 	"ground_accel": 3200.0,

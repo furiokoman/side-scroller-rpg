@@ -43,11 +43,11 @@ func shake(strength: float) -> void:
 		camera.add_shake(strength)
 
 
-func damage_number(pos: Vector2, amount: int, crit := false) -> void:
+func damage_number(pos: Vector2, amount: int, crit := false, color := Color.WHITE) -> void:
 	if not fx_root:
 		return
 	var n := DamageNumber.new()
-	n.setup(amount, crit)
+	n.setup(amount, crit, color)
 	n.position = pos
 	fx_root.add_child(n)
 

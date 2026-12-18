@@ -28,16 +28,17 @@ data/player_data.gd        Alle Spieler-Werte + Kombo-Daten (Balancing hier)
 scenes/                    main, player, training_dummy
 scripts/core/              Autoloads: GameInput (Tastenbelegung), GameFeel (Hitstop, Shake, FX)
 scripts/player/player.gd   Bewegung, Sprung, Dash, Kombo, Zeichnen der Figur
-scripts/enemies/           Gegner (Schnittstelle: take_hit(damage, knockback, crit))
+data/enemy_data.gd         Gegnerwerte + Stage-Ablauf (Wellen, Boss)
+scripts/enemies/           Gegner, Boss, Projektile (Schnittstelle: take_hit(damage, knockback, crit))
 scripts/fx/                Schadenszahlen, Treffer-Funken, Afterimages, Kamera-Shake
 scripts/ui/                HUD und Touch-Steuerung
-scripts/world/             Stage-Geometrie und Parallax-Hintergrund
+scripts/world/             Stage-Geometrie, Wellen-Director (Arena-Lock), Parallax-Hintergrund
 .github/workflows/         Web-Export + Deploy auf GitHub Pages
 ```
 
 ## Fahrplan
 
 1. ✅ Grundgerüst & Kampf (Bewegung, Sprung, Dash, Kombo, Game Feel, Touch, Web-Deploy)
-2. Gegner & Stage (3 Gegnertypen, Wellen, Boss, HP/Energy/Overdrive)
+2. ✅ Gegner & Stage (3 Gegnertypen, Wellen, Boss, HP/Energy/Overdrive)
 3. Level-up & Evolutionen (4 Pfade, Karten-Auswahl, Evolutionen, Fusionen)
 4. Feinschliff (Grafik, Sound, Menüs)

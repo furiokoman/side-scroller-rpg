@@ -7,6 +7,9 @@ extends Camera2D
 @export var follow_speed := 6.0
 @export var max_shake := 18.0
 
+## Horizontal range the camera may show (arena lock). x = left, y = right.
+var clamp_x := Vector2(-INF, INF)
+
 var _shake := 0.0
 var _last_us := 0
 var _look := 0.0
@@ -31,6 +34,11 @@ func _process(delta: float) -> void:
 		var facing: float = target.get("facing") if target.get("facing") != null else 1.0
 		_look = lerpf(_look, facing * look_ahead, 1.0 - exp(-3.0 * delta))
 		var goal := target.global_position + Vector2(_look, -80)
+		var half_w := get_viewport_rect().size.x / zoom.x * 0.5
+		if clamp_x.y - clamp_x.x <= half_w * 2.0:
+			goal.x = (clamp_x.x + clamp_x.y) * 0.5
+		else:
+			goal.x = clampf(goal.x, clamp_x.x + half_w, clamp_x.y - half_w)
 		global_position = global_position.lerp(goal, 1.0 - exp(-follow_speed * delta))
 
 	_shake = maxf(0.0, _shake - 40.0 * real_dt)
