@@ -1,7 +1,10 @@
 extends CharacterBody2D
-## The player: movement, jump, dash and the 3-hit melee combo.
+## The player: movement, jump, dash, the 3-hit melee combo, taking damage and
+## the shared damage formula used by every attack and skill.
 ##
-## All tuning numbers live in res://data/player_data.gd.
+## Core tuning: res://data/player_data.gd
+## Build / upgrades: res://data/skill_data.gd (stats come from GameState)
+## Specials K / L / U: res://scripts/player/skills.gd
 ## Graphics are procedural (see _draw), no image files needed.
 
 signal hit_landed(target: Node, damage: int, crit: bool)
@@ -11,6 +14,7 @@ signal died
 enum State { NORMAL, DASH, ATTACK, HURT, DEAD }
 
 const Afterimage := preload("res://scripts/fx/afterimage.gd")
+const SkillRunner := preload("res://scripts/player/skills.gd")
 const ENEMY_LAYER := 1 << 2  # physics layer 3 "enemies"
 
 const M := PlayerData.MOVEMENT
@@ -21,13 +25,19 @@ const C := PlayerData.COMBAT
 var facing := 1.0
 var state := State.NORMAL
 var invulnerable := false
+## Set by skills while charging a beam: no walking / attacking.
+var charging := false
 
 # --- resources (HUD reads these) ---
-## Runtime copy of PlayerData.STATS; upgrades modify this, not the constants.
-var stats: Dictionary = PlayerData.STATS.duplicate()
+## Full stat sheet (PlayerData.STATS + build). Use stat() to read it, which
+## also includes temporary bonuses from evolution modes.
+var stats: Dictionary = {}
 var hp := 0.0
 var energy := 0.0
 var overdrive := 0.0
+var shield := 0.0             # absorbs damage first (Gear mode)
+var skills: Node              # SkillRunner
+
 var _hurt_time := 0.0
 var _iframes := 0.0
 
@@ -43,6 +53,7 @@ var _dash_cooldown := 0.0
 var _dash_dir := 1.0
 var _air_dash_used := false
 var _afterimage_timer := 0.0
+var _dash_hit: Array[Node] = []
 
 # --- combo ---
 var _combo_index := 0          # which hit of PlayerData.COMBO is playing
@@ -54,13 +65,36 @@ var _hit_this_swing: Array[Node] = []
 # --- visuals ---
 var _squash := Vector2.ONE
 var _run_cycle := 0.0
+var _anim := 0.0
 var _hitbox_shape := RectangleShape2D.new()
 
 
 func _ready() -> void:
 	add_to_group("player")
+	skills = SkillRunner.new()
+	skills.name = "Skills"
+	add_child(skills)
+	refresh_stats()
 	hp = stats.max_hp
 	energy = stats.max_energy
+
+
+## Re-reads the build from GameState (after a level-up card).
+func refresh_stats() -> void:
+	var old_max: float = stats.get("max_hp", 0.0)
+	stats = GameState.compute_stats()
+	if old_max > 0.0 and stats.max_hp > old_max:
+		hp += stats.max_hp - old_max
+	hp = minf(hp, stats.max_hp)
+	energy = minf(energy, stats.max_energy)
+
+
+## Stat including temporary bonuses (evolution mode).
+func stat(key: String) -> float:
+	var v: float = stats.get(key, 0.0)
+	if skills:
+		v += skills.mode_bonus(key)
+	return v
 
 
 ## Hurtbox used by enemies and projectiles (feet at the origin).
@@ -76,15 +110,25 @@ func is_alive() -> bool:
 func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 	if state == State.DEAD or invulnerable or _iframes > 0.0:
 		return false
-	var dmg := int(round(damage * (1.0 - clampf(stats.armor, 0.0, 0.8))))
-	hp -= dmg
-	add_overdrive(dmg * stats.overdrive_per_damage_taken)
-	damaged.emit(dmg)
-	GameFeel.damage_number(global_position + Vector2(0, -100), dmg, false, Color(1.0, 0.35, 0.35))
+	if randf() < stat("dodge"):
+		_iframes = 0.3
+		GameFeel.text_popup(global_position + Vector2(0, -100), "Ausgewichen!", Color(1.0, 0.7, 0.3))
+		return false
+	var dmg := float(damage) * (1.0 - clampf(stat("armor"), 0.0, 0.8))
+	if shield > 0.0:
+		var absorbed := minf(shield, dmg)
+		shield -= absorbed
+		dmg -= absorbed
+	var final_dmg := int(round(dmg))
+	hp -= final_dmg
+	add_overdrive(final_dmg * stats.overdrive_per_damage_taken)
+	damaged.emit(final_dmg)
+	GameFeel.damage_number(global_position + Vector2(0, -100), final_dmg, false, Color(1.0, 0.35, 0.35))
 	GameFeel.shake(6.0)
 	GameFeel.hitstop(0.05)
 	velocity = knockback
 	_attack_queued = false
+	charging = false
 	if hp <= 0.0:
 		hp = 0.0
 		state = State.DEAD
@@ -97,6 +141,8 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 
 
 func heal(amount: float) -> void:
+	if amount <= 0.0 or state == State.DEAD:
+		return
 	hp = minf(hp + amount, stats.max_hp)
 
 
@@ -107,6 +153,14 @@ func add_overdrive(amount: float) -> void:
 func add_energy(amount: float) -> void:
 	energy = clampf(energy + amount, 0.0, stats.max_energy)
 
+
+func is_dashing() -> bool:
+	return state == State.DASH
+
+
+# ---------------------------------------------------------------------------
+# Main loop
+# ---------------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
 	if delta <= 0.0:
@@ -138,16 +192,20 @@ func _physics_process(delta: float) -> void:
 
 func _state_normal(delta: float) -> void:
 	var dir := Input.get_axis("move_left", "move_right")
-	if dir != 0.0:
+	if charging:
+		dir = 0.0
+	elif dir != 0.0:
 		facing = signf(dir)
 
 	_apply_horizontal(dir, delta)
-	_apply_gravity(delta, 1.0)
-	_handle_jump()
+	_apply_gravity(delta, 0.3 if charging else 1.0)
+	if not charging:
+		_handle_jump()
 
 	if Input.is_action_just_pressed("dash"):
-		_try_dash(dir)
-	elif Input.is_action_just_pressed("attack"):
+		charging = false
+		_try_dash(Input.get_axis("move_left", "move_right"))
+	elif Input.is_action_just_pressed("attack") and not charging:
 		_start_attack(0 if _since_attack > C.combo_reset else _combo_index)
 
 
@@ -161,20 +219,37 @@ func _state_hurt(delta: float) -> void:
 
 func _state_dash(delta: float) -> void:
 	_dash_time -= delta
-	velocity = Vector2(_dash_dir * D.speed, 0.0)
+	var speed: float = D.speed * (1.3 if GameState.has_flag("shunpo") else 1.0)
+	velocity = Vector2(_dash_dir * speed, 0.0)
 	_afterimage_timer -= delta
 	if _afterimage_timer <= 0.0:
 		_afterimage_timer = D.afterimage_every
 		_spawn_afterimage()
+	if GameState.has_flag("shunpo"):
+		_dash_cut()
 	if _dash_time <= 0.0:
 		state = State.NORMAL
 		invulnerable = false
 		velocity.x = _dash_dir * M.run_speed
+		if GameState.has_flag("shunpo_rasengan"):
+			skills.explode(global_position + Vector2(_dash_dir * 40.0, -45.0), 130.0, 30.0, Color(0.5, 0.8, 1.0))
+
+
+## Shunpo: the dash cuts every enemy it passes through.
+func _dash_cut() -> void:
+	var r := Rect2(global_position + Vector2(-30, -84), Vector2(60, 84))
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e in _dash_hit or not e.has_method("hurtbox_rect") or e.ai == e.AI.DEAD:
+			continue
+		if r.intersects(e.hurtbox_rect()):
+			_dash_hit.append(e)
+			deal_damage(e, 14.0, Vector2(_dash_dir * 120.0, -80.0), "skill")
 
 
 func _state_attack(delta: float) -> void:
 	var move: Dictionary = PlayerData.COMBO[_combo_index]
-	_attack_time += delta
+	var spd := stat("attack_speed")
+	_attack_time += delta * spd
 	var t := _attack_time
 	var active_start: float = move.startup
 	var active_end: float = move.startup + move.active
@@ -220,7 +295,8 @@ func _tick_timers(delta: float) -> void:
 	_dash_cooldown -= delta
 	_since_attack += delta
 	_iframes -= delta
-	add_energy(stats.energy_regen * delta)
+	_anim += delta
+	add_energy(stats.energy_regen * stat("energy_regen_mult") * delta)
 	if Input.is_action_just_pressed("jump"):
 		_jump_buffer = M.jump_buffer
 	if is_on_floor():
@@ -230,7 +306,7 @@ func _tick_timers(delta: float) -> void:
 
 
 func _apply_horizontal(dir: float, delta: float) -> void:
-	var target: float = dir * M.run_speed
+	var target: float = dir * M.run_speed * stat("move_speed_mult")
 	var rate: float
 	if is_on_floor():
 		rate = M.ground_accel if dir != 0.0 else M.ground_friction
@@ -279,12 +355,14 @@ func _try_dash(dir: float) -> void:
 	_dash_dir = signf(dir) if dir != 0.0 else facing
 	facing = _dash_dir
 	_dash_time = D.duration
-	_dash_cooldown = D.cooldown
+	var cd: float = D.cooldown * (0.6 if GameState.has_flag("shunpo") else 1.0)
+	_dash_cooldown = cd * (1.0 - clampf(stat("cooldown_reduction"), 0.0, 0.6))
 	_afterimage_timer = 0.0
 	invulnerable = D.invulnerable
 	state = State.DASH
 	_squash = Vector2(1.35, 0.75)
 	_attack_queued = false
+	_dash_hit.clear()
 
 
 func _after_move() -> void:
@@ -310,11 +388,13 @@ func _start_attack(index: int) -> void:
 	if not is_on_floor() and velocity.y > 0.0:
 		velocity.y = 0.0  # small float when attacking in the air
 	_squash = Vector2(1.15, 0.9)
+	skills.on_swing(index)
 
 
 ## Finds enemies inside the hit rectangle in front of the player.
 func _check_hits(move: Dictionary) -> void:
-	var size: Vector2 = move.hitbox
+	var base_size: Vector2 = move.hitbox
+	var size := base_size * Vector2(stat("reach_mult"), 1.0)
 	_hitbox_shape.size = size
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = _hitbox_shape
@@ -323,34 +403,77 @@ func _check_hits(move: Dictionary) -> void:
 	query.collide_with_areas = false
 	query.collide_with_bodies = true
 
+	var finisher := _combo_index == PlayerData.COMBO.size() - 1
 	for result in get_world_2d().direct_space_state.intersect_shape(query, 16):
 		var target: Node = result.collider
 		if target in _hit_this_swing or not target.has_method("take_hit"):
 			continue
 		_hit_this_swing.append(target)
-		_deal_damage(target, move)
+		var kb: Vector2 = move.knockback
+		var dmg: int = deal_damage(target, float(move.damage), Vector2(kb.x * facing, kb.y), "melee", finisher)
+		if dmg <= 0:
+			continue
+		# Game feel: freeze, shake, spark.
+		GameFeel.hitstop(float(move.hitstop))
+		GameFeel.shake(float(move.shake))
+		add_energy(stats.energy_per_hit)
+		add_overdrive(stats.overdrive_per_hit)
 
 
-func _deal_damage(target: Node, move: Dictionary) -> void:
-	var crit: bool = randf() < C.crit_chance
-	var mult: float = C.crit_multiplier if crit else 1.0
-	var damage := int(round(float(move.damage) * mult))
-	var kb: Vector2 = move.knockback
-	kb.x *= facing
+## The one damage formula for every player attack (melee, skills, clones).
+## Returns the damage dealt.
+func deal_damage(target: Node, base: float, knockback: Vector2, source := "melee", finisher := false) -> int:
+	if not is_instance_valid(target) or not target.has_method("take_hit"):
+		return 0
+	if "ai" in target and target.ai == target.AI.DEAD:
+		return 0
+	var crit: bool = randf() < stat("crit_chance")
+	var dmg: float = base * stat("damage_mult")
 	if crit:
-		kb *= 1.3
+		dmg *= stat("crit_multiplier")
+	# Rüstungshaki: the combo finisher hits twice as hard and breaks armor.
+	var armor_break := false
+	if finisher and GameState.has_flag("armament"):
+		dmg *= 2.0
+		armor_break = true
+	# Haki clones fusion: bonus damage on stunned enemies.
+	if GameState.has_flag("haki_clones") and "stunned" in target and target.stunned > 0.0:
+		dmg *= 1.5
+	var kb := knockback * stat("knockback_mult") * (1.3 if crit else 1.0)
+	var amount := maxi(1, int(round(dmg)))
+	if armor_break and "_poise_left" in target:
+		target._poise_left = 0.0
+	target.take_hit(amount, kb, crit)
+	hit_landed.emit(target, amount, crit)
 
-	target.take_hit(damage, kb, crit)
-	hit_landed.emit(target, damage, crit)
-	add_energy(stats.energy_per_hit)
-	add_overdrive(stats.overdrive_per_hit)
+	# On-hit effects
+	if randf() < stat("stun_chance") and "stunned" in target:
+		target.stunned = maxf(target.stunned, 0.9)
+	var lifesteal := stat("lifesteal")
+	if lifesteal > 0.0:
+		heal(amount * lifesteal)
+	if source == "melee" and randf() < stat("multi_hit"):
+		# Shadow strike: an extra half-damage hit a moment later.
+		_delayed_extra_hit(target, amount * 0.5, kb * 0.3)
 
-	# Game feel: freeze, shake, spark.
-	GameFeel.hitstop(float(move.hitstop) + (0.015 if crit else 0.0))
-	GameFeel.shake(float(move.shake) * (2.0 if crit else 1.0))
 	var spark_pos: Vector2 = target.global_position + Vector2(-facing * 10.0, -45.0)
 	var color := Color(1.0, 0.85, 0.3) if crit else Color(0.75, 0.9, 1.0)
-	GameFeel.hit_spark(spark_pos, facing, color, 1.4 if crit else 1.0)
+	if armor_break:
+		color = Color(0.3, 0.3, 0.4)
+	GameFeel.hit_spark(spark_pos, signf(knockback.x) if knockback.x != 0.0 else facing, color, 1.4 if crit else 1.0)
+	if crit:
+		GameFeel.hitstop(0.02)
+		GameFeel.shake(3.0)
+	return amount
+
+
+func _delayed_extra_hit(target: Node, amount: float, kb: Vector2) -> void:
+	await get_tree().create_timer(0.08).timeout
+	if is_instance_valid(target) and "ai" in target and target.ai != target.AI.DEAD:
+		var n := maxi(1, int(round(amount)))
+		target.take_hit(n, kb, false)
+		hit_landed.emit(target, n, false)
+		GameFeel.hit_spark(target.global_position + Vector2(0, -50), facing, Color(1.0, 0.6, 0.2), 0.7)
 
 
 # ---------------------------------------------------------------------------
@@ -363,6 +486,8 @@ func _spawn_afterimage() -> void:
 	var a := Afterimage.new()
 	a.facing = facing
 	a.position = global_position
+	if GameState.has_flag("shunpo"):
+		a.color = Color(0.1, 0.1, 0.15)
 	GameFeel.fx_root.add_child(a)
 
 
@@ -382,11 +507,49 @@ func _sword_angle() -> float:
 	return deg_to_rad(lerpf(arc.x, arc.y, k))
 
 
+## Aura color: evolution mode first, then the most-used path.
+func _aura() -> Color:
+	if skills and skills.mode != "":
+		return SkillData.MODES[skills.mode].color
+	var p := GameState.dominant_path()
+	if p == "":
+		return Color(0, 0, 0, 0)
+	return SkillData.PATHS[p].color
+
+
 func _draw() -> void:
 	var f := facing
 	# Blink while invulnerable after a hit.
 	if _iframes > 0.0 and state != State.HURT and int(_iframes * 20.0) % 2 == 0:
 		return
+
+	var path := GameState.dominant_path()
+	var mode: String = skills.mode if skills else ""
+
+	# --- Aura (behind the body) ---
+	var aura := _aura()
+	if aura.a > 0.0:
+		var strength := 0.25 if mode != "" else clampf(GameState.path_level(path) * 0.04, 0.0, 0.18)
+		for i in 3:
+			var r := 46.0 + i * 12.0 + sin(_anim * 9.0 + i * 1.7) * 5.0
+			draw_circle(Vector2(0, -44), r, Color(aura, strength / (i + 1)))
+		if mode != "":
+			# Flame tongues rising from the aura
+			for i in 5:
+				var x := sin(_anim * 5.0 + i * 2.3) * 26.0
+				var h := 60.0 + fmod(_anim * 160.0 + i * 37.0, 50.0)
+				draw_line(Vector2(x, -10), Vector2(x * 0.6, -h - 30.0), Color(aura, 0.35), 5.0)
+	if mode == "super_saiyan" and int(_anim * 12.0) % 4 == 0:
+		# Lightning sparks
+		var a := Vector2(randf_range(-30, 30), randf_range(-90, -20))
+		draw_polyline(PackedVector2Array([a, a + Vector2(8, 12), a + Vector2(-4, 18), a + Vector2(6, 30)]), Color(0.7, 0.9, 1.0), 2.0)
+	if mode == "gear":
+		for i in 4:
+			var y := -fmod(_anim * 90.0 + i * 25.0, 100.0)
+			draw_circle(Vector2(sin(_anim * 3.0 + i) * 20.0, y - 10.0), 8.0 + i * 2.0, Color(1, 1, 1, 0.12))
+	if shield > 0.0:
+		draw_arc(Vector2(0, -44), 52.0, 0, TAU, 32, Color(0.5, 0.8, 1.0, 0.6), 3.0)
+
 	if state == State.DEAD:
 		draw_set_transform(Vector2(0, -10), PI * 0.5 * -f, Vector2.ONE)
 	else:
@@ -400,6 +563,17 @@ func _draw() -> void:
 	var skin := Color(1.0, 0.82, 0.66)
 	var hair := Color(1.0, 0.55, 0.15)
 	var scarf := Color(0.9, 0.2, 0.25)
+	if path == "technique":
+		scarf = Color(1.0, 0.5, 0.1)
+	elif path == "power":
+		scarf = Color(0.3, 0.5, 0.95)
+	if mode == "super_saiyan":
+		hair = Color(1.0, 0.9, 0.3)
+	elif mode == "bankai":
+		coat = Color(0.05, 0.03, 0.05)
+		scarf = Color(0.6, 0.05, 0.08)
+	elif mode == "sage":
+		scarf = Color(1.0, 0.5, 0.1)
 
 	# Legs (simple run cycle)
 	var moving := absf(velocity.x) > 30.0 and is_on_floor() and state == State.NORMAL
@@ -417,8 +591,7 @@ func _draw() -> void:
 		Vector2(16, -26), Vector2(-16, -26),
 	])
 	draw_colored_polygon(torso, coat)
-	# Belt
-	draw_line(Vector2(-15, -36), Vector2(15, -36), trim, 3.0)
+	draw_line(Vector2(-15, -36), Vector2(15, -36), trim, 3.0)  # belt
 	# Scarf flowing behind
 	var flow := -f * (14.0 + absf(velocity.x) * 0.03)
 	draw_colored_polygon(PackedVector2Array([
@@ -429,23 +602,37 @@ func _draw() -> void:
 	# Head + spiky hair
 	var head := Vector2(lean, -76)
 	draw_circle(head, 11.0, skin)
+	var spike := 1.35 if mode == "super_saiyan" else 1.0
 	var hair_pts := PackedVector2Array()
 	for p: Vector2 in [Vector2(-13, 2), Vector2(-16, -12), Vector2(-6, -12), Vector2(-2, -22),
 			Vector2(4, -13), Vector2(13, -16), Vector2(12, -4), Vector2(0, -7)]:
-		hair_pts.append(head + Vector2(p.x * f, p.y))  # mirror with facing
+		hair_pts.append(head + Vector2(p.x * f, p.y * spike))  # mirror with facing
 	draw_colored_polygon(hair_pts, hair)
-	# Eye
-	draw_circle(head + Vector2(5 * f, -1), 2.0, Color(0.1, 0.1, 0.15))
+	if path == "technique" or mode == "sage":
+		# Forehead protector
+		draw_line(head + Vector2(-11, -5), head + Vector2(11, -5), Color(0.2, 0.25, 0.5), 4.0)
+		draw_rect(Rect2(head + Vector2(-4 + 3 * f, -7), Vector2(8, 4)), Color(0.8, 0.85, 0.9))
+	if mode == "sage":
+		draw_line(head + Vector2(3 * f, -1), head + Vector2(9 * f, -1), Color(1.0, 0.4, 0.1), 3.0)
+	draw_circle(head + Vector2(5 * f, -1), 2.0, Color(0.1, 0.1, 0.15) if mode != "bankai" else Color(0.9, 0.1, 0.1))
 
 	# Sword: hand at shoulder, blade rotates with the swing
 	var hand := Vector2(8 * f + lean, -50)
 	var ang := _sword_angle()
 	var dir := Vector2(cos(ang) * f, sin(ang))
-	var blade_len := 62.0
+	var blade_len := 62.0 * stat("reach_mult")
+	var blade_col := Color(0.85, 0.9, 1.0)
+	var blade_w := 4.0
+	if path == "sword" or mode == "bankai":
+		blade_col = Color(0.12, 0.1, 0.12) if mode == "bankai" else Color(0.75, 0.78, 0.85)
+		blade_w = 6.0
+	if path == "power" and mode == "":
+		# Haki-hardened fist
+		draw_circle(hand + dir * 4.0, 7.0, Color(0.15, 0.12, 0.2))
 	draw_line(hand - dir * 10.0, hand, Color(0.3, 0.2, 0.15), 5.0)          # grip
 	draw_line(hand + dir.orthogonal() * 6.0, hand - dir.orthogonal() * 6.0, Color(0.85, 0.7, 0.2), 4.0)  # guard
-	draw_line(hand, hand + dir * blade_len, Color(0.85, 0.9, 1.0), 4.0)     # blade
-	draw_line(hand, hand + dir * blade_len, Color(1, 1, 1, 0.6), 1.5)
+	draw_line(hand, hand + dir * blade_len, blade_col, blade_w)              # blade
+	draw_line(hand, hand + dir * blade_len, Color(1, 1, 1, 0.6) if mode != "bankai" else Color(0.9, 0.1, 0.1, 0.8), 1.5)
 
 	# Slash trail during active frames
 	if state == State.ATTACK:
@@ -459,6 +646,10 @@ func _draw() -> void:
 			var trail_col := Color(0.7, 0.9, 1.0, 0.55 * fade)
 			if _combo_index == PlayerData.COMBO.size() - 1:
 				trail_col = Color(1.0, 0.8, 0.4, 0.65 * fade)
+			if mode == "bankai":
+				trail_col = Color(0.8, 0.05, 0.1, 0.7 * fade)
+			elif aura.a > 0.0:
+				trail_col = Color(aura.lerp(trail_col, 0.5), trail_col.a)
 			# Mirror angles when facing left.
 			if f < 0.0:
 				a0 = PI - a0

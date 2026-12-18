@@ -53,6 +53,11 @@ func _release() -> void:
 	queue_redraw()
 
 
+func force_release() -> void:
+	if _finger != -1:
+		_release()
+
+
 func _notification(what: int) -> void:
 	# Never leave an action stuck when hidden or removed.
 	if (what == NOTIFICATION_VISIBILITY_CHANGED or what == NOTIFICATION_EXIT_TREE) and _finger != -1:

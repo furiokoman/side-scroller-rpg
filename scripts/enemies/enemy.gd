@@ -64,6 +64,12 @@ func _ready() -> void:
 	_set_ai(AI.CHASE)
 
 
+## Rectangle used by player attacks and skills.
+func hurtbox_rect() -> Rect2:
+	var sz: Vector2 = data.size
+	return Rect2(global_position + Vector2(-sz.x * 0.5, -sz.y), sz)
+
+
 func damage() -> int:
 	return int(round(data.damage * level_mult))
 
@@ -304,6 +310,12 @@ func _draw() -> void:
 			_draw_brute(f, bob, lean, body, accent, mask)
 		_:
 			_draw_grunt(f, bob, lean, body, accent, mask)
+
+	# Stunned: little stars circling the head
+	if stunned > 0.0 and ai != AI.DEAD:
+		for i in 3:
+			var ang := _anim * 6.0 + i * TAU / 3.0
+			draw_circle(Vector2(cos(ang) * 18.0, -data.size.y - 10 + sin(ang) * 5.0), 4.0, Color(1.0, 0.9, 0.3))
 
 	# Attack telegraph: "!" and a glow while winding up.
 	if ai == AI.WINDUP:
