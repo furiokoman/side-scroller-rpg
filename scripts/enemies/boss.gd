@@ -87,6 +87,7 @@ func _begin_attack(dx: float) -> void:
 	_set_ai(AI.ATTACK)
 	match _attack:
 		"dash":
+			Sfx.play("dash", 0.6)
 			velocity = Vector2(facing * 950.0 * _speed_mult(), 0.0)
 		"volley":
 			_shots_left = 5 if phase == 2 else 3
@@ -113,6 +114,7 @@ func _run_attack(delta: float) -> void:
 				# Alternate low and high shots.
 				var high := _shots_left % 2 == 0
 				_shoot(Vector2(facing, 0.0), data.projectile_speed, -130.0 if high else -40.0, "orb")
+				Sfx.play("shot", 0.6)
 				_shots_left -= 1
 				_shot_timer = 0.22 / _speed_mult()
 			if _shots_left == 0 and _shot_timer <= 0.0:
@@ -122,6 +124,7 @@ func _run_attack(delta: float) -> void:
 				_airborne = false
 				velocity.x = 0.0
 				GameFeel.shake(10.0)
+				Sfx.play("explosion", 0.7)
 				for dir in [-1.0, 1.0]:
 					var p := EnemyProjectile.new()
 					p.style = "wave"

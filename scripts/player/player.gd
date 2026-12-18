@@ -112,6 +112,7 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 		return false
 	if randf() < stat("dodge"):
 		_iframes = 0.3
+		Sfx.play("dash")
 		GameFeel.text_popup(global_position + Vector2(0, -100), "Ausgewichen!", Color(1.0, 0.7, 0.3))
 		return false
 	var dmg := float(damage) * (1.0 - clampf(stat("armor"), 0.0, 0.8))
@@ -123,6 +124,7 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 	hp -= final_dmg
 	add_overdrive(final_dmg * stats.overdrive_per_damage_taken)
 	damaged.emit(final_dmg)
+	Sfx.play("hurt")
 	GameFeel.damage_number(global_position + Vector2(0, -100), final_dmg, false, Color(1.0, 0.35, 0.35))
 	GameFeel.shake(6.0)
 	GameFeel.hitstop(0.05)
@@ -343,6 +345,7 @@ func _do_jump(strength: float) -> void:
 	_coyote = 0.0
 	_squash = Vector2(0.75, 1.3)
 	GameFeel.hit_spark(global_position, 0.0, Color(1, 1, 1, 0.5), 0.6)
+	Sfx.play("jump")
 
 
 func _try_dash(dir: float) -> void:
@@ -360,6 +363,7 @@ func _try_dash(dir: float) -> void:
 	_afterimage_timer = 0.0
 	invulnerable = D.invulnerable
 	state = State.DASH
+	Sfx.play("dash")
 	_squash = Vector2(1.35, 0.75)
 	_attack_queued = false
 	_dash_hit.clear()
@@ -388,6 +392,7 @@ func _start_attack(index: int) -> void:
 	if not is_on_floor() and velocity.y > 0.0:
 		velocity.y = 0.0  # small float when attacking in the air
 	_squash = Vector2(1.15, 0.9)
+	Sfx.play("swing", 0.9 + index * 0.1)
 	skills.on_swing(index)
 
 
@@ -445,6 +450,7 @@ func deal_damage(target: Node, base: float, knockback: Vector2, source := "melee
 		target._poise_left = 0.0
 	target.take_hit(amount, kb, crit)
 	hit_landed.emit(target, amount, crit)
+	Sfx.play("crit" if crit else "hit")
 
 	# On-hit effects
 	if randf() < stat("stun_chance") and "stunned" in target:

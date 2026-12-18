@@ -16,6 +16,10 @@ var evolution := ""          # mode id for U ("" = generic overdrive)
 var flags := {}              # shunpo, armament, fusions ...
 ## Level-ups not yet turned into a card choice (e.g. gained after the boss).
 var pending_levels := 0
+## Shows the title screen once per app start.
+var show_title := true
+## Run statistics (for the game over screen).
+var kills := 0
 
 
 func enemy_mult() -> float:
@@ -32,6 +36,7 @@ func reset() -> void:
 	evolution = ""
 	flags = {}
 	pending_levels = 0
+	kills = 0
 
 
 func xp_needed() -> int:

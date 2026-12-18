@@ -1,0 +1,183 @@
+extends CanvasLayer
+## Title screen and pause menu. Runs while the game is paused.
+##   title : shown on first start, tap / J / Space / Enter starts
+##   pause : Esc / P or the "II" button (top right); buttons for
+##           resume, restart and sound on/off; shows the current build.
+
+signal start_pressed
+signal resume_pressed
+signal restart_pressed
+signal pause_requested
+
+var screen := ""            # "", "title", "pause"
+var _t := 0.0
+var _canvas: Control
+var _buttons := {}          # id -> Rect2 (rebuilt every draw)
+var _pause_btn := Rect2()
+
+
+func _ready() -> void:
+	layer = 30
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_canvas = Control.new()
+	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_canvas.draw.connect(_on_draw)
+	add_child(_canvas)
+
+
+func open(which: String) -> void:
+	screen = which
+	_t = 0.0
+
+
+func close() -> void:
+	screen = ""
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	_canvas.queue_redraw()
+
+
+func _input(event: InputEvent) -> void:
+	var tap_pos := Vector2(-1, -1)
+	if event is InputEventScreenTouch and event.pressed:
+		tap_pos = event.position
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		tap_pos = event.position
+
+	match screen:
+		"title":
+			if _t < 0.3:
+				return
+			var go: bool = tap_pos.x >= 0.0 or event.is_action_pressed("attack") or event.is_action_pressed("jump") \
+				or (event is InputEventKey and event.pressed and event.physical_keycode == KEY_ENTER)
+			if go:
+				get_viewport().set_input_as_handled()
+				start_pressed.emit()
+		"pause":
+			if event.is_action_pressed("pause"):
+				get_viewport().set_input_as_handled()
+				resume_pressed.emit()
+				return
+			if event is InputEventKey and event.pressed and event.physical_keycode == KEY_M:
+				Sfx.toggle_mute()
+			if tap_pos.x >= 0.0:
+				for id: String in _buttons:
+					if _buttons[id].has_point(tap_pos):
+						get_viewport().set_input_as_handled()
+						_press(id)
+						return
+		"":
+			if tap_pos.x >= 0.0 and _pause_btn.grow(10).has_point(tap_pos):
+				get_viewport().set_input_as_handled()
+				pause_requested.emit()
+
+
+func _press(id: String) -> void:
+	Sfx.play("pick", 1.0)
+	match id:
+		"resume":
+			resume_pressed.emit()
+		"restart":
+			restart_pressed.emit()
+		"sound":
+			Sfx.toggle_mute()
+
+
+func _text(pos: Vector2, text: String, size: int, color: Color, outline := 6) -> void:
+	var font := ThemeDB.fallback_font
+	var p := pos - Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x * 0.5, 0)
+	if outline > 0:
+		_canvas.draw_string_outline(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, outline, Color(0, 0, 0, color.a * 0.8))
+	_canvas.draw_string(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
+
+func _button(id: String, rect: Rect2, label: String, color: Color) -> void:
+	_buttons[id] = rect
+	_canvas.draw_rect(rect, Color(color, 0.25))
+	_canvas.draw_rect(rect, Color(color, 0.9), false, 3.0)
+	_text(Vector2(rect.get_center().x, rect.get_center().y + 8), label, 22, Color.WHITE, 4)
+
+
+func _on_draw() -> void:
+	var vp := _canvas.get_viewport_rect().size
+	_buttons.clear()
+
+	# Small pause button (top right) while playing
+	if screen == "":
+		_pause_btn = Rect2(vp.x - 62, 14, 44, 44)
+		_canvas.draw_rect(_pause_btn, Color(0, 0, 0, 0.35))
+		_canvas.draw_rect(Rect2(_pause_btn.position + Vector2(13, 11), Vector2(6, 22)), Color(1, 1, 1, 0.8))
+		_canvas.draw_rect(Rect2(_pause_btn.position + Vector2(25, 11), Vector2(6, 22)), Color(1, 1, 1, 0.8))
+		return
+
+	if screen == "title":
+		_draw_title(vp)
+	elif screen == "pause":
+		_draw_pause(vp)
+
+
+func _draw_title(vp: Vector2) -> void:
+	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.03, 0.02, 0.08, 0.72))
+	# Four path colors as light beams behind the title
+	var i := 0
+	for p: String in SkillData.PATHS:
+		var c: Color = SkillData.PATHS[p].color
+		var x := vp.x * (0.2 + 0.2 * i) + sin(_t * 1.5 + i) * 30.0
+		_canvas.draw_rect(Rect2(x - 40, 0, 80, vp.y), Color(c, 0.08 + 0.04 * sin(_t * 3.0 + i)))
+		i += 1
+	var cy := vp.y * 0.32
+	var bob := sin(_t * 2.0) * 4.0
+	_text(Vector2(vp.x * 0.5, cy + bob), "SPIRIT CLASH", 78, Color(1.0, 0.85, 0.35), 12)
+	_text(Vector2(vp.x * 0.5, cy + 46), "Schwert · Energie · Technik · Kraft", 24, Color(0.9, 0.9, 1.0), 5)
+
+	var a := 0.55 + 0.45 * sin(_t * 4.0)
+	var touch := DisplayServer.is_touchscreen_available()
+	_text(Vector2(vp.x * 0.5, vp.y * 0.62), "Tippen zum Starten" if touch else "J / Leertaste / Klick zum Starten", 30, Color(1, 1, 1, a), 6)
+
+	var lines := [
+		"Laufen A/D  ·  Springen W  ·  Dash Shift  ·  Kombo J",
+		"Spezial K / L  ·  Evolution U (Overdrive voll)  ·  Pause Esc",
+	] if not touch else [
+		"Links: laufen  ·  Rechts: ATK, JUMP, DASH, K, L, U",
+		"Handy quer halten  ·  II oben rechts = Pause",
+	]
+	for k in lines.size():
+		_text(Vector2(vp.x * 0.5, vp.y * 0.76 + k * 28), lines[k], 18, Color(0.85, 0.85, 0.95, 0.85), 4)
+
+
+func _draw_pause(vp: Vector2) -> void:
+	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0, 0, 0, 0.7))
+	_text(Vector2(vp.x * 0.5, 80), "PAUSE", 56, Color(1, 0.85, 0.4), 10)
+	_text(Vector2(vp.x * 0.5, 116), "Stage %d  ·  Level %d" % [GameState.stage, GameState.level], 20, Color.WHITE, 4)
+
+	# Build overview: path levels
+	var x := vp.x * 0.5 - 300.0
+	var y := 160.0
+	var i := 0
+	for p: String in SkillData.PATHS:
+		var info: Dictionary = SkillData.PATHS[p]
+		var lvl := GameState.path_level(p)
+		var bx := x + i * 150.0
+		_canvas.draw_rect(Rect2(bx, y, 140, 56), Color(info.color, 0.2))
+		_canvas.draw_rect(Rect2(bx, y, 140, 6), info.color)
+		_text(Vector2(bx + 70, y + 28), info.short, 18, Color.WHITE, 3)
+		_text(Vector2(bx + 70, y + 50), "Stufe %d" % lvl, 16, info.color.lightened(0.3), 3)
+		i += 1
+
+	var names: Array[String] = []
+	for id: String in GameState.build:
+		var u := SkillData.find(id)
+		if not u.is_empty():
+			var n := int(GameState.build[id])
+			names.append(u.name + ("" if n == 1 else " x%d" % n))
+	var listing := ", ".join(names) if not names.is_empty() else "Noch keine Karten"
+	_canvas.draw_multiline_string(ThemeDB.fallback_font, Vector2(x, y + 92), listing, HORIZONTAL_ALIGNMENT_CENTER, 600, 16, 4, Color(0.85, 0.85, 0.95))
+
+	var bw := 200.0
+	var by := minf(y + 190, vp.y - 80)
+	_button("resume", Rect2(vp.x * 0.5 - bw * 1.5 - 20, by, bw, 54), "Weiter", Color(0.4, 1.0, 0.6))
+	_button("restart", Rect2(vp.x * 0.5 - bw * 0.5, by, bw, 54), "Neustart", Color(1.0, 0.45, 0.4))
+	_button("sound", Rect2(vp.x * 0.5 + bw * 0.5 + 20, by, bw, 54), "Ton: " + ("aus" if Sfx.muted else "an"), Color(0.6, 0.8, 1.0))

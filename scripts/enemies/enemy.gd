@@ -228,6 +228,7 @@ func _think_ranged(delta: float, dx: float, dist: float) -> void:
 			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 			if _t >= data.windup:
 				_shoot(Vector2(facing, 0.0), data.projectile_speed, -48.0)
+				Sfx.play("shot", 0.7)
 				_set_ai(AI.RECOVER)
 		AI.RECOVER:
 			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
