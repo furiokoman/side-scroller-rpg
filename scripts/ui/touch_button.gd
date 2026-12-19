@@ -114,8 +114,14 @@ func _draw() -> void:
 	draw_string_outline(font, c + Vector2(-w * 0.5, y), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.5))
 	draw_string(font, c + Vector2(-w * 0.5, y), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, text_col)
 	if sub_label != "":
+		# Shrink the sub label until it fits the button, so neighbouring
+		# buttons' labels never run into each other.
+		var max_w := radius * 2.1
 		var sfs := 11
 		var sw := font.get_string_size(sub_label, HORIZONTAL_ALIGNMENT_LEFT, -1, sfs).x
-		var sp := c + Vector2(-minf(sw, radius * 2.3) * 0.5, radius * 0.45)
-		draw_string_outline(font, sp, sub_label, HORIZONTAL_ALIGNMENT_LEFT, radius * 2.3, sfs, 3, Color(0, 0, 0, 0.7))
-		draw_string(font, sp, sub_label, HORIZONTAL_ALIGNMENT_LEFT, radius * 2.3, sfs, Color(1, 1, 1, 0.85 if ready else 0.5))
+		while sw > max_w and sfs > 8:
+			sfs -= 1
+			sw = font.get_string_size(sub_label, HORIZONTAL_ALIGNMENT_LEFT, -1, sfs).x
+		var sp := c + Vector2(-minf(sw, max_w) * 0.5, radius * 0.45)
+		draw_string_outline(font, sp, sub_label, HORIZONTAL_ALIGNMENT_LEFT, max_w, sfs, 3, Color(0, 0, 0, 0.7))
+		draw_string(font, sp, sub_label, HORIZONTAL_ALIGNMENT_LEFT, max_w, sfs, Color(1, 1, 1, 0.85 if ready else 0.5))

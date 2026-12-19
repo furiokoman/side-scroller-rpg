@@ -192,6 +192,29 @@ static func elite_chance(stage: int) -> float:
 	return 0.0 if stage <= 1 else minf(0.05 + 0.025 * stage, 0.3)
 
 
+## Same type at most MAX_SAME_TYPE times per wave (grunts unlimited), at
+## most MAX_HEAVY tanks (brute / charger), none in the first wave. Without
+## this, waves like "5 bombers" or "3 shields + 2 chargers" came up.
+const MAX_SAME_TYPE := 2
+const MAX_HEAVY := 2
+
+
+static func _fits_wave(enemies: Array, key: String, wave_index: int) -> bool:
+	if key == "grunt":
+		return true
+	var heavy := key in ["brute", "charger"]
+	if heavy and wave_index == 0:
+		return false
+	var same := 0
+	var heavies := 0
+	for e: String in enemies:
+		if e == key:
+			same += 1
+		if e in ["brute", "charger"]:
+			heavies += 1
+	return same < MAX_SAME_TYPE and not (heavy and heavies >= MAX_HEAVY)
+
+
 static func theme(stage: int) -> Dictionary:
 	return THEMES[(stage - 1) % THEMES.size()]
 
@@ -219,12 +242,16 @@ static func layout(stage: int) -> Dictionary:
 		var pool := enemy_pool(stage)
 		var favored: Array = theme(stage).favored
 		for k in n:
-			var key: String = pool[rng.randi() % pool.size()]
-			# The theme's signature enemies show up more often.
-			if rng.randf() < 0.35:
-				key = favored[rng.randi() % favored.size()]
-			if i == 0 and key in ["brute", "charger"]:
-				key = "grunt"
+			var key := "grunt"
+			# A few tries to find a type that doesn't break the wave caps.
+			for attempt in 4:
+				var pick: String = pool[rng.randi() % pool.size()]
+				# The theme's signature enemies show up more often.
+				if rng.randf() < 0.35:
+					pick = favored[rng.randi() % favored.size()]
+				if _fits_wave(enemies, pick, i):
+					key = pick
+					break
 			enemies.append(key)
 		var side: String = "right" if i == 0 else ["both", "both", "left", "right"][rng.randi() % 4]
 		waves.append({"at": at, "side": side, "enemies": enemies})
