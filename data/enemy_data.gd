@@ -39,6 +39,66 @@ const TYPES := {
 		"size": Vector2(70, 110),
 		"xp": 12,
 	},
+	"flyer": {
+		"name": "Fledermaus-Hollow",
+		"ai": "flyer",
+		"hp": 30, "damage": 9, "speed": 210.0,
+		"attack_range": 300.0, "windup": 0.5, "active": 0.6, "recover": 0.8,
+		"dive_speed": 680.0, "hover": 160.0, "knockback": Vector2(240, -200),
+		"poise": 0, "weight": 0.7,
+		"size": Vector2(54, 44),
+		"xp": 5,
+	},
+	"shield": {
+		"name": "Schildwache",
+		"ai": "melee", "block": true,
+		"hp": 70, "damage": 11, "speed": 95.0,
+		"attack_range": 80.0, "windup": 0.6, "active": 0.14, "recover": 0.7,
+		"lunge": 200.0, "knockback": Vector2(380, -200),
+		"poise": 25, "weight": 1.8,
+		"size": Vector2(52, 92),
+		"xp": 7,
+	},
+	"bomber": {
+		"name": "Bomben-Pirat",
+		"ai": "bomber",
+		"hp": 40, "damage": 13, "speed": 130.0,
+		"attack_range": 520.0, "keep_distance": 280.0, "windup": 0.7, "recover": 1.6,
+		"blast_radius": 95.0, "knockback": Vector2(320, -320),
+		"poise": 0, "weight": 1.1,
+		"size": Vector2(46, 80),
+		"xp": 6,
+	},
+	"assassin": {
+		"name": "Anbu-Schatten",
+		"ai": "assassin",
+		"hp": 28, "damage": 9, "speed": 270.0,
+		"attack_range": 400.0, "windup": 0.4, "active": 0.35, "recover": 1.0,
+		"knockback": Vector2(220, -140),
+		"poise": 0, "weight": 0.8,
+		"size": Vector2(34, 78),
+		"xp": 6,
+	},
+	"shaman": {
+		"name": "Geisterpriester",
+		"ai": "shaman",
+		"hp": 42, "damage": 8, "speed": 120.0,
+		"attack_range": 600.0, "keep_distance": 380.0, "windup": 0.8, "recover": 1.8,
+		"heal": 0.3, "projectile_speed": 300.0, "knockback": Vector2(160, -100),
+		"poise": 0, "weight": 1.0,
+		"size": Vector2(40, 88),
+		"xp": 8,
+	},
+	"charger": {
+		"name": "Kampfbulle",
+		"ai": "charger",
+		"hp": 150, "damage": 18, "speed": 80.0,
+		"attack_range": 600.0, "windup": 0.9, "active": 1.3, "recover": 0.7,
+		"charge_speed": 760.0, "knockback": Vector2(620, -360),
+		"poise": 60, "weight": 2.8,
+		"size": Vector2(86, 96),
+		"xp": 11,
+	},
 	"boss": {
 		"name": "Hollow-Kommandant",
 		"ai": "boss",
@@ -61,8 +121,8 @@ const STAGE := {
 	"waves": [
 		{"at": 900.0, "side": "right", "enemies": ["grunt", "grunt", "grunt"]},
 		{"at": 1900.0, "side": "both", "enemies": ["grunt", "archer", "grunt", "archer"]},
-		{"at": 2900.0, "side": "both", "enemies": ["brute", "grunt", "grunt", "archer"]},
-		{"at": 3900.0, "side": "both", "enemies": ["archer", "grunt", "brute", "grunt", "archer", "grunt"]},
+		{"at": 2900.0, "side": "both", "enemies": ["brute", "grunt", "flyer", "archer"]},
+		{"at": 3900.0, "side": "both", "enemies": ["archer", "shield", "brute", "grunt", "flyer", "grunt"]},
 	],
 	"boss_at": 4900.0,
 }
@@ -74,17 +134,21 @@ const STAGE := {
 ## attack twice makes it more likely. Palette index
 ## matches parallax_background.gd PALETTES.
 const THEMES := [
-	{"name": "Nachtdorf", "boss": "Arrancar-Kommandant", "skyline": "roofs",
+	{"name": "Nachtdorf", "boss": "Arrancar-Kommandant", "skyline": "roofs", "kind": "arrancar",
+	 "title": "Klinge der Leere", "enemy_tint": Color(0.5, 0.2, 0.3), "favored": ["grunt", "archer", "shaman"],
 	 "attacks": ["dash", "volley", "slam", "cero"],
 	 "ground": Color(0.16, 0.12, 0.14), "edge": Color(0.45, 0.32, 0.3), "boss_tint": Color(1, 1, 1)},
-	{"name": "Hafen im Nebel", "boss": "Marine-Vizeadmiral", "skyline": "masts",
-	 "attacks": ["slam", "dash", "slam", "volley"],
+	{"name": "Hafen im Nebel", "boss": "Marine-Vizeadmiral", "skyline": "masts", "kind": "admiral",
+	 "title": "Faust der Gerechtigkeit", "enemy_tint": Color(0.3, 0.45, 0.7), "favored": ["brute", "bomber", "shield"],
+	 "attacks": ["anchor", "cannon", "slam", "summon"],
 	 "ground": Color(0.1, 0.13, 0.17), "edge": Color(0.35, 0.45, 0.5), "boss_tint": Color(0.6, 0.85, 1.0)},
-	{"name": "Wüstenfestung", "boss": "Saiyajin-Krieger", "skyline": "towers",
-	 "attacks": ["volley", "cero", "dash", "slam"],
+	{"name": "Wüstenfestung", "boss": "Saiyajin-Krieger", "skyline": "towers", "kind": "saiyan",
+	 "title": "Der Prinz der Wüste", "enemy_tint": Color(0.7, 0.5, 0.25), "favored": ["charger", "shield", "flyer"],
+	 "attacks": ["barrage", "rush", "big_bang", "skyfall"],
 	 "ground": Color(0.3, 0.2, 0.12), "edge": Color(0.75, 0.55, 0.3), "boss_tint": Color(1.0, 0.8, 0.45)},
-	{"name": "Waldtempel", "boss": "Akatsuki-Ninja", "skyline": "pines",
-	 "attacks": ["blink", "volley", "blink", "dash"],
+	{"name": "Waldtempel", "boss": "Akatsuki-Ninja", "skyline": "pines", "kind": "ninja",
+	 "title": "Schatten der roten Wolke", "enemy_tint": Color(0.25, 0.45, 0.3), "favored": ["assassin", "flyer", "archer"],
+	 "attacks": ["blink", "shadow_clones", "fireball", "shuriken"],
 	 "ground": Color(0.1, 0.14, 0.1), "edge": Color(0.35, 0.5, 0.3), "boss_tint": Color(0.6, 1.0, 0.6)},
 ]
 
@@ -96,6 +160,36 @@ const STAGE1_PLATFORMS := [
 	Rect2(3300, -200, 200, 24),
 	Rect2(3600, -340, 200, 24),
 ]
+
+
+## Enemy types that can appear from a stage on (new ones every stage).
+const UNLOCKS := {
+	1: ["grunt", "archer", "brute", "flyer", "shield"],
+	2: ["bomber"],
+	3: ["assassin"],
+	4: ["shaman", "charger"],
+}
+
+
+static func enemy_pool(stage: int) -> Array:
+	var pool := []
+	for s: int in UNLOCKS:
+		if stage >= s:
+			pool += UNLOCKS[s]
+	return pool
+
+
+## Elites: bigger, stronger, golden aura, one affix. Chance grows per stage.
+const ELITE_AFFIXES := {
+	"schnell": "Schnell",
+	"gepanzert": "Gepanzert",
+	"explosiv": "Explosiv",
+	"vampir": "Vampir",
+}
+
+
+static func elite_chance(stage: int) -> float:
+	return 0.0 if stage <= 1 else minf(0.05 + 0.025 * stage, 0.3)
 
 
 static func theme(stage: int) -> Dictionary:
@@ -122,16 +216,16 @@ static func layout(stage: int) -> Dictionary:
 		var at := 900.0 + span * i / maxf(wave_count - 1, 1)
 		var n := mini(3 + i + stage / 2, 10)
 		var enemies := []
+		var pool := enemy_pool(stage)
+		var favored: Array = theme(stage).favored
 		for k in n:
-			var r := rng.randf()
-			var brute_chance := minf(0.08 + stage * 0.03, 0.3)
-			var archer_chance := minf(0.25 + stage * 0.02, 0.4)
-			if i > 0 and r < brute_chance:
-				enemies.append("brute")
-			elif r < brute_chance + archer_chance:
-				enemies.append("archer")
-			else:
-				enemies.append("grunt")
+			var key: String = pool[rng.randi() % pool.size()]
+			# The theme's signature enemies show up more often.
+			if rng.randf() < 0.35:
+				key = favored[rng.randi() % favored.size()]
+			if i == 0 and key in ["brute", "charger"]:
+				key = "grunt"
+			enemies.append(key)
 		var side: String = "right" if i == 0 else ["both", "both", "left", "right"][rng.randi() % 4]
 		waves.append({"at": at, "side": side, "enemies": enemies})
 	var platforms := []

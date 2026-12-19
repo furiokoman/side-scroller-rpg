@@ -85,3 +85,50 @@ const COMBO := [
 		"arc": Vector2(-150, 70),
 	},
 ]
+
+
+## Fist style (Faustkampf, switch with Q / touch "STIL"): faster 4-hit chain,
+## shorter reach, the last hit launches. Same fields as COMBO; "punch" is
+## the arm height for the drawing (-1 low .. 1 high).
+const FIST_COMBO := [
+	{
+		"name": "Jab",
+		"damage": 7,
+		"startup": 0.03, "active": 0.06, "recovery": 0.10,
+		"hitbox": Vector2(80, 70),
+		"lunge": 120.0,
+		"knockback": Vector2(120, -30),
+		"hitstop": 0.03, "shake": 1.5,
+		"arc": Vector2(0, 0), "punch": 0.0,
+	},
+	{
+		"name": "Cross",
+		"damage": 8,
+		"startup": 0.03, "active": 0.06, "recovery": 0.11,
+		"hitbox": Vector2(85, 70),
+		"lunge": 140.0,
+		"knockback": Vector2(150, -40),
+		"hitstop": 0.035, "shake": 2.0,
+		"arc": Vector2(0, 0), "punch": 0.2,
+	},
+	{
+		"name": "Hook",
+		"damage": 10,
+		"startup": 0.04, "active": 0.07, "recovery": 0.13,
+		"hitbox": Vector2(90, 80),
+		"lunge": 160.0,
+		"knockback": Vector2(200, -60),
+		"hitstop": 0.04, "shake": 2.5,
+		"arc": Vector2(0, 0), "punch": -0.3,
+	},
+	{
+		"name": "Uppercut",
+		"damage": 22,
+		"startup": 0.07, "active": 0.09, "recovery": 0.26,
+		"hitbox": Vector2(100, 120),
+		"lunge": 240.0,
+		"knockback": Vector2(260, -640),
+		"hitstop": 0.06, "shake": 6.0,
+		"arc": Vector2(0, 0), "punch": 1.0,
+	},
+]

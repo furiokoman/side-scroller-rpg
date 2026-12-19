@@ -56,7 +56,7 @@ var _afterimage_timer := 0.0
 var _dash_hit: Array[Node] = []
 
 # --- combo ---
-var _combo_index := 0          # which hit of PlayerData.COMBO is playing
+var _combo_index := 0          # which hit of _combo() is playing
 var _attack_time := 0.0        # time since current swing started
 var _attack_queued := false    # buffered input for the next hit
 var _since_attack := 99.0      # time since last swing ended (combo reset)
@@ -95,6 +95,24 @@ func stat(key: String) -> float:
 	if skills:
 		v += skills.mode_bonus(key)
 	return v
+
+
+## Current basic combo: sword or fist (GameState.style).
+func _combo() -> Array:
+	return PlayerData.FIST_COMBO if GameState.style == "fist" else PlayerData.COMBO
+
+
+func is_fist() -> bool:
+	return GameState.style == "fist"
+
+
+## Sword <-> fist (Q / touch "STIL").
+func switch_style() -> void:
+	GameState.set_style("sword" if is_fist() else "fist")
+	_combo_index = 0
+	_since_attack = 99.0
+	Sfx.play("pick", 1.4 if is_fist() else 0.9)
+	GameFeel.text_popup(global_position + Vector2(0, -115), SkillData.STYLES[GameState.style].name, SkillData.STYLES[GameState.style].color)
 
 
 ## Hurtbox used by enemies and projectiles (feet at the origin).
@@ -205,6 +223,8 @@ func _state_normal(delta: float) -> void:
 	if not charging:
 		_handle_jump()
 
+	if Input.is_action_just_pressed("switch_style") and not charging:
+		switch_style()
 	if Input.is_action_just_pressed("dash"):
 		charging = false
 		_try_dash(Input.get_axis("move_left", "move_right"))
@@ -228,7 +248,7 @@ func _state_dash(delta: float) -> void:
 	if _afterimage_timer <= 0.0:
 		_afterimage_timer = D.afterimage_every
 		_spawn_afterimage()
-	if GameState.has_flag("shunpo"):
+	if GameState.has_flag("shunpo") or skills.has_mode("bankai"):
 		_dash_cut()
 	if _dash_time <= 0.0:
 		state = State.NORMAL
@@ -250,7 +270,7 @@ func _dash_cut() -> void:
 
 
 func _state_attack(delta: float) -> void:
-	var move: Dictionary = PlayerData.COMBO[_combo_index]
+	var move: Dictionary = _combo()[_combo_index]
 	var spd := stat("attack_speed")
 	_attack_time += delta * spd
 	var t := _attack_time
@@ -274,7 +294,7 @@ func _state_attack(delta: float) -> void:
 		return
 
 	# Chain into the next hit as soon as the active part is over.
-	if t > active_end and _attack_queued and _combo_index < PlayerData.COMBO.size() - 1:
+	if t > active_end and _attack_queued and _combo_index < _combo().size() - 1:
 		var dir := Input.get_axis("move_left", "move_right")
 		if dir != 0.0:
 			facing = signf(dir)
@@ -285,7 +305,7 @@ func _state_attack(delta: float) -> void:
 		state = State.NORMAL
 		_since_attack = 0.0
 		# Next press continues the combo, unless we just did the finisher.
-		_combo_index = (_combo_index + 1) % PlayerData.COMBO.size()
+		_combo_index = (_combo_index + 1) % _combo().size()
 
 
 # ---------------------------------------------------------------------------
@@ -304,7 +324,7 @@ func _tick_timers(delta: float) -> void:
 		_jump_buffer = M.jump_buffer
 	if is_on_floor():
 		_coyote = M.coyote_time
-		_air_jumps_left = M.air_jumps
+		_air_jumps_left = M.air_jumps + (1 if skills and skills.has_mode("gear") else 0)
 		_air_dash_used = false
 
 
@@ -361,6 +381,8 @@ func _try_dash(dir: float) -> void:
 	_dash_time = D.duration
 	var cd: float = D.cooldown * (0.6 if GameState.has_flag("shunpo") else 1.0)
 	_dash_cooldown = cd * (1.0 - clampf(stat("cooldown_reduction"), 0.0, 0.6))
+	if skills.has_mode("bankai"):
+		_dash_cooldown = 0.12   # Bankai: near-instant flash steps
 	_afterimage_timer = 0.0
 	invulnerable = D.invulnerable
 	state = State.DASH
@@ -383,7 +405,7 @@ func _after_move() -> void:
 # ---------------------------------------------------------------------------
 
 func _start_attack(index: int) -> void:
-	var move: Dictionary = PlayerData.COMBO[index]
+	var move: Dictionary = _combo()[index]
 	_combo_index = index
 	_attack_time = 0.0
 	_attack_queued = false
@@ -409,20 +431,23 @@ func _check_hits(move: Dictionary) -> void:
 	query.collide_with_areas = false
 	query.collide_with_bodies = true
 
-	var finisher := _combo_index == PlayerData.COMBO.size() - 1
+	var finisher := _combo_index == _combo().size() - 1
 	for result in get_world_2d().direct_space_state.intersect_shape(query, 16):
 		var target: Node = result.collider
 		if target in _hit_this_swing or not target.has_method("take_hit"):
 			continue
 		_hit_this_swing.append(target)
 		var kb: Vector2 = move.knockback
-		var dmg: int = deal_damage(target, float(move.damage), Vector2(kb.x * facing, kb.y), "melee", finisher)
+		var base_dmg: float = float(move.damage) * GameState.prof_mult(GameState.style)
+		var dmg: int = deal_damage(target, base_dmg, Vector2(kb.x * facing, kb.y), "melee", finisher)
 		if dmg <= 0:
 			continue
+		GameState.add_prof(GameState.style, SkillData.PROF_XP_HIT)
+		skills.on_melee_hit(target, finisher)
 		# Game feel: freeze, shake, spark.
 		GameFeel.hitstop(float(move.hitstop))
 		GameFeel.shake(float(move.shake))
-		add_energy(stats.energy_per_hit)
+		add_energy(stats.energy_per_hit * (1.3 if is_fist() else 1.0))
 		add_overdrive(stats.overdrive_per_hit)
 
 
@@ -502,7 +527,7 @@ func _spawn_afterimage() -> void:
 func _sword_angle() -> float:
 	if state != State.ATTACK:
 		return deg_to_rad(-120.0) if is_on_floor() else deg_to_rad(-60.0)
-	var move: Dictionary = PlayerData.COMBO[_combo_index]
+	var move: Dictionary = _combo()[_combo_index]
 	var arc: Vector2 = move.arc
 	var t := _attack_time
 	var k: float
@@ -546,11 +571,12 @@ func _draw() -> void:
 				var x := sin(_anim * 5.0 + i * 2.3) * 26.0
 				var h := 60.0 + fmod(_anim * 160.0 + i * 37.0, 50.0)
 				draw_line(Vector2(x, -10), Vector2(x * 0.6, -h - 30.0), Color(aura, 0.35), 5.0)
-	if mode == "super_saiyan" and int(_anim * 12.0) % 4 == 0:
+	var modes: Array = skills.modes if skills else []
+	if "super_saiyan" in modes and int(_anim * 12.0) % 4 == 0:
 		# Lightning sparks
 		var a := Vector2(randf_range(-30, 30), randf_range(-90, -20))
 		draw_polyline(PackedVector2Array([a, a + Vector2(8, 12), a + Vector2(-4, 18), a + Vector2(6, 30)]), Color(0.7, 0.9, 1.0), 2.0)
-	if mode == "gear":
+	if "gear" in modes:
 		for i in 4:
 			var y := -fmod(_anim * 90.0 + i * 25.0, 100.0)
 			draw_circle(Vector2(sin(_anim * 3.0 + i) * 20.0, y - 10.0), 8.0 + i * 2.0, Color(1, 1, 1, 0.12))
@@ -574,13 +600,16 @@ func _draw() -> void:
 		scarf = Color(1.0, 0.5, 0.1)
 	elif path == "power":
 		scarf = Color(0.3, 0.5, 0.95)
-	if mode == "super_saiyan":
+	if "super_saiyan" in modes:
 		hair = Color(1.0, 0.9, 0.3)
-	elif mode == "bankai":
+	if "bankai" in modes:
 		coat = Color(0.05, 0.03, 0.05)
 		scarf = Color(0.6, 0.05, 0.08)
-	elif mode == "sage":
+	if "sage" in modes:
 		scarf = Color(1.0, 0.5, 0.1)
+	if is_fist() and modes.is_empty():
+		# Brawler look: open vest, red sash
+		coat = coat.lerp(Color(0.35, 0.2, 0.12), 0.6) if state != State.HURT else coat
 
 	# Legs (simple run cycle)
 	var moving := absf(velocity.x) > 30.0 and is_on_floor() and state == State.NORMAL
@@ -609,19 +638,23 @@ func _draw() -> void:
 	# Head + spiky hair
 	var head := Vector2(lean, -76)
 	draw_circle(head, 11.0, skin)
-	var spike := 1.35 if mode == "super_saiyan" else 1.0
+	var spike := 1.35 if "super_saiyan" in modes else 1.0
 	var hair_pts := PackedVector2Array()
 	for p: Vector2 in [Vector2(-13, 2), Vector2(-16, -12), Vector2(-6, -12), Vector2(-2, -22),
 			Vector2(4, -13), Vector2(13, -16), Vector2(12, -4), Vector2(0, -7)]:
 		hair_pts.append(head + Vector2(p.x * f, p.y * spike))  # mirror with facing
 	draw_colored_polygon(hair_pts, hair)
-	if path == "technique" or mode == "sage":
+	if path == "technique" or "sage" in modes:
 		# Forehead protector
 		draw_line(head + Vector2(-11, -5), head + Vector2(11, -5), Color(0.2, 0.25, 0.5), 4.0)
 		draw_rect(Rect2(head + Vector2(-4 + 3 * f, -7), Vector2(8, 4)), Color(0.8, 0.85, 0.9))
-	if mode == "sage":
+	if "sage" in modes:
 		draw_line(head + Vector2(3 * f, -1), head + Vector2(9 * f, -1), Color(1.0, 0.4, 0.1), 3.0)
-	draw_circle(head + Vector2(5 * f, -1), 2.0, Color(0.1, 0.1, 0.15) if mode != "bankai" else Color(0.9, 0.1, 0.1))
+	draw_circle(head + Vector2(5 * f, -1), 2.0, Color(0.1, 0.1, 0.15) if not "bankai" in modes else Color(0.9, 0.1, 0.1))
+	if is_fist():
+		_draw_fists(f, lean, modes)
+		draw_set_transform(Vector2.ZERO)
+		return
 
 	# Sword: hand at shoulder, blade rotates with the swing
 	var hand := Vector2(8 * f + lean, -50)
@@ -630,8 +663,8 @@ func _draw() -> void:
 	var blade_len := 62.0 * stat("reach_mult")
 	var blade_col := Color(0.85, 0.9, 1.0)
 	var blade_w := 4.0
-	if path == "sword" or mode == "bankai":
-		blade_col = Color(0.12, 0.1, 0.12) if mode == "bankai" else Color(0.75, 0.78, 0.85)
+	if path == "sword" or "bankai" in modes:
+		blade_col = Color(0.12, 0.1, 0.12) if "bankai" in modes else Color(0.75, 0.78, 0.85)
 		blade_w = 6.0
 	if path == "power" and mode == "":
 		# Haki-hardened fist
@@ -639,11 +672,11 @@ func _draw() -> void:
 	draw_line(hand - dir * 10.0, hand, Color(0.3, 0.2, 0.15), 5.0)          # grip
 	draw_line(hand + dir.orthogonal() * 6.0, hand - dir.orthogonal() * 6.0, Color(0.85, 0.7, 0.2), 4.0)  # guard
 	draw_line(hand, hand + dir * blade_len, blade_col, blade_w)              # blade
-	draw_line(hand, hand + dir * blade_len, Color(1, 1, 1, 0.6) if mode != "bankai" else Color(0.9, 0.1, 0.1, 0.8), 1.5)
+	draw_line(hand, hand + dir * blade_len, Color(1, 1, 1, 0.6) if not "bankai" in modes else Color(0.9, 0.1, 0.1, 0.8), 1.5)
 
 	# Slash trail during active frames
 	if state == State.ATTACK:
-		var move: Dictionary = PlayerData.COMBO[_combo_index]
+		var move: Dictionary = _combo()[_combo_index]
 		var t := _attack_time
 		if t >= move.startup and t <= move.startup + move.active + 0.06:
 			var arc: Vector2 = move.arc
@@ -651,9 +684,9 @@ func _draw() -> void:
 			var a1 := ang
 			var fade := 1.0 - clampf((t - move.startup - move.active) / 0.06, 0.0, 1.0)
 			var trail_col := Color(0.7, 0.9, 1.0, 0.55 * fade)
-			if _combo_index == PlayerData.COMBO.size() - 1:
+			if _combo_index == _combo().size() - 1:
 				trail_col = Color(1.0, 0.8, 0.4, 0.65 * fade)
-			if mode == "bankai":
+			if "bankai" in modes:
 				trail_col = Color(0.8, 0.05, 0.1, 0.7 * fade)
 			elif aura.a > 0.0:
 				trail_col = Color(aura.lerp(trail_col, 0.5), trail_col.a)
@@ -665,3 +698,48 @@ func _draw() -> void:
 			draw_arc(hand, blade_len * 0.98, a0, a1, 16, Color(1, 1, 1, 0.8 * fade), 3.0)
 
 	draw_set_transform(Vector2.ZERO)
+
+
+
+## Fist style: sword on the back, two fists that punch with the combo.
+func _draw_fists(f: float, lean: float, modes: Array) -> void:
+	# Sheathed sword across the back
+	draw_line(Vector2(-14 * f + lean, -70), Vector2(10 * f + lean, -30), Color(0.25, 0.2, 0.2), 5.0)
+	var skin := Color(1.0, 0.82, 0.66)
+	var fist_col := skin
+	if GameState.has_flag("armament") or "gear" in modes:
+		fist_col = Color(0.12, 0.1, 0.16)   # Haki-hardened
+	var size := 7.0 * (1.6 if "gear" in modes else 1.0)
+	var shoulder := Vector2(6 * f + lean, -56)
+	var back_shoulder := Vector2(-4 * f + lean, -56)
+	# Guard pose
+	var front := shoulder + Vector2(16 * f, 4)
+	var back := back_shoulder + Vector2(12 * f, -2)
+	if state == State.ATTACK:
+		var move: Dictionary = _combo()[_combo_index]
+		var t := _attack_time
+		var k := 0.0
+		if t >= move.startup:
+			k = clampf((t - move.startup) / float(move.active), 0.0, 1.0)
+			k = 1.0 - pow(1.0 - k, 3.0)
+		var reach := 40.0 * stat("reach_mult")
+		var hgt: float = -float(move.get("punch", 0.0)) * 30.0
+		var punch_end := shoulder + Vector2(reach * f, hgt)
+		if _combo_index % 2 == 1:
+			back = back_shoulder.lerp(back_shoulder + Vector2(reach * 1.1 * f, hgt), k)
+		else:
+			front = front.lerp(punch_end, k)
+		# Impact streaks
+		if k > 0.2 and k < 1.0:
+			var tip := back if _combo_index % 2 == 1 else front
+			var c := _aura() if _aura().a > 0.0 else Color(1.0, 0.85, 0.5)
+			for i in 3:
+				draw_line(tip - Vector2(f * (12 + i * 8), -6 + i * 6), tip - Vector2(f * (26 + i * 10), -6 + i * 6), Color(c, 0.6 * (1.0 - k)), 3.0)
+			if _combo_index == _combo().size() - 1:
+				draw_circle(tip, 20.0 * k, Color(c, 0.25 * (1.0 - k)))
+	draw_line(back_shoulder, back, Color(0.15, 0.12, 0.18), 6.0)
+	draw_circle(back, size, fist_col.darkened(0.2))
+	draw_line(shoulder, front, Color(0.15, 0.12, 0.18), 6.0)
+	draw_circle(front, size, fist_col)
+	# Wraps on the fists
+	draw_line(front + Vector2(-size * 0.6, 0), front + Vector2(size * 0.6, 0), Color(0.9, 0.9, 0.95, 0.8), 2.0)

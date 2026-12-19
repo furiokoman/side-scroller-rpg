@@ -20,8 +20,12 @@ const RIGHT_BUTTONS := [
 	["skill_4", "4", 30.0, Color(0.5, 0.75, 1.0), Vector2(-300, -126)],
 	["skill_5", "5", 30.0, Color(0.5, 0.75, 1.0), Vector2(-370, -126)],
 	["skill_6", "6", 30.0, Color(0.5, 0.75, 1.0), Vector2(-440, -126)],
+	# Fusion slots 7 / 8 (only shown when a fusion sits there), 4th column.
+	["skill_7", "7", 30.0, Color(0.8, 0.9, 1.0), Vector2(-502, -50)],
+	["skill_8", "8", 30.0, Color(0.8, 0.9, 1.0), Vector2(-510, -126)],
 	# Top right, next to the pause button (positive y = from the top).
 	["skill_tree", "BAUM", 26.0, Color(1.0, 0.85, 0.35), Vector2(-104, 36)],
+	["switch_style", "STIL", 26.0, Color(1.0, 0.6, 0.35), Vector2(-166, 36)],
 ]
 const LEFT_BUTTONS := [
 	["move_left", "<", 54.0, Color.WHITE, Vector2(76, -80)],
@@ -88,8 +92,15 @@ func _process(_delta: float) -> void:
 	for b in _right:
 		var a: String = b.action
 		if a == "ultimate":
-			var mode_name: String = SkillData.MODES[GameState.evolution if GameState.evolution != "" else "overdrive"].name
-			b.set_state(mode_name, player.overdrive / 100.0, player.overdrive >= 100.0 and sk.mode == "")
+			b.set_state(SkillData.evo_name(GameState.evolution), player.overdrive / 100.0, player.overdrive >= 100.0 and sk.mode == "")
+		elif a == "switch_style":
+			b.set_state("Faust" if GameState.style == "fist" else "Schwert", 1.0, false)
+		elif a == "skill_7" or a == "skill_8":
+			var i := 0 if a == "skill_7" else 1
+			b.visible = i < GameState.skill_fusions.size()
+			if b.visible:
+				var f: Array = GameState.skill_fusions[i]
+				b.set_state(SkillData.fusion_name(f[0], f[1]), sk.ready_ratio("fusion_%d" % i), false)
 		elif a == "skill_tree":
 			var pts := GameState.skill_points
 			b.set_state(("+%d" % pts) if pts > 0 else "", 1.0, pts > 0)

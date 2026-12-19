@@ -1,11 +1,27 @@
 extends Enemy
-## Stage boss. Name, tint and move set come from the stage theme
-## (EnemyData.THEMES). Telegraphed attacks:
+## Stage boss. Name, look (kind), title and move set come from the stage
+## theme (EnemyData.THEMES). Four archetypes with their own body, size,
+## speed and attacks:
+##   arrancar : horned mask, giant blade   (dash, volley, slam, cero)
+##   admiral  : huge marine, anchor        (anchor, cannon, slam, summon)
+##   saiyan   : fast flyer, ki attacks     (barrage, rush, big_bang, skyfall)
+##   ninja    : slender, tricks            (blink, shadow_clones, fireball, shuriken)
+## Telegraphed attacks:
 ##   dash   : glows, then rushes across the arena (jump or dash through it)
 ##   volley : fires energy orbs at low/high height (dash through them)
 ##   slam   : leaps at the player and sends shockwaves along the ground (jump)
 ##   cero   : charges a big slow energy ball at ground level (jump over it)
 ##   blink  : vanishes, reappears behind the player and strikes (dash away)
+##   anchor : throws an anchor on a chain that comes back (jump / dash)
+##   cannon : marks spots on the ground, cannonballs rain down there
+##   summon : calls two soldiers into the arena
+##   barrage: rapid stream of ki blasts aimed at you
+##   rush   : flash step in front of you, three-hit combo
+##   big_bang: huge slow energy ball that explodes on impact
+##   skyfall: flies up and rains ki blasts from above, then crashes down
+##   shadow_clones: two fragile clones join the fight
+##   fireball: giant fire ball along the ground, leaves burning ground
+##   shuriken: giant boomerang shuriken (jump or dash through it)
 ## Below 50 % HP it enters phase 2: faster, more orbs, red aura.
 
 signal phase_changed(phase: int)
@@ -14,6 +30,20 @@ const ATTACKS := ["dash", "volley", "slam"]
 
 ## Move set of this boss (set by the stage director from the theme).
 var attacks: Array = ATTACKS
+## Archetype (look, size, speed) and title shown in the intro.
+var kind := "arrancar"
+var title := ""
+
+const KINDS := {
+	"arrancar": {"size": Vector2(70, 150), "hp": 1.0, "speed": 210.0},
+	"admiral":  {"size": Vector2(100, 175), "hp": 1.3, "speed": 160.0},
+	"saiyan":   {"size": Vector2(62, 140), "hp": 0.95, "speed": 270.0},
+	"ninja":    {"size": Vector2(48, 140), "hp": 0.85, "speed": 290.0},
+}
+
+var _markers: Array = []       # cannon targets: [x, time_left]
+var _rush_hits := 0
+var _sky_shots := 0
 
 var phase := 1
 var _attack := ""
@@ -26,8 +56,37 @@ var _airborne := false
 func _ready() -> void:
 	if data.is_empty():
 		setup("boss", level_mult)
+	var k: Dictionary = KINDS.get(kind, KINDS.arrancar)
+	var d: Dictionary = data.duplicate(true)
+	d.size = k.size
+	d.hp = float(d.hp) * float(k.hp)
+	d.speed = k.speed
+	data = d
 	super._ready()
 	_set_ai(AI.IDLE)
+
+
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	if delta <= 0.0:
+		return
+	# Cannon markers count down, then the balls fall.
+	for m: Array in _markers:
+		m[1] -= delta
+		if m[1] <= 0.0 and not m[2]:
+			m[2] = true
+			var p := EnemyProjectile.new()
+			p.style = "bomb"
+			p.scale_k = 1.5
+			p.position = Vector2(m[0], -620.0)
+			p.velocity = Vector2(0, 300.0)
+			p.gravity = 1700.0
+			p.blast_radius = 85.0
+			p.damage = damage()
+			p.knockback = Vector2(300, -380)
+			p.lifetime = 3.0
+			get_parent().add_child(p)
+	_markers = _markers.filter(func(m: Array) -> bool: return m[1] > -0.8)
 
 
 func _speed_mult() -> float:
@@ -41,6 +100,8 @@ func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 		_flash = 0.4
 		GameFeel.shake(12.0)
 		phase_changed.emit(2)
+		if kind == "ninja" and is_instance_valid(get_parent()) and get_parent().has_method("spawn_minion"):
+			_shadow_clones(3)
 
 
 func _think(delta: float) -> void:
@@ -59,7 +120,7 @@ func _think(delta: float) -> void:
 			facing = signf(dx) if dx != 0.0 else facing
 			# Walk a bit toward the player, then pick an attack.
 			if dist > 260.0:
-				velocity.x = move_toward(velocity.x, facing * data.speed * _speed_mult(), 1500.0 * delta)
+				velocity.x = move_toward(velocity.x, facing * spd() * _speed_mult(), 1500.0 * delta)
 			else:
 				velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 			if _t > 0.5 or dist < 260.0:
@@ -83,8 +144,14 @@ func _pick_attack(dist: float) -> void:
 	while options.size() > 1 and options.has(_last_attack):
 		options.erase(_last_attack)   # never the same attack twice in a row
 	if dist > 450.0 and options.size() > 1:
-		while options.has("slam") and options.size() > 1:
-			options.erase("slam")
+		for close_only in ["slam", "rush"]:
+			while options.has(close_only) and options.size() > 1:
+				options.erase(close_only)
+	# Don't flood the arena with helpers.
+	if _minions_alive() >= 3:
+		for helper in ["summon", "shadow_clones"]:
+			while options.has(helper) and options.size() > 1:
+				options.erase(helper)
 	_attack = options.pick_random()
 	_last_attack = _attack
 	_set_ai(AI.WINDUP)
@@ -128,10 +195,169 @@ func _begin_attack(dx: float) -> void:
 			velocity = Vector2.ZERO
 			_flash = 0.15
 			Sfx.play("dash", 0.5)
+		"anchor":
+			var p = _shoot(Vector2(facing, 0), 680.0 * _speed_mult(), -70.0, "anchor")
+			p.boomerang = 0.65
+			p.lifetime = 3.0
+			p.scale_k = 1.3
+			p.damage = int(round(damage() * 1.3))
+			Sfx.play("swing", 0.5)
+		"cannon":
+			Sfx.play("warning", 1.4)
+			var n := 8 if phase == 2 else 5
+			for i in n:
+				var x: float = player.global_position.x + randf_range(-260.0, 260.0)
+				if i == 0:
+					x = player.global_position.x
+				x = clampf(x, arena.x + 40.0, arena.y - 40.0)
+				_markers.append([x, 0.9 + i * 0.12, false])
+		"summon":
+			Sfx.play("warning", 0.8)
+			var keys := ["grunt", "shield"] if phase == 1 else ["shield", "bomber"]
+			for i in 2:
+				var x: float = arena.x + 80.0 if i == 0 else arena.y - 80.0
+				var e = get_parent().spawn_minion(keys[i], x, 0.8)
+				if phase == 2:
+					e.make_elite("gepanzert")
+		"barrage":
+			_shots_left = 14 if phase == 2 else 9
+			_shot_timer = 0.0
+		"rush":
+			# Flash step right in front of the player
+			GameFeel.hit_spark(global_position + Vector2(0, -70), facing, Color(1.0, 0.85, 0.3), 1.8)
+			var front: float = player.global_position.x + signf(global_position.x - player.global_position.x) * 70.0
+			var margin2: float = data.size.x * 0.5 + 10.0
+			global_position.x = clampf(front, arena.x + margin2, arena.y - margin2)
+			facing = signf(player.global_position.x - global_position.x)
+			velocity = Vector2.ZERO
+			_rush_hits = 0
+			Sfx.play("dash", 0.7)
+		"big_bang":
+			Sfx.play("beam", 0.5)
+			GameFeel.shake(8.0)
+			var target: Vector2 = player.global_position + Vector2(0, -40)
+			var p = _shoot((target - (global_position + Vector2(facing * 30.0, -90.0))).normalized(), 330.0 * _speed_mult(), -90.0, "big_bang")
+			p.scale_k = 1.5
+			p.blast_radius = 150.0
+			p.lifetime = 3.0
+			p.damage = int(round(damage() * 1.8))
+			p.knockback = Vector2(500, -420)
+		"skyfall":
+			hovering = true
+			velocity = Vector2(0, -900.0)
+			_sky_shots = 8 if phase == 2 else 6
+			_shot_timer = 0.45
+		"shadow_clones":
+			_shadow_clones(3 if phase == 2 else 2)
+		"fireball":
+			Sfx.play("explosion", 0.5)
+			var p = _shoot(Vector2(facing, 0), 380.0 * _speed_mult(), -46.0, "fireball")
+			p.lifetime = 1.9
+			p.leaves_fire = true
+			p.damage = int(round(damage() * 1.4))
+			p.knockback = Vector2(400, -360)
+		"shuriken":
+			var p = _shoot(Vector2(facing, 0), 760.0 * _speed_mult(), -60.0, "shuriken")
+			p.boomerang = 0.55
+			p.lifetime = 3.0
+			p.scale_k = 1.7
+			Sfx.play("swing", 0.4)
+
+
+func _minions_alive() -> int:
+	var n := 0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e != self and e is Enemy and e.ai != AI.DEAD:
+			n += 1
+	return n
+
+
+func _shadow_clones(n: int) -> void:
+	if not get_parent().has_method("spawn_minion"):
+		return
+	Sfx.play("dash", 1.2)
+	for i in n:
+		var x: float = global_position.x + (i - (n - 1) * 0.5) * 140.0
+		var e = get_parent().spawn_minion("assassin", x, 0.35)
+		e.display_name = "Schattenklon"
+		e.theme_tint = Color(0.6, 0.1, 0.15)
+		GameFeel.hit_spark(Vector2(x, -60), 1.0, Color(0.2, 0.2, 0.25), 2.0)
 
 
 func _run_attack(delta: float) -> void:
 	match _attack:
+		"anchor", "summon", "big_bang", "fireball", "shuriken", "shadow_clones":
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t > (1.1 if _attack == "anchor" else 0.6):
+				_set_ai(AI.RECOVER)
+		"cannon":
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t > 1.2:
+				_set_ai(AI.RECOVER)
+		"barrage":
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			_shot_timer -= delta
+			if _shots_left > 0 and _shot_timer <= 0.0:
+				var origin: Vector2 = global_position + Vector2(facing * 30.0, -90.0)
+				var aim: Vector2 = (player.global_position + Vector2(0, -40) - origin).normalized().rotated(randf_range(-0.18, 0.18))
+				var p = _shoot(aim, 620.0, -90.0, "ki")
+				p.damage = maxi(1, int(round(damage() * 0.5)))
+				Sfx.play("shot", 1.4)
+				_shots_left -= 1
+				_shot_timer = 0.09 / _speed_mult()
+			if _shots_left == 0 and _shot_timer <= 0.0:
+				_set_ai(AI.RECOVER)
+		"rush":
+			var hit_at := [0.25, 0.42, 0.62]
+			if _rush_hits < 3 and _t >= hit_at[_rush_hits] / _speed_mult():
+				_rush_hits += 1
+				velocity.x = facing * 260.0
+				var box := Rect2(global_position + Vector2(-100.0 if facing < 0 else 0.0, -data.size.y), Vector2(100, data.size.y))
+				if box.intersects(player.hurtbox()):
+					player.take_hit(int(round(damage() * (1.5 if _rush_hits == 3 else 0.7))), Vector2(facing * (650.0 if _rush_hits == 3 else 150.0), -300.0 if _rush_hits == 3 else -60.0))
+				Sfx.play("hit", 0.7)
+				GameFeel.shake(3.0 * _rush_hits)
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t > 0.9:
+				_set_ai(AI.RECOVER)
+		"skyfall":
+			var top := -330.0
+			if global_position.y <= top:
+				velocity.y = 0.0
+				global_position.y = top
+			if hovering:
+				facing = signf(player.global_position.x - global_position.x)
+				velocity.x = move_toward(velocity.x, (player.global_position.x - global_position.x) * 1.5, 1200.0 * delta)
+				_shot_timer -= delta
+				if _sky_shots > 0 and _shot_timer <= 0.0 and global_position.y <= top + 20.0:
+					var origin: Vector2 = global_position + Vector2(0, -60.0)
+					var aim: Vector2 = (player.global_position + Vector2(0, -30) - origin).normalized()
+					var p = _shoot(aim, 560.0, -60.0, "ki")
+					p.damage = maxi(1, int(round(damage() * 0.6)))
+					Sfx.play("shot", 1.2)
+					_sky_shots -= 1
+					_shot_timer = 0.28 / _speed_mult()
+				if _sky_shots == 0 and _shot_timer <= 0.0:
+					hovering = false   # crash down
+					velocity = Vector2(0, 600.0)
+					_airborne = true
+			elif _airborne and is_on_floor():
+				_airborne = false
+				GameFeel.shake(9.0)
+				Sfx.play("explosion", 0.8)
+				for dir in [-1.0, 1.0]:
+					var p := EnemyProjectile.new()
+					p.style = "wave"
+					p.velocity = Vector2(dir * 480.0, 0.0)
+					p.damage = damage()
+					p.knockback = Vector2(dir * 300.0, -350.0)
+					p.lifetime = 1.4
+					p.position = global_position + Vector2(dir * 40.0, 0.0)
+					get_parent().add_child(p)
+				_set_ai(AI.RECOVER)
+			if _t > 6.0:
+				hovering = false
+				_set_ai(AI.RECOVER)
 		"dash":
 			_contact_damage()
 			if _t > 0.45:
@@ -196,59 +422,44 @@ func _contact_damage() -> void:
 
 
 func _draw() -> void:
-	var pal := _palette()
 	var white := _flash > 0.0
-	var body: Color = Color.WHITE if white else pal.body
-	var accent: Color = Color.WHITE if white else pal.accent
-	var mask: Color = Color.WHITE if white else pal.mask
 	var a := 1.0
 	if ai == AI.DEAD:
 		a = clampf(1.0 - _death_t / 0.6, 0.0, 1.0)
-		body.a = a
-		accent.a = a
-		mask.a = a
 	var f := facing
 	var breathe := sin(_anim * 3.0) * 3.0
 
-	# Aura (stronger in phase 2 and while winding up)
-	var aura_strength := 0.15 + (0.15 if phase == 2 else 0.0) + (0.25 if ai == AI.WINDUP else 0.0)
-	var aura_col := Color(0.9, 0.1, 0.3, aura_strength * a) if phase == 2 else Color(0.5, 0.2, 0.9, aura_strength * a)
-	for i in 3:
-		var r := 70.0 + i * 14.0 + sin(_anim * 8.0 + i) * 6.0
-		draw_circle(Vector2(0, -80), r, Color(aura_col, aura_col.a / (i + 1)))
+	# Cannon target markers (drawn in world space relative to the boss)
+	for m: Array in _markers:
+		if m[2]:
+			continue
+		var mx: float = float(m[0]) - global_position.x
+		var my: float = -global_position.y
+		var k := clampf(1.0 - float(m[1]) / 1.2, 0.0, 1.0)
+		draw_arc(Vector2(mx, my - 2), 30.0 + 20.0 * (1.0 - k), 0, TAU, 20, Color(1.0, 0.2, 0.2, 0.4 + 0.5 * k), 3.0)
+		draw_line(Vector2(mx - 12, my - 14), Vector2(mx + 12, my + 10), Color(1, 0.3, 0.3, 0.8), 3.0)
+		draw_line(Vector2(mx + 12, my - 14), Vector2(mx - 12, my + 10), Color(1, 0.3, 0.3, 0.8), 3.0)
 
-	# Legs
-	draw_line(Vector2(-12, -50), Vector2(-18, 0), body, 14.0)
-	draw_line(Vector2(12, -50), Vector2(18, 0), body, 14.0)
-	# Cape
-	var cape_flow := -f * (30.0 + absf(velocity.x) * 0.04)
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(-22, -128 + breathe), Vector2(22, -128 + breathe),
-		Vector2(cape_flow + 20, -20), Vector2(cape_flow - 20, -10),
-	]), Color(accent.darkened(0.5), a))
-	# Torso
-	draw_colored_polygon(PackedVector2Array([
-		Vector2(-28, -130 + breathe), Vector2(28, -130 + breathe), Vector2(20, -48), Vector2(-20, -48),
-	]), body)
-	# Hole in the chest
-	draw_circle(Vector2(0, -100 + breathe), 9.0, Color(0, 0, 0, a))
-	# Horned mask
-	var head := Vector2(4 * f, -146 + breathe)
-	draw_circle(head, 17.0, mask)
-	draw_colored_polygon(PackedVector2Array([
-		head + Vector2(-10, -12), head + Vector2(-26, -40), head + Vector2(-4, -16),
-	]), mask)
-	draw_colored_polygon(PackedVector2Array([
-		head + Vector2(10, -12), head + Vector2(26, -40), head + Vector2(4, -16),
-	]), mask)
-	draw_line(head + Vector2(2 * f, -3), head + Vector2(12 * f, -5), accent, 3.0)
-	draw_line(head + Vector2(-8, 8), head + Vector2(8, 8), Color(0.2, 0.2, 0.2, a), 2.0)
-	# Giant blade
-	var ang := -1.9 if ai == AI.WINDUP else (0.2 if ai == AI.ATTACK else -0.9)
-	var hand := Vector2(26 * f, -96 + breathe)
-	var dir := Vector2(cos(ang) * f, sin(ang))
-	draw_line(hand, hand + dir * 110.0, Color(0.75, 0.75, 0.8, a), 9.0)
-	draw_line(hand, hand + dir * 110.0, Color(accent, 0.6 * a), 3.0)
+	# Aura (stronger in phase 2 and while winding up)
+	var aura_base := {"arrancar": Color(0.5, 0.2, 0.9), "admiral": Color(0.4, 0.7, 1.0),
+		"saiyan": Color(0.5, 0.7, 1.0), "ninja": Color(0.8, 0.1, 0.15)}
+	var aura_col: Color = aura_base.get(kind, Color(0.5, 0.2, 0.9))
+	if phase == 2:
+		aura_col = Color(1.0, 0.85, 0.2) if kind == "saiyan" else Color(0.9, 0.1, 0.3)
+	var aura_strength := 0.15 + (0.15 if phase == 2 else 0.0) + (0.25 if ai == AI.WINDUP else 0.0)
+	for i in 3:
+		var r: float = data.size.y * 0.5 + i * 14.0 + sin(_anim * 8.0 + i) * 6.0
+		draw_circle(Vector2(0, -data.size.y * 0.55), r, Color(aura_col, aura_strength * a / (i + 1)))
+
+	match kind:
+		"admiral":
+			_draw_admiral(f, breathe, white, a)
+		"saiyan":
+			_draw_saiyan(f, breathe, white, a)
+		"ninja":
+			_draw_ninja(f, breathe, white, a)
+		_:
+			_draw_arrancar(f, breathe, white, a)
 
 	# Telegraph
 	if ai == AI.WINDUP:
@@ -256,3 +467,163 @@ func _draw() -> void:
 		var top := Vector2(0, -data.size.y - 50)
 		draw_circle(top, 12.0 + 6.0 * k, Color(1.0, 0.3, 0.2, 0.3 + 0.5 * k))
 		draw_string(ThemeDB.fallback_font, top + Vector2(-5, 8), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
+
+
+func _c(col: Color, white: bool, a: float) -> Color:
+	var c := Color.WHITE if white else col
+	c.a = a
+	return c
+
+
+func _draw_arrancar(f: float, breathe: float, white: bool, a: float) -> void:
+	var body := _c(Color(0.12, 0.1, 0.14), white, a)
+	var accent := _c(Color(0.9, 0.2, 0.35), white, a)
+	var mask := _c(Color(0.95, 0.95, 0.9), white, a)
+	draw_line(Vector2(-12, -50), Vector2(-18, 0), body, 14.0)
+	draw_line(Vector2(12, -50), Vector2(18, 0), body, 14.0)
+	var cape_flow := -f * (30.0 + absf(velocity.x) * 0.04)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-22, -128 + breathe), Vector2(22, -128 + breathe),
+		Vector2(cape_flow + 20, -20), Vector2(cape_flow - 20, -10),
+	]), Color(accent.darkened(0.5), a))
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-28, -130 + breathe), Vector2(28, -130 + breathe), Vector2(20, -48), Vector2(-20, -48),
+	]), body)
+	draw_circle(Vector2(0, -100 + breathe), 9.0, Color(0, 0, 0, a))
+	var head := Vector2(4 * f, -146 + breathe)
+	draw_circle(head, 17.0, mask)
+	draw_colored_polygon(PackedVector2Array([head + Vector2(-10, -12), head + Vector2(-26, -40), head + Vector2(-4, -16)]), mask)
+	draw_colored_polygon(PackedVector2Array([head + Vector2(10, -12), head + Vector2(26, -40), head + Vector2(4, -16)]), mask)
+	draw_line(head + Vector2(2 * f, -3), head + Vector2(12 * f, -5), accent, 3.0)
+	draw_line(head + Vector2(-8, 8), head + Vector2(8, 8), Color(0.2, 0.2, 0.2, a), 2.0)
+	var ang := -1.9 if ai == AI.WINDUP else (0.2 if ai == AI.ATTACK else -0.9)
+	var hand := Vector2(26 * f, -96 + breathe)
+	var dir := Vector2(cos(ang) * f, sin(ang))
+	draw_line(hand, hand + dir * 110.0, Color(0.75, 0.75, 0.8, a), 9.0)
+	draw_line(hand, hand + dir * 110.0, Color(accent, 0.6 * a), 3.0)
+
+
+func _draw_admiral(f: float, breathe: float, white: bool, a: float) -> void:
+	var suit := _c(Color(0.15, 0.2, 0.35), white, a)
+	var coat := _c(Color(0.95, 0.95, 0.98), white, a)
+	var skin := _c(Color(0.95, 0.75, 0.6), white, a)
+	var gold := _c(Color(0.95, 0.8, 0.3), white, a)
+	# Legs
+	draw_line(Vector2(-20, -56), Vector2(-24, 0), suit, 20.0)
+	draw_line(Vector2(20, -56), Vector2(24, 0), suit, 20.0)
+	# Justice coat (cape on the shoulders, flowing behind)
+	var flow := -f * (40.0 + absf(velocity.x) * 0.05)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-50, -150 + breathe), Vector2(50, -150 + breathe), Vector2(flow + 46, -10), Vector2(flow - 46, -4),
+	]), coat)
+	# Huge torso
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-46, -152 + breathe), Vector2(46, -152 + breathe), Vector2(34, -54), Vector2(-34, -54),
+	]), suit)
+	draw_line(Vector2(0, -150 + breathe), Vector2(0, -56), gold, 3.0)
+	for side in [-1.0, 1.0]:
+		draw_rect(Rect2(Vector2(side * 48 - 12, -158 + breathe), Vector2(24, 10)), gold)   # epaulettes
+	# Head: cap with anchor badge, big mustache
+	var head := Vector2(6 * f, -170 + breathe)
+	draw_circle(head, 19.0, skin)
+	draw_rect(Rect2(head + Vector2(-22, -22), Vector2(44, 12)), coat)
+	draw_rect(Rect2(head + Vector2(-24, -12), Vector2(48, 5)), suit)
+	draw_circle(head + Vector2(0, -16), 4.0, gold)
+	draw_colored_polygon(PackedVector2Array([head + Vector2(-16, 6), head + Vector2(0, 2), head + Vector2(16, 6), head + Vector2(0, 10)]), _c(Color(0.25, 0.2, 0.18), white, a))
+	draw_circle(head + Vector2(8 * f, -3), 2.5, Color(0.05, 0.05, 0.05, a))
+	# Giant fist / anchor in the throwing hand
+	var hand := Vector2(56 * f, -110 + breathe)
+	if ai == AI.WINDUP:
+		hand = Vector2(-20 * f, -190)
+	elif ai == AI.ATTACK and _attack == "slam":
+		hand = Vector2(70 * f, -40)
+	draw_line(Vector2(40 * f, -140 + breathe), hand, suit, 18.0)
+	draw_circle(hand, 18.0, skin)
+	if _attack != "anchor" or ai != AI.ATTACK:
+		var down := Vector2(0, 1)
+		draw_line(hand, hand + down * 70.0, Color(0.35, 0.35, 0.4, a), 8.0)
+		draw_arc(hand + down * 50.0, 26.0, 0.2, PI - 0.2, 10, Color(0.35, 0.35, 0.4, a), 7.0)
+
+
+func _draw_saiyan(f: float, breathe: float, white: bool, a: float) -> void:
+	var suit := _c(Color(0.12, 0.15, 0.4), white, a)
+	var armor := _c(Color(0.92, 0.92, 0.95), white, a)
+	var pads := _c(Color(0.9, 0.75, 0.3), white, a)
+	var skin := _c(Color(0.95, 0.78, 0.6), white, a)
+	var hair := _c(Color(1.0, 0.85, 0.2) if phase == 2 else Color(0.08, 0.06, 0.1), white, a)
+	var float_y := sin(_anim * 4.0) * 4.0 if hovering else 0.0
+	draw_line(Vector2(-10, -54 + float_y), Vector2(-14, 0 + float_y), suit, 13.0)
+	draw_line(Vector2(10, -54 + float_y), Vector2(14, 0 + float_y), suit, 13.0)
+	draw_line(Vector2(-12, -8 + float_y), Vector2(-14, 0 + float_y), armor, 13.0)   # boots
+	draw_line(Vector2(12, -8 + float_y), Vector2(14, 0 + float_y), armor, 13.0)
+	# Muscular torso with chest armor and shoulder pads
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-30, -120 + breathe + float_y), Vector2(30, -120 + breathe + float_y), Vector2(18, -52 + float_y), Vector2(-18, -52 + float_y),
+	]), armor)
+	for side in [-1.0, 1.0]:
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(side * 22, -122 + breathe + float_y), Vector2(side * 46, -128 + breathe + float_y), Vector2(side * 44, -104 + breathe + float_y), Vector2(side * 24, -104 + breathe + float_y),
+		]), pads)
+	# Arms (one stretched out while firing)
+	var hand := Vector2(34 * f, -86 + breathe + float_y)
+	if ai == AI.ATTACK and _attack in ["barrage", "big_bang", "skyfall"]:
+		hand = Vector2(58 * f, -96 + float_y)
+		draw_circle(hand + Vector2(10 * f, 0), 12.0 + sin(_anim * 40.0) * 3.0, Color(0.6, 0.85, 1.0, 0.6 * a))
+	draw_line(Vector2(26 * f, -112 + breathe + float_y), hand, suit, 10.0)
+	draw_circle(hand, 8.0, armor)
+	draw_line(Vector2(-26 * f, -112 + breathe + float_y), Vector2(-34 * f, -76 + float_y), suit, 10.0)
+	# Head with tall spiky hair (flame-shaped)
+	var head := Vector2(4 * f, -134 + breathe + float_y)
+	draw_circle(head, 14.0, skin)
+	var spikes := PackedVector2Array([head + Vector2(-14, 2), head + Vector2(-22, -20), head + Vector2(-10, -16),
+		head + Vector2(-8, -42), head + Vector2(0, -20), head + Vector2(8, -46), head + Vector2(10, -18),
+		head + Vector2(22, -24), head + Vector2(14, 0), head + Vector2(0, -8)])
+	draw_colored_polygon(spikes, hair)
+	draw_line(head + Vector2(2 * f, -2), head + Vector2(10 * f, -4), Color(0.1, 0.1, 0.1, a), 2.5)
+	# Scouter
+	draw_rect(Rect2(head + Vector2(-f * 12 - 4, -8), Vector2(8, 10)), Color(0.3, 1.0, 0.4, 0.7 * a))
+	if phase == 2 and int(_anim * 12.0) % 4 == 0:
+		var p := Vector2(randf_range(-30, 30), randf_range(-140, -40))
+		draw_polyline(PackedVector2Array([p, p + Vector2(8, 12), p + Vector2(-4, 18), p + Vector2(6, 30)]), Color(0.7, 0.9, 1.0, a), 2.0)
+
+
+func _draw_ninja(f: float, breathe: float, white: bool, a: float) -> void:
+	var cloak := _c(Color(0.06, 0.06, 0.08), white, a)
+	var cloud := _c(Color(0.85, 0.1, 0.12), white, a)
+	var skin := _c(Color(0.95, 0.85, 0.75), white, a)
+	var hair := _c(Color(0.08, 0.08, 0.12), white, a)
+	# Flicker while blinking
+	if ai == AI.WINDUP and _attack == "blink" and int(_anim * 30.0) % 2 == 0:
+		return
+	var flow := -f * (20.0 + absf(velocity.x) * 0.04)
+	# Long cloak with high collar
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-22, -118 + breathe), Vector2(22, -118 + breathe), Vector2(30 + flow * 0.4, -4), Vector2(-30 + flow, -2),
+	]), cloak)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-18, -128 + breathe), Vector2(18, -128 + breathe), Vector2(14, -110 + breathe), Vector2(-14, -110 + breathe),
+	]), cloak)
+	# Red clouds with white outline
+	for p: Vector2 in [Vector2(-8, -90), Vector2(10, -56), Vector2(-14, -30)]:
+		draw_circle(p + Vector2(0, breathe * 0.5), 8.0, Color(1, 1, 1, a))
+		draw_circle(p + Vector2(6, -2 + breathe * 0.5), 6.0, Color(1, 1, 1, a))
+		draw_circle(p + Vector2(0, breathe * 0.5), 6.0, cloud)
+		draw_circle(p + Vector2(6, -2 + breathe * 0.5), 4.5, cloud)
+	# Head, long hair, headband with a scratch, red eyes
+	var head := Vector2(3 * f, -138 + breathe)
+	# Long hair as two triangles (never self-intersecting when mirrored)
+	draw_colored_polygon(PackedVector2Array([head + Vector2(-13, -4), head + Vector2(13, -4), head + Vector2(-f * 4, 30)]), hair)
+	draw_colored_polygon(PackedVector2Array([head + Vector2(-f * 13, -4), head + Vector2(-f * 4, 30), head + Vector2(-f * 22, 36)]), hair)
+	draw_circle(head, 12.0, skin)
+	draw_colored_polygon(PackedVector2Array([head + Vector2(-13, -2), head + Vector2(-8, -16), head + Vector2(8, -16), head + Vector2(13, -2), head + Vector2(0, -8)]), hair)
+	draw_line(head + Vector2(-12, -8), head + Vector2(12, -8), Color(0.4, 0.45, 0.55, a), 4.0)
+	draw_line(head + Vector2(-3, -10), head + Vector2(3, -6), Color(0.1, 0.1, 0.1, a), 1.5)
+	draw_circle(head + Vector2(5 * f, -1), 2.5, Color(0.95, 0.1, 0.1, a))
+	# Hand sign while casting, kunai otherwise
+	var hand := Vector2(16 * f, -92 + breathe)
+	if ai == AI.WINDUP:
+		hand = Vector2(6 * f, -106 + breathe)
+		draw_circle(hand, 12.0, Color(1.0, 0.4, 0.1, 0.35 * a))
+	draw_circle(hand, 5.0, skin)
+	if ai != AI.WINDUP:
+		draw_line(hand, hand + Vector2(f * 18, 10), Color(0.75, 0.78, 0.85, a), 3.0)

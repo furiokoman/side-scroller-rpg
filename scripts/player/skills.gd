@@ -1,8 +1,10 @@
 extends Node
 ## SkillRunner: lives under the Player and handles the learned skills
-## (one button each, see SkillData.SKILL_BUTTONS), U = ultimate (evolution
-## mode when the Overdrive bar is full), plus passive effects that tick on
-## their own (Reiatsu pressure, Super-Gear). Numbers: SkillData.SKILLS.
+## (one button each, see SkillData.SKILL_BUTTONS), free skill fusions
+## (keys 7 / 8), U = ultimate (evolution mode(s) when the Overdrive bar is
+## full, two at once if fused), plus passive effects that tick on their own
+## (Reiatsu pressure, Super-Gear). Numbers: SkillData.SKILLS.
+## Every skill use trains its proficiency, which raises its damage.
 
 signal mode_started(mode_name: String)
 signal mode_ended
@@ -14,8 +16,10 @@ const BeamFx := preload("res://scripts/fx/beam_fx.gd")
 
 var player  # the Player (untyped: we use its script API)
 
-## Active evolution mode ("" = none) and its remaining time.
+## Active evolution mode ("" = none) and its remaining time. With a fused
+## evolution `modes` holds both parts and `mode` is the first one.
 var mode := ""
+var modes: Array = []
 var mode_time := 0.0
 var mode_duration := 1.0
 
@@ -28,17 +32,25 @@ var _charge_action := ""
 var _aura_tick := 0.0
 var _gear_tick := 0.0
 var _sage_clone: Node2D
+var _sage_tick := 0.0
+var _shield_tick := 0.0
+var _ssj_hits := 0
 
 
 func _ready() -> void:
 	player = get_parent()
 
 
-## Extra stat value from the active evolution mode.
+## Extra stat value from the active evolution mode(s).
 func mode_bonus(key: String) -> float:
-	if mode == "":
-		return 0.0
-	return float(SkillData.MODES[mode].stats.get(key, 0.0))
+	var v := 0.0
+	for m: String in modes:
+		v += float(SkillData.MODES[m].stats.get(key, 0.0))
+	return v
+
+
+func has_mode(m: String) -> bool:
+	return m in modes
 
 
 ## 0..1, 1 = ready (for HUD / touch buttons).
@@ -84,6 +96,9 @@ func _physics_process(delta: float) -> void:
 			else:
 				_use(GameState.effective_skill(skill), skill)
 			break
+		for i in SkillData.FUSION_BUTTONS.size():
+			if Input.is_action_just_pressed(SkillData.FUSION_BUTTONS[i][0]):
+				_use_fusion(i)
 	if Input.is_action_just_pressed("ultimate") and can_act:
 		_try_ultimate()
 
@@ -93,7 +108,12 @@ func _physics_process(delta: float) -> void:
 # ---------------------------------------------------------------------------
 
 func _pay(skill: Dictionary, cost_key := "cost") -> bool:
-	var cost: float = skill[cost_key]
+	return _pay_amount(float(skill[cost_key]))
+
+
+func _pay_amount(cost: float) -> bool:
+	if has_mode("super_saiyan"):
+		return true   # infinite ki
 	if player.energy < cost:
 		GameFeel.text_popup(player.global_position + Vector2(0, -110), "Keine Energie!", Color(0.5, 0.7, 1.0))
 		Sfx.play("no", 1.0)
@@ -109,32 +129,69 @@ func _set_cooldown(skill: String, base: float) -> void:
 
 
 ## `id` = what fires (fusions may upgrade it), `button_skill` = whose
-## cooldown it uses.
+## cooldown it uses (and whose proficiency it trains).
 func _use(id: String, button_skill: String) -> void:
 	var s: Dictionary = SkillData.SKILLS[id]
 	if not _pay(s):
 		return
 	_set_cooldown(button_skill, s.cd)
 	player.state = player.State.NORMAL
+	_fire(id, GameState.prof_mult(button_skill))
+	GameState.add_prof(button_skill, SkillData.PROF_XP_SKILL)
+
+
+## Fusion slot i (keys 7 / 8): fires both skills at once, stronger.
+func _use_fusion(i: int) -> void:
+	if i >= GameState.skill_fusions.size():
+		GameFeel.text_popup(player.global_position + Vector2(0, -110), "Keine Fusion auf %s" % SkillData.FUSION_BUTTONS[i][1], Color(0.8, 0.8, 0.9))
+		Sfx.play("no", 1.0)
+		return
+	var key := "fusion_%d" % i
+	if float(cooldowns.get(key, 0.0)) > 0.0:
+		return
+	var parts: Array = GameState.skill_fusions[i]
+	var cost := (SkillData.fusion_part_cost(parts[0]) + SkillData.fusion_part_cost(parts[1])) * SkillData.SKILL_FUSION_COST
+	if not _pay_amount(cost):
+		return
+	var cd := maxf(float(SkillData.SKILLS[parts[0]].cd), float(SkillData.SKILLS[parts[1]].cd)) + 0.6
+	_set_cooldown(key, cd)
+	player.state = player.State.NORMAL
+	for part: String in parts:
+		var id := "kamehameha_beam" if part == "kamehameha" else GameState.effective_skill(part)
+		_fire(id, SkillData.SKILL_FUSION_DAMAGE * GameState.prof_mult(part))
+		GameState.add_prof(part, SkillData.PROF_XP_SKILL - 1)
+	GameFeel.text_popup(player.global_position + Vector2(0, -120), SkillData.fusion_name(parts[0], parts[1]), Color(1.0, 0.85, 0.4))
+	GameFeel.hitstop(0.05)
+
+
+## The effect of a skill, without paying for it. `mult` scales damage.
+func _fire(id: String, mult: float) -> void:
+	var s: Dictionary = SkillData.SKILLS["kamehameha" if id == "kamehameha_beam" else id]
 	var f: float = player.facing
 	var origin: Vector2 = player.global_position + Vector2(f * 30.0, -48.0)
 	var center: Vector2 = player.global_position + Vector2(0, -44)
 	match id:
 		"getsuga":
 			Sfx.play("wave")
-			_projectile("getsuga", origin, Vector2(f * 820.0, 0), s.damage, true, 1.1)
+			_projectile("getsuga", origin, Vector2(f * 820.0, 0), s.damage * mult, true, 1.1)
 			GameFeel.shake(4.0)
 		"rasengan":
 			Sfx.play("aura", 1.6)
-			var p := _projectile("rasengan", origin, Vector2(f * 420.0, 0), s.damage, true, 0.9)
-			p.explode_damage = s.explode_damage
+			var p := _projectile("rasengan", origin, Vector2(f * 420.0, 0), s.damage * mult, true, 0.9)
+			p.explode_damage = s.explode_damage * mult
 			p.tick_rate = 0.09
 		"getsuga_kamehameha":
-			_beam(origin, f, 1100.0, 110.0, s.damage, Color(0.15, 0.6, 1.0), Color(0.6, 0.0, 0.1))
+			_beam(origin, f, 1100.0, 110.0, s.damage * mult, Color(0.15, 0.6, 1.0), Color(0.6, 0.0, 0.1))
 			GameFeel.shake(12.0)
 			GameFeel.hitstop(0.06)
+		"kamehameha_beam":
+			_beam(origin, f, 900.0, 80.0, float(s.beam_damage) * mult, Color(0.4, 0.8, 1.0), Color(1, 1, 1))
+			GameFeel.shake(10.0)
+		"kamehameha":
+			Sfx.play("shot", 1.3)
+			_projectile("ki", origin, Vector2(f * 1000.0, 0), s.damage * mult, false, 0.9)
 		"aura_burst":
-			explode(center, s.radius, s.damage, Color(1.0, 0.85, 0.3), 650.0)
+			explode(center, s.radius, s.damage * mult, Color(1.0, 0.85, 0.3), 650.0)
 			player._iframes = maxf(player._iframes, 0.3)
 			# Zanzoken: reflect enemy projectiles nearby
 			for p in get_tree().get_nodes_in_group("enemy_projectiles"):
@@ -144,10 +201,11 @@ func _use(id: String, button_skill: String) -> void:
 			Sfx.play("dash", 1.4)
 			var n := int(player.stat("clone_count"))
 			for i in n:
-				_spawn_clone(s.duration, (i - (n - 1) * 0.5) * 60.0)
+				var c = _spawn_clone(s.duration, (i - (n - 1) * 0.5) * 60.0)
+				c.damage = float(s.damage) * mult
 		"haoshoku":
-			_haoshoku(s)
-	if id in ["getsuga", "rasengan", "getsuga_kamehameha"]:
+			_haoshoku(s, mult)
+	if id in ["getsuga", "rasengan", "getsuga_kamehameha", "kamehameha_beam"]:
 		player.velocity.x -= f * 80.0  # small recoil
 
 
@@ -160,17 +218,20 @@ func _release_kamehameha() -> void:
 	var origin: Vector2 = player.global_position + Vector2(f * 30.0, -48.0)
 	# Not enough energy for the beam: fire the quick blast instead of
 	# wasting the charge.
-	if t < 0.25 or player.energy < float(s.charge_cost):
+	var pm := GameState.prof_mult("kamehameha")
+	var can_beam: bool = player.energy >= float(s.charge_cost) or has_mode("super_saiyan")
+	if t < 0.25 or not can_beam:
 		# Tap: quick ki blast
 		if _pay(s):
-			Sfx.play("shot", 1.3)
-			_projectile("ki", origin, Vector2(f * 1000.0, 0), s.damage, false, 0.9)
+			_fire("kamehameha", pm)
 			_set_cooldown("kamehameha", s.cd)
+			GameState.add_prof("kamehameha", 1)
 		return
 	if not _pay(s, "charge_cost"):
 		return
 	var k := clampf(t / float(s.charge_time), 0.25, 1.0)
-	_beam(origin, f, 900.0, 40.0 + 40.0 * k, s.beam_damage * k, Color(0.4, 0.8, 1.0), Color(1, 1, 1))
+	GameState.add_prof("kamehameha", SkillData.PROF_XP_SKILL)
+	_beam(origin, f, 900.0, 40.0 + 40.0 * k, s.beam_damage * k * pm, Color(0.4, 0.8, 1.0), Color(1, 1, 1))
 	GameFeel.shake(4.0 + 8.0 * k)
 	_set_cooldown("kamehameha", 1.0)
 
@@ -223,7 +284,7 @@ func explode(center: Vector2, radius: float, dmg: float, color: Color, push := 4
 	GameFeel.shake(5.0)
 
 
-func _haoshoku(s: Dictionary) -> void:
+func _haoshoku(s: Dictionary, mult := 1.0) -> void:
 	var center: Vector2 = player.global_position + Vector2(0, -44)
 	for e in alive_enemies():
 		if e.global_position.distance_to(center) > float(s.radius):
@@ -233,7 +294,7 @@ func _haoshoku(s: Dictionary) -> void:
 		if e.type_key == "boss":
 			stun = 0.6
 		e.stunned = maxf(e.stunned, stun)
-		player.deal_damage(e, s.damage, Vector2.ZERO, "skill")
+		player.deal_damage(e, s.damage * mult, Vector2.ZERO, "skill")
 		GameFeel.text_popup(e.global_position + Vector2(0, -e.data.size.y - 30), "BETÄUBT", Color(0.8, 0.5, 1.0))
 	var ring := RingFx.new()
 	ring.position = center
@@ -267,25 +328,34 @@ func _try_ultimate() -> void:
 	if player.overdrive < 100.0:
 		GameFeel.text_popup(player.global_position + Vector2(0, -110), "Overdrive nicht voll", Color(1.0, 0.8, 0.4))
 		return
-	mode = GameState.evolution if GameState.evolution != "" else "overdrive"
-	var m: Dictionary = SkillData.MODES[mode]
-	mode_duration = m.duration
+	modes = SkillData.evo_parts(GameState.evolution)
+	mode = modes[0]
+	var dur := 0.0
+	var col := Color(0, 0, 0)
+	for m: String in modes:
+		dur = maxf(dur, float(SkillData.MODES[m].duration))
+		col += SkillData.MODES[m].color / modes.size()
+	mode_duration = dur
 	mode_time = mode_duration
-	# Activation burst
-	explode(player.global_position + Vector2(0, -44), 200.0, 20.0, m.color, 700.0)
+	# Activation burst (bigger for fused evolutions)
+	explode(player.global_position + Vector2(0, -44), 200.0 * (1.0 + 0.3 * (modes.size() - 1)), 20.0 * modes.size(), col, 700.0)
 	GameFeel.shake(14.0)
 	GameFeel.hitstop(0.12)
-	match mode:
-		"gear":
-			player.shield = 60.0
-		"sage":
-			_sage_clone = _spawn_clone(mode_duration, -50.0)
-		"super_saiyan":
-			player.energy = player.stats.max_energy
+	for m: String in modes:
+		match m:
+			"gear":
+				player.shield = 60.0
+			"sage":
+				_sage_clone = _spawn_clone(mode_duration, -50.0)
+			"super_saiyan":
+				player.energy = player.stats.max_energy
+			"overdrive":
+				player.heal(20.0)
+	_ssj_hits = 0
 	player.refresh_stats()
 	Sfx.play("aura", 1.0)
 	GameInput.vibrate(150)
-	mode_started.emit(m.name)
+	mode_started.emit(SkillData.evo_name(GameState.evolution))
 
 
 func _tick_mode(delta: float) -> void:
@@ -293,8 +363,24 @@ func _tick_mode(delta: float) -> void:
 		return
 	mode_time -= delta
 	player.overdrive = 100.0 * clampf(mode_time / mode_duration, 0.0, 1.0)
+	# Sage: nature energy slows nearby enemies and heals you.
+	if has_mode("sage"):
+		player.heal(4.0 * delta)
+		_sage_tick -= delta
+		if _sage_tick <= 0.0:
+			_sage_tick = 0.25
+			for e in alive_enemies():
+				if e.global_position.distance_to(player.global_position) < 280.0:
+					e.slowed = maxf(e.slowed, 0.4)
+	# Gear: the shield recharges.
+	if has_mode("gear"):
+		_shield_tick -= delta
+		if _shield_tick <= 0.0:
+			_shield_tick = 3.0
+			player.shield = maxf(player.shield, 40.0)
 	if mode_time <= 0.0:
 		mode = ""
+		modes = []
 		player.overdrive = 0.0
 		player.shield = 0.0
 		mode_ended.emit()
@@ -302,11 +388,24 @@ func _tick_mode(delta: float) -> void:
 
 ## Called by the player at the start of every combo swing.
 func on_swing(index: int) -> void:
-	if mode == "bankai":
+	if has_mode("bankai"):
 		# Bankai: every swing launches a black-red sword wave.
 		var f: float = player.facing
-		var dmg := 10.0 + index * 4.0
+		var dmg := (10.0 + index * 4.0) * GameState.prof_mult(GameState.style)
 		_projectile("bankai_wave", player.global_position + Vector2(f * 40.0, -50.0), Vector2(f * 900.0, 0), dmg, true, 0.5)
+
+
+## Called by the player for every melee hit that lands.
+func on_melee_hit(target: Node, finisher: bool) -> void:
+	if has_mode("super_saiyan"):
+		_ssj_hits += 1
+		if _ssj_hits % 3 == 0:
+			var f: float = player.facing
+			_projectile("ki", player.global_position + Vector2(f * 30.0, -48.0), Vector2(f * 1000.0, 0), 12.0 * GameState.prof_mult("kamehameha"), false, 0.7)
+			Sfx.play("shot", 1.5)
+	if has_mode("gear") and finisher and is_instance_valid(target):
+		# Gear: the finisher sends a shockwave through the crowd.
+		explode(target.global_position + Vector2(0, -40), 130.0, 18.0 * GameState.prof_mult(GameState.style), Color(1.0, 0.45, 0.55), 600.0)
 
 
 # ---------------------------------------------------------------------------

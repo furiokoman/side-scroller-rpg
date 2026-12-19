@@ -42,6 +42,7 @@ func _ready() -> void:
 	director.enemy_killed.connect(_on_enemy_killed)
 	tree.closed.connect(_close_tree)
 	GameState.build_changed.connect(func() -> void: player.refresh_stats())
+	GameState.prof_up.connect(_on_prof_up)
 	menu.tree_requested.connect(func() -> void:
 		_set_paused(false)
 		_open_tree())
@@ -98,7 +99,7 @@ func _set_paused(on: bool) -> void:
 
 
 func _release_actions() -> void:
-	for a in ["move_left", "move_right", "attack", "jump", "dash", "ultimate"] + _skill_actions():
+	for a in ["move_left", "move_right", "attack", "jump", "dash", "ultimate", "switch_style", "skill_7", "skill_8"] + _skill_actions():
 		Input.action_release(a)
 
 
@@ -110,6 +111,18 @@ func _set_mode(m: GameMode) -> void:
 # ---------------------------------------------------------------------------
 # Events
 # ---------------------------------------------------------------------------
+
+## Proficiency level up: popup + newly unlockable skills hint.
+func _on_prof_up(id: String, new_level: int) -> void:
+	if not is_instance_valid(player):
+		return
+	GameFeel.text_popup(player.global_position + Vector2(0, -135), "%s  Meisterung %d" % [SkillData.discipline_name(id), new_level], Color(0.6, 0.9, 1.0))
+	Sfx.play("pick", 1.6)
+	for u: Dictionary in SkillData.UPGRADES:
+		var req: Dictionary = u.get("prof", {})
+		if req.get(id, -1) == new_level and GameState.tier_open(u) and GameState.prof_ok(u) and GameState.rank(u.id) == 0:
+			hud.banner("NEUER SKILL", "%s ist jetzt im Skillbaum" % u.name)
+
 
 func _on_hit_landed(_target: Node, damage: int, crit: bool) -> void:
 	hud.register_hit(damage, crit)
@@ -144,6 +157,7 @@ func _on_boss_warning() -> void:
 func _on_boss_spawned(boss: Enemy) -> void:
 	_set_mode(GameMode.PLAYING)
 	hud.boss = boss
+	hud.banner(boss.display_name.to_upper(), boss.title)
 	boss.phase_changed.connect(func(_p: int) -> void: hud.banner("PHASE 2", "Er wird wütend!"))
 
 

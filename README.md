@@ -18,11 +18,13 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 | Laufen | A / D oder Pfeiltasten | ◀ ▶ |
 | Springen (Doppelsprung) | W / ↑ / Leertaste | JUMP |
 | Dash (mit i-Frames) | Shift | DASH |
-| 3-Hit-Kombo | J / Linksklick | ATK |
+| Kombo (Schwert 3 Hiebe, Faust 4 Schläge) | J / Linksklick | ATK |
+| Kampfstil wechseln: Schwert / Faust | Q | STIL oben rechts |
 | Skills (sobald gelernt): 1 Getsuga · 2 Kamehameha (halten = Strahl) · 3 Aura-Schub · 4 Rasengan · 5 Klone · 6 Königshaki | 1–6 (K = 1, L = 2) | eigener Button pro Skill |
+| Spezial-Fusionen (im Tab „Fusion“ erstellt) | 7 / 8 | eigene Buttons 7 / 8 |
 | Evolution (bei vollem Overdrive) | U | U |
 | Skillbaum öffnen / schließen | Tab / B | BAUM oben rechts |
-| Im Skillbaum | Pfeile, Enter/J = lernen, E = Evolution auf U | Knoten antippen, nochmal tippen oder „Lernen“ |
+| Im Skillbaum | 1/2/3 = Tabs, Pfeile, Enter/J = lernen, E = Evolution auf U | Tabs und Knoten antippen |
 | Pause | Esc / P | II oben rechts |
 | Ton an/aus | M | im Pausemenü |
 | Neuer Run (Baum bleibt) | R | im Pausemenü |
@@ -75,6 +77,36 @@ erreichst. Nach dem Tod wählst du „Ab Stage N“ (letzter Checkpoint) oder �
 Auch die aktuelle Stage wird gespeichert: Tab schließen oder Handy sperren beendet den Run nicht. Gespeichert wird lokal
 (`user://save.cfg`, im Browser im Speicher der Seite), also auch nach dem Neuladen.
 Im Pausemenü löscht „Fortschritt löschen“ (zweimal tippen) alles.
+
+## Meisterung (Proficiency)
+
+Schwertkampf, Faustkampf und jeder Skill werden durch Benutzen stärker: jeder Treffer bzw.
+jeder Einsatz gibt Meisterungs-XP, jede Stufe +5 % Schaden, ohne Obergrenze
+(`SkillData.PROF_*`). Manche Skills erscheinen erst ab einer Meisterungsstufe im Baum
+(Feld `prof` in `SkillData.UPGRADES`, z. B. Getsuga ab Schwertkampf 2, Rasengan ab
+Faustkampf 2, Bankai ab Getsuga 8). Der Baum zeigt nur, was du gerade erwerben kannst.
+
+## Fusionen
+
+- **Spezial-Fusion:** zwei beliebige gelernte Skills zu einem neuen verschmelzen (6 Punkte).
+  Beide feuern gleichzeitig mit +40 % Schaden, kosten zusammen etwas weniger Energie.
+  Zwei Plätze (Tasten 7 / 8), jederzeit wieder auflösbar.
+- **U-Fusion:** zwei gelernte Evolutionen verschmelzen (10 Punkte): beide Modi mit allen Effekten.
+- Evolutionen haben eigene Effekte: Bankai (Wellen pro Hieb, Dash ohne Cooldown, der schneidet),
+  Super-Saiyajin (Skills ohne Energie, Ki-Blasts), Sage (Klon, verlangsamt Gegner, heilt),
+  Gear (nachladender Schild, Schockwellen, Dreifachsprung).
+
+## Gegner und Bosse
+
+Neun Gegnertypen mit eigenem Verhalten: Maskenkrieger, Schatten-Ninja (wirft), Panzer-Marine,
+Fledermaus-Hollow (fliegt, stößt herab), Schildwache (blockt von vorn), Bomben-Pirat (wirft
+Bomben), Anbu-Schatten (teleportiert hinter dich), Geisterpriester (heilt andere), Kampfbulle
+(rammt quer durch die Arena). Ab Stage 2 gibt es Elite-Gegner (schnell, gepanzert, explosiv
+oder Vampir). Jede Region kleidet ihre Gegner anders ein und bevorzugt eigene Typen.
+
+Vier Bosse mit eigenem Körper und eigenen Angriffen: Arrancar-Kommandant (Klinge, Cero),
+Marine-Vizeadmiral (Anker, Kanonenhagel, ruft Soldaten), Saiyajin-Krieger (fliegt, Ki-Salven,
+Big Bang), Akatsuki-Ninja (Teleport, Schattenklone, Feuerball, Riesen-Shuriken).
 
 ## Skillbäume
 
