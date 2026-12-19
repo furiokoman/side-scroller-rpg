@@ -139,7 +139,11 @@ func _on_draw() -> void:
 			if GameState.has_skill(b[1]):
 				slots.append([b[2], SkillData.SKILLS[GameState.effective_skill(b[1])].name, sk.ready_ratio(b[1]) if sk else 1.0, SkillData.PATHS[b[3]].color])
 		if show_list:
-			slots.append(["U", SkillData.MODES[GameState.evolution if GameState.evolution != "" else "overdrive"].name, player.overdrive / 100.0, Color(1.0, 0.75, 0.2)])
+			for i in GameState.skill_fusions.size():
+				var fu: Array = GameState.skill_fusions[i]
+				slots.append([SkillData.FUSION_BUTTONS[i][1], SkillData.fusion_name(fu[0], fu[1]), sk.ready_ratio("fusion_%d" % i) if sk else 1.0, Color(0.8, 0.9, 1.0)])
+			slots.append(["U", SkillData.evo_name(GameState.evolution), player.overdrive / 100.0, Color(1.0, 0.75, 0.2)])
+			slots.append(["Q", "%s (Meisterung %d)" % [SkillData.STYLES[GameState.style].name, GameState.prof_level(GameState.style)], 1.0, SkillData.STYLES[GameState.style].color])
 		for i in slots.size():
 			var sy := y2 + 22.0 + i * 19.0
 			var ratio: float = slots[i][2]
@@ -226,7 +230,7 @@ func _on_draw() -> void:
 	# --- Controls help (keyboard only, first seconds) ---
 	if not DisplayServer.is_touchscreen_available() and _time < 12.0:
 		var a := clampf(12.0 - _time, 0.0, 1.0) * 0.75
-		_text(Vector2(20, vp.y - 40), "A/D: Laufen  W: Springen  Shift: Dash  J: Kombo  1-6: Skills  U: Evolution  Tab: Skillbaum", 15, Color(1, 1, 1, a), false, 4)
+		_text(Vector2(20, vp.y - 40), "A/D: Laufen  W: Springen  Shift: Dash  J: Kombo  Q: Schwert/Faust  1-8: Skills  U: Evolution  Tab: Skillbaum", 15, Color(1, 1, 1, a), false, 4)
 
 	# --- Portrait phone: ask to rotate ---
 	if vp.y > vp.x:

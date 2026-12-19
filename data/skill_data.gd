@@ -66,6 +66,8 @@ const SKILL_BUTTONS := [
 ##          modifier -> sets `flag` (Shunpo, Rüstungshaki ...)
 ##          evolution-> unlocks `mode` for U
 ##          fusion   -> sets `flag`; needs FUSION_POINTS in both trees
+##   prof : optional proficiency requirement {discipline: level}. Skills only
+##          appear in the tree once their tier is open AND this is met.
 ## Points that must be spent in a tree before a tier opens.
 const TIER_POINTS := {1: 0, 2: 3, 3: 8, 4: 15}
 ## Points needed in BOTH trees for a fusion node.
@@ -86,9 +88,9 @@ const UPGRADES := [
 	 "name": "Lange Klinge", "desc": "+15 % Schwertreichweite", "stats": {"reach_mult": 0.15}},
 	{"id": "sword_pressure", "tier": 3, "path": "sword", "kind": "passive", "max": 5,
 	 "name": "Reiatsu-Druck", "desc": "Nahe Gegner nehmen 5 Schaden/Sek.", "stats": {"aura_damage": 5.0}},
-	{"id": "getsuga", "tier": 1, "path": "sword", "kind": "active", "skill": "getsuga", "max": 1,
+	{"id": "getsuga", "prof": {"sword": 2}, "tier": 1, "path": "sword", "kind": "active", "skill": "getsuga", "max": 1,
 	 "name": "Getsuga Tensho", "desc": "Taste 1: Sichelwelle, durchschlägt Gegner"},
-	{"id": "shunpo", "tier": 3, "path": "sword", "kind": "modifier", "flag": "shunpo", "max": 1,
+	{"id": "shunpo", "prof": {"sword": 6}, "tier": 3, "path": "sword", "kind": "modifier", "flag": "shunpo", "max": 1,
 	 "name": "Shunpo", "desc": "Dash: weiter, kürzerer Cooldown, schneidet durch Gegner"},
 
 	# ---------------- B. Energie (Dragon Ball) ----------------
@@ -102,7 +104,7 @@ const UPGRADES := [
 	 "name": "Wucht", "desc": "+30 % Rückstoß, +5 % Schaden", "stats": {"knockback_mult": 0.3, "damage_mult": 0.05}},
 	{"id": "kamehameha", "tier": 1, "path": "energy", "kind": "active", "skill": "kamehameha", "max": 1,
 	 "name": "Kamehameha", "desc": "Taste 2: Antippen = Ki-Blast, Halten = Laserstrahl"},
-	{"id": "aura_burst", "tier": 3, "path": "energy", "kind": "active", "skill": "aura_burst", "max": 1,
+	{"id": "aura_burst", "prof": {"kamehameha": 4}, "tier": 3, "path": "energy", "kind": "active", "skill": "aura_burst", "max": 1,
 	 "name": "Aura-Schub", "desc": "Taste 3: Explosion um dich, wirft Projektile zurück"},
 
 	# ---------------- C. Technik (Naruto) ----------------
@@ -114,9 +116,9 @@ const UPGRADES := [
 	 "name": "Tausch-Jutsu", "desc": "+8 % Ausweichchance", "stats": {"dodge": 0.08}},
 	{"id": "tech_multihit", "tier": 3, "path": "technique", "kind": "passive", "max": 5,
 	 "name": "Schattenhiebe", "desc": "+20 % Chance auf Extra-Treffer", "stats": {"multi_hit": 0.20}},
-	{"id": "clones", "tier": 3, "path": "technique", "kind": "active", "skill": "clones", "max": 1,
+	{"id": "clones", "prof": {"rasengan": 4}, "tier": 3, "path": "technique", "kind": "active", "skill": "clones", "max": 1,
 	 "name": "Schattendoppelgänger", "desc": "Taste 5: 2 Klone kämpfen kurz mit"},
-	{"id": "rasengan", "tier": 1, "path": "technique", "kind": "active", "skill": "rasengan", "max": 1,
+	{"id": "rasengan", "prof": {"fist": 2}, "tier": 1, "path": "technique", "kind": "active", "skill": "rasengan", "max": 1,
 	 "name": "Rasengan", "desc": "Taste 4: Wirbelkugel, Multi-Hit + Explosion"},
 
 	# ---------------- D. Kraft & Haki (One Piece) ----------------
@@ -128,20 +130,20 @@ const UPGRADES := [
 	 "name": "Lebenshunger", "desc": "3 % Lebensraub, +40 Essenz-Magnet", "stats": {"lifesteal": 0.03, "magnet": 40.0}},
 	{"id": "power_stun", "tier": 3, "path": "power", "kind": "passive", "max": 5,
 	 "name": "Betäubungsschlag", "desc": "+10 % Chance auf Stun", "stats": {"stun_chance": 0.10}},
-	{"id": "armament", "tier": 1, "path": "power", "kind": "modifier", "flag": "armament", "max": 1,
+	{"id": "armament", "prof": {"fist": 3}, "tier": 1, "path": "power", "kind": "modifier", "flag": "armament", "max": 1,
 	 "name": "Rüstungshaki", "desc": "3. Kombo-Treffer: doppelter Schaden, bricht Panzer"},
-	{"id": "haoshoku", "tier": 3, "path": "power", "kind": "active", "skill": "haoshoku", "max": 1,
+	{"id": "haoshoku", "prof": {"fist": 6}, "tier": 3, "path": "power", "kind": "active", "skill": "haoshoku", "max": 1,
 	 "name": "Königshaki", "desc": "Taste 6: Druckwelle betäubt alle Gegner"},
 
 	# ---------------- Evolutionen (U, ab Pfad-Stufe 3) ----------------
-	{"id": "evo_bankai", "tier": 4, "path": "sword", "kind": "evolution", "mode": "bankai", "max": 1,
-	 "name": "BANKAI", "desc": "U: Reichweite, Tempo, schwarz-rote Schwertwellen"},
-	{"id": "evo_ssj", "tier": 4, "path": "energy", "kind": "evolution", "mode": "super_saiyan", "max": 1,
-	 "name": "SUPER-SAIYAJIN", "desc": "U: Goldene Aura, +50 % Schaden, 3x Energy-Regen"},
-	{"id": "evo_sage", "tier": 4, "path": "technique", "kind": "evolution", "mode": "sage", "max": 1,
-	 "name": "SAGE-MODUS", "desc": "U: Dauerklon, +25 % Krit, +30 % Tempo"},
-	{"id": "evo_gear", "tier": 4, "path": "power", "kind": "evolution", "mode": "gear", "max": 1,
-	 "name": "GEAR-MODUS", "desc": "U: Dampf, +60 % Schlagkraft, 60 HP-Schild"},
+	{"id": "evo_bankai", "prof": {"getsuga": 8}, "tier": 4, "path": "sword", "kind": "evolution", "mode": "bankai", "max": 1,
+	 "name": "BANKAI", "desc": "U: Jeder Hieb schießt eine Schwertwelle, Dash schneidet ohne Cooldown, +Reichweite"},
+	{"id": "evo_ssj", "prof": {"kamehameha": 8}, "tier": 4, "path": "energy", "kind": "evolution", "mode": "super_saiyan", "max": 1,
+	 "name": "SUPER-SAIYAJIN", "desc": "U: Skills kosten keine Energie, jeder 3. Treffer feuert einen Ki-Blast, +50 % Schaden"},
+	{"id": "evo_sage", "prof": {"rasengan": 8}, "tier": 4, "path": "technique", "kind": "evolution", "mode": "sage", "max": 1,
+	 "name": "SAGE-MODUS", "desc": "U: Dauerklon, Naturenergie verlangsamt Gegner in der Nähe, heilt dich, +25 % Krit"},
+	{"id": "evo_gear", "prof": {"fist": 10}, "tier": 4, "path": "power", "kind": "evolution", "mode": "gear", "max": 1,
+	 "name": "GEAR-MODUS", "desc": "U: 60 HP-Schild (lädt nach), Kombo-Finisher erzeugen Schockwellen, Dreifachsprung"},
 
 	# ---------------- Fusionen (2 Pfade auf Stufe 2) ----------------
 	{"id": "fusion_gk", "tier": 5, "path": "fusion", "kind": "fusion", "flag": "getsuga_kamehameha", "max": 1,
@@ -158,7 +160,13 @@ const UPGRADES := [
 	 "name": "Super-Gear", "desc": "Dauer-Aura: stößt Gegner weg, regeneriert HP"},
 ]
 
-## Evolution modes (U). Values are added to the stats while active.
+## Evolution modes (U). Values are added to the stats while active. Each mode
+## also has its own gameplay effect (skills.gd: _tick_mode / on_* hooks):
+##   bankai       : every swing fires a sword wave, dash has no cooldown and cuts
+##   super_saiyan : skills cost no energy, every 3rd hit fires a ki blast
+##   sage         : permanent clone, enemies nearby are slowed, HP regeneration
+##   gear         : rechargeable shield, combo finishers send shockwaves, +1 air jump
+## Two evolutions can be fused (FUSION tab): both effects at once.
 const MODES := {
 	"overdrive":    {"name": "OVERDRIVE", "duration": 8.0, "color": Color(1, 1, 1),
 					 "stats": {"damage_mult": 0.25}},
@@ -178,6 +186,77 @@ const MODES := {
 ## coming at a steady pace.
 static func xp_for_level(level: int) -> int:
 	return int(round(10.0 + 3.0 * level + 0.6 * level * level))
+
+
+# ---------------------------------------------------------------------------
+# Proficiency (Meisterung): grows by USING things, never capped.
+# ---------------------------------------------------------------------------
+
+## Disciplines that gain proficiency: the two fighting styles + every skill.
+const STYLES := {
+	"sword": {"name": "Schwertkampf", "color": Color(0.75, 0.8, 0.95)},
+	"fist":  {"name": "Faustkampf", "color": Color(1.0, 0.6, 0.35)},
+}
+## Damage bonus per proficiency level (unbounded).
+const PROF_DAMAGE_PER_LEVEL := 0.05
+## Proficiency XP per action.
+const PROF_XP_HIT := 1        # every melee hit that lands
+const PROF_XP_SKILL := 3      # every skill use
+
+
+## Proficiency XP needed to go from level L to L+1.
+static func prof_xp_for(level: int) -> int:
+	return 12 + 6 * level
+
+
+static func discipline_name(id: String) -> String:
+	if STYLES.has(id):
+		return STYLES[id].name
+	if SKILLS.has(id):
+		return SKILLS[id].name
+	return id
+
+
+# ---------------------------------------------------------------------------
+# Free fusions (FUSION tab of the skill tree)
+# ---------------------------------------------------------------------------
+
+## Any two learned active skills can be fused into one new skill that fires
+## both at once, stronger. Costs skill points; the fused skill costs more
+## energy. Fusion slots use keys 7 / 8 (touch: own buttons).
+const SKILL_FUSION_PRICE := 6
+const SKILL_FUSION_SLOTS := 2
+const SKILL_FUSION_DAMAGE := 1.4     # each part hits this much harder
+const SKILL_FUSION_COST := 0.85      # energy = (cost A + cost B) * this
+const FUSION_BUTTONS := [["skill_7", "7"], ["skill_8", "8"]]
+## Two learned evolutions can be fused into one U mode (both effects).
+const EVO_FUSION_PRICE := 10
+
+
+## Energy cost used by a skill when fused (Kamehameha fires its beam).
+static func fusion_part_cost(id: String) -> float:
+	var s: Dictionary = SKILLS[id]
+	if id == "kamehameha":
+		return float(s.charge_cost)
+	return float(s.cost)
+
+
+static func fusion_name(a: String, b: String) -> String:
+	return "%s × %s" % [SKILLS[a].name.split(" ")[0].split("-")[0], SKILLS[b].name.split(" ")[0].split("-")[0]]
+
+
+## Mode ids of an evolution value ("bankai" or "bankai+gear").
+static func evo_parts(evo: String) -> Array:
+	if evo == "":
+		return ["overdrive"]
+	return Array(evo.split("+"))
+
+
+static func evo_name(evo: String) -> String:
+	var names := []
+	for m: String in evo_parts(evo):
+		names.append(MODES[m].name)
+	return " × ".join(names)
 
 
 static func find(id: String) -> Dictionary:

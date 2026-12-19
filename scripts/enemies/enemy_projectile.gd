@@ -12,6 +12,22 @@ var lifetime := 2.5
 var gravity := 0.0
 ## Player skills can reflect projectiles (Aura burst in step 3).
 var reflected := false
+## > 0: explodes on touching the ground (or the player) with this radius.
+var blast_radius := 0.0
+## > 0: steers toward the player (turn rate).
+var homing := 0.0
+## > 0: flies out and comes back after this many seconds (anchor, shuriken).
+var boomerang := 0.0
+## Stays until its lifetime ends and hurts every `hit_every` seconds (fire).
+var persistent := false
+var hit_every := 0.5
+## Draw size multiplier (giant shuriken / big bang).
+var scale_k := 1.0
+## Leaves a burning patch on the ground when it expires (boss fireball).
+var leaves_fire := false
+
+var _hit_cd := 0.0
+var _origin := Vector2.ZERO
 
 var _t := 0.0
 
@@ -19,28 +35,74 @@ var _t := 0.0
 func _ready() -> void:
 	add_to_group("enemy_projectiles")
 	z_index = 20
+	_origin = global_position
 
 
 func _physics_process(delta: float) -> void:
 	if delta <= 0.0:
 		return
 	_t += delta
+	_hit_cd -= delta
 	velocity.y += gravity * delta
+	var player = get_tree().get_first_node_in_group("player")
+	if homing > 0.0 and not reflected and player:
+		var want: Vector2 = (player.global_position + Vector2(0, -45) - global_position).normalized() * velocity.length()
+		velocity = velocity.lerp(want, clampf(homing * delta, 0.0, 1.0))
+	if boomerang > 0.0 and _t > boomerang and not reflected:
+		# Fly back to where it came from
+		var back := (_origin - global_position)
+		velocity = velocity.lerp(back.normalized() * maxf(velocity.length(), 500.0), clampf(4.0 * delta, 0.0, 1.0))
+		if back.length() < 40.0:
+			queue_free()
+			return
 	position += velocity * delta
 	if _t >= lifetime:
+		if blast_radius > 0.0:
+			_blast(player)
+		if leaves_fire:
+			var f = get_script().new()
+			f.style = "fire"
+			f.persistent = true
+			f.hit_every = 0.6
+			f.damage = maxi(1, damage / 2)
+			f.knockback = Vector2(signf(velocity.x) * 150.0, -260.0)
+			f.lifetime = 3.5
+			f.position = Vector2(global_position.x, 0.0)
+			get_parent().add_child(f)
+		queue_free()
+		return
+	if blast_radius > 0.0 and global_position.y >= -6.0 and velocity.y > 0.0:
+		_blast(player)
 		queue_free()
 		return
 
 	if reflected:
 		_hit_enemies()
-	else:
-		var player = get_tree().get_first_node_in_group("player")
-		if player and player.is_alive() and _rect().intersects(player.hurtbox()):
-			if player.take_hit(damage, knockback):
-				GameFeel.hit_spark(global_position, signf(velocity.x), Color(1, 0.5, 0.5))
+	elif player and player.is_alive() and _hit_cd <= 0.0 and _rect().intersects(player.hurtbox()):
+		if blast_radius > 0.0:
+			_blast(player)
+			queue_free()
+			return
+		if player.take_hit(damage, knockback):
+			GameFeel.hit_spark(global_position, signf(velocity.x), Color(1, 0.5, 0.5))
+			if not persistent and boomerang <= 0.0:
 				queue_free()
 				return
+		_hit_cd = hit_every
 	queue_redraw()
+
+
+func _blast(player) -> void:
+	var ring := preload("res://scripts/fx/ring_fx.gd").new()
+	ring.position = global_position
+	ring.radius = blast_radius
+	ring.color = Color(1.0, 0.55, 0.2)
+	get_parent().add_child(ring)
+	Sfx.play("explosion", 1.1)
+	GameFeel.shake(4.0)
+	if player and player.is_alive() and player.hurtbox().get_center().distance_to(global_position) < blast_radius + 20.0:
+		var dir := signf(player.global_position.x - global_position.x)
+		player.take_hit(damage, Vector2(dir * absf(knockback.x), knockback.y))
 
 
 ## Sends the projectile back at enemies (used by deflect skills).
@@ -65,6 +127,13 @@ func _hit_enemies() -> void:
 
 
 func _rect() -> Rect2:
+	if style in ["shuriken", "anchor", "big_bang"]:
+		var r := 34.0 * scale_k
+		return Rect2(global_position - Vector2(r, r), Vector2(r, r) * 2.0)
+	if style == "fire":
+		return Rect2(global_position + Vector2(-40, -36), Vector2(80, 36))
+	if style == "fireball":
+		return Rect2(global_position - Vector2(36, 36), Vector2(72, 72))
 	if style == "cero":
 		return Rect2(global_position - Vector2(30, 30), Vector2(60, 60))
 	if style == "wave":
@@ -95,6 +164,58 @@ func _draw() -> void:
 				Vector2(-16, 0), Vector2(-4 * d, -46 * k), Vector2(16, 0),
 			]), Color(0.9, 0.3, 0.4, 0.85) * tint)
 			draw_line(Vector2(-20, 0), Vector2(20, 0), Color(1, 0.8, 0.8), 3.0)
+		"bomb":
+			draw_circle(Vector2.ZERO, 10.0, Color(0.12, 0.12, 0.14))
+			draw_circle(Vector2(-3, -3), 3.0, Color(0.5, 0.5, 0.55))
+			draw_circle(Vector2(4, -11), 3.0 + sin(_t * 30.0), Color(1.0, 0.7, 0.2))
+		"spirit":
+			var c := Color(0.4, 1.0, 0.55) * tint
+			draw_circle(Vector2.ZERO, 14.0, Color(c, 0.25))
+			draw_circle(Vector2.ZERO, 8.0, c)
+			draw_line(Vector2.ZERO, -velocity.normalized() * 28.0, Color(c, 0.35), 7.0)
+		"ki":
+			var c := Color(1.0, 0.85, 0.3) * tint
+			draw_circle(Vector2.ZERO, 9.0, Color(c, 0.5))
+			draw_circle(Vector2.ZERO, 5.0, Color(1, 1, 0.9))
+		"big_bang":
+			var c := Color(0.4, 0.7, 1.0) * tint
+			var pulse := 1.0 + sin(_t * 20.0) * 0.1
+			draw_circle(Vector2.ZERO, 40.0 * scale_k * pulse, Color(c, 0.25))
+			draw_circle(Vector2.ZERO, 26.0 * scale_k, Color(c, 0.7))
+			draw_circle(Vector2.ZERO, 12.0 * scale_k, Color(1, 1, 1))
+		"fireball":
+			var c := Color(1.0, 0.45, 0.1) * tint
+			draw_circle(Vector2.ZERO, 38.0, Color(c, 0.3))
+			draw_circle(Vector2.ZERO, 26.0, Color(c, 0.8))
+			draw_circle(Vector2.ZERO, 12.0, Color(1.0, 0.9, 0.5))
+			for i in 4:
+				draw_circle(Vector2(-d * (30 + i * 14), sin(_t * 20.0 + i) * 8.0), 14.0 - i * 3, Color(c, 0.4))
+		"fire":
+			var fade2 := clampf(lifetime - _t, 0.0, 1.0)
+			for i in 5:
+				var x := -36.0 + i * 18.0
+				var h := 22.0 + sin(_t * 14.0 + i * 1.7) * 10.0
+				draw_colored_polygon(PackedVector2Array([Vector2(x - 9, 0), Vector2(x + 9, 0), Vector2(x, -h)]), Color(1.0, 0.45 + i * 0.05, 0.1, 0.8 * fade2))
+		"shuriken", "anchor":
+			var r := 30.0 * scale_k
+			var rot := _t * (18.0 if style == "shuriken" else 9.0)
+			if style == "shuriken":
+				for i in 4:
+					var a := rot + i * PI * 0.5
+					draw_colored_polygon(PackedVector2Array([
+						Vector2.ZERO + Vector2(cos(a + 0.4), sin(a + 0.4)) * r * 0.3,
+						Vector2(cos(a), sin(a)) * r,
+						Vector2(cos(a - 0.4), sin(a - 0.4)) * r * 0.3,
+					]), Color(0.75, 0.78, 0.85) * tint)
+				draw_circle(Vector2.ZERO, r * 0.18, Color(0.2, 0.2, 0.25))
+			else:
+				var dirv := Vector2(cos(rot), sin(rot))
+				draw_line(-dirv * r, dirv * r, Color(0.35, 0.35, 0.4) * tint, 8.0)
+				draw_line(dirv.orthogonal() * r * 0.5 + dirv * r * 0.6, -dirv.orthogonal() * r * 0.5 + dirv * r * 0.6, Color(0.35, 0.35, 0.4) * tint, 6.0)
+				draw_arc(-dirv * r * 0.6, r * 0.6, rot, rot + PI, 10, Color(0.35, 0.35, 0.4) * tint, 6.0)
+			if style == "anchor" and get_parent():
+				var back := _origin - global_position
+				draw_line(Vector2.ZERO, back.limit_length(400.0), Color(0.5, 0.5, 0.55, 0.6), 2.0)
 		_:
 			# Kunai with a purple chakra trail
 			draw_line(Vector2(-d * 26.0, 0), Vector2(0, 0), Color(0.6, 0.3, 0.9, 0.4) * tint, 6.0)

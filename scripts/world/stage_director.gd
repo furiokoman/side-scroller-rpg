@@ -98,7 +98,8 @@ func _spawn_boss() -> void:
 	boss.setup("boss", GameState.enemy_mult())
 	var th := EnemyData.theme(GameState.stage)
 	boss.display_name = th.boss
-	boss.modulate = th.boss_tint
+	boss.kind = th.get("kind", "arrancar")
+	boss.title = th.get("title", "")
 	boss.attacks = th.get("attacks", boss.ATTACKS)
 	boss.position = Vector2(_arena_center + _arena_half * 0.6, -500)
 	boss.arena = Vector2(_arena_center - _arena_half, _arena_center + _arena_half)
@@ -111,6 +112,9 @@ func _spawn_boss() -> void:
 func _spawn(key: String, side: String) -> void:
 	var e: Enemy = EnemyScript.new()
 	e.setup(key, GameState.enemy_mult())
+	e.theme_tint = EnemyData.theme(GameState.stage).get("enemy_tint", Color(0, 0, 0, 0))
+	if randf() < EnemyData.elite_chance(GameState.stage):
+		e.make_elite(EnemyData.ELITE_AFFIXES.keys().pick_random())
 	var dir := 1.0 if side == "right" else -1.0
 	# Spawn INSIDE the arena near its edge, dropping in from above, so no
 	# enemy is ever outside the walls (the player can't leave either).
@@ -123,9 +127,28 @@ func _spawn(key: String, side: String) -> void:
 	_alive.append(e)
 
 
+## Boss helpers (summons, shadow clones) spawn at x, dropping in.
+func spawn_minion(key: String, x: float, hp_mult := 1.0) -> Enemy:
+	var e: Enemy = EnemyScript.new()
+	e.setup(key, GameState.enemy_mult() * hp_mult)
+	e.theme_tint = EnemyData.theme(GameState.stage).get("enemy_tint", Color(0, 0, 0, 0))
+	var margin: float = float(e.data.size.x) * 0.5 + 10.0
+	e.position = Vector2(clampf(x, _arena_center - _arena_half + margin, _arena_center + _arena_half - margin), -300.0)
+	e.arena = Vector2(_arena_center - _arena_half, _arena_center + _arena_half)
+	e.died.connect(_on_enemy_died)
+	add_child(e)
+	_alive.append(e)
+	return e
+
+
 func _on_enemy_died(e: Enemy) -> void:
 	_alive.erase(e)
 	enemy_killed.emit(e)
+	# Boss down: its summons vanish with it.
+	if e.type_key == "boss":
+		for other in _alive.duplicate():
+			if is_instance_valid(other) and other.ai != other.AI.DEAD:
+				other.take_hit(int(other.hp) + 1, Vector2(0, -200), false)
 
 
 func alive_count() -> int:

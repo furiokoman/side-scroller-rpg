@@ -1,7 +1,10 @@
 class_name Enemy
 extends CharacterBody2D
-## Data-driven enemy. The type key ("grunt", "archer", "brute") picks stats
-## from EnemyData.TYPES and the AI behaviour. Graphics are procedural.
+## Data-driven enemy. The type key picks stats from EnemyData.TYPES and the
+## AI behaviour: melee (grunt, brute, shield), ranged (archer), flyer (dives
+## from the air), bomber (lobs bombs), assassin (teleports behind you),
+## shaman (heals allies), charger (rams across the arena). Elites get a
+## golden aura and an affix. Graphics are procedural.
 ##
 ## Every enemy shares the damage interface:
 ##     take_hit(damage: int, knockback: Vector2, crit: bool)
@@ -13,6 +16,7 @@ enum AI { IDLE, CHASE, WINDUP, ATTACK, RECOVER, HURT, DEAD }
 const GRAVITY := 2000.0
 const FRICTION := 1600.0
 const EnemyProjectile := preload("res://scripts/enemies/enemy_projectile.gd")
+const RingFx := preload("res://scripts/fx/ring_fx.gd")
 
 var type_key := "grunt"
 var data: Dictionary
@@ -28,6 +32,15 @@ var stunned := 0.0          # extra stun from skills (Haki etc.)
 var arena := Vector2(-INF, INF)
 ## Shown name (the boss name changes per stage).
 var display_name := ""
+## Slowed by Sage mode (seconds left): moves and attacks at ~55 % speed.
+var slowed := 0.0
+## Elite: bigger, tougher, one affix (EnemyData.ELITE_AFFIXES).
+var elite := false
+var affix := ""
+## Color tint from the stage theme (each region dresses its enemies).
+var theme_tint := Color(0, 0, 0, 0)
+## Ignores gravity while true (flying bosses).
+var hovering := false
 
 var _t := 0.0               # time in current AI state
 var _poise_left := 0.0
@@ -46,6 +59,31 @@ func setup(key: String, mult: float) -> void:
 	level_mult = mult
 	if display_name == "":
 		display_name = data.name
+
+
+## Turns this enemy into an elite (call after setup, before adding).
+func make_elite(a: String) -> void:
+	elite = true
+	affix = a
+	var d: Dictionary = data.duplicate(true)
+	d.hp = float(d.hp) * 2.6
+	d.damage = float(d.damage) * 1.35
+	d.xp = int(d.xp) * 3
+	d.size = Vector2(d.size) * 1.15
+	if a == "gepanzert":
+		d.poise = float(d.poise) + 60.0
+	data = d
+	display_name = "%s (%s)" % [display_name, EnemyData.ELITE_AFFIXES[a]]
+
+
+## Movement speed with slow / elite affix.
+func spd() -> float:
+	var v: float = data.speed
+	if slowed > 0.0:
+		v *= 0.55
+	if affix == "schnell":
+		v *= 1.35
+	return v
 
 
 func _ready() -> void:
@@ -84,6 +122,16 @@ func damage() -> int:
 func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 	if ai == AI.DEAD:
 		return
+	# Shield: blocks hits from the front (finishers / heavy hits break it).
+	if data.get("block", false) and ai != AI.HURT and stunned <= 0.0 and is_instance_valid(player):
+		var from_front: bool = signf(player.global_position.x - global_position.x) == facing
+		if from_front and absf(knockback.x) < 450.0:
+			amount = maxi(1, int(round(amount * 0.2)))
+			if randf() < 0.5:
+				GameFeel.text_popup(global_position + Vector2(0, -data.size.y - 24), "BLOCK", Color(0.7, 0.8, 1.0))
+			knockback *= 0.2
+	if affix == "gepanzert":
+		amount = maxi(1, int(round(amount * 0.7)))
 	hp -= amount
 	_flash = 0.1
 	_hp_bar = 2.5
@@ -103,6 +151,8 @@ func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 
 func _die(knockback: Vector2) -> void:
 	_set_ai(AI.DEAD)
+	if affix == "explosiv":
+		_explode_later()
 	velocity = knockback * 1.3 / data.weight + Vector2(0, -200)
 	collision_layer = 0
 	GameFeel.shake(3.0)
@@ -124,13 +174,16 @@ func _physics_process(delta: float) -> void:
 		return
 	# A stunned enemy's attack timers stand still, so it can't strike the
 	# moment the stun ends (it used to finish its windup during the stun).
+	var td := delta * (0.55 if slowed > 0.0 else 1.0)
+	slowed = maxf(0.0, slowed - delta)
 	if stunned <= 0.0:
-		_t += delta
+		_t += td
 	_anim += delta
 	_flash = maxf(0.0, _flash - delta)
 	_hp_bar = maxf(0.0, _hp_bar - delta)
 
-	if not is_on_floor():
+	var flies: bool = (data.ai == "flyer" or hovering) and ai != AI.DEAD and stunned <= 0.0
+	if not is_on_floor() and not flies:
 		velocity.y = minf(velocity.y + GRAVITY * delta, 1200.0)
 
 	if ai == AI.DEAD:
@@ -150,14 +203,21 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 	elif ai == AI.HURT:
 		velocity.x = move_toward(velocity.x, 0.0, FRICTION * 0.6 * delta)
-		if _t > 0.32 and is_on_floor():
+		var flyer: bool = data.ai == "flyer" or hovering
+		if flyer:
+			velocity.y = move_toward(velocity.y, 0.0, FRICTION * delta)
+		if _t > 0.32 and (is_on_floor() or flyer):
 			_set_ai(AI.CHASE)
 	else:
-		_think(delta)
+		_think(td)
 
 	_separate_from_others(delta)
 	move_and_slide()
 	_keep_in_arena()
+	# Nothing may fly off the top of the screen.
+	if global_position.y < -520.0:
+		global_position.y = -520.0
+		velocity.y = maxf(velocity.y, 0.0)
 	queue_redraw()
 
 
@@ -183,6 +243,16 @@ func _think(delta: float) -> void:
 			_think_melee(delta, dx, dist)
 		"ranged":
 			_think_ranged(delta, dx, dist)
+		"flyer":
+			_think_flyer(delta, dx, dist)
+		"bomber":
+			_think_bomber(delta, dx, dist)
+		"assassin":
+			_think_assassin(delta, dx, dist)
+		"shaman":
+			_think_shaman(delta, dx, dist)
+		"charger":
+			_think_charger(delta, dx, dist)
 
 
 func _think_melee(delta: float, dx: float, dist: float) -> void:
@@ -193,7 +263,7 @@ func _think_melee(delta: float, dx: float, dist: float) -> void:
 				velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 				_set_ai(AI.WINDUP)
 			else:
-				velocity.x = move_toward(velocity.x, facing * data.speed, 1200.0 * delta)
+				velocity.x = move_toward(velocity.x, facing * spd(), 1200.0 * delta)
 		AI.WINDUP:
 			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 			if _t >= data.windup:
@@ -206,8 +276,7 @@ func _think_melee(delta: float, dx: float, dist: float) -> void:
 				var box := Rect2(global_position + Vector2(-reach if facing < 0 else 0.0, -data.size.y), Vector2(reach, data.size.y))
 				if box.intersects(player.hurtbox()):
 					_attack_hit = true
-					var kb: Vector2 = data.knockback
-					player.take_hit(damage(), Vector2(kb.x * facing, kb.y))
+					_hit_player(damage())
 			if _t >= data.active:
 				_set_ai(AI.RECOVER)
 		AI.RECOVER:
@@ -227,7 +296,7 @@ func _think_ranged(delta: float, dx: float, dist: float) -> void:
 				want = facing           # walk closer
 			elif dist < data.keep_distance:
 				want = -facing          # back off
-			velocity.x = move_toward(velocity.x, want * data.speed, 1200.0 * delta)
+			velocity.x = move_toward(velocity.x, want * spd(), 1200.0 * delta)
 			if dist <= data.attack_range and dist >= data.keep_distance * 0.6 and _t > 0.4:
 				_set_ai(AI.WINDUP)
 		AI.WINDUP:
@@ -244,7 +313,17 @@ func _think_ranged(delta: float, dx: float, dist: float) -> void:
 			_set_ai(AI.CHASE)
 
 
-func _shoot(dir: Vector2, speed: float, height: float, style := "kunai") -> void:
+## Hits the player with this enemy's knockback (vampire elites heal).
+func _hit_player(amount: int, kb_scale := 1.0) -> bool:
+	var kb: Vector2 = data.knockback
+	var hit: bool = player.take_hit(amount, Vector2(kb.x * facing, kb.y) * kb_scale)
+	if hit and affix == "vampir":
+		hp = minf(max_hp, hp + amount * 1.5)
+		GameFeel.text_popup(global_position + Vector2(0, -data.size.y - 20), "+%d" % int(amount * 1.5), Color(0.9, 0.2, 0.3))
+	return hit
+
+
+func _shoot(dir: Vector2, speed: float, height: float, style := "kunai") -> Node2D:
 	var p := EnemyProjectile.new()
 	p.velocity = dir.normalized() * speed
 	p.damage = damage()
@@ -252,6 +331,227 @@ func _shoot(dir: Vector2, speed: float, height: float, style := "kunai") -> void
 	p.style = style
 	p.position = global_position + Vector2(facing * 30.0, height)
 	get_parent().add_child(p)
+	return p
+
+
+# --- Flyer: hovers above the ground, dives at the player, climbs back ---
+func _think_flyer(delta: float, dx: float, dist: float) -> void:
+	var hover_y: float = -float(data.hover) + sin(_anim * 2.5) * 18.0
+	match ai:
+		AI.CHASE, AI.IDLE:
+			facing = signf(dx) if dx != 0.0 else facing
+			var goal_x: float = player.global_position.x - facing * 170.0
+			velocity.x = move_toward(velocity.x, signf(goal_x - global_position.x) * spd() if absf(goal_x - global_position.x) > 20.0 else 0.0, 900.0 * delta)
+			velocity.y = move_toward(velocity.y, (hover_y - global_position.y) * 3.0, 900.0 * delta)
+			if dist < data.attack_range and _t > 1.1:
+				_set_ai(AI.WINDUP)
+		AI.WINDUP:
+			velocity = velocity.move_toward(Vector2(0, -60), 1500.0 * delta)
+			if _t >= data.windup:
+				var target: Vector2 = player.global_position + Vector2(0, -40)
+				velocity = (target - global_position).normalized() * float(data.dive_speed) * (0.55 if slowed > 0.0 else 1.0)
+				facing = signf(velocity.x) if velocity.x != 0.0 else facing
+				Sfx.play("dash", 1.3)
+				_set_ai(AI.ATTACK)
+		AI.ATTACK:
+			if not _attack_hit and hurtbox_rect().grow(8).intersects(player.hurtbox()):
+				_attack_hit = true
+				_hit_player(damage())
+			if _t >= data.active or is_on_floor():
+				_set_ai(AI.RECOVER)
+		AI.RECOVER:
+			velocity.x = move_toward(velocity.x, 0.0, 800.0 * delta)
+			velocity.y = move_toward(velocity.y, (hover_y - global_position.y) * 2.5, 1400.0 * delta)
+			if _t >= data.recover:
+				_set_ai(AI.CHASE)
+		_:
+			_set_ai(AI.CHASE)
+
+
+# --- Bomber: keeps distance, lobs bombs that explode on the ground ---
+func _think_bomber(delta: float, dx: float, dist: float) -> void:
+	facing = signf(dx) if dx != 0.0 else facing
+	match ai:
+		AI.CHASE:
+			var want := 0.0
+			if dist > data.attack_range:
+				want = facing
+			elif dist < data.keep_distance:
+				want = -facing
+			velocity.x = move_toward(velocity.x, want * spd(), 1200.0 * delta)
+			if dist <= data.attack_range and _t > 0.6:
+				_set_ai(AI.WINDUP)
+		AI.WINDUP:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t >= data.windup:
+				var flight := 0.95
+				var g := 1500.0
+				var p = _shoot(Vector2(facing, 0), 1.0, -70.0, "bomb")
+				var tx: float = player.global_position.x + player.velocity.x * 0.3
+				p.velocity = Vector2((tx - p.position.x) / flight, -0.5 * g * flight + 70.0 / flight)
+				p.gravity = g
+				p.blast_radius = data.blast_radius
+				p.lifetime = 3.0
+				Sfx.play("swing", 0.6)
+				_set_ai(AI.RECOVER)
+		AI.RECOVER:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t >= data.recover:
+				_set_ai(AI.CHASE)
+		_:
+			_set_ai(AI.CHASE)
+
+
+# --- Assassin: closes in, vanishes, reappears behind you with a double cut ---
+var _cuts := 0
+func _think_assassin(delta: float, dx: float, dist: float) -> void:
+	match ai:
+		AI.CHASE:
+			facing = signf(dx) if dx != 0.0 else facing
+			velocity.x = move_toward(velocity.x, facing * spd() * (0.6 if dist < 200.0 else 1.0), 1400.0 * delta)
+			if dist < data.attack_range and _t > 0.9:
+				_set_ai(AI.WINDUP)
+		AI.WINDUP:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t >= data.windup:
+				GameFeel.hit_spark(global_position + Vector2(0, -40), facing, Color(0.3, 0.3, 0.4), 1.4)
+				var behind: float = player.global_position.x - player.facing * 70.0
+				var margin: float = data.size.x * 0.5 + 6.0
+				if behind < arena.x + margin or behind > arena.y - margin:
+					behind = player.global_position.x + player.facing * 70.0
+				global_position.x = clampf(behind, arena.x + margin, arena.y - margin)
+				facing = signf(player.global_position.x - global_position.x)
+				velocity = Vector2.ZERO
+				_cuts = 0
+				Sfx.play("dash", 1.6)
+				_set_ai(AI.ATTACK)
+		AI.ATTACK:
+			# Two quick cuts after a short reaction window.
+			var cut_at := [0.22, 0.34]
+			if _cuts < 2 and _t >= cut_at[_cuts]:
+				_cuts += 1
+				_attack_hit = false
+				var box := Rect2(global_position + Vector2(-70.0 if facing < 0 else 0.0, -data.size.y), Vector2(70, data.size.y))
+				if box.intersects(player.hurtbox()):
+					_hit_player(damage())
+				Sfx.play("swing", 1.5)
+			if _t >= data.active:
+				_set_ai(AI.RECOVER)
+		AI.RECOVER:
+			velocity.x = move_toward(velocity.x, -facing * 120.0, FRICTION * delta)
+			if _t >= data.recover:
+				_set_ai(AI.CHASE)
+		_:
+			_set_ai(AI.CHASE)
+
+
+# --- Shaman: stays back, heals wounded allies, else throws a homing spirit ---
+func _think_shaman(delta: float, dx: float, dist: float) -> void:
+	facing = signf(dx) if dx != 0.0 else facing
+	match ai:
+		AI.CHASE:
+			var want := 0.0
+			if dist > data.attack_range:
+				want = facing
+			elif dist < data.keep_distance:
+				want = -facing
+			velocity.x = move_toward(velocity.x, want * spd(), 1000.0 * delta)
+			if _t > 1.2:
+				_set_ai(AI.WINDUP)
+		AI.WINDUP:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t >= data.windup:
+				if not _heal_allies():
+					var p = _shoot(Vector2(facing, -0.2), data.projectile_speed, -60.0, "spirit")
+					p.homing = 2.2
+					p.lifetime = 3.5
+					Sfx.play("shot", 0.5)
+				_set_ai(AI.RECOVER)
+		AI.RECOVER:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t >= data.recover:
+				_set_ai(AI.CHASE)
+		_:
+			_set_ai(AI.CHASE)
+
+
+func _heal_allies() -> bool:
+	var healed := false
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e == self or not e is Enemy or e.ai == AI.DEAD:
+			continue
+		if e.hp < e.max_hp * 0.85 and e.global_position.distance_to(global_position) < 420.0:
+			e.hp = minf(e.max_hp, e.hp + e.max_hp * float(data.heal))
+			e._hp_bar = 2.0
+			GameFeel.text_popup(e.global_position + Vector2(0, -e.data.size.y - 20), "+HP", Color(0.4, 1.0, 0.5))
+			healed = true
+	if healed:
+		var ring := RingFx.new()
+		ring.position = global_position + Vector2(0, -40)
+		ring.radius = 420.0
+		ring.color = Color(0.4, 1.0, 0.5)
+		get_parent().add_child(ring)
+		Sfx.play("aura", 1.3)
+	return healed
+
+
+# --- Charger: long telegraph, then rams straight across the arena ---
+func _think_charger(delta: float, dx: float, dist: float) -> void:
+	match ai:
+		AI.CHASE:
+			facing = signf(dx) if dx != 0.0 else facing
+			velocity.x = move_toward(velocity.x, facing * spd(), 800.0 * delta)
+			if _t > 1.2 and dist > 120.0:
+				_set_ai(AI.WINDUP)
+		AI.WINDUP:
+			facing = signf(dx) if dx != 0.0 else facing
+			velocity.x = move_toward(velocity.x, -facing * 40.0, FRICTION * delta)
+			if _t >= data.windup:
+				Sfx.play("dash", 0.5)
+				GameFeel.shake(4.0)
+				_set_ai(AI.ATTACK)
+		AI.ATTACK:
+			velocity.x = facing * float(data.charge_speed) * (0.55 if slowed > 0.0 else 1.0)
+			if not _attack_hit and hurtbox_rect().grow(6).intersects(player.hurtbox()):
+				_attack_hit = true
+				_hit_player(damage())
+			var margin: float = data.size.x * 0.5 + 4.0
+			var at_wall: bool = global_position.x <= arena.x + margin or global_position.x >= arena.y - margin
+			if at_wall and _t > 0.15:
+				# Rams the arena wall: dazed for a moment.
+				GameFeel.shake(8.0)
+				Sfx.play("explosion", 0.6)
+				stunned = 1.4
+				_set_ai(AI.RECOVER)
+			elif _t >= data.active:
+				_set_ai(AI.RECOVER)
+		AI.RECOVER:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t >= data.recover:
+				_set_ai(AI.CHASE)
+		_:
+			_set_ai(AI.CHASE)
+
+
+## Explosive elites blow up shortly after dying.
+func _explode_later() -> void:
+	var pos := global_position + Vector2(0, -30)
+	var parent := get_parent()
+	await get_tree().create_timer(0.55).timeout
+	if not is_instance_valid(parent):
+		return
+	var ring := RingFx.new()
+	ring.position = pos
+	ring.radius = 120.0
+	ring.color = Color(1.0, 0.5, 0.2)
+	parent.add_child(ring)
+	Sfx.play("explosion", 0.9)
+	GameFeel.shake(6.0)
+	var pl = get_tree().get_first_node_in_group("player") if is_inside_tree() else null
+	if pl == null and is_instance_valid(parent):
+		pl = parent.get_tree().get_first_node_in_group("player")
+	if pl and pl.global_position.distance_to(pos) < 130.0:
+		pl.take_hit(int(round(float(data.damage) * level_mult)), Vector2(signf(pl.global_position.x - pos.x) * 400.0, -300.0))
 
 
 ## Keeps enemies from stacking into one blob.
@@ -277,7 +577,26 @@ func _death_burst() -> void:
 # ---------------------------------------------------------------------------
 
 func _palette() -> Dictionary:
+	var p := _base_palette()
+	if theme_tint.a > 0.0 and type_key != "boss":
+		p.body = Color(p.body).lerp(theme_tint.darkened(0.5), 0.35)
+	return p
+
+
+func _base_palette() -> Dictionary:
 	match type_key:
+		"flyer":
+			return {"body": Color(0.16, 0.12, 0.2), "accent": Color(0.95, 0.25, 0.3), "mask": Color(0.95, 0.94, 0.88)}
+		"shield":
+			return {"body": Color(0.3, 0.3, 0.36), "accent": Color(0.85, 0.7, 0.3), "mask": Color(0.9, 0.85, 0.75)}
+		"bomber":
+			return {"body": Color(0.3, 0.18, 0.12), "accent": Color(1.0, 0.55, 0.15), "mask": Color(0.95, 0.8, 0.65)}
+		"assassin":
+			return {"body": Color(0.1, 0.1, 0.12), "accent": Color(0.75, 0.75, 0.85), "mask": Color(0.92, 0.92, 0.95)}
+		"shaman":
+			return {"body": Color(0.18, 0.28, 0.2), "accent": Color(0.4, 1.0, 0.55), "mask": Color(0.9, 0.9, 0.8)}
+		"charger":
+			return {"body": Color(0.35, 0.22, 0.16), "accent": Color(0.95, 0.9, 0.8), "mask": Color(0.2, 0.15, 0.12)}
 		"archer":
 			return {"body": Color(0.22, 0.2, 0.3), "accent": Color(0.6, 0.3, 0.9), "mask": Color(0.85, 0.85, 0.9)}
 		"brute":
@@ -310,13 +629,40 @@ func _draw() -> void:
 	elif ai == AI.HURT:
 		lean = -8.0 * f
 
+	# Elites: golden aura and bigger body
+	if elite and ai != AI.DEAD:
+		for i in 3:
+			draw_circle(Vector2(0, -data.size.y * 0.5), data.size.y * (0.55 + i * 0.12) + sin(_anim * 6.0 + i) * 4.0, Color(1.0, 0.8, 0.2, 0.1 / (i + 1)))
+	if slowed > 0.0 and ai != AI.DEAD:
+		draw_arc(Vector2(0, -data.size.y * 0.5), data.size.y * 0.6, _anim * 3.0, _anim * 3.0 + 4.0, 16, Color(1.0, 0.55, 0.15, 0.6), 3.0)
+	if elite:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * 1.15)
 	match type_key:
 		"archer":
 			_draw_archer(f, bob, lean, body, accent, mask)
 		"brute":
 			_draw_brute(f, bob, lean, body, accent, mask)
+		"flyer":
+			_draw_flyer(f, lean, body, accent, mask)
+		"shield":
+			_draw_shield(f, bob, lean, body, accent, mask)
+		"bomber":
+			_draw_bomber(f, bob, lean, body, accent, mask)
+		"assassin":
+			_draw_assassin(f, bob, lean, body, accent, mask)
+		"shaman":
+			_draw_shaman(f, bob, lean, body, accent, mask)
+		"charger":
+			_draw_charger(f, bob, lean, body, accent, mask)
 		_:
 			_draw_grunt(f, bob, lean, body, accent, mask)
+	draw_set_transform(Vector2.ZERO)
+	if elite and ai != AI.DEAD:
+		var label: String = EnemyData.ELITE_AFFIXES.get(affix, "Elite")
+		var font := ThemeDB.fallback_font
+		var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		draw_string_outline(font, Vector2(-w * 0.5, -data.size.y - 30), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color(0, 0, 0, 0.7))
+		draw_string(font, Vector2(-w * 0.5, -data.size.y - 30), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.85, 0.3))
 
 	# Stunned: little stars circling the head
 	if stunned > 0.0 and ai != AI.DEAD:
@@ -402,3 +748,128 @@ func _draw_brute(f: float, bob: float, lean: float, body: Color, accent: Color, 
 		fist = Vector2(lean + 70 * f, -30)
 	draw_line(Vector2(lean + 24 * f, -88 + bob), fist, body, 12.0)
 	draw_circle(fist, 13.0, mask)
+
+
+
+func _draw_flyer(f: float, lean: float, body: Color, accent: Color, mask: Color) -> void:
+	# Bat-like hollow: round body, flapping wings, bone mask, tail
+	var flap := sin(_anim * (22.0 if ai == AI.ATTACK else 12.0))
+	var c := Vector2(lean, -22)
+	for side in [-1.0, 1.0]:
+		var tip := c + Vector2(side * 46.0, -16.0 - flap * 18.0)
+		draw_colored_polygon(PackedVector2Array([
+			c + Vector2(side * 8, -6), tip, c + Vector2(side * 34, 4 - flap * 6), c + Vector2(side * 20, 10), c + Vector2(side * 6, 6),
+		]), body.lightened(0.1))
+		draw_line(c + Vector2(side * 8, -6), tip, accent, 2.0)
+	draw_circle(c, 15.0, body)
+	draw_line(c + Vector2(-f * 12, 6), c + Vector2(-f * 28, 18 + sin(_anim * 6.0) * 4.0), body, 3.0)
+	draw_circle(c + Vector2(8 * f, -4), 9.0, mask)
+	draw_line(c + Vector2(8 * f, -6), c + Vector2(15 * f, -7), accent, 2.5)
+	if ai == AI.ATTACK:
+		draw_line(c, c - velocity.normalized() * 40.0, Color(accent, 0.4), 8.0)
+
+
+func _draw_shield(f: float, bob: float, lean: float, body: Color, accent: Color, mask: Color) -> void:
+	var step := sin(_anim * 8.0) * 6.0 if ai == AI.CHASE else 0.0
+	draw_line(Vector2(-8, -36), Vector2(-10 + step, 0), body.darkened(0.3), 11.0)
+	draw_line(Vector2(8, -36), Vector2(10 - step, 0), body.darkened(0.3), 11.0)
+	# Armored torso + helmet with crest
+	draw_rect(Rect2(Vector2(-18 + lean, -78 + bob), Vector2(36, 44)), body)
+	draw_line(Vector2(-18 + lean, -60 + bob), Vector2(18 + lean, -60 + bob), accent, 3.0)
+	var head := Vector2(lean + 2 * f, -88 + bob)
+	draw_circle(head, 12.0, body.lightened(0.25))
+	draw_rect(Rect2(head + Vector2(-2 + 5 * f, -4), Vector2(9, 3)), Color(0.05, 0.05, 0.05, body.a))
+	draw_colored_polygon(PackedVector2Array([head + Vector2(-4, -10), head + Vector2(4, -10), head + Vector2(-f * 14, -24)]), accent)
+	# Big tower shield in front (pushed forward on attack)
+	var push := 18.0 if ai == AI.ATTACK else (-6.0 if ai == AI.WINDUP else 0.0)
+	var sx := lean + f * (22.0 + push)
+	var sh := Rect2(Vector2(sx - 8, -92 + bob), Vector2(16, 84))
+	draw_rect(sh, accent.darkened(0.2))
+	draw_rect(sh.grow(-3), body.lightened(0.15))
+	draw_circle(sh.get_center(), 6.0, accent)
+
+
+func _draw_bomber(f: float, bob: float, lean: float, body: Color, accent: Color, mask: Color) -> void:
+	var step := sin(_anim * 10.0) * 7.0 if ai == AI.CHASE else 0.0
+	draw_line(Vector2(-6, -32), Vector2(-8 + step, 0), Color(0.2, 0.2, 0.3, body.a), 8.0)
+	draw_line(Vector2(6, -32), Vector2(8 - step, 0), Color(0.2, 0.2, 0.3, body.a), 8.0)
+	# Round belly in a striped shirt
+	draw_circle(Vector2(lean, -50 + bob), 22.0, Color(0.9, 0.9, 0.95, body.a))
+	for i in 3:
+		draw_line(Vector2(lean - 20, -60 + i * 10 + bob), Vector2(lean + 20, -60 + i * 10 + bob), Color(0.2, 0.3, 0.6, body.a), 3.0)
+	var head := Vector2(lean + 3 * f, -80 + bob)
+	draw_circle(head, 12.0, mask)
+	# Bandana + eye patch
+	draw_rect(Rect2(head + Vector2(-13, -12), Vector2(26, 7)), accent)
+	draw_circle(head + Vector2(5 * f, -1), 3.5, Color(0.05, 0.05, 0.05, body.a))
+	# Bomb in hand with a burning fuse while winding up
+	var hand := Vector2(lean + 22 * f, -58 + bob + (-28.0 if ai == AI.WINDUP else 0.0))
+	draw_line(Vector2(lean + 10 * f, -60 + bob), hand, body, 6.0)
+	if ai != AI.RECOVER:
+		draw_circle(hand + Vector2(0, -6), 9.0, Color(0.12, 0.12, 0.14, body.a))
+		var spark := 0.6 + 0.4 * sin(_anim * 30.0)
+		draw_circle(hand + Vector2(4 * f, -17), 3.0 * spark + 1.0, Color(1.0, 0.7, 0.2, body.a))
+
+
+func _draw_assassin(f: float, bob: float, lean: float, body: Color, accent: Color, mask: Color) -> void:
+	# Flicker while vanishing
+	if ai == AI.WINDUP and int(_anim * 30.0) % 2 == 0:
+		return
+	var step := sin(_anim * 16.0) * 9.0 if ai == AI.CHASE else 0.0
+	draw_line(Vector2(-4, -30), Vector2(-8 + step, 0), body, 6.0)
+	draw_line(Vector2(4, -30), Vector2(8 - step, 0), body, 6.0)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-11 + lean, -64 + bob), Vector2(11 + lean, -64 + bob), Vector2(9, -28), Vector2(-9, -28),
+	]), body)
+	# Grey vest + animal mask
+	draw_line(Vector2(-10 + lean, -50 + bob), Vector2(10 + lean, -50 + bob), accent, 5.0)
+	var head := Vector2(lean + 2 * f, -73 + bob)
+	draw_circle(head, 10.0, mask)
+	draw_line(head + Vector2(-2 * f, -6), head + Vector2(6 * f, -2), Color(0.8, 0.1, 0.15, body.a), 2.0)
+	draw_line(head + Vector2(-2 * f, 2), head + Vector2(6 * f, -1), Color(0.8, 0.1, 0.15, body.a), 2.0)
+	# Short blade (reverse grip), slash arc while cutting
+	var hand := Vector2(lean + 14 * f, -50 + bob)
+	draw_line(hand, hand + Vector2(f * 6, 22), Color(0.85, 0.88, 0.95, body.a), 3.0)
+	if ai == AI.ATTACK and _t > 0.2:
+		draw_arc(hand, 46.0, -1.2 if f > 0 else PI - 1.2, 0.8 if f > 0 else PI - 0.8, 12, Color(0.85, 0.9, 1.0, 0.7), 6.0)
+
+
+func _draw_shaman(f: float, bob: float, lean: float, body: Color, accent: Color, mask: Color) -> void:
+	# Long robe, tall hat, staff with a glowing spirit orb
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-10 + lean, -72 + bob), Vector2(10 + lean, -72 + bob), Vector2(20, 0), Vector2(-20, 0),
+	]), body)
+	draw_line(Vector2(lean, -72 + bob), Vector2(0, 0), accent.darkened(0.3), 2.0)
+	var head := Vector2(lean + 2 * f, -80 + bob)
+	draw_circle(head, 10.0, mask)
+	draw_colored_polygon(PackedVector2Array([head + Vector2(-12, -6), head + Vector2(12, -6), head + Vector2(-f * 4, -34)]), body.darkened(0.2))
+	draw_circle(head + Vector2(4 * f, 0), 2.0, accent)
+	var staff_top := Vector2(lean + 18 * f, -104 + bob)
+	draw_line(Vector2(lean + 18 * f, 0), staff_top, Color(0.45, 0.3, 0.18, body.a), 4.0)
+	var glow := 0.5 + 0.5 * sin(_anim * 5.0)
+	if ai == AI.WINDUP:
+		glow = 1.0
+		draw_circle(staff_top, 18.0 + 10.0 * clampf(_t / data.windup, 0.0, 1.0), Color(accent, 0.25))
+	draw_circle(staff_top, 7.0 + glow * 2.0, Color(accent, 0.9))
+
+
+func _draw_charger(f: float, bob: float, lean: float, body: Color, accent: Color, mask: Color) -> void:
+	# Bull-man: huge shoulders, horns, head lowered when charging
+	var step := sin(_anim * (18.0 if ai == AI.ATTACK else 7.0)) * 8.0 if ai in [AI.CHASE, AI.ATTACK] else 0.0
+	draw_line(Vector2(-16, -38), Vector2(-18 + step, 0), body.darkened(0.3), 15.0)
+	draw_line(Vector2(16, -38), Vector2(18 - step, 0), body.darkened(0.3), 15.0)
+	var low := 18.0 if ai in [AI.WINDUP, AI.ATTACK] else 0.0
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-38 + lean, -88 + bob + low * 0.4), Vector2(36 + lean, -92 + bob + low * 0.4), Vector2(28, -34), Vector2(-28, -34),
+	]), body)
+	draw_line(Vector2(-26, -36), Vector2(26, -36), Color(0.15, 0.1, 0.08, body.a), 6.0)
+	var head := Vector2(lean + 36 * f, -82 + bob + low)
+	draw_circle(head, 17.0, body.lightened(0.1))
+	draw_circle(head + Vector2(8 * f, 6), 7.0, body.lightened(0.3))     # snout
+	draw_circle(head + Vector2(4 * f, -5), 2.5, Color(1.0, 0.2, 0.1, body.a))
+	for side in [-1.0, 1.0]:
+		draw_polyline(PackedVector2Array([head + Vector2(side * 10, -10), head + Vector2(side * 24, -18), head + Vector2(side * 26 + f * 6, -34)]), accent, 5.0)
+	if ai == AI.WINDUP:
+		# Stamping dust
+		for i in 3:
+			draw_circle(Vector2(-f * (20 + i * 14), -4 - fmod(_anim * 40.0 + i * 9, 16.0)), 6.0 - i, Color(0.8, 0.7, 0.5, 0.4))

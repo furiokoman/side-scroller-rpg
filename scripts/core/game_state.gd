@@ -5,6 +5,8 @@ extends Node
 
 signal leveled_up(new_level: int)
 signal build_changed
+## A discipline (style or skill) reached a new proficiency level.
+signal prof_up(id: String, new_level: int)
 
 var stage := 1
 var level := 1
@@ -16,6 +18,14 @@ var mastery := 0
 var build := {}
 var evolution := ""          # mode id used by U ("" = generic overdrive)
 var flags := {}              # shunpo, armament, fusions ...
+## Proficiency XP per discipline ("sword", "fist", skill ids). Never capped.
+var prof := {}
+## Fighting style for the basic combo: "sword" or "fist".
+var style := "sword"
+## Free skill fusions: [[skill_a, skill_b], ...] (slots 7 / 8).
+var skill_fusions: Array = []
+## Free evolution fusions: ["bankai+gear", ...] (selectable for U).
+var evo_fusions: Array = []
 ## Shows the title screen once per app start.
 var show_title := true
 ## Run statistics (for the game over screen).
@@ -79,6 +89,10 @@ func reset() -> void:
 	build = {}
 	evolution = ""
 	flags = {}
+	prof = {}
+	style = "sword"
+	skill_fusions = []
+	evo_fusions = []
 	kills = 0
 	build_changed.emit()
 	save_progress()
@@ -154,8 +168,21 @@ func tier_open(u: Dictionary) -> bool:
 	return path_level(u.path) >= int(SkillData.TIER_POINTS.get(int(u.tier), 0))
 
 
+func prof_ok(u: Dictionary) -> bool:
+	var req: Dictionary = u.get("prof", {})
+	for d: String in req:
+		if prof_level(d) < int(req[d]):
+			return false
+	return true
+
+
+## Shown in the tree: learned, or acquirable (tier open + proficiency met).
+func node_visible(u: Dictionary) -> bool:
+	return rank(u.id) > 0 or (tier_open(u) and prof_ok(u))
+
+
 func can_learn(u: Dictionary) -> bool:
-	return skill_points > 0 and rank(u.id) < int(u.max) and tier_open(u)
+	return skill_points > 0 and rank(u.id) < int(u.max) and tier_open(u) and prof_ok(u)
 
 
 func learn(id: String) -> bool:
@@ -217,6 +244,142 @@ func compute_stats() -> Dictionary:
 	return s
 
 
+# ---------------------------------------------------------------------------
+# Proficiency
+# ---------------------------------------------------------------------------
+
+## Level from the stored XP (curve: SkillData.prof_xp_for).
+func prof_level(id: String) -> int:
+	var x := int(prof.get(id, 0))
+	var lvl := 0
+	while x >= SkillData.prof_xp_for(lvl):
+		x -= SkillData.prof_xp_for(lvl)
+		lvl += 1
+	return lvl
+
+
+## 0..1 progress to the next level.
+func prof_progress(id: String) -> float:
+	var x := int(prof.get(id, 0))
+	var lvl := 0
+	while x >= SkillData.prof_xp_for(lvl):
+		x -= SkillData.prof_xp_for(lvl)
+		lvl += 1
+	return float(x) / float(SkillData.prof_xp_for(lvl))
+
+
+func prof_mult(id: String) -> float:
+	return 1.0 + SkillData.PROF_DAMAGE_PER_LEVEL * prof_level(id)
+
+
+func add_prof(id: String, amount: int) -> void:
+	var before := prof_level(id)
+	prof[id] = int(prof.get(id, 0)) + amount
+	var after := prof_level(id)
+	if after > before:
+		prof_up.emit(id, after)
+		save_progress()
+
+
+## Disciplines the player has (for the proficiency tab).
+func disciplines() -> Array:
+	var out := ["sword", "fist"]
+	for b: Array in SkillData.SKILL_BUTTONS:
+		if has_skill(b[1]):
+			out.append(b[1])
+	return out
+
+
+# ---------------------------------------------------------------------------
+# Free fusions
+# ---------------------------------------------------------------------------
+
+func learned_actives() -> Array:
+	var out := []
+	for b: Array in SkillData.SKILL_BUTTONS:
+		if has_skill(b[1]):
+			out.append(b[1])
+	return out
+
+
+func learned_evolutions() -> Array:
+	var out := []
+	for u: Dictionary in SkillData.UPGRADES:
+		if u.kind == "evolution" and rank(u.id) > 0:
+			out.append(u.mode)
+	return out
+
+
+func has_skill_fusion(a: String, b: String) -> bool:
+	for f: Array in skill_fusions:
+		if (f[0] == a and f[1] == b) or (f[0] == b and f[1] == a):
+			return true
+	return false
+
+
+func can_fuse_skills(a: String, b: String) -> bool:
+	return a != b and has_skill(a) and has_skill(b) and not has_skill_fusion(a, b) \
+		and skill_fusions.size() < SkillData.SKILL_FUSION_SLOTS and skill_points >= SkillData.SKILL_FUSION_PRICE
+
+
+func fuse_skills(a: String, b: String) -> bool:
+	if not can_fuse_skills(a, b):
+		return false
+	skill_points -= SkillData.SKILL_FUSION_PRICE
+	skill_fusions.append([a, b])
+	build_changed.emit()
+	save_progress()
+	return true
+
+
+func remove_skill_fusion(index: int) -> void:
+	if index >= 0 and index < skill_fusions.size():
+		skill_fusions.remove_at(index)
+		build_changed.emit()
+		save_progress()
+
+
+static func evo_key(a: String, b: String) -> String:
+	var parts := [a, b]
+	parts.sort()
+	return "+".join(parts)
+
+
+func can_fuse_evos(a: String, b: String) -> bool:
+	return a != b and a in learned_evolutions() and b in learned_evolutions() \
+		and not evo_fusions.has(evo_key(a, b)) and skill_points >= SkillData.EVO_FUSION_PRICE
+
+
+func fuse_evos(a: String, b: String) -> bool:
+	if not can_fuse_evos(a, b):
+		return false
+	skill_points -= SkillData.EVO_FUSION_PRICE
+	var key := evo_key(a, b)
+	evo_fusions.append(key)
+	evolution = key
+	build_changed.emit()
+	save_progress()
+	return true
+
+
+## Every U choice the player owns: single evolutions + fused ones.
+func evolution_choices() -> Array:
+	return learned_evolutions() + evo_fusions
+
+
+func set_evolution(evo: String) -> void:
+	if evo in evolution_choices():
+		evolution = evo
+		build_changed.emit()
+		save_progress()
+
+
+func set_style(s: String) -> void:
+	if SkillData.STYLES.has(s):
+		style = s
+		save_progress()
+
+
 ## Skill actually fired by a button (fusions can upgrade it).
 func effective_skill(skill: String) -> String:
 	if skill == "getsuga" and has_flag("getsuga_kamehameha"):
@@ -241,6 +404,10 @@ func save_progress() -> void:
 	cfg.set_value("progress", "mastery", mastery)
 	cfg.set_value("progress", "build", build)
 	cfg.set_value("progress", "evolution", evolution)
+	cfg.set_value("progress", "prof", prof)
+	cfg.set_value("progress", "style", style)
+	cfg.set_value("progress", "skill_fusions", skill_fusions)
+	cfg.set_value("progress", "evo_fusions", evo_fusions)
 	var err := cfg.save(SAVE_PATH)
 	if err != OK:
 		push_warning("Speichern fehlgeschlagen: %d" % err)
@@ -274,8 +441,24 @@ func load_progress() -> void:
 		if u.kind in ["modifier", "fusion"]:
 			flags[u.flag] = true
 	skill_points += refund
-	if evolution != "" and not SkillData.MODES.has(evolution):
-		evolution = ""
+	prof = cfg.get_value("progress", "prof", {})
+	style = String(cfg.get_value("progress", "style", "sword"))
+	if not SkillData.STYLES.has(style):
+		style = "sword"
+	skill_fusions = []
+	for f in cfg.get_value("progress", "skill_fusions", []):
+		if f is Array and f.size() == 2 and SkillData.SKILLS.has(f[0]) and SkillData.SKILLS.has(f[1]):
+			skill_fusions.append([String(f[0]), String(f[1])])
+	evo_fusions = []
+	for e in cfg.get_value("progress", "evo_fusions", []):
+		var ok := true
+		for m in String(e).split("+"):
+			ok = ok and SkillData.MODES.has(m)
+		if ok:
+			evo_fusions.append(String(e))
+	for m in evolution.split("+"):
+		if evolution != "" and not SkillData.MODES.has(m):
+			evolution = ""
 
 
 func has_progress() -> bool:
