@@ -71,6 +71,7 @@ var _hitbox_shape := RectangleShape2D.new()
 
 func _ready() -> void:
 	add_to_group("player")
+	z_index = 10   # always drawn in front of enemies and bosses
 	skills = SkillRunner.new()
 	skills.name = "Skills"
 	add_child(skills)
@@ -474,6 +475,11 @@ func deal_damage(target: Node, base: float, knockback: Vector2, source := "melee
 	var amount := maxi(1, int(round(dmg)))
 	if armor_break and "_poise_left" in target:
 		target._poise_left = 0.0
+	# Rüstungshaki breaks shields and blocks (the brief's "bricht Gegner-Block").
+	if armor_break and "guard_broken" in target:
+		if target.guard_broken <= 0.0 and target.data.get("block", false):
+			GameFeel.text_popup(target.global_position + Vector2(0, -target.data.size.y - 30), "BLOCK GEBROCHEN", Color(0.4, 0.6, 1.0))
+		target.guard_broken = 1.5
 	target.take_hit(amount, kb, crit)
 	hit_landed.emit(target, amount, crit)
 	Sfx.play("crit" if crit else "hit")

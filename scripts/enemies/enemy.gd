@@ -39,6 +39,8 @@ var elite := false
 var affix := ""
 ## Color tint from the stage theme (each region dresses its enemies).
 var theme_tint := Color(0, 0, 0, 0)
+## > 0: shield block is broken (Rüstungshaki), seconds left.
+var guard_broken := 0.0
 ## Ignores gravity while true (flying bosses).
 var hovering := false
 
@@ -123,9 +125,11 @@ func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 	if ai == AI.DEAD:
 		return
 	# Shield: blocks hits from the front (finishers / heavy hits break it).
-	if data.get("block", false) and ai != AI.HURT and stunned <= 0.0 and is_instance_valid(player):
+	if data.get("block", false) and ai != AI.HURT and stunned <= 0.0 and guard_broken <= 0.0 and is_instance_valid(player):
 		var from_front: bool = signf(player.global_position.x - global_position.x) == facing
-		if from_front and absf(knockback.x) < 450.0:
+		# Heavy hits (sword finisher, uppercut launcher) go through the guard.
+		var heavy: bool = absf(knockback.x) >= 450.0 or knockback.y <= -500.0
+		if from_front and not heavy:
 			amount = maxi(1, int(round(amount * 0.2)))
 			if randf() < 0.5:
 				GameFeel.text_popup(global_position + Vector2(0, -data.size.y - 24), "BLOCK", Color(0.7, 0.8, 1.0))
@@ -176,6 +180,7 @@ func _physics_process(delta: float) -> void:
 	# moment the stun ends (it used to finish its windup during the stun).
 	var td := delta * (0.55 if slowed > 0.0 else 1.0)
 	slowed = maxf(0.0, slowed - delta)
+	guard_broken = maxf(0.0, guard_broken - delta)
 	if stunned <= 0.0:
 		_t += td
 	_anim += delta

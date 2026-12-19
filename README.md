@@ -99,10 +99,13 @@ Faustkampf 2, Bankai ab Getsuga 8). Der Baum zeigt nur, was du gerade erwerben k
 ## Gegner und Bosse
 
 Neun Gegnertypen mit eigenem Verhalten: Maskenkrieger, Schatten-Ninja (wirft), Panzer-Marine,
-Fledermaus-Hollow (fliegt, stößt herab), Schildwache (blockt von vorn), Bomben-Pirat (wirft
+Fledermaus-Hollow (fliegt, stößt herab), Schildwache (blockt von vorn; von hinten angreifen,
+mit dem Schwert-Finisher, dem Uppercut oder Rüstungshaki durchbrechen), Bomben-Pirat (wirft
 Bomben), Anbu-Schatten (teleportiert hinter dich), Geisterpriester (heilt andere), Kampfbulle
 (rammt quer durch die Arena). Ab Stage 2 gibt es Elite-Gegner (schnell, gepanzert, explosiv
 oder Vampir). Jede Region kleidet ihre Gegner anders ein und bevorzugt eigene Typen.
+Eine Welle hat höchstens 2 Gegner desselben Typs (Maskenkrieger ausgenommen) und höchstens
+2 Tanks (Panzer-Marine, Kampfbulle), die erste Welle keine.
 
 Vier Bosse mit eigenem Körper und eigenen Angriffen: Arrancar-Kommandant (Klinge, Cero),
 Marine-Vizeadmiral (Anker, Kanonenhagel, ruft Soldaten), Saiyajin-Krieger (fliegt, Ki-Salven,

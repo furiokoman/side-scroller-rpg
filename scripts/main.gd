@@ -145,6 +145,9 @@ func _on_wave_cleared(_index: int) -> void:
 	_vacuum_orbs()
 	player.heal(WAVE_CLEAR_HEAL)
 	hud.banner("GESCHAFFT", "+%d HP  ·  Weiter nach rechts →" % WAVE_CLEAR_HEAL)
+	# Proficiency XP only saves on level-ups otherwise; don't lose a
+	# wave's worth of training when the browser tab is closed.
+	GameState.save_progress()
 
 
 func _on_boss_warning() -> void:

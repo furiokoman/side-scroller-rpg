@@ -259,6 +259,18 @@ static func evo_name(evo: String) -> String:
 	return " × ".join(names)
 
 
+## Short skill names for the small touch buttons.
+const SHORT_NAMES := {
+	"getsuga": "Getsuga", "kamehameha": "Kame", "aura_burst": "Aura",
+	"rasengan": "Rasen", "clones": "Klone", "haoshoku": "Haki",
+	"getsuga_kamehameha": "G-Kame",
+}
+
+
+static func short_name(id: String) -> String:
+	return SHORT_NAMES.get(id, SKILLS[id].name if SKILLS.has(id) else id)
+
+
 static func find(id: String) -> Dictionary:
 	for u: Dictionary in UPGRADES:
 		if u.id == id:
