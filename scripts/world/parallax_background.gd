@@ -14,51 +14,91 @@ const PALETTES := [
 ]
 
 
+## Layers: [scroll factor, tile spacing]. Every layer is its own canvas item
+## that is drawn ONCE and then only moved; it is redrawn only when the
+## camera has scrolled a whole tile further (or the screen size changed).
+## Redrawing all silhouettes every frame was the most expensive part of the
+## frame on phones.
+const SKYLINE_SPACING := {"masts": 360.0, "towers": 280.0, "pines": 120.0, "rooftops": 320.0}
+
+var _layers: Array[Node2D] = []
+var _factors := [0.0, 0.02, 0.1, 0.25, 0.5]
+var _spacing := [0.0, 0.0, 260.0, 180.0, 320.0]
+var _tile := [0, 0, 0, 0, 0]
+var _size := Vector2.ZERO
+var _pal: Array
+var _skyline := "rooftops"
+
+
 func _ready() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	for i in 64:
 		_seed_peaks.append(rng.randf())
+	_pal = PALETTES[(GameState.stage - 1) % PALETTES.size()]
+	_skyline = String(EnemyData.theme(GameState.stage).skyline)
+	if not SKYLINE_SPACING.has(_skyline):
+		_skyline = "rooftops"
+	_spacing[4] = SKYLINE_SPACING[_skyline]
+	for i in _factors.size():
+		var layer := Node2D.new()
+		layer.draw.connect(_draw_layer.bind(i))
+		add_child(layer)
+		_layers.append(layer)
 
 
 func _process(_delta: float) -> void:
-	queue_redraw()
-
-
-func _draw() -> void:
 	var size := get_viewport_rect().size
 	var cam := get_viewport().get_camera_2d()
 	var cam_x := cam.get_screen_center_position().x if cam else 0.0
+	var resized := size != _size
+	_size = size
+	for i in _layers.size():
+		var scroll: float = cam_x * float(_factors[i])
+		var sp: float = _spacing[i]
+		if sp > 0.0:
+			var tile := floori(scroll / sp)
+			if resized or tile != _tile[i]:
+				_tile[i] = tile
+				_layers[i].queue_redraw()
+			_layers[i].position.x = -(scroll - tile * sp)
+		else:
+			if resized:
+				_layers[i].queue_redraw()
+			_layers[i].position.x = -scroll
 
-	var pal: Array = PALETTES[(GameState.stage - 1) % PALETTES.size()]
-	# Sky gradient
-	var top: Color = pal[0]
-	var bottom: Color = pal[1]
-	var bands := 24
-	for i in bands:
-		var y0 := size.y * i / bands
-		draw_rect(Rect2(0, y0, size.x, size.y / bands + 1), top.lerp(bottom, float(i) / bands))
 
-	# Moon
-	var moon: Color = pal[5]
-	draw_circle(Vector2(size.x * 0.78 - cam_x * 0.02, size.y * 0.22), 46, Color(moon, 0.9))
-	draw_circle(Vector2(size.x * 0.78 - cam_x * 0.02, size.y * 0.22), 70, Color(moon, 0.08))
-
-	_mountains(size, cam_x * 0.1, size.y * 0.62, 260.0, 160.0, pal[2], 0)
-	_mountains(size, cam_x * 0.25, size.y * 0.72, 180.0, 110.0, pal[3], 16)
-	match String(EnemyData.theme(GameState.stage).skyline):
-		"masts":
-			_masts(size, cam_x * 0.5, size.y * 0.82, pal[4])
-		"towers":
-			_towers(size, cam_x * 0.5, size.y * 0.82, pal[4])
-		"pines":
-			_pines(size, cam_x * 0.5, size.y * 0.82, pal[4])
-		_:
-			_rooftops(size, cam_x * 0.5, size.y * 0.82, pal[4])
+func _draw_layer(i: int) -> void:
+	var size := _size
+	var layer := _layers[i]
+	var pal := _pal
+	var scroll: float = float(_tile[i]) * float(_spacing[i])
+	match i:
+		0:   # sky gradient: one quad with vertex colors
+			layer.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)]),
+				PackedColorArray([pal[0], pal[0], pal[1], pal[1]]))
+		1:   # moon
+			var moon: Color = pal[5]
+			layer.draw_circle(Vector2(size.x * 0.78, size.y * 0.22), 46, Color(moon, 0.9))
+			layer.draw_circle(Vector2(size.x * 0.78, size.y * 0.22), 70, Color(moon, 0.08))
+		2:
+			_mountains(layer, size, scroll, size.y * 0.62, 260.0, 160.0, pal[2], 0)
+		3:
+			_mountains(layer, size, scroll, size.y * 0.72, 180.0, 110.0, pal[3], 16)
+		4:
+			match _skyline:
+				"masts":
+					_masts(layer, size, scroll, size.y * 0.82, pal[4])
+				"towers":
+					_towers(layer, size, scroll, size.y * 0.82, pal[4])
+				"pines":
+					_pines(layer, size, scroll, size.y * 0.82, pal[4])
+				_:
+					_rooftops(layer, size, scroll, size.y * 0.82, pal[4])
 
 
 ## Jagged mountain silhouette that repeats endlessly.
-func _mountains(size: Vector2, scroll: float, base_y: float, spacing: float, height: float, color: Color, seed_off: int) -> void:
+func _mountains(ci: CanvasItem, size: Vector2, scroll: float, base_y: float, spacing: float, height: float, color: Color, seed_off: int) -> void:
 	var start := floori(scroll / spacing) - 1
 	var count := int(size.x / spacing) + 3
 	# Ridge line: peak, valley, peak, valley ...
@@ -74,11 +114,11 @@ func _mountains(size: Vector2, scroll: float, base_y: float, spacing: float, hei
 	for i in ridge.size() - 1:
 		var a := ridge[i]
 		var b := ridge[i + 1]
-		draw_colored_polygon(PackedVector2Array([a, b, Vector2(b.x, size.y), Vector2(a.x, size.y)]), color)
+		ci.draw_colored_polygon(PackedVector2Array([a, b, Vector2(b.x, size.y), Vector2(a.x, size.y)]), color)
 
 
 ## Simple pagoda-ish rooftops in the near background.
-func _rooftops(size: Vector2, scroll: float, base_y: float, color: Color) -> void:
+func _rooftops(ci: CanvasItem, size: Vector2, scroll: float, base_y: float, color: Color) -> void:
 	var spacing := 320.0
 	var start := floori(scroll / spacing) - 1
 	for i in int(size.x / spacing) + 3:
@@ -87,17 +127,17 @@ func _rooftops(size: Vector2, scroll: float, base_y: float, color: Color) -> voi
 		var x := idx * spacing - scroll
 		var w := 140.0 + r * 80.0
 		var h := 60.0 + r * 90.0
-		draw_rect(Rect2(x, base_y - h, w, size.y), color)
-		draw_colored_polygon(PackedVector2Array([
+		ci.draw_rect(Rect2(x, base_y - h, w, size.y), color)
+		ci.draw_colored_polygon(PackedVector2Array([
 			Vector2(x - 25, base_y - h), Vector2(x + w + 25, base_y - h), Vector2(x + w * 0.5, base_y - h - 40),
 		]), color)
 		# Lit windows
 		if r > 0.4:
-			draw_rect(Rect2(x + w * 0.3, base_y - h + 20, 12, 16), Color(1.0, 0.75, 0.4, 0.5))
+			ci.draw_rect(Rect2(x + w * 0.3, base_y - h + 20, 12, 16), Color(1.0, 0.75, 0.4, 0.5))
 
 
 ## Harbor: ship hulls with masts and furled sails.
-func _masts(size: Vector2, scroll: float, base_y: float, color: Color) -> void:
+func _masts(ci: CanvasItem, size: Vector2, scroll: float, base_y: float, color: Color) -> void:
 	var spacing := 360.0
 	var start := floori(scroll / spacing) - 1
 	for i in int(size.x / spacing) + 3:
@@ -105,22 +145,22 @@ func _masts(size: Vector2, scroll: float, base_y: float, color: Color) -> void:
 		var r := _seed_peaks[posmod(idx * 5, _seed_peaks.size())]
 		var x := idx * spacing - scroll
 		var w := 180.0 + r * 80.0
-		draw_colored_polygon(PackedVector2Array([
+		ci.draw_colored_polygon(PackedVector2Array([
 			Vector2(x, base_y - 40), Vector2(x + w, base_y - 40), Vector2(x + w - 30, base_y), Vector2(x + 30, base_y),
 		]), color)
-		draw_rect(Rect2(x, base_y, w, size.y), color)
+		ci.draw_rect(Rect2(x, base_y, w, size.y), color)
 		for m in [0.35, 0.7]:
 			var mx: float = x + w * m
 			var mh := 150.0 + r * 70.0
-			draw_rect(Rect2(mx - 3, base_y - 40 - mh, 6, mh), color)
-			draw_rect(Rect2(mx - 30, base_y - 40 - mh * 0.8, 60, 8), color)
-			draw_rect(Rect2(mx - 22, base_y - 40 - mh * 0.5, 44, 7), color)
+			ci.draw_rect(Rect2(mx - 3, base_y - 40 - mh, 6, mh), color)
+			ci.draw_rect(Rect2(mx - 30, base_y - 40 - mh * 0.8, 60, 8), color)
+			ci.draw_rect(Rect2(mx - 22, base_y - 40 - mh * 0.5, 44, 7), color)
 		if r > 0.5:
-			draw_circle(Vector2(x + w * 0.85, base_y - 55), 6, Color(1.0, 0.8, 0.45, 0.5))
+			ci.draw_circle(Vector2(x + w * 0.85, base_y - 55), 6, Color(1.0, 0.8, 0.45, 0.5))
 
 
 ## Desert fortress: blocky towers with battlements.
-func _towers(size: Vector2, scroll: float, base_y: float, color: Color) -> void:
+func _towers(ci: CanvasItem, size: Vector2, scroll: float, base_y: float, color: Color) -> void:
 	var spacing := 280.0
 	var start := floori(scroll / spacing) - 1
 	for i in int(size.x / spacing) + 3:
@@ -129,17 +169,17 @@ func _towers(size: Vector2, scroll: float, base_y: float, color: Color) -> void:
 		var x := idx * spacing - scroll
 		var w := 90.0 + r * 70.0
 		var h := 110.0 + r * 140.0
-		draw_rect(Rect2(x, base_y - h, w, size.y), color)
+		ci.draw_rect(Rect2(x, base_y - h, w, size.y), color)
 		var bw := w / 5.0
 		for k in 3:
-			draw_rect(Rect2(x + k * bw * 2.0, base_y - h - 14, bw, 14), color)
-		draw_rect(Rect2(x + w, base_y - 50, spacing - w, size.y), color)
+			ci.draw_rect(Rect2(x + k * bw * 2.0, base_y - h - 14, bw, 14), color)
+		ci.draw_rect(Rect2(x + w, base_y - 50, spacing - w, size.y), color)
 		if r > 0.35:
-			draw_rect(Rect2(x + w * 0.45, base_y - h + 30, 8, 18), Color(1.0, 0.7, 0.35, 0.45))
+			ci.draw_rect(Rect2(x + w * 0.45, base_y - h + 30, 8, 18), Color(1.0, 0.7, 0.35, 0.45))
 
 
 ## Forest temple: layered pine trees with an occasional torii gate.
-func _pines(size: Vector2, scroll: float, base_y: float, color: Color) -> void:
+func _pines(ci: CanvasItem, size: Vector2, scroll: float, base_y: float, color: Color) -> void:
 	var spacing := 120.0
 	var start := floori(scroll / spacing) - 1
 	for i in int(size.x / spacing) + 3:
@@ -151,13 +191,13 @@ func _pines(size: Vector2, scroll: float, base_y: float, color: Color) -> void:
 		for k in 3:
 			var ty: float = base_y - h + k * h * 0.28
 			var tw: float = w * (0.55 + k * 0.3)
-			draw_colored_polygon(PackedVector2Array([
+			ci.draw_colored_polygon(PackedVector2Array([
 				Vector2(x, ty), Vector2(x + tw, ty + h * 0.4), Vector2(x - tw, ty + h * 0.4),
 			]), color)
-		draw_rect(Rect2(x - 6, base_y - 20, 12, size.y), color)
+		ci.draw_rect(Rect2(x - 6, base_y - 20, 12, size.y), color)
 		if posmod(idx, 9) == 4:   # torii gate
 			var gx := x + 50.0
-			draw_rect(Rect2(gx, base_y - 110, 10, size.y), Color(0.55, 0.15, 0.12))
-			draw_rect(Rect2(gx + 90, base_y - 110, 10, size.y), Color(0.55, 0.15, 0.12))
-			draw_rect(Rect2(gx - 20, base_y - 122, 140, 12), Color(0.6, 0.17, 0.13))
-			draw_rect(Rect2(gx - 5, base_y - 95, 110, 7), Color(0.55, 0.15, 0.12))
+			ci.draw_rect(Rect2(gx, base_y - 110, 10, size.y), Color(0.55, 0.15, 0.12))
+			ci.draw_rect(Rect2(gx + 90, base_y - 110, 10, size.y), Color(0.55, 0.15, 0.12))
+			ci.draw_rect(Rect2(gx - 20, base_y - 122, 140, 12), Color(0.6, 0.17, 0.13))
+			ci.draw_rect(Rect2(gx - 5, base_y - 95, 110, 7), Color(0.55, 0.15, 0.12))

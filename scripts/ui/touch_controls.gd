@@ -100,7 +100,7 @@ func _process(_delta: float) -> void:
 			b.visible = i < GameState.skill_fusions.size()
 			if b.visible:
 				var f: Array = GameState.skill_fusions[i]
-				b.set_state(SkillData.short_name(f[0]) + "+" + SkillData.short_name(f[1]), sk.ready_ratio("fusion_%d" % i), false)
+				b.set_state(SkillData.FUSION_SHORT.get(f.size(), "Kern"), sk.ready_ratio("fusion_%d" % i), false)
 		elif a == "skill_tree":
 			var pts := GameState.skill_points
 			b.set_state(("+%d" % pts) if pts > 0 else "", 1.0, pts > 0)

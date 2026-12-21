@@ -13,6 +13,7 @@ const PlayerProjectile := preload("res://scripts/player/player_projectile.gd")
 const Clone := preload("res://scripts/player/clone.gd")
 const RingFx := preload("res://scripts/fx/ring_fx.gd")
 const BeamFx := preload("res://scripts/fx/beam_fx.gd")
+const FusionOrb := preload("res://scripts/player/fusion_orb.gd")
 
 var player  # the Player (untyped: we use its script API)
 
@@ -140,7 +141,7 @@ func _use(id: String, button_skill: String) -> void:
 	GameState.add_prof(button_skill, SkillData.PROF_XP_SKILL)
 
 
-## Fusion slot i (keys 7 / 8): fires both skills at once, stronger.
+## Fusion slot i (keys 7 / 8): launches the fusion core (fusion_orb.gd).
 func _use_fusion(i: int) -> void:
 	if i >= GameState.skill_fusions.size():
 		GameFeel.text_popup(player.global_position + Vector2(0, -110), "Keine Fusion auf %s" % SkillData.FUSION_BUTTONS[i][1], Color(0.8, 0.8, 0.9))
@@ -150,23 +151,56 @@ func _use_fusion(i: int) -> void:
 	if float(cooldowns.get(key, 0.0)) > 0.0:
 		return
 	var parts: Array = GameState.skill_fusions[i]
-	var cost := (SkillData.fusion_part_cost(parts[0]) + SkillData.fusion_part_cost(parts[1])) * SkillData.SKILL_FUSION_COST
-	if not _pay_amount(cost):
+	if not _pay_amount(SkillData.fusion_energy(parts)):
 		return
-	var cd := maxf(float(SkillData.SKILLS[parts[0]].cd), float(SkillData.SKILLS[parts[1]].cd)) + 0.6
-	_set_cooldown(key, cd)
+	_set_cooldown(key, SkillData.fusion_cooldown(parts))
 	player.state = player.State.NORMAL
+	# Proficiency: the average of the parts, and every part trains.
+	var pm := 0.0
 	for part: String in parts:
-		var id := "kamehameha_beam" if part == "kamehameha" else GameState.effective_skill(part)
-		_fire(id, SkillData.SKILL_FUSION_DAMAGE * GameState.prof_mult(part))
-		GameState.add_prof(part, SkillData.PROF_XP_SKILL - 1)
-	GameFeel.text_popup(player.global_position + Vector2(0, -120), SkillData.fusion_name(parts[0], parts[1]), Color(1.0, 0.85, 0.4))
-	GameFeel.hitstop(0.05)
+		pm += GameState.prof_mult(part)
+		GameState.add_prof(part, SkillData.PROF_XP_SKILL)
+	pm /= parts.size()
+	var dmg := SkillData.fusion_damage(parts) * pm
+	var f: float = player.facing
+	var origin: Vector2 = player.global_position + Vector2(f * 40.0, -50.0)
+	var speed := 760.0 if parts.has("getsuga") else 480.0
+	_fusion_orb(parts, origin, Vector2(f * speed, 0), dmg, false)
+	if parts.has("clones"):
+		for dy in [-70.0, 34.0]:
+			_fusion_orb(parts, origin + Vector2(-f * 20.0, dy), Vector2(f * speed * 0.9, 0), dmg * 0.45, true)
+	if parts.has("aura_burst"):
+		var center: Vector2 = player.global_position + Vector2(0, -44)
+		explode(center, 140.0, dmg * 0.3, SkillData.FUSION_TRAITS.aura_burst.color, 600.0)
+		for p in get_tree().get_nodes_in_group("enemy_projectiles"):
+			if p.global_position.distance_to(center) < 220.0:
+				p.reflect()
+	player.velocity.x -= f * 120.0
+	Sfx.play("aura", 1.0 + 0.1 * parts.size())
+	GameFeel.text_popup(player.global_position + Vector2(0, -120), SkillData.FUSION_TITLES.get(parts.size(), "Kern"), SkillData.fusion_color(parts).lightened(0.4))
+	GameFeel.shake(4.0 + parts.size())
+
+
+func _fusion_orb(parts: Array, pos: Vector2, vel: Vector2, dmg: float, split: bool) -> void:
+	var o := FusionOrb.new()
+	o.player = player
+	o.parts = parts
+	o.position = pos
+	o.velocity = vel
+	o.damage = dmg
+	o.split = split
+	o.lifetime = 1.2 if parts.has("getsuga") else 1.5
+	GameFeel.fx_root.add_child(o)
+
+
+## Beam from any point (used by fusion cores).
+func beam_at(origin: Vector2, f: float, length: float, height: float, dmg: float, color: Color, core: Color) -> void:
+	_beam(origin, f, length, height, dmg, color, core)
 
 
 ## The effect of a skill, without paying for it. `mult` scales damage.
 func _fire(id: String, mult: float) -> void:
-	var s: Dictionary = SkillData.SKILLS["kamehameha" if id == "kamehameha_beam" else id]
+	var s: Dictionary = SkillData.SKILLS[id]
 	var f: float = player.facing
 	var origin: Vector2 = player.global_position + Vector2(f * 30.0, -48.0)
 	var center: Vector2 = player.global_position + Vector2(0, -44)
@@ -184,9 +218,6 @@ func _fire(id: String, mult: float) -> void:
 			_beam(origin, f, 1100.0, 110.0, s.damage * mult, Color(0.15, 0.6, 1.0), Color(0.6, 0.0, 0.1))
 			GameFeel.shake(12.0)
 			GameFeel.hitstop(0.06)
-		"kamehameha_beam":
-			_beam(origin, f, 900.0, 80.0, float(s.beam_damage) * mult, Color(0.4, 0.8, 1.0), Color(1, 1, 1))
-			GameFeel.shake(10.0)
 		"kamehameha":
 			Sfx.play("shot", 1.3)
 			_projectile("ki", origin, Vector2(f * 1000.0, 0), s.damage * mult, false, 0.9)
@@ -205,7 +236,7 @@ func _fire(id: String, mult: float) -> void:
 				c.damage = float(s.damage) * mult
 		"haoshoku":
 			_haoshoku(s, mult)
-	if id in ["getsuga", "rasengan", "getsuga_kamehameha", "kamehameha_beam"]:
+	if id in ["getsuga", "rasengan", "getsuga_kamehameha"]:
 		player.velocity.x -= f * 80.0  # small recoil
 
 

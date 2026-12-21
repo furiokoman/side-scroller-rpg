@@ -88,9 +88,14 @@ Faustkampf 2, Bankai ab Getsuga 8). Der Baum zeigt nur, was du gerade erwerben k
 
 ## Fusionen
 
-- **Spezial-Fusion:** zwei beliebige gelernte Skills zu einem neuen verschmelzen (6 Punkte).
-  Beide feuern gleichzeitig mit +40 % Schaden, kosten zusammen etwas weniger Energie.
-  Zwei Plätze (Tasten 7 / 8), jederzeit wieder auflösbar.
+- **Fusionskern:** 2 bis 6 beliebige gelernte Skills zu einem **neuen** Angriff verschmelzen
+  (`fusion_orb.gd`). Er feuert nicht die alten Skills, sondern jeder Teil bringt einen Effekt
+  (`SkillData.FUSION_TRAITS`): Getsuga = durchschlägt alles + Klingen, Kamehameha = Strahl nach
+  vorn und hinten beim Platzen, Rasengan = Mehrfachtreffer + Sog, Aura = Start-Druckwelle +
+  größeres Finale, Klone = Kern teilt sich in drei, Königshaki = betäubt.
+- Preis steigt mit der Zahl der Teile: 6 / 12 / 20 / 30 / 42 Punkte, Schaden x1,4 bis x3,0.
+  Bonus ab 3 Teilen (größeres Finale), 4 (Sog), 5 (zweite Explosion), 6 (Allfusion: trifft alle).
+  Zwei Plätze (Tasten 7 / 8). Auflösen gibt die Hälfte der Punkte zurück.
 - **U-Fusion:** zwei gelernte Evolutionen verschmelzen (10 Punkte): beide Modi mit allen Effekten.
 - Evolutionen haben eigene Effekte: Bankai (Wellen pro Hieb, Dash ohne Cooldown, der schneidet),
   Super-Saiyajin (Skills ohne Energie, Ki-Blasts), Sage (Klon, verlangsamt Gegner, heilt),
@@ -126,7 +131,7 @@ Den Skillbaum kannst du jederzeit öffnen, das Spiel pausiert solange.
 | 3 | 8 | zweiter aktiver Skill oder Technik (Shunpo, Rüstungshaki) |
 | 4 | 15 | Evolution (Bankai, Super-Saiyajin, Sage-Modus, Gear-Modus) |
 
-- **Fusionen** brauchen je 10 Punkte in zwei Bäumen: Getsuga-Kamehameha, Haki-Doppelgänger, Shunpo-Rasengan, Super-Gear.
+- **Synergien** (Baum-Stufe 5, passive Kombis) brauchen je 10 Punkte in zwei Bäumen: Getsuga-Kamehameha, Haki-Doppelgänger, Shunpo-Rasengan, Super-Gear.
 - Mehrere Evolutionen gelernt? Im Baum wählen, welche U auslöst.
 - XP pro Level steigt quadratisch (`SkillData.xp_for_level`): Stage 1 bringt etwa Level 6,
   der ganze Baum ist in einem durchgehenden Run etwa ab Stage 15 voll.

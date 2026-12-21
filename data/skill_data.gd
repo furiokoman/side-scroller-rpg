@@ -145,7 +145,7 @@ const UPGRADES := [
 	{"id": "evo_gear", "prof": {"fist": 10}, "tier": 4, "path": "power", "kind": "evolution", "mode": "gear", "max": 1,
 	 "name": "GEAR-MODUS", "desc": "U: 60 HP-Schild (lädt nach), Kombo-Finisher erzeugen Schockwellen, Dreifachsprung"},
 
-	# ---------------- Fusionen (2 Pfade auf Stufe 2) ----------------
+	# ---------------- Synergien (Stufe 5, passiv, je 10 Punkte in 2 Bäumen) ----------------
 	{"id": "fusion_gk", "tier": 5, "path": "fusion", "kind": "fusion", "flag": "getsuga_kamehameha", "max": 1,
 	 "requires": {"sword": FUSION_POINTS, "energy": FUSION_POINTS}, "paths": ["sword", "energy"],
 	 "name": "Getsuga-Kamehameha", "desc": "Getsuga (1) wird zum riesigen Schnitt-Strahl"},
@@ -221,19 +221,47 @@ static func discipline_name(id: String) -> String:
 # Free fusions (FUSION tab of the skill tree)
 # ---------------------------------------------------------------------------
 
-## Any two learned active skills can be fused into one new skill that fires
-## both at once, stronger. Costs skill points; the fused skill costs more
-## energy. Fusion slots use keys 7 / 8 (touch: own buttons).
-const SKILL_FUSION_PRICE := 6
+## Any 2 or more learned active skills can be fused into ONE new technique:
+## a "Fusionskern" (fusion core). It does not fire the original skills; every
+## part adds its own trait to the core (FUSION_TRAITS), and the more parts,
+## the more expensive (skill points) and the stronger (FUSION_POWER, bonus
+## tiers in FUSION_TIERS). Fusion slots use keys 7 / 8 (touch: own buttons).
 const SKILL_FUSION_SLOTS := 2
-const SKILL_FUSION_DAMAGE := 1.4     # each part hits this much harder
-const SKILL_FUSION_COST := 0.85      # energy = (cost A + cost B) * this
 const FUSION_BUTTONS := [["skill_7", "7"], ["skill_8", "8"]]
 ## Two learned evolutions can be fused into one U mode (both effects).
 const EVO_FUSION_PRICE := 10
 
+## What each part adds to a fusion core. dmg = its share of the core's damage.
+const FUSION_TRAITS := {
+	"getsuga":    {"dmg": 24.0, "color": Color(0.6, 0.85, 1.0), "trait": "Klingen: Kern durchschlägt alles, Sichelklingen kreisen mit"},
+	"kamehameha": {"dmg": 28.0, "color": Color(0.35, 0.75, 1.0), "trait": "Ki: beim Platzen ein Strahl nach vorn UND hinten"},
+	"rasengan":   {"dmg": 18.0, "color": Color(0.55, 0.95, 1.0), "trait": "Wirbel: trifft mehrfach, saugt Gegner an"},
+	"aura_burst": {"dmg": 16.0, "color": Color(1.0, 0.85, 0.3), "trait": "Aura: Start-Druckwelle wirft Geschosse zurück, Finale +60 % Radius"},
+	"clones":     {"dmg": 14.0, "color": Color(0.95, 0.95, 1.0), "trait": "Doppelgänger: der Kern teilt sich in drei"},
+	"haoshoku":   {"dmg": 12.0, "color": Color(0.65, 0.2, 0.9), "trait": "Haki: alles Getroffene wird betäubt"},
+}
+## Extra effects by number of parts (cumulative).
+const FUSION_TIERS := {
+	3: "Resonanz: Finale-Explosion +50 % Radius",
+	4: "Sog: der Kern zieht alle Gegner in der Nähe zusammen",
+	5: "Nachbeben: das Finale explodiert ein zweites Mal",
+	6: "Allfusion: das Finale trifft jeden Gegner auf dem Schirm",
+}
+const FUSION_TITLES := {2: "Duo-Kern", 3: "Trio-Kern", 4: "Quartett-Kern", 5: "Quintett-Kern", 6: "Allkern"}
+const FUSION_SHORT := {2: "Duo", 3: "Trio", 4: "Quart", 5: "Quint", 6: "ALL"}
 
-## Energy cost used by a skill when fused (Kamehameha fires its beam).
+
+## Skill points to fuse n parts: 6, 12, 20, 30, 42.
+static func fusion_price(n: int) -> int:
+	return n * (n + 1)
+
+
+## Damage multiplier of a core with n parts: x1.4, 1.8, 2.2, 2.6, 3.0.
+static func fusion_power(n: int) -> float:
+	return 1.0 + 0.4 * (n - 1)
+
+
+## Energy cost used by a skill when fused (Kamehameha counts its beam cost).
 static func fusion_part_cost(id: String) -> float:
 	var s: Dictionary = SKILLS[id]
 	if id == "kamehameha":
@@ -241,8 +269,41 @@ static func fusion_part_cost(id: String) -> float:
 	return float(s.cost)
 
 
-static func fusion_name(a: String, b: String) -> String:
-	return "%s × %s" % [SKILLS[a].name.split(" ")[0].split("-")[0], SKILLS[b].name.split(" ")[0].split("-")[0]]
+## Energy for one cast: 75 % of the parts' summed costs.
+static func fusion_energy(parts: Array) -> float:
+	var sum := 0.0
+	for p: String in parts:
+		sum += fusion_part_cost(p)
+	return sum * 0.75
+
+
+static func fusion_cooldown(parts: Array) -> float:
+	var cd := 0.0
+	for p: String in parts:
+		cd = maxf(cd, float(SKILLS[p].cd))
+	return clampf(cd, 0.8, 3.0) + 0.35 * parts.size()
+
+
+## Base damage of the core before prof / stats (sum of the parts x power).
+static func fusion_damage(parts: Array) -> float:
+	var sum := 0.0
+	for p: String in parts:
+		sum += float(FUSION_TRAITS[p].dmg)
+	return sum * fusion_power(parts.size())
+
+
+static func fusion_name(parts: Array) -> String:
+	var names := []
+	for p: String in parts:
+		names.append(short_name(p))
+	return "%s (%s)" % [FUSION_TITLES.get(parts.size(), "Kern"), "·".join(names)]
+
+
+static func fusion_color(parts: Array) -> Color:
+	var c := Color(0, 0, 0)
+	for p: String in parts:
+		c += FUSION_TRAITS[p].color
+	return c / maxf(1.0, parts.size())
 
 
 ## Mode ids of an evolution value ("bankai" or "bankai+gear").
