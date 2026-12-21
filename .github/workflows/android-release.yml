@@ -40,6 +40,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # commit count = shared version number (app + web)
 
       - uses: actions/setup-java@v4
         with:
@@ -113,15 +115,18 @@ jobs:
             echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$PASS"
           } >> "$GITHUB_ENV"
 
-      - name: Version from run number
+      - name: Version from commit count
         run: |
-          # Higher version code on every build, so it installs as an update.
-          sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/; s/^version\/name=.*/version\/name=\"1.0.${GITHUB_RUN_NUMBER}\"/" export_presets.cfg
+          # Same number as the web build shows (1.<commits on main>); grows
+          # with every merge, so each new APK installs as an update.
+          N="$(git rev-list --count HEAD)"
+          sed -i "s/^version\/code=.*/version\/code=${N}/; s/^version\/name=.*/version\/name=\"1.${N}\"/" export_presets.cfg
           grep -E '^version/' export_presets.cfg
 
       - name: Build info (update check, see scripts/core/updater.gd)
         run: |
-          printf 'extends RefCounted\nconst SHA := "%s"\nconst BUILD := %s\n' "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" > build_info.gd
+          printf 'extends RefCounted\nconst SHA := "%s"\nconst BUILD := %s\nconst VERSION := "1.%s"\n' "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" "$(git rev-list --count HEAD)" > build_info.gd
+          cat build_info.gd
 
       - name: Export APK
         run: |

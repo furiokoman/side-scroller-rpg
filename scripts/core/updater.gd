@@ -25,6 +25,7 @@ const RELOAD_JS := """(function(){
 
 var sha := ""        # this build's commit ("" = local run)
 var build := 0
+var version := ""    # "1.<commits on main>", same in the app and the browser
 var available := false
 
 var _http: HTTPRequest
@@ -41,6 +42,7 @@ func _ready() -> void:
 		var info = load(BUILD_INFO)
 		sha = String(info.SHA)
 		build = int(info.BUILD)
+		version = String(info.get_script_constant_map().get("VERSION", ""))
 	if sha == "" or not (OS.has_feature("web") or OS.has_feature("android")):
 		set_process(false)
 		return
@@ -68,6 +70,18 @@ func _process(delta: float) -> void:
 	visible = available and get_tree().paused
 	if visible:
 		_canvas.queue_redraw()
+
+
+## For the pause menu, e.g. "Version 1.42 (dfed189) · App".
+func version_text() -> String:
+	if sha == "":
+		return "Version: lokaler Build"
+	var where := "App" if OS.has_feature("android") else ("Browser" if OS.has_feature("web") else "PC")
+	var v := version if version != "" else "Build %d" % build
+	var t := "Version %s (%s) · %s" % [v, sha.left(7), where]
+	if available:
+		t += " · Update verfügbar"
+	return t
 
 
 func _check() -> void:
