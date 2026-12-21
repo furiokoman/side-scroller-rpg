@@ -171,11 +171,13 @@ const STAGE := {
 ## Story regions (docs/STORY.md), one per stage, cycling every 5 stages
 ## ("Zyklus"). Look, boss, boss move set and story text per region.
 ## Boss attacks (boss.gd): listing an attack twice makes it more likely.
+## attacks2 join the move set in phase 2 (listing one already known doubles it).
 ## Palette index matches parallax_background.gd PALETTES.
 const THEMES := [
 	{"name": "Ascheheim", "boss": "Vael", "skyline": "roofs", "kind": "arrancar",
 	 "title": "Die Klinge der Leere", "enemy_tint": Color(0.5, 0.2, 0.3), "favored": ["grunt", "archer", "shaman"],
 	 "attacks": ["dash", "volley", "slam", "cero"],
+	 "attacks2": ["triple_dash", "beam"],
 	 "ground": Color(0.16, 0.12, 0.14), "edge": Color(0.45, 0.32, 0.3), "boss_tint": Color(1, 1, 1),
 	 "intro": ["Der Himmel über Aurem ist zerrissen. Leere regnet auf das Nachtdorf.",
 		"Vael, einst ein Wächter wie du, bewacht hier den ersten Siegelstein."],
@@ -184,7 +186,8 @@ const THEMES := [
 	 "boss_line": "„Auch du wirst eine Maske tragen, Wächter.“"},
 	{"name": "Nebelhafen", "boss": "Korrag", "skyline": "masts", "kind": "admiral",
 	 "title": "Admiral der Flut", "enemy_tint": Color(0.3, 0.45, 0.7), "favored": ["brute", "bomber", "shield", "lancer"],
-	 "attacks": ["anchor", "cannon", "slam", "summon"],
+	 "attacks": ["anchor", "cannon", "slam", "summon", "tide"],
+	 "attacks2": ["fan", "tide"],
 	 "ground": Color(0.1, 0.13, 0.17), "edge": Color(0.35, 0.45, 0.5), "boss_tint": Color(0.6, 0.85, 1.0),
 	 "intro": ["Im Nebel liegt eine Flotte ohne Gesichter vor Anker.",
 		"Admiral Korrag hält den zweiten Siegelstein im Bauch seines Flaggschiffs."],
@@ -194,6 +197,7 @@ const THEMES := [
 	{"name": "Sonnenfeste", "boss": "Sarukh", "skyline": "towers", "kind": "saiyan",
 	 "title": "Der Sonnenbrecher", "enemy_tint": Color(0.7, 0.5, 0.25), "favored": ["charger", "golem", "flyer", "shield"],
 	 "attacks": ["barrage", "rush", "big_bang", "skyfall"],
+	 "attacks2": ["beam", "triple_dash"],
 	 "ground": Color(0.3, 0.2, 0.12), "edge": Color(0.75, 0.55, 0.3), "boss_tint": Color(1.0, 0.8, 0.45),
 	 "intro": ["Die Wüstenfestung glüht. Sarukh trinkt das Licht der Sonne.",
 		"Der dritte Siegelstein brennt in seiner Faust."],
@@ -202,7 +206,8 @@ const THEMES := [
 	 "boss_line": "„Ich habe die Sonne zerbrochen. Was bist du dagegen?“"},
 	{"name": "Waldtempel", "boss": "Ren", "skyline": "pines", "kind": "ninja",
 	 "title": "Herr der roten Schatten", "enemy_tint": Color(0.25, 0.45, 0.3), "favored": ["assassin", "leaper", "wisp", "archer"],
-	 "attacks": ["blink", "shadow_clones", "fireball", "shuriken"],
+	 "attacks": ["blink", "shadow_clones", "fireball", "shuriken", "fan"],
+	 "attacks2": ["pillars", "triple_dash"],
 	 "ground": Color(0.1, 0.14, 0.1), "edge": Color(0.35, 0.5, 0.3), "boss_tint": Color(0.6, 1.0, 0.6),
 	 "intro": ["Im alten Tempel des Ordens bewegen sich die Schatten von selbst.",
 		"Ren hat seinen Schatten der Leere verkauft. Er hütet den vierten Siegelstein."],
@@ -211,7 +216,8 @@ const THEMES := [
 	 "boss_line": "„Du siehst mich nicht. Du siehst nur meine Schatten.“"},
 	{"name": "Himmelsriss", "boss": "Nihil", "skyline": "ruins", "kind": "nihil",
 	 "title": "Der Leere Kaiser", "enemy_tint": Color(0.45, 0.3, 0.75), "favored": ["leaper", "wisp", "shaman", "golem", "assassin"],
-	 "attacks": ["blink", "cero", "big_bang", "summon", "skyfall", "volley"],
+	 "attacks": ["blink", "pillars", "beam", "big_bang", "summon", "volley"],
+	 "attacks2": ["skyfall", "tide", "fan", "triple_dash", "pillars"],
 	 "ground": Color(0.1, 0.08, 0.16), "edge": Color(0.55, 0.4, 0.85), "boss_tint": Color(0.8, 0.6, 1.0),
 	 "intro": ["Alle vier Siegelsteine leuchten. Ihr steigt in den Riss hinauf.",
 		"Zwischen schwebenden Ruinen wartet der Leere Kaiser."],

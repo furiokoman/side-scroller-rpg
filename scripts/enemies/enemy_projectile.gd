@@ -2,7 +2,9 @@ extends Node2D
 ## Enemy projectile. Moves in a straight line (optionally with gravity),
 ## hits the player's hurtbox, disappears after its lifetime.
 ## Styles: "kunai" (ninja), "orb" (boss energy ball), "wave" (ground shockwave),
-## "cero" (big slow boss ball, jump over it).
+## "cero" (big slow boss ball, jump over it), "pillar" (void pillar erupting
+## from the ground after a warning), "beam" (horizontal arena beam after a
+## warning, jump over it), "tide" (big ground wave, use scale_k).
 
 var velocity := Vector2.ZERO
 var damage := 5
@@ -25,6 +27,11 @@ var hit_every := 0.5
 var scale_k := 1.0
 ## Leaves a burning patch on the ground when it expires (boss fireball).
 var leaves_fire := false
+## Seconds of warning before the projectile becomes dangerous (pillar, beam).
+## While arming it only draws its telegraph.
+var arm := 0.0
+## Beam direction (-1 / 1); the beam reaches scale_k * 1000 px that way.
+var beam_dir := 1.0
 
 var _hit_cd := 0.0
 var _origin := Vector2.ZERO
@@ -56,6 +63,9 @@ func _physics_process(delta: float) -> void:
 		_net_seen += delta
 		_net_target += velocity * delta
 		position = position.lerp(_net_target, 1.0 - exp(-14.0 * delta))
+		queue_redraw()
+		return
+	if _t < arm:
 		queue_redraw()
 		return
 	_hit_cd -= delta
@@ -149,7 +159,8 @@ func _touching() -> Node:
 # --- online co-op ---
 func net_state() -> Dictionary:
 	return {"id": net_id, "s": style, "x": roundf(global_position.x), "y": roundf(global_position.y),
-		"vx": roundf(velocity.x), "vy": roundf(velocity.y), "k": scale_k, "r": reflected, "b": blast_radius}
+		"vx": roundf(velocity.x), "vy": roundf(velocity.y), "k": scale_k, "r": reflected, "b": blast_radius,
+		"ar": snappedf(maxf(arm - _t, 0.0), 0.01), "bd": beam_dir}
 
 
 func net_apply(d: Dictionary) -> void:
@@ -157,11 +168,15 @@ func net_apply(d: Dictionary) -> void:
 	_net_target = Vector2(float(d.x), float(d.y))
 	velocity = Vector2(float(d.get("vx", 0)), float(d.get("vy", 0)))
 	reflected = bool(d.get("r", false))
+	beam_dir = float(d.get("bd", beam_dir))
+	var ar := float(d.get("ar", 0.0))
+	if ar > 0.0 or arm > _t:
+		arm = _t + ar
 
 
 ## Sends the projectile back at enemies (used by deflect skills).
 func reflect() -> void:
-	if reflected:
+	if reflected or style in ["pillar", "beam", "tide", "fire"]:
 		return
 	if net_puppet:
 		Net.send({"t": "refl", "id": net_id})
@@ -192,8 +207,13 @@ func _rect() -> Rect2:
 		return Rect2(global_position - Vector2(36, 36), Vector2(72, 72))
 	if style == "cero":
 		return Rect2(global_position - Vector2(30, 30), Vector2(60, 60))
-	if style == "wave":
-		return Rect2(global_position + Vector2(-18, -50), Vector2(36, 50))
+	if style == "wave" or style == "tide":
+		return Rect2(global_position + Vector2(-18, -50) * scale_k, Vector2(36, 50) * scale_k)
+	if style == "pillar":
+		return Rect2(global_position + Vector2(-30, -340) * scale_k, Vector2(60, 340) * scale_k)
+	if style == "beam":
+		var length := 1000.0 * scale_k
+		return Rect2(global_position + Vector2(0.0 if beam_dir > 0.0 else -length, -26.0), Vector2(length, 52.0))
 	return Rect2(global_position - Vector2(12, 8), Vector2(24, 16))
 
 
@@ -214,6 +234,19 @@ func _draw() -> void:
 			draw_circle(Vector2.ZERO, 32.0 * pulse, Color(c, 0.55))
 			draw_circle(Vector2.ZERO, 18.0, Color(1, 0.85, 0.9))
 			draw_line(Vector2.ZERO, Vector2(-d * 70.0, 0), Color(c, 0.35), 30.0)
+		"pillar":
+			_draw_pillar(tint)
+		"beam":
+			_draw_beam()
+		"tide":
+			var kk := scale_k
+			var wob := sin(_t * 18.0) * 4.0
+			var crest := PackedVector2Array([Vector2(-22 * kk * d, 0), Vector2(-10 * kk * d, -52 * kk + wob),
+				Vector2(8 * kk * d, -58 * kk), Vector2(22 * kk * d, -30 * kk), Vector2(20 * kk * d, 0)])
+			draw_colored_polygon(crest, Color(0.2, 0.5, 0.95, 0.85) * tint)
+			draw_polyline(PackedVector2Array([Vector2(-10 * kk * d, -52 * kk + wob), Vector2(8 * kk * d, -58 * kk), Vector2(22 * kk * d, -30 * kk)]), Color(0.85, 0.95, 1.0), 4.0)
+			for i in 4:
+				draw_circle(Vector2((14 + i * 6) * kk * d, (-44 + i * 9) * kk), 4.0 + i, Color(1, 1, 1, 0.7))
 		"wave":
 			var k := 0.8 + sin(_t * 30.0) * 0.2
 			draw_colored_polygon(PackedVector2Array([
@@ -279,3 +312,45 @@ func _draw() -> void:
 				Vector2(d * 14.0, 0), Vector2(0, -4), Vector2(-d * 6.0, 0), Vector2(0, 4),
 			]), Color(0.8, 0.85, 0.9) * tint)
 			draw_circle(Vector2(-d * 9.0, 0), 3.0, Color(0.4, 0.3, 0.3))
+
+
+func _draw_pillar(tint: Color) -> void:
+	var k := scale_k
+	if _t < arm:
+		# Warning: a cracking glow on the ground that grows until it erupts.
+		var p := clampf(_t / maxf(arm, 0.01), 0.0, 1.0)
+		var w := 30.0 * k
+		draw_rect(Rect2(-w, -4, w * 2.0, 6), Color(0.7, 0.2, 1.0, 0.25 + 0.5 * p))
+		draw_rect(Rect2(-w * p, -340 * k, w * 2.0 * p, 340 * k), Color(0.6, 0.2, 1.0, 0.07 + 0.08 * p))
+		for i in 3:
+			var x := (i - 1) * w * 0.6
+			draw_line(Vector2(x, 0), Vector2(x + sin(_t * 30.0 + i) * 6.0, -14.0 * p), Color(0.9, 0.6, 1.0, p), 2.0)
+		return
+	var age := _t - arm
+	var rise := clampf(age / 0.12, 0.0, 1.0)
+	var fade := clampf((lifetime - _t) / 0.25, 0.0, 1.0)
+	var h := 340.0 * k * rise
+	var c := Color(0.45, 0.1, 0.85, 0.85 * fade) * tint
+	draw_rect(Rect2(-34 * k, -h, 68 * k, h), Color(c, 0.3 * fade))
+	draw_rect(Rect2(-24 * k, -h, 48 * k, h), c)
+	draw_rect(Rect2(-8 * k, -h, 16 * k, h), Color(0.95, 0.85, 1.0, 0.9 * fade))
+	for i in 5:
+		var y := -fmod(age * 600.0 + i * 70.0, maxf(h, 1.0))
+		draw_circle(Vector2(sin(age * 20.0 + i) * 18.0 * k, y), 5.0, Color(1, 0.9, 1, 0.8 * fade))
+
+
+func _draw_beam() -> void:
+	var length := 1000.0 * scale_k
+	var x0 := 0.0 if beam_dir > 0.0 else -length
+	if _t < arm:
+		var p := clampf(_t / maxf(arm, 0.01), 0.0, 1.0)
+		draw_rect(Rect2(x0, -2, length, 4), Color(1.0, 0.3, 0.4, 0.3 + 0.6 * p))
+		draw_rect(Rect2(x0, -26 * p, length, 52 * p), Color(1.0, 0.2, 0.3, 0.08 + 0.1 * p))
+		draw_circle(Vector2.ZERO, 10.0 + 22.0 * p, Color(1.0, 0.4, 0.5, 0.5 + 0.4 * p))
+		return
+	var fade := clampf((lifetime - _t) / 0.2, 0.0, 1.0)
+	var pulse := 1.0 + sin(_t * 40.0) * 0.12
+	draw_rect(Rect2(x0, -34 * pulse, length, 68 * pulse), Color(0.95, 0.15, 0.3, 0.3 * fade))
+	draw_rect(Rect2(x0, -22, length, 44), Color(0.95, 0.2, 0.35, 0.85 * fade))
+	draw_rect(Rect2(x0, -8, length, 16), Color(1.0, 0.9, 0.95, fade))
+	draw_circle(Vector2.ZERO, 40.0 * pulse, Color(1.0, 0.85, 0.9, 0.9 * fade))

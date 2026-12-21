@@ -69,7 +69,7 @@ länger, mehr Wellen, mehr und härtere Gegner, eigene Plattformen.
 | 2 | Nebelhafen | Korrag, Admiral der Flut | Anker, Kanonenhagel, ruft Soldaten |
 | 3 | Sonnenfeste | Sarukh, der Sonnenbrecher | fliegt, Energie-Salven, riesige Energiekugel |
 | 4 | Waldtempel | Ren, Herr der roten Schatten | teleportiert sich hinter dich, Schattenklone |
-| 5 | Himmelsriss | Nihil, der Leere Kaiser | mischt die Angriffe aller Herolde |
+| 5 | Himmelsriss | Nihil, der Leere Kaiser | Leerensäulen, Strahl, mischt die Angriffe aller Herolde |
 
 Jede Stage beginnt mit einer Kapitelkarte, jede Welle hat eine eigene Zeile. Nach dem Tod
 (oder über Pause → Neuer Run) wählst du, ab welcher erreichten Stage der nächste Run startet.
@@ -171,9 +171,24 @@ explosiv oder Vampir). Jede Region bevorzugt eigene Typen. Eine Welle hat höchs
 2 Gegner desselben Typs (Maskenkrieger ausgenommen) und höchstens 2 Tanks (Panzerhüne,
 Kampfbulle, Sandkoloss), die erste Welle keine.
 
-Vier Bosse mit eigenem Körper und eigenen Angriffen: Arrancar-Kommandant (Klinge, Cero),
-Marine-Vizeadmiral (Anker, Kanonenhagel, ruft Soldaten), Saiyajin-Krieger (fliegt, Ki-Salven,
-Big Bang), Akatsuki-Ninja (Teleport, Schattenklone, Feuerball, Riesen-Shuriken).
+Fünf Bosse mit eigenem Körper und eigenen Angriffen, jeder mit drei Phasen:
+
+| Boss | Phase 1 | ab Phase 2 (50 % HP) dazu |
+|---|---|---|
+| Vael | Ansturm, Kugel-Salve, Sprungstampfer, Leerenkugel | Dreifach-Ansturm, Strahl quer durch die Arena |
+| Korrag | Anker, Kanonenhagel, Stampfer, ruft Soldaten, Flutwelle | Kunai-Fächer, zweite Flutwelle von hinten |
+| Sarukh | Ki-Salve, Nahkampf-Kombo, Energiekugel, Himmelsangriff | Strahl, Dreifach-Ansturm |
+| Ren | Teleport, Schattenklone, Feuerball, Riesen-Shuriken, Kunai-Fächer | Leerensäulen, Dreifach-Ansturm |
+| Nihil | Teleport, Leerensäulen, Strahl, Energiekugel, ruft Diener, Salve | Himmelsangriff, Flutwelle, Fächer, Dreifach-Ansturm |
+
+Jeder Angriff wird angekündigt (Ausrufezeichen, Leuchten, Warnlinie am Boden):
+Leerensäulen brechen nacheinander aus dem Boden (in Bewegung bleiben), der Strahl
+füllt die Arena auf Kniehöhe (springen), die Flutwelle rollt über den Boden (springen).
+Unter 25 % HP folgt Phase 3, die **Leerenform**: schwarze Aura, noch schneller, kaum
+Erholung, Säulen und Fächer werden dichter, nach dem tiefen Strahl kommt ein hoher
+(am Boden bleiben). Mit jeder Stage werden die Ankündigungen kürzer (bis 65 %).
+Echo-Bosse ab Zyklus 2 können ihr ganzes Repertoire sofort und leihen sich pro Zyklus
+einen Angriff eines anderen Bosses.
 
 ## Skillbäume
 

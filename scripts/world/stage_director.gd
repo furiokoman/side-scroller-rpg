@@ -106,7 +106,20 @@ func _spawn_boss() -> void:
 	boss.display_name = EnemyData.boss_name(GameState.stage)
 	boss.kind = th.get("kind", "arrancar")
 	boss.title = th.get("title", "")
-	boss.attacks = th.get("attacks", boss.ATTACKS)
+	boss.attacks = th.get("attacks", boss.ATTACKS).duplicate()
+	boss.attacks2 = th.get("attacks2", []).duplicate()
+	if EnemyData.cycle(GameState.stage) > 1:
+		# Echo bosses know their full move set from the start, plus one
+		# move borrowed from another region per extra cycle.
+		boss.attacks.append_array(boss.attacks2)
+		var foreign: Array = []
+		for other: Dictionary in EnemyData.THEMES:
+			for atk in other.get("attacks", []):
+				if not boss.attacks.has(atk) and not foreign.has(atk) and atk not in ["summon", "shadow_clones"]:
+					foreign.append(atk)
+		foreign.shuffle()
+		for i in mini(EnemyData.cycle(GameState.stage) - 1, foreign.size()):
+			boss.attacks.append(foreign[i])
 	boss.position = Vector2(_arena_center + _arena_half * 0.6, -500)
 	boss.arena = Vector2(_arena_center - _arena_half, _arena_center + _arena_half)
 	boss.died.connect(_on_enemy_died)
