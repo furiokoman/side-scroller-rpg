@@ -76,6 +76,17 @@ var _net_applying := false
 var _net_seen := 0.0          # time since the last snapshot mentioned us
 var _retarget := 0.0
 
+# --- movement smarts ---
+var _jump_cd := 0.0
+var _dodge_cd := 0.0
+var _above_t := 0.0          # how long the target has been above us
+var _side := 0.0             # flank side we hold next to the target (-1 / 1)
+var _side_t := 0.0
+var _spawn_t := 0.0          # rises out of a rift for the first moments
+var _net_floor := true       # puppet: on the ground on the host
+const SPAWN_TIME := 0.55
+const MAX_JUMP_V := 1250.0
+
 
 ## Call before adding to the tree.
 func setup(key: String, mult: float) -> void:
@@ -228,10 +239,13 @@ func _physics_process(delta: float) -> void:
 	if stunned <= 0.0:
 		_t += td
 	_anim += delta
+	_spawn_t += delta
+	_jump_cd = maxf(0.0, _jump_cd - delta)
+	_dodge_cd = maxf(0.0, _dodge_cd - delta)
 	_flash = maxf(0.0, _flash - delta)
 	_hp_bar = maxf(0.0, _hp_bar - delta)
 
-	var flies: bool = (data.ai == "flyer" or hovering) and ai != AI.DEAD and stunned <= 0.0
+	var flies: bool = (_is_flyer() or hovering) and ai != AI.DEAD and stunned <= 0.0
 	if not is_on_floor() and not flies:
 		velocity.y = minf(velocity.y + GRAVITY * delta, 1200.0)
 
@@ -252,7 +266,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 	elif ai == AI.HURT:
 		velocity.x = move_toward(velocity.x, 0.0, FRICTION * 0.6 * delta)
-		var flyer: bool = data.ai == "flyer" or hovering
+		var flyer: bool = _is_flyer() or hovering
 		if flyer:
 			velocity.y = move_toward(velocity.y, 0.0, FRICTION * delta)
 		if _t > 0.32 and (is_on_floor() or flyer):
@@ -302,17 +316,37 @@ func _think(delta: float) -> void:
 			_think_shaman(delta, dx, dist)
 		"charger":
 			_think_charger(delta, dx, dist)
+		"leaper":
+			_think_leaper(delta, dx, dist)
+		"golem":
+			_think_golem(delta, dx, dist)
+		"wisp":
+			_think_wisp(delta, dx, dist)
 
 
 func _think_melee(delta: float, dx: float, dist: float) -> void:
 	match ai:
 		AI.CHASE:
 			facing = signf(dx) if dx != 0.0 else facing
-			if dist <= data.attack_range:
+			if _try_dodge(dx, dist):
+				return
+			_follow_vertically(dx)
+			var reach: float = data.attack_range
+			var on_level := absf(player.global_position.y - global_position.y) < 90.0
+			if dist <= reach and on_level and _attack_slot_free():
 				velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 				_set_ai(AI.WINDUP)
 			else:
-				velocity.x = move_toward(velocity.x, facing * spd(), 1200.0 * delta)
+				# Hold a flank spot next to the target; wait a bit further out
+				# when enough others are already attacking.
+				var hold: float = reach * 0.8 if _attack_slot_free() else reach + 70.0
+				var goal_x: float = player.global_position.x + _flank_side() * hold
+				var to_goal := goal_x - global_position.x
+				var want := signf(to_goal) if absf(to_goal) > 12.0 else 0.0
+				velocity.x = move_toward(velocity.x, want * spd(), 1200.0 * delta)
+				# On the wrong side with the target in the way: vault over it.
+				if want != 0.0 and signf(to_goal) == signf(dx) and dist < 140.0 and _smart_roll(0.02):
+					_jump(150.0, want * spd() * 1.6)
 		AI.WINDUP:
 			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 			if _t >= data.windup:
@@ -328,12 +362,106 @@ func _think_melee(delta: float, dx: float, dist: float) -> void:
 					_hit_player(damage())
 			if _t >= data.active:
 				_set_ai(AI.RECOVER)
+				if data.get("backstep", false) and is_on_floor():
+					velocity = Vector2(-facing * 330.0, -380.0)   # spear: hop back out of reach
 		AI.RECOVER:
-			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if is_on_floor():
+				velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 			if _t >= data.recover:
 				_set_ai(AI.CHASE)
 		_:
 			_set_ai(AI.CHASE)
+
+
+# ---------------------------------------------------------------------------
+# Movement smarts shared by the walkers
+# ---------------------------------------------------------------------------
+
+## 0..1: how clever enemies play. Grows with the stage (and for elites).
+func smart() -> float:
+	return clampf(0.3 + 0.05 * GameState.stage, 0.3, 0.9) * (1.2 if elite else 1.0)
+
+
+func _smart_roll(base: float) -> bool:
+	return randf() < base * smart() * 2.0
+
+
+func _is_flyer() -> bool:
+	return data.ai in ["flyer", "wisp"]
+
+
+func _jump(height: float, vx: float) -> void:
+	if not is_on_floor() or _jump_cd > 0.0 or stunned > 0.0:
+		return
+	velocity.y = -minf(sqrt(2.0 * GRAVITY * maxf(height, 60.0)), MAX_JUMP_V)
+	velocity.x = vx
+	_jump_cd = 1.1
+
+
+## Up onto platforms after the target, down through them (one-way) too.
+func _follow_vertically(dx: float) -> void:
+	var py: float = player.global_position.y
+	var my := global_position.y
+	_above_t = _above_t + get_physics_process_delta_time() if py < my - 70.0 else 0.0
+	if _above_t > 0.35 and absf(dx) < 340.0:
+		_jump(my - py + 50.0, clampf(dx * 1.6, -spd() * 1.4, spd() * 1.4))
+	elif py > my + 80.0 and is_on_floor() and my < -10.0 and absf(dx) < 260.0:
+		global_position.y += 6.0   # drop through the platform
+
+
+## Which side of the target this enemy holds. Spreads the group out:
+## re-picks the side with fewer allies every so often.
+func _flank_side() -> float:
+	_side_t -= get_physics_process_delta_time()
+	if _side == 0.0 or _side_t <= 0.0:
+		_side_t = randf_range(1.2, 2.2)
+		var left := 0
+		var right := 0
+		for e in get_tree().get_nodes_in_group("enemies"):
+			if e == self or not e is Enemy or e.ai == AI.DEAD or e.net_puppet:
+				continue
+			if e.global_position.distance_to(player.global_position) < 260.0:
+				if e.global_position.x < player.global_position.x:
+					left += 1
+				else:
+					right += 1
+		var mine := signf(global_position.x - player.global_position.x)
+		if mine == 0.0:
+			mine = 1.0
+		_side = mine
+		# Smarter groups surround the target instead of stacking on one side.
+		if (mine < 0.0 and left > right + 1) or (mine > 0.0 and right > left + 1):
+			if randf() < smart():
+				_side = -mine
+	return _side
+
+
+## Only a few walkers swing at the same target at once; the rest wait.
+func _attack_slot_free() -> bool:
+	var limit := 2 + mini(GameState.stage / 4, 2)
+	var busy := 0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e == self or not e is Enemy or e.net_puppet:
+			continue
+		if e.player == player and e.ai in [AI.WINDUP, AI.ATTACK] and e.data.ai in ["melee", "golem"]:
+			busy += 1
+	return busy < limit
+
+
+## Reads the player's swing and hops back out of it (more often later on).
+func _try_dodge(dx: float, dist: float) -> bool:
+	if _dodge_cd > 0.0 or dist > 140.0 or not is_on_floor() or float(data.poise) >= 40.0:
+		return false
+	if not ("state" in player) or player.state != player.State.ATTACK:
+		return false
+	if signf(player.facing) != signf(-dx):
+		return false   # not swinging at us
+	_dodge_cd = 1.8
+	if not _smart_roll(0.35):
+		return false
+	velocity = Vector2(-signf(dx) * 340.0, -420.0)
+	_set_ai(AI.RECOVER)
+	return true
 
 
 func _think_ranged(delta: float, dx: float, dist: float) -> void:
@@ -346,12 +474,15 @@ func _think_ranged(delta: float, dx: float, dist: float) -> void:
 			elif dist < data.keep_distance:
 				want = -facing          # back off
 			velocity.x = move_toward(velocity.x, want * spd(), 1200.0 * delta)
+			# Cornered: jump back over the gap.
+			if dist < data.keep_distance * 0.45 and _smart_roll(0.05):
+				_jump(160.0, -facing * spd() * 2.0)
 			if dist <= data.attack_range and dist >= data.keep_distance * 0.6 and _t > 0.4:
 				_set_ai(AI.WINDUP)
 		AI.WINDUP:
 			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 			if _t >= data.windup:
-				_shoot(Vector2(facing, 0.0), data.projectile_speed, -48.0)
+				_shoot(_aim_at_player(float(data.projectile_speed), -48.0), data.projectile_speed, -48.0)
 				Sfx.play("shot", 0.7)
 				_set_ai(AI.RECOVER)
 		AI.RECOVER:
@@ -381,6 +512,21 @@ func _shoot(dir: Vector2, speed: float, height: float, style := "kunai") -> Node
 	p.position = global_position + Vector2(facing * 30.0, height)
 	get_parent().add_child(p)
 	return p
+
+
+## Direction to where the target will be when the shot arrives (aims
+## higher at jumping targets; leads more on later stages).
+func _aim_at_player(speed: float, height: float) -> Vector2:
+	var from := global_position + Vector2(facing * 30.0, height)
+	var to: Vector2 = player.global_position + Vector2(0, -50)
+	var t := from.distance_to(to) / maxf(speed, 1.0)
+	to += Vector2(player.velocity.x, player.velocity.y * 0.5) * t * smart()
+	var d := to - from
+	if signf(d.x) != signf(facing):
+		d.x = facing * absf(d.x)
+	# Never steeper than ~35 degrees.
+	d.y = clampf(d.y, -absf(d.x) * 0.7, absf(d.x) * 0.7)
+	return d.normalized()
 
 
 # --- Flyer: hovers above the ground, dives at the player, climbs back ---
@@ -582,6 +728,135 @@ func _think_charger(delta: float, dx: float, dist: float) -> void:
 			_set_ai(AI.CHASE)
 
 
+# --- Leaper: hops around at a distance, then pounces in a long arc ---
+func _think_leaper(delta: float, dx: float, dist: float) -> void:
+	match ai:
+		AI.CHASE:
+			facing = signf(dx) if dx != 0.0 else facing
+			var want := 0.0
+			if dist > 230.0:
+				want = facing
+			elif dist < 150.0:
+				want = -facing
+			if is_on_floor():
+				velocity.x = move_toward(velocity.x, want * spd(), 1400.0 * delta)
+				# Restless little hops (and up onto platforms after the target).
+				if _jump_cd <= 0.0 and randf() < 0.02:
+					_jump(70.0, want * spd())
+				_follow_vertically(dx)
+			if dist < data.attack_range and _t > 0.9 and is_on_floor():
+				_set_ai(AI.WINDUP)
+		AI.WINDUP:
+			facing = signf(dx) if dx != 0.0 else facing
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t >= data.windup:
+				# Arc onto where the target will be in ~0.55 s.
+				var flight := 0.55
+				var target: Vector2 = player.global_position + player.velocity * flight * smart()
+				var ddx := target.x - global_position.x
+				var ddy := target.y - global_position.y
+				velocity = Vector2(clampf(ddx / flight, -900.0, 900.0), clampf(ddy / flight - 0.5 * GRAVITY * flight, -MAX_JUMP_V, -350.0))
+				Sfx.play("dash", 1.5)
+				_set_ai(AI.ATTACK)
+		AI.ATTACK:
+			if not _attack_hit and hurtbox_rect().grow(10).intersects(player.hurtbox()):
+				_attack_hit = true
+				_hit_player(damage())
+				velocity.x *= -0.4   # bounce off
+			if (_t > 0.15 and is_on_floor()) or _t >= data.active:
+				_set_ai(AI.RECOVER)
+		AI.RECOVER:
+			if is_on_floor():
+				velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t >= data.recover:
+				_set_ai(AI.CHASE)
+		_:
+			_set_ai(AI.CHASE)
+
+
+# --- Golem: slow giant. Smashes close up, sends shockwaves from afar ---
+var _golem_slam := false
+func _think_golem(delta: float, dx: float, dist: float) -> void:
+	match ai:
+		AI.CHASE:
+			facing = signf(dx) if dx != 0.0 else facing
+			velocity.x = move_toward(velocity.x, facing * spd(), 600.0 * delta)
+			if dist < 130.0 and _attack_slot_free():
+				_golem_slam = false
+				_set_ai(AI.WINDUP)
+			elif dist < data.attack_range and _t > 2.2:
+				_golem_slam = true
+				_set_ai(AI.WINDUP)
+		AI.WINDUP:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t >= data.windup * (1.0 if _golem_slam else 0.75):
+				_set_ai(AI.ATTACK)
+				GameFeel.shake(6.0 if _golem_slam else 3.0)
+				Sfx.play("explosion", 0.5)
+				if _golem_slam:
+					for dir in [-1.0, 1.0]:
+						var p := EnemyProjectile.new()
+						p.style = "wave"
+						p.velocity = Vector2(dir * 430.0, 0.0)
+						p.damage = damage()
+						p.knockback = Vector2(dir * 300.0, -350.0)
+						p.lifetime = 1.5
+						p.position = global_position + Vector2(dir * 50.0, 0.0)
+						get_parent().add_child(p)
+				else:
+					var box := Rect2(global_position + Vector2(-150.0 if facing < 0 else 0.0, -data.size.y), Vector2(150, data.size.y))
+					if box.intersects(player.hurtbox()):
+						_hit_player(damage())
+		AI.ATTACK:
+			if _t >= data.active:
+				_set_ai(AI.RECOVER)
+		AI.RECOVER:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t >= data.recover:
+				_set_ai(AI.CHASE)
+		_:
+			_set_ai(AI.CHASE)
+
+
+# --- Wisp: small swarm light. Circles the target, then dives and bursts ---
+var _orbit := randf() * TAU
+func _think_wisp(delta: float, dx: float, dist: float) -> void:
+	facing = signf(dx) if dx != 0.0 else facing
+	match ai:
+		AI.CHASE, AI.IDLE:
+			_orbit += delta * 1.6
+			var goal: Vector2 = player.global_position + Vector2(cos(_orbit) * 170.0, -float(data.hover) + sin(_orbit * 2.0) * 40.0)
+			velocity = velocity.move_toward((goal - global_position).limit_length(spd()), 900.0 * delta)
+			if dist < data.attack_range and _t > 1.6 + fmod(float(net_id) * 0.37, 1.2):
+				_set_ai(AI.WINDUP)
+		AI.WINDUP:
+			velocity = velocity.move_toward(Vector2.ZERO, 1200.0 * delta)
+			if _t >= data.windup:
+				var target: Vector2 = player.global_position + Vector2(0, -40)
+				velocity = (target - global_position).normalized() * float(data.dive_speed) * (0.55 if slowed > 0.0 else 1.0)
+				Sfx.play("dash", 1.8)
+				_set_ai(AI.ATTACK)
+		AI.ATTACK:
+			if hurtbox_rect().grow(16).intersects(player.hurtbox()) or is_on_floor() or _t >= data.active:
+				_wisp_burst()
+		_:
+			_set_ai(AI.CHASE)
+
+
+## Wisp dive ends in a small burst that hurts every player close by.
+func _wisp_burst() -> void:
+	var ring := RingFx.new()
+	ring.position = global_position + Vector2(0, -14)
+	ring.radius = float(data.blast_radius)
+	ring.color = _palette().accent
+	get_parent().add_child(ring)
+	Sfx.play("explosion", 1.4)
+	for pl in get_tree().get_nodes_in_group("targets"):
+		if pl.global_position.distance_to(global_position) < float(data.blast_radius) + 30.0 and pl.has_method("take_hit"):
+			pl.take_hit(damage(), Vector2(signf(pl.global_position.x - global_position.x) * 260.0, -260.0))
+	_die(Vector2.ZERO)
+
+
 ## Explosive elites blow up shortly after dying.
 func _explode_later() -> void:
 	var pos := global_position + Vector2(0, -30)
@@ -651,6 +926,14 @@ func _base_palette() -> Dictionary:
 			return {"body": Color(0.22, 0.2, 0.3), "accent": Color(0.6, 0.3, 0.9), "mask": Color(0.85, 0.85, 0.9)}
 		"brute":
 			return {"body": Color(0.25, 0.32, 0.5), "accent": Color(0.9, 0.9, 0.95), "mask": Color(0.95, 0.8, 0.6)}
+		"lancer":
+			return {"body": Color(0.2, 0.24, 0.32), "accent": Color(0.75, 0.8, 0.95), "mask": Color(0.92, 0.9, 0.85)}
+		"leaper":
+			return {"body": Color(0.14, 0.1, 0.2), "accent": Color(0.75, 0.35, 1.0), "mask": Color(0.95, 0.93, 0.98)}
+		"golem":
+			return {"body": Color(0.45, 0.36, 0.25), "accent": Color(1.0, 0.6, 0.2), "mask": Color(0.9, 0.85, 0.7)}
+		"wisp":
+			return {"body": Color(0.35, 0.2, 0.6), "accent": Color(0.7, 0.5, 1.0), "mask": Color(0.97, 0.95, 1.0)}
 		"boss":
 			return {"body": Color(0.12, 0.1, 0.14), "accent": Color(0.9, 0.2, 0.35), "mask": Color(0.95, 0.95, 0.9)}
 	return {"body": Color(0.18, 0.16, 0.2), "accent": Color(0.9, 0.3, 0.25), "mask": Color(0.95, 0.94, 0.88)}
@@ -685,6 +968,20 @@ func _draw() -> void:
 			draw_circle(Vector2(0, -data.size.y * 0.5), data.size.y * (0.55 + i * 0.12) + sin(_anim * 6.0 + i) * 4.0, Color(1.0, 0.8, 0.2, 0.1 / (i + 1)))
 	if slowed > 0.0 and ai != AI.DEAD:
 		draw_arc(Vector2(0, -data.size.y * 0.5), data.size.y * 0.6, _anim * 3.0, _anim * 3.0 + 4.0, 16, Color(1.0, 0.55, 0.15, 0.6), 3.0)
+	# Ground shadow (shrinks while airborne)
+	if ai != AI.DEAD and not _is_flyer():
+		var sk := 1.0 if _floor() else 0.6
+		draw_set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.25))
+		draw_circle(Vector2.ZERO, data.size.x * 0.6 * sk, Color(0, 0, 0, 0.28 * alpha))
+		draw_set_transform(Vector2.ZERO)
+	# Just spawned: it steps out of a small rift of void.
+	if _spawn_t < SPAWN_TIME and type_key != "boss":
+		var k := _spawn_t / SPAWN_TIME
+		var ra := sin(k * PI)
+		draw_set_transform(Vector2(0, -data.size.y * 0.5), 0.0, Vector2(0.35 + 0.3 * ra, 1.0))
+		draw_circle(Vector2.ZERO, data.size.y * 0.7, Color(0.45, 0.2, 0.85, 0.35 * ra))
+		draw_circle(Vector2.ZERO, data.size.y * 0.45, Color(0.05, 0.0, 0.1, 0.6 * ra))
+		draw_set_transform(Vector2.ZERO)
 	if elite:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * 1.15)
 	match type_key:
@@ -704,6 +1001,14 @@ func _draw() -> void:
 			_draw_shaman(f, bob, lean, body, accent, mask)
 		"charger":
 			_draw_charger(f, bob, lean, body, accent, mask)
+		"lancer":
+			_draw_lancer(f, bob, lean, body, accent, mask)
+		"leaper":
+			_draw_leaper(f, body, accent, mask)
+		"golem":
+			_draw_golem(f, bob, lean, body, accent, mask)
+		"wisp":
+			_draw_wisp(f, body, accent, mask)
 		_:
 			_draw_grunt(f, bob, lean, body, accent, mask)
 	draw_set_transform(Vector2.ZERO)
@@ -736,6 +1041,110 @@ func _draw() -> void:
 		draw_rect(Rect2(-w / 2, y, w * clampf(hp / max_hp, 0.0, 1.0), 4), Color(0.95, 0.3, 0.3, a))
 
 
+func _floor() -> bool:
+	return _net_floor if net_puppet else is_on_floor()
+
+
+## Glowing eye: a soft halo plus a bright core (reads well when small).
+func _eye(p: Vector2, c: Color, r := 3.0) -> void:
+	draw_circle(p, r * 2.2, Color(c, 0.25 * c.a))
+	draw_circle(p, r, c)
+
+
+func _draw_lancer(f: float, bob: float, lean: float, body: Color, accent: Color, mask: Color) -> void:
+	var step := sin(_anim * 11.0) * 7.0 if ai == AI.CHASE else 0.0
+	draw_line(Vector2(-6, -36), Vector2(-9 + step, 0), body, 8.0)
+	draw_line(Vector2(6, -36), Vector2(9 - step, 0), body, 8.0)
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-14 + lean, -74 + bob), Vector2(14 + lean, -74 + bob), Vector2(12, -34), Vector2(-12, -34),
+	]), body)
+	# Shoulder plate
+	draw_colored_polygon(PackedVector2Array([Vector2(-18 + lean, -74 + bob), Vector2(2 + lean, -78 + bob), Vector2(-4 + lean, -62 + bob)]), accent.darkened(0.3))
+	# Spear: pulled back in the windup, thrust out in the attack
+	var reach := -30.0 if ai == AI.WINDUP else (60.0 if ai == AI.ATTACK else 10.0)
+	var grip := Vector2(lean + 10 * f, -56 + bob)
+	var tail := grip + Vector2(-f * 60.0 + f * reach, 4)
+	var tip := grip + Vector2(f * (80.0 + reach), -6)
+	draw_line(tail, tip, Color(0.45, 0.32, 0.2, body.a), 4.0)
+	draw_colored_polygon(PackedVector2Array([tip + Vector2(0, -6), tip + Vector2(f * 22, 0), tip + Vector2(0, 6)]), accent)
+	# Helmet with crest and visor slit
+	var head := Vector2(lean + 2 * f, -86 + bob)
+	draw_circle(head, 12.0, mask)
+	draw_colored_polygon(PackedVector2Array([head + Vector2(-12, -6), head + Vector2(12, -6), head + Vector2(8, -16), head + Vector2(-8, -16)]), accent.darkened(0.2))
+	draw_line(head + Vector2(-f * 4, -16), head + Vector2(-f * 18, -26), Color(0.85, 0.25, 0.25, body.a), 4.0)
+	_eye(head + Vector2(5 * f, -1), Color(1.0, 0.35, 0.3, mask.a), 2.2)
+
+
+func _draw_leaper(f: float, body: Color, accent: Color, mask: Color) -> void:
+	var air := not _floor()
+	var crouch := 8.0 if ai == AI.WINDUP else 0.0
+	var stretch := 10.0 if air else 0.0
+	var run := sin(_anim * 16.0) * 6.0 if ai == AI.CHASE and not air else 0.0
+	var c := Vector2(0, -30 + crouch)
+	# Legs (four, splayed in the air)
+	for i in 2:
+		var x := -12.0 + i * 24.0
+		var leg_end := Vector2(x + (run if i == 0 else -run) + (f * 8.0 if air else 0.0), 0)
+		draw_line(c + Vector2(x * 0.6, 6), leg_end + Vector2(-f * stretch, 0), body, 6.0)
+	# Body
+	draw_set_transform(c, 0.0, Vector2(1.0 + stretch * 0.03, 0.75))
+	draw_circle(Vector2.ZERO, 22.0, body)
+	draw_set_transform(Vector2.ZERO)
+	# Tail
+	draw_line(c + Vector2(-f * 18, -2), c + Vector2(-f * 40, -18 + sin(_anim * 8.0) * 6.0), body, 4.0)
+	# Mask head with long horns
+	var head := c + Vector2(f * 22, -10 - crouch * 0.5)
+	draw_circle(head, 11.0, mask)
+	draw_line(head + Vector2(-f * 2, -8), head + Vector2(-f * 16, -26), mask, 3.0)
+	draw_line(head + Vector2(f * 3, -8), head + Vector2(-f * 4, -28), mask, 3.0)
+	_eye(head + Vector2(f * 4, -1), Color(accent, mask.a), 2.5)
+	# Rift glow on the back
+	draw_circle(c + Vector2(0, -10), 5.0 + sin(_anim * 9.0), Color(accent, 0.6 * body.a))
+
+
+func _draw_golem(f: float, bob: float, lean: float, body: Color, accent: Color, mask: Color) -> void:
+	var step := sin(_anim * 5.0) * 6.0 if ai == AI.CHASE else 0.0
+	var raise := -40.0 if ai == AI.WINDUP else (20.0 if ai == AI.ATTACK else 0.0)
+	var dark := body.darkened(0.25)
+	# Legs: stone pillars
+	draw_rect(Rect2(-34 + step * 0.5, -40, 24, 40), dark)
+	draw_rect(Rect2(10 - step * 0.5, -40, 24, 40), dark)
+	# Torso: stacked boulders
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-44 + lean, -112 + bob), Vector2(40 + lean, -118 + bob), Vector2(46, -40), Vector2(-46, -36),
+	]), body)
+	draw_colored_polygon(PackedVector2Array([Vector2(-30 + lean, -112 + bob), Vector2(0 + lean, -126 + bob), Vector2(26 + lean, -114 + bob)]), dark)
+	# Glowing cracks
+	var glow := Color(accent, (0.6 + 0.3 * sin(_anim * 4.0)) * body.a)
+	draw_polyline(PackedVector2Array([Vector2(-20 + lean, -100 + bob), Vector2(-6 + lean, -80 + bob), Vector2(-14, -60), Vector2(4, -44)]), glow, 3.0)
+	draw_polyline(PackedVector2Array([Vector2(22 + lean, -104 + bob), Vector2(12 + lean, -84 + bob), Vector2(24, -64)]), glow, 3.0)
+	# Arms: huge fists, raised in the windup, slammed down in the attack
+	for side in [-1.0, 1.0]:
+		var sh := Vector2(side * 44 + lean, -100 + bob)
+		var fist := sh + Vector2(side * 14 + f * 10, 50 + raise)
+		draw_line(sh, fist, dark, 18.0)
+		draw_circle(fist, 16.0, body)
+	# Small mask head sunk between the shoulders
+	var head := Vector2(lean + f * 8, -124 + bob)
+	draw_circle(head, 12.0, mask)
+	_eye(head + Vector2(f * 4, -1), glow, 3.0)
+
+
+func _draw_wisp(f: float, body: Color, accent: Color, mask: Color) -> void:
+	var c := Vector2(0, -14)
+	var pulse := 1.0 + 0.15 * sin(_anim * 10.0) + (0.4 * clampf(_t / data.windup, 0.0, 1.0) if ai == AI.WINDUP else 0.0)
+	# Flame tail opposite to the movement
+	var back := -velocity.normalized() if velocity.length() > 20.0 else Vector2(0, 1)
+	for i in 4:
+		draw_circle(c + back * (8.0 + i * 7.0), (11.0 - i * 2.2) * pulse, Color(accent, (0.45 - i * 0.1) * body.a))
+	draw_circle(c, 16.0 * pulse, Color(accent, 0.25 * body.a))
+	draw_circle(c, 11.0 * pulse, Color(body.lightened(0.3), body.a))
+	# Tiny mask face
+	draw_circle(c + Vector2(f * 2, 0), 7.0, mask)
+	draw_circle(c + Vector2(f * 2 - 2.5, -1), 1.6, Color(0, 0, 0, mask.a))
+	draw_circle(c + Vector2(f * 2 + 2.5, -1), 1.6, Color(0, 0, 0, mask.a))
+
+
 func _draw_grunt(f: float, bob: float, lean: float, body: Color, accent: Color, mask: Color) -> void:
 	var step := sin(_anim * 12.0) * 8.0 if ai == AI.CHASE else 0.0
 	draw_line(Vector2(-6, -34), Vector2(-8 + step, 0), body, 9.0)
@@ -752,6 +1161,7 @@ func _draw_grunt(f: float, bob: float, lean: float, body: Color, accent: Color, 
 	var head := Vector2(lean + 2 * f, -80 + bob)
 	draw_circle(head, 13.0, mask)
 	draw_line(head + Vector2(2 * f, -3), head + Vector2(9 * f, -4), accent, 3.0)
+	_eye(head + Vector2(6 * f, -3.5), Color(accent, 0.8 * mask.a), 2.0)
 	draw_line(head + Vector2(-3 * f, 5), head + Vector2(9 * f, 5), Color(0.2, 0.2, 0.2, mask.a), 2.0)
 
 
@@ -950,7 +1360,7 @@ func net_state() -> Dictionary:
 		"vx": roundf(velocity.x), "vy": roundf(velocity.y), "f": facing, "ai": int(ai),
 		"tt": snappedf(_t, 0.01), "hp": roundf(hp), "mhp": roundf(max_hp), "su": snappedf(stunned, 0.1),
 		"sl": snappedf(slowed, 0.1), "gb": snappedf(guard_broken, 0.1), "hv": hovering,
-		"e": affix, "lm": snappedf(level_mult, 0.001),
+		"e": affix, "lm": snappedf(level_mult, 0.001), "og": is_on_floor(),
 	}
 
 
@@ -976,6 +1386,7 @@ func net_apply(d: Dictionary) -> void:
 	slowed = float(d.get("sl", 0.0))
 	guard_broken = float(d.get("gb", 0.0))
 	hovering = bool(d.get("hv", false))
+	_net_floor = bool(d.get("og", true))
 	_net_applying = false
 
 
@@ -996,6 +1407,9 @@ func _puppet_tick(delta: float) -> void:
 	if delta <= 0.0:
 		return
 	_anim += delta
+	_spawn_t += delta
+	_jump_cd = maxf(0.0, _jump_cd - delta)
+	_dodge_cd = maxf(0.0, _dodge_cd - delta)
 	_flash = maxf(0.0, _flash - delta)
 	_hp_bar = maxf(0.0, _hp_bar - delta)
 	if ai == AI.DEAD:
