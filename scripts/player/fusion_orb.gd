@@ -6,10 +6,9 @@ extends Node2D
 ##   getsuga    : pierces everything, crescent blades circle the core
 ##   kamehameha : the finale fires a beam forward AND backward
 ##   rasengan   : multi-hit grinding, sucks enemies in
-##   aura_burst : (on cast, see skills.gd) + bigger finale
 ##   clones     : the core splits in three (see skills.gd)
-##   haoshoku   : everything hit is stunned
-## Tiers: 3 = bigger finale, 4 = pull, 5 = second blast, 6 = screen-wide finale.
+##   haoshoku   : launch shockwave (skills.gd), stuns, bigger finale
+## Tiers: 3 = bigger finale, 4 = pull, 5 = second blast + screen-wide finale.
 
 const BeamFx := preload("res://scripts/fx/beam_fx.gd")
 
@@ -114,7 +113,7 @@ func _finish() -> void:
 		return
 	var skills = player.skills
 	var r := 110.0 + 12.0 * _n
-	if has("aura_burst"):
+	if has("haoshoku"):
 		r *= 1.6
 	if _n >= 3:
 		r *= 1.5
@@ -123,7 +122,7 @@ func _finish() -> void:
 		var h := 46.0 + 8.0 * _n
 		for f in [1.0, -1.0]:
 			skills.beam_at(global_position, f, 1000.0, h, damage * 1.1, Color(0.35, 0.75, 1.0), _color.lightened(0.6))
-	if _n >= 6:
+	if _n >= 5:
 		for e in _enemies():
 			player.deal_damage(e, damage * 0.6, Vector2(0, -260), "skill")
 		GameFeel.shake(14.0)

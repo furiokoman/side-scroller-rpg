@@ -223,6 +223,7 @@ func _state_normal(delta: float) -> void:
 	_apply_gravity(delta, 0.3 if charging else 1.0)
 	if not charging:
 		_handle_jump()
+		_handle_flight(delta)
 
 	if Input.is_action_just_pressed("switch_style") and not charging:
 		switch_style()
@@ -325,7 +326,8 @@ func _tick_timers(delta: float) -> void:
 		_jump_buffer = M.jump_buffer
 	if is_on_floor():
 		_coyote = M.coyote_time
-		_air_jumps_left = M.air_jumps + (1 if skills and skills.has_mode("gear") else 0)
+		_air_jumps_left = M.air_jumps + (1 if skills and skills.has_mode("gear") else 0) \
+			+ SkillData.flight_air_jumps(GameState.prof_level("flight"))
 		_air_dash_used = false
 
 
@@ -342,6 +344,8 @@ func _apply_horizontal(dir: float, delta: float) -> void:
 
 
 func _apply_gravity(delta: float, gravity_scale: float) -> void:
+	if global_position.y < FLIGHT_CEILING and velocity.y < 0.0:
+		velocity.y = 0.0
 	if not is_on_floor():
 		var g: float = M.gravity * gravity_scale
 		if state == State.ATTACK and velocity.y < 0.0:
@@ -353,16 +357,46 @@ func _handle_jump() -> void:
 	if _jump_buffer > 0.0:
 		if _coyote > 0.0:
 			_do_jump(1.0)
+			GameState.add_prof("flight", SkillData.FLIGHT_XP_JUMP)
 		elif _air_jumps_left > 0:
 			_air_jumps_left -= 1
 			_do_jump(0.9)
+			GameState.add_prof("flight", SkillData.FLIGHT_XP_AIR_JUMP)
 	# Releasing jump early = shorter jump.
 	if Input.is_action_just_released("jump") and velocity.y < 0.0:
 		velocity.y *= M.jump_cut
 
 
+## Flight (Sprung & Flug mastery >= FLIGHT_LEVEL): holding jump in the air
+## keeps you rising at flight speed, up to FLIGHT_CEILING, where you hover.
+const FLIGHT_CEILING := -450.0
+var flying := false
+var _flight_xp := 0.0
+
+
+func _handle_flight(delta: float) -> void:
+	flying = false
+	if is_on_floor() or not Input.is_action_pressed("jump"):
+		return
+	var lvl := GameState.prof_level("flight")
+	if lvl < SkillData.FLIGHT_LEVEL:
+		return
+	var speed := SkillData.flight_speed(lvl)
+	if velocity.y > -speed:
+		flying = true
+		velocity.y = move_toward(velocity.y, -speed, 3200.0 * delta)
+		if global_position.y <= FLIGHT_CEILING:
+			global_position.y = FLIGHT_CEILING
+			velocity.y = maxf(velocity.y, 0.0)
+		# Flying also trains the mastery a little.
+		_flight_xp += delta
+		if _flight_xp >= 1.5:
+			_flight_xp = 0.0
+			GameState.add_prof("flight", 1)
+
+
 func _do_jump(strength: float) -> void:
-	velocity.y = M.jump_velocity * strength
+	velocity.y = M.jump_velocity * strength * SkillData.flight_jump_mult(GameState.prof_level("flight"))
 	_jump_buffer = 0.0
 	_coyote = 0.0
 	_squash = Vector2(0.75, 1.3)
@@ -588,6 +622,11 @@ func _draw() -> void:
 			draw_circle(Vector2(sin(_anim * 3.0 + i) * 20.0, y - 10.0), 8.0 + i * 2.0, Color(1, 1, 1, 0.12))
 	if shield > 0.0:
 		draw_arc(Vector2(0, -44), 52.0, 0, TAU, 32, Color(0.5, 0.8, 1.0, 0.6), 3.0)
+	if flying:
+		# Ki trail under the feet while flying.
+		for i in 3:
+			var y := 6.0 + i * 14.0 + fmod(_anim * 120.0, 14.0)
+			draw_circle(Vector2(sin(_anim * 20.0 + i) * 4.0, y), 10.0 - i * 3.0, Color(0.7, 0.95, 1.0, 0.35 - i * 0.1))
 
 	if state == State.DEAD:
 		draw_set_transform(Vector2(0, -10), PI * 0.5 * -f, Vector2.ONE)
@@ -660,6 +699,7 @@ func _draw() -> void:
 	if is_fist():
 		_draw_fists(f, lean, modes)
 		draw_set_transform(Vector2.ZERO)
+		_draw_charge(f)
 		return
 
 	# Sword: hand at shoulder, blade rotates with the swing
@@ -704,7 +744,28 @@ func _draw() -> void:
 			draw_arc(hand, blade_len * 0.98, a0, a1, 16, Color(1, 1, 1, 0.8 * fade), 3.0)
 
 	draw_set_transform(Vector2.ZERO)
+	_draw_charge(f)
 
+
+## Energy ball in front of the hands while charging a beam; grows with the
+## charge (no limit on power, the drawing stops growing at some point).
+func _draw_charge(f: float) -> void:
+	if skills == null or skills.charge_t < 0.0:
+		return
+	var pw: float = skills.charge_power()
+	var r := minf(6.0 + 12.0 * sqrt(pw), 70.0)
+	var pos := Vector2(f * (26.0 + r * 0.6), -48.0)
+	var getsuga: bool = skills.charge_skill == "getsuga"
+	var col := Color(0.15, 0.55, 1.0) if getsuga else Color(0.45, 0.8, 1.0)
+	var flick := 1.0 + 0.08 * sin(_anim * 40.0)
+	draw_circle(pos, r * 1.6 * flick, Color(col, 0.18))
+	draw_circle(pos, r * flick, Color(col, 0.75))
+	draw_circle(pos, r * 0.45, Color(0.6, 0.0, 0.1, 0.9) if getsuga else Color(1, 1, 1, 0.95))
+	# Sparks being pulled in
+	for i in 4:
+		var a := _anim * 6.0 + i * TAU / 4.0
+		var d := r * 2.2 - fmod(_anim * 120.0 + i * 13.0, r * 1.4)
+		draw_line(pos + Vector2.from_angle(a) * d, pos + Vector2.from_angle(a) * (d - 8.0), Color(col.lightened(0.4), 0.8), 2.0)
 
 
 ## Fist style: sword on the back, two fists that punch with the combo.

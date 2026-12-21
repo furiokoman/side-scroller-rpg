@@ -13,16 +13,15 @@ const RIGHT_BUTTONS := [
 	["jump", "JUMP", 42.0, Color(0.6, 0.9, 1.0), Vector2(-200, -58)],
 	["dash", "DASH", 36.0, Color(0.6, 1.0, 0.7), Vector2(-196, -158)],
 	["ultimate", "U", 28.0, Color(1.0, 0.8, 0.3), Vector2(-84, -188)],
-	# Skill buttons 1-6 (only shown once learned), two rows of three.
+	# Skill buttons 1-5 (only shown once learned), two rows.
 	["skill_1", "1", 30.0, Color(0.5, 0.75, 1.0), Vector2(-292, -50)],
 	["skill_2", "2", 30.0, Color(0.5, 0.75, 1.0), Vector2(-362, -50)],
 	["skill_3", "3", 30.0, Color(0.5, 0.75, 1.0), Vector2(-432, -50)],
 	["skill_4", "4", 30.0, Color(0.5, 0.75, 1.0), Vector2(-300, -126)],
 	["skill_5", "5", 30.0, Color(0.5, 0.75, 1.0), Vector2(-370, -126)],
-	["skill_6", "6", 30.0, Color(0.5, 0.75, 1.0), Vector2(-440, -126)],
-	# Fusion slots 7 / 8 (only shown when a fusion sits there), 4th column.
+	# Fusion slots 6 / 7 (only shown when a fusion sits there).
+	["skill_6", "6", 30.0, Color(0.8, 0.9, 1.0), Vector2(-440, -126)],
 	["skill_7", "7", 30.0, Color(0.8, 0.9, 1.0), Vector2(-502, -50)],
-	["skill_8", "8", 30.0, Color(0.8, 0.9, 1.0), Vector2(-510, -126)],
 	# Top right, next to the pause button (positive y = from the top).
 	["skill_tree", "BAUM", 26.0, Color(1.0, 0.85, 0.35), Vector2(-104, 36)],
 	["switch_style", "STIL", 26.0, Color(1.0, 0.6, 0.35), Vector2(-166, 36)],
@@ -95,8 +94,8 @@ func _process(_delta: float) -> void:
 			b.set_state(SkillData.evo_name(GameState.evolution), player.overdrive / 100.0, player.overdrive >= 100.0 and sk.mode == "")
 		elif a == "switch_style":
 			b.set_state("Faust" if GameState.style == "fist" else "Schwert", 1.0, false)
-		elif a == "skill_7" or a == "skill_8":
-			var i := 0 if a == "skill_7" else 1
+		elif _fusion_index(a) >= 0:
+			var i := _fusion_index(a)
 			b.visible = i < GameState.skill_fusions.size()
 			if b.visible:
 				var f: Array = GameState.skill_fusions[i]
@@ -111,11 +110,18 @@ func _process(_delta: float) -> void:
 				continue
 			var eff := GameState.effective_skill(skill)
 			var ratio: float = sk.ready_ratio(skill)
-			var charging: bool = skill == "kamehameha" and sk.charge_t >= 0.0
+			var charging: bool = sk.charge_t >= 0.0 and sk.charge_skill == skill
 			if charging:
-				ratio = clampf(sk.charge_t, 0.0, 1.0)
+				ratio = fposmod(sk.charge_t, 1.0)
 			b.color = SkillData.PATHS[SkillData.find(skill).path].color
-			b.set_state(SkillData.short_name(eff), ratio, charging and sk.charge_t >= 1.0)
+			b.set_state(("x%.1f" % sk.charge_power()) if charging else SkillData.short_name(eff), ratio, charging and sk.charge_t >= 1.0)
+
+
+func _fusion_index(action: String) -> int:
+	for i in SkillData.FUSION_BUTTONS.size():
+		if SkillData.FUSION_BUTTONS[i][0] == action:
+			return i
+	return -1
 
 
 func _skill_for(action: String) -> String:

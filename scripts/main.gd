@@ -102,7 +102,7 @@ func _set_paused(on: bool) -> void:
 
 
 func _release_actions() -> void:
-	for a in ["move_left", "move_right", "attack", "jump", "dash", "ultimate", "switch_style", "skill_7", "skill_8"] + _skill_actions():
+	for a in ["move_left", "move_right", "attack", "jump", "dash", "ultimate", "switch_style", "skill_6", "skill_7"] + _skill_actions():
 		Input.action_release(a)
 
 
@@ -125,6 +125,11 @@ func _on_prof_up(id: String, new_level: int) -> void:
 		var req: Dictionary = u.get("prof", {})
 		if req.get(id, -1) == new_level and GameState.tier_open(u) and GameState.prof_ok(u) and GameState.rank(u.id) == 0:
 			hud.banner("NEUER SKILL", "%s ist jetzt im Skillbaum" % u.name)
+	if id == "flight":
+		if new_level == SkillData.FLIGHT_LEVEL:
+			hud.banner("FLIEGEN", "Sprung in der Luft halten = fliegen")
+		elif new_level in SkillData.FLIGHT_AIR_JUMP_LEVELS:
+			hud.banner("+1 LUFTSPRUNG", "Sprung & Flug Meisterung %d" % new_level)
 
 
 func _on_hit_landed(_target: Node, damage: int, crit: bool) -> void:

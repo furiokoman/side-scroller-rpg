@@ -29,6 +29,10 @@ const SOUNDS := {
 	"beam":      [{"wave": "saw", "f0": 120, "f1": 160, "d": 0.6, "v": 0.35},
 				  {"wave": "noise", "f0": 1500, "f1": 400, "d": 0.6, "v": 0.3},
 				  {"wave": "sine", "f0": 60, "f1": 40, "d": 0.6, "v": 0.4}],
+	# Charging hum (played repeatedly, pitch rises with the charge).
+	"charge":    [{"wave": "sine", "f0": 220, "f1": 330, "d": 0.22, "v": 0.22},
+				  {"wave": "saw", "f0": 110, "f1": 165, "d": 0.22, "v": 0.1},
+				  {"wave": "noise", "f0": 2500, "f1": 3500, "d": 0.18, "v": 0.08}],
 	"explosion": [{"wave": "noise", "f0": 800, "f1": 60, "d": 0.4, "v": 0.6},
 				  {"wave": "sine", "f0": 90, "f1": 30, "d": 0.4, "v": 0.5}],
 	"aura":      [{"wave": "saw", "f0": 80, "f1": 300, "d": 0.5, "v": 0.3},
