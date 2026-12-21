@@ -39,6 +39,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if delta <= 0.0 or not is_instance_valid(player):
 		return
+	_update_camera_clamp()
 	if Net.is_guest():
 		return   # co-op: the host runs waves and bosses, we mirror them
 	var waves: Array = _layout.waves
@@ -200,21 +201,37 @@ func _lock_arena(center: float, half := -1.0) -> void:
 	_arena_half = view_half - 30.0 if half <= 0.0 else half
 	if Net.is_host() and Net.coop:
 		Net.coop.host_event({"t": "arena", "c": [_arena_center, _arena_half]})
+	# One-way walls: they only block from the inside. In co-op, players who
+	# were still outside when the wave started can walk in, but nobody can
+	# walk out again.
 	for x in [center - _arena_half, center + _arena_half]:
 		var wall := StaticBody2D.new()
 		wall.collision_layer = ARENA_WALL_LAYER
 		wall.collision_mask = 0
 		var shape := CollisionShape2D.new()
 		var rect := RectangleShape2D.new()
-		rect.size = Vector2(40, 3000)
+		rect.size = Vector2(3000, 40)
 		shape.shape = rect
+		shape.one_way_collision = true
+		shape.one_way_collision_margin = 24.0
+		# Solid side (local up) faces the arena center.
+		shape.rotation = PI * 0.5 if x < center else -PI * 0.5
 		wall.position = Vector2(x + (20.0 if x > center else -20.0), -1500)
 		wall.add_child(shape)
 		add_child(wall)
 		_walls.append(wall)
-	if camera:
-		camera.clamp_x = Vector2(center - _arena_half, center + _arena_half)
+	_update_camera_clamp()
 	queue_redraw()
+
+
+## The camera stays inside the arena only while our own player is in it, so
+## a co-op partner who is still outside can see where they are going.
+func _update_camera_clamp() -> void:
+	if not camera:
+		return
+	var inside := _in_arena and is_instance_valid(player) \
+		and absf(player.global_position.x - _arena_center) <= _arena_half + 10.0
+	camera.clamp_x = Vector2(_arena_center - _arena_half, _arena_center + _arena_half) if inside else Vector2(-INF, INF)
 
 
 func _unlock_arena() -> void:
