@@ -29,6 +29,7 @@ var _tile := [0, 0, 0, 0, 0]
 var _size := Vector2.ZERO
 var _pal: Array
 var _skyline := "rooftops"
+var _warped := false
 
 
 func _ready() -> void:
@@ -37,6 +38,14 @@ func _ready() -> void:
 	for i in 64:
 		_seed_peaks.append(rng.randf())
 	_pal = PALETTES[(GameState.stage - 1) % PALETTES.size()]
+	_warped = StoryData.is_warped(GameState.stage)
+	if _warped:
+		# Act IV: black sky, sick glow at the horizon, silhouettes lighter
+		# than the sky (the wrong way round), a black sun with a bright rim.
+		var p: Array = _pal
+		_pal = [Color(0.01, 0.0, 0.03), Color(p[1]).lerp(Color(0.35, 0.05, 0.5), 0.7).darkened(0.35),
+			Color(p[2]).lerp(Color(0.3, 0.12, 0.45), 0.6), Color(p[3]).lerp(Color(0.2, 0.07, 0.32), 0.6),
+			Color(p[4]).lerp(Color(0.04, 0.0, 0.08), 0.7), Color(p[5])]
 	_skyline = String(EnemyData.theme(GameState.stage).skyline)
 	if not SKYLINE_SPACING.has(_skyline):
 		_skyline = "rooftops"
@@ -87,8 +96,14 @@ func _draw_layer(i: int) -> void:
 			if _skyline == "ruins":
 				_rift(layer, size, moon)
 				return
-			layer.draw_circle(Vector2(size.x * 0.78, size.y * 0.22), 46, Color(moon, 0.9))
-			layer.draw_circle(Vector2(size.x * 0.78, size.y * 0.22), 70, Color(moon, 0.08))
+			var mc := Vector2(size.x * 0.78, size.y * 0.22)
+			if _warped:
+				layer.draw_circle(mc, 78, Color(moon, 0.1))
+				layer.draw_circle(mc, 52, Color(moon, 0.85))
+				layer.draw_circle(mc, 46, Color(0, 0, 0))
+				return
+			layer.draw_circle(mc, 46, Color(moon, 0.9))
+			layer.draw_circle(mc, 70, Color(moon, 0.08))
 		2:
 			_mountains(layer, size, scroll, size.y * 0.62, 260.0, 160.0, pal[2], 0)
 		3:

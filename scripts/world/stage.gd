@@ -12,6 +12,10 @@ var _theme: Dictionary
 
 const SkyShard := preload("res://scripts/world/sky_shard.gd")
 const Ambient := preload("res://scripts/world/ambient.gd")
+const Watchfire := preload("res://scripts/world/watchfire.gd")
+
+## Act IV look (StoryData.is_warped): wrong colors, buildings hang upside down.
+var _warped := false
 
 
 func _ready() -> void:
@@ -24,10 +28,26 @@ func _ready() -> void:
 	_add_solid(Rect2(length, ground_y - 2400, 200, 2800)) # right wall
 	for r: Rect2 in platforms:
 		_add_solid(r, true)
+	_warped = StoryData.is_warped(GameState.stage)
+	if _warped:
+		# Act IV: the void's bad copy of the region. Dark ground, sick edge.
+		_theme = _theme.duplicate()
+		_theme.ground = Color(_theme.ground).darkened(0.45).lerp(Color(0.1, 0.02, 0.16), 0.5)
+		_theme.edge = Color(_theme.edge).lerp(Color(0.75, 0.3, 1.0), 0.65)
+	var shard_i := 0
 	for v: Vector2 in lay.get("shards", []):
 		var shard := SkyShard.new()
 		shard.position = v
+		shard.index = shard_i
+		shard_i += 1
 		add_child(shard)
+	var fire := StoryData.watchfire(GameState.stage)
+	if fire != "":
+		var wf := Watchfire.new()
+		wf.position = Vector2(float(lay.boss_at), ground_y)
+		wf.lit = fire == "lit"
+		wf.keeper = StoryData.keeper(GameState.stage)
+		add_child(wf)
 	_build_chunks()
 	var amb := Ambient.new()
 	amb.style = String(_theme.get("skyline", "roofs"))
@@ -83,7 +103,15 @@ func _draw_chunk(c: CanvasItem, idx: int, x0: float, x1: float, front: bool) -> 
 		return
 	# Big structures far behind (darker), then props on the ground.
 	if idx % 2 == 0 and x0 > 0.0 and x0 < length - 300.0:
-		_structure(sky, Vector2(x0 + rng.randf_range(80.0, 400.0), ground_y), rng, ground, edge)
+		var sp := Vector2(x0 + rng.randf_range(80.0, 400.0), ground_y)
+		if _warped and idx % 4 == 0:
+			# Hangs upside down in the sky: mirrored around a line above the ground.
+			var pivot := ground_y - rng.randf_range(250.0, 330.0)
+			c.draw_set_transform(Vector2(0, 2.0 * pivot), 0.0, Vector2(1, -1))
+			_structure(sky, sp, rng, ground, edge)
+			c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		else:
+			_structure(sky, sp, rng, ground, edge)
 	var x := maxf(x0, 120.0) + rng.randf_range(0.0, 200.0)
 	while x < minf(x1, length - 100.0):
 		_prop(sky, Vector2(x, ground_y), rng, ground, edge)

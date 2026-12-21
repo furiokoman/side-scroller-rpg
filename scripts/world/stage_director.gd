@@ -121,6 +121,11 @@ func _spawn_boss() -> void:
 		foreign.shuffle()
 		for i in mini(EnemyData.cycle(GameState.stage) - 1, foreign.size()):
 			boss.attacks.append(foreign[i])
+	if StoryData.boss_form(GameState.stage) == "namenlos":
+		# The void has watched all four masters: one signature move each.
+		for atk in ["triple_dash", "anchor", "big_bang", "shuriken"]:
+			if not boss.attacks.has(atk):
+				boss.attacks.append(atk)
 	boss.position = Vector2(_arena_center + _arena_half * 0.6, -500)
 	boss.arena = Vector2(_arena_center - _arena_half, _arena_center + _arena_half)
 	boss.died.connect(_on_enemy_died)
