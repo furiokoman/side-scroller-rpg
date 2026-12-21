@@ -313,7 +313,7 @@ func _spawn_puppet(d: Dictionary) -> Enemy:
 		e.setup("boss", float(d.get("lm", 1.0)))
 		e.display_name = EnemyData.boss_name(GameState.stage)
 		e.kind = String(d.get("bk", th.get("kind", "arrancar")))
-		e.title = th.get("title", "")
+		e.title = EnemyData.boss_title(GameState.stage)
 	else:
 		e = EnemyScript.new()
 		e.setup(key, float(d.get("lm", 1.0)))

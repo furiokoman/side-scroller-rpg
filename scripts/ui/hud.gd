@@ -230,8 +230,12 @@ func _on_draw() -> void:
 		var a := clampf(_story_t * 1.5, 0.0, 1.0) * clampf((_story_len - _story_t) * 3.0, 0.0, 1.0)
 		var y := vp.y * 0.13 + 30.0
 		var h := 46.0 + 24.0 * _story_lines.size()
-		_canvas.draw_rect(Rect2(vp.x * 0.5 - 320, y - 34, 640, h), Color(0.02, 0.01, 0.06, 0.6 * a))
-		_canvas.draw_rect(Rect2(vp.x * 0.5 - 320, y - 34, 640, 3), Color(0.7, 0.55, 1.0, 0.8 * a))
+		# As wide as the longest line needs.
+		var w := 640.0
+		for l in _story_lines:
+			w = maxf(w, ThemeDB.fallback_font.get_string_size(String(l), HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 48.0)
+		_canvas.draw_rect(Rect2(vp.x * 0.5 - w * 0.5, y - 34, w, h), Color(0.02, 0.01, 0.06, 0.6 * a))
+		_canvas.draw_rect(Rect2(vp.x * 0.5 - w * 0.5, y - 34, w, 3), Color(0.7, 0.55, 1.0, 0.8 * a))
 		_text(Vector2(vp.x * 0.5, y), _story_title, 26, Color(1.0, 0.88, 0.55, a), true, 5)
 		for i in _story_lines.size():
 			_text(Vector2(vp.x * 0.5, y + 28 + i * 24), String(_story_lines[i]), 17, Color(0.92, 0.9, 1.0, a), true, 4)
