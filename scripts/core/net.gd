@@ -106,6 +106,19 @@ func new_id() -> int:
 	return _next_id
 
 
+## Room code from an invite link ("...?raum=ABCDE") or a bare code;
+## "" when the text holds neither.
+static func room_from_text(text: String) -> String:
+	var re := RegEx.new()
+	re.compile("(?i)[?&]raum=([a-z0-9]{3,8})")
+	var m := re.search(text)
+	if m:
+		return m.get_string(1).to_upper()
+	var t := text.strip_edges()
+	re.compile("^(?i)[a-z0-9]{3,8}$")
+	return t.to_upper() if re.search(t) else ""
+
+
 ## Link a friend opens to join this room.
 func invite_link() -> String:
 	var base := GAME_URL

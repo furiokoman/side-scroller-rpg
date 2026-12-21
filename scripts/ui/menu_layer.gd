@@ -16,6 +16,9 @@ signal coop_leave_pressed
 var screen := ""            # "", "title", "pause", "coop"
 var _coop_from := "title"   # where the coop screen was opened from
 var _shared_t := 0.0
+## Note under the room code after "Link einfügen" (app only), and how long it shows.
+var _paste_note := ""
+var _paste_t := 0.0
 var _t := 0.0
 var _canvas: Control
 var _wipe_armed := 0.0       # >0: next tap on "wipe" really deletes
@@ -50,6 +53,7 @@ func close() -> void:
 func _process(delta: float) -> void:
 	_wipe_armed = maxf(0.0, _wipe_armed - delta)
 	_shared_t = maxf(0.0, _shared_t - delta)
+	_paste_t = maxf(0.0, _paste_t - delta)
 	_t += delta
 	_canvas.queue_redraw()
 
@@ -131,6 +135,8 @@ func _press(id: String) -> void:
 			open("coop")
 		"coop_share":
 			_share()
+		"coop_paste":
+			_join_from_clipboard()
 		"coop_go":
 			if _coop_from == "title":
 				start_pressed.emit()
@@ -290,14 +296,22 @@ func _draw_coop(vp: Vector2) -> void:
 		while fs > 10 and ThemeDB.fallback_font.get_string_size(link, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > vp.x - 40:
 			fs -= 1
 		_text(Vector2(vp.x * 0.5, 252), link, fs, Color(0.7, 0.9, 1.0), 3)
-		if _shared_t > 0.0:
+		if _paste_t > 0.0:
+			_text(Vector2(vp.x * 0.5, 284), _paste_note, 18, Color(1.0, 0.75, 0.4), 3)
+		elif _shared_t > 0.0:
 			_text(Vector2(vp.x * 0.5, 284), "Link kopiert / geteilt", 18, Color(0.5, 1.0, 0.6), 3)
 		_text(Vector2(vp.x * 0.5, 316), "Jeder behält seinen eigenen Fortschritt. Wer fällt, steht nach der Welle wieder auf. Alle K.O. = Stage neu.", 15, Color(0.85, 0.85, 0.95, 0.8), 3)
 		var go_label := "Spiel starten" if _coop_from == "title" else "Weiter spielen"
-		var x0 := vp.x * 0.5 - (bw * 3.0 + 24.0) * 0.5
+		# The app has no page URL to open an invite with: its extra button
+		# joins the room of a link copied to the clipboard instead.
+		var paste := not OS.has_feature("web") and not Net.partner
+		var n := 4.0 if paste else 3.0
+		var x0 := vp.x * 0.5 - (bw * n + 12.0 * (n - 1.0)) * 0.5
 		_button("coop_share", Rect2(x0, by, bw, 54), "Link teilen", Color(1.0, 0.85, 0.35))
 		_button("coop_go", Rect2(x0 + bw + 12.0, by, bw, 54), go_label, Color(0.4, 1.0, 0.6))
 		_button("coop_leave", Rect2(x0 + (bw + 12.0) * 2.0, by, bw, 54), "Koop verlassen", Color(1.0, 0.45, 0.4))
+		if paste:
+			_button("coop_paste", Rect2(x0 + (bw + 12.0) * 3.0, by, bw, 54), "Link einfügen", Color(0.6, 0.8, 1.0))
 	else:
 		var x0 := vp.x * 0.5 - (bw * 2.0 + 12.0) * 0.5
 		if Net.state == Net.State.ERROR:
@@ -323,6 +337,23 @@ const SHARE_JS := """(function(u){
   if (navigator.userActivation && navigator.userActivation.isActive) { go(); return; }
   ['touchend','click','keyup','pointerup'].forEach(function(t){ document.addEventListener(t, go, true); });
 })(%s)"""
+
+
+## App only: joins the room of an invite link (or bare code) that the
+## player copied, e.g. from WhatsApp.
+func _join_from_clipboard() -> void:
+	var room := Net.room_from_text(DisplayServer.clipboard_get())
+	_paste_t = 3.0
+	if room == "":
+		_paste_note = "Kein Einladungslink in der Zwischenablage. Link kopieren, dann nochmal."
+		return
+	if room == Net.code:
+		_paste_note = "Das ist dein eigener Raum."
+		return
+	_paste_t = 0.0
+	Net.leave()
+	Net.url_room = room   # "Nochmal" retries this room
+	Net.join(room)
 
 
 func _share() -> void:
