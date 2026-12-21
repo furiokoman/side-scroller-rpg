@@ -122,7 +122,7 @@ func _on_start_pressed() -> void:
 
 ## Chapter card at the start of a stage (same for everyone in co-op).
 func _story_intro() -> void:
-	hud.story(EnemyData.stage_title(GameState.stage), EnemyData.story_intro(GameState.stage) + ["Lauf nach rechts →"])
+	hud.story(EnemyData.chapter_title(GameState.stage), EnemyData.story_intro(GameState.stage) + ["Lauf nach rechts →"], 9.0)
 
 
 ## Pause menu (Esc / P / II button). Only while actually playing.
@@ -188,7 +188,7 @@ func _on_enemy_killed(e: Enemy) -> void:
 
 
 func _on_wave_started(index: int, total: int) -> void:
-	var line := EnemyData.wave_line(GameState.stage, index - 1)
+	var line := EnemyData.wave_line(GameState.stage, index - 1, total)
 	hud.banner("WELLE %d / %d" % [index, total], line, 3.0)
 	coop.host_event({"t": "banner", "a": "WELLE %d / %d" % [index, total], "b": line})
 
@@ -216,13 +216,13 @@ func _on_boss_warning() -> void:
 func _on_boss_spawned(boss: Enemy) -> void:
 	_set_mode(GameMode.PLAYING)
 	hud.boss = boss
-	hud.banner(boss.display_name.to_upper(), boss.title + "  ·  " + String(EnemyData.theme(GameState.stage).get("boss_line", "")), 4.0)
+	hud.banner(boss.display_name.to_upper(), boss.title + "  ·  " + EnemyData.boss_line(GameState.stage), 4.0)
 	boss.phase_changed.connect(func(p: int) -> void:
+		var sub := EnemyData.boss_phase_line(GameState.stage, p)
 		if p >= 3:
-			var sub := "Nihil zeigt seine wahre Gestalt!" if boss.get("kind") == "nihil" else "Die Leere übernimmt " + boss.display_name + "!"
 			hud.banner("LEERENFORM", sub, 3.0)
 		else:
-			hud.banner("PHASE 2", boss.display_name + " wird wütend!"))
+			hud.banner("PHASE 2", sub))
 
 
 func _on_boss_defeated() -> void:
@@ -237,9 +237,11 @@ func _on_boss_defeated() -> void:
 	await get_tree().create_timer(1.0, true, false, true).timeout
 	Engine.time_scale = 1.0
 	Sfx.play("victory", 1.0)
-	var sub := EnemyData.victory_line(GameState.stage) + "  ·  Level %d  ·  %d Gegner besiegt" % [GameState.level, GameState.kills]
+	var story := EnemyData.victory_line(GameState.stage)
+	var sub := story + "  ·  Level %d  ·  %d Gegner besiegt" % [GameState.level, GameState.kills]
 	if Net.is_guest():
-		hud.overlay("STAGE %d GESCHAFFT!" % GameState.stage, sub + "  ·  Der Gastgeber startet die nächste Stage", [])
+		# One line, no wrapping: the story line and the hint have to fit.
+		hud.overlay("STAGE %d GESCHAFFT!" % GameState.stage, story + "  ·  Der Gastgeber startet die nächste Stage", [])
 	else:
 		hud.overlay("STAGE %d GESCHAFFT!" % GameState.stage, sub, [["next", "Nächste Stage" + _key("J"), Color(0.4, 1.0, 0.6)]])
 

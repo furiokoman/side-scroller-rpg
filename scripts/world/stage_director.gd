@@ -106,7 +106,7 @@ func _spawn_boss() -> void:
 	var th := EnemyData.theme(GameState.stage)
 	boss.display_name = EnemyData.boss_name(GameState.stage)
 	boss.kind = th.get("kind", "arrancar")
-	boss.title = th.get("title", "")
+	boss.title = EnemyData.boss_title(GameState.stage)
 	boss.attacks = th.get("attacks", boss.ATTACKS).duplicate()
 	boss.attacks2 = th.get("attacks2", []).duplicate()
 	if EnemyData.cycle(GameState.stage) > 1:
