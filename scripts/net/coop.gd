@@ -367,6 +367,7 @@ func _on_fx(m: Dictionary) -> void:
 			var b := BeamFx.new()
 			b.position = pos
 			b.facing = float(m.get("f", 1.0))
+			b.rotation = -float(m.get("a", 0.0)) * b.facing
 			b.length = float(m.get("len", 900.0))
 			b.height = float(m.get("h", 60.0))
 			b.color = Color.html(String(m.get("c", "66ccff")))

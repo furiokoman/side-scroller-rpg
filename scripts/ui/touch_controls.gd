@@ -92,8 +92,11 @@ func _process(_delta: float) -> void:
 		return
 	var sk = player.skills
 	var can_fly := GameState.prof_level("flight") >= SkillData.FLIGHT_LEVEL
+	var aiming: bool = sk.charge_t >= 0.0
 	for b in _left:
-		if b.action.begins_with("fly_"):
+		if b.action == "fly_up":
+			b.visible = can_fly or aiming   # ↑ also aims the Kamehameha
+		elif b.action.begins_with("fly_"):
 			b.visible = can_fly
 	for b in _right:
 		var a: String = b.action

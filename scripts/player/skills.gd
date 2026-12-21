@@ -29,6 +29,9 @@ var cooldowns := {}
 var cooldown_max := {}
 var charge_t := -1.0          # >= 0 while charging a beam
 var charge_skill := ""        # "kamehameha"
+## Kamehameha aim (elevation, radians): 0 = forward, PI/4 = diagonally up,
+## PI/2 = straight up. Up held = straight up, up + left/right = diagonal.
+var aim := 0.0
 var _charge_action := ""
 var _charge_sound := 0.0
 
@@ -83,6 +86,7 @@ func _physics_process(delta: float) -> void:
 		elif not Input.is_action_pressed(_charge_action) or not can_act:
 			_release_charge()
 		else:
+			aim = read_aim()
 			charge_t += delta
 			_charge_sound -= delta
 			if _charge_sound <= 0.0 and charge_t >= 0.25:
@@ -214,6 +218,20 @@ func beam_at(origin: Vector2, f: float, length: float, height: float, dmg: float
 	_beam(origin, f, length, height, dmg, color, core)
 
 
+## Aim from the current input (see `aim`).
+func read_aim() -> float:
+	if not Input.is_action_pressed("fly_up"):
+		return 0.0
+	if Input.is_action_pressed("move_left") or Input.is_action_pressed("move_right"):
+		return PI * 0.25
+	return PI * 0.5
+
+
+## Unit direction of an aimed shot for facing `f` and elevation `a`.
+static func aim_dir(f: float, a: float) -> Vector2:
+	return Vector2(f * cos(a), -sin(a))
+
+
 ## The effect of a skill, without paying for it. `mult` scales damage.
 func _fire(id: String, mult: float) -> void:
 	var s: Dictionary = SkillData.SKILLS[id]
@@ -232,7 +250,9 @@ func _fire(id: String, mult: float) -> void:
 			p.tick_rate = 0.09
 		"kamehameha":
 			Sfx.play("shot", 1.3)
-			_projectile("ki", origin, Vector2(f * 1000.0, 0), s.damage * mult, false, 0.9)
+			var a := read_aim()
+			var o: Vector2 = player.global_position + Vector2(0, -48.0) + aim_dir(f, a) * 30.0
+			_projectile("ki", o, aim_dir(f, a) * 1000.0, s.damage * mult, false, 0.9)
 		"clones":
 			Sfx.play("dash", 1.4)
 			var n := int(player.stat("clone_count"))
@@ -267,7 +287,8 @@ func _release_charge() -> void:
 	charge_t = -1.0
 	player.charging = false
 	var f: float = player.facing
-	var origin: Vector2 = player.global_position + Vector2(f * 30.0, -48.0)
+	var a := read_aim()
+	var origin: Vector2 = player.global_position + Vector2(0, -48.0) + aim_dir(f, a) * 30.0
 	var pm := GameState.prof_mult(skill)
 	# Beam size: wider and longer with the charge (kept on screen-ish sizes),
 	# damage grows without limit.
@@ -285,7 +306,7 @@ func _release_charge() -> void:
 	if not _pay(s, "charge_cost"):
 		return
 	GameState.add_prof("kamehameha", SkillData.PROF_XP_SKILL + int(power))
-	_beam(origin, f, length, height, float(s.beam_damage) * power * pm, Color(0.4, 0.8, 1.0), Color(1, 1, 1), false)
+	_beam(origin, f, length, height, float(s.beam_damage) * power * pm, Color(0.4, 0.8, 1.0), Color(1, 1, 1), false, a)
 	_set_cooldown("kamehameha", 1.0)
 	# Bigger charge = deeper, heavier sound and more shake.
 	Sfx.play("beam", clampf(1.25 - 0.12 * power, 0.45, 1.25))
@@ -294,7 +315,7 @@ func _release_charge() -> void:
 	GameFeel.shake(minf(4.0 + 5.0 * power, 22.0))
 	if power >= 1.5:
 		GameFeel.hitstop(minf(0.05 + 0.02 * power, 0.14))
-	player.velocity.x -= f * minf(60.0 * power, 400.0)
+	player.velocity -= aim_dir(f, a) * minf(60.0 * power, 400.0) * Vector2(1.0, 0.5)
 
 
 func _projectile(style: String, pos: Vector2, vel: Vector2, dmg: float, pierce: bool, life: float) -> Node2D:
@@ -312,17 +333,27 @@ func _projectile(style: String, pos: Vector2, vel: Vector2, dmg: float, pierce: 
 
 
 ## Instant long beam in front of the player.
-func _beam(origin: Vector2, f: float, length: float, height: float, dmg: float, color: Color, core: Color, sound := true) -> void:
-	var rect := Rect2(origin + Vector2(0.0 if f > 0 else -length, -height * 0.5), Vector2(length, height))
+## angle: elevation (0 = straight ahead, PI/2 = straight up).
+func _beam(origin: Vector2, f: float, length: float, height: float, dmg: float, color: Color, core: Color, sound := true, angle := 0.0) -> void:
+	var d := aim_dir(f, angle)
 	for e in alive_enemies():
-		if rect.intersects(e.hurtbox_rect()):
-			player.deal_damage(e, dmg, Vector2(f * 400.0, -150.0), "skill", false, "cut" if GameState.has_flag("ki_blade") else "")
+		# Distance of the enemy's hurtbox from the beam's center line.
+		var hb: Rect2 = e.hurtbox_rect()
+		var rel: Vector2 = hb.get_center() - origin
+		var along := rel.dot(d)
+		var reach := (absf(d.x) * hb.size.x + absf(d.y) * hb.size.y) * 0.5
+		var side := absf(rel.cross(d))
+		var across := (absf(d.y) * hb.size.x + absf(d.x) * hb.size.y) * 0.5
+		if along >= -reach and along <= length + reach and side <= height * 0.5 + across:
+			var kb := d * 400.0 + Vector2(0, -150.0 * cos(angle))
+			player.deal_damage(e, dmg, kb, "skill", false, "cut" if GameState.has_flag("ki_blade") else "")
 	if sound:
 		Sfx.play("beam")
 	Net.fx({"k": "beam", "x": roundf(origin.x), "y": roundf(origin.y), "f": f, "len": roundf(length), "h": roundf(height),
-		"c": color.to_html(false), "cc": core.to_html(false)})
+		"c": color.to_html(false), "cc": core.to_html(false), "a": snappedf(angle, 0.01)})
 	var fx := BeamFx.new()
 	fx.position = origin
+	fx.rotation = -angle * f
 	fx.facing = f
 	fx.length = length
 	fx.height = height
