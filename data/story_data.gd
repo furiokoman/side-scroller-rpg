@@ -23,7 +23,7 @@ const ACTS := [
 			"Wen sie berührt, der verliert sein Gesicht und wird zur Maske.",
 			"Vael, einst Schwertmeister des Ordens, hält hier den ersten Siegelstein."],
 		 "waves": ["Masken brechen aus den Hütten!", "Schützen auf den Dächern!",
-			"Die Priester rufen Verstärkung!", "Das Dorf brennt. Die Wacht hält!",
+			"Ein Panzerhüne bricht durch die Scheune!", "Das Dorf brennt. Die Wacht hält!",
 			"Hinter diesen Masken waren einmal Nachbarn.", "Die letzte Welle vor Vael!"],
 		 "boss": "Vael", "title": "Die Klinge der Leere",
 		 "line": "„Jeder Wächter trägt am Ende eine Maske.“",
@@ -42,8 +42,8 @@ const ACTS := [
 		{"intro": ["Die Wüstenfestung glüht, doch der Himmel über ihr ist dunkel.",
 			"Sarukh, Meister der Energie, trinkt das Licht der Sonne.",
 			"Der dritte Siegelstein brennt in seiner Faust."],
-		 "waves": ["Bullen stürmen durch das Tor!", "Flatterer aus der Sonne!",
-			"Die Mauern spucken Masken!", "Hitze und Staub. Weiter!",
+		 "waves": ["Flatterer aus der Sonne!", "Die Mauern spucken Masken!",
+			"Bullen stürmen durch das Tor!", "Hitze und Staub. Weiter!",
 			"Der Sand unter den Füßen wird zu Glas.", "Sarukhs Wüstengarde!"],
 		 "boss": "Sarukh", "title": "Der Sonnenbrecher",
 		 "line": "„Ich habe die Sonne zerbrochen. Was ist dagegen eine Wacht?“",
@@ -270,7 +270,7 @@ const ETERNAL := [
 		["Die Nächte in der Wüste werden länger, als sie sein dürften.",
 			"Irgendwo am Siegel frisst die Leere Licht."],
 	 ],
-	 "waves": ["Bullen brechen durch das Tor!", "Flatterer aus dem dunklen Fleck!",
+	 "waves": ["Flatterer aus dem dunklen Fleck!", "Bullen brechen durch das Tor!",
 		"Kolosse wälzen sich die Dünen herab!", "Der Sand wird wieder zu Glas.",
 		"Sarukhs Feuer steht wie eine zweite Sonne.", "Ein Echo fällt aus der Sonne!"],
 	 "boss": "Echo von Sarukh", "title": "Schatten am Wachfeuer",
@@ -358,13 +358,91 @@ static func intro(stage: int) -> Array:
 	return c.intro.duplicate()
 
 
-## Line for wave `index` (from 0) of `total`. The last wave before the boss
-## always gets the last line; stages with more waves repeat the one before.
+## Which of a chapter's `lines` wave lines wave `index` (from 0) of `total`
+## gets. The last wave before the boss always gets the last line; the others
+## go through the rest in order, spread evenly when a stage has more waves
+## than lines.
+static func wave_slot(index: int, total: int, lines: int) -> int:
+	if total > 0 and index >= total - 1:
+		return lines - 1
+	if total - 1 > lines - 1:
+		return clampi(index * (lines - 1) / (total - 1), 0, lines - 2)
+	return clampi(index, 0, lines - 2)
+
+
 static func wave_line(stage: int, index: int, total := 0) -> String:
 	var w: Array = _chapter(stage).waves
-	if total > 0 and index >= total - 1:
-		return w[w.size() - 1]
-	return w[clampi(index, 0, w.size() - 2)]
+	return w[wave_slot(index, total, w.size())]
+
+
+## ---- Who fights in which wave ---------------------------------------------
+## One entry per wave line, in the same order: the enemies that line talks
+## about. They lead the wave; EnemyData fills the rest. "key!" = elite.
+## The four elites of "Echos aller vier Meister" stand for Vael (assassin),
+## Korrag (brute), Sarukh (charger) and Ren (leaper).
+const FOUR := ["assassin!", "brute!", "charger!", "leaper!"]
+const CASTS := [
+	[   # Akt I
+		[["grunt"], ["archer"], ["brute"], ["grunt", "archer"], ["grunt"], ["shield", "brute"]],
+		[["lancer", "grunt"], ["bomber", "bomber"], ["shield", "shield"], ["brute"], ["lancer", "bomber"], ["brute", "shield", "lancer"]],
+		[["flyer", "flyer"], ["grunt", "archer"], ["charger"], ["lancer", "flyer"], ["golem"], ["golem", "charger", "shield"]],
+		[["assassin", "assassin"], ["archer", "archer"], ["assassin", "leaper"], ["lancer", "shield"], ["wisp"], ["assassin", "leaper", "shaman"]],
+		[["grunt", "leaper"], ["leaper", "flyer"], FOUR, ["wisp", "shaman"], ["golem"], ["golem", "shaman", "shield"]],
+	],
+	[   # Akt II: the echoes fight in the Order's formations
+		[["grunt", "grunt", "archer"], ["shield", "lancer", "archer"], ["lancer", "assassin"], ["assassin", "assassin"], ["shaman", "shield"], ["lancer!", "shield", "shaman"]],
+		[["lancer", "grunt"], ["bomber", "bomber"], ["shield", "shield", "archer"], ["bomber", "lancer"], ["brute", "bomber"], ["brute!", "shield", "bomber"]],
+		[["archer", "archer", "assassin"], ["flyer", "flyer"], ["golem", "golem"], ["shaman", "shield"], ["wisp", "flyer"], ["charger!", "golem", "flyer"]],
+		[["assassin", "leaper"], ["archer", "archer"], ["lancer", "shield", "assassin"], ["shaman", "assassin"], ["wisp", "leaper"], ["assassin!", "leaper", "shaman"]],
+		[["grunt", "lancer", "archer"], ["leaper", "flyer"], FOUR, ["wisp", "shaman"], ["shield", "shield", "golem"], ["golem!", "shaman", "shield"]],
+	],
+	[   # Akt III: each master's test is fought with his own path
+		[["grunt", "leaper"], ["leaper", "assassin"], ["lancer", "lancer"], ["shield", "lancer", "assassin"], ["shaman", "brute"], ["assassin!", "lancer!", "shield"]],
+		[["lancer", "bomber"], ["bomber", "bomber"], ["lancer", "shield"], ["brute", "shaman"], ["charger", "brute"], ["brute!", "charger!", "shield"]],
+		[["grunt", "lancer", "archer"], ["flyer", "flyer"], ["golem", "golem"], ["wisp", "shaman"], ["charger", "flyer"], ["golem!", "shaman!", "wisp"]],
+		[["assassin", "leaper"], ["assassin", "assassin"], ["lancer", "archer"], ["leaper", "wisp"], ["assassin", "brute", "charger", "leaper"], ["assassin!", "leaper!", "wisp"]],
+		[["leaper", "wisp"], ["leaper", "flyer"], ["golem", "shield"], ["shaman", "shaman"], ["charger", "golem"], ["golem!", "shaman!", "leaper"]],
+	],
+	[   # Akt IV: creatures of the void, and its copies of the masters
+		[["grunt", "wisp"], ["leaper", "leaper"], ["archer", "archer", "bomber"], ["shaman", "assassin"], ["lancer!", "assassin"], ["assassin!", "lancer!", "wisp"]],
+		[["flyer", "bomber"], ["bomber", "bomber"], ["shield", "shield", "wisp"], ["brute!", "shaman"], ["leaper", "charger"], ["brute!", "charger!", "bomber"]],
+		[["flyer", "flyer"], ["charger", "charger"], ["golem", "wisp"], ["shaman", "wisp"], ["golem!", "flyer"], ["golem!", "charger!", "wisp"]],
+		[["assassin", "wisp"], ["leaper", "leaper"], ["wisp", "wisp"], ["assassin!", "leaper"], ["shaman", "lancer"], ["assassin!", "leaper!", "shaman"]],
+		[["grunt", "lancer", "shield"], ["golem", "leaper"], FOUR, ["wisp", "shaman"], ["golem", "shield"], ["golem!", "shaman!", "wisp"]],
+	],
+]
+const CASTS_ETERNAL := [
+	[["grunt", "leaper"], ["archer", "archer"], ["lancer", "shield", "bomber"], ["assassin", "assassin"], ["brute", "shaman"], ["lancer!", "assassin", "shaman"]],
+	[["lancer", "leaper"], ["bomber", "bomber"], ["shield", "shield"], ["flyer", "archer"], ["brute", "charger"], ["brute!", "bomber", "shield"]],
+	[["flyer", "flyer"], ["charger"], ["golem", "golem"], ["wisp", "shaman"], ["charger", "flyer"], ["charger!", "golem", "flyer"]],
+	[["assassin", "assassin"], ["leaper", "assassin"], ["lancer", "archer"], ["wisp", "wisp"], ["shaman", "shield"], ["assassin!", "leaper", "wisp"]],
+	[["grunt", "leaper"], ["leaper", "flyer"], FOUR, ["golem", "shaman"], ["wisp", "shield"], ["golem!", "shaman", "shield"]],
+]
+
+## Enemy types an act prefers on top of the region's own (EnemyData.THEMES
+## "favored"). Act III depends on whose test it is.
+const ACT_FAVORED := {
+	2: ["shield", "lancer", "archer"],
+	4: ["wisp", "leaper", "flyer", "shaman"],
+}
+const TEST_FAVORED := [
+	["assassin", "lancer"],            # Vael, sword
+	["brute", "charger", "shield"],    # Korrag, force
+	["flyer", "wisp", "golem"],        # Sarukh, energy
+	["assassin", "leaper", "archer"],  # Ren, technique
+	["shaman", "golem"],
+]
+
+
+static func wave_cast(stage: int, index: int, total: int) -> Array:
+	var list: Array = CASTS_ETERNAL[_region(stage)] if is_eternal(stage) else CASTS[act(stage) - 1][_region(stage)]
+	return list[wave_slot(index, total, list.size())]
+
+
+static func act_favored(stage: int) -> Array:
+	if act(stage) == 3:
+		return TEST_FAVORED[_region(stage)]
+	return ACT_FAVORED.get(act(stage), [])
 
 
 static func boss_name(stage: int) -> String:

@@ -323,6 +323,25 @@ static func elite_chance(stage: int) -> float:
 	return 0.0 if stage <= 1 else minf(0.05 + 0.025 * stage, 0.3)
 
 
+## Random elites of act IV are the void's own: they explode or feed.
+static func elite_affixes(stage: int) -> Array:
+	if StoryData.is_warped(stage):
+		return ["explosiv", "vampir"]
+	return ELITE_AFFIXES.keys()
+
+
+## Tint of the normal enemies: the region's color, but pale for the echoes
+## of act II and dark violet for the void's creatures of act IV.
+static func enemy_tint(stage: int) -> Color:
+	var c: Color = theme(stage).get("enemy_tint", Color(0, 0, 0, 0))
+	match StoryData.act(stage):
+		2:
+			return c.lerp(Color(0.85, 0.9, 1.0), 0.6)
+		4:
+			return c.lerp(Color(0.3, 0.05, 0.5), 0.75)
+	return c
+
+
 ## Same type at most MAX_SAME_TYPE times per wave (grunts unlimited), at
 ## most MAX_HEAVY tanks (brute / charger), none in the first wave. Without
 ## this, waves like "5 bombers" or "3 shields + 2 chargers" came up.
@@ -332,6 +351,7 @@ const HEAVY := ["brute", "charger", "golem"]
 
 
 static func _fits_wave(enemies: Array, key: String, wave_index: int) -> bool:
+	key = key.trim_suffix("!")
 	if key == "grunt":
 		return true
 	var heavy := key in HEAVY
@@ -339,7 +359,8 @@ static func _fits_wave(enemies: Array, key: String, wave_index: int) -> bool:
 		return false
 	var same := 0
 	var heavies := 0
-	for e: String in enemies:
+	for raw: String in enemies:
+		var e := raw.trim_suffix("!")
 		if e == key:
 			same += 1
 		if e in HEAVY:
@@ -386,13 +407,13 @@ const TOWER_STEP := 128.0
 const TOWER_TOP_LIMIT := -1000.0
 
 
-static func _tower(x: float, tiers: int, rng: RandomNumberGenerator, platforms: Array, shards: Array) -> float:
+static func _tower(x: float, tiers: int, rng: RandomNumberGenerator, platforms: Array, shards: Array, w_min := 170.0, w_max := 220.0) -> float:
 	var y := -rng.randf_range(130.0, 150.0)
 	var side := 1.0
 	var px := x
 	var right := x
 	for i in tiers:
-		var w := rng.randf_range(170.0, 220.0)
+		var w := rng.randf_range(w_min, w_max)
 		platforms.append(Rect2(px, y, w, 24))
 		right = maxf(right, px + w)
 		if i == tiers - 1 or y - TOWER_STEP < TOWER_TOP_LIMIT:
@@ -402,6 +423,137 @@ static func _tower(x: float, tiers: int, rng: RandomNumberGenerator, platforms: 
 		side = -side
 		y -= TOWER_STEP + rng.randf_range(-8.0, 6.0)
 	return right
+
+
+## Waves follow the story: every wave is led by the enemies its wave line
+## talks about (StoryData.wave_cast), the rest comes from the pool with the
+## region's and the act's favorites showing up more often.
+static func _waves(stage: int, wave_count: int, boss_at: float, rng: RandomNumberGenerator) -> Array:
+	var waves := []
+	var span := (boss_at - 1000.0) - 900.0
+	var pool := enemy_pool(stage)
+	var favored: Array = theme(stage).favored + StoryData.act_favored(stage)
+	for i in wave_count:
+		var at := 900.0 + span * i / maxf(wave_count - 1, 1)
+		var n := mini(3 + i + stage / 2, 16)
+		var enemies := []
+		var cast: Array = StoryData.wave_cast(stage, i, wave_count)
+		# The cast once as written (elites included), then again without
+		# elites until it makes up about half of the wave.
+		for key: String in cast:
+			if enemies.size() < n and _fits_wave(enemies, key, i):
+				enemies.append(key)
+		var guard := 0
+		while enemies.size() < n / 2 and guard < 12:
+			var key := String(cast[guard % cast.size()]).trim_suffix("!")
+			if _fits_wave(enemies, key, i):
+				enemies.append(key)
+			guard += 1
+		while enemies.size() < n:
+			var key := "grunt"
+			# A few tries to find a type that doesn't break the wave caps.
+			for attempt in 4:
+				var pick: String = pool[rng.randi() % pool.size()]
+				if rng.randf() < 0.4:
+					pick = favored[rng.randi() % favored.size()]
+				if _fits_wave(enemies, pick, i):
+					key = pick
+					break
+			enemies.append(key)
+		var side: String = "right" if i == 0 else ["both", "both", "left", "right"][rng.randi() % 4]
+		waves.append({"at": at, "side": side, "enemies": enemies})
+	return waves
+
+
+## How each region is built (index = region). Until now only the art
+## differed; the platforms were the same everywhere.
+##   w / y    : platform width and height above the ground
+##   gap      : distance to the next group
+##   up       : chance for a further, higher step (and one more after it)
+##   up_w     : width of those steps
+##   stairs   : every group is a staircase of this many steps
+##   tiers    : extra sky tower tiers; tower_w: their width; tower_gap
+const REGION_LAYOUTS := [
+	# Ascheheim: rooftops in two heights, close together.
+	{"w": [200.0, 300.0], "y": [150.0, 200.0], "gap": [380.0, 700.0], "up": 0.55, "up_w": [160.0, 220.0],
+	 "stairs": 1, "tiers": 0, "tower_w": [170.0, 220.0], "tower_gap": [1200.0, 1900.0]},
+	# Nebelhafen: long ship decks, a small crow's nest above, masts as towers.
+	{"w": [320.0, 460.0], "y": [140.0, 170.0], "gap": [520.0, 900.0], "up": 0.4, "up_w": [110.0, 150.0],
+	 "stairs": 1, "tiers": 1, "tower_w": [130.0, 170.0], "tower_gap": [1000.0, 1500.0]},
+	# Sonnenfeste: battlement stairs, few but very high towers.
+	{"w": [170.0, 220.0], "y": [140.0, 150.0], "gap": [700.0, 1100.0], "up": 0.0, "up_w": [170.0, 220.0],
+	 "stairs": 3, "tiers": 2, "tower_w": [180.0, 230.0], "tower_gap": [1500.0, 2200.0]},
+	# Waldtempel: many small branches.
+	{"w": [120.0, 170.0], "y": [140.0, 150.0], "gap": [280.0, 520.0], "up": 0.65, "up_w": [120.0, 160.0],
+	 "stairs": 1, "tiers": 0, "tower_w": [150.0, 190.0], "tower_gap": [1200.0, 1800.0]},
+	# Himmelsriss: chains of floating islands, many towers.
+	{"w": [160.0, 240.0], "y": [140.0, 150.0], "gap": [420.0, 760.0], "up": 0.0, "up_w": [160.0, 240.0],
+	 "stairs": 4, "tiers": 1, "tower_w": [170.0, 220.0], "tower_gap": [1000.0, 1500.0]},
+]
+
+## A step up must stay below the single-jump height (~150 px).
+const STEP_UP := [112.0, 128.0]
+
+
+static func _platforms(stage: int, boss_at: float, rng: RandomNumberGenerator, platforms: Array, shards: Array) -> void:
+	var p: Dictionary = REGION_LAYOUTS[region(stage)]
+	var warped := StoryData.is_warped(stage)
+	# Act IV: the void's copy has more debris in the air and reaches higher.
+	var gap_k := 0.75 if warped else 1.0
+	var up: float = float(p.up) + (0.25 if warped else 0.0)
+	# Act III: the masters keep their testing ground clear.
+	var clear := 900.0 if StoryData.act(stage) == 3 else 500.0
+	# Sky towers first; the other platforms leave room around them.
+	var towers := []
+	var tx := 1300.0 + rng.randf_range(0.0, 400.0)
+	var tiers := 6 + mini(stage / 3, 2) + int(p.tiers) + (1 if warped else 0)
+	while tx < boss_at - 1300.0:
+		var right := _tower(tx, tiers, rng, platforms, shards, p.tower_w[0], p.tower_w[1])
+		towers.append(Vector2(tx - 250.0, right + 250.0))
+		tx = right + rng.randf_range(p.tower_gap[0], p.tower_gap[1])
+	var x := 600.0
+	while x < boss_at - clear:
+		var blocked := false
+		for t: Vector2 in towers:
+			if x + 300.0 > t.x and x < t.y:
+				blocked = true
+				x = t.y
+		if blocked:
+			continue
+		var w := rng.randf_range(p.w[0], p.w[1])
+		var y := -rng.randf_range(p.y[0], p.y[1])
+		platforms.append(Rect2(x, y, w, 24))
+		var end_x := x + w
+		var steps := int(p.stairs) - 1
+		if steps > 0:
+			# Staircase / island chain: goes up, the last steps may come down.
+			var dir := -1.0
+			var sx := x
+			var sy := y
+			for k in steps:
+				var sw := rng.randf_range(p.w[0], p.w[1])
+				sx += w * 0.75 + rng.randf_range(20.0, 60.0)
+				if k >= 2 and rng.randf() < 0.5:
+					dir = 1.0
+				sy += dir * rng.randf_range(STEP_UP[0], STEP_UP[1])
+				sy = minf(sy, -140.0)
+				platforms.append(Rect2(sx, sy, sw, 24))
+				w = sw
+				end_x = sx + sw
+		else:
+			var uy := y
+			var ux := x
+			var uw := w
+			for k in 2:
+				if rng.randf() >= up * (1.0 if k == 0 else 0.6):
+					break
+				var nw := rng.randf_range(p.up_w[0], p.up_w[1])
+				ux = ux + uw * 0.6
+				uy -= rng.randf_range(STEP_UP[0], STEP_UP[1])
+				platforms.append(Rect2(ux, uy, nw, 24))
+				uw = nw
+				end_x = maxf(end_x, ux + nw)
+		x = end_x + rng.randf_range(p.gap[0], p.gap[1]) * gap_k - 200.0
 
 
 static func _base_layout(stage: int) -> Dictionary:
@@ -421,51 +573,8 @@ static func _base_layout(stage: int) -> Dictionary:
 	var length := 5600.0 + extra * 500.0
 	var boss_at := length - 700.0
 	var wave_count := 4 + mini((stage - 1) / 2, 5)
-	var waves := []
-	var span := (boss_at - 1000.0) - 900.0
-	for i in wave_count:
-		var at := 900.0 + span * i / maxf(wave_count - 1, 1)
-		var n := mini(3 + i + stage / 2, 16)
-		var enemies := []
-		var pool := enemy_pool(stage)
-		var favored: Array = theme(stage).favored
-		for k in n:
-			var key := "grunt"
-			# A few tries to find a type that doesn't break the wave caps.
-			for attempt in 4:
-				var pick: String = pool[rng.randi() % pool.size()]
-				# The theme's signature enemies show up more often.
-				if rng.randf() < 0.35:
-					pick = favored[rng.randi() % favored.size()]
-				if _fits_wave(enemies, pick, i):
-					key = pick
-					break
-			enemies.append(key)
-		var side: String = "right" if i == 0 else ["both", "both", "left", "right"][rng.randi() % 4]
-		waves.append({"at": at, "side": side, "enemies": enemies})
+	var waves := _waves(stage, wave_count, boss_at, rng)
 	var platforms := []
 	var shards := []
-	# Sky towers first; the normal platforms leave room around them.
-	var towers := []
-	var tx := 1300.0 + rng.randf_range(0.0, 400.0)
-	var tiers := 6 + mini(stage / 3, 2)
-	while tx < boss_at - 1300.0:
-		var right := _tower(tx, tiers, rng, platforms, shards)
-		towers.append(Vector2(tx - 250.0, right + 250.0))
-		tx = right + rng.randf_range(1200.0, 1900.0)
-	var x := 600.0
-	while x < boss_at - 500.0:
-		var blocked := false
-		for t: Vector2 in towers:
-			if x + 300.0 > t.x and x < t.y:
-				blocked = true
-				x = t.y
-		if blocked:
-			continue
-		var w := rng.randf_range(170.0, 280.0)
-		var y := -rng.randf_range(150.0, 230.0)
-		platforms.append(Rect2(x, y, w, 24))
-		if rng.randf() < 0.45:   # a second, higher step
-			platforms.append(Rect2(x + w * 0.6, y - rng.randf_range(120.0, 150.0), rng.randf_range(160.0, 220.0), 24))
-		x += rng.randf_range(450.0, 900.0)
+	_platforms(stage, boss_at, rng, platforms, shards)
 	return {"length": length, "waves": waves, "boss_at": boss_at, "platforms": platforms, "shards": shards}
