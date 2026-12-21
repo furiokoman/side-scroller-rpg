@@ -154,14 +154,22 @@ Faustkampf 2, Bankai ab Getsuga 8). Der Baum zeigt nur, was du gerade erwerben k
 
 ## Gegner und Bosse
 
-Neun Gegnertypen mit eigenem Verhalten: Maskenkrieger, Schatten-Ninja (wirft), Panzer-Marine,
-Fledermaus-Hollow (fliegt, stößt herab), Schildwache (blockt von vorn; von hinten angreifen,
-mit dem Schwert-Finisher, dem Uppercut oder Rüstungshaki durchbrechen), Bomben-Pirat (wirft
-Bomben), Anbu-Schatten (teleportiert hinter dich), Geisterpriester (heilt andere), Kampfbulle
-(rammt quer durch die Arena). Ab Stage 2 gibt es Elite-Gegner (schnell, gepanzert, explosiv
-oder Vampir). Jede Region kleidet ihre Gegner anders ein und bevorzugt eigene Typen.
-Eine Welle hat höchstens 2 Gegner desselben Typs (Maskenkrieger ausgenommen) und höchstens
-2 Tanks (Panzer-Marine, Kampfbulle), die erste Welle keine.
+Dreizehn Gegnertypen mit eigenem Verhalten: Maskenkrieger, Schattenschütze (zielt voraus),
+Panzerhüne, Leerenflatterer (fliegt, stößt herab), Schildwache (blockt von vorn; von hinten
+angreifen, mit dem Schwert-Finisher, dem Uppercut oder Rüstungshaki durchbrechen), Flutpirat
+(wirft Bomben), Schattenklinge (teleportiert hinter dich), Leerenpriester (heilt andere),
+Kampfbulle (rammt quer durch die Arena), Speerträger (lange Reichweite, springt nach dem
+Stoß zurück), Rissspringer (hüpft herum und springt dich in hohem Bogen an), Sandkoloss
+(Faustschlag oder Schockwellen am Boden, drüberspringen), Irrlichter (kommen zu dritt,
+kreisen und stürzen sich explodierend auf dich).
+
+Gegner springen auf Plattformen hinterher und lassen sich durch sie fallen, verteilen sich
+links und rechts um dich, greifen nur zu wenigen gleichzeitig an, lesen deine Hiebe und
+springen weg. Das wird mit jeder Stage häufiger (`Enemy.smart()`). Jeder Gegner tritt aus
+einem kleinen Riss der Leere. Ab Stage 2 gibt es Elite-Gegner (schnell, gepanzert,
+explosiv oder Vampir). Jede Region bevorzugt eigene Typen. Eine Welle hat höchstens
+2 Gegner desselben Typs (Maskenkrieger ausgenommen) und höchstens 2 Tanks (Panzerhüne,
+Kampfbulle, Sandkoloss), die erste Welle keine.
 
 Vier Bosse mit eigenem Körper und eigenen Angriffen: Arrancar-Kommandant (Klinge, Cero),
 Marine-Vizeadmiral (Anker, Kanonenhagel, ruft Soldaten), Saiyajin-Krieger (fliegt, Ki-Salven,

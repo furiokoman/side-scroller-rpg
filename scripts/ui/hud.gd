@@ -216,7 +216,7 @@ func _on_draw() -> void:
 	# --- Banner (wave start, cleared, ...) ---
 	if _banner_t > 0.0:
 		var a := clampf(_banner_t * 2.0, 0.0, 1.0) * clampf((_banner_len - _banner_t) * 6.0, 0.0, 1.0)
-		var y := vp.y * 0.3
+		var y := vp.y * 0.38
 		_canvas.draw_rect(Rect2(0, y - 52, vp.x, 80 if _banner_sub != "" else 64), Color(0, 0, 0, 0.35 * a))
 		_text(Vector2(vp.x * 0.5, y), _banner_title, 44, Color(1, 1, 1, a), true)
 		if _banner_sub != "":

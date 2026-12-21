@@ -131,6 +131,17 @@ func _spawn(key: String, side: String) -> void:
 	e.died.connect(_on_enemy_died)
 	add_child(e)
 	_alive.append(e)
+	# Swarm types (wisps) come as a small group.
+	for k in int(e.data.get("swarm", 1)) - 1:
+		var m: Enemy = EnemyScript.new()
+		m.setup(key, GameState.enemy_mult())
+		m.theme_tint = e.theme_tint
+		m.position = e.position + Vector2(-dir * 40.0 * (k + 1), -30.0 * (k + 1))
+		m.facing = e.facing
+		m.arena = e.arena
+		m.died.connect(_on_enemy_died)
+		add_child(m)
+		_alive.append(m)
 
 
 ## Boss helpers (summons, shadow clones) spawn at x, dropping in.

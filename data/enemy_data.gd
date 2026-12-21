@@ -99,6 +99,46 @@ const TYPES := {
 		"size": Vector2(86, 96),
 		"xp": 11,
 	},
+	"lancer": {
+		"name": "Speerträger",
+		"ai": "melee", "backstep": true,
+		"hp": 60, "damage": 12, "speed": 140.0,
+		"attack_range": 150.0, "windup": 0.55, "active": 0.18, "recover": 0.6,
+		"lunge": 420.0, "knockback": Vector2(360, -180),
+		"poise": 15, "weight": 1.3,
+		"size": Vector2(40, 88),
+		"xp": 7,
+	},
+	"leaper": {
+		"name": "Rissspringer",
+		"ai": "leaper",
+		"hp": 38, "damage": 10, "speed": 230.0,
+		"attack_range": 360.0, "windup": 0.4, "active": 1.1, "recover": 0.6,
+		"knockback": Vector2(300, -260),
+		"poise": 0, "weight": 0.8,
+		"size": Vector2(44, 60),
+		"xp": 6,
+	},
+	"golem": {
+		"name": "Sandkoloss",
+		"ai": "golem",
+		"hp": 260, "damage": 20, "speed": 70.0,
+		"attack_range": 420.0, "windup": 1.0, "active": 0.3, "recover": 1.3,
+		"lunge": 60.0, "knockback": Vector2(420, -380),
+		"poise": 80, "weight": 3.5,
+		"size": Vector2(92, 122),
+		"xp": 15,
+	},
+	"wisp": {
+		"name": "Irrlicht",
+		"ai": "wisp", "swarm": 3,
+		"hp": 14, "damage": 11, "speed": 190.0,
+		"attack_range": 320.0, "windup": 0.6, "active": 0.9, "recover": 0.0,
+		"blast_radius": 85.0, "dive_speed": 640.0, "hover": 210.0, "knockback": Vector2(260, -260),
+		"poise": 0, "weight": 0.5,
+		"size": Vector2(28, 28),
+		"xp": 3,
+	},
 	"boss": {
 		"name": "Herold der Leere",
 		"ai": "boss",
@@ -143,7 +183,7 @@ const THEMES := [
 		"Das Dorf brennt. Halte durch!", "Die letzte Welle vor Vael!"],
 	 "boss_line": "„Auch du wirst eine Maske tragen, Wächter.“"},
 	{"name": "Nebelhafen", "boss": "Korrag", "skyline": "masts", "kind": "admiral",
-	 "title": "Admiral der Flut", "enemy_tint": Color(0.3, 0.45, 0.7), "favored": ["brute", "bomber", "shield"],
+	 "title": "Admiral der Flut", "enemy_tint": Color(0.3, 0.45, 0.7), "favored": ["brute", "bomber", "shield", "lancer"],
 	 "attacks": ["anchor", "cannon", "slam", "summon"],
 	 "ground": Color(0.1, 0.13, 0.17), "edge": Color(0.35, 0.45, 0.5), "boss_tint": Color(0.6, 0.85, 1.0),
 	 "intro": ["Im Nebel liegt eine Flotte ohne Gesichter vor Anker.",
@@ -152,7 +192,7 @@ const THEMES := [
 		"Der Hafen bebt unter schweren Stiefeln.", "Korrags Leibgarde!"],
 	 "boss_line": "„Die Flut nimmt alles. Auch dich.“"},
 	{"name": "Sonnenfeste", "boss": "Sarukh", "skyline": "towers", "kind": "saiyan",
-	 "title": "Der Sonnenbrecher", "enemy_tint": Color(0.7, 0.5, 0.25), "favored": ["charger", "shield", "flyer"],
+	 "title": "Der Sonnenbrecher", "enemy_tint": Color(0.7, 0.5, 0.25), "favored": ["charger", "golem", "flyer", "shield"],
 	 "attacks": ["barrage", "rush", "big_bang", "skyfall"],
 	 "ground": Color(0.3, 0.2, 0.12), "edge": Color(0.75, 0.55, 0.3), "boss_tint": Color(1.0, 0.8, 0.45),
 	 "intro": ["Die Wüstenfestung glüht. Sarukh trinkt das Licht der Sonne.",
@@ -161,7 +201,7 @@ const THEMES := [
 		"Hitze und Staub. Weiter!", "Sarukhs Wüstengarde!"],
 	 "boss_line": "„Ich habe die Sonne zerbrochen. Was bist du dagegen?“"},
 	{"name": "Waldtempel", "boss": "Ren", "skyline": "pines", "kind": "ninja",
-	 "title": "Herr der roten Schatten", "enemy_tint": Color(0.25, 0.45, 0.3), "favored": ["assassin", "flyer", "archer"],
+	 "title": "Herr der roten Schatten", "enemy_tint": Color(0.25, 0.45, 0.3), "favored": ["assassin", "leaper", "wisp", "archer"],
 	 "attacks": ["blink", "shadow_clones", "fireball", "shuriken"],
 	 "ground": Color(0.1, 0.14, 0.1), "edge": Color(0.35, 0.5, 0.3), "boss_tint": Color(0.6, 1.0, 0.6),
 	 "intro": ["Im alten Tempel des Ordens bewegen sich die Schatten von selbst.",
@@ -170,7 +210,7 @@ const THEMES := [
 		"Der Tempel erinnert sich an dich.", "Rens Schattenzirkel!"],
 	 "boss_line": "„Du siehst mich nicht. Du siehst nur meine Schatten.“"},
 	{"name": "Himmelsriss", "boss": "Nihil", "skyline": "ruins", "kind": "nihil",
-	 "title": "Der Leere Kaiser", "enemy_tint": Color(0.45, 0.3, 0.75), "favored": ["assassin", "shaman", "flyer", "brute"],
+	 "title": "Der Leere Kaiser", "enemy_tint": Color(0.45, 0.3, 0.75), "favored": ["leaper", "wisp", "shaman", "golem", "assassin"],
 	 "attacks": ["blink", "cero", "big_bang", "summon", "skyfall", "volley"],
 	 "ground": Color(0.1, 0.08, 0.16), "edge": Color(0.55, 0.4, 0.85), "boss_tint": Color(0.8, 0.6, 1.0),
 	 "intro": ["Alle vier Siegelsteine leuchten. Ihr steigt in den Riss hinauf.",
@@ -241,9 +281,9 @@ const STAGE1_PLATFORMS := [
 ## Enemy types that can appear from a stage on (new ones every stage).
 const UNLOCKS := {
 	1: ["grunt", "archer", "brute", "flyer", "shield"],
-	2: ["bomber"],
-	3: ["assassin"],
-	4: ["shaman", "charger"],
+	2: ["bomber", "lancer"],
+	3: ["assassin", "golem", "leaper"],
+	4: ["shaman", "charger", "wisp"],
 }
 
 
@@ -273,12 +313,13 @@ static func elite_chance(stage: int) -> float:
 ## this, waves like "5 bombers" or "3 shields + 2 chargers" came up.
 const MAX_SAME_TYPE := 2
 const MAX_HEAVY := 2
+const HEAVY := ["brute", "charger", "golem"]
 
 
 static func _fits_wave(enemies: Array, key: String, wave_index: int) -> bool:
 	if key == "grunt":
 		return true
-	var heavy := key in ["brute", "charger"]
+	var heavy := key in HEAVY
 	if heavy and wave_index == 0:
 		return false
 	var same := 0
@@ -286,7 +327,7 @@ static func _fits_wave(enemies: Array, key: String, wave_index: int) -> bool:
 	for e: String in enemies:
 		if e == key:
 			same += 1
-		if e in ["brute", "charger"]:
+		if e in HEAVY:
 			heavies += 1
 	return same < MAX_SAME_TYPE and not (heavy and heavies >= MAX_HEAVY)
 
