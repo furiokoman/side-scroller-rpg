@@ -17,7 +17,7 @@ const XpOrb := preload("res://scripts/fx/xp_orb.gd")
 const Coop := preload("res://scripts/net/coop.gd")
 
 ## Co-op: seconds until a fallen player comes back next to the partner.
-const COOP_REVIVE_TIME := 4.0
+const COOP_WIPE_DELAY := 2.5   # all players down: pause before the stage restarts
 
 ## HP restored after each cleared wave.
 const WAVE_CLEAR_HEAL := 20
@@ -27,6 +27,8 @@ var _mode_time := 0.0
 var _mode_before_tree := GameMode.PLAYING
 var _tree_closed_at := 0
 var coop: Node   # scripts/net/coop.gd
+var _coop_down := false   # knocked out in co-op, waiting for the wave to end
+var _wiping := false
 
 
 func _ready() -> void:
@@ -172,6 +174,7 @@ func _on_wave_started(index: int, total: int) -> void:
 
 func _on_wave_cleared(_index: int) -> void:
 	coop.host_event({"t": "wclear"})
+	_coop_revive()
 	_vacuum_orbs()
 	player.heal(WAVE_CLEAR_HEAL)
 	hud.banner("GESCHAFFT", "+%d HP  ·  Weiter nach rechts →" % WAVE_CLEAR_HEAL)
@@ -197,6 +200,7 @@ func _on_boss_spawned(boss: Enemy) -> void:
 
 
 func _on_boss_defeated() -> void:
+	_coop_revive()
 	_set_mode(GameMode.VICTORY)
 	hud.boss = null
 	_vacuum_orbs()
@@ -218,7 +222,7 @@ func _on_boss_defeated() -> void:
 
 func _on_player_died() -> void:
 	if Net.is_coop():
-		_coop_revive()
+		_coop_knockout()
 		return
 	_set_mode(GameMode.GAME_OVER)
 	Music.stop(1.5)
@@ -251,22 +255,54 @@ func _freeze_world(on: bool) -> void:
 		player.process_mode = Node.PROCESS_MODE_INHERIT
 
 
-## No game over in co-op: back on your feet next to the partner.
-func _coop_revive() -> void:
-	hud.banner("K.O.", "Zurück in %d Sekunden" % int(COOP_REVIVE_TIME))
+## Co-op knock-out: you stay down until the partner clears the current
+## wave (or the boss). If everyone is down, the stage starts over.
+func _coop_knockout() -> void:
+	_coop_down = true
+	hud.banner("K.O.", "Zurück, sobald die Welle geschafft ist")
 	Sfx.play("gameover", 1.3)
-	await get_tree().create_timer(COOP_REVIVE_TIME).timeout
-	if not is_instance_valid(player):
+	check_coop_wipe()
+
+
+## Host only: both players down -> restart the stage for both.
+func check_coop_wipe() -> void:
+	if _wiping or not Net.is_host() or not _coop_down:
 		return
-	if not Net.is_coop():
-		_on_player_died()
+	var r = coop.remote
+	if is_instance_valid(r) and r.state != r.State.DEAD:
 		return
+	coop.host_event({"t": "wipe"})
+	coop_wipe()
+
+
+func coop_wipe() -> void:
+	if _wiping:
+		return
+	_wiping = true
+	hud.banner("ALLE K.O.", "Die Stage startet neu")
+	Sfx.play("gameover", 0.9)
+	await get_tree().create_timer(COOP_WIPE_DELAY).timeout
+	restart_stage_solo()
+
+
+## Wave/boss done: a downed player gets back up next to the partner.
+func _coop_revive() -> void:
+	if not _coop_down or _wiping or not is_instance_valid(player):
+		return
+	_coop_down = false
 	var r = coop.remote
 	var pos: Vector2 = player.global_position
 	if is_instance_valid(r):
 		pos = r.global_position + Vector2(-60.0 * r.facing, -60.0)
 	player.revive(pos, 0.5)
 	hud.banner("ZURÜCK!", "")
+
+
+## Partner gone while we're down: no one left to clear the wave.
+func coop_partner_lost() -> void:
+	if _coop_down and not _wiping:
+		_coop_down = false
+		_on_player_died()
 
 
 ## Host sends us to its stage.
@@ -299,6 +335,7 @@ func on_boss_warning_remote() -> void:
 
 
 func on_wave_cleared_remote() -> void:
+	_coop_revive()
 	_vacuum_orbs()
 	player.heal(WAVE_CLEAR_HEAL)
 	hud.banner("GESCHAFFT", "+%d HP  ·  Weiter nach rechts →" % WAVE_CLEAR_HEAL)
@@ -369,6 +406,7 @@ func _open_tree() -> void:
 	_release_actions()
 	Engine.time_scale = 1.0
 	_freeze_world(true)
+	menu.overlay_open = true
 	Sfx.play("pick", 1.2)
 	tree.open()
 
@@ -376,6 +414,7 @@ func _open_tree() -> void:
 func _close_tree() -> void:
 	_tree_closed_at = Time.get_ticks_msec()
 	Input.action_release("skill_tree")
+	menu.overlay_open = false
 	_freeze_world(false)
 	_set_mode(_mode_before_tree)
 	player.refresh_stats()

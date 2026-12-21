@@ -69,6 +69,8 @@ func _on_partner_changed(present: bool) -> void:
 		if Net.spieler == 2:
 			# The host ran the stage; start it again on our own.
 			main.restart_stage_solo()
+		else:
+			main.coop_partner_lost()
 
 
 func _physics_process(delta: float) -> void:
@@ -183,6 +185,9 @@ func _on_message(m: Dictionary) -> void:
 				main.on_wave_cleared_remote()
 		"fx":
 			_on_fx(m)
+		"wipe":
+			if Net.is_guest():
+				main.coop_wipe()
 		"revive":
 			if is_instance_valid(remote):
 				remote.global_position = Vector2(float(m.get("x", 0)), float(m.get("y", 0)))
@@ -195,6 +200,8 @@ func _on_partner_state(m: Dictionary) -> void:
 		remote.position = Vector2(float(m.get("x", 0)), float(m.get("y", 0)))
 		main.add_child(remote)
 	remote.net_apply(m)
+	if remote.state == remote.State.DEAD:
+		main.check_coop_wipe()
 
 
 func _host_enemy(id: int) -> Enemy:
