@@ -55,19 +55,24 @@ scripts/world/             Stage-Geometrie, Wellen-Director (Arena-Lock), Parall
 3. ✅ Level-up & Evolutionen (4 Skillbäume, Evolutionen, Fusionen)
 4. ✅ Feinschliff (Titelmenü, Pause, synthetische Sounds, Stage-Farbpaletten, Statistik)
 
-## Stages
+## Story und Stages
 
-Stage 1 ist handgebaut. Ab Stage 2 wird jede Stage aus ihrer Nummer erzeugt
-(`EnemyData.layout`): länger, mehr Wellen, mehr und härtere Gegner, eigene Plattformen.
-Vier Kulissen wechseln sich ab, jede mit eigenem Boss und eigenem Angriffs-Set (`EnemyData.THEMES`):
+Die Story steht in [docs/STORY.md](docs/STORY.md): Ein Riss im Himmel lässt die Leere ins Reich
+Aurem sickern, die Vier Masken halten die Siegelsteine, und am Ende wartet Nihil, der Leere
+Kaiser. Jede Stage ist ein Kapitel. Nach Kapitel 5 beginnt ein neuer, stärkerer Zyklus.
+Stage 1 ist handgebaut, alle weiteren werden aus ihrer Nummer erzeugt (`EnemyData.layout`):
+länger, mehr Wellen, mehr und härtere Gegner, eigene Plattformen.
 
-| Kulisse | Boss | Besonderer Angriff |
-|---|---|---|
-| Nachtdorf | Arrancar-Kommandant | Cero: große Energiekugel am Boden (drüberspringen) |
-| Hafen im Nebel | Marine-Vizeadmiral | springt oft und schickt Schockwellen (springen) |
-| Wüstenfestung | Saiyajin-Krieger | Ki-Salven und Cero |
-| Waldtempel | Akatsuki-Ninja | teleportiert sich hinter dich und schlägt zu (wegdashen) |
+| Kapitel | Region | Boss | Besonderer Angriff |
+|---|---|---|---|
+| 1 | Ascheheim | Vael, die Klinge der Leere | große Leerenkugel am Boden (drüberspringen) |
+| 2 | Nebelhafen | Korrag, Admiral der Flut | Anker, Kanonenhagel, ruft Soldaten |
+| 3 | Sonnenfeste | Sarukh, der Sonnenbrecher | fliegt, Energie-Salven, riesige Energiekugel |
+| 4 | Waldtempel | Ren, Herr der roten Schatten | teleportiert sich hinter dich, Schattenklone |
+| 5 | Himmelsriss | Nihil, der Leere Kaiser | mischt die Angriffe aller Herolde |
 
+Jede Stage beginnt mit einer Kapitelkarte, jede Welle hat eine eigene Zeile. Nach dem Tod
+(oder über Pause → Neuer Run) wählst du, ab welcher erreichten Stage der nächste Run startet.
 Gegner erscheinen immer innerhalb der Arena und können sie nicht verlassen.
 
 ## Musik

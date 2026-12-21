@@ -204,7 +204,7 @@ func _draw_title(vp: Vector2) -> void:
 	var cy := vp.y * 0.32
 	var bob := sin(_t * 2.0) * 4.0
 	_text(Vector2(vp.x * 0.5, cy + bob), "SPIRIT CLASH", 78, Color(1.0, 0.85, 0.35), 12)
-	_text(Vector2(vp.x * 0.5, cy + 46), "Schwert · Energie · Technik · Kraft", 24, Color(0.9, 0.9, 1.0), 5)
+	_text(Vector2(vp.x * 0.5, cy + 46), "Der Riss der Leere", 24, Color(0.9, 0.9, 1.0), 5)
 
 	if GameState.has_progress():
 		_text(Vector2(vp.x * 0.5, cy + 84), "Run %d  ·  Level %d  ·  Rekord: Stage %d" % [GameState.runs, GameState.level, GameState.best_stage], 20, Color(0.6, 1.0, 0.7), 4)
@@ -261,8 +261,7 @@ func _draw_pause(vp: Vector2) -> void:
 	var tree_label := "Skillbaum" + (" (%d)" % GameState.skill_points if GameState.skill_points > 0 else "")
 	_button("resume", Rect2(bx0, by, bw, 54), "Weiter", Color(0.4, 1.0, 0.6))
 	_button("tree", Rect2(bx0 + (bw + gap), by, bw, 54), tree_label, Color(1.0, 0.85, 0.35))
-	var cp := GameState.checkpoint()
-	_button("restart", Rect2(bx0 + (bw + gap) * 2.0, by, bw, 54), "Neuer Run" + (" (St. %d)" % cp if cp > 1 else ""), Color(1.0, 0.45, 0.4))
+	_button("restart", Rect2(bx0 + (bw + gap) * 2.0, by, bw, 54), "Neuer Run", Color(1.0, 0.45, 0.4))
 	_button("sound", Rect2(bx0 + (bw + gap) * 3.0, by, bw, 54), "Ton: " + ("aus" if Sfx.muted else "an"), Color(0.6, 0.8, 1.0))
 	_button("coop", Rect2(bx0 + (bw + gap) * 4.0, by, bw, 54), "Koop" + (" ✓" if Net.is_coop() else ""), Color(0.5, 0.8, 1.0))
 	# Small, out of the way: wipe the saved progress (tap twice).

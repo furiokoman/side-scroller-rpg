@@ -11,6 +11,7 @@ const PALETTES := [
 	[Color(0.02, 0.05, 0.12), Color(0.15, 0.3, 0.45), Color(0.1, 0.18, 0.28), Color(0.06, 0.12, 0.2), Color(0.04, 0.07, 0.12), Color(0.85, 0.95, 1.0)],
 	[Color(0.3, 0.12, 0.1), Color(0.95, 0.55, 0.25), Color(0.45, 0.2, 0.18), Color(0.3, 0.12, 0.12), Color(0.16, 0.07, 0.07), Color(1.0, 0.85, 0.5)],
 	[Color(0.05, 0.1, 0.08), Color(0.3, 0.45, 0.3), Color(0.12, 0.22, 0.15), Color(0.08, 0.15, 0.1), Color(0.04, 0.09, 0.06), Color(0.95, 1.0, 0.85)],
+	[Color(0.03, 0.01, 0.08), Color(0.32, 0.12, 0.45), Color(0.16, 0.08, 0.26), Color(0.11, 0.05, 0.19), Color(0.07, 0.03, 0.12), Color(0.8, 0.6, 1.0)],
 ]
 
 
@@ -19,7 +20,7 @@ const PALETTES := [
 ## camera has scrolled a whole tile further (or the screen size changed).
 ## Redrawing all silhouettes every frame was the most expensive part of the
 ## frame on phones.
-const SKYLINE_SPACING := {"masts": 360.0, "towers": 280.0, "pines": 120.0, "rooftops": 320.0}
+const SKYLINE_SPACING := {"masts": 360.0, "towers": 280.0, "pines": 120.0, "rooftops": 320.0, "ruins": 300.0}
 
 var _layers: Array[Node2D] = []
 var _factors := [0.0, 0.02, 0.1, 0.25, 0.5]
@@ -77,8 +78,11 @@ func _draw_layer(i: int) -> void:
 		0:   # sky gradient: one quad with vertex colors
 			layer.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(size.x, 0), size, Vector2(0, size.y)]),
 				PackedColorArray([pal[0], pal[0], pal[1], pal[1]]))
-		1:   # moon
+		1:   # moon (or the rift itself in the sky)
 			var moon: Color = pal[5]
+			if _skyline == "ruins":
+				_rift(layer, size, moon)
+				return
 			layer.draw_circle(Vector2(size.x * 0.78, size.y * 0.22), 46, Color(moon, 0.9))
 			layer.draw_circle(Vector2(size.x * 0.78, size.y * 0.22), 70, Color(moon, 0.08))
 		2:
@@ -93,6 +97,8 @@ func _draw_layer(i: int) -> void:
 					_towers(layer, size, scroll, size.y * 0.82, pal[4])
 				"pines":
 					_pines(layer, size, scroll, size.y * 0.82, pal[4])
+				"ruins":
+					_ruins(layer, size, scroll, size.y * 0.82, pal[4])
 				_:
 					_rooftops(layer, size, scroll, size.y * 0.82, pal[4])
 
@@ -201,3 +207,41 @@ func _pines(ci: CanvasItem, size: Vector2, scroll: float, base_y: float, color: 
 			ci.draw_rect(Rect2(gx + 90, base_y - 110, 10, size.y), Color(0.55, 0.15, 0.12))
 			ci.draw_rect(Rect2(gx - 20, base_y - 122, 140, 12), Color(0.6, 0.17, 0.13))
 			ci.draw_rect(Rect2(gx - 5, base_y - 95, 110, 7), Color(0.55, 0.15, 0.12))
+
+
+## The sky rift: a jagged glowing tear across the sky.
+func _rift(ci: CanvasItem, size: Vector2, col: Color) -> void:
+	var pts := PackedVector2Array()
+	var cx := size.x * 0.62
+	for k in 9:
+		var t := k / 8.0
+		pts.append(Vector2(cx - 220.0 + t * 440.0, size.y * (0.08 + 0.22 * t) + (18.0 if k % 2 == 0 else -18.0)))
+	for w in [26.0, 14.0, 5.0]:
+		var c := Color(col, 0.12) if w > 20.0 else (Color(col, 0.35) if w > 10.0 else Color(1, 1, 1, 0.9))
+		ci.draw_polyline(pts, c, w)
+
+
+## Sky rift: broken columns on floating rocks.
+func _ruins(ci: CanvasItem, size: Vector2, scroll: float, base_y: float, color: Color) -> void:
+	var spacing := 300.0
+	var start := floori(scroll / spacing) - 1
+	for i in int(size.x / spacing) + 3:
+		var idx := start + i
+		var r := _seed_peaks[posmod(idx * 3 + 2, _seed_peaks.size())]
+		var x := idx * spacing - scroll
+		var w := 150.0 + r * 90.0
+		var y := base_y - 40.0 - r * 90.0
+		# Floating rock (flat top, pointed underside)
+		ci.draw_colored_polygon(PackedVector2Array([
+			Vector2(x, y), Vector2(x + w, y), Vector2(x + w * 0.7, y + 50), Vector2(x + w * 0.45, y + 95), Vector2(x + w * 0.25, y + 45),
+		]), color)
+		# Columns, some broken
+		for c in 3:
+			var cx := x + 20.0 + c * (w - 40.0) * 0.5
+			var ch := 60.0 + _seed_peaks[posmod(idx + c, _seed_peaks.size())] * 80.0
+			ci.draw_rect(Rect2(cx - 7, y - ch, 14, ch), color)
+			if c != 1:
+				ci.draw_rect(Rect2(cx - 12, y - ch - 6, 24, 6), color)
+		if r > 0.5:
+			ci.draw_circle(Vector2(x + w * 0.5, y + 30), 5, Color(0.8, 0.6, 1.0, 0.5))
+	ci.draw_rect(Rect2(0, base_y + 40, size.x, size.y), color)

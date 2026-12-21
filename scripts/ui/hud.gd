@@ -15,7 +15,13 @@ var _time := 0.0
 var _banner_title := ""
 var _banner_sub := ""
 var _banner_t := 0.0
+var _banner_len := 2.2
 var _warning_t := 0.0
+## Story card (chapter intro, boss line): title, lines, time left.
+var _story_title := ""
+var _story_lines: Array = []
+var _story_t := 0.0
+var _story_len := 1.0
 var _overlay_title := ""
 var _overlay_sub := ""
 var _overlay_buttons := []     # [id, label, color]
@@ -42,10 +48,19 @@ func register_hit(_damage: int, _crit: bool) -> void:
 	_pop = 1.0
 
 
-func banner(title: String, sub: String) -> void:
+func banner(title: String, sub: String, seconds := 2.2) -> void:
 	_banner_title = title
 	_banner_sub = sub
-	_banner_t = 2.2
+	_banner_t = seconds
+	_banner_len = seconds
+
+
+## Story card under the stage title. Doesn't stop the game; fades out.
+func story(title: String, lines: Array, seconds := 6.5) -> void:
+	_story_title = title
+	_story_lines = lines
+	_story_t = seconds
+	_story_len = seconds
 
 
 func warning() -> void:
@@ -75,6 +90,7 @@ func _process(delta: float) -> void:
 		_hits = 0
 	_pop = maxf(0.0, _pop - dt * 6.0)
 	_banner_t = maxf(0.0, _banner_t - dt)
+	_story_t = maxf(0.0, _story_t - dt)
 	_warning_t = maxf(0.0, _warning_t - dt)
 	if is_instance_valid(player):
 		_hp_trail = move_toward(_hp_trail, player.hp / player.stats.max_hp, dt * 0.5)
@@ -175,7 +191,7 @@ func _on_draw() -> void:
 				_text(pp + Vector2(0, -136), "x%.1f" % sk.charge_power(), 16, col, true, 4)
 
 	# --- Stage label (top center) ---
-	_text(Vector2(vp.x * 0.5, 28), "STAGE %d  ·  %s" % [GameState.stage, EnemyData.theme(GameState.stage).name], 18, Color(1, 1, 1, 0.7), true, 4)
+	_text(Vector2(vp.x * 0.5, 28), "STAGE %d  ·  %s" % [GameState.stage, EnemyData.stage_title(GameState.stage)], 18, Color(1, 1, 1, 0.7), true, 4)
 	if Net.in_room():
 		var col := Color(0.5, 1.0, 0.6, 0.8) if Net.is_coop() else Color(1.0, 0.85, 0.4, 0.8)
 		_text(Vector2(vp.x * 0.5, 50), Net.status_text(), 14, col, true, 3)
@@ -199,12 +215,23 @@ func _on_draw() -> void:
 
 	# --- Banner (wave start, cleared, ...) ---
 	if _banner_t > 0.0:
-		var a := clampf(_banner_t * 2.0, 0.0, 1.0) * clampf((2.2 - _banner_t) * 6.0, 0.0, 1.0)
+		var a := clampf(_banner_t * 2.0, 0.0, 1.0) * clampf((_banner_len - _banner_t) * 6.0, 0.0, 1.0)
 		var y := vp.y * 0.3
 		_canvas.draw_rect(Rect2(0, y - 52, vp.x, 80 if _banner_sub != "" else 64), Color(0, 0, 0, 0.35 * a))
 		_text(Vector2(vp.x * 0.5, y), _banner_title, 44, Color(1, 1, 1, a), true)
 		if _banner_sub != "":
 			_text(Vector2(vp.x * 0.5, y + 22), _banner_sub, 18, Color(1, 0.9, 0.7, a), true, 4)
+
+	# --- Story card ---
+	if _story_t > 0.0 and _overlay_title == "":
+		var a := clampf(_story_t * 1.5, 0.0, 1.0) * clampf((_story_len - _story_t) * 3.0, 0.0, 1.0)
+		var y := vp.y * 0.13 + 30.0
+		var h := 46.0 + 24.0 * _story_lines.size()
+		_canvas.draw_rect(Rect2(vp.x * 0.5 - 320, y - 34, 640, h), Color(0.02, 0.01, 0.06, 0.6 * a))
+		_canvas.draw_rect(Rect2(vp.x * 0.5 - 320, y - 34, 640, 3), Color(0.7, 0.55, 1.0, 0.8 * a))
+		_text(Vector2(vp.x * 0.5, y), _story_title, 26, Color(1.0, 0.88, 0.55, a), true, 5)
+		for i in _story_lines.size():
+			_text(Vector2(vp.x * 0.5, y + 28 + i * 24), String(_story_lines[i]), 17, Color(0.92, 0.9, 1.0, a), true, 4)
 
 	# --- Boss warning ---
 	if _warning_t > 0.0:
@@ -223,14 +250,19 @@ func _on_draw() -> void:
 		var a := 0.6 + 0.4 * sin(_time * 4.0)
 		_text(Vector2(vp.x * 0.5, vp.y * 0.45 + 50), _overlay_sub, 22, Color(1, 1, 1, a), true, 4)
 		_button_rects.clear()
-		var bw := 230.0
 		var gap := 24.0
 		var n := _overlay_buttons.size()
-		var bx := vp.x * 0.5 - (bw * n + gap * (n - 1)) * 0.5
+		# Optional 4th entry: button width (default 230).
+		var total := gap * (n - 1)
+		for b: Array in _overlay_buttons:
+			total += float(b[3]) if b.size() > 3 else 230.0
+		var bx := vp.x * 0.5 - total * 0.5
 		var by := minf(vp.y * 0.45 + 80.0, vp.y - 70.0)
 		for i in n:
 			var b: Array = _overlay_buttons[i]
-			var r := Rect2(bx + i * (bw + gap), by, bw, 54)
+			var bw: float = float(b[3]) if b.size() > 3 else 230.0
+			var r := Rect2(bx, by, bw, 54)
+			bx += bw + gap
 			_button_rects[b[0]] = r
 			var c: Color = b[2]
 			_canvas.draw_rect(r, Color(c, 0.25 if i == 0 else 0.15))

@@ -20,7 +20,7 @@ const TYPES := {
 		"xp": 3,
 	},
 	"archer": {
-		"name": "Schatten-Ninja",
+		"name": "Schattenschütze",
 		"ai": "ranged",
 		"hp": 32, "damage": 7, "speed": 150.0,
 		"attack_range": 560.0, "keep_distance": 330.0, "windup": 0.6, "recover": 1.3,
@@ -30,7 +30,7 @@ const TYPES := {
 		"xp": 4,
 	},
 	"brute": {
-		"name": "Panzer-Marine",
+		"name": "Panzerhüne",
 		"ai": "melee",
 		"hp": 190, "damage": 17, "speed": 85.0,
 		"attack_range": 105.0, "windup": 0.8, "active": 0.16, "recover": 0.9,
@@ -40,7 +40,7 @@ const TYPES := {
 		"xp": 12,
 	},
 	"flyer": {
-		"name": "Fledermaus-Hollow",
+		"name": "Leerenflatterer",
 		"ai": "flyer",
 		"hp": 30, "damage": 9, "speed": 210.0,
 		"attack_range": 300.0, "windup": 0.5, "active": 0.6, "recover": 0.8,
@@ -60,7 +60,7 @@ const TYPES := {
 		"xp": 7,
 	},
 	"bomber": {
-		"name": "Bomben-Pirat",
+		"name": "Flutpirat",
 		"ai": "bomber",
 		"hp": 40, "damage": 13, "speed": 130.0,
 		"attack_range": 520.0, "keep_distance": 280.0, "windup": 0.7, "recover": 1.6,
@@ -70,7 +70,7 @@ const TYPES := {
 		"xp": 6,
 	},
 	"assassin": {
-		"name": "Anbu-Schatten",
+		"name": "Schattenklinge",
 		"ai": "assassin",
 		"hp": 28, "damage": 9, "speed": 270.0,
 		"attack_range": 400.0, "windup": 0.4, "active": 0.35, "recover": 1.0,
@@ -80,7 +80,7 @@ const TYPES := {
 		"xp": 6,
 	},
 	"shaman": {
-		"name": "Geisterpriester",
+		"name": "Leerenpriester",
 		"ai": "shaman",
 		"hp": 42, "damage": 8, "speed": 120.0,
 		"attack_range": 600.0, "keep_distance": 380.0, "windup": 0.8, "recover": 1.8,
@@ -100,7 +100,7 @@ const TYPES := {
 		"xp": 11,
 	},
 	"boss": {
-		"name": "Hollow-Kommandant",
+		"name": "Herold der Leere",
 		"ai": "boss",
 		"hp": 1100, "damage": 14, "speed": 210.0,
 		"attack_range": 120.0, "windup": 0.55, "recover": 0.7,
@@ -128,29 +128,105 @@ const STAGE := {
 }
 
 
-## Look, boss name and boss move set per stage (cycles every 4 stages).
-## Boss attacks (boss.gd): dash, volley, slam, cero (big slow energy ball,
-## jump over it), blink (teleports behind you, then strikes). Listing an
-## attack twice makes it more likely. Palette index
-## matches parallax_background.gd PALETTES.
+## Story regions (docs/STORY.md), one per stage, cycling every 5 stages
+## ("Zyklus"). Look, boss, boss move set and story text per region.
+## Boss attacks (boss.gd): listing an attack twice makes it more likely.
+## Palette index matches parallax_background.gd PALETTES.
 const THEMES := [
-	{"name": "Nachtdorf", "boss": "Arrancar-Kommandant", "skyline": "roofs", "kind": "arrancar",
-	 "title": "Klinge der Leere", "enemy_tint": Color(0.5, 0.2, 0.3), "favored": ["grunt", "archer", "shaman"],
+	{"name": "Ascheheim", "boss": "Vael", "skyline": "roofs", "kind": "arrancar",
+	 "title": "Die Klinge der Leere", "enemy_tint": Color(0.5, 0.2, 0.3), "favored": ["grunt", "archer", "shaman"],
 	 "attacks": ["dash", "volley", "slam", "cero"],
-	 "ground": Color(0.16, 0.12, 0.14), "edge": Color(0.45, 0.32, 0.3), "boss_tint": Color(1, 1, 1)},
-	{"name": "Hafen im Nebel", "boss": "Marine-Vizeadmiral", "skyline": "masts", "kind": "admiral",
-	 "title": "Faust der Gerechtigkeit", "enemy_tint": Color(0.3, 0.45, 0.7), "favored": ["brute", "bomber", "shield"],
+	 "ground": Color(0.16, 0.12, 0.14), "edge": Color(0.45, 0.32, 0.3), "boss_tint": Color(1, 1, 1),
+	 "intro": ["Der Himmel über Aurem ist zerrissen. Leere regnet auf das Nachtdorf.",
+		"Vael, einst ein Wächter wie du, bewacht hier den ersten Siegelstein."],
+	 "waves": ["Masken brechen aus den Hütten!", "Schützen auf den Dächern!", "Die Priester rufen Verstärkung!",
+		"Das Dorf brennt. Halte durch!", "Die letzte Welle vor Vael!"],
+	 "boss_line": "„Auch du wirst eine Maske tragen, Wächter.“"},
+	{"name": "Nebelhafen", "boss": "Korrag", "skyline": "masts", "kind": "admiral",
+	 "title": "Admiral der Flut", "enemy_tint": Color(0.3, 0.45, 0.7), "favored": ["brute", "bomber", "shield"],
 	 "attacks": ["anchor", "cannon", "slam", "summon"],
-	 "ground": Color(0.1, 0.13, 0.17), "edge": Color(0.35, 0.45, 0.5), "boss_tint": Color(0.6, 0.85, 1.0)},
-	{"name": "Wüstenfestung", "boss": "Saiyajin-Krieger", "skyline": "towers", "kind": "saiyan",
-	 "title": "Der Prinz der Wüste", "enemy_tint": Color(0.7, 0.5, 0.25), "favored": ["charger", "shield", "flyer"],
+	 "ground": Color(0.1, 0.13, 0.17), "edge": Color(0.35, 0.45, 0.5), "boss_tint": Color(0.6, 0.85, 1.0),
+	 "intro": ["Im Nebel liegt eine Flotte ohne Gesichter vor Anker.",
+		"Admiral Korrag hält den zweiten Siegelstein im Bauch seines Flaggschiffs."],
+	 "waves": ["Entermannschaft an Land!", "Bomben aus dem Nebel!", "Die Schildwall-Garde rückt vor!",
+		"Der Hafen bebt unter schweren Stiefeln.", "Korrags Leibgarde!"],
+	 "boss_line": "„Die Flut nimmt alles. Auch dich.“"},
+	{"name": "Sonnenfeste", "boss": "Sarukh", "skyline": "towers", "kind": "saiyan",
+	 "title": "Der Sonnenbrecher", "enemy_tint": Color(0.7, 0.5, 0.25), "favored": ["charger", "shield", "flyer"],
 	 "attacks": ["barrage", "rush", "big_bang", "skyfall"],
-	 "ground": Color(0.3, 0.2, 0.12), "edge": Color(0.75, 0.55, 0.3), "boss_tint": Color(1.0, 0.8, 0.45)},
-	{"name": "Waldtempel", "boss": "Akatsuki-Ninja", "skyline": "pines", "kind": "ninja",
-	 "title": "Schatten der roten Wolke", "enemy_tint": Color(0.25, 0.45, 0.3), "favored": ["assassin", "flyer", "archer"],
+	 "ground": Color(0.3, 0.2, 0.12), "edge": Color(0.75, 0.55, 0.3), "boss_tint": Color(1.0, 0.8, 0.45),
+	 "intro": ["Die Wüstenfestung glüht. Sarukh trinkt das Licht der Sonne.",
+		"Der dritte Siegelstein brennt in seiner Faust."],
+	 "waves": ["Bullen stürmen durch das Tor!", "Flatterer aus der Sonne!", "Die Mauern spucken Masken!",
+		"Hitze und Staub. Weiter!", "Sarukhs Wüstengarde!"],
+	 "boss_line": "„Ich habe die Sonne zerbrochen. Was bist du dagegen?“"},
+	{"name": "Waldtempel", "boss": "Ren", "skyline": "pines", "kind": "ninja",
+	 "title": "Herr der roten Schatten", "enemy_tint": Color(0.25, 0.45, 0.3), "favored": ["assassin", "flyer", "archer"],
 	 "attacks": ["blink", "shadow_clones", "fireball", "shuriken"],
-	 "ground": Color(0.1, 0.14, 0.1), "edge": Color(0.35, 0.5, 0.3), "boss_tint": Color(0.6, 1.0, 0.6)},
+	 "ground": Color(0.1, 0.14, 0.1), "edge": Color(0.35, 0.5, 0.3), "boss_tint": Color(0.6, 1.0, 0.6),
+	 "intro": ["Im alten Tempel des Ordens bewegen sich die Schatten von selbst.",
+		"Ren hat seinen Schatten der Leere verkauft. Er hütet den vierten Siegelstein."],
+	 "waves": ["Klingen aus dem Unterholz!", "Pfeile zwischen den Kiefern!", "Die Schatten werden mehr!",
+		"Der Tempel erinnert sich an dich.", "Rens Schattenzirkel!"],
+	 "boss_line": "„Du siehst mich nicht. Du siehst nur meine Schatten.“"},
+	{"name": "Himmelsriss", "boss": "Nihil", "skyline": "ruins", "kind": "nihil",
+	 "title": "Der Leere Kaiser", "enemy_tint": Color(0.45, 0.3, 0.75), "favored": ["assassin", "shaman", "flyer", "brute"],
+	 "attacks": ["blink", "cero", "big_bang", "summon", "skyfall", "volley"],
+	 "ground": Color(0.1, 0.08, 0.16), "edge": Color(0.55, 0.4, 0.85), "boss_tint": Color(0.8, 0.6, 1.0),
+	 "intro": ["Alle vier Siegelsteine leuchten. Ihr steigt in den Riss hinauf.",
+		"Zwischen schwebenden Ruinen wartet der Leere Kaiser."],
+	 "waves": ["Die Leere formt neue Masken!", "Ruinen stürzen, Feinde fallen mit!", "Echos der Herolde!",
+		"Der Riss schreit.", "Nihils Ehrengarde!"],
+	 "boss_line": "„Ich bin das Ende jeder Geschichte.“"},
 ]
+
+const SEAL_STONES := 4
+
+
+## Story cycle (1 = stages 1-5, 2 = 6-10, ...).
+static func cycle(stage: int) -> int:
+	return (maxi(stage, 1) - 1) / THEMES.size() + 1
+
+
+static func region(stage: int) -> int:
+	return (maxi(stage, 1) - 1) % THEMES.size()
+
+
+## "Kapitel 3 · Sonnenfeste" (+ "· Zyklus 2" from the second cycle on).
+static func stage_title(stage: int) -> String:
+	var t := "Kapitel %d · %s" % [region(stage) + 1, theme(stage).name]
+	if cycle(stage) > 1:
+		t += " · Zyklus %d" % cycle(stage)
+	return t
+
+
+## Boss name; from the second cycle on the heralds return as echoes.
+static func boss_name(stage: int) -> String:
+	var n: String = theme(stage).boss
+	if cycle(stage) > 1 and region(stage) < THEMES.size() - 1:
+		return "Echo von " + n
+	return n
+
+
+static func story_intro(stage: int) -> Array:
+	var lines: Array = theme(stage).intro.duplicate()
+	if cycle(stage) > 1:
+		lines[0] = "Zyklus %d: Der Riss ist wieder aufgerissen, stärker als zuvor." % cycle(stage)
+	return lines
+
+
+static func wave_line(stage: int, wave_index: int) -> String:
+	var w: Array = theme(stage).waves
+	return w[clampi(wave_index, 0, w.size() - 1)]
+
+
+## Line under "STAGE N GESCHAFFT".
+static func victory_line(stage: int) -> String:
+	var r := region(stage)
+	if r == THEMES.size() - 1:
+		return "Nihil ist in den Riss zurückgeworfen ... vorerst."
+	return "Siegelstein %d/%d zurückerobert" % [r + 1, SEAL_STONES]
+
 
 ## Stage 1 platforms (hand-made). Later stages are generated.
 const STAGE1_PLATFORMS := [

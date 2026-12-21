@@ -15,7 +15,7 @@ extends Node
 
 const DIR := "res://assets/music/"
 ## One track per stage theme, same order as EnemyData.THEMES.
-const STAGE_TRACKS := ["village", "harbor", "desert", "forest"]
+const STAGE_TRACKS := ["village", "harbor", "desert", "forest", "rift"]
 
 ## Music sits under the sound effects.
 const VOLUME_DB := -9.0

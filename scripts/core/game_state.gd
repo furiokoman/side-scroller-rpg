@@ -64,7 +64,7 @@ func checkpoint() -> int:
 ## at a checkpoint (see checkpoint()).
 func new_run(start_stage := 1) -> void:
 	best_stage = maxi(best_stage, stage)
-	stage = clampi(start_stage, 1, checkpoint())
+	stage = clampi(start_stage, 1, best_stage)
 	kills = 0
 	runs += 1
 	save_progress()
