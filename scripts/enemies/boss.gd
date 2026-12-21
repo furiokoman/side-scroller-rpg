@@ -22,7 +22,16 @@ extends Enemy
 ##   shadow_clones: two fragile clones join the fight
 ##   fireball: giant fire ball along the ground, leaves burning ground
 ##   shuriken: giant boomerang shuriken (jump or dash through it)
-## Below 50 % HP it enters phase 2: faster, more orbs, red aura.
+##   pillars: void pillars erupt one after another toward you (keep moving)
+##   beam   : charges a beam across the whole arena at knee height (jump);
+##            in phase 3 a second, high beam follows (stay on the ground)
+##   fan    : spread of kunai aimed at you (dash through or find a gap)
+##   tide   : giant wave rolling along the ground (jump over it)
+##   triple_dash: three dashes in a row, turning toward you each time
+## Below 50 % HP it enters phase 2: faster, more shots, red aura, and the
+## extra moves of its theme (attacks2). Below 25 % phase 3 ("Leerenform"):
+## even faster, short recovery, black aura. Windups get shorter with the
+## stage; echo bosses of later cycles know every move from the start.
 
 signal phase_changed(phase: int)
 
@@ -30,6 +39,8 @@ const ATTACKS := ["dash", "volley", "slam"]
 
 ## Move set of this boss (set by the stage director from the theme).
 var attacks: Array = ATTACKS
+## Extra moves unlocked in phase 2.
+var attacks2: Array = []
 ## Archetype (look, size, speed) and title shown in the intro.
 var kind := "arrancar"
 var title := ""
@@ -52,6 +63,9 @@ var _shots_left := 0
 var _shot_timer := 0.0
 var _last_attack := ""
 var _airborne := false
+var _dashes := 0
+## Windup multiplier: bosses of later stages telegraph for less time.
+var _windup_k := 1.0
 
 
 func _ready() -> void:
@@ -60,9 +74,10 @@ func _ready() -> void:
 	var k: Dictionary = KINDS.get(kind, KINDS.arrancar)
 	var d: Dictionary = data.duplicate(true)
 	d.size = k.size
-	d.hp = float(d.hp) * float(k.hp)
+	d.hp = float(d.hp) * float(k.hp) * 1.25
 	d.speed = k.speed
 	data = d
+	_windup_k = maxf(0.65, 1.0 - 0.035 * float(GameState.stage - 1))
 	super._ready()
 	_set_ai(AI.IDLE)
 
@@ -91,7 +106,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _speed_mult() -> float:
-	return 1.3 if phase == 2 else 1.0
+	return [1.0, 1.0, 1.3, 1.5][clampi(phase, 0, 3)]
+
+
+func _windup_time() -> float:
+	return data.windup * _windup_k / _speed_mult()
 
 
 func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
@@ -102,9 +121,18 @@ func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 		phase = 2
 		_flash = 0.4
 		GameFeel.shake(12.0)
+		for a in attacks2:
+			if not attacks.has(a):
+				attacks = attacks + [a]
 		phase_changed.emit(2)
 		if kind == "ninja" and is_instance_valid(get_parent()) and get_parent().has_method("spawn_minion"):
 			_shadow_clones(3)
+	elif phase == 2 and hp > 0.0 and hp < max_hp * 0.25:
+		phase = 3
+		_flash = 0.6
+		GameFeel.shake(16.0)
+		Sfx.play("warning", 0.6)
+		phase_changed.emit(3)
 
 
 func _think(delta: float) -> void:
@@ -130,13 +158,13 @@ func _think(delta: float) -> void:
 				_pick_attack(dist)
 		AI.WINDUP:
 			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
-			if _t >= data.windup / _speed_mult():
+			if _t >= _windup_time():
 				_begin_attack(dx)
 		AI.ATTACK:
 			_run_attack(delta)
 		AI.RECOVER:
 			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
-			if _t >= data.recover / _speed_mult():
+			if _t >= data.recover / _speed_mult() * (0.5 if phase == 3 else 1.0):
 				_set_ai(AI.IDLE)
 		_:
 			_set_ai(AI.IDLE)
@@ -147,7 +175,7 @@ func _pick_attack(dist: float) -> void:
 	while options.size() > 1 and options.has(_last_attack):
 		options.erase(_last_attack)   # never the same attack twice in a row
 	if dist > 450.0 and options.size() > 1:
-		for close_only in ["slam", "rush"]:
+		for close_only in ["slam", "rush", "fan"]:
 			while options.has(close_only) and options.size() > 1:
 				options.erase(close_only)
 	# Don't flood the arena with helpers.
@@ -265,6 +293,81 @@ func _begin_attack(dx: float) -> void:
 			p.lifetime = 3.0
 			p.scale_k = 1.7
 			Sfx.play("swing", 0.4)
+		"pillars":
+			Sfx.play("warning", 1.1)
+			var n: int = [4, 4, 6, 8][phase]
+			var step := 140.0
+			for i in n:
+				var x: float = global_position.x + facing * (110.0 + i * step)
+				if x < arena.x + 30.0 or x > arena.y - 30.0:
+					break
+				_pillar(x, 0.6 / _speed_mult() + i * 0.11)
+			if phase >= 2:
+				# One more right where the target stands.
+				_pillar(clampf(player.global_position.x, arena.x + 30.0, arena.y - 30.0), 0.75 / _speed_mult())
+		"beam":
+			Sfx.play("beam", 0.4)
+			GameFeel.shake(5.0)
+			_beam(-30.0, 0.75 / _speed_mult())
+			if phase == 3:
+				_beam(-150.0, 1.45 / _speed_mult())
+		"fan":
+			_shots_left = 1 if phase == 1 else 2
+			_shot_timer = 0.0
+		"tide":
+			Sfx.play("explosion", 0.4)
+			GameFeel.shake(6.0)
+			_tide(global_position.x + facing * 50.0, facing)
+			if phase >= 2:
+				var far: float = arena.y - 20.0 if facing < 0.0 else arena.x + 20.0
+				_tide(far, facing)   # second wave from behind: jump twice
+		"triple_dash":
+			_dashes = 0
+			_attack_hit = false
+			velocity = Vector2.ZERO
+
+
+func _pillar(x: float, arm_time: float) -> void:
+	var p := EnemyProjectile.new()
+	p.style = "pillar"
+	p.arm = arm_time
+	p.lifetime = arm_time + 0.45
+	p.persistent = true
+	p.hit_every = 1.0
+	p.damage = int(round(damage() * 1.3))
+	p.knockback = Vector2(200, -650)
+	p.position = Vector2(x, 0.0)
+	get_parent().add_child(p)
+
+
+func _beam(height: float, arm_time: float) -> void:
+	var p := EnemyProjectile.new()
+	p.style = "beam"
+	p.arm = arm_time
+	p.lifetime = arm_time + 0.4
+	p.persistent = true
+	p.hit_every = 1.0
+	p.beam_dir = facing
+	var edge: float = arena.y if facing > 0.0 else arena.x
+	var reach := absf(edge - global_position.x)
+	p.scale_k = clampf(reach / 1000.0, 0.3, 3.0) if is_finite(reach) else 1.6
+	p.damage = int(round(damage() * 1.5))
+	p.knockback = Vector2(facing * 450.0, -300.0)
+	p.position = global_position + Vector2(facing * 40.0, height)
+	get_parent().add_child(p)
+
+
+func _tide(x: float, dir: float) -> void:
+	var p := EnemyProjectile.new()
+	p.style = "tide"
+	p.scale_k = 2.0
+	p.velocity = Vector2(dir * 420.0 * _speed_mult(), 0.0)
+	var width: float = arena.y - arena.x if is_finite(arena.y - arena.x) else 1600.0
+	p.lifetime = width / absf(p.velocity.x) + 0.3
+	p.damage = int(round(damage() * 1.2))
+	p.knockback = Vector2(dir * 420.0, -420.0)
+	p.position = Vector2(x, 0.0)
+	get_parent().add_child(p)
 
 
 func _minions_alive() -> int:
@@ -289,10 +392,50 @@ func _shadow_clones(n: int) -> void:
 
 func _run_attack(delta: float) -> void:
 	match _attack:
-		"anchor", "summon", "big_bang", "fireball", "shuriken", "shadow_clones":
+		"anchor", "summon", "big_bang", "fireball", "shuriken", "shadow_clones", "pillars", "tide":
 			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 			if _t > (1.1 if _attack == "anchor" else 0.6):
 				_set_ai(AI.RECOVER)
+		"beam":
+			velocity.x = 0.0
+			if _t > (2.0 if phase == 3 else 1.3) / _speed_mult():
+				_set_ai(AI.RECOVER)
+		"fan":
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			_shot_timer -= delta
+			if _shots_left > 0 and _shot_timer <= 0.0:
+				var origin: Vector2 = global_position + Vector2(facing * 30.0, -80.0)
+				var aim: Vector2 = (player.global_position + Vector2(0, -40) - origin).normalized()
+				var n: int = [5, 5, 7, 9][phase]
+				var spread := 0.9
+				# Alternate salvos are offset so the gaps move.
+				var off := 0.0 if _shots_left % 2 == 1 else spread / float(n - 1) * 0.5
+				for i in n:
+					var ang := -spread * 0.5 + spread * float(i) / float(n - 1) + off
+					var p = _shoot(aim.rotated(ang), 560.0 * _speed_mult(), -80.0, "kunai")
+					p.damage = maxi(1, int(round(damage() * 0.6)))
+				Sfx.play("swing", 1.3)
+				_shots_left -= 1
+				_shot_timer = 0.45 / _speed_mult()
+			if _shots_left == 0 and _shot_timer <= 0.0:
+				_set_ai(AI.RECOVER)
+		"triple_dash":
+			# 3 segments: short aim pause (telegraph), then a fast dash.
+			var seg := 0.62 / _speed_mult()
+			var i := int(_t / seg)
+			var tt := fmod(_t, seg)
+			if i >= 3:
+				_set_ai(AI.RECOVER)
+			elif tt < 0.2 / _speed_mult():
+				velocity.x = move_toward(velocity.x, 0.0, FRICTION * 3.0 * delta)
+				facing = signf(player.global_position.x - global_position.x) if player.global_position.x != global_position.x else facing
+			else:
+				if _dashes <= i:
+					_dashes = i + 1
+					_attack_hit = false
+					velocity.x = facing * 1050.0 * _speed_mult()
+					Sfx.play("dash", 0.6 + 0.1 * i)
+				_contact_damage()
 		"cannon":
 			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 			if _t > 1.2:
@@ -449,11 +592,20 @@ func _draw() -> void:
 	var aura_col: Color = aura_base.get(kind, Color(0.5, 0.2, 0.9))
 	if phase == 2:
 		aura_col = Color(1.0, 0.85, 0.2) if kind == "saiyan" else Color(0.9, 0.1, 0.3)
-	var aura_strength := 0.15 + (0.15 if phase == 2 else 0.0) + (0.25 if ai == AI.WINDUP else 0.0)
+	elif phase >= 3:
+		aura_col = Color(0.08, 0.0, 0.12)
+	var aura_strength := 0.15 + (0.15 if phase >= 2 else 0.0) + (0.25 if phase >= 3 else 0.0) + (0.25 if ai == AI.WINDUP else 0.0)
 	for i in 3:
 		var r: float = data.size.y * 0.5 + i * 14.0 + sin(_anim * 8.0 + i) * 6.0
 		draw_circle(Vector2(0, -data.size.y * 0.55), r, Color(aura_col, aura_strength * a / (i + 1)))
 
+	if phase >= 3:
+		# Leerenform: void flames lick upward around the body.
+		for i in 7:
+			var x: float = (i - 3) * data.size.x * 0.22
+			var h: float = data.size.y * (0.55 + 0.25 * sin(_anim * 9.0 + i * 1.3))
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 12, 0), Vector2(x + 12, 0), Vector2(x + sin(_anim * 6.0 + i) * 10.0, -h)]),
+				Color(0.45, 0.1, 0.8, 0.35 * a))
 	match kind:
 		"admiral":
 			_draw_admiral(f, breathe, white, a)
@@ -468,7 +620,7 @@ func _draw() -> void:
 
 	# Telegraph
 	if ai == AI.WINDUP:
-		var k := clampf(_t / (data.windup / _speed_mult()), 0.0, 1.0)
+		var k := clampf(_t / _windup_time(), 0.0, 1.0)
 		var top := Vector2(0, -data.size.y - 50)
 		draw_circle(top, 12.0 + 6.0 * k, Color(1.0, 0.3, 0.2, 0.3 + 0.5 * k))
 		draw_string(ThemeDB.fallback_font, top + Vector2(-5, 8), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)

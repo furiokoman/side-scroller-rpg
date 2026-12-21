@@ -217,7 +217,12 @@ func _on_boss_spawned(boss: Enemy) -> void:
 	_set_mode(GameMode.PLAYING)
 	hud.boss = boss
 	hud.banner(boss.display_name.to_upper(), boss.title + "  ·  " + String(EnemyData.theme(GameState.stage).get("boss_line", "")), 4.0)
-	boss.phase_changed.connect(func(_p: int) -> void: hud.banner("PHASE 2", "Er wird wütend!"))
+	boss.phase_changed.connect(func(p: int) -> void:
+		if p >= 3:
+			var sub := "Nihil zeigt seine wahre Gestalt!" if boss.get("kind") == "nihil" else "Die Leere übernimmt " + boss.display_name + "!"
+			hud.banner("LEERENFORM", sub, 3.0)
+		else:
+			hud.banner("PHASE 2", boss.display_name + " wird wütend!"))
 
 
 func _on_boss_defeated() -> void:
