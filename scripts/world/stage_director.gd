@@ -39,15 +39,21 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if delta <= 0.0 or not is_instance_valid(player):
 		return
+	if Net.is_guest():
+		return   # co-op: the host runs waves and bosses, we mirror them
 	var waves: Array = _layout.waves
+	# Co-op: whoever is further ahead triggers the next wave.
+	var lead_x: float = player.global_position.x
+	for r in get_tree().get_nodes_in_group("remote_player"):
+		lead_x = maxf(lead_x, r.global_position.x)
 
 	# Trigger the next wave / boss when the player reaches its position.
 	if not _in_arena:
 		if _next_wave < waves.size():
 			var w: Dictionary = waves[_next_wave]
-			if player.global_position.x >= w.at:
+			if lead_x >= w.at:
 				_start_wave(_next_wave)
-		elif not _boss_started and player.global_position.x >= _layout.boss_at:
+		elif not _boss_started and lead_x >= _layout.boss_at:
 			_start_boss()
 
 	# Staggered spawning
@@ -144,8 +150,8 @@ func spawn_minion(key: String, x: float, hp_mult := 1.0) -> Enemy:
 func _on_enemy_died(e: Enemy) -> void:
 	_alive.erase(e)
 	enemy_killed.emit(e)
-	# Boss down: its summons vanish with it.
-	if e.type_key == "boss":
+	# Boss down: its summons vanish with it (the host's kills reach the guest).
+	if e.type_key == "boss" and not e.net_puppet:
 		for other in _alive.duplicate():
 			if is_instance_valid(other) and other.ai != other.AI.DEAD:
 				other.take_hit(int(other.hp) + 1, Vector2(0, -200), false)
@@ -159,14 +165,17 @@ func alive_count() -> int:
 # Arena lock
 # ---------------------------------------------------------------------------
 
-func _lock_arena(center: float) -> void:
+func _lock_arena(center: float, half := -1.0) -> void:
+	_unlock_walls()
 	_in_arena = true
 	_arena_center = center
 	var view_half := 640.0
 	if camera:
 		view_half = get_viewport_rect().size.x / camera.zoom.x * 0.5
 	# The whole arena fits on screen, so you always see every enemy.
-	_arena_half = view_half - 30.0
+	_arena_half = view_half - 30.0 if half <= 0.0 else half
+	if Net.is_host() and Net.coop:
+		Net.coop.host_event({"t": "arena", "c": [_arena_center, _arena_half]})
 	for x in [center - _arena_half, center + _arena_half]:
 		var wall := StaticBody2D.new()
 		wall.collision_layer = ARENA_WALL_LAYER
@@ -186,12 +195,43 @@ func _lock_arena(center: float) -> void:
 
 func _unlock_arena() -> void:
 	_in_arena = false
-	for w in _walls:
-		w.queue_free()
-	_walls.clear()
+	_unlock_walls()
+	if Net.is_host() and Net.coop:
+		Net.coop.host_event({"t": "arena", "c": []})
 	if camera:
 		camera.clamp_x = Vector2(-INF, INF)
 	queue_redraw()
+
+
+func _unlock_walls() -> void:
+	for w in _walls:
+		w.queue_free()
+	_walls.clear()
+
+
+# ---------------------------------------------------------------------------
+# Online co-op
+# ---------------------------------------------------------------------------
+
+## [center, half] of the locked arena, [] when free.
+func net_arena() -> Array:
+	return [_arena_center, _arena_half] if _in_arena else []
+
+
+## Guest: walls as the host has them.
+func net_set_arena(a: Array) -> void:
+	if a.size() >= 2:
+		_lock_arena(float(a[0]), float(a[1]))
+	elif _in_arena:
+		_unlock_arena()
+
+
+## Guest: a mirrored enemy (coop.gd creates it from the host's snapshot).
+func add_puppet(e: Enemy) -> void:
+	if _in_arena:
+		e.arena = Vector2(_arena_center - _arena_half, _arena_center + _arena_half)
+	e.died.connect(_on_enemy_died)
+	add_child(e)
 
 
 func _draw() -> void:

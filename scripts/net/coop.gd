@@ -1,0 +1,337 @@
+extends Node
+## Online co-op sync, one per stage scene (main.gd adds it).
+##
+## Who simulates what:
+##   * every player simulates their OWN character and sends its state
+##     ("p", 20 x/s); the partner shows it as a puppet Player.
+##   * the HOST (player 1) runs waves, enemies, bosses and enemy projectiles
+##     and sends snapshots ("snap", 15 x/s); the GUEST shows puppets.
+##   * the guest's hits on puppets go to the host ("hit"), skill side effects
+##     too ("eff": stun / slow / guard break, "refl": reflected projectile).
+##   * enemies hitting the guest's puppet on the host -> "hurt" to the guest,
+##     who applies it with their own dodge / armor.
+##   * kills -> "kill": the guest plays the death and gets the XP itself.
+##   * skill visuals of the partner -> "fx" (drawn only, no damage).
+##   * arena walls / banners / boss warning -> "arena", "banner", "bwarn".
+## Each player keeps their own progress (level, tree, mastery).
+
+const PlayerScene := preload("res://scenes/player.tscn")
+const EnemyScript := preload("res://scripts/enemies/enemy.gd")
+const BossScript := preload("res://scripts/enemies/boss.gd")
+const EnemyProjectile := preload("res://scripts/enemies/enemy_projectile.gd")
+const PlayerProjectile := preload("res://scripts/player/player_projectile.gd")
+const BeamFx := preload("res://scripts/fx/beam_fx.gd")
+const RingFx := preload("res://scripts/fx/ring_fx.gd")
+const FusionOrb := preload("res://scripts/player/fusion_orb.gd")
+
+const SEND_PLAYER_EVERY := 0.05
+const SEND_SNAP_EVERY := 1.0 / 15.0
+
+var main            # main.gd
+var remote: Node2D  # the partner's puppet Player (null when alone)
+
+var _send_p := 0.0
+var _send_snap := 0.0
+var _enemies := {}       # guest: net_id -> puppet Enemy
+var _projectiles := {}   # guest: net_id -> puppet projectile
+var _welcomed := false
+
+
+func _ready() -> void:
+	Net.coop = self
+	Net.message.connect(_on_message)
+	Net.partner_changed.connect(_on_partner_changed)
+	if Net.is_coop():
+		_hello()
+
+
+func _exit_tree() -> void:
+	if Net.message.is_connected(_on_message):
+		Net.message.disconnect(_on_message)
+	if Net.partner_changed.is_connected(_on_partner_changed):
+		Net.partner_changed.disconnect(_on_partner_changed)
+
+
+func _hello() -> void:
+	Net.send({"t": "hello", "stage": GameState.stage, "x": main.player.global_position.x})
+
+
+func _on_partner_changed(present: bool) -> void:
+	if present:
+		main.hud.banner("MITSPIELER DA", "Koop läuft  ·  Raum %s" % Net.code)
+		Sfx.play("levelup", 1.2)
+		_hello()
+	else:
+		if is_instance_valid(remote):
+			remote.queue_free()
+		remote = null
+		main.hud.banner("MITSPIELER WEG", "Du spielst allein weiter")
+		if Net.spieler == 2:
+			# The host ran the stage; start it again on our own.
+			main.restart_stage_solo()
+
+
+func _physics_process(delta: float) -> void:
+	if not Net.is_coop():
+		return
+	_send_p -= delta
+	if _send_p <= 0.0 and is_instance_valid(main.player):
+		_send_p = SEND_PLAYER_EVERY
+		Net.send(main.player.net_state())
+	if Net.is_host():
+		_send_snap -= delta
+		if _send_snap <= 0.0:
+			_send_snap = SEND_SNAP_EVERY
+			_send_snapshot()
+	else:
+		_expire_puppets()
+
+
+# ---------------------------------------------------------------------------
+# Host -> guest
+# ---------------------------------------------------------------------------
+
+func _send_snapshot() -> void:
+	var es := []
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e is Enemy and e.ai != e.AI.DEAD and not e.net_puppet:
+			es.append(e.net_state())
+	var ps := []
+	for p in get_tree().get_nodes_in_group("enemy_projectiles"):
+		if "net_puppet" in p and not p.net_puppet:
+			ps.append(p.net_state())
+	Net.send({"t": "snap", "e": es, "p": ps})
+
+
+## Called by the director / main on the host.
+func host_event(msg: Dictionary) -> void:
+	if Net.is_host():
+		Net.send(msg)
+
+
+func on_enemy_killed(e: Enemy) -> void:
+	if Net.is_host() and not e.net_puppet:
+		Net.send({"t": "kill", "id": e.net_id, "kx": e.velocity.x, "ky": e.velocity.y})
+
+
+# ---------------------------------------------------------------------------
+# Messages
+# ---------------------------------------------------------------------------
+
+func _on_message(m: Dictionary) -> void:
+	match String(m.get("t", "")):
+		"p":
+			_on_partner_state(m)
+		"hello":
+			if Net.is_host():
+				Net.send({"t": "welcome", "stage": GameState.stage, "x": main.player.global_position.x,
+					"arena": main.director.net_arena()})
+			elif not _welcomed:
+				_hello()
+		"welcome":
+			_welcomed = true
+			if Net.is_guest():
+				var st := int(m.get("stage", GameState.stage))
+				if st != GameState.stage:
+					main.join_stage(st)
+					return
+				var hx := float(m.get("x", 0.0))
+				if absf(hx - main.player.global_position.x) > 900.0:
+					main.player.global_position = Vector2(hx - 80.0, -40.0)
+				main.director.net_set_arena(m.get("arena", []))
+		"snap":
+			if Net.is_guest():
+				_apply_snapshot(m)
+		"hit":
+			if Net.is_host():
+				var e := _host_enemy(int(m.get("id", 0)))
+				if e:
+					e.take_hit(int(m.get("a", 0)), Vector2(float(m.get("kx", 0)), float(m.get("ky", 0))), bool(m.get("c", false)))
+		"eff":
+			if Net.is_host():
+				var e := _host_enemy(int(m.get("id", 0)))
+				var k := String(m.get("k", ""))
+				if e and k in ["stunned", "slowed", "guard_broken"]:
+					e.set(k, maxf(float(e.get(k)), float(m.get("v", 0.0))))
+		"refl":
+			if Net.is_host():
+				for p in get_tree().get_nodes_in_group("enemy_projectiles"):
+					if "net_id" in p and p.net_id == int(m.get("id", 0)):
+						p.reflect()
+		"hurt":
+			main.player.take_hit(int(m.get("a", 0)), Vector2(float(m.get("kx", 0)), float(m.get("ky", 0))))
+		"kill":
+			if Net.is_guest():
+				var e: Enemy = _enemies.get(int(m.get("id", 0)))
+				if is_instance_valid(e):
+					e.net_kill(Vector2(float(m.get("kx", 0)), float(m.get("ky", 0))))
+				_enemies.erase(int(m.get("id", 0)))
+		"arena":
+			if Net.is_guest():
+				main.director.net_set_arena(m.get("c", []))
+		"banner":
+			if Net.is_guest():
+				main.hud.banner(String(m.get("a", "")), String(m.get("b", "")))
+		"bwarn":
+			if Net.is_guest():
+				main.on_boss_warning_remote()
+		"next":
+			if Net.is_guest():
+				main.next_stage_remote()
+		"wclear":
+			if Net.is_guest():
+				main.on_wave_cleared_remote()
+		"fx":
+			_on_fx(m)
+		"revive":
+			if is_instance_valid(remote):
+				remote.global_position = Vector2(float(m.get("x", 0)), float(m.get("y", 0)))
+
+
+func _on_partner_state(m: Dictionary) -> void:
+	if not is_instance_valid(remote):
+		remote = PlayerScene.instantiate()
+		remote.puppet = true
+		remote.position = Vector2(float(m.get("x", 0)), float(m.get("y", 0)))
+		main.add_child(remote)
+	remote.net_apply(m)
+
+
+func _host_enemy(id: int) -> Enemy:
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e is Enemy and e.net_id == id and e.ai != e.AI.DEAD:
+			return e
+	return null
+
+
+# ---------------------------------------------------------------------------
+# Guest: mirror the host's enemies and projectiles
+# ---------------------------------------------------------------------------
+
+func _apply_snapshot(m: Dictionary) -> void:
+	for d in m.get("e", []):
+		var id := int(d.get("id", 0))
+		var e: Enemy = _enemies.get(id)
+		if not is_instance_valid(e):
+			e = _spawn_puppet(d)
+			if e == null:
+				continue
+		e.net_apply(d)
+	var seen := {}
+	for d in m.get("p", []):
+		var id := int(d.get("id", 0))
+		seen[id] = true
+		var p = _projectiles.get(id)
+		if not is_instance_valid(p):
+			p = EnemyProjectile.new()
+			p.net_puppet = true
+			p.net_id = id
+			p.style = String(d.get("s", "kunai"))
+			p.scale_k = float(d.get("k", 1.0))
+			p.blast_radius = float(d.get("b", 0.0))
+			p.lifetime = 999.0
+			p.position = Vector2(float(d.x), float(d.y))
+			main.fx.add_child(p)
+			_projectiles[id] = p
+		p.net_apply(d)
+	# Projectiles the host no longer has are gone (hit or expired).
+	for id in _projectiles.keys():
+		if not seen.has(id):
+			var p = _projectiles[id]
+			if is_instance_valid(p):
+				if p.blast_radius > 0.0:
+					var ring := RingFx.new()
+					ring.position = p.global_position
+					ring.radius = p.blast_radius
+					ring.color = Color(1.0, 0.55, 0.2)
+					main.fx.add_child(ring)
+				p.queue_free()
+			_projectiles.erase(id)
+
+
+func _spawn_puppet(d: Dictionary) -> Enemy:
+	var key := String(d.get("k", "grunt"))
+	if not EnemyData.TYPES.has(key):
+		return null
+	var e: Enemy
+	if key == "boss":
+		var th := EnemyData.theme(GameState.stage)
+		e = BossScript.new()
+		e.setup("boss", float(d.get("lm", 1.0)))
+		e.display_name = th.boss
+		e.kind = String(d.get("bk", th.get("kind", "arrancar")))
+		e.title = th.get("title", "")
+	else:
+		e = EnemyScript.new()
+		e.setup(key, float(d.get("lm", 1.0)))
+		e.theme_tint = EnemyData.theme(GameState.stage).get("enemy_tint", Color(0, 0, 0, 0))
+		if String(d.get("e", "")) != "":
+			e.make_elite(String(d.e))
+	e.net_puppet = true
+	e.net_id = int(d.get("id", 0))
+	e.position = Vector2(float(d.x), float(d.y))
+	main.director.add_puppet(e)
+	_enemies[e.net_id] = e
+	if key == "boss":
+		main.on_boss_spawned_remote(e)
+	return e
+
+
+## Safety net: a puppet the host hasn't mentioned for 1.5 s is gone.
+func _expire_puppets() -> void:
+	for id in _enemies.keys():
+		var e: Enemy = _enemies[id]
+		if not is_instance_valid(e):
+			_enemies.erase(id)
+		elif e.ai != e.AI.DEAD and e._net_seen > 1.5:
+			e.queue_free()
+			_enemies.erase(id)
+
+
+# ---------------------------------------------------------------------------
+# Skill visuals of the partner (no damage on this side)
+# ---------------------------------------------------------------------------
+
+## Local player used a skill: show it on the partner's screen too.
+func send_fx(d: Dictionary) -> void:
+	if Net.is_coop():
+		d["t"] = "fx"
+		Net.send(d)
+
+
+func _on_fx(m: Dictionary) -> void:
+	var pos := Vector2(float(m.get("x", 0)), float(m.get("y", 0)))
+	match String(m.get("k", "")):
+		"proj":
+			var p := PlayerProjectile.new()
+			p.style = String(m.get("s", "shot"))
+			p.position = pos
+			p.velocity = Vector2(float(m.get("vx", 0)), float(m.get("vy", 0)))
+			p.lifetime = float(m.get("l", 1.0))
+			p.pierce = true
+			main.fx.add_child(p)   # player = null: drawn only
+		"beam":
+			var b := BeamFx.new()
+			b.position = pos
+			b.facing = float(m.get("f", 1.0))
+			b.length = float(m.get("len", 900.0))
+			b.height = float(m.get("h", 60.0))
+			b.color = Color.html(String(m.get("c", "66ccff")))
+			b.core = Color.html(String(m.get("cc", "ffffff")))
+			main.fx.add_child(b)
+			Sfx.play("beam", 1.1)
+		"ring":
+			var r := RingFx.new()
+			r.position = pos
+			r.radius = float(m.get("r", 100.0))
+			r.color = Color.html(String(m.get("c", "ffcc55")))
+			r.thick = bool(m.get("th", false))
+			main.fx.add_child(r)
+		"orb":
+			var o := FusionOrb.new()
+			o.parts = m.get("parts", ["getsuga", "kamehameha"])
+			o.position = pos
+			o.velocity = Vector2(float(m.get("vx", 0)), 0)
+			o.split = bool(m.get("sp", false))
+			o.lifetime = float(m.get("l", 1.3))
+			main.fx.add_child(o)   # player = null: drawn only

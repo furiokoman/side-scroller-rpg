@@ -89,6 +89,20 @@ numpy, scipy und ffmpeg) und als fertige OGG-Loops im Repo, damit das Handy
 zur Laufzeit nichts berechnen muss. Neue Kulisse: Funktion im Skript ergänzen,
 Namen in `Music.STAGE_TRACKS` eintragen.
 
+## Koop zu zweit (online)
+
+Titel → **Mit Freund spielen** (Taste C) → **Link teilen**. Der Freund öffnet den Link
+(`...?raum=CODE`) und landet direkt im selben Spiel. Läuft über einen kleinen Relay-Server
+(`wss://spiel.tail2d6d06.ts.net/ws`, akzeptiert nur Seiten von furiokoman.github.io).
+
+- Jeder steuert seine eigene Figur lokal; der Partner wird interpoliert angezeigt (blaue Haare).
+- Spieler 1 (Gastgeber) simuliert die Gegner und schickt 15 Snapshots pro Sekunde.
+  Treffer des Gasts gehen als Nachricht an den Gastgeber (~0,3 s Verzögerung über Handynetz).
+- Jeder behält seinen eigenen Fortschritt (Level, Skillbaum, Speicherstand). XP gibt es für jeden Kill.
+- Kein Game Over: wer fällt, steht nach 4 s neben dem Partner mit halben HP wieder auf.
+- Der Gastgeber entscheidet über die nächste Stage. Menü und Skillbaum pausieren im Koop nicht die Welt.
+- Code: `scripts/core/net.gd` (Autoload `Net`), `scripts/net/coop.gd` (Sync pro Stage).
+
 ## Fortschritt
 
 Level, Skillpunkte und Skillbaum bleiben erhalten, wenn du stirbst: du bist im nächsten Run

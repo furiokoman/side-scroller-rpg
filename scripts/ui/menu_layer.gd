@@ -10,8 +10,12 @@ signal restart_pressed
 signal pause_requested
 signal tree_requested
 signal wipe_pressed
+signal coop_host_pressed
+signal coop_leave_pressed
 
-var screen := ""            # "", "title", "pause"
+var screen := ""            # "", "title", "pause", "coop"
+var _coop_from := "title"   # where the coop screen was opened from
+var _shared_t := 0.0
 var _t := 0.0
 var _canvas: Control
 var _wipe_armed := 0.0       # >0: next tap on "wipe" really deletes
@@ -30,6 +34,8 @@ func _ready() -> void:
 
 
 func open(which: String) -> void:
+	if which == "coop" and screen != "coop":
+		_coop_from = screen if screen != "" else "title"
 	screen = which
 	_t = 0.0
 
@@ -40,6 +46,7 @@ func close() -> void:
 
 func _process(delta: float) -> void:
 	_wipe_armed = maxf(0.0, _wipe_armed - delta)
+	_shared_t = maxf(0.0, _shared_t - delta)
 	_t += delta
 	_canvas.queue_redraw()
 
@@ -55,6 +62,14 @@ func _input(event: InputEvent) -> void:
 		"title":
 			if _t < 0.3:
 				return
+			if tap_pos.x >= 0.0 and _buttons.has("coop") and _buttons["coop"].has_point(tap_pos):
+				get_viewport().set_input_as_handled()
+				_press("coop")
+				return
+			if event is InputEventKey and event.pressed and event.physical_keycode == KEY_C:
+				get_viewport().set_input_as_handled()
+				_press("coop")
+				return
 			var go: bool = tap_pos.x >= 0.0 or event.is_action_pressed("attack") or event.is_action_pressed("jump") \
 				or (event is InputEventKey and event.pressed and event.physical_keycode == KEY_ENTER)
 			if go:
@@ -67,6 +82,23 @@ func _input(event: InputEvent) -> void:
 				return
 			if event is InputEventKey and event.pressed and event.physical_keycode == KEY_M:
 				Sfx.toggle_mute()
+			if tap_pos.x >= 0.0:
+				for id: String in _buttons:
+					if _buttons[id].has_point(tap_pos):
+						get_viewport().set_input_as_handled()
+						_press(id)
+						return
+		"coop":
+			if _t < 0.2:
+				return
+			if event.is_action_pressed("pause"):
+				get_viewport().set_input_as_handled()
+				_press("coop_back")
+				return
+			if event is InputEventKey and event.pressed and event.physical_keycode == KEY_ENTER and Net.in_room():
+				get_viewport().set_input_as_handled()
+				_press("coop_go")
+				return
 			if tap_pos.x >= 0.0:
 				for id: String in _buttons:
 					if _buttons[id].has_point(tap_pos):
@@ -90,6 +122,28 @@ func _press(id: String) -> void:
 			Sfx.toggle_mute()
 		"tree":
 			tree_requested.emit()
+		"coop":
+			if not Net.in_room() and Net.state != Net.State.CONNECTING:
+				coop_host_pressed.emit()
+			open("coop")
+		"coop_share":
+			_share()
+		"coop_go":
+			if _coop_from == "title":
+				start_pressed.emit()
+			else:
+				resume_pressed.emit()
+		"coop_retry":
+			if Net.url_room != "":
+				Net.join(Net.url_room)
+			else:
+				coop_host_pressed.emit()
+		"coop_back":
+			if Net.state == Net.State.CONNECTING or Net.state == Net.State.ERROR:
+				Net.leave()
+			open(_coop_from)
+		"coop_leave":
+			coop_leave_pressed.emit()
 		"wipe":
 			if _wipe_armed > 0.0:
 				_wipe_armed = 0.0
@@ -131,6 +185,8 @@ func _on_draw() -> void:
 		_draw_title(vp)
 	elif screen == "pause":
 		_draw_pause(vp)
+	elif screen == "coop":
+		_draw_coop(vp)
 
 
 func _draw_title(vp: Vector2) -> void:
@@ -155,13 +211,16 @@ func _draw_title(vp: Vector2) -> void:
 
 	var lines := [
 		"Laufen A/D  ·  Springen W  ·  Dash Shift  ·  Kombo J",
-		"Skills 1-6  ·  Evolution U  ·  Skillbaum Tab  ·  Pause Esc",
+		"Skills 1-5  ·  Evolution U  ·  Skillbaum Tab  ·  Pause Esc",
 	] if not touch else [
 		"Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U",
 		"BAUM oben rechts = Skillbaum  ·  II = Pause",
 	]
 	for k in lines.size():
-		_text(Vector2(vp.x * 0.5, vp.y * 0.76 + k * 28), lines[k], 18, Color(0.85, 0.85, 0.95, 0.85), 4)
+		_text(Vector2(vp.x * 0.5, vp.y * 0.81 + k * 26), lines[k], 18, Color(0.85, 0.85, 0.95, 0.85), 4)
+	# Online co-op
+	var cw := 300.0
+	_button("coop", Rect2(vp.x * 0.5 - cw * 0.5, vp.y * 0.66, cw, 48), "Mit Freund spielen" + ("" if touch else " (C)"), Color(0.5, 0.8, 1.0))
 
 
 func _draw_pause(vp: Vector2) -> void:
@@ -192,16 +251,17 @@ func _draw_pause(vp: Vector2) -> void:
 	var listing := ", ".join(names) if not names.is_empty() else "Noch nichts gelernt"
 	_canvas.draw_multiline_string(ThemeDB.fallback_font, Vector2(x, y + 92), listing, HORIZONTAL_ALIGNMENT_CENTER, 600, 16, 4, Color(0.85, 0.85, 0.95))
 
-	var bw := 170.0
-	var gap := 16.0
+	var bw := 150.0
+	var gap := 12.0
 	var by := minf(y + 190, vp.y - 80)
-	var bx0 := vp.x * 0.5 - (bw * 4.0 + gap * 3.0) * 0.5
+	var bx0 := vp.x * 0.5 - (bw * 5.0 + gap * 4.0) * 0.5
 	var tree_label := "Skillbaum" + (" (%d)" % GameState.skill_points if GameState.skill_points > 0 else "")
 	_button("resume", Rect2(bx0, by, bw, 54), "Weiter", Color(0.4, 1.0, 0.6))
 	_button("tree", Rect2(bx0 + (bw + gap), by, bw, 54), tree_label, Color(1.0, 0.85, 0.35))
 	var cp := GameState.checkpoint()
 	_button("restart", Rect2(bx0 + (bw + gap) * 2.0, by, bw, 54), "Neuer Run" + (" (St. %d)" % cp if cp > 1 else ""), Color(1.0, 0.45, 0.4))
 	_button("sound", Rect2(bx0 + (bw + gap) * 3.0, by, bw, 54), "Ton: " + ("aus" if Sfx.muted else "an"), Color(0.6, 0.8, 1.0))
+	_button("coop", Rect2(bx0 + (bw + gap) * 4.0, by, bw, 54), "Koop" + (" ✓" if Net.is_coop() else ""), Color(0.5, 0.8, 1.0))
 	# Small, out of the way: wipe the saved progress (tap twice).
 	var wr := Rect2(vp.x - 230, vp.y - 50, 214, 36)
 	_buttons["wipe"] = wr
@@ -210,3 +270,47 @@ func _draw_pause(vp: Vector2) -> void:
 	_canvas.draw_rect(wr, Color(1.0, 0.4, 0.4, 0.9 if armed else 0.4), false, 2.0)
 	var wl := "Wirklich alles löschen?" if armed else "Fortschritt löschen"
 	_text(Vector2(wr.get_center().x, wr.position.y + 24), wl, 15, Color(1, 0.85, 0.85, 1.0 if armed else 0.6), 3)
+
+
+## Co-op screen: room code, invite link, share button, connection state.
+func _draw_coop(vp: Vector2) -> void:
+	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.02, 0.03, 0.08, 0.85))
+	_text(Vector2(vp.x * 0.5, 70), "KOOP ZU ZWEIT", 46, Color(0.6, 0.85, 1.0), 8)
+	var st := Net.status_text()
+	_text(Vector2(vp.x * 0.5, 108), st, 20, Color(1, 1, 1, 0.9), 4)
+	var bw := 220.0
+	var by := vp.y - 90.0
+	if Net.in_room():
+		if Net.spieler == 1:
+			_text(Vector2(vp.x * 0.5, 160), "Schick deinem Freund diesen Link:", 20, Color(0.85, 0.85, 0.95), 4)
+			_text(Vector2(vp.x * 0.5, 214), Net.code, 54, Color(1.0, 0.85, 0.35), 8)
+			var link := Net.invite_link()
+			var fs := 18
+			while fs > 10 and ThemeDB.fallback_font.get_string_size(link, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > vp.x - 40:
+				fs -= 1
+			_text(Vector2(vp.x * 0.5, 252), link, fs, Color(0.7, 0.9, 1.0), 3)
+			if _shared_t > 0.0:
+				_text(Vector2(vp.x * 0.5, 284), "Link kopiert / geteilt", 18, Color(0.5, 1.0, 0.6), 3)
+		else:
+			_text(Vector2(vp.x * 0.5, 190), "Du bist Spieler 2 in Raum %s" % Net.code, 22, Color(1.0, 0.85, 0.35), 4)
+		_text(Vector2(vp.x * 0.5, 316), "Jeder behält seinen eigenen Fortschritt. Kein Game Over: wer fällt, steht nach 4 s wieder auf.", 15, Color(0.85, 0.85, 0.95, 0.8), 3)
+		var go_label := "Spiel starten" if _coop_from == "title" else "Weiter spielen"
+		var x0 := vp.x * 0.5 - (bw * 3.0 + 24.0) * 0.5
+		if Net.spieler == 1:
+			_button("coop_share", Rect2(x0, by, bw, 54), "Link teilen", Color(1.0, 0.85, 0.35))
+		_button("coop_go", Rect2(x0 + bw + 12.0, by, bw, 54), go_label, Color(0.4, 1.0, 0.6))
+		_button("coop_leave", Rect2(x0 + (bw + 12.0) * 2.0, by, bw, 54), "Koop verlassen", Color(1.0, 0.45, 0.4))
+	else:
+		var x0 := vp.x * 0.5 - (bw * 2.0 + 12.0) * 0.5
+		if Net.state == Net.State.ERROR:
+			_button("coop_retry", Rect2(x0, by, bw, 54), "Nochmal", Color(0.4, 1.0, 0.6))
+		_button("coop_back", Rect2(x0 + bw + 12.0, by, bw, 54), "Zurück", Color(0.6, 0.8, 1.0))
+
+
+func _share() -> void:
+	var link := Net.invite_link()
+	DisplayServer.clipboard_set(link)
+	if OS.has_feature("web"):
+		# Phones: the native share sheet (WhatsApp etc.); else clipboard only.
+		JavaScriptBridge.eval("(function(u){try{if(navigator.share){navigator.share({title:'Spirit Clash Koop',url:u}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(u);}}catch(e){}})('%s')" % link, true)
+	_shared_t = 3.0

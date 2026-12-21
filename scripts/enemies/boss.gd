@@ -68,7 +68,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
-	if delta <= 0.0:
+	if delta <= 0.0 or net_puppet:
 		return
 	# Cannon markers count down, then the balls fall.
 	for m: Array in _markers:
@@ -95,6 +95,8 @@ func _speed_mult() -> float:
 
 func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 	super.take_hit(amount, knockback, crit)
+	if net_puppet:
+		return
 	if phase == 1 and hp > 0.0 and hp < max_hp * 0.5:
 		phase = 2
 		_flash = 0.4
@@ -627,3 +629,24 @@ func _draw_ninja(f: float, breathe: float, white: bool, a: float) -> void:
 	draw_circle(hand, 5.0, skin)
 	if ai != AI.WINDUP:
 		draw_line(hand, hand + Vector2(f * 18, 10), Color(0.75, 0.78, 0.85, a), 3.0)
+
+
+# --- online co-op ---
+func net_state() -> Dictionary:
+	var d := super.net_state()
+	d["bk"] = kind
+	d["ba"] = _attack
+	d["ph"] = phase
+	d["air"] = _airborne
+	return d
+
+
+func net_apply(d: Dictionary) -> void:
+	super.net_apply(d)
+	_attack = String(d.get("ba", ""))
+	_airborne = bool(d.get("air", false))
+	var ph := int(d.get("ph", 1))
+	if ph != phase:
+		phase = ph
+		_flash = 0.4
+		phase_changed.emit(ph)

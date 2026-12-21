@@ -26,21 +26,33 @@ var hp := 0.0
 var max_hp := 0.0
 var facing := -1.0
 var ai := AI.IDLE
-var stunned := 0.0          # extra stun from skills (Haki etc.)
+var stunned := 0.0:        # extra stun from skills (Haki etc.)
+	set(v):
+		if net_puppet and not _net_applying and v > stunned + 0.05:
+			_net_effect("stunned", v)
+		stunned = v
 ## Arena bounds (x = left, y = right). Once inside, the enemy can't leave,
 ## so knockback never pushes it off-screen.
 var arena := Vector2(-INF, INF)
 ## Shown name (the boss name changes per stage).
 var display_name := ""
 ## Slowed by Sage mode (seconds left): moves and attacks at ~55 % speed.
-var slowed := 0.0
+var slowed := 0.0:
+	set(v):
+		if net_puppet and not _net_applying and v > slowed + 0.05:
+			_net_effect("slowed", v)
+		slowed = v
 ## Elite: bigger, tougher, one affix (EnemyData.ELITE_AFFIXES).
 var elite := false
 var affix := ""
 ## Color tint from the stage theme (each region dresses its enemies).
 var theme_tint := Color(0, 0, 0, 0)
 ## > 0: shield block is broken (Rüstungshaki), seconds left.
-var guard_broken := 0.0
+var guard_broken := 0.0:
+	set(v):
+		if net_puppet and not _net_applying and v > guard_broken + 0.05:
+			_net_effect("guard_broken", v)
+		guard_broken = v
 ## Ignores gravity while true (flying bosses).
 var hovering := false
 
@@ -52,6 +64,17 @@ var _anim := 0.0
 var _attack_hit := false
 var _death_t := 0.0
 var player  # the Player node (untyped: we call its custom methods)
+
+# --- online co-op ---
+## Same id on host and guest (the host hands them out).
+var net_id := 0
+## Guest side: a mirror of the host's enemy. No AI; hits are sent to the host.
+var net_puppet := false
+var _net_target := Vector2.ZERO
+var _net_vel := Vector2.ZERO
+var _net_applying := false
+var _net_seen := 0.0          # time since the last snapshot mentioned us
+var _retarget := 0.0
 
 
 ## Call before adding to the tree.
@@ -104,6 +127,11 @@ func _ready() -> void:
 	shape.position = Vector2(0, -data.size.y * 0.5)
 	add_child(shape)
 	player = get_tree().get_first_node_in_group("player")
+	if net_puppet:
+		collision_mask = 0
+		_net_target = position
+	elif net_id == 0:
+		net_id = Net.new_id()
 	_set_ai(AI.CHASE)
 
 
@@ -123,6 +151,14 @@ func damage() -> int:
 
 func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 	if ai == AI.DEAD:
+		return
+	if net_puppet:
+		# Guest: the host owns this enemy. Send the hit, show it right away.
+		Net.send({"t": "hit", "id": net_id, "a": amount, "kx": knockback.x, "ky": knockback.y, "c": crit})
+		hp = maxf(1.0, hp - amount)
+		_flash = 0.1
+		_hp_bar = 2.5
+		GameFeel.damage_number(global_position + Vector2(randf_range(-12, 12), -data.size.y - 20), amount, crit)
 		return
 	# Shield: blocks hits from the front (finishers / heavy hits break it).
 	if data.get("block", false) and ai != AI.HURT and stunned <= 0.0 and guard_broken <= 0.0 and is_instance_valid(player):
@@ -174,8 +210,16 @@ func _set_ai(next: AI) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if net_puppet:
+		_puppet_tick(delta)
+		return
 	if delta <= 0.0:
 		return
+	# Co-op host: go after the nearest living player.
+	_retarget -= delta
+	if _retarget <= 0.0:
+		_retarget = 0.3
+		player = nearest_target(global_position)
 	# A stunned enemy's attack timers stand still, so it can't strike the
 	# moment the stun ends (it used to finish its windup during the stun).
 	var td := delta * (0.55 if slowed > 0.0 else 1.0)
@@ -552,11 +596,12 @@ func _explode_later() -> void:
 	parent.add_child(ring)
 	Sfx.play("explosion", 0.9)
 	GameFeel.shake(6.0)
-	var pl = get_tree().get_first_node_in_group("player") if is_inside_tree() else null
-	if pl == null and is_instance_valid(parent):
-		pl = parent.get_tree().get_first_node_in_group("player")
-	if pl and pl.global_position.distance_to(pos) < 130.0:
-		pl.take_hit(int(round(float(data.damage) * level_mult)), Vector2(signf(pl.global_position.x - pos.x) * 400.0, -300.0))
+	var tree := get_tree() if is_inside_tree() else (parent.get_tree() if is_instance_valid(parent) else null)
+	if tree == null or Net.is_guest():
+		return   # the host decides the damage in co-op
+	for pl in tree.get_nodes_in_group("targets"):
+		if pl.global_position.distance_to(pos) < 130.0:
+			pl.take_hit(int(round(float(data.damage) * level_mult)), Vector2(signf(pl.global_position.x - pos.x) * 400.0, -300.0))
 
 
 ## Keeps enemies from stacking into one blob.
@@ -878,3 +923,97 @@ func _draw_charger(f: float, bob: float, lean: float, body: Color, accent: Color
 		# Stamping dust
 		for i in 3:
 			draw_circle(Vector2(-f * (20 + i * 14), -4 - fmod(_anim * 40.0 + i * 9, 16.0)), 6.0 - i, Color(0.8, 0.7, 0.5, 0.4))
+
+
+# ---------------------------------------------------------------------------
+# Online co-op
+# ---------------------------------------------------------------------------
+
+## Nearest living player (the local one, or the partner's puppet).
+func nearest_target(from: Vector2) -> Node:
+	var best: Node = null
+	var best_d := INF
+	for t in get_tree().get_nodes_in_group("targets"):
+		if not t.is_alive():
+			continue
+		var d: float = t.global_position.distance_squared_to(from)
+		if d < best_d:
+			best_d = d
+			best = t
+	return best if best else get_tree().get_first_node_in_group("player")
+
+
+## Host -> guest snapshot entry.
+func net_state() -> Dictionary:
+	return {
+		"id": net_id, "k": type_key, "x": roundf(global_position.x), "y": roundf(global_position.y),
+		"vx": roundf(velocity.x), "vy": roundf(velocity.y), "f": facing, "ai": int(ai),
+		"tt": snappedf(_t, 0.01), "hp": roundf(hp), "mhp": roundf(max_hp), "su": snappedf(stunned, 0.1),
+		"sl": snappedf(slowed, 0.1), "gb": snappedf(guard_broken, 0.1), "hv": hovering,
+		"e": affix, "lm": snappedf(level_mult, 0.001),
+	}
+
+
+func net_apply(d: Dictionary) -> void:
+	_net_applying = true
+	_net_seen = 0.0
+	_net_target = Vector2(float(d.x), float(d.y))
+	_net_vel = Vector2(float(d.get("vx", 0)), float(d.get("vy", 0)))
+	facing = float(d.get("f", facing))
+	var na := int(d.get("ai", 1))
+	if ai != AI.DEAD and na != int(AI.DEAD):
+		if na != int(ai):
+			_attack_hit = false
+		ai = AI.values()[clampi(na, 0, AI.size() - 1)]
+		_t = float(d.get("tt", _t))
+	var nh := float(d.get("hp", hp))
+	if nh < hp - 0.5:
+		_flash = 0.1
+		_hp_bar = 2.5
+	hp = maxf(1.0, nh)
+	max_hp = float(d.get("mhp", max_hp))
+	stunned = float(d.get("su", 0.0))
+	slowed = float(d.get("sl", 0.0))
+	guard_broken = float(d.get("gb", 0.0))
+	hovering = bool(d.get("hv", false))
+	_net_applying = false
+
+
+## Host killed it: play the death on the guest (counts as a kill there too,
+## so the guest gets its XP).
+func net_kill(kb: Vector2) -> void:
+	if ai == AI.DEAD:
+		return
+	hp = 0.0
+	_die(kb)
+
+
+func _net_effect(key: String, v: float) -> void:
+	Net.send({"t": "eff", "id": net_id, "k": key, "v": v})
+
+
+func _puppet_tick(delta: float) -> void:
+	if delta <= 0.0:
+		return
+	_anim += delta
+	_flash = maxf(0.0, _flash - delta)
+	_hp_bar = maxf(0.0, _hp_bar - delta)
+	if ai == AI.DEAD:
+		# Same death flight as on the host.
+		_death_t += delta
+		velocity.y = minf(velocity.y + GRAVITY * delta, 1200.0)
+		position += velocity * delta
+		if position.y > 0.0:
+			position.y = 0.0
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+		if _death_t > 0.6:
+			_death_burst()
+			queue_free()
+		queue_redraw()
+		return
+	if stunned <= 0.0:
+		_t += delta
+	_net_seen += delta
+	_net_target += _net_vel * delta
+	position = position.lerp(_net_target, 1.0 - exp(-12.0 * delta))
+	queue_redraw()
