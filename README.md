@@ -99,7 +99,7 @@ Titel → **Mit Freund spielen** (Taste C) → **Link teilen**. Der Freund öffn
 - Spieler 1 (Gastgeber) simuliert die Gegner und schickt 15 Snapshots pro Sekunde.
   Treffer des Gasts gehen als Nachricht an den Gastgeber (~0,3 s Verzögerung über Handynetz).
 - Jeder behält seinen eigenen Fortschritt (Level, Skillbaum, Speicherstand). XP gibt es für jeden Kill.
-- Kein Game Over: wer fällt, steht nach 4 s neben dem Partner mit halben HP wieder auf.
+- Wer fällt, bleibt K.O., bis der Partner die Welle (oder den Boss) schafft, und steht dann mit halben HP neben ihm auf. Sind beide K.O., startet die Stage neu.
 - Der Gastgeber entscheidet über die nächste Stage. Menü und Skillbaum pausieren im Koop nicht die Welt.
 - Code: `scripts/core/net.gd` (Autoload `Net`), `scripts/net/coop.gd` (Sync pro Stage).
 

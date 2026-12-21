@@ -21,6 +21,9 @@ var _canvas: Control
 var _wipe_armed := 0.0       # >0: next tap on "wipe" really deletes
 var _buttons := {}          # id -> Rect2 (rebuilt every draw)
 var _pause_btn := Rect2()
+## Set by main while the skill tree is open. In co-op the tree doesn't pause
+## the game, so this (not get_tree().paused) hides the pause button.
+var overlay_open := false
 
 
 func _ready() -> void:
@@ -106,7 +109,7 @@ func _input(event: InputEvent) -> void:
 						_press(id)
 						return
 		"":
-			if tap_pos.x >= 0.0 and not get_tree().paused and _pause_btn.grow(10).has_point(tap_pos):
+			if tap_pos.x >= 0.0 and not get_tree().paused and not overlay_open and _pause_btn.grow(10).has_point(tap_pos):
 				get_viewport().set_input_as_handled()
 				pause_requested.emit()
 
@@ -173,7 +176,7 @@ func _on_draw() -> void:
 
 	# Small pause button (top right) while playing
 	if screen == "":
-		if get_tree().paused:   # e.g. skill tree open
+		if get_tree().paused or overlay_open:   # e.g. skill tree open
 			return
 		_pause_btn = Rect2(vp.x - 62, 14, 44, 44)
 		_canvas.draw_rect(_pause_btn, Color(0, 0, 0, 0.35))
@@ -293,7 +296,7 @@ func _draw_coop(vp: Vector2) -> void:
 				_text(Vector2(vp.x * 0.5, 284), "Link kopiert / geteilt", 18, Color(0.5, 1.0, 0.6), 3)
 		else:
 			_text(Vector2(vp.x * 0.5, 190), "Du bist Spieler 2 in Raum %s" % Net.code, 22, Color(1.0, 0.85, 0.35), 4)
-		_text(Vector2(vp.x * 0.5, 316), "Jeder behält seinen eigenen Fortschritt. Kein Game Over: wer fällt, steht nach 4 s wieder auf.", 15, Color(0.85, 0.85, 0.95, 0.8), 3)
+		_text(Vector2(vp.x * 0.5, 316), "Jeder behält seinen eigenen Fortschritt. Wer fällt, steht nach der Welle wieder auf. Alle K.O. = Stage neu.", 15, Color(0.85, 0.85, 0.95, 0.8), 3)
 		var go_label := "Spiel starten" if _coop_from == "title" else "Weiter spielen"
 		var x0 := vp.x * 0.5 - (bw * 3.0 + 24.0) * 0.5
 		if Net.spieler == 1:
