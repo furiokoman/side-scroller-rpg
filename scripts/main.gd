@@ -264,12 +264,11 @@ func _coop_knockout() -> void:
 	check_coop_wipe()
 
 
-## Host only: both players down -> restart the stage for both.
+## Host only: everyone down -> restart the stage for all.
 func check_coop_wipe() -> void:
 	if _wiping or not Net.is_host() or not _coop_down:
 		return
-	var r = coop.remote
-	if is_instance_valid(r) and r.state != r.State.DEAD:
+	if not coop.all_remotes_dead():
 		return
 	coop.host_event({"t": "wipe"})
 	coop_wipe()
@@ -290,10 +289,13 @@ func _coop_revive() -> void:
 	if not _coop_down or _wiping or not is_instance_valid(player):
 		return
 	_coop_down = false
-	var r = coop.remote
 	var pos: Vector2 = player.global_position
-	if is_instance_valid(r):
-		pos = r.global_position + Vector2(-60.0 * r.facing, -60.0)
+	var best_d := INF
+	for r in coop.living_remotes():   # next to the nearest living player
+		var d: float = r.global_position.distance_to(pos)
+		if d < best_d:
+			best_d = d
+			pos = r.global_position + Vector2(-60.0 * r.facing, -60.0)
 	player.revive(pos, 0.5)
 	hud.banner("ZURÜCK!", "")
 

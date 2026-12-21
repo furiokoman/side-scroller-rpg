@@ -33,6 +33,10 @@ var puppet_path := ""
 var puppet_path_lvl := 0
 var puppet_floor := true
 var puppet_name := ""
+var net_owner := 0   # puppet: player number it mirrors
+## Hair per player number (1 = host) so up to 8 players are told apart.
+const PLAYER_HAIR := [Color(1.0, 0.55, 0.15), Color(0.35, 0.75, 1.0), Color(0.5, 0.95, 0.4),
+	Color(0.95, 0.4, 0.8), Color(0.75, 0.55, 1.0), Color(0.95, 0.95, 0.95), Color(1.0, 0.35, 0.3), Color(0.3, 0.95, 0.9)]
 var _net_target := Vector2.ZERO
 var _net_vel := Vector2.ZERO
 var invulnerable := false
@@ -152,7 +156,7 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 	if puppet:
 		# Host side: an enemy hit the partner. They apply it on their side
 		# (with their own dodge / armor / shield).
-		Net.send({"t": "hurt", "a": damage, "kx": knockback.x, "ky": knockback.y})
+		Net.send({"t": "hurt", "an": net_owner, "a": damage, "kx": knockback.x, "ky": knockback.y})
 		_iframes = 0.25
 		return true
 	if randf() < stat("dodge"):
@@ -628,14 +632,18 @@ func _aura() -> Color:
 	return SkillData.PATHS[p].color
 
 
+func _player_hair(id: int) -> Color:
+	return PLAYER_HAIR[clampi(id - 1, 0, PLAYER_HAIR.size() - 1)]
+
+
 func _draw() -> void:
 	if puppet:
 		# Name tag over the partner.
 		var font := ThemeDB.fallback_font
-		var tag := "Mitspieler  " + puppet_name
+		var tag := "Spieler %d  %s" % [net_owner, puppet_name]
 		var w := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		draw_string_outline(font, Vector2(-w * 0.5, -112), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.8))
-		draw_string(font, Vector2(-w * 0.5, -112), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.6, 0.9, 1.0))
+		draw_string(font, Vector2(-w * 0.5, -112), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, _player_hair(net_owner).lightened(0.3))
 		var hpw := 40.0 * clampf(hp / maxf(1.0, float(stats.get("max_hp", 100.0))), 0.0, 1.0)
 		draw_rect(Rect2(-20, -106, 40, 4), Color(0, 0, 0, 0.6))
 		draw_rect(Rect2(-20, -106, hpw, 4), Color(0.4, 1.0, 0.5))
@@ -688,9 +696,7 @@ func _draw() -> void:
 		coat = Color(0.9, 0.3, 0.3)
 	var trim := Color(0.95, 0.95, 1.0)
 	var skin := Color(1.0, 0.82, 0.66)
-	var hair := Color(1.0, 0.55, 0.15)
-	if puppet:
-		hair = Color(0.35, 0.75, 1.0)   # partner: blue hair, easy to tell apart
+	var hair := _player_hair(net_owner if puppet else (Net.spieler if Net.in_room() else 1))
 	var scarf := Color(0.9, 0.2, 0.25)
 	if path == "technique":
 		scarf = Color(1.0, 0.5, 0.1)

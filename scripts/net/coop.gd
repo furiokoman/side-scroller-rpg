@@ -1,5 +1,5 @@
 extends Node
-## Online co-op sync, one per stage scene (main.gd adds it).
+## Online co-op sync (up to 8 players), one per stage scene (main.gd adds it).
 ##
 ## Who simulates what:
 ##   * every player simulates their OWN character and sends its state
@@ -28,19 +28,22 @@ const SEND_PLAYER_EVERY := 0.05
 const SEND_SNAP_EVERY := 1.0 / 15.0
 
 var main            # main.gd
-var remote: Node2D  # the partner's puppet Player (null when alone)
+var remotes := {}   # player number -> puppet Player of that player
 
 var _send_p := 0.0
 var _send_snap := 0.0
 var _enemies := {}       # guest: net_id -> puppet Enemy
 var _projectiles := {}   # guest: net_id -> puppet projectile
 var _welcomed := false
+var _was_guest := false   # this stage is run by someone else
 
 
 func _ready() -> void:
 	Net.coop = self
 	Net.message.connect(_on_message)
 	Net.partner_changed.connect(_on_partner_changed)
+	Net.peer_left.connect(_on_peer_left)
+	Net.host_changed.connect(_on_host_changed)
 	if Net.is_coop():
 		_hello()
 
@@ -50,6 +53,23 @@ func _exit_tree() -> void:
 		Net.message.disconnect(_on_message)
 	if Net.partner_changed.is_connected(_on_partner_changed):
 		Net.partner_changed.disconnect(_on_partner_changed)
+	if Net.peer_left.is_connected(_on_peer_left):
+		Net.peer_left.disconnect(_on_peer_left)
+	if Net.host_changed.is_connected(_on_host_changed):
+		Net.host_changed.disconnect(_on_host_changed)
+
+
+## Living puppets of the other players.
+func living_remotes() -> Array:
+	var out := []
+	for r in remotes.values():
+		if is_instance_valid(r) and r.state != r.State.DEAD:
+			out.append(r)
+	return out
+
+
+func all_remotes_dead() -> bool:
+	return living_remotes().is_empty()
 
 
 func _hello() -> void:
@@ -60,22 +80,38 @@ func _on_partner_changed(present: bool) -> void:
 	if present:
 		main.hud.banner("MITSPIELER DA", "Koop läuft  ·  Raum %s" % Net.code)
 		Sfx.play("levelup", 1.2)
-		_hello()
+		if not _welcomed:
+			_hello()
 	else:
-		if is_instance_valid(remote):
-			remote.queue_free()
-		remote = null
-		main.hud.banner("MITSPIELER WEG", "Du spielst allein weiter")
-		if Net.spieler == 2:
-			# The host ran the stage; start it again on our own.
-			main.restart_stage_solo()
+		main.hud.banner("ALLE MITSPIELER WEG", "Du spielst allein weiter")
+		if _was_guest:
+			main.restart_stage_solo()   # the host ran this stage
 		else:
 			main.coop_partner_lost()
+
+
+## The host left: the server named a new one. The old host ran the enemies,
+## so everyone starts the stage over under the new host.
+func _on_host_changed(_id: int) -> void:
+	if Net.partner and main.mode != main.GameMode.MENU:
+		main.hud.banner("NEUER GASTGEBER", "Die Stage startet neu")
+		main.restart_stage_solo()
+
+
+func _on_peer_left(id: int) -> void:
+	var r = remotes.get(id)
+	if is_instance_valid(r):
+		r.queue_free()
+	remotes.erase(id)
+	if Net.partner:
+		main.hud.banner("SPIELER %d IST WEG" % id, "")
+	main.check_coop_wipe()
 
 
 func _physics_process(delta: float) -> void:
 	if not Net.is_coop():
 		return
+	_was_guest = Net.is_guest()
 	_send_p -= delta
 	if _send_p <= 0.0 and is_instance_valid(main.player):
 		_send_p = SEND_PLAYER_EVERY
@@ -126,8 +162,8 @@ func _on_message(m: Dictionary) -> void:
 			_on_partner_state(m)
 		"hello":
 			if Net.is_host():
-				Net.send({"t": "welcome", "stage": GameState.stage, "x": main.player.global_position.x,
-					"arena": main.director.net_arena()})
+				Net.send({"t": "welcome", "an": int(m.get("von", 0)), "stage": GameState.stage,
+					"x": main.player.global_position.x, "arena": main.director.net_arena()})
 			elif not _welcomed:
 				_hello()
 		"welcome":
@@ -161,6 +197,8 @@ func _on_message(m: Dictionary) -> void:
 					if "net_id" in p and p.net_id == int(m.get("id", 0)):
 						p.reflect()
 		"hurt":
+			if Net.is_host() or int(m.get("von", 0)) != 1:
+				return   # only the host's enemies deal damage
 			main.player.take_hit(int(m.get("a", 0)), Vector2(float(m.get("kx", 0)), float(m.get("ky", 0))))
 		"kill":
 			if Net.is_guest():
@@ -188,19 +226,22 @@ func _on_message(m: Dictionary) -> void:
 		"wipe":
 			if Net.is_guest():
 				main.coop_wipe()
-		"revive":
-			if is_instance_valid(remote):
-				remote.global_position = Vector2(float(m.get("x", 0)), float(m.get("y", 0)))
 
 
 func _on_partner_state(m: Dictionary) -> void:
-	if not is_instance_valid(remote):
-		remote = PlayerScene.instantiate()
-		remote.puppet = true
-		remote.position = Vector2(float(m.get("x", 0)), float(m.get("y", 0)))
-		main.add_child(remote)
-	remote.net_apply(m)
-	if remote.state == remote.State.DEAD:
+	var id := int(m.get("von", 0))
+	if id <= 0 or id == Net.spieler or not Net.peers.has(id):
+		return
+	var r = remotes.get(id)
+	if not is_instance_valid(r):
+		r = PlayerScene.instantiate()
+		r.puppet = true
+		r.net_owner = id
+		r.position = Vector2(float(m.get("x", 0)), float(m.get("y", 0)))
+		main.add_child(r)
+		remotes[id] = r
+	r.net_apply(m)
+	if r.state == r.State.DEAD:
 		main.check_coop_wipe()
 
 

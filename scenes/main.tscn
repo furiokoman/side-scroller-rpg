@@ -37,7 +37,7 @@ position = Vector2(200, -80)
 limit_left = -40
 limit_right = 5640
 limit_bottom = 140
-zoom = Vector2(1.15, 1.15)
+zoom = Vector2(0.95, 0.95)
 script = ExtResource("6")
 target = NodePath("../Player")
 
