@@ -310,10 +310,30 @@ func _draw_coop(vp: Vector2) -> void:
 		_button("coop_back", Rect2(x0 + bw + 12.0, by, bw, 54), "Zurück", Color(0.6, 0.8, 1.0))
 
 
+## Opens the phone's share sheet (WhatsApp etc.). Browsers only allow
+## navigator.share inside a user-activation event (touchend/click/keyup), but
+## Godot handles our tap one frame later on touchstart, which doesn't count.
+## So the share runs right away if activation is still active, otherwise on
+## the finger lifting (the same tap). No share API: copy the link instead.
+const SHARE_JS := """(function(u){
+  var data = {title: 'Spirit Clash Koop', text: 'Spiel mit mir Spirit Clash!', url: u};
+  function copy(){ try { navigator.clipboard && navigator.clipboard.writeText(u); } catch(e){} }
+  if (!navigator.share) { copy(); return; }
+  var done = false;
+  function go(){
+    if (done) return; done = true;
+    ['touchend','click','keyup','pointerup'].forEach(function(t){ document.removeEventListener(t, go, true); });
+    try { navigator.share(data).catch(function(e){ if (e && e.name !== 'AbortError') copy(); }); } catch(e){ copy(); }
+  }
+  if (navigator.userActivation && navigator.userActivation.isActive) { go(); return; }
+  ['touchend','click','keyup','pointerup'].forEach(function(t){ document.addEventListener(t, go, true); });
+})(%s)"""
+
+
 func _share() -> void:
 	var link := Net.invite_link()
-	DisplayServer.clipboard_set(link)
 	if OS.has_feature("web"):
-		# Phones: the native share sheet (WhatsApp etc.); else clipboard only.
-		JavaScriptBridge.eval("(function(u){try{if(navigator.share){navigator.share({title:'Spirit Clash Koop',url:u}).catch(function(){});}else if(navigator.clipboard){navigator.clipboard.writeText(u);}}catch(e){}})('%s')" % link, true)
+		JavaScriptBridge.eval(SHARE_JS % JSON.stringify(link), true)
+	else:
+		DisplayServer.clipboard_set(link)
 	_shared_t = 3.0
