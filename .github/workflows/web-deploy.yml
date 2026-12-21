@@ -27,6 +27,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # commit count = shared version number (app + web)
 
       - name: Cache Godot + web export templates
         id: cache-godot
@@ -55,7 +57,8 @@ jobs:
 
       - name: Build info (update check, see scripts/core/updater.gd)
         run: |
-          printf 'extends RefCounted\nconst SHA := "%s"\nconst BUILD := %s\n' "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" > build_info.gd
+          printf 'extends RefCounted\nconst SHA := "%s"\nconst BUILD := %s\nconst VERSION := "1.%s"\n' "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" "$(git rev-list --count HEAD)" > build_info.gd
+          cat build_info.gd
 
       - name: Export for Web
         run: |

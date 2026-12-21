@@ -270,6 +270,10 @@ func _draw_pause(vp: Vector2) -> void:
 	_button("restart", Rect2(bx0 + (bw + gap) * 2.0, by, bw, 54), "Neuer Run", Color(1.0, 0.45, 0.4))
 	_button("sound", Rect2(bx0 + (bw + gap) * 3.0, by, bw, 54), "Ton: " + ("aus" if Sfx.muted else "an"), Color(0.6, 0.8, 1.0))
 	_button("coop", Rect2(bx0 + (bw + gap) * 4.0, by, bw, 54), "Koop" + (" ✓" if Net.is_coop() else ""), Color(0.5, 0.8, 1.0))
+	# Version (bottom left) so players can compare builds.
+	var ver := Updater.version_text()
+	var vw := ThemeDB.fallback_font.get_string_size(ver, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+	_text(Vector2(16.0 + vw * 0.5, vp.y - 26.0), ver, 15, Color(0.8, 0.85, 1.0, 0.75), 3)
 	# Small, out of the way: wipe the saved progress (tap twice).
 	var wr := Rect2(vp.x - 230, vp.y - 50, 214, 36)
 	_buttons["wipe"] = wr
