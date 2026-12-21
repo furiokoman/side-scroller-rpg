@@ -29,6 +29,9 @@ const RIGHT_BUTTONS := [
 const LEFT_BUTTONS := [
 	["move_left", "<", 54.0, Color.WHITE, Vector2(76, -80)],
 	["move_right", ">", 54.0, Color.WHITE, Vector2(200, -80)],
+	# Flying, only once unlocked (Sprung & Flug mastery).
+	["fly_up", "↑", 38.0, Color(0.6, 0.9, 1.0), Vector2(92, -198)],
+	["fly_down", "↓", 38.0, Color(0.6, 0.9, 1.0), Vector2(184, -198)],
 ]
 
 var _root: Control
@@ -88,6 +91,10 @@ func _process(_delta: float) -> void:
 	if player == null or player.skills == null:
 		return
 	var sk = player.skills
+	var can_fly := GameState.prof_level("flight") >= SkillData.FLIGHT_LEVEL
+	for b in _left:
+		if b.action.begins_with("fly_"):
+			b.visible = can_fly
 	for b in _right:
 		var a: String = b.action
 		if a == "ultimate":

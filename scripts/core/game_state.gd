@@ -394,8 +394,6 @@ func set_style(s: String) -> void:
 
 ## Skill actually fired by a button (fusions can upgrade it).
 func effective_skill(skill: String) -> String:
-	if skill == "getsuga" and has_flag("getsuga_kamehameha"):
-		return "getsuga_kamehameha"
 	return skill
 
 

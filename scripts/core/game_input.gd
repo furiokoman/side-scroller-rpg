@@ -9,7 +9,10 @@ extends Node
 const BINDINGS := {
 	"move_left":  [KEY_A, KEY_LEFT],
 	"move_right": [KEY_D, KEY_RIGHT],
-	"jump":       [KEY_W, KEY_UP, KEY_SPACE],
+	"jump":       [KEY_W, KEY_SPACE],
+	# Flying (once unlocked): up / down. Jump stays jump.
+	"fly_up":     [KEY_UP, KEY_I],
+	"fly_down":   [KEY_DOWN, KEY_S],
 	"dash":       [KEY_SHIFT],
 	"attack":     [KEY_J, MOUSE_BUTTON_LEFT],
 	# One key per skill (see SkillData.SKILL_BUTTONS)

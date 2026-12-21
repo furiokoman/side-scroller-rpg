@@ -151,6 +151,34 @@ const TYPES := {
 	},
 }
 
+## Cut (sword) vs blunt (fist) damage: [cut mult, blunt mult, bleeds].
+## Cut hits make enemies that bleed lose HP over time; blunt hits break
+## poise and send them flying further. Weak / resistant shows as a popup.
+const DAMAGE_TYPES := {
+	"grunt":    [1.0, 1.0, true],
+	"archer":   [1.25, 0.9, true],    # light cloth: blades go through
+	"brute":    [0.75, 1.3, true],    # thick hide, but fists rattle it
+	"flyer":    [1.3, 0.75, true],    # thin wings; fists just push it away
+	"shield":   [0.6, 1.4, false],    # plate armor: crush it, don't cut it
+	"bomber":   [1.15, 0.9, true],
+	"assassin": [1.25, 0.85, true],   # evasive, unarmored
+	"shaman":   [1.2, 1.0, true],
+	"charger":  [0.85, 1.2, true],
+	"lancer":   [0.9, 1.15, true],    # chain mail
+	"leaper":   [1.3, 0.9, true],
+	"golem":    [0.5, 1.6, false],    # stone: only crushing blows work
+	"wisp":     [1.1, 0.6, false],    # a fist goes through the light
+	"boss":     [1.0, 1.0, true],
+}
+## Bosses by kind (look): Vael's hierro skin, Korrag's bulk, ...
+const BOSS_DAMAGE_TYPES := {
+	"arrancar": [0.85, 1.2, true],
+	"admiral":  [1.2, 0.8, true],
+	"saiyan":   [1.0, 1.0, true],
+	"ninja":    [1.2, 0.85, true],
+	"nihil":    [0.9, 0.9, false],
+}
+
 ## Every stage after the first multiplies enemy HP and damage by this.
 const STAGE_SCALING := 0.35
 

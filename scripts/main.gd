@@ -169,7 +169,7 @@ func _on_prof_up(id: String, new_level: int) -> void:
 			hud.banner("NEUER SKILL", "%s ist jetzt im Skillbaum" % u.name)
 	if id == "flight":
 		if new_level == SkillData.FLIGHT_LEVEL:
-			hud.banner("FLIEGEN", "Sprung in der Luft halten = fliegen")
+			hud.banner("FLIEGEN", "↑ / ↓ zum Fliegen (Pfeiltasten oder neue Tasten links)", 4.0)
 		elif new_level in SkillData.FLIGHT_AIR_JUMP_LEVELS:
 			hud.banner("+1 LUFTSPRUNG", "Sprung & Flug Meisterung %d" % new_level)
 

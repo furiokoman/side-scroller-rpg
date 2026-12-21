@@ -185,6 +185,11 @@ func _on_message(m: Dictionary) -> void:
 				var e := _host_enemy(int(m.get("id", 0)))
 				if e:
 					e.take_hit(int(m.get("a", 0)), Vector2(float(m.get("kx", 0)), float(m.get("ky", 0))), bool(m.get("c", false)))
+		"bleed":
+			if Net.is_host():
+				var e := _host_enemy(int(m.get("id", 0)))
+				if e:
+					e.apply_bleed(float(m.get("d", 0.0)), float(m.get("s", 0.0)))
 		"eff":
 			if Net.is_host():
 				var e := _host_enemy(int(m.get("id", 0)))

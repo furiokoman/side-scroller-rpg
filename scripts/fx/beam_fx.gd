@@ -1,5 +1,5 @@
 extends Node2D
-## Visual for instant beams (Kamehameha, Getsuga-Kamehameha).
+## Visual for instant beams (Kamehameha).
 
 var facing := 1.0
 var length := 900.0
