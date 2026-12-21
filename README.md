@@ -89,18 +89,18 @@ numpy, scipy und ffmpeg) und als fertige OGG-Loops im Repo, damit das Handy
 zur Laufzeit nichts berechnen muss. Neue Kulisse: Funktion im Skript ergänzen,
 Namen in `Music.STAGE_TRACKS` eintragen.
 
-## Koop zu zweit (online)
+## Koop online (bis 8 Spieler)
 
-Titel → **Mit Freund spielen** (Taste C) → **Link teilen**. Der Freund öffnet den Link
-(`...?raum=CODE`) und landet direkt im selben Spiel. Läuft über einen kleinen Relay-Server
-(`wss://spiel.tail2d6d06.ts.net/ws`, akzeptiert nur Seiten von furiokoman.github.io).
+Titel → **Mit Freunden spielen** (Taste C) → **Link teilen**. Freunde öffnen den Link
+(`...?raum=CODE`) und landen direkt im selben Spiel. Läuft über einen kleinen Relay-Server
+(`wss://spiel.tail2d6d06.ts.net/ws?v=2`, Protokoll 2, akzeptiert nur Seiten von furiokoman.github.io).
 
-- Jeder steuert seine eigene Figur lokal; der Partner wird interpoliert angezeigt (blaue Haare).
-- Spieler 1 (Gastgeber) simuliert die Gegner und schickt 15 Snapshots pro Sekunde.
-  Treffer des Gasts gehen als Nachricht an den Gastgeber (~0,3 s Verzögerung über Handynetz).
+- Jeder steuert seine eigene Figur lokal; die anderen werden interpoliert angezeigt (eigene Haarfarbe pro Spielernummer, Namensschild).
+- Der Gastgeber (laut Server: wer am längsten im Raum ist) simuliert die Gegner und schickt 15 Snapshots pro Sekunde.
+  Treffer der Gäste gehen als Nachricht an den Gastgeber. Geht der Gastgeber, bestimmt der Server einen neuen und die Stage startet für alle neu.
 - Jeder behält seinen eigenen Fortschritt (Level, Skillbaum, Speicherstand). XP gibt es für jeden Kill.
-- Wer fällt, bleibt K.O., bis der Partner die Welle (oder den Boss) schafft, und steht dann mit halben HP neben ihm auf. Sind beide K.O., startet die Stage neu.
-- Der Gastgeber entscheidet über die nächste Stage. Menü und Skillbaum pausieren im Koop nicht die Welt.
+- Wer fällt, bleibt K.O., bis die anderen die Welle (oder den Boss) schaffen, und steht dann mit halben HP neben ihnen auf. Sind alle K.O., startet die Stage neu.
+- Die Kamera zoomt im Koop pro Spieler etwas weiter raus. Gegnerzahl skaliert nur mit der Stage, nicht mit der Spielerzahl.
 - Code: `scripts/core/net.gd` (Autoload `Net`), `scripts/net/coop.gd` (Sync pro Stage).
 
 ## Fortschritt

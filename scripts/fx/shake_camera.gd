@@ -19,8 +19,16 @@ var _look := 0.0
 ## the on-screen buttons sit on the ground band instead of over the fight.
 var _frame_y := -80.0
 
-## World zoom on touch devices (desktop uses the scene's 1.15).
-const TOUCH_ZOOM := 0.82
+## World zoom (smaller = more world on screen). Touch layouts render at a
+## smaller base height, so they need less zoom for the same view.
+const DESKTOP_ZOOM := 0.95
+const TOUCH_ZOOM := 0.7
+## Co-op: zoom out a bit more per extra player (down to this factor), so a
+## bigger group fits on screen.
+const COOP_ZOOM_PER_PLAYER := 0.05
+const COOP_ZOOM_MIN := 0.8
+
+var base_zoom := DESKTOP_ZOOM
 
 
 func _ready() -> void:
@@ -30,9 +38,17 @@ func _ready() -> void:
 		limit_bottom = 320
 		# The touch layout renders at a smaller base height so text and buttons
 		# stay big; zoom the world out so it still shows enough sky and arena.
-		zoom = Vector2(TOUCH_ZOOM, TOUCH_ZOOM)
+		base_zoom = TOUCH_ZOOM
+	zoom = Vector2.ONE * _goal_zoom()
 	if target:
 		global_position = target.global_position
+
+
+func _goal_zoom() -> float:
+	var k := 1.0
+	if Net.is_coop():
+		k = maxf(COOP_ZOOM_MIN, 1.0 - COOP_ZOOM_PER_PLAYER * (Net.player_count() - 1))
+	return base_zoom * k
 
 
 func add_shake(amount: float) -> void:
@@ -44,6 +60,9 @@ func _process(delta: float) -> void:
 	var real_dt := minf((now - _last_us) / 1_000_000.0, 0.1)
 	_last_us = now
 
+	var zg := _goal_zoom()
+	if absf(zoom.x - zg) > 0.001:
+		zoom = Vector2.ONE * lerpf(zoom.x, zg, 1.0 - exp(-2.0 * real_dt))
 	if target:
 		var facing: float = target.get("facing") if target.get("facing") != null else 1.0
 		_look = lerpf(_look, facing * look_ahead, 1.0 - exp(-3.0 * delta))

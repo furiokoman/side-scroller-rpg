@@ -223,21 +223,42 @@ static func theme(stage: int) -> Dictionary:
 ## hand-made STAGE; every later stage is generated from its number (same
 ## stage = same layout), longer, with more waves and more / tougher enemies.
 static func layout(stage: int) -> Dictionary:
+	return _widen(_base_layout(stage))
+
+
+## Maps are MAP_SCALE times wider than the layouts below (room for up to 8
+## co-op players and the zoomed-out camera). Platform sizes stay the same.
+const MAP_SCALE := 1.4
+
+
+static func _widen(l: Dictionary) -> Dictionary:
+	l.length *= MAP_SCALE
+	l.boss_at *= MAP_SCALE
+	for w: Dictionary in l.waves:
+		w.at *= MAP_SCALE
+	var plats := []
+	for r: Rect2 in l.platforms:
+		plats.append(Rect2(r.position.x * MAP_SCALE, r.position.y, r.size.x, r.size.y))
+	l.platforms = plats
+	return l
+
+
+static func _base_layout(stage: int) -> Dictionary:
 	if stage <= 1:
 		var l: Dictionary = STAGE.duplicate(true)
 		l.platforms = STAGE1_PLATFORMS
 		return l
 	var rng := RandomNumberGenerator.new()
 	rng.seed = stage * 7919 + 13
-	var extra := mini(stage - 1, 5)
+	var extra := mini(stage - 1, 10)
 	var length := 5600.0 + extra * 500.0
 	var boss_at := length - 700.0
-	var wave_count := 4 + mini((stage - 1) / 2, 3)
+	var wave_count := 4 + mini((stage - 1) / 2, 5)
 	var waves := []
 	var span := (boss_at - 1000.0) - 900.0
 	for i in wave_count:
 		var at := 900.0 + span * i / maxf(wave_count - 1, 1)
-		var n := mini(3 + i + stage / 2, 10)
+		var n := mini(3 + i + stage / 2, 16)
 		var enemies := []
 		var pool := enemy_pool(stage)
 		var favored: Array = theme(stage).favored

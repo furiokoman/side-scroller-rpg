@@ -223,7 +223,7 @@ func _draw_title(vp: Vector2) -> void:
 		_text(Vector2(vp.x * 0.5, vp.y * 0.81 + k * 26), lines[k], 18, Color(0.85, 0.85, 0.95, 0.85), 4)
 	# Online co-op
 	var cw := 300.0
-	_button("coop", Rect2(vp.x * 0.5 - cw * 0.5, vp.y * 0.66, cw, 48), "Mit Freund spielen" + ("" if touch else " (C)"), Color(0.5, 0.8, 1.0))
+	_button("coop", Rect2(vp.x * 0.5 - cw * 0.5, vp.y * 0.66, cw, 48), "Mit Freunden spielen" + ("" if touch else " (C)"), Color(0.5, 0.8, 1.0))
 
 
 func _draw_pause(vp: Vector2) -> void:
@@ -278,29 +278,25 @@ func _draw_pause(vp: Vector2) -> void:
 ## Co-op screen: room code, invite link, share button, connection state.
 func _draw_coop(vp: Vector2) -> void:
 	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.02, 0.03, 0.08, 0.85))
-	_text(Vector2(vp.x * 0.5, 70), "KOOP ZU ZWEIT", 46, Color(0.6, 0.85, 1.0), 8)
+	_text(Vector2(vp.x * 0.5, 70), "KOOP  ·  BIS %d SPIELER" % Net.MAX_PLAYERS, 46, Color(0.6, 0.85, 1.0), 8)
 	var st := Net.status_text()
 	_text(Vector2(vp.x * 0.5, 108), st, 20, Color(1, 1, 1, 0.9), 4)
 	var bw := 220.0
 	var by := vp.y - 90.0
 	if Net.in_room():
-		if Net.spieler == 1:
-			_text(Vector2(vp.x * 0.5, 160), "Schick deinem Freund diesen Link:", 20, Color(0.85, 0.85, 0.95), 4)
-			_text(Vector2(vp.x * 0.5, 214), Net.code, 54, Color(1.0, 0.85, 0.35), 8)
-			var link := Net.invite_link()
-			var fs := 18
-			while fs > 10 and ThemeDB.fallback_font.get_string_size(link, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > vp.x - 40:
-				fs -= 1
-			_text(Vector2(vp.x * 0.5, 252), link, fs, Color(0.7, 0.9, 1.0), 3)
-			if _shared_t > 0.0:
-				_text(Vector2(vp.x * 0.5, 284), "Link kopiert / geteilt", 18, Color(0.5, 1.0, 0.6), 3)
-		else:
-			_text(Vector2(vp.x * 0.5, 190), "Du bist Spieler 2 in Raum %s" % Net.code, 22, Color(1.0, 0.85, 0.35), 4)
+		_text(Vector2(vp.x * 0.5, 160), "Schick deinen Freunden diesen Link (Spieler %d von max. %d):" % [Net.spieler, Net.MAX_PLAYERS], 20, Color(0.85, 0.85, 0.95), 4)
+		_text(Vector2(vp.x * 0.5, 214), Net.code, 54, Color(1.0, 0.85, 0.35), 8)
+		var link := Net.invite_link()
+		var fs := 18
+		while fs > 10 and ThemeDB.fallback_font.get_string_size(link, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > vp.x - 40:
+			fs -= 1
+		_text(Vector2(vp.x * 0.5, 252), link, fs, Color(0.7, 0.9, 1.0), 3)
+		if _shared_t > 0.0:
+			_text(Vector2(vp.x * 0.5, 284), "Link kopiert / geteilt", 18, Color(0.5, 1.0, 0.6), 3)
 		_text(Vector2(vp.x * 0.5, 316), "Jeder behält seinen eigenen Fortschritt. Wer fällt, steht nach der Welle wieder auf. Alle K.O. = Stage neu.", 15, Color(0.85, 0.85, 0.95, 0.8), 3)
 		var go_label := "Spiel starten" if _coop_from == "title" else "Weiter spielen"
 		var x0 := vp.x * 0.5 - (bw * 3.0 + 24.0) * 0.5
-		if Net.spieler == 1:
-			_button("coop_share", Rect2(x0, by, bw, 54), "Link teilen", Color(1.0, 0.85, 0.35))
+		_button("coop_share", Rect2(x0, by, bw, 54), "Link teilen", Color(1.0, 0.85, 0.35))
 		_button("coop_go", Rect2(x0 + bw + 12.0, by, bw, 54), go_label, Color(0.4, 1.0, 0.6))
 		_button("coop_leave", Rect2(x0 + (bw + 12.0) * 2.0, by, bw, 54), "Koop verlassen", Color(1.0, 0.45, 0.4))
 	else:

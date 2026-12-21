@@ -1,24 +1,32 @@
 extends Node
 ## Autoload "Net": online co-op for two players through the room relay.
 ##
-## The relay (wss://…/ws) pairs two clients in a room and forwards every
-## JSON message unchanged to the partner. Server messages:
-##   {t:"raum", code, spieler: 1|2, partner: bool}   on connect
-##   {t:"partner", da: bool}                          partner joined / left
-##   {t:"pong", ts}                                   answer to our ping
-##   {t:"fehler", grund: "raum_unbekannt"|"raum_voll"}
-## Player 1 creates the room and is the HOST: it runs the enemies, waves and
-## bosses. Player 2 (GUEST) joins with ?raum=CODE and mirrors them.
+## The relay (wss://…/ws?v=2, protocol 2) keeps up to 8 clients in a room
+## and forwards every JSON message to everyone else in it, with "von" (the
+## sender's number) set by the server; "an": n sends to one player only.
+## Server messages:
+##   {t:"raum", v:2, code, spieler, max, mitspieler:[n...], host}   on connect
+##   {t:"partner", spieler, da: bool, host}                        join / leave
+##   {t:"pong", ts}                                                our ping
+##   {t:"fehler", grund: "raum_unbekannt"|"raum_voll"|"neu_laden"}
+## The HOST (the server's "host": whoever is in the room longest) runs the
+## enemies, waves and bosses; the GUESTS mirror them. If the host leaves,
+## the server names a new one and everyone restarts the stage under it.
 ## Each player simulates their own character and keeps their own progress.
 ##
 ##   Net.host()            create a room (title menu "Koop")
 ##   Net.join("ABCDE")     join a room (automatic from ?raum= in the URL)
-##   Net.send({...})       to the partner (dropped when alone)
-##   Net.message(dict)     everything the partner sends
+##   Net.send({...})       to everyone else (dropped when alone)
+##   Net.message(dict)     everything the others send
 
 signal status_changed
 signal message(msg: Dictionary)
-signal partner_changed(present: bool)
+signal partner_changed(present: bool)   # first other player came / last one left
+signal peer_joined(id: int)
+signal peer_left(id: int)
+signal host_changed(id: int)
+
+const MAX_PLAYERS := 8
 
 const RELAY_URL := "wss://spiel.tail2d6d06.ts.net/ws"
 const GAME_URL := "https://furiokoman.github.io/side-scroller-rpg/"
@@ -30,8 +38,11 @@ enum State { OFF, CONNECTING, ROOM, ERROR }
 
 var state := State.OFF
 var code := ""
-var spieler := 0              # 1 = host, 2 = guest
-var partner := false
+var spieler := 0              # our player number (1..8)
+var host_id := 0              # player number of the host
+var partner := false          # anyone else in the room
+var others := 0               # other players in the room (server count)
+var peers := {}               # player numbers of the others -> true
 var error_text := ""
 var rtt_ms := 0.0
 ## Room code from the page URL (?raum=CODE), read once at startup.
@@ -75,11 +86,15 @@ func is_coop() -> bool:
 
 
 func is_host() -> bool:
-	return is_coop() and spieler == 1
+	return is_coop() and spieler == host_id
 
 
 func is_guest() -> bool:
-	return is_coop() and spieler == 2
+	return is_coop() and spieler != host_id
+
+
+func player_count() -> int:
+	return 1 + maxi(others, peers.size())
 
 
 func in_room() -> bool:
@@ -102,11 +117,11 @@ func invite_link() -> String:
 
 
 func host() -> void:
-	_connect(_url)
+	_connect("%s?v=2" % _url)
 
 
 func join(room: String) -> void:
-	_connect("%s?raum=%s" % [_url, room.strip_edges().to_upper()])
+	_connect("%s?v=2&raum=%s" % [_url, room.strip_edges().to_upper()])
 
 
 func leave() -> void:
@@ -116,7 +131,8 @@ func leave() -> void:
 	_set_state(State.OFF)
 	code = ""
 	spieler = 0
-	_set_partner(false)
+	host_id = 0
+	_clear_peers()
 	if OS.has_feature("web"):
 		# Drop ?raum= so a reload doesn't join again.
 		JavaScriptBridge.eval("history.replaceState(null, '', window.location.pathname)", true)
@@ -142,6 +158,7 @@ func _connect(url: String) -> void:
 func send(msg: Dictionary) -> void:
 	if not is_coop() or _ws == null:
 		return
+	msg["von"] = spieler
 	_ws.send_text(JSON.stringify(msg))
 
 
@@ -173,25 +190,77 @@ func _on_msg(m: Dictionary) -> void:
 		"raum":
 			code = String(m.get("code", ""))
 			spieler = int(m.get("spieler", 1))
+			host_id = int(m.get("host", spieler))
 			_set_state(State.ROOM)
-			_set_partner(bool(m.get("partner", false)))
+			var mit: Array = m.get("mitspieler", [])
+			others = mit.size()
+			for id in mit:
+				_add_peer(int(id))
+			_set_partner(others > 0)
 		"partner":
-			_set_partner(bool(m.get("da", false)))
+			var id := int(m.get("spieler", 0))
+			if bool(m.get("da", false)):
+				others += 1
+				_add_peer(id)
+			else:
+				others = maxi(0, others - 1)
+				_drop_peer(id)
+			_set_partner(others > 0 or not peers.is_empty())
+			_set_host(int(m.get("host", host_id)))
 		"pong":
 			rtt_ms = float(Time.get_ticks_msec() - int(m.get("ts", 0)))
 		"fehler":
 			var g := String(m.get("grund", ""))
-			_fail({"raum_unbekannt": "Raum nicht gefunden", "raum_voll": "Raum ist schon voll"}.get(g, "Fehler: " + g))
+			_fail({"raum_unbekannt": "Raum nicht gefunden", "raum_voll": "Raum ist schon voll (max. %d)" % MAX_PLAYERS,
+				"neu_laden": "Neue Spielversion: bitte die Seite neu laden"}.get(g, "Fehler: " + g))
 			if _ws:
 				_ws.close()
 			_ws = null
 		_:
+			if m.has("an") and int(m.an) != spieler:
+				return   # addressed to another player
+			var von := int(m.get("von", 0))
+			if von > 0 and von != spieler:
+				if not peers.has(von):
+					_add_peer(von)
+					_set_partner(true)
 			message.emit(m)
+
+
+func _add_peer(id: int) -> void:
+	if id <= 0 or id == spieler:
+		return
+	if not peers.has(id):
+		peers[id] = true
+		peer_joined.emit(id)
+		status_changed.emit()
+
+
+func _set_host(id: int) -> void:
+	if id <= 0 or id == host_id:
+		return
+	host_id = id
+	host_changed.emit(id)
+	status_changed.emit()
+
+
+func _drop_peer(id: int) -> void:
+	if peers.has(id):
+		peers.erase(id)
+		peer_left.emit(id)
+		status_changed.emit()
+
+
+func _clear_peers() -> void:
+	for id in peers.keys():
+		_drop_peer(id)
+	others = 0
+	_set_partner(false)
 
 
 func _fail(text: String) -> void:
 	error_text = text
-	partner = false
+	_clear_peers()
 	_set_state(State.ERROR)
 
 
@@ -215,7 +284,7 @@ func status_text() -> String:
 			return "Verbinde mit Koop-Server ..."
 		State.ROOM:
 			if partner:
-				return "Koop: verbunden (Raum %s, %d ms)" % [code, int(rtt_ms)]
+				return "Koop: %d Spieler (Raum %s, %d ms)" % [player_count(), code, int(rtt_ms)]
 			return "Raum %s: warte auf Mitspieler ..." % code
 		State.ERROR:
 			return "Koop: " + error_text
