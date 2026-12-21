@@ -139,6 +139,9 @@ Faustkampf 2, Bankai ab Getsuga 8). Der Baum zeigt nur, was du gerade erwerben k
   wirft Geschosse zurück. Eigene Meisterung ohne Obergrenze: Radius 150 + 28/Stufe, Betäubung
   0,6 s + 0,1 s/Stufe, Bonus-Schaden an Gegnern unter 50 % HP, und Gegner unter 3 % HP pro Stufe
   werden sofort ausgeschaltet (ab Stufe 34 alle; Bosse 0,5 % pro Stufe). Formeln: `SkillData.haki_*`.
+- **Kamehameha zielen:** beim Laden (oder Antippen) ↑ halten = senkrecht nach oben, ↑ + links/rechts
+  = schräg nach oben, sonst geradeaus. Beim Laden kannst du dich mit links/rechts umdrehen, eine
+  Ziellinie zeigt die Richtung. Am Handy erscheint die ↑-Taste beim Laden.
 - **Kamehameha:** antippen = schwach, halten lädt ohne Zeitlimit; der Strahl
   wird mit der Ladezeit breiter, länger und stärker (`Skills.charge_power`). Ein Treffer bricht
   die Ladung ab (Energie bleibt). Der Lade-Sound steigt mit der Ladung.
