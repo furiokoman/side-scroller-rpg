@@ -53,12 +53,17 @@ jobs:
           unzip -q -j /tmp/templates.tpz 'templates/version.txt' 'templates/web*' -d "$T"
           rm /tmp/godot.zip /tmp/templates.tpz
 
+      - name: Build info (update check, see scripts/core/updater.gd)
+        run: |
+          printf 'extends RefCounted\nconst SHA := "%s"\nconst BUILD := %s\n' "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" > build_info.gd
+
       - name: Export for Web
         run: |
           mkdir -p build/web
           ~/godot/godot --headless --import
           ~/godot/godot --headless --export-release "Web" build/web/index.html
           test -f build/web/index.wasm
+          printf '{"sha": "%s", "build": %s}\n' "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" > build/web/version.json
 
       - name: Upload build (downloadable from the run page)
         uses: actions/upload-artifact@v4

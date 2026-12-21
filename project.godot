@@ -26,6 +26,7 @@ GameState="*res://scripts/core/game_state.gd"
 Sfx="*res://scripts/core/sfx.gd"
 Music="*res://scripts/core/music.gd"
 Net="*res://scripts/core/net.gd"
+Updater="*res://scripts/core/updater.gd"
 
 [display]
 
