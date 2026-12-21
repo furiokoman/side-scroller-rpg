@@ -75,6 +75,14 @@ Jede Stage beginnt mit einer Kapitelkarte, jede Welle hat eine eigene Zeile. Nac
 (oder über Pause → Neuer Run) wählst du, ab welcher erreichten Stage der nächste Run startet.
 Gegner erscheinen immer innerhalb der Arena und können sie nicht verlassen.
 
+Jede Stage hat **Himmelstürme**: Plattform-Treppen im Zickzack, die bis etwa 1000 px nach
+oben führen (ab Stage 1 sechs Stufen, später bis zu acht). Oben schwebt ein Leerenkristall:
+Essenz und 25 % HP. Im Koop hat jeder Spieler seine eigenen Kristalle. Die Kamera folgt nach
+oben, der Hintergrund sinkt mit Parallaxe ab, Flieger steigen mit. Jede Region hat eigene
+Requisiten (Laternen, Kisten und Fässer, Urnen und Banner, Steinlaternen und Bambus,
+Säulenreste und Leerenkristalle), Gras am Boden, Wurzeln, Ketten oder Kristalle unter
+schwebenden Plattformen und eigene Partikel (Glut, Nieselregen, Staub, Blätter, Leerenfunken).
+
 ## Musik
 
 Jede Kulisse hat einen eigenen Stage-Track und eine Boss-Version, dazu ein

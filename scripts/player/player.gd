@@ -412,7 +412,7 @@ func _handle_jump() -> void:
 
 ## Flight (Sprung & Flug mastery >= FLIGHT_LEVEL): holding jump in the air
 ## keeps you rising at flight speed, up to FLIGHT_CEILING, where you hover.
-const FLIGHT_CEILING := -450.0
+const FLIGHT_CEILING := -1150.0
 var flying := false
 var _flight_xp := 0.0
 
