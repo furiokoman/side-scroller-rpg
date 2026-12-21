@@ -123,6 +123,17 @@ func _combo() -> Array:
 	return PlayerData.FIST_COMBO if is_fist() else PlayerData.COMBO
 
 
+## Rubber arms: fist reach grows with Faustkampf mastery (+3.5 % per
+## level, up to x2.5).
+func fist_reach() -> float:
+	if puppet:
+		return puppet_fist_reach
+	return SkillData.fist_reach(GameState.prof_level("fist"))
+
+
+var puppet_fist_reach := 1.0
+
+
 func is_fist() -> bool:
 	return (puppet_style if puppet else GameState.style) == "fist"
 
@@ -202,6 +213,12 @@ func revive(pos: Vector2, hp_share: float) -> void:
 	charging = false
 
 
+## Lifesteal budget: refills at LIFESTEAL_PER_SEC of max HP per second, so
+## Lebenshunger heals at most that much, however hard the hits are.
+const LIFESTEAL_PER_SEC := 0.04
+var _lifesteal_pool := 0.0
+
+
 func heal(amount: float) -> void:
 	if amount <= 0.0 or state == State.DEAD:
 		return
@@ -230,6 +247,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if delta <= 0.0:
 		return  # hitstop
+	if stats.has("max_hp"):
+		_lifesteal_pool = minf(_lifesteal_pool + stats.max_hp * LIFESTEAL_PER_SEC * delta, stats.max_hp * LIFESTEAL_PER_SEC)
 
 	_tick_timers(delta)
 
@@ -389,7 +408,7 @@ func _apply_horizontal(dir: float, delta: float) -> void:
 func _apply_gravity(delta: float, gravity_scale: float) -> void:
 	if global_position.y < FLIGHT_CEILING and velocity.y < 0.0:
 		velocity.y = 0.0
-	if not is_on_floor():
+	if not is_on_floor() and not flying:
 		var g: float = M.gravity * gravity_scale
 		if state == State.ATTACK and velocity.y < 0.0:
 			velocity.y *= 0.9  # damp upward motion during air attacks
@@ -410,35 +429,42 @@ func _handle_jump() -> void:
 		velocity.y *= M.jump_cut
 
 
-## Flight (Sprung & Flug mastery >= FLIGHT_LEVEL): holding jump in the air
-## keeps you rising at flight speed, up to FLIGHT_CEILING, where you hover.
+## Flight (Sprung & Flug mastery >= FLIGHT_LEVEL): up / down (fly_up,
+## fly_down) fly freely at flight speed, up to FLIGHT_CEILING; without
+## input you hover until you land.
 const FLIGHT_CEILING := -1150.0
 var flying := false
 var _flight_xp := 0.0
 
 
 func _handle_flight(delta: float) -> void:
-	flying = false
-	if is_on_floor() or not Input.is_action_pressed("jump"):
-		return
 	var lvl := GameState.prof_level("flight")
 	if lvl < SkillData.FLIGHT_LEVEL:
+		flying = false
+		return
+	var v_axis := Input.get_axis("fly_up", "fly_down")
+	# Up starts flying (also from the ground); landing ends it. While flying
+	# without input you hover in place.
+	if v_axis < 0.0:
+		flying = true
+	if is_on_floor() and v_axis >= 0.0:
+		flying = false
+	if not flying:
 		return
 	var speed := SkillData.flight_speed(lvl)
-	if velocity.y > -speed:
-		flying = true
-		velocity.y = move_toward(velocity.y, -speed, 3200.0 * delta)
-		if global_position.y <= FLIGHT_CEILING:
-			global_position.y = FLIGHT_CEILING
-			velocity.y = maxf(velocity.y, 0.0)
-		# Flying also trains the mastery a little.
-		_flight_xp += delta
-		if _flight_xp >= 1.5:
-			_flight_xp = 0.0
-			GameState.add_prof("flight", 1)
+	velocity.y = move_toward(velocity.y, v_axis * speed * (1.4 if v_axis > 0.0 else 1.0), 2600.0 * delta)
+	if global_position.y <= FLIGHT_CEILING and velocity.y < 0.0:
+		global_position.y = FLIGHT_CEILING
+		velocity.y = 0.0
+	# Flying also trains the mastery a little.
+	_flight_xp += delta
+	if _flight_xp >= 1.5:
+		_flight_xp = 0.0
+		GameState.add_prof("flight", 1)
 
 
 func _do_jump(strength: float) -> void:
+	flying = false
 	velocity.y = M.jump_velocity * strength * SkillData.flight_jump_mult(GameState.prof_level("flight"))
 	_jump_buffer = 0.0
 	_coyote = 0.0
@@ -500,7 +526,8 @@ func _start_attack(index: int) -> void:
 ## Finds enemies inside the hit rectangle in front of the player.
 func _check_hits(move: Dictionary) -> void:
 	var base_size: Vector2 = move.hitbox
-	var size := base_size * Vector2(stat("reach_mult"), 1.0)
+	var style_reach := fist_reach() if is_fist() else (1.5 if GameState.has_flag("ki_blade") else 1.0)
+	var size := base_size * Vector2(stat("reach_mult") * style_reach, 1.0)
 	_hitbox_shape.size = size
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = _hitbox_shape
@@ -517,7 +544,7 @@ func _check_hits(move: Dictionary) -> void:
 		_hit_this_swing.append(target)
 		var kb: Vector2 = move.knockback
 		var base_dmg: float = float(move.damage) * GameState.prof_mult(GameState.style)
-		var dmg: int = deal_damage(target, base_dmg, Vector2(kb.x * facing, kb.y), "melee", finisher)
+		var dmg: int = deal_damage(target, base_dmg, Vector2(kb.x * facing, kb.y), "melee", finisher, "blunt" if is_fist() else "cut")
 		if dmg <= 0:
 			continue
 		GameState.add_prof(GameState.style, SkillData.PROF_XP_HIT)
@@ -531,7 +558,9 @@ func _check_hits(move: Dictionary) -> void:
 
 ## The one damage formula for every player attack (melee, skills, clones).
 ## Returns the damage dealt.
-func deal_damage(target: Node, base: float, knockback: Vector2, source := "melee", finisher := false) -> int:
+## kind: "cut" (blades), "blunt" (fists) or "" (energy); enemies resist or
+## are weak to cut / blunt (EnemyData.DAMAGE_TYPES).
+func deal_damage(target: Node, base: float, knockback: Vector2, source := "melee", finisher := false, kind := "") -> int:
 	if not is_instance_valid(target) or not target.has_method("take_hit"):
 		return 0
 	if "ai" in target and target.ai == target.AI.DEAD:
@@ -549,6 +578,17 @@ func deal_damage(target: Node, base: float, knockback: Vector2, source := "melee
 	if GameState.has_flag("haki_clones") and "stunned" in target and target.stunned > 0.0:
 		dmg *= 1.5
 	var kb := knockback * stat("knockback_mult") * (1.3 if crit else 1.0)
+	var type_mult := 1.0
+	if kind != "" and target.has_method("damage_type_mult"):
+		type_mult = target.damage_type_mult(kind)
+		dmg *= type_mult
+		if target._type_popup <= 0.0 and absf(type_mult - 1.0) >= 0.15:
+			target._type_popup = 2.0
+			var weak := type_mult > 1.0
+			var label := ("SCHNITT" if kind == "cut" else "SCHLAG") + (" WIRKT!" if weak else ": RESISTENT")
+			GameFeel.text_popup(target.global_position + Vector2(0, -target.data.size.y - 46), label, Color(1.0, 0.6, 0.25) if weak else Color(0.65, 0.68, 0.75))
+	if kind == "blunt":
+		kb *= 1.25   # blunt hits send enemies further
 	var amount := maxi(1, int(round(dmg)))
 	if armor_break and "_poise_left" in target:
 		target._poise_left = 0.0
@@ -557,7 +597,13 @@ func deal_damage(target: Node, base: float, knockback: Vector2, source := "melee
 		if target.guard_broken <= 0.0 and target.data.get("block", false):
 			GameFeel.text_popup(target.global_position + Vector2(0, -target.data.size.y - 30), "BLOCK GEBROCHEN", Color(0.4, 0.6, 1.0))
 		target.guard_broken = 1.5
+	# Blunt hits shatter poise (armored enemies flinch sooner).
+	if kind == "blunt" and "_poise_left" in target:
+		target._poise_left -= amount * 0.6 * type_mult
 	target.take_hit(amount, kb, crit)
+	# Cut hits make fleshy enemies bleed.
+	if kind == "cut" and target.has_method("apply_bleed"):
+		target.apply_bleed(amount * 0.12, 2.5)
 	hit_landed.emit(target, amount, crit)
 	Sfx.play("crit" if crit else "hit")
 
@@ -566,7 +612,10 @@ func deal_damage(target: Node, base: float, knockback: Vector2, source := "melee
 		target.stunned = maxf(target.stunned, 0.9)
 	var lifesteal := stat("lifesteal")
 	if lifesteal > 0.0:
-		heal(amount * lifesteal)
+		# Capped: big skill hits used to refill the whole bar (Marcel: OP).
+		var gain := minf(amount * lifesteal, _lifesteal_pool)
+		_lifesteal_pool -= gain
+		heal(gain)
 	if source == "melee" and randf() < stat("multi_hit"):
 		# Shadow strike: an extra half-damage hit a moment later.
 		_delayed_extra_hit(target, amount * 0.5, kb * 0.3)
@@ -846,7 +895,7 @@ func _draw_fists(f: float, lean: float, modes: Array) -> void:
 		if t >= move.startup:
 			k = clampf((t - move.startup) / float(move.active), 0.0, 1.0)
 			k = 1.0 - pow(1.0 - k, 3.0)
-		var reach := 40.0 * stat("reach_mult")
+		var reach := 40.0 * stat("reach_mult") * fist_reach()
 		var hgt: float = -float(move.get("punch", 0.0)) * 30.0
 		var punch_end := shoulder + Vector2(reach * f, hgt)
 		if _combo_index % 2 == 1:
@@ -861,9 +910,15 @@ func _draw_fists(f: float, lean: float, modes: Array) -> void:
 				draw_line(tip - Vector2(f * (12 + i * 8), -6 + i * 6), tip - Vector2(f * (26 + i * 10), -6 + i * 6), Color(c, 0.6 * (1.0 - k)), 3.0)
 			if _combo_index == _combo().size() - 1:
 				draw_circle(tip, 20.0 * k, Color(c, 0.25 * (1.0 - k)))
-	draw_line(back_shoulder, back, Color(0.15, 0.12, 0.18), 6.0)
+	# Sleeve up to the elbow, then (stretched) rubber arm in skin color.
+	for arm: Array in [[back_shoulder, back], [shoulder, front]]:
+		var a0: Vector2 = arm[0]
+		var a1: Vector2 = arm[1]
+		var elbow := a0 + (a1 - a0).limit_length(20.0)
+		draw_line(a0, elbow, Color(0.15, 0.12, 0.18), 6.0)
+		if a0.distance_to(a1) > 20.0:
+			draw_line(elbow, a1, skin.darkened(0.1), 4.0 if a0.distance_to(a1) > 60.0 else 5.0)
 	draw_circle(back, size, fist_col.darkened(0.2))
-	draw_line(shoulder, front, Color(0.15, 0.12, 0.18), 6.0)
 	draw_circle(front, size, fist_col)
 	# Wraps on the fists
 	draw_line(front + Vector2(-size * 0.6, 0), front + Vector2(size * 0.6, 0), Color(0.9, 0.9, 0.95, 0.8), 2.0)
@@ -883,7 +938,7 @@ func net_state() -> Dictionary:
 		"m": skills.modes, "ct": snappedf(skills.charge_t, 0.01), "cs": skills.charge_skill,
 		"fl": flying, "og": is_on_floor(), "hp": roundf(hp), "mhp": roundf(stats.max_hp),
 		"sh": roundf(shield), "iv": invulnerable, "rm": snappedf(stat("reach_mult"), 0.01),
-		"lv": GameState.level,
+		"lv": GameState.level, "fr": snappedf(fist_reach(), 0.01),
 	}
 
 
@@ -904,6 +959,7 @@ func net_apply(d: Dictionary) -> void:
 	if state != State.ATTACK:
 		_attack_time = 0.0
 	puppet_style = String(d.get("st", "sword"))
+	puppet_fist_reach = float(d.get("fr", 1.0))
 	puppet_path = String(d.get("pa", ""))
 	puppet_path_lvl = int(d.get("pl", 0))
 	puppet_floor = bool(d.get("og", true))

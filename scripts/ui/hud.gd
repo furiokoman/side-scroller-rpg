@@ -194,16 +194,16 @@ func _on_draw() -> void:
 	_text(Vector2(vp.x * 0.5, 28), "STAGE %d  ·  %s" % [GameState.stage, EnemyData.stage_title(GameState.stage)], 18, Color(1, 1, 1, 0.7), true, 4)
 	if Net.in_room():
 		var col := Color(0.5, 1.0, 0.6, 0.8) if Net.is_coop() else Color(1.0, 0.85, 0.4, 0.8)
-		_text(Vector2(vp.x * 0.5, 50), Net.status_text(), 14, col, true, 3)
+		_text(Vector2(vp.x * 0.5, 74 if is_instance_valid(boss) else 50), Net.status_text(), 14, col, true, 3)
 
-	# --- Boss bar ---
+	# --- Boss bar: slim, right under the stage title (out of the fight) ---
 	if is_instance_valid(boss) and boss.hp > 0.0:
 		# Keep clear of the skill list on the left and the pause button.
-		var w := minf(640.0, vp.x - 260.0 - 90.0)
+		var w := minf(460.0, vp.x - 260.0 - 110.0)
 		var bx := maxf((vp.x - w) * 0.5, 260.0)
-		var r := Rect2(bx, 104, w, 16)
+		var r := Rect2(bx, 50, w, 8)
 		_bar(r, boss.hp / boss.max_hp, Color(0.75, 0.15, 0.35), _boss_trail)
-		_text(Vector2(bx + w * 0.5, 98), boss.display_name, 18, Color(1.0, 0.8, 0.85), true, 4)
+		_text(Vector2(bx + w * 0.5, 46), boss.display_name, 14, Color(1.0, 0.8, 0.85), true, 3)
 
 	# --- Combo counter (right side) ---
 	if _hits >= 2:
@@ -216,11 +216,14 @@ func _on_draw() -> void:
 	# --- Banner (wave start, cleared, ...) ---
 	if _banner_t > 0.0:
 		var a := clampf(_banner_t * 2.0, 0.0, 1.0) * clampf((_banner_len - _banner_t) * 6.0, 0.0, 1.0)
-		var y := vp.y * 0.38
-		_canvas.draw_rect(Rect2(0, y - 52, vp.x, 80 if _banner_sub != "" else 64), Color(0, 0, 0, 0.35 * a))
-		_text(Vector2(vp.x * 0.5, y), _banner_title, 44, Color(1, 1, 1, a), true)
+		# High up, out of the fight; below the story card while one shows.
+		var y := vp.y * 0.2 + 20.0
+		if _story_t > 0.0 and _overlay_title == "":
+			y = vp.y * 0.13 + 30.0 + 46.0 + 24.0 * _story_lines.size() + 20.0
+		_canvas.draw_rect(Rect2(0, y - 38, vp.x, 62 if _banner_sub != "" else 48), Color(0, 0, 0, 0.3 * a))
+		_text(Vector2(vp.x * 0.5, y), _banner_title, 32, Color(1, 1, 1, a), true)
 		if _banner_sub != "":
-			_text(Vector2(vp.x * 0.5, y + 22), _banner_sub, 18, Color(1, 0.9, 0.7, a), true, 4)
+			_text(Vector2(vp.x * 0.5, y + 18), _banner_sub, 15, Color(1, 0.9, 0.7, a), true, 4)
 
 	# --- Story card ---
 	if _story_t > 0.0 and _overlay_title == "":
@@ -236,12 +239,12 @@ func _on_draw() -> void:
 	# --- Boss warning ---
 	if _warning_t > 0.0:
 		var blink := 0.5 + 0.5 * sin(_time * 14.0)
-		var y := vp.y * 0.42
-		_canvas.draw_rect(Rect2(0, y - 60, vp.x, 90), Color(0.6, 0.0, 0.1, 0.45))
-		_canvas.draw_rect(Rect2(0, y - 64, vp.x, 4), Color(1, 0.2, 0.2, 0.9))
-		_canvas.draw_rect(Rect2(0, y + 30, vp.x, 4), Color(1, 0.2, 0.2, 0.9))
-		_text(Vector2(vp.x * 0.5, y), "! WARNING !", 56, Color(1, 0.3 + 0.5 * blink, 0.3, 1), true, 8)
-		_text(Vector2(vp.x * 0.5, y + 24), "Ein mächtiger Gegner nähert sich", 18, Color(1, 0.85, 0.85), true, 4)
+		var y := vp.y * 0.2 + 30.0
+		_canvas.draw_rect(Rect2(0, y - 46, vp.x, 72), Color(0.6, 0.0, 0.1, 0.4))
+		_canvas.draw_rect(Rect2(0, y - 50, vp.x, 3), Color(1, 0.2, 0.2, 0.9))
+		_canvas.draw_rect(Rect2(0, y + 25, vp.x, 3), Color(1, 0.2, 0.2, 0.9))
+		_text(Vector2(vp.x * 0.5, y), "! WARNING !", 42, Color(1, 0.3 + 0.5 * blink, 0.3, 1), true, 6)
+		_text(Vector2(vp.x * 0.5, y + 19), "Ein mächtiger Gegner nähert sich", 15, Color(1, 0.85, 0.85), true, 4)
 
 	# --- Game over / victory overlay ---
 	if _overlay_title != "":
@@ -272,7 +275,7 @@ func _on_draw() -> void:
 	# --- Controls help (keyboard only, first seconds) ---
 	if not DisplayServer.is_touchscreen_available() and _time < 12.0:
 		var a := clampf(12.0 - _time, 0.0, 1.0) * 0.75
-		_text(Vector2(20, vp.y - 40), "A/D: Laufen  W: Springen (halten = fliegen)  Shift: Dash  J: Kombo  Q: Schwert/Faust  1-7: Skills  U: Evolution  Tab: Skillbaum", 15, Color(1, 1, 1, a), false, 4)
+		_text(Vector2(20, vp.y - 40), "A/D: Laufen  W: Springen  Shift: Dash  J: Kombo  Q: Schwert/Faust  1-7: Skills  U: Evolution  Tab: Skillbaum", 15, Color(1, 1, 1, a), false, 4)
 
 	# --- Portrait phone: ask to rotate ---
 	if vp.y > vp.x:

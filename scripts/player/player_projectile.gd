@@ -60,7 +60,7 @@ func _check_hits() -> void:
 		if _rect().intersects(e.hurtbox_rect()):
 			_hit.append(e)
 			var kb := Vector2(signf(velocity.x) * (60.0 if tick_rate > 0.0 else 260.0), -100.0 if tick_rate > 0.0 else -140.0)
-			player.deal_damage(e, damage, kb, "skill")
+			player.deal_damage(e, damage, kb, "skill", false, "cut" if style in ["getsuga", "bankai_wave"] else "")
 			if not pierce:
 				_finish()
 				return

@@ -28,7 +28,7 @@ var mode_duration := 1.0
 var cooldowns := {}
 var cooldown_max := {}
 var charge_t := -1.0          # >= 0 while charging a beam
-var charge_skill := ""        # "kamehameha" or "getsuga" (Getsuga-Kamehameha)
+var charge_skill := ""        # "kamehameha"
 var _charge_action := ""
 var _charge_sound := 0.0
 
@@ -74,7 +74,7 @@ func _physics_process(delta: float) -> void:
 	_tick_passives(delta)
 
 	var can_act: bool = player.state == player.State.NORMAL or player.state == player.State.ATTACK
-	# Beam charging (Kamehameha / Getsuga-Kamehameha): no time limit,
+	# Beam charging (Kamehameha): no time limit,
 	# release the button to fire. Getting hit (player.charging cleared,
 	# HURT state) breaks the charge without firing.
 	if charge_t >= 0.0:
@@ -102,7 +102,7 @@ func _physics_process(delta: float) -> void:
 				break
 			if float(cooldowns.get(skill, 0.0)) > 0.0:
 				break
-			if skill == "kamehameha" or GameState.effective_skill(skill) == "getsuga_kamehameha":
+			if skill == "kamehameha":
 				charge_t = 0.0
 				charge_skill = skill
 				_charge_action = action
@@ -230,10 +230,6 @@ func _fire(id: String, mult: float) -> void:
 			var p := _projectile("rasengan", origin, Vector2(f * 420.0, 0), s.damage * mult, true, 0.9)
 			p.explode_damage = s.explode_damage * mult
 			p.tick_rate = 0.09
-		"getsuga_kamehameha":
-			_beam(origin, f, 1100.0, 110.0, s.damage * mult, Color(0.15, 0.6, 1.0), Color(0.6, 0.0, 0.1))
-			GameFeel.shake(12.0)
-			GameFeel.hitstop(0.06)
 		"kamehameha":
 			Sfx.play("shot", 1.3)
 			_projectile("ki", origin, Vector2(f * 1000.0, 0), s.damage * mult, false, 0.9)
@@ -245,7 +241,7 @@ func _fire(id: String, mult: float) -> void:
 				c.damage = float(s.damage) * mult
 		"haoshoku":
 			_haoshoku(s, mult)
-	if id in ["getsuga", "rasengan", "getsuga_kamehameha"]:
+	if id in ["getsuga", "rasengan"]:
 		player.velocity.x -= f * 80.0  # small recoil
 
 
@@ -277,37 +273,20 @@ func _release_charge() -> void:
 	# damage grows without limit.
 	var height := minf(30.0 + 45.0 * sqrt(power), 420.0)
 	var length := minf(900.0 + 160.0 * (power - 1.0), 2600.0)
-	if skill == "getsuga":
-		var gs: Dictionary = SkillData.SKILLS["getsuga"]
-		var gk: Dictionary = SkillData.SKILLS["getsuga_kamehameha"]
-		var can_gk: bool = player.energy >= float(gk.cost) or has_mode("super_saiyan")
-		if t < 0.25 or not can_gk:
-			# Tap: the plain Getsuga wave.
-			if _pay(gs):
-				_fire("getsuga", pm)
-				_set_cooldown("getsuga", gs.cd)
-				GameState.add_prof("getsuga", SkillData.PROF_XP_SKILL)
-			return
-		if not _pay(gk):
-			return
-		GameState.add_prof("getsuga", SkillData.PROF_XP_SKILL + int(power))
-		_beam(origin, f, length + 200.0, height * 1.3, float(gk.damage) * power * pm, Color(0.15, 0.6, 1.0), Color(0.6, 0.0, 0.1), false)
-		_set_cooldown("getsuga", float(gk.cd))
-	else:
-		var s: Dictionary = SkillData.SKILLS["kamehameha"]
-		var can_beam: bool = player.energy >= float(s.charge_cost) or has_mode("super_saiyan")
-		if t < 0.25 or not can_beam:
-			# Tap: quick ki blast (also when there's no energy for the beam).
-			if _pay(s):
-				_fire("kamehameha", pm)
-				_set_cooldown("kamehameha", s.cd)
-				GameState.add_prof("kamehameha", 1)
-			return
-		if not _pay(s, "charge_cost"):
-			return
-		GameState.add_prof("kamehameha", SkillData.PROF_XP_SKILL + int(power))
-		_beam(origin, f, length, height, float(s.beam_damage) * power * pm, Color(0.4, 0.8, 1.0), Color(1, 1, 1), false)
-		_set_cooldown("kamehameha", 1.0)
+	var s: Dictionary = SkillData.SKILLS["kamehameha"]
+	var can_beam: bool = player.energy >= float(s.charge_cost) or has_mode("super_saiyan")
+	if t < 0.25 or not can_beam:
+		# Tap: quick ki blast (also when there's no energy for the beam).
+		if _pay(s):
+			_fire("kamehameha", pm)
+			_set_cooldown("kamehameha", s.cd)
+			GameState.add_prof("kamehameha", 1)
+		return
+	if not _pay(s, "charge_cost"):
+		return
+	GameState.add_prof("kamehameha", SkillData.PROF_XP_SKILL + int(power))
+	_beam(origin, f, length, height, float(s.beam_damage) * power * pm, Color(0.4, 0.8, 1.0), Color(1, 1, 1), false)
+	_set_cooldown("kamehameha", 1.0)
 	# Bigger charge = deeper, heavier sound and more shake.
 	Sfx.play("beam", clampf(1.25 - 0.12 * power, 0.45, 1.25))
 	if power >= 2.0:
@@ -337,7 +316,7 @@ func _beam(origin: Vector2, f: float, length: float, height: float, dmg: float, 
 	var rect := Rect2(origin + Vector2(0.0 if f > 0 else -length, -height * 0.5), Vector2(length, height))
 	for e in alive_enemies():
 		if rect.intersects(e.hurtbox_rect()):
-			player.deal_damage(e, dmg, Vector2(f * 400.0, -150.0), "skill")
+			player.deal_damage(e, dmg, Vector2(f * 400.0, -150.0), "skill", false, "cut" if GameState.has_flag("ki_blade") else "")
 	if sound:
 		Sfx.play("beam")
 	Net.fx({"k": "beam", "x": roundf(origin.x), "y": roundf(origin.y), "f": f, "len": roundf(length), "h": roundf(height),

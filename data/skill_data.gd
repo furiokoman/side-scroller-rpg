@@ -41,7 +41,6 @@ const SKILLS := {
 	"kamehameha":   {"name": "Kamehameha", "cost": 8.0, "cd": 0.25, "damage": 10,
 					 "charge_cost": 30.0, "charge_time": 1.0, "beam_damage": 75},
 	"rasengan":     {"name": "Rasengan", "cost": 20.0, "cd": 0.9, "damage": 6, "explode_damage": 22},
-	"getsuga_kamehameha": {"name": "Getsuga-Kamehameha", "cost": 35.0, "cd": 1.2, "damage": 90},
 	"clones":       {"name": "Schattendoppelgänger", "cost": 30.0, "cd": 6.0, "damage": 7, "duration": 7.0},
 	# Haki-Aura (Aura-Schub + Königshaki in one): grows with its own mastery,
 	# see haki_radius / haki_stun / haki_execute below.
@@ -125,7 +124,7 @@ const UPGRADES := [
 	{"id": "power_armor", "tier": 2, "path": "power", "kind": "passive", "max": 5,
 	 "name": "Haki-Panzer", "desc": "+8 % Schadensreduktion", "stats": {"armor": 0.08}},
 	{"id": "power_lifesteal", "tier": 2, "path": "power", "kind": "passive", "max": 5,
-	 "name": "Lebenshunger", "desc": "3 % Lebensraub, +40 Essenz-Magnet", "stats": {"lifesteal": 0.03, "magnet": 40.0}},
+	 "name": "Lebenshunger", "desc": "1 % Lebensraub (höchstens 4 % HP pro Sekunde), +40 Essenz-Magnet", "stats": {"lifesteal": 0.01, "magnet": 40.0}},
 	{"id": "power_stun", "tier": 3, "path": "power", "kind": "passive", "max": 5,
 	 "name": "Betäubungsschlag", "desc": "+10 % Chance auf Stun", "stats": {"stun_chance": 0.10}},
 	{"id": "armament", "prof": {"fist": 3}, "tier": 1, "path": "power", "kind": "modifier", "flag": "armament", "max": 1,
@@ -144,9 +143,10 @@ const UPGRADES := [
 	 "name": "GEAR-MODUS", "desc": "U: 60 HP-Schild (lädt nach), Kombo-Finisher erzeugen Schockwellen, Dreifachsprung"},
 
 	# ---------------- Synergien (Stufe 5, passiv, je 10 Punkte in 2 Bäumen) ----------------
-	{"id": "fusion_gk", "tier": 5, "path": "fusion", "kind": "fusion", "flag": "getsuga_kamehameha", "max": 1,
+	# (id kept from the old Getsuga-Kamehameha node so saves keep their point)
+	{"id": "fusion_gk", "tier": 5, "path": "fusion", "kind": "fusion", "flag": "ki_blade", "max": 1,
 	 "requires": {"sword": FUSION_POINTS, "energy": FUSION_POINTS}, "paths": ["sword", "energy"],
-	 "name": "Getsuga-Kamehameha", "desc": "Getsuga (1) wird zum riesigen Schnitt-Strahl"},
+	 "name": "Ki-Klinge", "desc": "Ki fließt in die Klinge: Schwert +50 % Reichweite, Kamehameha schneidet (Blutung)"},
 	{"id": "fusion_hd", "tier": 5, "path": "fusion", "kind": "fusion", "flag": "haki_clones", "max": 1,
 	 "requires": {"technique": FUSION_POINTS, "power": FUSION_POINTS}, "paths": ["technique", "power"],
 	 "name": "Haki-Doppelgänger", "desc": "Klone: Treffer betäuben, +50 % Schaden auf Betäubte"},
@@ -258,22 +258,32 @@ static func flight_speed(lvl: int) -> float:
 	return 220.0 + 12.0 * maxi(0, lvl - FLIGHT_LEVEL)
 
 
+## Faustkampf: reach of punches grows with mastery (rubber arms).
+static func fist_reach(lvl: int) -> float:
+	return minf(1.0 + 0.035 * lvl, 2.5)
+
+
 ## One-line summary of what a discipline's mastery does at level `lvl`.
 static func prof_effect(id: String, lvl: int) -> String:
 	match id:
+		"fist":
+			return "Schlagschaden · Reichweite +%d %%" % int(round((fist_reach(lvl) - 1.0) * 100.0))
+		"sword":
+			return "Schnittschaden (Blutung)"
 		"haoshoku":
 			return "Radius %d · Betäubung %.1f s · Schwache x%.1f · schaltet aus bis %d %% HP" % [int(haki_radius(lvl)), haki_stun(lvl, false), haki_weak_mult(lvl), int(haki_execute(lvl, false) * 100.0)]
 		"flight":
 			var t := "Sprung +%d %% · %d Extra-Sprünge" % [int(round((flight_jump_mult(lvl) - 1.0) * 100.0)), flight_air_jumps(lvl)]
 			if lvl >= FLIGHT_LEVEL:
-				t += " · FLIEGEN (Sprung halten), %d px/s" % int(flight_speed(lvl))
+				t += " · FLIEGEN (↑ / ↓), %d px/s" % int(flight_speed(lvl))
 			else:
 				var next := FLIGHT_LEVEL
 				for l: int in FLIGHT_AIR_JUMP_LEVELS:
 					if lvl < l:
 						next = l
 						break
-				t += " · Stufe %d: %s" % [next, "Fliegen" if next == FLIGHT_LEVEL else "+1 Luftsprung"]
+				# The flying unlock stays a surprise (Marcel: no spoilers).
+				t += " · Stufe %d: %s" % [next, "???" if next == FLIGHT_LEVEL else "+1 Luftsprung"]
 			return t
 		"kamehameha":
 			return "Halten lädt endlos auf: je länger, desto größer und stärker"
@@ -395,7 +405,6 @@ static func evo_name(evo: String) -> String:
 const SHORT_NAMES := {
 	"getsuga": "Getsuga", "kamehameha": "Kame",
 	"rasengan": "Rasen", "clones": "Klone", "haoshoku": "Haki",
-	"getsuga_kamehameha": "G-Kame",
 }
 
 

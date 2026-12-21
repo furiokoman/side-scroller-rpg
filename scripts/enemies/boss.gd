@@ -105,6 +105,10 @@ func _physics_process(delta: float) -> void:
 	_markers = _markers.filter(func(m: Array) -> bool: return m[1] > -0.8)
 
 
+func damage_profile() -> Array:
+	return EnemyData.BOSS_DAMAGE_TYPES.get(kind, [1.0, 1.0, true])
+
+
 func _speed_mult() -> float:
 	return [1.0, 1.0, 1.3, 1.5][clampi(phase, 0, 3)]
 

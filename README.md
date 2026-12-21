@@ -20,7 +20,7 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 | Dash (mit i-Frames) | Shift | DASH |
 | Kombo (Schwert 3 Hiebe, Faust 4 Schläge) | J / Linksklick | ATK |
 | Kampfstil wechseln: Schwert / Faust | Q | STIL oben rechts |
-| Skills (sobald gelernt): 1 Getsuga (mit Getsuga-Kamehameha: halten = Strahl) · 2 Kamehameha (halten = Strahl, lädt endlos) · 3 Rasengan · 4 Klone · 5 Haki-Aura | 1–5 (K = 1, L = 2) | eigener Button pro Skill |
+| Skills (sobald gelernt): 1 Getsuga · 2 Kamehameha (halten = Strahl, lädt endlos) · 3 Rasengan · 4 Klone · 5 Haki-Aura | 1–5 (K = 1, L = 2) | eigener Button pro Skill |
 | Fusionskerne (im Tab „Fusion“ erstellt) | 6 / 7 | eigene Buttons 6 / 7 |
 | Evolution (bei vollem Overdrive) | U | U |
 | Skillbaum öffnen / schließen | Tab / B | BAUM oben rechts |
@@ -139,11 +139,21 @@ Faustkampf 2, Bankai ab Getsuga 8). Der Baum zeigt nur, was du gerade erwerben k
   wirft Geschosse zurück. Eigene Meisterung ohne Obergrenze: Radius 150 + 28/Stufe, Betäubung
   0,6 s + 0,1 s/Stufe, Bonus-Schaden an Gegnern unter 50 % HP, und Gegner unter 3 % HP pro Stufe
   werden sofort ausgeschaltet (ab Stufe 34 alle; Bosse 0,5 % pro Stufe). Formeln: `SkillData.haki_*`.
-- **Kamehameha / Getsuga-Kamehameha:** antippen = schwach, halten lädt ohne Zeitlimit; der Strahl
+- **Kamehameha:** antippen = schwach, halten lädt ohne Zeitlimit; der Strahl
   wird mit der Ladezeit breiter, länger und stärker (`Skills.charge_power`). Ein Treffer bricht
   die Ladung ab (Energie bleibt). Der Lade-Sound steigt mit der Ladung.
 - **Sprung & Flug:** jede Sprung gibt Meisterung. +4 % Sprungkraft pro Stufe (bis x2), Stufe 4 und 8
-  je ein Extra-Luftsprung, ab Stufe 12 Sprung in der Luft halten = fliegen (`SkillData.flight_*`).
+  je ein Extra-Luftsprung, ab Stufe 12 fliegen: ↑/↓ (Pfeiltasten, am Handy eigene Tasten, die erst dann erscheinen), ohne
+  Eingabe schwebst du, Landen beendet den Flug. Springen bleibt Springen. Im Spiel bleibt die
+  Stufe-12-Belohnung bis dahin geheim (`SkillData.flight_*`).
+- **Schnitt und Schlag:** Schwert (und Getsuga) macht Schnittschaden, die Faust Schlagschaden.
+  Jeder Gegnertyp reagiert anders (`EnemyData.DAMAGE_TYPES`): Schildwache und Sandkoloss stecken
+  Schnitte weg, brechen aber unter Schlägen; Flatterer, Schützen und Schattenklingen sind
+  schnittanfällig; Irrlichter lassen Fäuste durch. Schnitte lassen Gegner bluten (Schaden über
+  Zeit, nicht bei Rüstung, Stein und Licht), Schläge brechen Poise und schleudern weiter.
+  Die Faust-Reichweite wächst mit der Faustkampf-Meisterung (+3,5 % pro Stufe, bis x2,5,
+  Gummi-Arm).
+- **Lebenshunger:** 1 % Lebensraub pro Rang, aber höchstens 4 % der max. HP pro Sekunde.
 
 ## Fusionen
 
@@ -213,7 +223,7 @@ Den Skillbaum kannst du jederzeit öffnen, das Spiel pausiert solange.
 | 3 | 8 | zweiter aktiver Skill oder Technik (Shunpo, Rüstungshaki) |
 | 4 | 15 | Evolution (Bankai, Super-Saiyajin, Sage-Modus, Gear-Modus) |
 
-- **Synergien** (Baum-Stufe 5, passive Kombis) brauchen je 10 Punkte in zwei Bäumen: Getsuga-Kamehameha, Haki-Doppelgänger, Shunpo-Rasengan, Super-Gear.
+- **Synergien** (Baum-Stufe 5, passive Kombis) brauchen je 10 Punkte in zwei Bäumen: Ki-Klinge (Schwert +50 % Reichweite, Kamehameha schneidet), Haki-Doppelgänger, Shunpo-Rasengan, Super-Gear.
 - Mehrere Evolutionen gelernt? Im Baum wählen, welche U auslöst.
 - XP pro Level steigt quadratisch (`SkillData.xp_for_level`): Stage 1 bringt etwa Level 6,
   der ganze Baum ist in einem durchgehenden Run etwa ab Stage 15 voll.

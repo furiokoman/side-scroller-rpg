@@ -202,6 +202,56 @@ func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 		velocity.x += knockback.x / (data.weight * 3.0)
 
 
+## Damage profile [cut mult, blunt mult, bleeds] (EnemyData.DAMAGE_TYPES).
+func damage_profile() -> Array:
+	return EnemyData.DAMAGE_TYPES.get(type_key, [1.0, 1.0, true])
+
+
+## Multiplier for a "cut" / "blunt" hit ("" = energy, always 1).
+func damage_type_mult(kind: String) -> float:
+	var prof := damage_profile()
+	if kind == "cut":
+		return float(prof[0])
+	if kind == "blunt":
+		return float(prof[1])
+	return 1.0
+
+
+## Cut wounds: lose `dps` HP per second for `seconds` (refreshes, keeps the
+## stronger bleed). Doesn't interrupt the enemy.
+func apply_bleed(dps: float, seconds: float) -> void:
+	if ai == AI.DEAD or not bool(damage_profile()[2]):
+		return
+	if net_puppet:
+		Net.send({"t": "bleed", "id": net_id, "d": dps, "s": seconds})
+		_bleed_t = seconds   # just for the drawn drops
+		return
+	_bleed_dps = maxf(_bleed_dps if _bleed_t > 0.0 else 0.0, dps)
+	_bleed_t = seconds
+
+
+var _bleed_t := 0.0
+var _bleed_dps := 0.0
+var _bleed_acc := 0.0
+var _type_popup := 0.0
+
+
+func _tick_bleed(delta: float) -> void:
+	if _bleed_t <= 0.0:
+		return
+	_bleed_t -= delta
+	if net_puppet:
+		return
+	_bleed_acc += _bleed_dps * delta
+	if _bleed_acc >= 1.0 and ai != AI.DEAD:
+		var n := int(_bleed_acc)
+		_bleed_acc -= n
+		hp -= n
+		_hp_bar = 2.5
+		if hp <= 0.0:
+			_die(Vector2.ZERO)
+
+
 func _die(knockback: Vector2) -> void:
 	_set_ai(AI.DEAD)
 	if affix == "explosiv":
@@ -246,6 +296,8 @@ func _physics_process(delta: float) -> void:
 	_dodge_cd = maxf(0.0, _dodge_cd - delta)
 	_flash = maxf(0.0, _flash - delta)
 	_hp_bar = maxf(0.0, _hp_bar - delta)
+	_type_popup = maxf(0.0, _type_popup - delta)
+	_tick_bleed(delta)
 
 	var flies: bool = (_is_flyer() or hovering) and ai != AI.DEAD and stunned <= 0.0
 	if not is_on_floor() and not flies:
@@ -1036,6 +1088,11 @@ func _draw() -> void:
 		draw_circle(top, 10.0 + 4.0 * k, Color(1.0, 0.85, 0.2, 0.25 + 0.5 * k))
 		draw_string(ThemeDB.fallback_font, top + Vector2(-4, 7), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 1, 1, 0.9))
 
+	# Bleeding (cut wounds): drops falling off the body.
+	if _bleed_t > 0.0 and ai != AI.DEAD:
+		for i in 3:
+			var ph := fmod(_anim * 1.6 + i * 0.33, 1.0)
+			draw_rect(Rect2(Vector2((i - 1) * data.size.x * 0.25, -data.size.y * (0.6 - 0.5 * ph)), Vector2(3, 5)), Color(0.8, 0.05, 0.1, 0.9 * (1.0 - ph)))
 	# HP bar shortly after a hit
 	if _hp_bar > 0.0 and ai != AI.DEAD:
 		var a := clampf(_hp_bar, 0.0, 1.0)
@@ -1412,6 +1469,8 @@ func _puppet_tick(delta: float) -> void:
 		return
 	_anim += delta
 	_spawn_t += delta
+	_type_popup = maxf(0.0, _type_popup - delta)
+	_tick_bleed(delta)
 	_jump_cd = maxf(0.0, _jump_cd - delta)
 	_dodge_cd = maxf(0.0, _dodge_cd - delta)
 	_flash = maxf(0.0, _flash - delta)

@@ -50,16 +50,17 @@ func _draw() -> void:
 	for v in _p:
 		var pos := origin + Vector2(v.x * view.x, v.y * view.y)
 		var tw := 0.5 + 0.5 * sin(_t * 3.0 + v.z * 5.0)
+		# Only rects: they batch into a single draw call (circles and lines
+		# each cost their own).
 		match style:
 			"masts":
-				draw_line(pos, pos + Vector2(-3, 14), Color(0.7, 0.8, 0.9, 0.25), 1.5)
+				draw_rect(Rect2(pos, Vector2(1.5, 13)), Color(0.7, 0.8, 0.9, 0.25))
 			"towers":
-				draw_circle(pos, 1.6, Color(1.0, 0.85, 0.55, 0.35 * tw))
+				draw_rect(Rect2(pos, Vector2(3, 3)), Color(1.0, 0.85, 0.55, 0.35 * tw))
 			"pines":
-				var a := _t * 2.0 + v.z * 3.0
-				var d := Vector2(cos(a), sin(a)) * 5.0
-				draw_line(pos - d, pos + d, Color(0.45, 0.7, 0.35, 0.7), 3.0)
+				draw_rect(Rect2(pos, Vector2(8, 3 + 3 * tw)), Color(0.45, 0.7, 0.35, 0.7))
 			"ruins":
-				draw_circle(pos, 2.5 + tw * 1.5, Color(0.7, 0.45, 1.0, 0.25 + 0.4 * tw))
+				var r := 3.0 + tw * 2.0
+				draw_rect(Rect2(pos, Vector2(r, r)), Color(0.7, 0.45, 1.0, 0.25 + 0.4 * tw))
 			_:
-				draw_circle(pos, 2.0, Color(1.0, 0.55 + 0.3 * tw, 0.2, 0.3 + 0.5 * tw))
+				draw_rect(Rect2(pos, Vector2(3.5, 3.5)), Color(1.0, 0.55 + 0.3 * tw, 0.2, 0.3 + 0.5 * tw))
