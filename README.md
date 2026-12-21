@@ -35,7 +35,8 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 data/player_data.gd        Alle Spieler-Werte + Kombo-Daten (Balancing hier)
 data/skill_data.gd         Pfade, Skills, Skillbaum-Knoten, Evolutionen, Fusionen (neue Fähigkeiten hier eintragen)
 scenes/                    main, player, training_dummy
-scripts/core/              Autoloads: GameInput (Tasten), GameFeel (Hitstop, Shake, FX), GameState, Sfx (Sounds per Code)
+scripts/core/              Autoloads: GameInput (Tasten), GameFeel (Hitstop, Shake, FX), GameState, Sfx (Sounds per Code), Music (Soundtrack)
+assets/music/              Soundtrack als OGG-Loops (erzeugt von tools/music/generate_music.py)
 scripts/player/player.gd   Bewegung, Sprung, Dash, Kombo, Schadensformel, Zeichnen der Figur
 scripts/player/skills.gd   Skills 1–6 / U, Evolutions-Modi, passive Auren
 scripts/core/game_state.gd Stage, Level, XP, Skillpunkte, gelernte Knoten (bleiben über Stages erhalten)
@@ -68,6 +69,25 @@ Vier Kulissen wechseln sich ab, jede mit eigenem Boss und eigenem Angriffs-Set (
 | Waldtempel | Akatsuki-Ninja | teleportiert sich hinter dich und schlägt zu (wegdashen) |
 
 Gegner erscheinen immer innerhalb der Arena und können sie nicht verlassen.
+
+## Musik
+
+Jede Kulisse hat einen eigenen Stage-Track und eine Boss-Version, dazu ein
+Titel-Track. Beim Boss-Alarm blendet die Musik zum Boss-Track über, in Pause
+und Skillbaum wird sie leiser, die Ton-Taste (M) schaltet sie mit aus.
+
+| Track | Stil |
+|---|---|
+| Titel | ruhige Pads und Glocken, C-Moll |
+| Nachtdorf / Boss | düsterer Rock mit Gitarren-Chugs, D-Moll |
+| Hafen im Nebel / Boss | Seemannslied im 6/8-Takt mit Akkordeon und Fiedel / Marsch mit Bläsern |
+| Wüstenfestung / Boss | orientalisches Ostinato, dann heroische Bläser / schnelle Power-Synths |
+| Waldtempel / Boss | Koto, Shakuhachi-Flöte und Taiko / dunkle "In"-Tonleiter |
+
+Alles ist per Code synthetisiert (`tools/music/generate_music.py`, braucht
+numpy, scipy und ffmpeg) und als fertige OGG-Loops im Repo, damit das Handy
+zur Laufzeit nichts berechnen muss. Neue Kulisse: Funktion im Skript ergänzen,
+Namen in `Music.STAGE_TRACKS` eintragen.
 
 ## Fortschritt
 

@@ -57,7 +57,9 @@ func _ready() -> void:
 		_set_mode(GameMode.MENU)
 		menu.open("title")
 		get_tree().paused = true
+		Music.play("title")
 		return
+	Music.play_stage(GameState.stage)
 	player.skills.mode_started.connect(func(n: String) -> void: hud.banner(n, "Evolution aktiviert!"))
 
 	hud.banner("STAGE %d" % GameState.stage, EnemyData.theme(GameState.stage).name + "  ·  Lauf nach rechts!")
@@ -76,6 +78,7 @@ func _on_start_pressed() -> void:
 	menu.close()
 	get_tree().paused = false
 	_set_mode(GameMode.PLAYING)
+	Music.play_stage(GameState.stage)
 	Sfx.play("levelup", 1.0)
 	hud.banner("STAGE %d" % GameState.stage, EnemyData.theme(GameState.stage).name + "  ·  Lauf nach rechts!")
 
@@ -154,6 +157,7 @@ func _on_boss_warning() -> void:
 	_set_mode(GameMode.BOSS_WARNING)
 	hud.warning()
 	Sfx.play("warning", 1.0)
+	Music.play_boss(GameState.stage)
 	GameFeel.shake(4.0)
 
 
@@ -168,6 +172,7 @@ func _on_boss_defeated() -> void:
 	_set_mode(GameMode.VICTORY)
 	hud.boss = null
 	_vacuum_orbs()
+	Music.stop(0.8)
 	GameFeel.shake(16.0)
 	# Dramatic slow motion
 	Engine.time_scale = 0.3
@@ -182,6 +187,7 @@ func _on_boss_defeated() -> void:
 
 func _on_player_died() -> void:
 	_set_mode(GameMode.GAME_OVER)
+	Music.stop(1.5)
 	Sfx.play("gameover", 1.0)
 	await get_tree().create_timer(0.8).timeout
 	GameState.best_stage = maxi(GameState.best_stage, GameState.stage)
