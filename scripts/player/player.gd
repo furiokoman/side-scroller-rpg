@@ -132,6 +132,7 @@ func fist_reach() -> float:
 
 
 var puppet_fist_reach := 1.0
+var puppet_aim := 0.0
 
 
 func is_fist() -> bool:
@@ -276,10 +277,10 @@ func _physics_process(delta: float) -> void:
 
 func _state_normal(delta: float) -> void:
 	var dir := Input.get_axis("move_left", "move_right")
+	if dir != 0.0:
+		facing = signf(dir)   # also while charging: turn to aim
 	if charging:
 		dir = 0.0
-	elif dir != 0.0:
-		facing = signf(dir)
 
 	_apply_horizontal(dir, delta)
 	_apply_gravity(delta, 0.3 if charging else 1.0)
@@ -860,7 +861,14 @@ func _draw_charge(f: float) -> void:
 		return
 	var pw: float = skills.charge_power()
 	var r := minf(6.0 + 12.0 * sqrt(pw), 70.0)
-	var pos := Vector2(f * (26.0 + r * 0.6), -48.0)
+	var elev: float = puppet_aim if puppet else skills.aim
+	var dirv: Vector2 = skills.aim_dir(f, elev)
+	var pos := Vector2(0, -48.0) + dirv * (26.0 + r * 0.6)
+	# Aim guide: where the beam will go.
+	if skills.charge_t >= 0.15:
+		for i in 6:
+			var p0 := pos + dirv * (r + 30.0 + i * 46.0)
+			draw_line(p0, p0 + dirv * 22.0, Color(0.6, 0.9, 1.0, 0.5 - i * 0.07), 3.0)
 	var getsuga: bool = skills.charge_skill == "getsuga"
 	var col := Color(0.15, 0.55, 1.0) if getsuga else Color(0.45, 0.8, 1.0)
 	var flick := 1.0 + 0.08 * sin(_anim * 40.0)
@@ -938,7 +946,7 @@ func net_state() -> Dictionary:
 		"m": skills.modes, "ct": snappedf(skills.charge_t, 0.01), "cs": skills.charge_skill,
 		"fl": flying, "og": is_on_floor(), "hp": roundf(hp), "mhp": roundf(stats.max_hp),
 		"sh": roundf(shield), "iv": invulnerable, "rm": snappedf(stat("reach_mult"), 0.01),
-		"lv": GameState.level, "fr": snappedf(fist_reach(), 0.01),
+		"lv": GameState.level, "fr": snappedf(fist_reach(), 0.01), "ka": snappedf(skills.aim, 0.01),
 	}
 
 
@@ -960,6 +968,7 @@ func net_apply(d: Dictionary) -> void:
 		_attack_time = 0.0
 	puppet_style = String(d.get("st", "sword"))
 	puppet_fist_reach = float(d.get("fr", 1.0))
+	puppet_aim = float(d.get("ka", 0.0))
 	puppet_path = String(d.get("pa", ""))
 	puppet_path_lvl = int(d.get("pl", 0))
 	puppet_floor = bool(d.get("og", true))
