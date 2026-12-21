@@ -119,6 +119,10 @@ jobs:
           sed -i "s/^version\/code=.*/version\/code=${GITHUB_RUN_NUMBER}/; s/^version\/name=.*/version\/name=\"1.0.${GITHUB_RUN_NUMBER}\"/" export_presets.cfg
           grep -E '^version/' export_presets.cfg
 
+      - name: Build info (update check, see scripts/core/updater.gd)
+        run: |
+          printf 'extends RefCounted\nconst SHA := "%s"\nconst BUILD := %s\n' "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" > build_info.gd
+
       - name: Export APK
         run: |
           mkdir -p build/android
@@ -126,6 +130,7 @@ jobs:
           ~/godot/godot --headless --export-release "Android" build/android/spirit-clash.apk
           test -s build/android/spirit-clash.apk
           "$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/apksigner" verify --print-certs build/android/spirit-clash.apk
+          printf '{"sha": "%s", "build": %s}\n' "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" > build/android/version.json
 
       - name: Upload APK (downloadable from the run page)
         uses: actions/upload-artifact@v4
@@ -150,6 +155,6 @@ jobs:
           ${NOTE}
           EOF
           gh release delete android-latest --cleanup-tag --yes || true
-          gh release create android-latest build/android/spirit-clash.apk \
+          gh release create android-latest build/android/spirit-clash.apk build/android/version.json \
             --target "$GITHUB_SHA" --title "Spirit Clash für Android (Build ${GITHUB_RUN_NUMBER})" \
             --notes-file /tmp/notes.md --latest

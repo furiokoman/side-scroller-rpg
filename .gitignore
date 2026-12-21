@@ -26,3 +26,7 @@ mono_crash.*.json
 
 # Local export output
 build/
+
+# Written by CI before export (commit of the build, for the update check)
+build_info.gd
+build_info.gd.uid
