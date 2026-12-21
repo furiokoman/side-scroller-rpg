@@ -19,12 +19,18 @@ var _look := 0.0
 ## the on-screen buttons sit on the ground band instead of over the fight.
 var _frame_y := -80.0
 
+## World zoom on touch devices (desktop uses the scene's 1.15).
+const TOUCH_ZOOM := 0.82
+
 
 func _ready() -> void:
 	_last_us = Time.get_ticks_usec()
 	if DisplayServer.is_touchscreen_available():
-		_frame_y = 8.0   # ground ~250 px down: U / DASH no longer cover the fighters
+		_frame_y = -30.0  # ground just above DASH / U, so the buttons never cover the fighters
 		limit_bottom = 320
+		# The touch layout renders at a smaller base height so text and buttons
+		# stay big; zoom the world out so it still shows enough sky and arena.
+		zoom = Vector2(TOUCH_ZOOM, TOUCH_ZOOM)
 	if target:
 		global_position = target.global_position
 
