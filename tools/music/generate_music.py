@@ -709,12 +709,72 @@ def forest_boss():
     s.render("forest_boss")
 
 
+# --- Himmelsriss (final region) ---------------------------------------------
+
+def rift():
+    """Sky rift: floating ruins, eerie bells over a slow pulse. C# phrygian, 104 BPM."""
+    s = Song(104, 16)
+    prog = ["C#", "D", "C#", "B", "C#", "D", "A", "G#"]
+    for bar in range(16):
+        root = prog[bar % 8]
+        r = midi(root + "2")
+        s.chord(pad, chord_notes(root, "m" if root in ("C#", "G#") else "M", 3), bar * 4, 4, 0.3, cutoff=1100)
+        s.play(drone, r, bar * 4, 4, 0.25)
+        for k in range(8):
+            arp = chord_notes(root, "m" if root in ("C#", "G#") else "M", 5)
+            s.play(bell, arp[k % 3] + (12 if k == 7 else 0), bar * 4 + k * 0.5, 0.5, 0.12, -0.5 + (k % 4) * 0.33)
+        for k in range(4):
+            s.play(bass, r, bar * 4 + k, 0.8, 0.4, cutoff=500)
+    s.drum(kick, "X...X.x.", 4, 16, 0.45)
+    s.drum(rim, "..x...x.", 4, 16, 0.2, 0.2)
+    s.drum(hat, "xxxxxxxx", 8, 16, 0.08, -0.3)
+    s.add(crash(), 16, 0.15)
+    tune = ("C#5:3 D5:1 E5:2 D5:2 C#5:4 B4:2 A4:2 "
+            "G#4:3 A4:1 B4:2 D5:2 C#5:8 "
+            "E5:3 F#5:1 E5:2 D5:2 C#5:3 D5:1 B4:4 "
+            "A4:2 B4:2 C#5:2 D5:2 C#5:8")
+    s.melody(choir, tune, 16, 0.35, 0.1)
+    s.melody(bell, tune, 48, 0.2, -0.2, transpose=12)
+    s.render("rift")
+
+
+def rift_boss():
+    """Nihil, the void emperor: pounding taiko and choir, C# minor, 160 BPM."""
+    s = Song(160, 16)
+    prog = ["C#", "C#", "A", "B", "C#", "C#", "D", "G#"]
+    for bar in range(16):
+        root = prog[bar % 8]
+        r = midi(root + "1")
+        kind = "m" if root in ("C#", "G#") else "M"
+        s.chord(choir, chord_notes(root, kind, 4), bar * 4, 4, 0.4)
+        for k in range(8):
+            s.play(bass, r + 12, bar * 4 + k * 0.5, 0.45, 0.5, cutoff=800, drive=2.5)
+        for k in range(16):
+            s.play(pluck, chord_notes(root, kind, 5)[k % 3], bar * 4 + k * 0.25, 0.25, 0.15, -0.4 + 0.8 * (k % 2), decay=5.0)
+        s.add(taiko(50, 1.2), bar * 4, 0.8)
+        s.add(taiko(70, 0.6), bar * 4 + 1.5, 0.5)
+        s.add(taiko(50, 1.2), bar * 4 + 2, 0.7)
+        s.add(taiko(84, 0.5), bar * 4 + 3.5, 0.5)
+    s.drum(kick, "XxXxXxXx", 0, 16, 0.5)
+    s.drum(snare, "..X...X.", 4, 16, 0.55)
+    for b in (0, 4, 8, 12):
+        s.add(crash(), b * 4, 0.25)
+    tune = ("C#6:1 B5:1 G#5:1 E5:1 F#5:2 E5:2 D5:3 C#5:1 B4:4 "
+            "C#5:1 E5:1 G#5:1 B5:1 C#6:3 D6:1 C#6:8 "
+            "E6:2 D6:2 C#6:2 B5:2 A5:3 G#5:1 F#5:4 "
+            "G#5:2 B5:2 D6:2 C#6:2 G#5:8")
+    s.melody(lead, tune, 16, 0.38, 0.15)
+    s.melody(brass, tune, 48, 0.3, -0.15, transpose=-12)
+    s.render("rift_boss")
+
+
 TRACKS = {
     "title": title,
     "village": village, "village_boss": village_boss,
     "harbor": harbor, "harbor_boss": harbor_boss,
     "desert": desert, "desert_boss": desert_boss,
     "forest": forest, "forest_boss": forest_boss,
+    "rift": rift, "rift_boss": rift_boss,
 }
 
 if __name__ == "__main__":

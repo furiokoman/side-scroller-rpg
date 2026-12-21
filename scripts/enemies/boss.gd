@@ -39,6 +39,7 @@ const KINDS := {
 	"admiral":  {"size": Vector2(100, 175), "hp": 1.3, "speed": 160.0},
 	"saiyan":   {"size": Vector2(62, 140), "hp": 0.95, "speed": 270.0},
 	"ninja":    {"size": Vector2(48, 140), "hp": 0.85, "speed": 290.0},
+	"nihil":    {"size": Vector2(80, 170), "hp": 1.6, "speed": 240.0},
 }
 
 var _markers: Array = []       # cannon targets: [x, time_left]
@@ -444,7 +445,7 @@ func _draw() -> void:
 
 	# Aura (stronger in phase 2 and while winding up)
 	var aura_base := {"arrancar": Color(0.5, 0.2, 0.9), "admiral": Color(0.4, 0.7, 1.0),
-		"saiyan": Color(0.5, 0.7, 1.0), "ninja": Color(0.8, 0.1, 0.15)}
+		"saiyan": Color(0.5, 0.7, 1.0), "ninja": Color(0.8, 0.1, 0.15), "nihil": Color(0.35, 0.1, 0.7)}
 	var aura_col: Color = aura_base.get(kind, Color(0.5, 0.2, 0.9))
 	if phase == 2:
 		aura_col = Color(1.0, 0.85, 0.2) if kind == "saiyan" else Color(0.9, 0.1, 0.3)
@@ -460,6 +461,8 @@ func _draw() -> void:
 			_draw_saiyan(f, breathe, white, a)
 		"ninja":
 			_draw_ninja(f, breathe, white, a)
+		"nihil":
+			_draw_nihil(f, breathe, white, a)
 		_:
 			_draw_arrancar(f, breathe, white, a)
 
@@ -503,6 +506,48 @@ func _draw_arrancar(f: float, breathe: float, white: bool, a: float) -> void:
 	var dir := Vector2(cos(ang) * f, sin(ang))
 	draw_line(hand, hand + dir * 110.0, Color(0.75, 0.75, 0.8, a), 9.0)
 	draw_line(hand, hand + dir * 110.0, Color(accent, 0.6 * a), 3.0)
+
+
+## Nihil: hovering emperor of the void. Long robe without legs, crown of
+## spikes, blank white mask with void eyes, two orbiting mask shards.
+func _draw_nihil(f: float, breathe: float, white: bool, a: float) -> void:
+	var robe := _c(Color(0.07, 0.04, 0.12), white, a)
+	var trim := _c(Color(0.6, 0.4, 1.0), white, a)
+	var mask := _c(Color(0.96, 0.95, 1.0), white, a)
+	var hover := -14.0 + sin(_anim * 2.5) * 6.0
+	var flow := -f * (24.0 + absf(velocity.x) * 0.05)
+	# Robe trailing into wisps
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(-30, -140 + breathe + hover), Vector2(30, -140 + breathe + hover),
+		Vector2(44 + flow, hover), Vector2(flow, -18 + hover), Vector2(-44 + flow, hover),
+	]), robe)
+	draw_line(Vector2(-30, -140 + breathe + hover), Vector2(-44 + flow, hover), trim, 3.0)
+	draw_line(Vector2(30, -140 + breathe + hover), Vector2(44 + flow, hover), trim, 3.0)
+	# Void core in the chest
+	var core := Vector2(0, -105 + breathe + hover)
+	draw_circle(core, 13.0 + sin(_anim * 6.0) * 2.0, Color(0.25, 0.05, 0.5, a))
+	draw_circle(core, 6.0, Color(0, 0, 0, a))
+	# Head, mask, crown
+	var head := Vector2(3 * f, -160 + breathe + hover)
+	draw_circle(head, 18.0, mask)
+	for i in 5:
+		var x := -16.0 + i * 8.0
+		var h := 18.0 + (10.0 if i == 2 else 0.0) + (5.0 if i in [1, 3] else 0.0)
+		draw_colored_polygon(PackedVector2Array([head + Vector2(x - 4, -12), head + Vector2(x, -12 - h), head + Vector2(x + 4, -12)]), trim)
+	draw_circle(head + Vector2(-6 + 3 * f, -2), 4.5, Color(0, 0, 0, a))
+	draw_circle(head + Vector2(6 + 3 * f, -2), 4.5, Color(0, 0, 0, a))
+	draw_line(head + Vector2(-6 + 3 * f, 2), head + Vector2(-7 + 3 * f, 14), Color(0.3, 0.1, 0.5, a), 2.0)
+	# Hands of void reaching out while attacking
+	var reach := 40.0 if ai in [AI.WINDUP, AI.ATTACK] else 26.0
+	for side in [-1.0, 1.0]:
+		var hand := Vector2(side * reach + 8 * f, -110 + breathe + hover)
+		draw_line(Vector2(side * 22, -128 + breathe + hover), hand, robe, 9.0)
+		draw_circle(hand, 7.0, Color(0.45, 0.2, 0.9, a))
+	# Orbiting mask shards
+	for i in 2:
+		var ang := _anim * 1.6 + PI * i
+		var c := Vector2(cos(ang) * 62.0, -110 + sin(ang) * 26.0 + hover)
+		draw_colored_polygon(PackedVector2Array([c + Vector2(-8, -6), c + Vector2(8, -6), c + Vector2(5, 8), c + Vector2(-5, 8)]), Color(mask, 0.8 * a))
 
 
 func _draw_admiral(f: float, breathe: float, white: bool, a: float) -> void:

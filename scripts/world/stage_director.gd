@@ -103,7 +103,7 @@ func _spawn_boss() -> void:
 	var boss: Enemy = BossScript.new()
 	boss.setup("boss", GameState.enemy_mult())
 	var th := EnemyData.theme(GameState.stage)
-	boss.display_name = th.boss
+	boss.display_name = EnemyData.boss_name(GameState.stage)
 	boss.kind = th.get("kind", "arrancar")
 	boss.title = th.get("title", "")
 	boss.attacks = th.get("attacks", boss.ATTACKS)

@@ -27,6 +27,8 @@ var _mode_time := 0.0
 var _mode_before_tree := GameMode.PLAYING
 var _tree_closed_at := 0
 var coop: Node   # scripts/net/coop.gd
+var _pick_stage := 1      # game over: stage the next run starts at
+var _game_over_title := "GAME OVER"
 var _coop_down := false   # knocked out in co-op, waiting for the wave to end
 var _wiping := false
 
@@ -65,7 +67,20 @@ func _ready() -> void:
 		_open_tree())
 	menu.start_pressed.connect(_on_start_pressed)
 	menu.resume_pressed.connect(func() -> void: _set_paused(false))
-	menu.restart_pressed.connect(func() -> void: _restart(false))
+	menu.restart_pressed.connect(func() -> void:
+		# Pause menu "Neuer Run": same stage picker as after a death.
+		# (Not in co-op: the host's stage is everyone's stage.)
+		if Net.is_coop():
+			return
+		menu.close()
+		_freeze_world(false)
+		player.invulnerable = true
+		player.process_mode = Node.PROCESS_MODE_DISABLED
+		_set_mode(GameMode.GAME_OVER)
+		_mode_time = 1.5
+		_pick_stage = GameState.stage
+		_game_over_title = "NEUER RUN"
+		_show_game_over())
 	menu.wipe_pressed.connect(func() -> void:
 		GameState.reset()
 		_restart(false))
@@ -84,7 +99,7 @@ func _ready() -> void:
 	Music.play_stage(GameState.stage)
 	player.skills.mode_started.connect(func(n: String) -> void: hud.banner(n, "Evolution aktiviert!"))
 
-	hud.banner("STAGE %d" % GameState.stage, EnemyData.theme(GameState.stage).name + "  ·  Lauf nach rechts!")
+	_story_intro()
 
 
 func _process(delta: float) -> void:
@@ -102,7 +117,12 @@ func _on_start_pressed() -> void:
 	_set_mode(GameMode.PLAYING)
 	Music.play_stage(GameState.stage)
 	Sfx.play("levelup", 1.0)
-	hud.banner("STAGE %d" % GameState.stage, EnemyData.theme(GameState.stage).name + "  ·  Lauf nach rechts!")
+	_story_intro()
+
+
+## Chapter card at the start of a stage (same for everyone in co-op).
+func _story_intro() -> void:
+	hud.story(EnemyData.stage_title(GameState.stage), EnemyData.story_intro(GameState.stage) + ["Lauf nach rechts →"])
 
 
 ## Pause menu (Esc / P / II button). Only while actually playing.
@@ -168,8 +188,9 @@ func _on_enemy_killed(e: Enemy) -> void:
 
 
 func _on_wave_started(index: int, total: int) -> void:
-	hud.banner("WELLE %d / %d" % [index, total], "")
-	coop.host_event({"t": "banner", "a": "WELLE %d / %d" % [index, total], "b": ""})
+	var line := EnemyData.wave_line(GameState.stage, index - 1)
+	hud.banner("WELLE %d / %d" % [index, total], line, 3.0)
+	coop.host_event({"t": "banner", "a": "WELLE %d / %d" % [index, total], "b": line})
 
 
 func _on_wave_cleared(_index: int) -> void:
@@ -195,7 +216,7 @@ func _on_boss_warning() -> void:
 func _on_boss_spawned(boss: Enemy) -> void:
 	_set_mode(GameMode.PLAYING)
 	hud.boss = boss
-	hud.banner(boss.display_name.to_upper(), boss.title)
+	hud.banner(boss.display_name.to_upper(), boss.title + "  ·  " + String(EnemyData.theme(GameState.stage).get("boss_line", "")), 4.0)
 	boss.phase_changed.connect(func(_p: int) -> void: hud.banner("PHASE 2", "Er wird wütend!"))
 
 
@@ -211,9 +232,7 @@ func _on_boss_defeated() -> void:
 	await get_tree().create_timer(1.0, true, false, true).timeout
 	Engine.time_scale = 1.0
 	Sfx.play("victory", 1.0)
-	var sub := "Level %d  ·  %d Gegner besiegt" % [GameState.level, GameState.kills]
-	if GameState.stage % GameState.CHECKPOINT_EVERY == 0 and GameState.stage >= GameState.best_stage:
-		sub += "  ·  Neuer Checkpoint: Stage %d" % (GameState.stage + 1)
+	var sub := EnemyData.victory_line(GameState.stage) + "  ·  Level %d  ·  %d Gegner besiegt" % [GameState.level, GameState.kills]
 	if Net.is_guest():
 		hud.overlay("STAGE %d GESCHAFFT!" % GameState.stage, sub + "  ·  Der Gastgeber startet die nächste Stage", [])
 	else:
@@ -229,14 +248,28 @@ func _on_player_died() -> void:
 	Sfx.play("gameover", 1.0)
 	await get_tree().create_timer(0.8).timeout
 	GameState.best_stage = maxi(GameState.best_stage, GameState.stage)
-	var cp := GameState.checkpoint()
+	_pick_stage = GameState.stage
+	_game_over_title = "GAME OVER"
+	_show_game_over()
+
+
+## Game over: pick the stage the next run starts at (any stage reached so far).
+func _show_game_over() -> void:
 	var buttons := []
-	if cp > 1:
-		buttons.append(["checkpoint", "Ab Stage %d" % cp + _key("J"), Color(0.4, 1.0, 0.6)])
-		buttons.append(["stage1", "Ab Stage 1" + _key("K"), Color(0.6, 0.8, 1.0)])
+	if GameState.best_stage > 1:
+		buttons.append(["pick_prev", "◀" + _key("A"), Color(0.6, 0.8, 1.0), 90.0])
+		buttons.append(["pick_go", "Ab Stage %d" % _pick_stage + _key("J"), Color(0.4, 1.0, 0.6), 260.0])
+		buttons.append(["pick_next", "▶" + _key("D"), Color(0.6, 0.8, 1.0), 90.0])
 	else:
-		buttons.append(["stage1", "Neuer Run" + _key("J"), Color(0.4, 1.0, 0.6)])
-	hud.overlay("GAME OVER", "Stage %d  ·  %d Gegner  ·  Level %d und Skillbaum bleiben" % [GameState.stage, GameState.kills, GameState.level], buttons)
+		buttons.append(["pick_go", "Neuer Run" + _key("J"), Color(0.4, 1.0, 0.6)])
+	hud.overlay(_game_over_title, "Stage %d erreicht  ·  Level %d und Skillbaum bleiben  ·  Start: %s" % [GameState.best_stage, GameState.level, EnemyData.stage_title(_pick_stage)], buttons)
+
+
+func _pick(delta_stage: int) -> void:
+	var n := GameState.best_stage
+	_pick_stage = wrapi(_pick_stage - 1 + delta_stage, 0, n) + 1
+	Sfx.play("pick", 1.2)
+	_show_game_over()
 
 
 # ---------------------------------------------------------------------------
@@ -458,19 +491,23 @@ func _end_screen_input(event: InputEvent) -> void:
 		if choice == "" and mode == GameMode.VICTORY:
 			choice = "next"   # stage clear: tapping anywhere goes on
 	elif event.is_action_pressed("attack") or event.is_action_pressed("jump"):
-		choice = "next" if mode == GameMode.VICTORY else "checkpoint"
-	elif event.is_action_pressed("skill_1") and mode == GameMode.GAME_OVER:
-		choice = "stage1"
+		choice = "next" if mode == GameMode.VICTORY else "pick_go"
+	elif mode == GameMode.GAME_OVER and event.is_action_pressed("move_left"):
+		choice = "pick_prev"
+	elif mode == GameMode.GAME_OVER and event.is_action_pressed("move_right"):
+		choice = "pick_next"
 	match choice:
 		"next":
 			if Net.is_guest():
 				return   # the host decides when the next stage starts
 			coop.host_event({"t": "next"})
 			_restart(true)
-		"checkpoint":
-			_restart(false, GameState.checkpoint())
-		"stage1":
-			_restart(false, 1)
+		"pick_prev":
+			_pick(-1)
+		"pick_next":
+			_pick(1)
+		"pick_go":
+			_restart(false, _pick_stage)
 
 
 ## next_stage = stage cleared. Otherwise a new run from `start_stage`
