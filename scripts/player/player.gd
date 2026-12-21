@@ -24,6 +24,17 @@ const C := PlayerData.COMBAT
 ## +1 = facing right, -1 = facing left (read by the camera for look-ahead)
 var facing := 1.0
 var state := State.NORMAL
+
+# --- online co-op: the partner's character is a puppet copy of this script ---
+## true: mirrors the partner (no input, no physics), driven by net_apply().
+var puppet := false
+var puppet_style := "sword"
+var puppet_path := ""
+var puppet_path_lvl := 0
+var puppet_floor := true
+var puppet_name := ""
+var _net_target := Vector2.ZERO
+var _net_vel := Vector2.ZERO
 var invulnerable := false
 ## Set by skills while charging a beam: no walking / attacking.
 var charging := false
@@ -70,11 +81,16 @@ var _hitbox_shape := RectangleShape2D.new()
 
 
 func _ready() -> void:
-	add_to_group("player")
-	z_index = 10   # always drawn in front of enemies and bosses
+	add_to_group("remote_player" if puppet else "player")
+	add_to_group("targets")   # what enemies attack (both players in co-op)
+	z_index = 9 if puppet else 10   # in front of enemies and bosses
 	skills = SkillRunner.new()
 	skills.name = "Skills"
 	add_child(skills)
+	if puppet:
+		skills.set_physics_process(false)
+		collision_layer = 0
+		collision_mask = 0
 	refresh_stats()
 	hp = stats.max_hp
 	energy = stats.max_energy
@@ -100,11 +116,15 @@ func stat(key: String) -> float:
 
 ## Current basic combo: sword or fist (GameState.style).
 func _combo() -> Array:
-	return PlayerData.FIST_COMBO if GameState.style == "fist" else PlayerData.COMBO
+	return PlayerData.FIST_COMBO if is_fist() else PlayerData.COMBO
 
 
 func is_fist() -> bool:
-	return GameState.style == "fist"
+	return (puppet_style if puppet else GameState.style) == "fist"
+
+
+func _floor() -> bool:
+	return puppet_floor if puppet else is_on_floor()
 
 
 ## Sword <-> fist (Q / touch "STIL").
@@ -129,6 +149,12 @@ func is_alive() -> bool:
 func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 	if state == State.DEAD or invulnerable or _iframes > 0.0:
 		return false
+	if puppet:
+		# Host side: an enemy hit the partner. They apply it on their side
+		# (with their own dodge / armor / shield).
+		Net.send({"t": "hurt", "a": damage, "kx": knockback.x, "ky": knockback.y})
+		_iframes = 0.25
+		return true
 	if randf() < stat("dodge"):
 		_iframes = 0.3
 		Sfx.play("dash")
@@ -162,6 +188,16 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 	return true
 
 
+## Co-op: back on your feet (next to the partner) with a share of max HP.
+func revive(pos: Vector2, hp_share: float) -> void:
+	global_position = pos
+	velocity = Vector2.ZERO
+	hp = stats.max_hp * hp_share
+	state = State.NORMAL
+	_iframes = 2.0
+	charging = false
+
+
 func heal(amount: float) -> void:
 	if amount <= 0.0 or state == State.DEAD:
 		return
@@ -185,6 +221,9 @@ func is_dashing() -> bool:
 # ---------------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	if puppet:
+		_puppet_tick(delta)
+		return
 	if delta <= 0.0:
 		return  # hitstop
 
@@ -566,7 +605,7 @@ func _spawn_afterimage() -> void:
 ## Current sword angle in radians (0 = pointing forward).
 func _sword_angle() -> float:
 	if state != State.ATTACK:
-		return deg_to_rad(-120.0) if is_on_floor() else deg_to_rad(-60.0)
+		return deg_to_rad(-120.0) if _floor() else deg_to_rad(-60.0)
 	var move: Dictionary = _combo()[_combo_index]
 	var arc: Vector2 = move.arc
 	var t := _attack_time
@@ -583,25 +622,35 @@ func _sword_angle() -> float:
 func _aura() -> Color:
 	if skills and skills.mode != "":
 		return SkillData.MODES[skills.mode].color
-	var p := GameState.dominant_path()
+	var p := puppet_path if puppet else GameState.dominant_path()
 	if p == "":
 		return Color(0, 0, 0, 0)
 	return SkillData.PATHS[p].color
 
 
 func _draw() -> void:
+	if puppet:
+		# Name tag over the partner.
+		var font := ThemeDB.fallback_font
+		var tag := "Mitspieler  " + puppet_name
+		var w := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		draw_string_outline(font, Vector2(-w * 0.5, -112), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.8))
+		draw_string(font, Vector2(-w * 0.5, -112), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.6, 0.9, 1.0))
+		var hpw := 40.0 * clampf(hp / maxf(1.0, float(stats.get("max_hp", 100.0))), 0.0, 1.0)
+		draw_rect(Rect2(-20, -106, 40, 4), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(-20, -106, hpw, 4), Color(0.4, 1.0, 0.5))
 	var f := facing
 	# Blink while invulnerable after a hit.
 	if _iframes > 0.0 and state != State.HURT and int(_iframes * 20.0) % 2 == 0:
 		return
 
-	var path := GameState.dominant_path()
+	var path := puppet_path if puppet else GameState.dominant_path()
 	var mode: String = skills.mode if skills else ""
 
 	# --- Aura (behind the body) ---
 	var aura := _aura()
 	if aura.a > 0.0:
-		var strength := 0.25 if mode != "" else clampf(GameState.path_level(path) * 0.04, 0.0, 0.18)
+		var strength := 0.25 if mode != "" else clampf((puppet_path_lvl if puppet else GameState.path_level(path)) * 0.04, 0.0, 0.18)
 		for i in 3:
 			var r := 46.0 + i * 12.0 + sin(_anim * 9.0 + i * 1.7) * 5.0
 			draw_circle(Vector2(0, -44), r, Color(aura, strength / (i + 1)))
@@ -640,6 +689,8 @@ func _draw() -> void:
 	var trim := Color(0.95, 0.95, 1.0)
 	var skin := Color(1.0, 0.82, 0.66)
 	var hair := Color(1.0, 0.55, 0.15)
+	if puppet:
+		hair = Color(0.35, 0.75, 1.0)   # partner: blue hair, easy to tell apart
 	var scarf := Color(0.9, 0.2, 0.25)
 	if path == "technique":
 		scarf = Color(1.0, 0.5, 0.1)
@@ -657,9 +708,9 @@ func _draw() -> void:
 		coat = coat.lerp(Color(0.35, 0.2, 0.12), 0.6) if state != State.HURT else coat
 
 	# Legs (simple run cycle)
-	var moving := absf(velocity.x) > 30.0 and is_on_floor() and state == State.NORMAL
+	var moving := absf(velocity.x) > 30.0 and _floor() and state == State.NORMAL
 	var swing := sin(_run_cycle) * 10.0 if moving else 0.0
-	var air := not is_on_floor()
+	var air := not _floor()
 	var leg_l := Vector2(-6 + swing, 0) if not air else Vector2(-10, -8)
 	var leg_r := Vector2(6 - swing, 0) if not air else Vector2(8, -14)
 	draw_line(Vector2(-5, -30), leg_l, coat, 8.0)
@@ -774,7 +825,7 @@ func _draw_fists(f: float, lean: float, modes: Array) -> void:
 	draw_line(Vector2(-14 * f + lean, -70), Vector2(10 * f + lean, -30), Color(0.25, 0.2, 0.2), 5.0)
 	var skin := Color(1.0, 0.82, 0.66)
 	var fist_col := skin
-	if GameState.has_flag("armament") or "gear" in modes:
+	if (GameState.has_flag("armament") and not puppet) or "gear" in modes:
 		fist_col = Color(0.12, 0.1, 0.16)   # Haki-hardened
 	var size := 7.0 * (1.6 if "gear" in modes else 1.0)
 	var shoulder := Vector2(6 * f + lean, -56)
@@ -810,3 +861,76 @@ func _draw_fists(f: float, lean: float, modes: Array) -> void:
 	draw_circle(front, size, fist_col)
 	# Wraps on the fists
 	draw_line(front + Vector2(-size * 0.6, 0), front + Vector2(size * 0.6, 0), Color(0.9, 0.9, 0.95, 0.8), 2.0)
+
+
+# ---------------------------------------------------------------------------
+# Online co-op
+# ---------------------------------------------------------------------------
+
+## Snapshot of this (local) player for the partner.
+func net_state() -> Dictionary:
+	return {
+		"t": "p", "x": roundf(global_position.x), "y": roundf(global_position.y),
+		"vx": roundf(velocity.x), "vy": roundf(velocity.y), "f": facing, "s": int(state),
+		"ci": _combo_index, "at": snappedf(_attack_time, 0.01), "st": GameState.style,
+		"pa": GameState.dominant_path(), "pl": GameState.path_level(GameState.dominant_path()),
+		"m": skills.modes, "ct": snappedf(skills.charge_t, 0.01), "cs": skills.charge_skill,
+		"fl": flying, "og": is_on_floor(), "hp": roundf(hp), "mhp": roundf(stats.max_hp),
+		"sh": roundf(shield), "iv": invulnerable, "rm": snappedf(stat("reach_mult"), 0.01),
+		"lv": GameState.level,
+	}
+
+
+## Partner snapshot -> puppet.
+func net_apply(d: Dictionary) -> void:
+	var first := _net_target == Vector2.ZERO
+	_net_target = Vector2(float(d.get("x", 0)), float(d.get("y", 0)))
+	_net_vel = Vector2(float(d.get("vx", 0)), float(d.get("vy", 0)))
+	if first:
+		global_position = _net_target
+	velocity = _net_vel
+	facing = float(d.get("f", 1.0))
+	var ns := int(d.get("s", 0))
+	if ns == State.ATTACK and (state != State.ATTACK or int(d.get("ci", 0)) != _combo_index):
+		_attack_time = float(d.get("at", 0.0))
+	state = State.values()[clampi(ns, 0, State.size() - 1)]
+	_combo_index = int(d.get("ci", 0))
+	if state != State.ATTACK:
+		_attack_time = 0.0
+	puppet_style = String(d.get("st", "sword"))
+	puppet_path = String(d.get("pa", ""))
+	puppet_path_lvl = int(d.get("pl", 0))
+	puppet_floor = bool(d.get("og", true))
+	flying = bool(d.get("fl", false))
+	hp = float(d.get("hp", hp))
+	stats["max_hp"] = float(d.get("mhp", 100.0))
+	stats["reach_mult"] = float(d.get("rm", 1.0))
+	shield = float(d.get("sh", 0.0))
+	invulnerable = bool(d.get("iv", false))
+	var modes: Array = d.get("m", [])
+	skills.modes = modes
+	skills.mode = String(modes[0]) if not modes.is_empty() else ""
+	skills.charge_t = float(d.get("ct", -1.0))
+	skills.charge_skill = String(d.get("cs", ""))
+	puppet_name = "Lv %d" % int(d.get("lv", 1))
+
+
+func _puppet_tick(delta: float) -> void:
+	if delta <= 0.0:
+		return
+	_anim += delta
+	_iframes = maxf(0.0, _iframes - delta)
+	if state == State.ATTACK:
+		_attack_time += delta * stat("attack_speed")
+	if skills.charge_t >= 0.0:
+		skills.charge_t += delta
+	# Dead reckoning: move with the last known velocity, then ease toward
+	# where the partner should be by now (their data is ~150 ms old).
+	_net_target += _net_vel * delta
+	global_position = global_position.lerp(_net_target, 1.0 - exp(-12.0 * delta))
+	if puppet_floor and absf(velocity.x) > 30.0:
+		_run_cycle += delta * 14.0
+	_squash = _squash.lerp(Vector2.ONE, 0.2)
+	if state == State.DASH and fmod(_anim, D.afterimage_every * 2.0) < delta:
+		_spawn_afterimage()
+	queue_redraw()

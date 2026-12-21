@@ -206,6 +206,7 @@ func _fusion_orb(parts: Array, pos: Vector2, vel: Vector2, dmg: float, split: bo
 	o.split = split
 	o.lifetime = 1.2 if parts.has("getsuga") else 1.5
 	GameFeel.fx_root.add_child(o)
+	Net.fx({"k": "orb", "parts": parts, "x": roundf(pos.x), "y": roundf(pos.y), "vx": roundf(vel.x), "sp": split, "l": o.lifetime})
 
 
 ## Beam from any point (used by fusion cores).
@@ -327,6 +328,7 @@ func _projectile(style: String, pos: Vector2, vel: Vector2, dmg: float, pierce: 
 	p.lifetime = life
 	p.player = player
 	GameFeel.fx_root.add_child(p)
+	Net.fx({"k": "proj", "s": style, "x": roundf(pos.x), "y": roundf(pos.y), "vx": roundf(vel.x), "vy": roundf(vel.y), "l": life})
 	return p
 
 
@@ -338,6 +340,8 @@ func _beam(origin: Vector2, f: float, length: float, height: float, dmg: float, 
 			player.deal_damage(e, dmg, Vector2(f * 400.0, -150.0), "skill")
 	if sound:
 		Sfx.play("beam")
+	Net.fx({"k": "beam", "x": roundf(origin.x), "y": roundf(origin.y), "f": f, "len": roundf(length), "h": roundf(height),
+		"c": color.to_html(false), "cc": core.to_html(false)})
 	var fx := BeamFx.new()
 	fx.position = origin
 	fx.facing = f
@@ -364,6 +368,7 @@ func explode(center: Vector2, radius: float, dmg: float, color: Color, push := 4
 	ring.color = color
 	GameFeel.fx_root.add_child(ring)
 	GameFeel.shake(5.0)
+	Net.fx({"k": "ring", "x": roundf(center.x), "y": roundf(center.y), "r": roundf(r), "c": color.to_html(false)})
 
 
 ## Haki-Aura (Aura-Schub + Königshaki): pressure wave around the player.
@@ -411,6 +416,7 @@ func _haoshoku(s: Dictionary, mult := 1.0) -> void:
 	ring.color = Color(0.5, 0.1, 0.7)
 	ring.thick = true
 	GameFeel.fx_root.add_child(ring)
+	Net.fx({"k": "ring", "x": roundf(center.x), "y": roundf(center.y), "r": roundf(radius), "c": "801ab3", "th": true})
 	var inner := RingFx.new()
 	inner.position = center
 	inner.radius = radius * 0.45

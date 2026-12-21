@@ -31,20 +31,36 @@ var _origin := Vector2.ZERO
 
 var _t := 0.0
 
+# --- online co-op ---
+var net_id := 0
+## Guest side: mirror of the host's projectile (no damage, just drawn).
+var net_puppet := false
+var _net_target := Vector2.ZERO
+var _net_seen := 0.0
+
 
 func _ready() -> void:
 	add_to_group("enemy_projectiles")
 	z_index = 20
 	_origin = global_position
+	_net_target = position
+	if not net_puppet and net_id == 0:
+		net_id = Net.new_id()
 
 
 func _physics_process(delta: float) -> void:
 	if delta <= 0.0:
 		return
 	_t += delta
+	if net_puppet:
+		_net_seen += delta
+		_net_target += velocity * delta
+		position = position.lerp(_net_target, 1.0 - exp(-14.0 * delta))
+		queue_redraw()
+		return
 	_hit_cd -= delta
 	velocity.y += gravity * delta
-	var player = get_tree().get_first_node_in_group("player")
+	var player = _nearest_target()
 	if homing > 0.0 and not reflected and player:
 		var want: Vector2 = (player.global_position + Vector2(0, -45) - global_position).normalized() * velocity.length()
 		velocity = velocity.lerp(want, clampf(homing * delta, 0.0, 1.0))
@@ -78,7 +94,8 @@ func _physics_process(delta: float) -> void:
 
 	if reflected:
 		_hit_enemies()
-	elif player and player.is_alive() and _hit_cd <= 0.0 and _rect().intersects(player.hurtbox()):
+	elif _hit_cd <= 0.0 and _touching() != null:
+		player = _touching()
 		if blast_radius > 0.0:
 			_blast(player)
 			queue_free()
@@ -100,15 +117,54 @@ func _blast(player) -> void:
 	get_parent().add_child(ring)
 	Sfx.play("explosion", 1.1)
 	GameFeel.shake(4.0)
-	if player and player.is_alive() and player.hurtbox().get_center().distance_to(global_position) < blast_radius + 20.0:
-		var dir := signf(player.global_position.x - global_position.x)
-		player.take_hit(damage, Vector2(dir * absf(knockback.x), knockback.y))
+	if net_puppet:
+		return
+	for pl in get_tree().get_nodes_in_group("targets"):
+		if pl.is_alive() and pl.hurtbox().get_center().distance_to(global_position) < blast_radius + 20.0:
+			var dir := signf(pl.global_position.x - global_position.x)
+			pl.take_hit(damage, Vector2(dir * absf(knockback.x), knockback.y))
+
+
+func _nearest_target() -> Node:
+	var best: Node = null
+	var best_d := INF
+	for t in get_tree().get_nodes_in_group("targets"):
+		if t.is_alive():
+			var d: float = t.global_position.distance_squared_to(global_position)
+			if d < best_d:
+				best_d = d
+				best = t
+	return best
+
+
+## First living player whose hurtbox this projectile overlaps.
+func _touching() -> Node:
+	var r := _rect()
+	for t in get_tree().get_nodes_in_group("targets"):
+		if t.is_alive() and r.intersects(t.hurtbox()):
+			return t
+	return null
+
+
+# --- online co-op ---
+func net_state() -> Dictionary:
+	return {"id": net_id, "s": style, "x": roundf(global_position.x), "y": roundf(global_position.y),
+		"vx": roundf(velocity.x), "vy": roundf(velocity.y), "k": scale_k, "r": reflected, "b": blast_radius}
+
+
+func net_apply(d: Dictionary) -> void:
+	_net_seen = 0.0
+	_net_target = Vector2(float(d.x), float(d.y))
+	velocity = Vector2(float(d.get("vx", 0)), float(d.get("vy", 0)))
+	reflected = bool(d.get("r", false))
 
 
 ## Sends the projectile back at enemies (used by deflect skills).
 func reflect() -> void:
 	if reflected:
 		return
+	if net_puppet:
+		Net.send({"t": "refl", "id": net_id})
 	reflected = true
 	velocity.x = -velocity.x * 1.3
 	knockback.x = -knockback.x

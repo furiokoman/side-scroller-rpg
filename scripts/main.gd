@@ -14,6 +14,10 @@ enum GameMode { MENU, PLAYING, SKILL_TREE, BOSS_WARNING, GAME_OVER, VICTORY }
 @onready var menu: CanvasLayer = $Menu
 
 const XpOrb := preload("res://scripts/fx/xp_orb.gd")
+const Coop := preload("res://scripts/net/coop.gd")
+
+## Co-op: seconds until a fallen player comes back next to the partner.
+const COOP_REVIVE_TIME := 4.0
 
 ## HP restored after each cleared wave.
 const WAVE_CLEAR_HEAL := 20
@@ -22,6 +26,7 @@ var mode := GameMode.PLAYING
 var _mode_time := 0.0
 var _mode_before_tree := GameMode.PLAYING
 var _tree_closed_at := 0
+var coop: Node   # scripts/net/coop.gd
 
 
 func _ready() -> void:
@@ -43,6 +48,16 @@ func _ready() -> void:
 	tree.closed.connect(_close_tree)
 	GameState.build_changed.connect(func() -> void: player.refresh_stats())
 	GameState.prof_up.connect(_on_prof_up)
+	coop = Coop.new()
+	coop.name = "Coop"
+	coop.main = self
+	add_child(coop)
+	director.enemy_killed.connect(coop.on_enemy_killed)
+	menu.coop_host_pressed.connect(func() -> void: Net.host())
+	menu.coop_leave_pressed.connect(func() -> void:
+		Net.leave()
+		restart_stage_solo())
+	Net.partner_changed.connect(_on_partner_for_menu)
 	menu.tree_requested.connect(func() -> void:
 		_set_paused(false)
 		_open_tree())
@@ -55,9 +70,14 @@ func _ready() -> void:
 	menu.pause_requested.connect(func() -> void: _set_paused(true))
 	if GameState.show_title:
 		_set_mode(GameMode.MENU)
-		menu.open("title")
 		get_tree().paused = true
 		Music.play("title")
+		if Net.url_room != "" and not Net.in_room():
+			# Opened through a friend's invite link: join their room.
+			menu.open("coop")
+			Net.join(Net.url_room)
+		else:
+			menu.open("title")
 		return
 	Music.play_stage(GameState.stage)
 	player.skills.mode_started.connect(func(n: String) -> void: hud.banner(n, "Evolution aktiviert!"))
@@ -86,19 +106,19 @@ func _on_start_pressed() -> void:
 ## Pause menu (Esc / P / II button). Only while actually playing.
 func _set_paused(on: bool) -> void:
 	if on:
-		if mode not in [GameMode.PLAYING, GameMode.BOSS_WARNING] or get_tree().paused:
+		if mode not in [GameMode.PLAYING, GameMode.BOSS_WARNING] or get_tree().paused or menu.screen != "":
 			return
 		touch.release_all()
 		_release_actions()
 		Engine.time_scale = 1.0
-		get_tree().paused = true
+		_freeze_world(true)
 		menu.open("pause")
 		Sfx.play("pick", 1.0)
 	else:
-		if menu.screen != "pause":
+		if menu.screen not in ["pause", "coop"]:
 			return
 		menu.close()
-		get_tree().paused = false
+		_freeze_world(false)
 
 
 func _release_actions() -> void:
@@ -147,9 +167,11 @@ func _on_enemy_killed(e: Enemy) -> void:
 
 func _on_wave_started(index: int, total: int) -> void:
 	hud.banner("WELLE %d / %d" % [index, total], "")
+	coop.host_event({"t": "banner", "a": "WELLE %d / %d" % [index, total], "b": ""})
 
 
 func _on_wave_cleared(_index: int) -> void:
+	coop.host_event({"t": "wclear"})
 	_vacuum_orbs()
 	player.heal(WAVE_CLEAR_HEAL)
 	hud.banner("GESCHAFFT", "+%d HP  ·  Weiter nach rechts →" % WAVE_CLEAR_HEAL)
@@ -159,6 +181,7 @@ func _on_wave_cleared(_index: int) -> void:
 
 
 func _on_boss_warning() -> void:
+	coop.host_event({"t": "bwarn"})
 	_set_mode(GameMode.BOSS_WARNING)
 	hud.warning()
 	Sfx.play("warning", 1.0)
@@ -187,10 +210,16 @@ func _on_boss_defeated() -> void:
 	var sub := "Level %d  ·  %d Gegner besiegt" % [GameState.level, GameState.kills]
 	if GameState.stage % GameState.CHECKPOINT_EVERY == 0 and GameState.stage >= GameState.best_stage:
 		sub += "  ·  Neuer Checkpoint: Stage %d" % (GameState.stage + 1)
-	hud.overlay("STAGE %d GESCHAFFT!" % GameState.stage, sub, [["next", "Nächste Stage" + _key("J"), Color(0.4, 1.0, 0.6)]])
+	if Net.is_guest():
+		hud.overlay("STAGE %d GESCHAFFT!" % GameState.stage, sub + "  ·  Der Gastgeber startet die nächste Stage", [])
+	else:
+		hud.overlay("STAGE %d GESCHAFFT!" % GameState.stage, sub, [["next", "Nächste Stage" + _key("J"), Color(0.4, 1.0, 0.6)]])
 
 
 func _on_player_died() -> void:
+	if Net.is_coop():
+		_coop_revive()
+		return
 	_set_mode(GameMode.GAME_OVER)
 	Music.stop(1.5)
 	Sfx.play("gameover", 1.0)
@@ -204,6 +233,82 @@ func _on_player_died() -> void:
 	else:
 		buttons.append(["stage1", "Neuer Run" + _key("J"), Color(0.4, 1.0, 0.6)])
 	hud.overlay("GAME OVER", "Stage %d  ·  %d Gegner  ·  Level %d und Skillbaum bleiben" % [GameState.stage, GameState.kills, GameState.level], buttons)
+
+
+# ---------------------------------------------------------------------------
+# Online co-op
+# ---------------------------------------------------------------------------
+
+## The world keeps running in co-op (the partner is still playing): menus
+## only freeze and protect your own character.
+func _freeze_world(on: bool) -> void:
+	if Net.is_coop():
+		get_tree().paused = false
+		player.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+		player.invulnerable = on
+	else:
+		get_tree().paused = on
+		player.process_mode = Node.PROCESS_MODE_INHERIT
+
+
+## No game over in co-op: back on your feet next to the partner.
+func _coop_revive() -> void:
+	hud.banner("K.O.", "Zurück in %d Sekunden" % int(COOP_REVIVE_TIME))
+	Sfx.play("gameover", 1.3)
+	await get_tree().create_timer(COOP_REVIVE_TIME).timeout
+	if not is_instance_valid(player):
+		return
+	if not Net.is_coop():
+		_on_player_died()
+		return
+	var r = coop.remote
+	var pos: Vector2 = player.global_position
+	if is_instance_valid(r):
+		pos = r.global_position + Vector2(-60.0 * r.facing, -60.0)
+	player.revive(pos, 0.5)
+	hud.banner("ZURÜCK!", "")
+
+
+## Host sends us to its stage.
+func join_stage(st: int) -> void:
+	GameState.stage = maxi(1, st)
+	GameState.show_title = false
+	Engine.time_scale = 1.0
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
+## Partner left as guest, or we left the room: run this stage on our own.
+func restart_stage_solo() -> void:
+	GameState.show_title = false
+	Engine.time_scale = 1.0
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
+func next_stage_remote() -> void:
+	_restart(true)
+
+
+func on_boss_spawned_remote(boss: Enemy) -> void:
+	_on_boss_spawned(boss)
+
+
+func on_boss_warning_remote() -> void:
+	_on_boss_warning()
+
+
+func on_wave_cleared_remote() -> void:
+	_vacuum_orbs()
+	player.heal(WAVE_CLEAR_HEAL)
+	hud.banner("GESCHAFFT", "+%d HP  ·  Weiter nach rechts →" % WAVE_CLEAR_HEAL)
+	GameState.save_progress()
+
+
+## Guest via invite link: start playing as soon as the room is joined.
+func _on_partner_for_menu(present: bool) -> void:
+	if present and mode == GameMode.MENU and menu.screen == "coop":
+		_on_start_pressed()
 
 
 # ---------------------------------------------------------------------------
@@ -256,14 +361,14 @@ func _skill_actions() -> Array:
 
 ## Skill tree overlay (pauses the game). Allowed any time while playing.
 func _open_tree() -> void:
-	if mode not in [GameMode.PLAYING, GameMode.BOSS_WARNING] or get_tree().paused:
+	if mode not in [GameMode.PLAYING, GameMode.BOSS_WARNING] or get_tree().paused or menu.screen != "":
 		return
 	_mode_before_tree = mode
 	_set_mode(GameMode.SKILL_TREE)
 	touch.release_all()
 	_release_actions()
 	Engine.time_scale = 1.0
-	get_tree().paused = true
+	_freeze_world(true)
 	Sfx.play("pick", 1.2)
 	tree.open()
 
@@ -271,7 +376,7 @@ func _open_tree() -> void:
 func _close_tree() -> void:
 	_tree_closed_at = Time.get_ticks_msec()
 	Input.action_release("skill_tree")
-	get_tree().paused = false
+	_freeze_world(false)
 	_set_mode(_mode_before_tree)
 	player.refresh_stats()
 
@@ -317,6 +422,9 @@ func _end_screen_input(event: InputEvent) -> void:
 		choice = "stage1"
 	match choice:
 		"next":
+			if Net.is_guest():
+				return   # the host decides when the next stage starts
+			coop.host_event({"t": "next"})
 			_restart(true)
 		"checkpoint":
 			_restart(false, GameState.checkpoint())
