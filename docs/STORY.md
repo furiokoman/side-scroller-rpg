@@ -180,6 +180,43 @@ stärker werden oder mehr Wächter mitbringen.
   Masken kreisen um sie. Ab Phase 2 tragen die Arme die Zeichen der Meister, und der Boss
   beherrscht je einen Angriff von Vael, Korrag, Sarukh und Ren.
 
+## Level und Gegner folgen der Story
+
+**Wellen.** Jede Wellenzeile hat eine feste Besetzung (`StoryData.CASTS`). Sagt die Zeile
+„Bomben aus dem Nebel!“, führen Flutpiraten die Welle an. Sagt sie „Kolosse versperren den
+Turm!“, kommen Sandkolosse. Etwa die Hälfte einer Welle ist diese Besetzung, der Rest kommt
+aus dem Pool der Region und des Akts. Hat eine Stage mehr Wellen als Zeilen, verteilen sich
+die Zeilen gleichmäßig.
+
+**Die vier Meister als Elite.** Bei „Schatten der vier Herolde“, „Echos aller vier Meister“
+und „Zerrbilder aller vier Meister“ (Stage 5, 10, 20 und in der Ewigen Wacht) kommen vier
+Elitegegner zusammen: Schattenklinge für Vael, Panzerhüne für Korrag, Kampfbulle für Sarukh
+und Rissspringer für Ren. Ab Akt II führt außerdem ein Elitegegner die letzte Welle vor dem
+Boss an, ab Akt III sind es zwei.
+
+**Gegner pro Akt.**
+
+| Akt | Bevorzugte Gegner | Aussehen |
+|---|---|---|
+| I | die Gegner der Region | Farbe der Region |
+| II | Ordensformation: Schildwachen, Speerträger, Schützen | blass, wie Echos |
+| III | der Pfad des prüfenden Meisters: Vael Klingen und Speere, Korrag Hünen, Bullen und Schilde, Sarukh Flatterer, Irrlichter und Kolosse, Ren Klingen, Springer und Schützen | Farbe der Region |
+| IV | Wesen der Leere: Irrlichter, Rissspringer, Flatterer, Priester. Zufällige Elite ist immer „Explosiv“ oder „Vampir“. | dunkelviolett |
+
+**Level pro Region.** Bisher unterschied sich nur die Kulisse, die Plattformen waren überall
+gleich gebaut. Jetzt hat jede Region ihren eigenen Aufbau (`EnemyData.REGION_LAYOUTS`):
+
+| Region | Aufbau |
+|---|---|
+| Ascheheim | Dächer in zwei Höhen, dicht beieinander |
+| Nebelhafen | lange Schiffsdecks, darüber kleine Krähennester, schmale hohe Masten als Türme |
+| Sonnenfeste | Zinnentreppen aus drei Stufen, wenige, aber sehr hohe Türme |
+| Waldtempel | viele kleine Äste, dicht gestaffelt |
+| Himmelsriss | Ketten aus schwebenden Inseln, viele Türme |
+
+In Akt III bleibt der Platz vor dem Boss frei (Prüfungsplatz). In Akt IV hängen mehr
+Trümmer in der Luft, die Plattformen stehen enger und die Türme sind eine Etage höher.
+
 ## Vorschläge für später (noch nicht gebaut)
 
 1. **Meister als Helfer.** In Stage 15 und 20 halten die Meister laut Text den Rücken frei.

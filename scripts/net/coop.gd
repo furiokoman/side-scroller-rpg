@@ -317,7 +317,7 @@ func _spawn_puppet(d: Dictionary) -> Enemy:
 	else:
 		e = EnemyScript.new()
 		e.setup(key, float(d.get("lm", 1.0)))
-		e.theme_tint = EnemyData.theme(GameState.stage).get("enemy_tint", Color(0, 0, 0, 0))
+		e.theme_tint = EnemyData.enemy_tint(GameState.stage)
 		if String(d.get("e", "")) != "":
 			e.make_elite(String(d.e))
 	e.net_puppet = true

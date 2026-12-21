@@ -135,11 +135,14 @@ func _spawn_boss() -> void:
 
 
 func _spawn(key: String, side: String) -> void:
+	# "key!" in a wave list = always an elite (story casts, StoryData.CASTS).
+	var forced := key.ends_with("!")
+	key = key.trim_suffix("!")
 	var e: Enemy = EnemyScript.new()
 	e.setup(key, GameState.enemy_mult())
-	e.theme_tint = EnemyData.theme(GameState.stage).get("enemy_tint", Color(0, 0, 0, 0))
-	if randf() < EnemyData.elite_chance(GameState.stage):
-		e.make_elite(EnemyData.ELITE_AFFIXES.keys().pick_random())
+	e.theme_tint = EnemyData.enemy_tint(GameState.stage)
+	if forced or randf() < EnemyData.elite_chance(GameState.stage):
+		e.make_elite(EnemyData.elite_affixes(GameState.stage).pick_random())
 	var dir := 1.0 if side == "right" else -1.0
 	# Spawn INSIDE the arena near its edge, dropping in from above, so no
 	# enemy is ever outside the walls (the player can't leave either).
@@ -167,7 +170,7 @@ func _spawn(key: String, side: String) -> void:
 func spawn_minion(key: String, x: float, hp_mult := 1.0) -> Enemy:
 	var e: Enemy = EnemyScript.new()
 	e.setup(key, GameState.enemy_mult() * hp_mult)
-	e.theme_tint = EnemyData.theme(GameState.stage).get("enemy_tint", Color(0, 0, 0, 0))
+	e.theme_tint = EnemyData.enemy_tint(GameState.stage)
 	var margin: float = float(e.data.size.x) * 0.5 + 10.0
 	e.position = Vector2(clampf(x, _arena_center - _arena_half + margin, _arena_center + _arena_half - margin), -300.0)
 	e.arena = Vector2(_arena_center - _arena_half, _arena_center + _arena_half)
