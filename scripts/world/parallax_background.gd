@@ -51,7 +51,10 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var size := get_viewport_rect().size
 	var cam := get_viewport().get_camera_2d()
-	var cam_x := cam.get_screen_center_position().x if cam else 0.0
+	var center := cam.get_screen_center_position() if cam else Vector2.ZERO
+	var cam_x := center.x
+	# Looking up (sky towers): the far layers sink slower than the near ones.
+	var rise := maxf(0.0, -center.y - 150.0) * (cam.zoom.y if cam else 1.0)
 	var resized := size != _size
 	_size = size
 	for i in _layers.size():
@@ -63,6 +66,7 @@ func _process(_delta: float) -> void:
 				_tile[i] = tile
 				_layers[i].queue_redraw()
 			_layers[i].position.x = -(scroll - tile * sp)
+			_layers[i].position.y = rise * float(_factors[i]) * 0.8
 		else:
 			if resized:
 				_layers[i].queue_redraw()

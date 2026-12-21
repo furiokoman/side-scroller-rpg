@@ -68,9 +68,12 @@ func _process(delta: float) -> void:
 		_look = lerpf(_look, facing * look_ahead, 1.0 - exp(-3.0 * delta))
 		var goal := target.global_position + Vector2(_look, _frame_y)
 		# High jumps / flying: follow only half the height, so the ground
-		# (and the enemies on it) stays on screen.
-		if target.global_position.y < 0.0:
-			goal.y = target.global_position.y * 0.5 + _frame_y
+		# (and the enemies on it) stays on screen. Higher up (sky towers)
+		# the camera blends over to following fully.
+		var ty: float = target.global_position.y
+		if ty < 0.0:
+			var k := clampf((-ty - 200.0) / 400.0, 0.0, 1.0)
+			goal.y = lerpf(ty * 0.5 + _frame_y, ty + 20.0, k)
 		var half_w := get_viewport_rect().size.x / zoom.x * 0.5
 		if clamp_x.y - clamp_x.x <= half_w * 2.0:
 			goal.x = (clamp_x.x + clamp_x.y) * 0.5

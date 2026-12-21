@@ -363,13 +363,48 @@ static func _widen(l: Dictionary) -> Dictionary:
 	for r: Rect2 in l.platforms:
 		plats.append(Rect2(r.position.x * MAP_SCALE, r.position.y, r.size.x, r.size.y))
 	l.platforms = plats
+	var shards := []
+	for v: Vector2 in l.get("shards", []):
+		shards.append(Vector2(v.x * MAP_SCALE, v.y))
+	l.shards = shards
 	return l
+
+
+## Sky towers: zigzag stairs of platforms that climb far above the ground
+## (up to ~1000 px). On top waits a Leerenkristall (essence + healing).
+## Tier step stays below the single-jump height (~150 px).
+const TOWER_STEP := 128.0
+const TOWER_TOP_LIMIT := -1000.0
+
+
+static func _tower(x: float, tiers: int, rng: RandomNumberGenerator, platforms: Array, shards: Array) -> float:
+	var y := -rng.randf_range(130.0, 150.0)
+	var side := 1.0
+	var px := x
+	var right := x
+	for i in tiers:
+		var w := rng.randf_range(170.0, 220.0)
+		platforms.append(Rect2(px, y, w, 24))
+		right = maxf(right, px + w)
+		if i == tiers - 1 or y - TOWER_STEP < TOWER_TOP_LIMIT:
+			shards.append(Vector2(px + w * 0.5, y - 40.0))
+			break
+		px += side * rng.randf_range(150.0, 190.0)
+		side = -side
+		y -= TOWER_STEP + rng.randf_range(-8.0, 6.0)
+	return right
 
 
 static func _base_layout(stage: int) -> Dictionary:
 	if stage <= 1:
 		var l: Dictionary = STAGE.duplicate(true)
-		l.platforms = STAGE1_PLATFORMS
+		var plats: Array = STAGE1_PLATFORMS.duplicate()
+		var shards := []
+		var r1 := RandomNumberGenerator.new()
+		r1.seed = 4242
+		_tower(1700.0, 6, r1, plats, shards)
+		l.platforms = plats
+		l.shards = shards
 		return l
 	var rng := RandomNumberGenerator.new()
 	rng.seed = stage * 7919 + 13
@@ -400,12 +435,28 @@ static func _base_layout(stage: int) -> Dictionary:
 		var side: String = "right" if i == 0 else ["both", "both", "left", "right"][rng.randi() % 4]
 		waves.append({"at": at, "side": side, "enemies": enemies})
 	var platforms := []
+	var shards := []
+	# Sky towers first; the normal platforms leave room around them.
+	var towers := []
+	var tx := 1300.0 + rng.randf_range(0.0, 400.0)
+	var tiers := 6 + mini(stage / 3, 2)
+	while tx < boss_at - 1300.0:
+		var right := _tower(tx, tiers, rng, platforms, shards)
+		towers.append(Vector2(tx - 250.0, right + 250.0))
+		tx = right + rng.randf_range(1200.0, 1900.0)
 	var x := 600.0
 	while x < boss_at - 500.0:
+		var blocked := false
+		for t: Vector2 in towers:
+			if x + 300.0 > t.x and x < t.y:
+				blocked = true
+				x = t.y
+		if blocked:
+			continue
 		var w := rng.randf_range(170.0, 280.0)
 		var y := -rng.randf_range(150.0, 230.0)
 		platforms.append(Rect2(x, y, w, 24))
 		if rng.randf() < 0.45:   # a second, higher step
 			platforms.append(Rect2(x + w * 0.6, y - rng.randf_range(120.0, 150.0), rng.randf_range(160.0, 220.0), 24))
 		x += rng.randf_range(450.0, 900.0)
-	return {"length": length, "waves": waves, "boss_at": boss_at, "platforms": platforms}
+	return {"length": length, "waves": waves, "boss_at": boss_at, "platforms": platforms, "shards": shards}

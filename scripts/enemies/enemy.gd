@@ -83,7 +83,9 @@ var _above_t := 0.0          # how long the target has been above us
 var _side := 0.0             # flank side we hold next to the target (-1 / 1)
 var _side_t := 0.0
 var _spawn_t := 0.0          # rises out of a rift for the first moments
-var _net_floor := true       # puppet: on the ground on the host
+var _net_floor := true
+## Highest point anything may reach (sky towers go up to ~-1000).
+const SKY_LIMIT := -1200.0       # puppet: on the ground on the host
 const SPAWN_TIME := 0.55
 const MAX_JUMP_V := 1250.0
 
@@ -277,9 +279,9 @@ func _physics_process(delta: float) -> void:
 	_separate_from_others(delta)
 	move_and_slide()
 	_keep_in_arena()
-	# Nothing may fly off the top of the screen.
-	if global_position.y < -520.0:
-		global_position.y = -520.0
+	# Nothing may fly above the highest sky towers.
+	if global_position.y < SKY_LIMIT:
+		global_position.y = SKY_LIMIT
 		velocity.y = maxf(velocity.y, 0.0)
 	queue_redraw()
 
@@ -531,7 +533,9 @@ func _aim_at_player(speed: float, height: float) -> Vector2:
 
 # --- Flyer: hovers above the ground, dives at the player, climbs back ---
 func _think_flyer(delta: float, dx: float, dist: float) -> void:
-	var hover_y: float = -float(data.hover) + sin(_anim * 2.5) * 18.0
+	# Follow targets that climbed a sky tower: stay above them.
+	var base_h: float = minf(-float(data.hover), player.global_position.y - float(data.hover) * 0.6)
+	var hover_y: float = base_h + sin(_anim * 2.5) * 18.0
 	match ai:
 		AI.CHASE, AI.IDLE:
 			facing = signf(dx) if dx != 0.0 else facing
