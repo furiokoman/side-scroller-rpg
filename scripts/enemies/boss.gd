@@ -58,6 +58,8 @@ var _rush_hits := 0
 var _sky_shots := 0
 
 var phase := 1
+## Story look on top of the archetype (StoryData.boss_form).
+var form := ""
 var _attack := ""
 var _shots_left := 0
 var _shot_timer := 0.0
@@ -78,6 +80,7 @@ func _ready() -> void:
 	d.speed = k.speed
 	data = d
 	_windup_k = maxf(0.65, 1.0 - 0.035 * float(GameState.stage - 1))
+	form = StoryData.boss_form(GameState.stage)
 	super._ready()
 	_set_ai(AI.IDLE)
 
@@ -603,6 +606,19 @@ func _draw() -> void:
 		var r: float = data.size.y * 0.5 + i * 14.0 + sin(_anim * 8.0 + i) * 6.0
 		draw_circle(Vector2(0, -data.size.y * 0.55), r, Color(aura_col, aura_strength * a / (i + 1)))
 
+	if form == "lihin" and phase >= 2:
+		# The Erste Wächterin fights back from inside: warm light breaks out.
+		var core := Vector2(0, -data.size.y * 0.62)
+		for i in 8:
+			var ang := _anim * 0.7 + i * TAU / 8.0
+			var ln: float = (90.0 if phase == 2 else 150.0) + sin(_anim * 5.0 + i * 2.0) * 20.0
+			draw_line(core, core + Vector2(cos(ang), sin(ang)) * ln, Color(1.0, 0.92, 0.6, (0.16 if phase == 2 else 0.3) * a), 5.0)
+	if form == "zerrbild":
+		# A bad copy: the whole body twitches sideways now and then.
+		var tw := 0.0
+		if int(_anim * 9.0) % 7 == 0:
+			tw = sin(_anim * 83.0) * 7.0
+		draw_set_transform(Vector2(tw, 0), 0.0, Vector2(1.0, 1.0 + sin(_anim * 2.3) * 0.03))
 	if phase >= 3:
 		# Leerenform: void flames lick upward around the body.
 		for i in 7:
@@ -618,9 +634,14 @@ func _draw() -> void:
 		"ninja":
 			_draw_ninja(f, breathe, white, a)
 		"nihil":
-			_draw_nihil(f, breathe, white, a)
+			if form == "namenlos":
+				_draw_namenlos(f, breathe, white, a)
+			else:
+				_draw_nihil(f, breathe, white, a)
 		_:
 			_draw_arrancar(f, breathe, white, a)
+	if form == "zerrbild":
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 	# Telegraph
 	if ai == AI.WINDUP:
@@ -632,6 +653,10 @@ func _draw() -> void:
 
 func _c(col: Color, white: bool, a: float) -> Color:
 	var c := Color.WHITE if white else col
+	if form == "zerrbild" and not white:
+		# The void only knows the outline: dark violet, light parts stay pale.
+		var v := c.v
+		c = Color(0.1 + 0.5 * v, 0.03 + 0.38 * v, 0.2 + 0.6 * v)
 	c.a = a
 	return c
 
@@ -693,6 +718,27 @@ func _draw_nihil(f: float, breathe: float, white: bool, a: float) -> void:
 	draw_circle(head + Vector2(-6 + 3 * f, -2), 4.5, Color(0, 0, 0, a))
 	draw_circle(head + Vector2(6 + 3 * f, -2), 4.5, Color(0, 0, 0, a))
 	draw_line(head + Vector2(-6 + 3 * f, 2), head + Vector2(-7 + 3 * f, 14), Color(0.3, 0.1, 0.5, a), 2.0)
+	if form in ["cracked", "lihin"] and phase >= 2 and not white:
+		# The mask cracks from the brow down.
+		var crack := Color(0.1, 0.02, 0.2, a)
+		draw_polyline(PackedVector2Array([head + Vector2(2, -17), head + Vector2(-2, -8), head + Vector2(4, -1), head + Vector2(0, 9), head + Vector2(5, 17)]), crack, 2.0)
+		if phase >= 3:
+			draw_polyline(PackedVector2Array([head + Vector2(-2, -8), head + Vector2(-11, -11)]), crack, 2.0)
+			draw_polyline(PackedVector2Array([head + Vector2(4, -1), head + Vector2(13, 4)]), crack, 2.0)
+	if form == "lihin" and not white:
+		# Warm light where the void core was.
+		draw_circle(core, 9.0 + sin(_anim * 4.0) * 2.0, Color(1.0, 0.9, 0.55, (0.5 if phase == 1 else 0.95) * a))
+		if phase >= 3:
+			# Half of the mask is gone: a face, one open eye, loose hair.
+			var skin := Color(0.93, 0.78, 0.66, a)
+			var hair := Color(0.92, 0.9, 0.84, a)
+			draw_colored_polygon(PackedVector2Array([head + Vector2(2, -18), head + Vector2(18, -6), head + Vector2(17, 8), head + Vector2(5, 18), head + Vector2(0, 9), head + Vector2(4, -1), head + Vector2(-2, -8)]), skin)
+			draw_circle(head + Vector2(9, -2), 2.6, Color(0.25, 0.5, 0.6, a))
+			draw_line(head + Vector2(5, -7), head + Vector2(14, -6), Color(0.5, 0.4, 0.35, a), 1.5)
+			draw_line(head + Vector2(7, 8), head + Vector2(12, 7), Color(0.6, 0.35, 0.35, a), 1.5)
+			for i in 3:
+				var hx := 12.0 + i * 4.0
+				draw_line(head + Vector2(hx, -12), head + Vector2(hx + 6.0 - f * 8.0 + sin(_anim * 3.0 + i) * 3.0, 26.0 + i * 6.0), hair, 3.0)
 	# Hands of void reaching out while attacking
 	var reach := 40.0 if ai in [AI.WINDUP, AI.ATTACK] else 26.0
 	for side in [-1.0, 1.0]:
@@ -704,6 +750,74 @@ func _draw_nihil(f: float, breathe: float, white: bool, a: float) -> void:
 		var ang := _anim * 1.6 + PI * i
 		var c := Vector2(cos(ang) * 62.0, -110 + sin(ang) * 26.0 + hover)
 		draw_colored_polygon(PackedVector2Array([c + Vector2(-8, -6), c + Vector2(8, -6), c + Vector2(5, 8), c + Vector2(-5, 8)]), Color(mask, 0.8 * a))
+
+
+## Das Namenlose (stage 20): the void without a mask. A tall tear in the
+## air with a bright rim, no face (an empty ring where a head would be),
+## four arms, and what is left of the four masters' masks circling it. From
+## phase 2 on the arms carry the masters' signs.
+func _draw_namenlos(f: float, breathe: float, white: bool, a: float) -> void:
+	var dark := _c(Color(0.01, 0.0, 0.03), white, a)
+	var rim := _c(Color(0.85, 0.7, 1.0), white, a)
+	var hover := -16.0 + sin(_anim * 2.0) * 7.0
+	# Body: a ragged spindle whose edge never holds still.
+	var pts := PackedVector2Array()
+	var n := 14
+	for i in n:
+		var t := float(i) / float(n - 1)
+		var w := sin(t * PI) * 44.0 + 6.0 + sin(_anim * 5.0 + i * 1.7) * 5.0
+		pts.append(Vector2(-w, -190.0 * (1.0 - t) + hover + breathe * (1.0 - t)))
+	for i in n:
+		var t := float(n - 1 - i) / float(n - 1)
+		var w := sin(t * PI) * 44.0 + 6.0 + sin(_anim * 5.0 + i * 2.3 + 1.0) * 5.0
+		pts.append(Vector2(w, -190.0 * (1.0 - t) + hover + breathe * (1.0 - t)))
+	for i in pts.size():
+		var p0 := pts[i]
+		var p1 := pts[(i + 1) % pts.size()]
+		draw_colored_polygon(PackedVector2Array([Vector2(0, -95 + hover), p0, p1]), dark)
+	var outline := pts.duplicate()
+	outline.append(pts[0])
+	draw_polyline(outline, Color(rim, 0.85 * a), 3.0)
+	# Where a face would be: an empty ring, and stars far behind it.
+	var head := Vector2(3 * f, -150 + breathe + hover)
+	draw_arc(head, 17.0, 0, TAU, 24, rim, 3.0)
+	draw_circle(head, 15.0, Color(0, 0, 0, a))
+	for i in 4:
+		var sp := head + Vector2(cos(i * 2.4 + 1.0) * 8.0, sin(i * 1.9) * 8.0)
+		draw_circle(sp, 1.2, Color(1, 1, 1, (0.5 + 0.5 * sin(_anim * 3.0 + i * 2.0)) * a))
+	# Four arms of void.
+	var reach := 70.0 if ai in [AI.WINDUP, AI.ATTACK] else 50.0
+	var signs := [Color(0.9, 0.2, 0.35), Color(0.4, 0.7, 1.0), Color(1.0, 0.8, 0.3), Color(0.4, 0.9, 0.5)]
+	for i in 4:
+		var side := -1.0 if i % 2 == 0 else 1.0
+		var up := 0.0 if i < 2 else 1.0
+		var sh := Vector2(side * 26.0, -128.0 + up * 36.0 + hover)
+		var hand := sh + Vector2(side * reach, (-26.0 if up == 0.0 else 22.0) + sin(_anim * 3.0 + i * 1.6) * 10.0)
+		draw_line(sh, hand, dark, 10.0)
+		draw_line(sh, hand, Color(rim, 0.5 * a), 2.0)
+		draw_circle(hand, 8.0, dark)
+		draw_arc(hand, 8.0, 0, TAU, 12, Color(rim, 0.8 * a), 2.0)
+		if phase >= 2 and not white:
+			# It borrows a master's sign: blade, anchor ring, sun, shadow star.
+			var sc := Color(signs[i], a)
+			match i:
+				0:
+					draw_line(hand, hand + Vector2(side * 46.0, -40.0), sc, 5.0)
+				1:
+					draw_arc(hand + Vector2(0, 16), 12.0, 0.2, PI - 0.2, 10, sc, 4.0)
+					draw_line(hand, hand + Vector2(0, 28), sc, 4.0)
+				2:
+					draw_circle(hand, 11.0 + sin(_anim * 8.0) * 2.0, Color(sc, 0.8 * a))
+				3:
+					for k in 4:
+						var ang := _anim * 6.0 + k * PI * 0.5
+						draw_line(hand, hand + Vector2(cos(ang), sin(ang)) * 16.0, sc, 3.0)
+	# Broken pieces of the four masks circle it.
+	for i in 4:
+		var ang := _anim * 1.1 + i * TAU / 4.0
+		var c := Vector2(cos(ang) * 78.0, -100 + sin(ang) * 34.0 + hover)
+		draw_colored_polygon(PackedVector2Array([c + Vector2(-9, -7), c + Vector2(8, -5), c + Vector2(3, 9)]), Color(0.96, 0.95, 1.0, 0.85 * a))
+		draw_circle(c + Vector2(0, -1), 2.0, Color(0, 0, 0, a))
 
 
 func _draw_admiral(f: float, breathe: float, white: bool, a: float) -> void:

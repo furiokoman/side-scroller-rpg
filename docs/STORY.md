@@ -159,26 +159,36 @@ stärker werden oder mehr Wächter mitbringen.
 - Oben im Bild steht „STAGE 12 · Akt III · Nebelhafen“, in der Ewigen Wacht „STAGE 23 ·
   1. Wacht · Sonnenfeste“.
 
-## Vorschläge für neue Inhalte (noch nicht gebaut)
+## Was die Welt zur Story beiträgt
 
-Die Geschichte funktioniert mit den vorhandenen fünf Regionen, Gegnern und Bossen. Diese
-Erweiterungen würden sie stärker machen, brauchen aber neue Grafik oder Spiellogik:
+- **Erinnerungssplitter:** Jeder Leerenkristall auf einem Himmelsturm zeigt beim Einsammeln
+  eine Zeile Vorgeschichte: Vaels Übungsbuch, Korrags Logbuch, die Chronik des Ordens, Rens
+  Zettel, ab Akt III Lihins eigene Erinnerungen. Pro Akt gibt es sechs Splitter, und kein
+  Splitter verrät mehr, als der Akt schon erzählt hat. Die Texte stehen in
+  `StoryData.MEMORIES`.
+- **Zerrbild-Regionen (Akt IV):** Der Himmel ist schwarz, am Horizont glüht es violett, statt
+  des Mondes steht eine schwarze Sonne mit hellem Rand, und manche Gebäude hängen kopfüber in
+  der Luft. Die Bosse der vier Regionen sind dunkelviolette, zuckende Kopien der Meister.
+- **Wachfeuer:** Ab Akt IV steht in der Boss-Arena von Ascheheim, Nebelhafen, Sonnenfeste und
+  Waldtempel eine Feuerschale mit dem Namen ihres Hüters. In Akt IV ist sie kalt und entzündet
+  sich, wenn der Boss fällt. In der Ewigen Wacht brennt sie von Anfang an.
+- **Nihils Maske:** In Stage 10 bekommt die Maske ab Phase 2 Risse. In Stage 15 leuchtet statt
+  des Leerenkerns ein warmes Licht, Lichtstrahlen brechen aus dem Körper, und in der letzten
+  Phase fehlt die halbe Maske: Darunter ist Lihins Gesicht.
+- **Das Namenlose (Stage 20):** Die Leere hat einen eigenen Körper: ein hoher Riss in der Luft
+  mit hellem Rand, ein leerer Ring statt eines Gesichts, vier Arme, und Bruchstücke der vier
+  Masken kreisen um sie. Ab Phase 2 tragen die Arme die Zeichen der Meister, und der Boss
+  beherrscht je einen Angriff von Vael, Korrag, Sarukh und Ren.
 
-1. **Eigene Bosse für die Wendepunkte.** In Stage 15 sollte Nihil in der letzten Phase Lihins
-   Gesicht zeigen (heller Kern, der sich wehrt). In Stage 20 verdient **das Namenlose** einen
-   eigenen Körper ohne Maske, der mitten im Kampf die Angriffe aller vier Meister annimmt.
-2. **Zerrbild-Regionen in Akt IV.** Die Texte beschreiben kopfstehende Hütten, eine Flut, die
-   aufwärts fließt, und eine schwarze Sonne. Dafür reichen eigene Farbpaletten und gespiegelte
-   Kulissen pro Region.
-3. **Meister als Helfer.** In Stage 15 und 20 halten die Meister laut Text den Rücken frei.
-   Sie könnten kurz ins Bild springen und einen Angriff beisteuern.
-4. **Erinnerungssplitter.** Die Leerenkristalle auf den Himmelstürmen könnten beim Einsammeln
-   je eine Zeile Vorgeschichte zeigen (Lihins Tagebuch, das Logbuch, die Chronik). Ein
-   Menüpunkt „Chronik“ würde sie sammeln.
-5. **Wachfeuer in der Welt.** Ab Akt IV könnte am Ende jeder Stage ein Wachfeuer stehen, das
-   nach dem Boss angezündet wird. In der Ewigen Wacht brennt es schon am Start.
-6. **Neue Gegner pro Akt.** Akt II: „Echo-Wächter“, Masken in Ordensrüstung, die Spieler-Skills
+## Vorschläge für später (noch nicht gebaut)
+
+1. **Meister als Helfer.** In Stage 15 und 20 halten die Meister laut Text den Rücken frei.
+   Sie könnten kurz ins Bild springen und einen Angriff beisteuern. Das braucht Abgleich im
+   Koop.
+2. **Chronik im Menü.** Ein Menüpunkt, der alle gefundenen Erinnerungssplitter sammelt.
+3. **Neue Gegner pro Akt.** Akt II: „Echo-Wächter“, Masken in Ordensrüstung, die Spieler-Skills
    nachahmen. Akt IV: „Gesichtslose“, die beim Tod zu einer kleinen Leerenpfütze zerfließen.
-7. **Eine sechste Region.** „Die Stille Halle“ im Inneren eines Siegelsteins, als Kapitel
+4. **Eine sechste Region.** „Die Stille Halle“ im Inneren eines Siegelsteins, als Kapitel
    zwischen Waldtempel und Himmelsriss. Dort stehen die Wächter früherer Generationen als
-   Statuen. Das würde jeden Akt auf sechs Kapitel verlängern.
+   Statuen. Das würde jeden Akt auf sechs Kapitel verlängern, verschiebt aber alle
+   Stage-Nummern und damit gespeicherte Fortschritte.

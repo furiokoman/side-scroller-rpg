@@ -390,3 +390,92 @@ static func boss_phase_line(stage: int, phase: int) -> String:
 ## Line under "STAGE N GESCHAFFT".
 static func victory_line(stage: int) -> String:
 	return _chapter(stage).win
+
+
+## ---- Erinnerungssplitter -------------------------------------------------
+## Every Leerenkristall on a sky tower shows one memory: [source, line].
+## One list per act (the endless epilogue has its own), so a crystal never
+## gives away more than the act has already told.
+const MEMORIES := [
+	[
+		["Vaels Übungsbuch", "„Erste Lektion: Die Klinge schützt. Wer nur zerschneidet, hat sie nie verstanden.“"],
+		["Kinderreim aus Ascheheim", "„Vier Steine hält der Himmel fest, damit er uns in Ruhe lässt.“"],
+		["Korrags Logbuch", "„Nebel seit drei Tagen. Die Mannschaft spricht nicht mehr. Sie sieht mich nur an.“"],
+		["Ordensregel, Tafel 1", "„Ein Wächter fragt nicht, was hinter dem Siegel liegt.“"],
+		["Sarukhs Notizen", "„Die Sonne wird jedes Jahr ein wenig schwächer. Niemand im Orden will es messen.“"],
+		["Rens Zettel im Tempel", "„Wenn du das liest, bin ich Vael gefolgt. Übt weiter. Der Tee steht im Schrank.“"],
+	],
+	[
+		["Vaels Brief, nie abgeschickt", "„Ich habe die Tafel gesehen. Ich gehe, bevor sie die Namen laut vorlesen.“"],
+		["Korrags Logbuch, lose Seite", "„Das Siegel wird gefüttert. Ich habe geschworen, es nie aufzuschreiben. Hier steht es.“"],
+		["Chronik des Ordens", "„Jahr 412: Wächterin Imra geht in den Stein. Das Siegel hält wieder.“"],
+		["Chronik des Ordens", "„Jahr 980: Wächter Tavin geht in den Stein. Er war sechzehn.“"],
+		["Sarukhs Notizen", "„Ich könnte das Licht im Stein nehmen und selbst zum Siegel werden. Nur ich. Kein Kind.“"],
+		["Rens Zettel im Tempel", "„Ich habe die Tafel abgewischt. Die Tinte kommt jede Nacht zurück.“"],
+	],
+	[
+		["Lihins Erinnerung", "Ein Himmel ohne Riss. Vier Schüler lachen über etwas, das längst vergessen ist."],
+		["Lihins Erinnerung", "„Sie lässt sich nicht töten. Aber sie lässt sich tragen. Dann trage ich sie eben.“"],
+		["Lihins Erinnerung", "Vier Schüler bauen vier Steine. Keiner von ihnen weint, bis sie fertig sind."],
+		["Lihins Erinnerung", "„Flickt das Siegel nicht. Wenn es bricht, lasst mich gehen.“ Niemand hat es aufgeschrieben."],
+		["Lihins Erinnerung", "Tausend Jahre Dunkel. Jede Generation eine neue Stimme im Stein, die Angst hat."],
+		["Lihins Erinnerung", "Ein Name, immer wieder rückwärts geflüstert, bis er klingt wie ein Kaiser."],
+	],
+	[
+		["Lihin", "„Ich hatte vergessen, wie Wind sich anfühlt. Er ist lauter, als ich dachte.“"],
+		["Vael, am Wachfeuer", "„Erste Lektion, neu: Niemand geht allein. Die alte streiche ich.“"],
+		["Korrag, am Wachfeuer", "„Ein Feuer hüten ist wie Wache schieben. Nur wärmer. Ich beschwere mich nicht.“"],
+		["Sarukh, am Wachfeuer", "„Ich wollte das Licht für mich allein. Geteilt brennt es länger. Ärgerlich.“"],
+		["Ren, am Wachfeuer", "„Die Tafel bleibt leer. Ich sehe jede Nacht nach.“"],
+		["Stimme aus dem Stein", "„Danke.“ Dann noch eine. Und noch eine. Tausend Jahre Namen, die endlich gehen dürfen."],
+	],
+]
+const MEMORIES_ETERNAL := [
+	["Schülerheft im Waldtempel", "„Heute gelernt: Was das Siegel ist, wer es gebaut hat, und was es gekostet hat.“"],
+	["Lihin, im Unterricht", "„Die Leere ist nicht böse. Sie ist hungrig. Das ist schlimmer, aber man kann es verstehen.“"],
+	["Korrags Logbuch, neue Seite", "„Klare Sicht. Mannschaft vollzählig. Alle haben ein Gesicht.“"],
+	["Wandspruch in Ascheheim", "„Hier brennt ein Feuer. Lass es nicht ausgehen.“"],
+	["Sarukhs Notizen", "„Die Sonne wird stärker. Diesmal habe ich es gemessen.“"],
+	["Rens Zettel im Tempel", "„Der Tee steht immer noch im Schrank. Bedient euch.“"],
+]
+
+
+## Memory shown by crystal number `index` of a stage: [source, line].
+static func memory(stage: int, index: int) -> Array:
+	var list: Array = MEMORIES_ETERNAL if is_eternal(stage) else MEMORIES[act(stage) - 1]
+	return list[(_region(stage) + index * 2 + (watch(stage) - 1 if is_eternal(stage) else 0)) % list.size()]
+
+
+## ---- Look and bosses that follow the story -------------------------------
+
+## Act IV: the void rebuilds the regions from memory, and gets them wrong.
+static func is_warped(stage: int) -> bool:
+	return act(stage) == 4
+
+
+## A watchfire stands in the boss arena of the four regions from act IV on.
+## "" = none, "unlit" = lit by beating the boss, "lit" = burns from the start.
+static func watchfire(stage: int) -> String:
+	if act(stage) < 4 or _region(stage) == REGIONS - 1:
+		return ""
+	return "lit" if is_eternal(stage) else "unlit"
+
+
+static func keeper(stage: int) -> String:
+	return ETERNAL[_region(stage)].keeper
+
+
+## How the boss looks beyond its archetype:
+## "cracked" (Nihil's mask breaks in the last phase), "lihin" (her face and
+## light show through), "namenlos" (the void itself, own body), "zerrbild"
+## (the void's bad copy of a master), "" = as always.
+static func boss_form(stage: int) -> String:
+	var last := _region(stage) == REGIONS - 1
+	match act(stage):
+		2:
+			return "cracked" if last else ""
+		3:
+			return "lihin" if last else ""
+		4:
+			return "namenlos" if last else "zerrbild"
+	return ""

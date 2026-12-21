@@ -1,0 +1,69 @@
+extends Node2D
+## Wachfeuer: one of the four fires that carry the new seal (story act IV,
+## docs/STORY.md). Stands in the boss arena. In act IV it is cold until the
+## boss falls (main calls light() through the "watchfire" group); in the
+## endless epilogue it burns from the start. Decoration only.
+
+var lit := false
+## Master who keeps this fire (shown as a small sign).
+var keeper := ""
+
+var _t := 0.0
+var _glow := 0.0
+
+
+func _ready() -> void:
+	add_to_group("watchfire")
+	z_index = -1
+	_glow = 1.0 if lit else 0.0
+
+
+func light() -> void:
+	if lit:
+		return
+	lit = true
+	GameFeel.hit_spark(global_position + Vector2(0, -150), 1.0, Color(1.0, 0.8, 0.4), 2.5)
+	GameFeel.text_popup(global_position + Vector2(0, -230), "Wachfeuer entzündet", Color(1.0, 0.85, 0.5))
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	_glow = move_toward(_glow, 1.0 if lit else 0.0, delta * 1.5)
+	# Flames only move while lit; the cold brazier never needs a redraw.
+	if _glow > 0.0 and _glow < 1.0 or lit:
+		queue_redraw()
+
+
+func _draw() -> void:
+	var stone := Color(0.3, 0.27, 0.33)
+	var dark := Color(0.16, 0.14, 0.2)
+	# Stone pillar with a bowl
+	draw_colored_polygon(PackedVector2Array([Vector2(-34, 0), Vector2(34, 0), Vector2(20, -22), Vector2(-20, -22)]), dark)
+	draw_rect(Rect2(-14, -118, 28, 96), stone)
+	draw_rect(Rect2(-14, -118, 8, 96), stone.lightened(0.12))
+	draw_colored_polygon(PackedVector2Array([Vector2(-44, -146), Vector2(44, -146), Vector2(26, -116), Vector2(-26, -116)]), dark)
+	draw_rect(Rect2(-46, -152, 92, 8), stone.lightened(0.2))
+	# Four marks, one per path
+	var marks := [Color(0.9, 0.3, 0.4), Color(0.4, 0.7, 1.0), Color(1.0, 0.8, 0.3), Color(0.4, 0.9, 0.5)]
+	for i in 4:
+		draw_rect(Rect2(-5, -106 + i * 20, 10, 10), Color(marks[i], 0.25 + 0.75 * _glow))
+	if keeper != "":
+		var w := ThemeDB.fallback_font.get_string_size(keeper, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+		draw_string(ThemeDB.fallback_font, Vector2(-w * 0.5, 16), keeper, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.9, 0.85, 0.75, 0.7))
+	if _glow <= 0.0:
+		# Cold ash
+		draw_rect(Rect2(-22, -156, 44, 5), Color(0.1, 0.09, 0.12))
+		return
+	var g := _glow
+	var base := Vector2(0, -152)
+	draw_circle(base + Vector2(0, -30), 120.0, Color(1.0, 0.7, 0.3, 0.07 * g))
+	draw_circle(base + Vector2(0, -30), 70.0, Color(1.0, 0.75, 0.35, 0.1 * g))
+	for i in 5:
+		var x := (i - 2) * 13.0
+		var h := (46.0 + 26.0 * sin(_t * 7.0 + i * 1.9) + (22.0 if i == 2 else 0.0)) * g
+		var tip := base + Vector2(x * 0.5 + sin(_t * 5.0 + i) * 6.0, -h)
+		draw_colored_polygon(PackedVector2Array([base + Vector2(x - 11, 0), base + Vector2(x + 11, 0), tip]), Color(1.0, 0.55, 0.15, 0.85 * g))
+		draw_colored_polygon(PackedVector2Array([base + Vector2(x - 5, 0), base + Vector2(x + 5, 0), base + Vector2(x * 0.5, -h * 0.55)]), Color(1.0, 0.92, 0.6, 0.9 * g))
+	for i in 4:
+		var k := fmod(_t * 0.6 + i * 0.25, 1.0)
+		draw_circle(base + Vector2(sin(_t * 2.0 + i * 2.1) * 18.0, -40.0 - k * 110.0), 2.0, Color(1.0, 0.8, 0.4, (1.0 - k) * g))

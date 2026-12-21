@@ -125,6 +125,12 @@ func _story_intro() -> void:
 	hud.story(EnemyData.chapter_title(GameState.stage), EnemyData.story_intro(GameState.stage) + ["Lauf nach rechts →"], 9.0)
 
 
+## Erinnerungssplitter from a Leerenkristall: [source, line]. Only the
+## player who took the crystal sees it (crystals are per player).
+func show_memory(m: Array) -> void:
+	hud.story("Erinnerungssplitter · " + String(m[0]), [String(m[1])], 7.0)
+
+
 ## Pause menu (Esc / P / II button). Only while actually playing.
 func _set_paused(on: bool) -> void:
 	if on:
@@ -237,6 +243,7 @@ func _on_boss_defeated() -> void:
 	await get_tree().create_timer(1.0, true, false, true).timeout
 	Engine.time_scale = 1.0
 	Sfx.play("victory", 1.0)
+	get_tree().call_group("watchfire", "light")
 	var story := EnemyData.victory_line(GameState.stage)
 	var sub := story + "  ·  Level %d  ·  %d Gegner besiegt" % [GameState.level, GameState.kills]
 	if Net.is_guest():
