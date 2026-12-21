@@ -18,9 +18,8 @@ const BINDINGS := {
 	"skill_3":    [KEY_3],
 	"skill_4":    [KEY_4],
 	"skill_5":    [KEY_5],
-	"skill_6":    [KEY_6],
-	"skill_7":    [KEY_7],         # skill fusion slot 1
-	"skill_8":    [KEY_8],         # skill fusion slot 2
+	"skill_6":    [KEY_6],         # skill fusion slot 1
+	"skill_7":    [KEY_7],         # skill fusion slot 2
 	"switch_style": [KEY_Q],       # sword <-> fist
 	"ultimate":   [KEY_U],
 	"skill_tree": [KEY_TAB, KEY_B],

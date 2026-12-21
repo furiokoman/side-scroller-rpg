@@ -42,9 +42,10 @@ const SKILLS := {
 					 "charge_cost": 30.0, "charge_time": 1.0, "beam_damage": 75},
 	"rasengan":     {"name": "Rasengan", "cost": 20.0, "cd": 0.9, "damage": 6, "explode_damage": 22},
 	"getsuga_kamehameha": {"name": "Getsuga-Kamehameha", "cost": 35.0, "cd": 1.2, "damage": 90},
-	"aura_burst":   {"name": "Aura-Schub", "cost": 20.0, "cd": 1.5, "damage": 16, "radius": 170.0},
 	"clones":       {"name": "Schattendoppelgänger", "cost": 30.0, "cd": 6.0, "damage": 7, "duration": 7.0},
-	"haoshoku":     {"name": "Königshaki", "cost": 35.0, "cd": 7.0, "damage": 6, "radius": 480.0, "stun": 2.2},
+	# Haki-Aura (Aura-Schub + Königshaki in one): grows with its own mastery,
+	# see haki_radius / haki_stun / haki_execute below.
+	"haoshoku":     {"name": "Haki-Aura", "cost": 25.0, "cd": 4.0, "damage": 14},
 }
 
 ## One button per skill: input action, skill id, short label, path.
@@ -52,10 +53,9 @@ const SKILLS := {
 const SKILL_BUTTONS := [
 	["skill_1", "getsuga", "1", "sword"],
 	["skill_2", "kamehameha", "2", "energy"],
-	["skill_3", "aura_burst", "3", "energy"],
-	["skill_4", "rasengan", "4", "technique"],
-	["skill_5", "clones", "5", "technique"],
-	["skill_6", "haoshoku", "6", "power"],
+	["skill_3", "rasengan", "3", "technique"],
+	["skill_4", "clones", "4", "technique"],
+	["skill_5", "haoshoku", "5", "power"],
 ]
 
 ## Skill tree nodes. Every level gives skill points; each rank costs 1 point.
@@ -103,9 +103,7 @@ const UPGRADES := [
 	{"id": "energy_knockback", "tier": 3, "path": "energy", "kind": "passive", "max": 5,
 	 "name": "Wucht", "desc": "+30 % Rückstoß, +5 % Schaden", "stats": {"knockback_mult": 0.3, "damage_mult": 0.05}},
 	{"id": "kamehameha", "tier": 1, "path": "energy", "kind": "active", "skill": "kamehameha", "max": 1,
-	 "name": "Kamehameha", "desc": "Taste 2: Antippen = Ki-Blast, Halten = Laserstrahl"},
-	{"id": "aura_burst", "prof": {"kamehameha": 4}, "tier": 3, "path": "energy", "kind": "active", "skill": "aura_burst", "max": 1,
-	 "name": "Aura-Schub", "desc": "Taste 3: Explosion um dich, wirft Projektile zurück"},
+	 "name": "Kamehameha", "desc": "Taste 2: Antippen = Ki-Blast, Halten = Strahl, wächst endlos mit der Ladezeit (Treffer brechen ab)"},
 
 	# ---------------- C. Technik (Naruto) ----------------
 	{"id": "tech_cooldown", "tier": 2, "path": "technique", "kind": "passive", "max": 5,
@@ -117,9 +115,9 @@ const UPGRADES := [
 	{"id": "tech_multihit", "tier": 3, "path": "technique", "kind": "passive", "max": 5,
 	 "name": "Schattenhiebe", "desc": "+20 % Chance auf Extra-Treffer", "stats": {"multi_hit": 0.20}},
 	{"id": "clones", "prof": {"rasengan": 4}, "tier": 3, "path": "technique", "kind": "active", "skill": "clones", "max": 1,
-	 "name": "Schattendoppelgänger", "desc": "Taste 5: 2 Klone kämpfen kurz mit"},
+	 "name": "Schattendoppelgänger", "desc": "Taste 4: 2 Klone kämpfen kurz mit"},
 	{"id": "rasengan", "prof": {"fist": 2}, "tier": 1, "path": "technique", "kind": "active", "skill": "rasengan", "max": 1,
-	 "name": "Rasengan", "desc": "Taste 4: Wirbelkugel, Multi-Hit + Explosion"},
+	 "name": "Rasengan", "desc": "Taste 3: Wirbelkugel, Multi-Hit + Explosion"},
 
 	# ---------------- D. Kraft & Haki (One Piece) ----------------
 	{"id": "power_hp", "tier": 1, "path": "power", "kind": "passive", "max": 5,
@@ -132,8 +130,8 @@ const UPGRADES := [
 	 "name": "Betäubungsschlag", "desc": "+10 % Chance auf Stun", "stats": {"stun_chance": 0.10}},
 	{"id": "armament", "prof": {"fist": 3}, "tier": 1, "path": "power", "kind": "modifier", "flag": "armament", "max": 1,
 	 "name": "Rüstungshaki", "desc": "3. Kombo-Treffer: doppelter Schaden, bricht Panzer"},
-	{"id": "haoshoku", "prof": {"fist": 6}, "tier": 3, "path": "power", "kind": "active", "skill": "haoshoku", "max": 1,
-	 "name": "Königshaki", "desc": "Taste 6: Druckwelle betäubt alle Gegner"},
+	{"id": "haoshoku", "prof": {"fist": 4}, "tier": 3, "path": "power", "kind": "active", "skill": "haoshoku", "max": 1,
+	 "name": "Haki-Aura", "desc": "Taste 5: Druckwelle betäubt, stößt weg, wirft Geschosse zurück. Eigene Meisterung: Radius, Betäubung und Ausschalten Schwacher wachsen endlos"},
 
 	# ---------------- Evolutionen (U, ab Pfad-Stufe 3) ----------------
 	{"id": "evo_bankai", "prof": {"getsuga": 8}, "tier": 4, "path": "sword", "kind": "evolution", "mode": "bankai", "max": 1,
@@ -209,9 +207,84 @@ static func prof_xp_for(level: int) -> int:
 	return 12 + 6 * level
 
 
+# --- Haki-Aura: everything grows with its mastery level L (never capped) ---
+static func haki_radius(lvl: int) -> float:
+	return 150.0 + 28.0 * lvl
+
+
+static func haki_stun(lvl: int, boss: bool) -> float:
+	return minf(0.3 + 0.03 * lvl, 2.0) if boss else 0.6 + 0.1 * lvl
+
+
+## Damage factor against enemies below 50 % HP.
+static func haki_weak_mult(lvl: int) -> float:
+	return 1.0 + 0.15 * lvl
+
+
+## Enemies at or below this HP share are knocked out at once
+## (100 % = everything in range: level 34, bosses only at level 200).
+static func haki_execute(lvl: int, boss: bool) -> float:
+	return minf(1.0, (0.005 if boss else 0.03) * lvl)
+
+
+# --- Sprung & Flug: mastered by jumping ---
+## Discipline that is not a style or a skill.
+const EXTRA_DISCIPLINES := {
+	"flight": {"name": "Sprung & Flug", "color": Color(0.6, 0.9, 1.0)},
+}
+const FLIGHT_XP_JUMP := 1
+const FLIGHT_XP_AIR_JUMP := 2
+## Extra air jumps from mastery, and the level that unlocks flying.
+const FLIGHT_AIR_JUMP_LEVELS := [4, 8]
+const FLIGHT_LEVEL := 12
+
+
+## Jump strength multiplier: +4 % per level, capped at x2 (the camera
+## must still keep up; past the cap flying takes over).
+static func flight_jump_mult(lvl: int) -> float:
+	return minf(1.0 + 0.04 * lvl, 2.0)
+
+
+static func flight_air_jumps(lvl: int) -> int:
+	var n := 0
+	for l: int in FLIGHT_AIR_JUMP_LEVELS:
+		if lvl >= l:
+			n += 1
+	return n
+
+
+## Climb speed while flying (px/s); grows forever with mastery.
+static func flight_speed(lvl: int) -> float:
+	return 220.0 + 12.0 * maxi(0, lvl - FLIGHT_LEVEL)
+
+
+## One-line summary of what a discipline's mastery does at level `lvl`.
+static func prof_effect(id: String, lvl: int) -> String:
+	match id:
+		"haoshoku":
+			return "Radius %d · Betäubung %.1f s · Schwache x%.1f · schaltet aus bis %d %% HP" % [int(haki_radius(lvl)), haki_stun(lvl, false), haki_weak_mult(lvl), int(haki_execute(lvl, false) * 100.0)]
+		"flight":
+			var t := "Sprung +%d %% · %d Extra-Sprünge" % [int(round((flight_jump_mult(lvl) - 1.0) * 100.0)), flight_air_jumps(lvl)]
+			if lvl >= FLIGHT_LEVEL:
+				t += " · FLIEGEN (Sprung halten), %d px/s" % int(flight_speed(lvl))
+			else:
+				var next := FLIGHT_LEVEL
+				for l: int in FLIGHT_AIR_JUMP_LEVELS:
+					if lvl < l:
+						next = l
+						break
+				t += " · Stufe %d: %s" % [next, "Fliegen" if next == FLIGHT_LEVEL else "+1 Luftsprung"]
+			return t
+		"kamehameha":
+			return "Halten lädt endlos auf: je länger, desto größer und stärker"
+	return ""
+
+
 static func discipline_name(id: String) -> String:
 	if STYLES.has(id):
 		return STYLES[id].name
+	if EXTRA_DISCIPLINES.has(id):
+		return EXTRA_DISCIPLINES[id].name
 	if SKILLS.has(id):
 		return SKILLS[id].name
 	return id
@@ -225,9 +298,9 @@ static func discipline_name(id: String) -> String:
 ## a "Fusionskern" (fusion core). It does not fire the original skills; every
 ## part adds its own trait to the core (FUSION_TRAITS), and the more parts,
 ## the more expensive (skill points) and the stronger (FUSION_POWER, bonus
-## tiers in FUSION_TIERS). Fusion slots use keys 7 / 8 (touch: own buttons).
+## tiers in FUSION_TIERS). Fusion slots use keys 6 / 7 (touch: own buttons).
 const SKILL_FUSION_SLOTS := 2
-const FUSION_BUTTONS := [["skill_7", "7"], ["skill_8", "8"]]
+const FUSION_BUTTONS := [["skill_6", "6"], ["skill_7", "7"]]
 ## Two learned evolutions can be fused into one U mode (both effects).
 const EVO_FUSION_PRICE := 10
 
@@ -236,29 +309,27 @@ const FUSION_TRAITS := {
 	"getsuga":    {"dmg": 24.0, "color": Color(0.6, 0.85, 1.0), "trait": "Klingen: Kern durchschlägt alles, Sichelklingen kreisen mit"},
 	"kamehameha": {"dmg": 28.0, "color": Color(0.35, 0.75, 1.0), "trait": "Ki: beim Platzen ein Strahl nach vorn UND hinten"},
 	"rasengan":   {"dmg": 18.0, "color": Color(0.55, 0.95, 1.0), "trait": "Wirbel: trifft mehrfach, saugt Gegner an"},
-	"aura_burst": {"dmg": 16.0, "color": Color(1.0, 0.85, 0.3), "trait": "Aura: Start-Druckwelle wirft Geschosse zurück, Finale +60 % Radius"},
 	"clones":     {"dmg": 14.0, "color": Color(0.95, 0.95, 1.0), "trait": "Doppelgänger: der Kern teilt sich in drei"},
-	"haoshoku":   {"dmg": 12.0, "color": Color(0.65, 0.2, 0.9), "trait": "Haki: alles Getroffene wird betäubt"},
+	"haoshoku":   {"dmg": 16.0, "color": Color(0.65, 0.2, 0.9), "trait": "Haki-Aura: Start-Druckwelle wirft Geschosse zurück, Getroffene werden betäubt, Finale +60 % Radius"},
 }
 ## Extra effects by number of parts (cumulative).
 const FUSION_TIERS := {
 	3: "Resonanz: Finale-Explosion +50 % Radius",
 	4: "Sog: der Kern zieht alle Gegner in der Nähe zusammen",
-	5: "Nachbeben: das Finale explodiert ein zweites Mal",
-	6: "Allfusion: das Finale trifft jeden Gegner auf dem Schirm",
+	5: "Allfusion: das Finale explodiert zweimal und trifft jeden Gegner auf dem Schirm",
 }
-const FUSION_TITLES := {2: "Duo-Kern", 3: "Trio-Kern", 4: "Quartett-Kern", 5: "Quintett-Kern", 6: "Allkern"}
-const FUSION_SHORT := {2: "Duo", 3: "Trio", 4: "Quart", 5: "Quint", 6: "ALL"}
+const FUSION_TITLES := {2: "Duo-Kern", 3: "Trio-Kern", 4: "Quartett-Kern", 5: "Allkern"}
+const FUSION_SHORT := {2: "Duo", 3: "Trio", 4: "Quart", 5: "ALL"}
 
 
-## Skill points to fuse n parts: 6, 12, 20, 30, 42.
+## Skill points to fuse n parts: 6, 12, 20, 30.
 static func fusion_price(n: int) -> int:
 	return n * (n + 1)
 
 
-## Damage multiplier of a core with n parts: x1.4, 1.8, 2.2, 2.6, 3.0.
+## Damage multiplier of a core with n parts: x1.5, 2.0, 2.5, 3.0.
 static func fusion_power(n: int) -> float:
-	return 1.0 + 0.4 * (n - 1)
+	return 1.0 + 0.5 * (n - 1)
 
 
 ## Energy cost used by a skill when fused (Kamehameha counts its beam cost).
@@ -322,7 +393,7 @@ static func evo_name(evo: String) -> String:
 
 ## Short skill names for the small touch buttons.
 const SHORT_NAMES := {
-	"getsuga": "Getsuga", "kamehameha": "Kame", "aura_burst": "Aura",
+	"getsuga": "Getsuga", "kamehameha": "Kame",
 	"rasengan": "Rasen", "clones": "Klone", "haoshoku": "Haki",
 	"getsuga_kamehameha": "G-Kame",
 }

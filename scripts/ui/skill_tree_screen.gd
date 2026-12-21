@@ -5,7 +5,7 @@ extends CanvasLayer
 ##                fusions below. Only nodes you can acquire right now (tier
 ##                open + proficiency reached) or already own are shown.
 ##   Meisterung : proficiency of sword, fist and every skill (grows by use)
-##   Fusion     : fuse any two skills (keys 7 / 8) or two evolutions (U)
+##   Fusion     : fuse 2-5 skills (keys 6 / 7) or two evolutions (U)
 ## Keyboard: arrows move, Enter / J / Space learn, E = evolution for U,
 ## Tab / B / Esc close.
 
@@ -466,6 +466,8 @@ func _draw_prof(area: Rect2) -> void:
 		var col := Color(0.6, 0.8, 1.0)
 		if SkillData.STYLES.has(id):
 			col = SkillData.STYLES[id].color
+		elif SkillData.EXTRA_DISCIPLINES.has(id):
+			col = SkillData.EXTRA_DISCIPLINES[id].color
 		else:
 			for b: Array in SkillData.SKILL_BUTTONS:
 				if b[1] == id:
@@ -482,10 +484,15 @@ func _draw_prof(area: Rect2) -> void:
 		_canvas.draw_rect(Rect2(bar.position, Vector2(bar.size.x * GameState.prof_progress(id), bar.size.y)), col)
 		var next := _next_unlock(id, lvl)
 		var line := "+%d %% Schaden" % int(round((GameState.prof_mult(id) - 1.0) * 100.0))
+		if id == "flight":
+			line = ""
+		var effect := SkillData.prof_effect(id, lvl)
+		if effect != "":
+			line = effect if line == "" else line + "  ·  " + effect
 		if next != "":
 			line += "  ·  " + next
 		if h > 48.0:
-			_str(r.position + Vector2(8, 52), line, 12, Color(0.85, 0.85, 0.9, 0.85))
+			_str_fit(r.position + Vector2(8, 52), line, 12, Color(0.85, 0.85, 0.9, 0.85), r.size.x - 16.0)
 
 
 ## "Schaltet bei Stufe N frei: X" for the next node needing this discipline.
@@ -527,9 +534,9 @@ func _draw_fusion(area: Rect2) -> void:
 	# --- Skill fusion: 2..6 skills become one fusion core ---
 	var x := left.position.x + 8.0
 	var y := left.position.y + 22.0
-	_str(Vector2(x, y), "Fusionskern  (Tasten 7 / 8)", 17, Color(0.6, 0.85, 1.0))
+	_str(Vector2(x, y), "Fusionskern  (Tasten 6 / 7)", 17, Color(0.6, 0.85, 1.0))
 	var n := _fuse_pick.size()
-	var info := "Wähle 2 bis 6 Skills: ein neuer Angriff, jeder Teil bringt einen Effekt. Mehr Teile = teurer, aber stärker."
+	var info := "Wähle 2 bis 5 Skills: ein neuer Angriff, jeder Teil bringt einen Effekt. Mehr Teile = teurer, aber stärker."
 	if n >= 2:
 		info = "%d Teile:  Schaden %d (x%.1f)  ·  %d Energie  ·  Preis %d Punkte" % [n, int(SkillData.fusion_damage(_fuse_pick)), SkillData.fusion_power(n), int(SkillData.fusion_energy(_fuse_pick)), SkillData.fusion_price(n)]
 	_str_fit(Vector2(x, y + 20), info, 12, Color(0.85, 0.85, 0.9), left.size.x - 16.0)
@@ -577,10 +584,10 @@ func _draw_fusion(area: Rect2) -> void:
 	var lines := []
 	for id: String in _fuse_pick:
 		lines.append([SkillData.FUSION_TRAITS[id].trait, SkillData.FUSION_TRAITS[id].color.lightened(0.3)])
-	for k: int in [3, 4, 5, 6]:
+	for k: int in [3, 4, 5]:
 		if n >= k:
 			lines.append([SkillData.FUSION_TIERS[k], Color(1.0, 0.85, 0.4)])
-	if n >= 2 and n < 6:
+	if n >= 2 and n < 5:
 		lines.append(["Nächster Bonus mit %d Teilen: %s" % [maxi(3, n + 1), SkillData.FUSION_TIERS[maxi(3, n + 1)]], Color(1, 1, 1, 0.45)])
 	for line: Array in lines:
 		if ly > area.end.y - 4.0:

@@ -48,6 +48,10 @@ func _process(delta: float) -> void:
 		var facing: float = target.get("facing") if target.get("facing") != null else 1.0
 		_look = lerpf(_look, facing * look_ahead, 1.0 - exp(-3.0 * delta))
 		var goal := target.global_position + Vector2(_look, _frame_y)
+		# High jumps / flying: follow only half the height, so the ground
+		# (and the enemies on it) stays on screen.
+		if target.global_position.y < 0.0:
+			goal.y = target.global_position.y * 0.5 + _frame_y
 		var half_w := get_viewport_rect().size.x / zoom.x * 0.5
 		if clamp_x.y - clamp_x.x <= half_w * 2.0:
 			goal.x = (clamp_x.x + clamp_x.y) * 0.5

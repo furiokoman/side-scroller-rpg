@@ -16,12 +16,12 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 | Aktion | Tastatur | Touch |
 |---|---|---|
 | Laufen | A / D oder Pfeiltasten | ◀ ▶ |
-| Springen (Doppelsprung) | W / ↑ / Leertaste | JUMP |
+| Springen (Doppelsprung; mit Meisterung höher, mehr Luftsprünge, ab Stufe 12 halten = fliegen) | W / ↑ / Leertaste | JUMP |
 | Dash (mit i-Frames) | Shift | DASH |
 | Kombo (Schwert 3 Hiebe, Faust 4 Schläge) | J / Linksklick | ATK |
 | Kampfstil wechseln: Schwert / Faust | Q | STIL oben rechts |
-| Skills (sobald gelernt): 1 Getsuga · 2 Kamehameha (halten = Strahl) · 3 Aura-Schub · 4 Rasengan · 5 Klone · 6 Königshaki | 1–6 (K = 1, L = 2) | eigener Button pro Skill |
-| Spezial-Fusionen (im Tab „Fusion“ erstellt) | 7 / 8 | eigene Buttons 7 / 8 |
+| Skills (sobald gelernt): 1 Getsuga (mit Getsuga-Kamehameha: halten = Strahl) · 2 Kamehameha (halten = Strahl, lädt endlos) · 3 Rasengan · 4 Klone · 5 Haki-Aura | 1–5 (K = 1, L = 2) | eigener Button pro Skill |
+| Fusionskerne (im Tab „Fusion“ erstellt) | 6 / 7 | eigene Buttons 6 / 7 |
 | Evolution (bei vollem Overdrive) | U | U |
 | Skillbaum öffnen / schließen | Tab / B | BAUM oben rechts |
 | Im Skillbaum | 1/2/3 = Tabs, Pfeile, Enter/J = lernen, E = Evolution auf U | Tabs und Knoten antippen |
@@ -106,16 +106,28 @@ jeder Einsatz gibt Meisterungs-XP, jede Stufe +5 % Schaden, ohne Obergrenze
 (Feld `prof` in `SkillData.UPGRADES`, z. B. Getsuga ab Schwertkampf 2, Rasengan ab
 Faustkampf 2, Bankai ab Getsuga 8). Der Baum zeigt nur, was du gerade erwerben kannst.
 
+## Haki-Aura, Aufladen, Fliegen
+
+- **Haki-Aura** (Taste 5, Aura-Schub und Königshaki in einem): Druckwelle betäubt, stößt weg,
+  wirft Geschosse zurück. Eigene Meisterung ohne Obergrenze: Radius 150 + 28/Stufe, Betäubung
+  0,6 s + 0,1 s/Stufe, Bonus-Schaden an Gegnern unter 50 % HP, und Gegner unter 3 % HP pro Stufe
+  werden sofort ausgeschaltet (ab Stufe 34 alle; Bosse 0,5 % pro Stufe). Formeln: `SkillData.haki_*`.
+- **Kamehameha / Getsuga-Kamehameha:** antippen = schwach, halten lädt ohne Zeitlimit; der Strahl
+  wird mit der Ladezeit breiter, länger und stärker (`Skills.charge_power`). Ein Treffer bricht
+  die Ladung ab (Energie bleibt). Der Lade-Sound steigt mit der Ladung.
+- **Sprung & Flug:** jede Sprung gibt Meisterung. +4 % Sprungkraft pro Stufe (bis x2), Stufe 4 und 8
+  je ein Extra-Luftsprung, ab Stufe 12 Sprung in der Luft halten = fliegen (`SkillData.flight_*`).
+
 ## Fusionen
 
-- **Fusionskern:** 2 bis 6 beliebige gelernte Skills zu einem **neuen** Angriff verschmelzen
+- **Fusionskern:** 2 bis 5 beliebige gelernte Skills zu einem **neuen** Angriff verschmelzen
   (`fusion_orb.gd`). Er feuert nicht die alten Skills, sondern jeder Teil bringt einen Effekt
   (`SkillData.FUSION_TRAITS`): Getsuga = durchschlägt alles + Klingen, Kamehameha = Strahl nach
-  vorn und hinten beim Platzen, Rasengan = Mehrfachtreffer + Sog, Aura = Start-Druckwelle +
-  größeres Finale, Klone = Kern teilt sich in drei, Königshaki = betäubt.
-- Preis steigt mit der Zahl der Teile: 6 / 12 / 20 / 30 / 42 Punkte, Schaden x1,4 bis x3,0.
-  Bonus ab 3 Teilen (größeres Finale), 4 (Sog), 5 (zweite Explosion), 6 (Allfusion: trifft alle).
-  Zwei Plätze (Tasten 7 / 8). Auflösen gibt die Hälfte der Punkte zurück.
+  vorn und hinten beim Platzen, Rasengan = Mehrfachtreffer + Sog, Klone = Kern teilt sich in drei,
+  Haki-Aura = Start-Druckwelle, betäubt, größeres Finale.
+- Preis steigt mit der Zahl der Teile: 6 / 12 / 20 / 30 Punkte, Schaden x1,5 bis x3,0.
+  Bonus ab 3 Teilen (größeres Finale), 4 (Sog), 5 (Allfusion: zweite Explosion, trifft alle).
+  Zwei Plätze (Tasten 6 / 7). Auflösen gibt die Hälfte der Punkte zurück.
 - **U-Fusion:** zwei gelernte Evolutionen verschmelzen (10 Punkte): beide Modi mit allen Effekten.
 - Evolutionen haben eigene Effekte: Bankai (Wellen pro Hieb, Dash ohne Cooldown, der schneidet),
   Super-Saiyajin (Skills ohne Energie, Ki-Blasts), Sage (Klon, verlangsamt Gegner, heilt),

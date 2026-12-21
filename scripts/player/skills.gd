@@ -27,8 +27,10 @@ var mode_duration := 1.0
 ## skill id -> remaining cooldown / full cooldown
 var cooldowns := {}
 var cooldown_max := {}
-var charge_t := -1.0          # >= 0 while charging a Kamehameha
+var charge_t := -1.0          # >= 0 while charging a beam
+var charge_skill := ""        # "kamehameha" or "getsuga" (Getsuga-Kamehameha)
 var _charge_action := ""
+var _charge_sound := 0.0
 
 var _aura_tick := 0.0
 var _gear_tick := 0.0
@@ -72,11 +74,22 @@ func _physics_process(delta: float) -> void:
 	_tick_passives(delta)
 
 	var can_act: bool = player.state == player.State.NORMAL or player.state == player.State.ATTACK
-	# Kamehameha charging: release the button to fire.
+	# Beam charging (Kamehameha / Getsuga-Kamehameha): no time limit,
+	# release the button to fire. Getting hit (player.charging cleared,
+	# HURT state) breaks the charge without firing.
 	if charge_t >= 0.0:
-		charge_t += delta
-		if not Input.is_action_pressed(_charge_action) or not can_act:
-			_release_kamehameha()
+		if not player.charging or player.state == player.State.HURT or player.state == player.State.DEAD:
+			_cancel_charge()
+		elif not Input.is_action_pressed(_charge_action) or not can_act:
+			_release_charge()
+		else:
+			charge_t += delta
+			_charge_sound -= delta
+			if _charge_sound <= 0.0 and charge_t >= 0.25:
+				# Rising hum: faster and higher the longer you charge.
+				var pw := charge_power()
+				_charge_sound = maxf(0.12, 0.3 - 0.02 * pw)
+				Sfx.play("charge", minf(0.7 + 0.18 * pw, 3.0))
 	elif can_act:
 		for b: Array in SkillData.SKILL_BUTTONS:
 			var action: String = b[0]
@@ -89,9 +102,11 @@ func _physics_process(delta: float) -> void:
 				break
 			if float(cooldowns.get(skill, 0.0)) > 0.0:
 				break
-			if skill == "kamehameha":
+			if skill == "kamehameha" or GameState.effective_skill(skill) == "getsuga_kamehameha":
 				charge_t = 0.0
+				charge_skill = skill
 				_charge_action = action
+				_charge_sound = 0.0
 				player.charging = true
 				player.state = player.State.NORMAL
 			else:
@@ -169,9 +184,9 @@ func _use_fusion(i: int) -> void:
 	if parts.has("clones"):
 		for dy in [-70.0, 34.0]:
 			_fusion_orb(parts, origin + Vector2(-f * 20.0, dy), Vector2(f * speed * 0.9, 0), dmg * 0.45, true)
-	if parts.has("aura_burst"):
+	if parts.has("haoshoku"):
 		var center: Vector2 = player.global_position + Vector2(0, -44)
-		explode(center, 140.0, dmg * 0.3, SkillData.FUSION_TRAITS.aura_burst.color, 600.0)
+		explode(center, 140.0, dmg * 0.3, SkillData.FUSION_TRAITS.haoshoku.color, 600.0)
 		for p in get_tree().get_nodes_in_group("enemy_projectiles"):
 			if p.global_position.distance_to(center) < 220.0:
 				p.reflect()
@@ -221,13 +236,6 @@ func _fire(id: String, mult: float) -> void:
 		"kamehameha":
 			Sfx.play("shot", 1.3)
 			_projectile("ki", origin, Vector2(f * 1000.0, 0), s.damage * mult, false, 0.9)
-		"aura_burst":
-			explode(center, s.radius, s.damage * mult, Color(1.0, 0.85, 0.3), 650.0)
-			player._iframes = maxf(player._iframes, 0.3)
-			# Zanzoken: reflect enemy projectiles nearby
-			for p in get_tree().get_nodes_in_group("enemy_projectiles"):
-				if p.global_position.distance_to(center) < s.radius * player.stat("explosion_mult") + 60.0:
-					p.reflect()
 		"clones":
 			Sfx.play("dash", 1.4)
 			var n := int(player.stat("clone_count"))
@@ -240,31 +248,73 @@ func _fire(id: String, mult: float) -> void:
 		player.velocity.x -= f * 80.0  # small recoil
 
 
-func _release_kamehameha() -> void:
-	var s: Dictionary = SkillData.SKILLS["kamehameha"]
+## Strength of the current charge: 0.35 at the start, 1.0 after one
+## second, then keeps growing (+0.65 per second, no limit).
+func charge_power() -> float:
+	if charge_t < 0.0:
+		return 0.0
+	return 0.35 + 0.65 * charge_t
+
+
+func _cancel_charge() -> void:
+	charge_t = -1.0
+	player.charging = false
+	GameFeel.text_popup(player.global_position + Vector2(0, -120), "Aufladen unterbrochen!", Color(1.0, 0.5, 0.4))
+	Sfx.play("no", 0.8)
+
+
+func _release_charge() -> void:
+	var skill := charge_skill
 	var t := charge_t
+	var power := charge_power()
 	charge_t = -1.0
 	player.charging = false
 	var f: float = player.facing
 	var origin: Vector2 = player.global_position + Vector2(f * 30.0, -48.0)
-	# Not enough energy for the beam: fire the quick blast instead of
-	# wasting the charge.
-	var pm := GameState.prof_mult("kamehameha")
-	var can_beam: bool = player.energy >= float(s.charge_cost) or has_mode("super_saiyan")
-	if t < 0.25 or not can_beam:
-		# Tap: quick ki blast
-		if _pay(s):
-			_fire("kamehameha", pm)
-			_set_cooldown("kamehameha", s.cd)
-			GameState.add_prof("kamehameha", 1)
-		return
-	if not _pay(s, "charge_cost"):
-		return
-	var k := clampf(t / float(s.charge_time), 0.25, 1.0)
-	GameState.add_prof("kamehameha", SkillData.PROF_XP_SKILL)
-	_beam(origin, f, 900.0, 40.0 + 40.0 * k, s.beam_damage * k * pm, Color(0.4, 0.8, 1.0), Color(1, 1, 1))
-	GameFeel.shake(4.0 + 8.0 * k)
-	_set_cooldown("kamehameha", 1.0)
+	var pm := GameState.prof_mult(skill)
+	# Beam size: wider and longer with the charge (kept on screen-ish sizes),
+	# damage grows without limit.
+	var height := minf(30.0 + 45.0 * sqrt(power), 420.0)
+	var length := minf(900.0 + 160.0 * (power - 1.0), 2600.0)
+	if skill == "getsuga":
+		var gs: Dictionary = SkillData.SKILLS["getsuga"]
+		var gk: Dictionary = SkillData.SKILLS["getsuga_kamehameha"]
+		var can_gk: bool = player.energy >= float(gk.cost) or has_mode("super_saiyan")
+		if t < 0.25 or not can_gk:
+			# Tap: the plain Getsuga wave.
+			if _pay(gs):
+				_fire("getsuga", pm)
+				_set_cooldown("getsuga", gs.cd)
+				GameState.add_prof("getsuga", SkillData.PROF_XP_SKILL)
+			return
+		if not _pay(gk):
+			return
+		GameState.add_prof("getsuga", SkillData.PROF_XP_SKILL + int(power))
+		_beam(origin, f, length + 200.0, height * 1.3, float(gk.damage) * power * pm, Color(0.15, 0.6, 1.0), Color(0.6, 0.0, 0.1), false)
+		_set_cooldown("getsuga", float(gk.cd))
+	else:
+		var s: Dictionary = SkillData.SKILLS["kamehameha"]
+		var can_beam: bool = player.energy >= float(s.charge_cost) or has_mode("super_saiyan")
+		if t < 0.25 or not can_beam:
+			# Tap: quick ki blast (also when there's no energy for the beam).
+			if _pay(s):
+				_fire("kamehameha", pm)
+				_set_cooldown("kamehameha", s.cd)
+				GameState.add_prof("kamehameha", 1)
+			return
+		if not _pay(s, "charge_cost"):
+			return
+		GameState.add_prof("kamehameha", SkillData.PROF_XP_SKILL + int(power))
+		_beam(origin, f, length, height, float(s.beam_damage) * power * pm, Color(0.4, 0.8, 1.0), Color(1, 1, 1), false)
+		_set_cooldown("kamehameha", 1.0)
+	# Bigger charge = deeper, heavier sound and more shake.
+	Sfx.play("beam", clampf(1.25 - 0.12 * power, 0.45, 1.25))
+	if power >= 2.0:
+		Sfx.play("explosion", clampf(1.0 - 0.08 * power, 0.5, 1.0))
+	GameFeel.shake(minf(4.0 + 5.0 * power, 22.0))
+	if power >= 1.5:
+		GameFeel.hitstop(minf(0.05 + 0.02 * power, 0.14))
+	player.velocity.x -= f * minf(60.0 * power, 400.0)
 
 
 func _projectile(style: String, pos: Vector2, vel: Vector2, dmg: float, pierce: bool, life: float) -> Node2D:
@@ -281,12 +331,13 @@ func _projectile(style: String, pos: Vector2, vel: Vector2, dmg: float, pierce: 
 
 
 ## Instant long beam in front of the player.
-func _beam(origin: Vector2, f: float, length: float, height: float, dmg: float, color: Color, core: Color) -> void:
+func _beam(origin: Vector2, f: float, length: float, height: float, dmg: float, color: Color, core: Color, sound := true) -> void:
 	var rect := Rect2(origin + Vector2(0.0 if f > 0 else -length, -height * 0.5), Vector2(length, height))
 	for e in alive_enemies():
 		if rect.intersects(e.hurtbox_rect()):
 			player.deal_damage(e, dmg, Vector2(f * 400.0, -150.0), "skill")
-	Sfx.play("beam")
+	if sound:
+		Sfx.play("beam")
 	var fx := BeamFx.new()
 	fx.position = origin
 	fx.facing = f
@@ -315,26 +366,58 @@ func explode(center: Vector2, radius: float, dmg: float, color: Color, push := 4
 	GameFeel.shake(5.0)
 
 
+## Haki-Aura (Aura-Schub + Königshaki): pressure wave around the player.
+## Everything scales with the skill's own mastery (no cap):
+## radius, stun, bonus damage on weak enemies, and finally "Ausschalten":
+## enemies below a growing HP share are knocked out at once. At high
+## mastery that is every enemy on screen.
 func _haoshoku(s: Dictionary, mult := 1.0) -> void:
 	var center: Vector2 = player.global_position + Vector2(0, -44)
+	var lvl := GameState.prof_level("haoshoku")
+	var radius := SkillData.haki_radius(lvl)
+	var hits := 0
+	var knocked := 0
 	for e in alive_enemies():
-		if e.global_position.distance_to(center) > float(s.radius):
+		var c: Vector2 = e.hurtbox_rect().get_center()
+		if c.distance_to(center) > radius:
 			continue
-		var weak: bool = e.hp < e.max_hp * 0.4
-		var stun: float = s.stun * (1.6 if weak else 1.0)
-		if e.type_key == "boss":
-			stun = 0.6
-		e.stunned = maxf(e.stunned, stun)
-		player.deal_damage(e, s.damage * mult, Vector2.ZERO, "skill")
-		GameFeel.text_popup(e.global_position + Vector2(0, -e.data.size.y - 30), "BETÄUBT", Color(0.8, 0.5, 1.0))
+		hits += 1
+		var boss: bool = e.type_key == "boss"
+		var dir: float = signf(c.x - center.x) if c.x != center.x else player.facing
+		var kb := Vector2(dir * (120.0 if boss else 520.0), -200.0)
+		e.stunned = maxf(e.stunned, SkillData.haki_stun(lvl, boss))
+		if e.hp <= e.max_hp * SkillData.haki_execute(lvl, boss):
+			# Knocked out: ignores block and armor.
+			knocked += 1
+			e.take_hit(int(ceil(e.hp / 0.7)) + 1, kb, true)
+			GameFeel.text_popup(e.global_position + Vector2(0, -e.data.size.y - 30), "AUSGESCHALTET", Color(0.85, 0.5, 1.0))
+			continue
+		var dmg: float = float(s.damage) * mult
+		if e.hp < e.max_hp * 0.5:
+			dmg *= SkillData.haki_weak_mult(lvl)
+		player.deal_damage(e, dmg, kb, "skill")
+		if hits <= 4:
+			GameFeel.text_popup(e.global_position + Vector2(0, -e.data.size.y - 30), "BETÄUBT", Color(0.8, 0.5, 1.0))
+	# Aura part: reflect enemy projectiles, short invulnerability.
+	for p in get_tree().get_nodes_in_group("enemy_projectiles"):
+		if p.global_position.distance_to(center) < radius + 40.0:
+			p.reflect()
+	player._iframes = maxf(player._iframes, 0.3)
+	# Mastery grows faster the more enemies the wave catches.
+	GameState.add_prof("haoshoku", mini(hits, 6))
 	var ring := RingFx.new()
 	ring.position = center
-	ring.radius = float(s.radius)
+	ring.radius = radius
 	ring.color = Color(0.5, 0.1, 0.7)
 	ring.thick = true
 	GameFeel.fx_root.add_child(ring)
-	GameFeel.shake(10.0)
-	GameFeel.hitstop(0.08)
+	var inner := RingFx.new()
+	inner.position = center
+	inner.radius = radius * 0.45
+	inner.color = Color(1.0, 0.85, 0.3)
+	GameFeel.fx_root.add_child(inner)
+	GameFeel.shake(8.0 + minf(lvl * 0.3, 8.0))
+	GameFeel.hitstop(0.08 if knocked > 0 else 0.05)
 	Sfx.play("aura", 0.6)
 
 

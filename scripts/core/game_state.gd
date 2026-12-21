@@ -283,7 +283,7 @@ func add_prof(id: String, amount: int) -> void:
 
 ## Disciplines the player has (for the proficiency tab).
 func disciplines() -> Array:
-	var out := ["sword", "fist"]
+	var out := ["sword", "fist", "flight"]
 	for b: Array in SkillData.SKILL_BUTTONS:
 		if has_skill(b[1]):
 			out.append(b[1])
@@ -442,6 +442,13 @@ func load_progress() -> void:
 	flags = {}
 	var saved: Dictionary = cfg.get_value("progress", "build", {})
 	var refund := 0
+	# Update: Aura-Schub was merged into Haki-Aura (haoshoku).
+	if saved.has("aura_burst"):
+		if int(saved.get("haoshoku", 0)) == 0:
+			saved["haoshoku"] = 1
+			refund -= 1   # the aura point now pays for Haki-Aura
+		saved.erase("aura_burst")
+		refund += 1
 	for id: String in saved:
 		var u := SkillData.find(id)
 		if u.is_empty():
@@ -454,6 +461,9 @@ func load_progress() -> void:
 			flags[u.flag] = true
 	skill_points += refund
 	prof = cfg.get_value("progress", "prof", {})
+	if prof.has("aura_burst"):
+		prof["haoshoku"] = int(prof.get("haoshoku", 0)) + int(prof["aura_burst"])
+		prof.erase("aura_burst")
 	style = String(cfg.get_value("progress", "style", "sword"))
 	if not SkillData.STYLES.has(style):
 		style = "sword"
@@ -463,10 +473,13 @@ func load_progress() -> void:
 			continue
 		var parts := []
 		for part in f:
-			if SkillData.FUSION_TRAITS.has(String(part)) and not parts.has(String(part)):
-				parts.append(String(part))
+			var id := "haoshoku" if String(part) == "aura_burst" else String(part)
+			if SkillData.FUSION_TRAITS.has(id) and not parts.has(id):
+				parts.append(id)
 		if parts.size() >= 2:
 			skill_fusions.append(fusion_key(parts))
+		else:
+			skill_points += SkillData.fusion_price(f.size())   # merged away: refund
 	evo_fusions = []
 	for e in cfg.get_value("progress", "evo_fusions", []):
 		var ok := true

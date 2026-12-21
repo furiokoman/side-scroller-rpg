@@ -163,9 +163,16 @@ func _on_draw() -> void:
 		if sk and sk.mode != "":
 			_bar(Rect2(20, mode_y, 220, 6), sk.mode_time / sk.mode_duration, SkillData.MODES[sk.mode].color, -1.0, true)
 		if sk and sk.charge_t >= 0.0:
-			var k := clampf(sk.charge_t / 1.0, 0.0, 1.0)
+			# One ring per second of charge, plus the current power.
+			var k := fposmod(sk.charge_t, 1.0)
+			var laps := int(sk.charge_t)
 			var pp: Vector2 = player.get_global_transform_with_canvas().origin
-			_canvas.draw_arc(pp + Vector2(0, -110), 18, -PI / 2, -PI / 2 + TAU * k, 24, Color(0.5, 0.85, 1.0), 4.0)
+			var col := Color(0.5, 0.85, 1.0).lerp(Color(1.0, 0.95, 0.5), clampf(laps / 5.0, 0.0, 1.0))
+			if laps > 0:
+				_canvas.draw_arc(pp + Vector2(0, -110), 18, 0, TAU, 24, Color(col, 0.35), 4.0)
+			_canvas.draw_arc(pp + Vector2(0, -110), 18, -PI / 2, -PI / 2 + TAU * k, 24, col, 4.0)
+			if sk.charge_t >= 0.25:
+				_text(pp + Vector2(0, -136), "x%.1f" % sk.charge_power(), 16, col, true, 4)
 
 	# --- Stage label (top center) ---
 	_text(Vector2(vp.x * 0.5, 28), "STAGE %d  ·  %s" % [GameState.stage, EnemyData.theme(GameState.stage).name], 18, Color(1, 1, 1, 0.7), true, 4)
@@ -230,7 +237,7 @@ func _on_draw() -> void:
 	# --- Controls help (keyboard only, first seconds) ---
 	if not DisplayServer.is_touchscreen_available() and _time < 12.0:
 		var a := clampf(12.0 - _time, 0.0, 1.0) * 0.75
-		_text(Vector2(20, vp.y - 40), "A/D: Laufen  W: Springen  Shift: Dash  J: Kombo  Q: Schwert/Faust  1-8: Skills  U: Evolution  Tab: Skillbaum", 15, Color(1, 1, 1, a), false, 4)
+		_text(Vector2(20, vp.y - 40), "A/D: Laufen  W: Springen (halten = fliegen)  Shift: Dash  J: Kombo  Q: Schwert/Faust  1-7: Skills  U: Evolution  Tab: Skillbaum", 15, Color(1, 1, 1, a), false, 4)
 
 	# --- Portrait phone: ask to rotate ---
 	if vp.y > vp.x:
