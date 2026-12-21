@@ -148,7 +148,7 @@ func _press(id: String) -> void:
 		Sfx.play("orb", 1.2)
 		return
 	if id.begins_with("chip_s_"):
-		_toggle(_fuse_pick, id.substr(7))
+		_toggle(_fuse_pick, id.substr(7), SkillData.FUSION_TRAITS.size())
 		return
 	if id.begins_with("chip_e_"):
 		_toggle(_evo_pick, id.substr(7))
@@ -163,7 +163,7 @@ func _press(id: String) -> void:
 		return
 	match id:
 		"fuse_s":
-			if _fuse_pick.size() == 2 and GameState.fuse_skills(_fuse_pick[0], _fuse_pick[1]):
+			if GameState.fuse_skills(_fuse_pick):
 				Sfx.play("levelup", 1.3)
 				GameInput.vibrate(60)
 				_fuse_pick.clear()
@@ -193,11 +193,11 @@ func _press(id: String) -> void:
 				Sfx.play("pick", 1.2)
 
 
-func _toggle(pick: Array, id: String) -> void:
+func _toggle(pick: Array, id: String, limit := 2) -> void:
 	if id in pick:
 		pick.erase(id)
 	else:
-		if pick.size() >= 2:
+		if pick.size() >= limit:
 			pick.pop_front()
 		pick.append(id)
 	Sfx.play("orb", 1.4)
@@ -212,6 +212,15 @@ func _str(pos: Vector2, text: String, size: int, color: Color, width := -1.0, al
 	if outline > 0:
 		_canvas.draw_string_outline(font, pos, text, align, width, size, outline, Color(0, 0, 0, 0.8))
 	_canvas.draw_string(font, pos, text, align, width, size, color)
+
+
+## Like _str, but shrinks the font until the text fits `width`.
+func _str_fit(pos: Vector2, text: String, size: int, color: Color, width: float) -> void:
+	var font := ThemeDB.fallback_font
+	var fs := size
+	while fs > 8 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > width:
+		fs -= 1
+	_canvas.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, color)
 
 
 func _nodes_of(path: String, tier: int) -> Array[Dictionary]:
@@ -515,12 +524,19 @@ func _draw_fusion(area: Rect2) -> void:
 	_canvas.draw_rect(left, Color(0.5, 0.75, 1.0, 0.05))
 	_canvas.draw_rect(right, Color(1.0, 0.8, 0.3, 0.05))
 
-	# --- Skill fusion ---
+	# --- Skill fusion: 2..6 skills become one fusion core ---
 	var x := left.position.x + 8.0
 	var y := left.position.y + 22.0
-	_str(Vector2(x, y), "Spezial-Fusion  (Tasten 7 / 8)", 17, Color(0.6, 0.85, 1.0))
-	_str(Vector2(x, y + 20), "Zwei Skills feuern zusammen, je +%d %% Schaden. Preis: %d Punkte." % [int(round((SkillData.SKILL_FUSION_DAMAGE - 1.0) * 100)), SkillData.SKILL_FUSION_PRICE], 12, Color(0.85, 0.85, 0.9))
-	var actives: Array = GameState.learned_actives()
+	_str(Vector2(x, y), "Fusionskern  (Tasten 7 / 8)", 17, Color(0.6, 0.85, 1.0))
+	var n := _fuse_pick.size()
+	var info := "Wähle 2 bis 6 Skills: ein neuer Angriff, jeder Teil bringt einen Effekt. Mehr Teile = teurer, aber stärker."
+	if n >= 2:
+		info = "%d Teile:  Schaden %d (x%.1f)  ·  %d Energie  ·  Preis %d Punkte" % [n, int(SkillData.fusion_damage(_fuse_pick)), SkillData.fusion_power(n), int(SkillData.fusion_energy(_fuse_pick)), SkillData.fusion_price(n)]
+	_str_fit(Vector2(x, y + 20), info, 12, Color(0.85, 0.85, 0.9), left.size.x - 16.0)
+	var actives: Array = []
+	for id: String in GameState.learned_actives():
+		if SkillData.FUSION_TRAITS.has(id):
+			actives.append(id)
 	var cw := (left.size.x - 16.0 - 2 * 6.0) / 3.0
 	for i in actives.size():
 		var id: String = actives[i]
@@ -533,17 +549,16 @@ func _draw_fusion(area: Rect2) -> void:
 	if actives.size() < 2:
 		_str(Vector2(x, y + 50), "Lerne mindestens zwei aktive Skills.", 14, Color(1, 0.8, 0.5))
 	var by := y + 32.0 + 2 * 40.0 + 6.0
-	var can := _fuse_pick.size() == 2 and GameState.can_fuse_skills(_fuse_pick[0], _fuse_pick[1])
-	var label := "Zwei Skills wählen"
-	if _fuse_pick.size() == 2:
-		var cost := (SkillData.fusion_part_cost(_fuse_pick[0]) + SkillData.fusion_part_cost(_fuse_pick[1])) * SkillData.SKILL_FUSION_COST
-		label = "%s verschmelzen  (%d Energie)" % [SkillData.fusion_name(_fuse_pick[0], _fuse_pick[1]), int(cost)]
-		if GameState.has_skill_fusion(_fuse_pick[0], _fuse_pick[1]):
+	var can := GameState.can_fuse_skills(_fuse_pick)
+	var label := "Mindestens zwei Skills wählen"
+	if n >= 2:
+		label = "%s verschmelzen  (%d Punkte)" % [SkillData.FUSION_TITLES.get(n, "Kern"), SkillData.fusion_price(n)]
+		if GameState.has_skill_fusion(_fuse_pick):
 			label = "Diese Fusion hast du schon"
 		elif GameState.skill_fusions.size() >= SkillData.SKILL_FUSION_SLOTS:
 			label = "Beide Plätze belegt: erst eine auflösen"
-		elif GameState.skill_points < SkillData.SKILL_FUSION_PRICE:
-			label = "Braucht %d Punkte (du hast %d)" % [SkillData.SKILL_FUSION_PRICE, GameState.skill_points]
+		elif GameState.skill_points < SkillData.fusion_price(n):
+			label = "Braucht %d Punkte (du hast %d)" % [SkillData.fusion_price(n), GameState.skill_points]
 	_chip("fuse_s", Rect2(x, by, left.size.x - 16.0, 36), label, Color(0.4, 1.0, 0.6), can, can)
 	var sy := by + 46.0
 	for i in SkillData.SKILL_FUSION_SLOTS:
@@ -551,12 +566,27 @@ func _draw_fusion(area: Rect2) -> void:
 		var key: String = SkillData.FUSION_BUTTONS[i][1]
 		if i < GameState.skill_fusions.size():
 			var f: Array = GameState.skill_fusions[i]
-			_canvas.draw_rect(r, Color(0.6, 0.85, 1.0, 0.15))
-			_str(Vector2(r.position.x + 8, r.position.y + 23), "[%s]  %s" % [key, SkillData.fusion_name(f[0], f[1])], 15, Color.WHITE)
-			_chip("unfuse_%d" % i, Rect2(r.end.x + 6.0, r.position.y, 90, 34), "Auflösen", Color(1.0, 0.45, 0.4), false)
+			_canvas.draw_rect(r, Color(SkillData.fusion_color(f), 0.2))
+			_str_fit(Vector2(r.position.x + 8, r.position.y + 23), "[%s]  %s" % [key, SkillData.fusion_name(f)], 14, Color.WHITE, r.size.x - 12.0)
+			_chip("unfuse_%d" % i, Rect2(r.end.x + 6.0, r.position.y, 90, 34), "Auflösen (+%d)" % (SkillData.fusion_price(f.size()) / 2), Color(1.0, 0.45, 0.4), false)
 		else:
 			_canvas.draw_rect(r, Color(1, 1, 1, 0.04))
 			_str(Vector2(r.position.x + 8, r.position.y + 23), "[%s]  frei" % key, 15, Color(1, 1, 1, 0.4))
+	# Effects of the current selection: one line per part + bonus tiers.
+	var ly := sy + 2 * 40.0 + 14.0
+	var lines := []
+	for id: String in _fuse_pick:
+		lines.append([SkillData.FUSION_TRAITS[id].trait, SkillData.FUSION_TRAITS[id].color.lightened(0.3)])
+	for k: int in [3, 4, 5, 6]:
+		if n >= k:
+			lines.append([SkillData.FUSION_TIERS[k], Color(1.0, 0.85, 0.4)])
+	if n >= 2 and n < 6:
+		lines.append(["Nächster Bonus mit %d Teilen: %s" % [maxi(3, n + 1), SkillData.FUSION_TIERS[maxi(3, n + 1)]], Color(1, 1, 1, 0.45)])
+	for line: Array in lines:
+		if ly > area.end.y - 4.0:
+			break
+		_str_fit(Vector2(x, ly), "• " + String(line[0]), 12, line[1], left.size.x - 16.0)
+		ly += 15.0
 
 	# --- Evolution fusion + U choice ---
 	x = right.position.x + 8.0

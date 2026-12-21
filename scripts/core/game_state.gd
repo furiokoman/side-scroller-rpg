@@ -310,30 +310,42 @@ func learned_evolutions() -> Array:
 	return out
 
 
-func has_skill_fusion(a: String, b: String) -> bool:
-	for f: Array in skill_fusions:
-		if (f[0] == a and f[1] == b) or (f[0] == b and f[1] == a):
-			return true
-	return false
+## Fusions are stored as sorted part lists, so [a, b] == [b, a].
+static func fusion_key(parts: Array) -> Array:
+	var p := parts.duplicate()
+	p.sort()
+	return p
 
 
-func can_fuse_skills(a: String, b: String) -> bool:
-	return a != b and has_skill(a) and has_skill(b) and not has_skill_fusion(a, b) \
-		and skill_fusions.size() < SkillData.SKILL_FUSION_SLOTS and skill_points >= SkillData.SKILL_FUSION_PRICE
+func has_skill_fusion(parts: Array) -> bool:
+	return skill_fusions.has(fusion_key(parts))
 
 
-func fuse_skills(a: String, b: String) -> bool:
-	if not can_fuse_skills(a, b):
+func can_fuse_skills(parts: Array) -> bool:
+	if parts.size() < 2 or skill_fusions.size() >= SkillData.SKILL_FUSION_SLOTS:
 		return false
-	skill_points -= SkillData.SKILL_FUSION_PRICE
-	skill_fusions.append([a, b])
+	var seen := {}
+	for p: String in parts:
+		if seen.has(p) or not has_skill(p) or not SkillData.FUSION_TRAITS.has(p):
+			return false
+		seen[p] = true
+	return not has_skill_fusion(parts) and skill_points >= SkillData.fusion_price(parts.size())
+
+
+func fuse_skills(parts: Array) -> bool:
+	if not can_fuse_skills(parts):
+		return false
+	skill_points -= SkillData.fusion_price(parts.size())
+	skill_fusions.append(fusion_key(parts))
 	build_changed.emit()
 	save_progress()
 	return true
 
 
+## Dissolving gives half the price back (the rest is the cost of trying).
 func remove_skill_fusion(index: int) -> void:
 	if index >= 0 and index < skill_fusions.size():
+		skill_points += SkillData.fusion_price(skill_fusions[index].size()) / 2
 		skill_fusions.remove_at(index)
 		build_changed.emit()
 		save_progress()
@@ -447,8 +459,14 @@ func load_progress() -> void:
 		style = "sword"
 	skill_fusions = []
 	for f in cfg.get_value("progress", "skill_fusions", []):
-		if f is Array and f.size() == 2 and SkillData.SKILLS.has(f[0]) and SkillData.SKILLS.has(f[1]):
-			skill_fusions.append([String(f[0]), String(f[1])])
+		if not f is Array or f.size() < 2 or skill_fusions.size() >= SkillData.SKILL_FUSION_SLOTS:
+			continue
+		var parts := []
+		for part in f:
+			if SkillData.FUSION_TRAITS.has(String(part)) and not parts.has(String(part)):
+				parts.append(String(part))
+		if parts.size() >= 2:
+			skill_fusions.append(fusion_key(parts))
 	evo_fusions = []
 	for e in cfg.get_value("progress", "evo_fusions", []):
 		var ok := true

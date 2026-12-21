@@ -18,12 +18,29 @@ var camera: Node
 
 var _hitstop_until_ms := 0
 var _hitstop_token := 0
+var _hitstop_end_ms := -100000
+
+## Small freezes (crits, ordinary hits) need this much free play time after
+## the last freeze. In big fights dozens of hits land per second, and a freeze
+## on each of them made the game stutter.
+const HITSTOP_GAP_MS := 220
+## Freezes at least this long (finishers, ultimates) always play.
+const HITSTOP_BIG := 0.07
+## Floating numbers / sparks alive at once; the oldest go first.
+const MAX_NUMBERS := 18
+const MAX_SPARKS := 24
+
+var _numbers: Array[Node] = []
+var _sparks: Array[Node] = []
 
 
 ## Freezes gameplay for `duration` seconds (real time). Overlapping calls
 ## extend the freeze instead of stacking it.
 func hitstop(duration: float) -> void:
-	var until := Time.get_ticks_msec() + int(duration * 1000.0)
+	var now := Time.get_ticks_msec()
+	if duration < HITSTOP_BIG and (now < _hitstop_until_ms or now - _hitstop_end_ms < HITSTOP_GAP_MS):
+		return
+	var until := now + int(duration * 1000.0)
 	if until <= _hitstop_until_ms:
 		return
 	_hitstop_until_ms = until
@@ -36,6 +53,7 @@ func hitstop(duration: float) -> void:
 	if token == _hitstop_token:
 		Engine.time_scale = 1.0
 		_hitstop_until_ms = 0
+		_hitstop_end_ms = Time.get_ticks_msec()
 
 
 func shake(strength: float) -> void:
@@ -49,7 +67,7 @@ func damage_number(pos: Vector2, amount: int, crit := false, color := Color.WHIT
 	var n := DamageNumber.new()
 	n.setup(amount, crit, color)
 	n.position = pos
-	fx_root.add_child(n)
+	_add_capped(n, _numbers, MAX_NUMBERS)
 
 
 ## Floating text (e.g. "Ausgewichen!", "Keine Energie!").
@@ -59,7 +77,7 @@ func text_popup(pos: Vector2, text: String, color := Color.WHITE) -> void:
 	var n := DamageNumber.new()
 	n.setup_text(text, color)
 	n.position = pos
-	fx_root.add_child(n)
+	_add_capped(n, _numbers, MAX_NUMBERS)
 
 
 func hit_spark(pos: Vector2, direction: float, color := Color.WHITE, size := 1.0) -> void:
@@ -68,4 +86,19 @@ func hit_spark(pos: Vector2, direction: float, color := Color.WHITE, size := 1.0
 	var s := HitSpark.new()
 	s.setup(direction, color, size)
 	s.position = pos
-	fx_root.add_child(s)
+	_add_capped(s, _sparks, MAX_SPARKS)
+
+
+## Adds a short-lived effect; past `cap` the oldest one is removed, so heavy
+## fights don't pile up hundreds of nodes that each redraw every frame.
+func _add_capped(node: Node, list: Array[Node], cap: int) -> void:
+	var i := 0
+	while i < list.size():
+		if not is_instance_valid(list[i]) or list[i].is_queued_for_deletion():
+			list.remove_at(i)
+		else:
+			i += 1
+	while list.size() >= cap:
+		list.pop_front().queue_free()
+	list.append(node)
+	fx_root.add_child(node)
