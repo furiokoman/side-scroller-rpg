@@ -161,7 +161,7 @@ func _on_draw() -> void:
 	if is_instance_valid(player):
 		var y2 := 92.0
 		_text(Vector2(20, y2), "LV %d" % GameState.level, 16, Color(0.6, 1.0, 0.75), false, 4)
-		_bar(Rect2(64, y2 - 10, 176, 8), float(GameState.xp) / float(GameState.xp_needed()), Color(0.4, 1.0, 0.65))
+		_bar(Rect2(64, y2 - 10, 176, 8), 1.0 if GameState.level_capped() else float(GameState.xp) / float(GameState.xp_needed()), Color(0.4, 1.0, 0.65))
 		var sk = player.skills
 		var slots := []
 		# On touch every skill has its own button with name + cooldown, so

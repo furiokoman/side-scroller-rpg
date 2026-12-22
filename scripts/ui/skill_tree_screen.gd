@@ -272,6 +272,8 @@ func _on_draw() -> void:
 	var pts := GameState.skill_points
 	var pts_col := Color(0.5, 1.0, 0.6) if pts > 0 else Color(0.7, 0.7, 0.75)
 	var info := "Punkte: %d  ·  Lv %d" % [pts, GameState.level]
+	if GameState.level_capped():
+		info += " (Höchstlevel der Demo)"
 	if GameState.mastery > 0:
 		info += "  ·  Meisterschaft %d" % GameState.mastery
 	_str(Vector2(tx + 10, 29), info, 16, pts_col)
@@ -598,6 +600,8 @@ func _draw_prof(area: Rect2) -> void:
 ## The next unlock of a mastery, by name. Flying stays a surprise (Marcel:
 ## no spoilers).
 func _next_unlock(id: String, lvl: int) -> String:
+	if GameState.prof_capped(id):
+		return "Höchste Stufe der Demo. In der Vollversion geht es weiter"
 	for u: Dictionary in MasteryData.unlocks(id, _can_fly()):
 		if int(u.lvl) > lvl:
 			return "Nächstes: Stufe %d, %s" % [u.lvl, _unlock_name(id, u)]
