@@ -151,6 +151,16 @@ func _spawn(key: String, side: String) -> void:
 	var inset: float = float(e.data.size.x) * 0.5 + 20.0
 	e.position = Vector2(_arena_center + dir * (_arena_half - inset), _arena_y - 260.0)
 	e.facing = -dir
+	# The map joins in: shooters take their post on roofs and masts,
+	# fighters come out of the doors below them.
+	var spot := _scenery_spot(String(e.data.get("ai", "melee")))
+	if is_finite(spot.x):
+		e.position = spot
+		e.facing = signf(player.global_position.x - spot.x) if player else -dir
+		if e.facing == 0.0:
+			e.facing = 1.0
+		e.stunned = 0.35
+		GameFeel.hit_spark(spot + Vector2(0, -40), e.facing, Color(0.1, 0.08, 0.12), 1.6)
 	e.arena = Vector2(_arena_center - _arena_half, _arena_center + _arena_half)
 	e.died.connect(_on_enemy_died)
 	add_child(e)
@@ -166,6 +176,33 @@ func _spawn(key: String, side: String) -> void:
 		m.died.connect(_on_enemy_died)
 		add_child(m)
 		_alive.append(m)
+
+
+## Where the scenery of the locked arena lets an enemy of this kind appear:
+## a perch for shooters, a door for fighters. Vector2(INF, INF) = none,
+## the enemy drops in at the edge as before.
+func _scenery_spot(ai: String) -> Vector2:
+	var none := Vector2(INF, INF)
+	var perch := ai in ["ranged", "bomber", "shaman"]
+	if not perch and not ai in ["melee", "assassin", "charger", "leaper"]:
+		return none
+	if randf() > (0.65 if perch else 0.5):
+		return none
+	var plats: Array = _layout.get("platforms", [])
+	var kinds: Array = _layout.get("kinds", [])
+	var px: float = player.global_position.x if player else _arena_center
+	var spots: Array[Vector2] = []
+	for i in plats.size():
+		var r: Rect2 = plats[i]
+		var cx := r.get_center().x
+		if absf(cx - _arena_center) > _arena_half - 70.0 or String(kinds[i]) != "plat":
+			continue
+		var up := _arena_y - r.position.y
+		if perch and up > 100.0 and up < 430.0:
+			spots.append(Vector2(cx, r.position.y - 4.0))
+		elif not perch and up > 100.0 and up < 170.0 and r.size.x > 150.0 and absf(cx - px) > 240.0:
+			spots.append(Vector2(cx, _arena_y - 4.0))
+	return spots.pick_random() if not spots.is_empty() else none
 
 
 ## Boss helpers (summons, shadow clones) spawn at x, dropping in.

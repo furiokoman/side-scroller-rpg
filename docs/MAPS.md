@@ -102,7 +102,19 @@ Flut, Kräne, Sonnenstrahl und Wind laufen nach `MapClock`: solo nach Spielzeit,
 der Uhrzeit, damit alle dasselbe sehen, ohne dass Daten geschickt werden. Brüchige Stücke
 rechnet jedes Gerät für sich.
 
+## Gegner und Kulisse
+
+- **Auftritt aus der Kulisse** (`stage_director._scenery_spot`): Schützen, Bomber und
+  Schamanen beziehen meist Posten auf Dächern, Decks und Mauern der Arena. Nahkämpfer kommen
+  etwa zur Hälfte aus den Türen unter den Bauten, aber nie direkt neben einem Spieler. Alle
+  anderen fallen wie bisher am Rand herein. Brüchige Stücke sind nie ein Posten.
+- **Boss-Arenen** (`MapGen.BOSS_ARENAS`): Jeder Meister kämpft auf eigenem Boden. Ascheheim
+  hat den Dorfplatz mit zwei Dächern und Glockenhaus, der Nebelhafen das Admiralsdeck mit zwei
+  Mastkörben, die Sonnenfeste Terrassen bis zur Throngalerie, der Waldtempel Äste auf zwei
+  Höhen und der Himmelsriss fünf Inseln. Dort ist nichts brüchig, und ein Boss lässt sich von
+  oben fallen, wenn sein Ziel unten steht.
+
 ## Noch nicht gebaut
 
-Schritt 4 und 5 des Plans: Gegner aus Türen und auf Dächern, eigene Boss-Arenen, zerstörte
-Varianten in Akt II.
+Schritt 5 des Plans: zerstörte Varianten in Akt II, Prüfungsgelände in Akt III, verschobene
+Stücke in Akt IV, Balance.
