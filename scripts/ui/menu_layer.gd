@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## Title screen and pause menu. Runs while the game is paused.
 ##   title : shown on first start, tap / J / Space / Enter starts
-##   pause : Esc / P or the "II" button (top right); buttons for
+##   pause : Esc or the "II" button (top right); buttons for
 ##           resume, restart and sound on/off; shows the current build.
 ##   controls : opened from the pause menu, lists the keys / touch buttons
 

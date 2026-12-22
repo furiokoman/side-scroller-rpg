@@ -10,7 +10,7 @@ extends Control
 ## Movement buttons let a finger slide from one to the other.
 @export var slide_in := false
 
-## Optional small text under the label (e.g. the skill on K / L / U).
+## Optional small text under the label (e.g. the skill on 1-7 / U).
 var sub_label := ""
 ## 0..1: cooldown / charge fill. 1 = ready.
 var ready_ratio := 1.0

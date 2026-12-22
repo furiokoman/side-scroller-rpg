@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Skill tree screen (Tab / B / "BAUM" button). Pauses the game.
+## Skill tree screen (Tab / "BAUM" button). Pauses the game.
 ## Three tabs (keys 1 / 2 / 3 or tap):
 ##   Baum       : four trees, tier 1 at the bottom, evolution on top, path
 ##                fusions below. Only nodes you can acquire right now (tier
@@ -9,7 +9,7 @@ extends CanvasLayer
 ##   Rasengan   : own tree of the Rasengan (once learned), elements (key 4)
 ## Keyboard: arrows move, Enter / J / Space learn, E = evolution for U /
 ## element into the Rasengan,
-## Tab / B / Esc close.
+## Tab / Esc close.
 
 signal closed
 
@@ -96,7 +96,7 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	var idx := _order.find(_selected)
 	match event.physical_keycode:
-		KEY_TAB, KEY_B, KEY_ESCAPE, KEY_P:
+		KEY_TAB, KEY_ESCAPE:
 			_press("close")
 		KEY_1:
 			_press("tab_tree")
