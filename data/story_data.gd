@@ -393,9 +393,10 @@ static func victory_line(stage: int) -> String:
 
 
 ## ---- Erinnerungssplitter -------------------------------------------------
-## Every Leerenkristall on a sky tower shows one memory: [source, line].
-## One list per act (the endless epilogue has its own), so a crystal never
-## gives away more than the act has already told.
+## A Leerenkristall on a sky tower shows the next memory the player hasn't
+## found yet (next_memory): [source, line]. They can be read again in the
+## Chronik (scripts/ui/chronicle.gd). One list per act (the endless epilogue
+## has its own), so a crystal never gives away more than the act has told.
 const MEMORIES := [
 	[
 		["Vaels Übungsbuch", "„Erste Lektion: Die Klinge schützt. Wer nur zerschneidet, hat sie nie verstanden.“"],
@@ -440,10 +441,45 @@ const MEMORIES_ETERNAL := [
 ]
 
 
-## Memory shown by crystal number `index` of a stage: [source, line].
-static func memory(stage: int, index: int) -> Array:
-	var list: Array = MEMORIES_ETERNAL if is_eternal(stage) else MEMORIES[act(stage) - 1]
-	return list[(_region(stage) + index * 2 + (watch(stage) - 1 if is_eternal(stage) else 0)) % list.size()]
+## The endless epilogue counts as one act after the written ones.
+static func memory_act(stage: int) -> int:
+	return mini(act(stage), ACTS.size() + 1)
+
+
+static func memory_list(act_no: int) -> Array:
+	return MEMORIES[act_no - 1] if act_no <= MEMORIES.size() else MEMORIES_ETERNAL
+
+
+static func memory_act_name(act_no: int) -> String:
+	return ACTS[act_no - 1].name if act_no <= ACTS.size() else ETERNAL_NAME
+
+
+static func memory_act_short(act_no: int) -> String:
+	return Lang.t("Akt %s") % ROMAN[act_no - 1] if act_no <= ACTS.size() else Lang.t(ETERNAL_NAME)
+
+
+## Id of a memory in the save file. New memories only go to the end of a
+## list, otherwise saved ids point to other texts.
+static func memory_id(act_no: int, index: int) -> int:
+	return act_no * 100 + index
+
+
+static func memory_total() -> int:
+	var n := 0
+	for a in range(1, ACTS.size() + 2):
+		n += memory_list(a).size()
+	return n
+
+
+## The next memory for someone who has `found` (list of ids) in this stage:
+## [act, index], or [] if everything up to this act is found. Always in the
+## order of the story, never one twice, never one from a later act.
+static func next_memory(stage: int, found: Array) -> Array:
+	for a in range(1, memory_act(stage) + 1):
+		for i in memory_list(a).size():
+			if not found.has(memory_id(a, i)):
+				return [a, i]
+	return []
 
 
 ## ---- Look and bosses that follow the story -------------------------------

@@ -78,6 +78,7 @@ data/enemy_data.gd         Gegnerwerte, welche Gegner in welcher Stage auftreten
 data/stage_data.gd         Regionen, Titel und Aufbau einer Stage (Map plus Wellen)
 data/boss_data.gd          Die 25 Bosse: Körper, Verhalten, Lebensleisten, Angriffe
 data/story_data.gd         Alle Story-Texte (Kapitelkarten, Wellenzeilen, Erinnerungssplitter)
+data/ending_data.gd        Schlussszenen und Abspann
 data/map_gen.gd            Map-Generator: baut jede Stage aus ihrer Nummer (siehe docs/MAPS.md)
 scenes/                    main, player
 scripts/core/              Autoloads: Settings (Optionen), GameInput (Tasten), Gamepad (Controller), GameFeel (Hitstop, Shake, FX), GameState (Fortschritt, Speichern), Sfx, Music, Net (Koop-Verbindung), Updater, CrashLog (Fehlerberichte)
