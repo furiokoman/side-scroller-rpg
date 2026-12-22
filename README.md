@@ -22,6 +22,7 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 | Kampfstil wechseln: Schwert / Faust | Q | STIL oben rechts |
 | Skills (sobald gelernt): 1 Getsuga · 2 Kamehameha (halten = Strahl, lädt endlos) · 3 Rasengan · 4 Klone · 5 Haki-Aura | 1–5 (K = 1, L = 2) | eigener Button pro Skill |
 | Fusionskerne (im Tab „Fusion“ erstellt) | 6 / 7 | eigene Buttons 6 / 7 |
+| Alle Klone auflösen | X | AUF oben rechts (nur wenn Klone da sind) |
 | Evolution (bei vollem Overdrive). Super-Saiyajin: U halten = Stufe wählen, im Modus U = nächste Stufe, U halten = abschalten | U | U |
 | Skillbaum öffnen / schließen | Tab / B | BAUM oben rechts |
 | Im Skillbaum | 1/2/3 = Tabs, Pfeile, Enter/J = lernen, E = Evolution auf U | Tabs und Knoten antippen |
@@ -202,7 +203,7 @@ x0,98 pro Stufe (`SkillData.energy_*`).
 - **U-Fusion:** zwei bis vier gelernte Evolutionen verschmelzen (10 Punkte je weitere Evolution):
   alle Modi mit allen Effekten. Ohne Evolution macht U nichts (kein allgemeiner Overdrive-Modus mehr).
 - Evolutionen haben eigene Effekte: Bankai (Wellen pro Hieb, Dash ohne Cooldown, der schneidet),
-  Super-Saiyajin (siehe unten), Sage (Klon, verlangsamt Gegner, heilt),
+  Super-Saiyajin (siehe unten), Sage (verlangsamt Gegner, heilt),
   Gear (nachladender Schild, Schockwellen, Dreifachsprung).
 - **Super-Saiyajin** (lernbar ab Energieniveau 10): Skills kosten keine Energie. Eigene Meisterung,
   die mit jeder Sekunde im Modus wächst: +1 s Dauer pro Stufe (Start 12 s), größere Aura, mehr und
@@ -264,7 +265,15 @@ Den Skillbaum kannst du jederzeit öffnen, das Spiel pausiert solange.
 | 3 | 8 | zweiter aktiver Skill oder Technik (Shunpo, Rüstungshaki) |
 | 4 | 15 | Evolution (Bankai, Super-Saiyajin, Sage-Modus, Gear-Modus) |
 
-- **Synergien** (Baum-Stufe 5, passive Kombis) brauchen je 10 Punkte in zwei Bäumen: Ki-Klinge (Schwert +50 % Reichweite), Haki-Doppelgänger, Shunpo-Sprengung (Dash endet mit Explosion), Super-Gear.
+- **Synergien** (Baum-Stufe 5, passive Kombis) brauchen je 10 Punkte in zwei Bäumen: Ki-Klinge (Schwert +50 % Reichweite), Shunpo-Sprengung (Dash endet mit Explosion), Super-Gear.
+- **Schattendoppelgänger (Taste 4)**: Klone sind echte Kopien der Spielfigur mit deinem Build,
+  gesteuert von einer KI (`scripts/player/clone_brain.gd`). Sie bleiben, bis sie sterben oder du
+  sie mit X auflöst, und Gegner greifen sie an. Ihre Treffer trainieren die Klon-Meisterung:
+  1 Klon, alle 2 Stufen einer mehr (höchstens 8); Leben und Schaden wachsen von 25 % auf 100 %
+  bei Stufe 20. Was sie können, schaltet die Meisterung frei (Sprung 2, Kombo 4, Dash 6,
+  Skills ab 8, alle Skills 14, Fusionskerne und Fliegen 16, Evolution 20 = exakte Kopie); mit der
+  Stufe reagieren sie schneller, verteilen sich auf die Gegner, helfen dir, weichen aus und
+  zielen. Im Koop sehen alle die Klone (`"pc"`-Nachrichten). Regeln: `SkillData.CLONE_*`.
 - Mehrere Evolutionen gelernt? Im Baum wählen, welche U auslöst.
 - XP pro Level steigt quadratisch (`SkillData.xp_for_level`): Stage 1 bringt etwa Level 6,
   der ganze Baum ist in einem durchgehenden Run etwa ab Stage 15 voll.

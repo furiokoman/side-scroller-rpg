@@ -10,7 +10,9 @@ signal mode_started(mode_name: String)
 signal mode_ended
 
 const PlayerProjectile := preload("res://scripts/player/player_projectile.gd")
-const Clone := preload("res://scripts/player/clone.gd")
+const CloneBrain := preload("res://scripts/player/clone_brain.gd")
+## Loaded at runtime: player.tscn preloads this script (no cycle).
+const PLAYER_SCENE := "res://scenes/player.tscn"
 const RingFx := preload("res://scripts/fx/ring_fx.gd")
 const BeamFx := preload("res://scripts/fx/beam_fx.gd")
 const FusionOrb := preload("res://scripts/player/fusion_orb.gd")
@@ -56,7 +58,7 @@ const BEAM_TICK := 0.1
 
 var _aura_tick := 0.0
 var _gear_tick := 0.0
-var _sage_clone: Node2D
+var _next_clone_id := 0
 var _sage_tick := 0.0
 var _shield_tick := 0.0
 
@@ -113,7 +115,18 @@ func ready_ratio(skill: String) -> float:
 
 
 func _physics_process(delta: float) -> void:
+	if player.is_clone:
+		GameFeel.quiet += 1
+		_tick(delta)
+		GameFeel.quiet -= 1
+	else:
+		_tick(delta)
+
+
+func _tick(delta: float) -> void:
 	if not player.is_alive():
+		if not player.clones.is_empty():
+			dismiss_clones()   # the player fell: the clones go with them
 		charge_t = -1.0
 		if beam_on:
 			_end_beam()
@@ -122,6 +135,8 @@ func _physics_process(delta: float) -> void:
 		return   # hitstop: frozen, keep charge / beam
 	for k in cooldowns:
 		cooldowns[k] = float(cooldowns[k]) - delta
+	if not player.is_clone and player.inp.is_action_just_pressed("clones_dismiss") and not player.clones.is_empty():
+		dismiss_clones()
 	_tick_mode(delta)
 	_tick_passives(delta)
 
@@ -135,7 +150,7 @@ func _physics_process(delta: float) -> void:
 	elif charge_t >= 0.0:
 		if not player.charging or player.state == player.State.HURT or player.state == player.State.DEAD:
 			_cancel_charge()
-		elif not Input.is_action_pressed(_charge_action) or not can_act:
+		elif not player.inp.is_action_pressed(_charge_action) or not can_act:
 			_release_charge()
 		else:
 			aim = read_aim()
@@ -151,7 +166,7 @@ func _physics_process(delta: float) -> void:
 		for b: Array in SkillData.SKILL_BUTTONS:
 			var action: String = b[0]
 			var skill: String = b[1]
-			if not Input.is_action_just_pressed(action):
+			if not player.inp.is_action_just_pressed(action):
 				continue
 			if not GameState.has_skill(skill):
 				GameFeel.text_popup(player.global_position + Vector2(0, -110), "Noch nicht gelernt", Color(0.8, 0.8, 0.9))
@@ -159,6 +174,13 @@ func _physics_process(delta: float) -> void:
 				break
 			if float(cooldowns.get(skill, 0.0)) > 0.0:
 				break
+			if skill == "clones":
+				if player.is_clone:
+					break   # clones don't summon clones
+				if _live_clones() >= SkillData.clone_count(GameState.prof_level("clones")):
+					GameFeel.text_popup(player.global_position + Vector2(0, -110), "Alle Klone sind da", Color(0.9, 0.9, 1.0))
+					Sfx.play("no", 1.0)
+					break
 			if skill == "kamehameha":
 				if not _can_afford_beam():
 					# Not enough energy for a beam: tap fires a ki blast right away.
@@ -175,7 +197,7 @@ func _physics_process(delta: float) -> void:
 				_use(GameState.effective_skill(skill), skill)
 			break
 		for i in SkillData.FUSION_BUTTONS.size():
-			if Input.is_action_just_pressed(SkillData.FUSION_BUTTONS[i][0]):
+			if player.inp.is_action_just_pressed(SkillData.FUSION_BUTTONS[i][0]):
 				_use_fusion(i)
 	_tick_ultimate(delta, can_act)
 
@@ -200,7 +222,8 @@ func _pay_amount(cost: float, reduced := false) -> bool:
 		Sfx.play("no", 1.0)
 		return false
 	player.energy -= cost
-	GameState.spend_energy(cost)
+	if not player.is_clone:
+		GameState.spend_energy(cost)
 	return true
 
 
@@ -219,7 +242,7 @@ func _use(id: String, button_skill: String) -> void:
 	_set_cooldown(button_skill, s.cd)
 	player.state = player.State.NORMAL
 	_fire(id, GameState.prof_mult(button_skill))
-	GameState.add_prof(button_skill, SkillData.PROF_XP_SKILL)
+	player.train(button_skill, SkillData.PROF_XP_SKILL)
 
 
 ## Fusion slot i (keys 7 / 8): launches the fusion core (fusion_orb.gd).
@@ -240,7 +263,7 @@ func _use_fusion(i: int) -> void:
 	var pm := 0.0
 	for part: String in parts:
 		pm += GameState.prof_mult(part)
-		GameState.add_prof(part, SkillData.PROF_XP_SKILL)
+		player.train(part, SkillData.PROF_XP_SKILL)
 	pm /= parts.size()
 	var dmg := SkillData.fusion_damage(parts) * pm
 	var f: float = player.facing
@@ -282,9 +305,9 @@ func beam_at(origin: Vector2, f: float, length: float, height: float, dmg: float
 
 ## Aim from the current input (see `aim`).
 func read_aim() -> float:
-	if not Input.is_action_pressed("fly_up"):
+	if not player.inp.is_action_pressed("fly_up"):
 		return 0.0
-	if Input.is_action_pressed("move_left") or Input.is_action_pressed("move_right"):
+	if player.inp.is_action_pressed("move_left") or player.inp.is_action_pressed("move_right"):
 		return PI * 0.25
 	return PI * 0.5
 
@@ -311,11 +334,7 @@ func _fire(id: String, mult: float) -> void:
 			var o: Vector2 = player.global_position + Vector2(0, -48.0) + aim_dir(f, a) * 30.0
 			_projectile("ki", o, aim_dir(f, a) * 1000.0, s.damage * mult, false, 0.9)
 		"clones":
-			Sfx.play("dash", 1.4)
-			var n := int(player.stat("clone_count"))
-			for i in n:
-				var c = _spawn_clone(s.duration, (i - (n - 1) * 0.5) * 60.0)
-				c.damage = float(s.damage) * mult
+			_summon_clones()
 		"haoshoku":
 			_haoshoku(s, mult)
 
@@ -421,7 +440,7 @@ func _ki_blast() -> void:
 	if _pay_amount(_kame_cost("cost"), true):
 		_fire("kamehameha", GameState.prof_mult("kamehameha"))
 		_set_cooldown("kamehameha", SkillData.SKILLS["kamehameha"].cd)
-		GameState.add_prof("kamehameha", 1)
+		player.train("kamehameha", 1)
 
 
 func _cancel_charge() -> void:
@@ -472,7 +491,7 @@ func _start_beam(power: float) -> void:
 	var length := SkillData.kame_length(_beam_tier, power)
 	var height := SkillData.kame_thickness(power)
 	var origin := _beam_origin(f, aim)
-	GameState.add_prof("kamehameha", SkillData.PROF_XP_SKILL + int(power))
+	player.train("kamehameha", SkillData.PROF_XP_SKILL + int(power))
 	# Ignition: one heavy hit, then damage over time while it lasts.
 	_beam_hits(origin, f, aim, length, height, float(s.beam_burst) * power * _beam_mult, 400.0)
 	var cols: Array = SkillData.kame_colors(_beam_tier)
@@ -499,7 +518,7 @@ func _tick_beam(delta: float, can_act: bool) -> void:
 		_end_beam()   # hit, dash, death, ...
 		return
 	var s: Dictionary = SkillData.SKILLS["kamehameha"]
-	var pressed := Input.is_action_pressed(_charge_action)
+	var pressed: bool = player.inp.is_action_pressed(_charge_action)
 	if not _beam_held and pressed:
 		# Second press (the key was up when the beam fired): keep it on.
 		# Not just_pressed: a press during hitstop would be missed.
@@ -517,11 +536,12 @@ func _tick_beam(delta: float, can_act: bool) -> void:
 			var drain := (float(s.drain_base) + float(s.drain_per_power) * _beam_power) * SkillData.kame_cost_mult(GameState.prof_level("kamehameha")) * GameState.energy_cost_mult()
 			var used := minf(drain * delta, player.energy)
 			player.energy -= used
-			GameState.spend_energy(used)
+			if not player.is_clone:
+				GameState.spend_energy(used)
 		_beam_held_t += delta
 		if _beam_held_t >= 1.0:
 			_beam_held_t -= 1.0
-			GameState.add_prof("kamehameha", 1)
+			player.train("kamehameha", 1)
 	else:
 		_beam_left -= delta
 		if _beam_left <= 0.0:
@@ -633,6 +653,8 @@ func _projectile(style: String, pos: Vector2, vel: Vector2, dmg: float, pierce: 
 ## Area damage around `center`, pushing enemies outward. Radius scales with
 ## the "explosion_mult" stat.
 func explode(center: Vector2, radius: float, dmg: float, color: Color, push := 450.0) -> void:
+	if player.is_clone:
+		GameFeel.quiet += 1
 	var r: float = radius * player.stat("explosion_mult")
 	for e in alive_enemies():
 		var c: Vector2 = e.hurtbox_rect().get_center()
@@ -647,6 +669,8 @@ func explode(center: Vector2, radius: float, dmg: float, color: Color, push := 4
 	GameFeel.fx_root.add_child(ring)
 	GameFeel.shake(5.0)
 	Net.fx({"k": "ring", "x": roundf(center.x), "y": roundf(center.y), "r": roundf(r), "c": color.to_html(false)})
+	if player.is_clone:
+		GameFeel.quiet -= 1
 
 
 ## Haki-Aura (Aura-Schub + Königshaki): pressure wave around the player.
@@ -687,7 +711,7 @@ func _haoshoku(s: Dictionary, mult := 1.0) -> void:
 			p.reflect()
 	player._iframes = maxf(player._iframes, 0.3)
 	# Mastery grows faster the more enemies the wave catches.
-	GameState.add_prof("haoshoku", mini(hits, 6))
+	player.train("haoshoku", mini(hits, 6))
 	var ring := RingFx.new()
 	ring.position = center
 	ring.radius = radius
@@ -705,15 +729,56 @@ func _haoshoku(s: Dictionary, mult := 1.0) -> void:
 	Sfx.play("aura", 0.6)
 
 
-func _spawn_clone(duration: float, offset: float) -> Node2D:
-	var c := Clone.new()
-	c.player = player
-	c.lifetime = duration
-	c.position = player.global_position + Vector2(offset, 0)
-	c.facing = player.facing
-	player.get_parent().add_child(c)
-	GameFeel.hit_spark(c.position + Vector2(0, -40), 1.0, Color(1, 1, 1, 0.8), 1.5)
-	return c
+# ---------------------------------------------------------------------------
+# Schattendoppelgänger: clones are full copies of the player (player.tscn),
+# steered by clone_brain.gd. They stay until they die or are dismissed
+# (clones_dismiss). Count, strength, abilities and smarts come from the
+# clone mastery (SkillData.clone_*).
+# ---------------------------------------------------------------------------
+
+func _live_clones() -> int:
+	var live := []
+	for c in player.clones:
+		if is_instance_valid(c) and not c.is_queued_for_deletion() and c.is_alive():
+			live.append(c)
+	player.clones = live
+	return live.size()
+
+
+## Tops the squad up to the mastery's clone count.
+func _summon_clones() -> void:
+	var lvl := GameState.prof_level("clones")
+	var n := SkillData.clone_count(lvl) - _live_clones()
+	if n <= 0:
+		return
+	var scene: PackedScene = load(PLAYER_SCENE)
+	Sfx.play("dash", 1.4)
+	for i in n:
+		var c = scene.instantiate()
+		c.is_clone = true
+		c.clone_owner = player
+		c.clone_power = SkillData.clone_power(lvl)
+		_next_clone_id += 1
+		c.clone_id = _next_clone_id
+		var brain := CloneBrain.new()
+		brain.name = "Brain"
+		c.add_child(brain)
+		c.inp = brain.vin
+		c.facing = player.facing
+		var k: int = player.clones.size()
+		var side := -1.0 if k % 2 == 0 else 1.0
+		c.position = player.global_position + Vector2(side * player.facing * (45.0 + 25.0 * (k / 2)), -2.0)
+		player.get_parent().add_child(c)
+		player.clones.append(c)
+		GameFeel.hit_spark(c.global_position + Vector2(0, -44), 0.0, Color(1, 1, 1, 0.85), 1.8)
+
+
+## All clones go up in smoke (the dismiss key, or the player fell).
+func dismiss_clones() -> void:
+	for c in player.clones.duplicate():
+		if is_instance_valid(c):
+			c.vanish()
+	player.clones = []
 
 
 # ---------------------------------------------------------------------------
@@ -728,10 +793,16 @@ const U_POWER_DOWN := 0.6
 
 
 func _tick_ultimate(delta: float, can_act: bool) -> void:
+	if player.is_clone:
+		# Clones: U = their evolution right away (never Super-Saiyajin,
+		# so no scream / stages).
+		if player.inp.is_action_just_pressed("ultimate") and can_act:
+			_try_ultimate()
+		return
 	if powering_up():
 		_tick_powerup(delta)
 		return
-	if Input.is_action_just_pressed("ultimate"):
+	if player.inp.is_action_just_pressed("ultimate"):
 		_u_open = true
 		_u_held = 0.0
 		if mode == "" and not "super_saiyan" in SkillData.evo_parts(GameState.evolution):
@@ -742,7 +813,7 @@ func _tick_ultimate(delta: float, can_act: bool) -> void:
 			return
 	if not _u_open:
 		return
-	if Input.is_action_pressed("ultimate"):
+	if player.inp.is_action_pressed("ultimate"):
 		_u_held += delta
 		if mode == "" and _u_held >= U_HOLD and can_act and _can_transform(true):
 			# Charge up from normal form: the target stage climbs.
@@ -818,7 +889,7 @@ func _tick_powerup(delta: float) -> void:
 			GameFeel.text_popup(player.global_position + Vector2(0, -130), SkillData.SSJ_STAGES[top - 1].short, Color(1.0, 0.9, 0.3))
 			GameFeel.shake(10.0)
 			GameInput.vibrate(60)
-		if not Input.is_action_pressed("ultimate") and powerup_t >= 0.25:
+		if not player.inp.is_action_pressed("ultimate") and powerup_t >= 0.25:
 			_finish_powerup()
 		return
 	if powerup_t >= _powerup_len:
@@ -863,6 +934,10 @@ func _try_ultimate(ssj := 1) -> void:
 	if mode != "" or not _can_transform(false):
 		return
 	modes = SkillData.evo_parts(GameState.evolution)
+	if player.is_clone:
+		modes.erase("super_saiyan")   # Marcel: Super-Saiyajin doesn't power up clones
+		if modes.is_empty():
+			return
 	mode = modes[0]
 	ssj_stage = clampi(ssj, 1, _ssj_max()) if has_mode("super_saiyan") else 0
 	var dur := 0.0
@@ -883,14 +958,13 @@ func _try_ultimate(ssj := 1) -> void:
 		match m:
 			"gear":
 				player.shield = 60.0
-			"sage":
-				_sage_clone = _spawn_clone(mode_duration, -50.0)
 			"super_saiyan":
 				player.energy = player.stats.max_energy
-				GameState.add_prof("super_saiyan", SkillData.SSJ_XP_TRANSFORM)
+				player.train("super_saiyan", SkillData.SSJ_XP_TRANSFORM)
 	player.refresh_stats()
 	Sfx.play("aura", 1.0)
-	GameInput.vibrate(150)
+	if not player.is_clone:
+		GameInput.vibrate(150)
 	mode_started.emit(mode_name())
 
 
@@ -911,8 +985,6 @@ func _end_mode() -> void:
 	ssj_stage = 0
 	player.overdrive = 0.0
 	player.shield = 0.0
-	if is_instance_valid(_sage_clone):
-		_sage_clone.queue_free()
 	player.refresh_stats()
 	mode_ended.emit()
 
@@ -929,7 +1001,7 @@ func _tick_mode(delta: float) -> void:
 		if _ssj_xp >= 1.0:
 			var n := int(_ssj_xp)
 			_ssj_xp -= n
-			GameState.add_prof("super_saiyan", n)
+			player.train("super_saiyan", n)
 	mode_time -= delta * drain
 	player.overdrive = 100.0 * clampf(mode_time / mode_duration, 0.0, 1.0)
 	# Sage: nature energy slows nearby enemies and heals you.

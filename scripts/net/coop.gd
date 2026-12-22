@@ -30,6 +30,11 @@ const SEND_SNAP_EVERY := 1.0 / 15.0
 
 var main            # main.gd
 var remotes := {}   # player number -> puppet Player of that player
+## "owner:clone_id" -> puppet of a partner's shadow clone
+var remote_clones := {}
+var _clone_seen := {}    # same key -> last update (ms)
+const SEND_CLONES_EVERY := 0.1
+var _send_c := 0.0
 
 var _send_p := 0.0
 var _send_snap := 0.0
@@ -117,6 +122,13 @@ func _physics_process(delta: float) -> void:
 	if _send_p <= 0.0 and is_instance_valid(main.player):
 		_send_p = SEND_PLAYER_EVERY
 		Net.send(main.player.net_state())
+	_send_c -= delta
+	if _send_c <= 0.0 and is_instance_valid(main.player):
+		_send_c = SEND_CLONES_EVERY
+		for c in main.player.clones:
+			if is_instance_valid(c) and not c.is_queued_for_deletion():
+				Net.send(c.net_state())
+	_expire_clones()
 	if Net.is_host():
 		_send_snap -= delta
 		if _send_snap <= 0.0:
@@ -161,6 +173,14 @@ func _on_message(m: Dictionary) -> void:
 	match String(m.get("t", "")):
 		"p":
 			_on_partner_state(m)
+		"pc":
+			_on_partner_clone(m)
+		"pcx":
+			var key := "%d:%d" % [int(m.get("von", 0)), int(m.get("cl", 0))]
+			var rc = remote_clones.get(key)
+			if is_instance_valid(rc):
+				rc.vanish()
+			remote_clones.erase(key)
 		"hello":
 			if Net.is_host():
 				Net.send({"t": "welcome", "an": int(m.get("von", 0)), "stage": GameState.stage,
@@ -215,7 +235,14 @@ func _on_message(m: Dictionary) -> void:
 		"hurt":
 			if Net.is_host() or int(m.get("von", 0)) != 1:
 				return   # only the host's enemies deal damage
-			main.player.take_hit(int(m.get("a", 0)), Vector2(float(m.get("kx", 0)), float(m.get("ky", 0))))
+			var who = main.player
+			if m.has("cl"):
+				who = null
+				for c in main.player.clones:
+					if is_instance_valid(c) and c.clone_id == int(m.get("cl", 0)):
+						who = c
+			if who:
+				who.take_hit(int(m.get("a", 0)), Vector2(float(m.get("kx", 0)), float(m.get("ky", 0))))
 		"kill":
 			if Net.is_guest():
 				var e: Enemy = _enemies.get(int(m.get("id", 0)))
@@ -259,6 +286,40 @@ func _on_partner_state(m: Dictionary) -> void:
 	r.net_apply(m)
 	if r.state == r.State.DEAD:
 		main.check_coop_wipe()
+
+
+## A partner's shadow clone: shown as a puppet like the partner.
+func _on_partner_clone(m: Dictionary) -> void:
+	var id := int(m.get("von", 0))
+	if id <= 0 or id == Net.spieler or not Net.peers.has(id):
+		return
+	var key := "%d:%d" % [id, int(m.get("cl", 0))]
+	var r = remote_clones.get(key)
+	if not is_instance_valid(r):
+		r = PlayerScene.instantiate()
+		r.puppet = true
+		r.is_clone = true
+		r.net_owner = id
+		r.clone_id = int(m.get("cl", 0))
+		r.position = Vector2(float(m.get("x", 0)), float(m.get("y", 0)))
+		main.add_child(r)
+		remote_clones[key] = r
+		GameFeel.hit_spark(r.global_position + Vector2(0, -44), 0.0, Color(1, 1, 1, 0.8), 1.5)
+	_clone_seen[key] = Time.get_ticks_msec()
+	r.net_apply(m)
+
+
+## A clone puppet not heard of for 1 s is gone (its pcx got lost, or the
+## partner left).
+func _expire_clones() -> void:
+	var now := Time.get_ticks_msec()
+	for key: String in remote_clones.keys():
+		var r = remote_clones[key]
+		if not is_instance_valid(r) or now - int(_clone_seen.get(key, 0)) > 1000:
+			if is_instance_valid(r):
+				r.vanish()
+			remote_clones.erase(key)
+			_clone_seen.erase(key)
 
 
 func _host_enemy(id: int) -> Enemy:
