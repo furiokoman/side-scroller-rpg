@@ -85,6 +85,14 @@ BLUE
 WelvynZPorterSamples, freesound.org (CC0)
 DejaVu Fonts
 Noto Sans SC, SIL Open Font License 1.1
+Meldung: 
+GenericDevice
+Stage %d
+Level %d
+Menü 
+Welle %d
+Boss 
+Evolution 
 """.strip("\n").split("\n"))
 
 
