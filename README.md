@@ -45,7 +45,15 @@ data/map_gen.gd            Map-Generator: baut jede Stage aus ihrer Nummer (sieh
 scenes/                    main, player
 scripts/core/              Autoloads: GameInput (Tasten), GameFeel (Hitstop, Shake, FX), GameState (Fortschritt, Speichern), Sfx, Music, Net (Koop-Verbindung), Updater
 scripts/player/            Spielfigur (player.gd), Skills und Evolutionen (skills.gd), Klone, Projektile
-scripts/enemies/           Gegner, Bosse, ihr Aussehen (enemy_art.gd, boss_art.gd), Projektile (Schnittstelle: take_hit(damage, knockback, crit))
+scripts/enemies/           Gegner und Bosse (Schnittstelle: take_hit(damage, knockback, crit)), Projektile
+  enemy_body.gd            Was jeder Gegner kann: Treffer, Brennen, Bluten, Sterben, Bewegung, Koop
+  enemy_basic_types.gd     Verhalten der Gegnertypen aus Stage 1 bis 4
+  enemy_special_types.gd   Verhalten der Gegnertypen ab Stage 5
+  enemy.gd                 Klasse Enemy: wählt das Verhalten, zeichnet
+  enemy_art.gd             Aussehen aller Gegnertypen
+  boss_core.gd             Was jeder Boss kann: Lebensleisten, Regeln einer Leiste, Entscheidungen
+  boss.gd                  Klasse Boss: die 41 Angriffe
+  boss_art.gd              Aussehen aller Bosse
 scripts/net/               Koop: Abgleich zwischen Gastgeber und Gästen
 scripts/fx/                Schadenszahlen, Treffer-Funken, Afterimages, Kamera-Shake
 scripts/ui/                HUD, Skillbaum, Menüs, Touch-Steuerung

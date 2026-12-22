@@ -331,7 +331,7 @@ const TYPES := {
 		"size": Vector2(40, 40),
 		"xp": 3,
 	},
-	# A boss's double ("split"): looks like it, dies fast (boss.gd).
+	# A boss's double ("split"): looks like it, dies fast (boss_core.gd).
 	"decoy": {
 		"name": "Trugbild",
 		"ai": "boss",
