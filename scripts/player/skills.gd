@@ -387,8 +387,8 @@ func _fire_rasengan(s: Dictionary, mult: float) -> void:
 		size *= 1.0 + float(el.get("size", 0.0)) * r
 		tick /= 1.0 + float(el.get("tick", 0.0)) * r
 		reach *= 1.0 + float(el.get("range", 0.0)) * r
-	if elements.size() >= 2:
-		dmg *= 1.25   # Elementfusion: both elements, a bit stronger
+	if elements.size() >= 2 and GameState.has_flag("ras_dual"):
+		dmg *= 1.0 + SkillData.RAS_FUSION_BONUS   # Elementfusion
 	var b := RasenganBall.new()
 	b.player = player
 	b.dir = dir

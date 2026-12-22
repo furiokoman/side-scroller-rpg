@@ -154,14 +154,15 @@ x0,98 pro Stufe (`SkillData.energy_*`).
   Stufe, +5 % Schaden. Ab Stufe 6 explodiert die Kugel am Ende, ab Stufe 12 **Ōdama-Rasengan**
   (x1,5 Größe und Schaden). Formeln: `SkillData.ras_*`.
 - **Eigener Baum** (Tab „Rasengan“ im Skillbaum, Taste 4 dort): Chakra-Dichte (+Schaden),
-  Wirbeltempo (mahlt schneller), Spiralfinale (größere Explosion), Elementfusion (zwei Elemente)
+  Wirbeltempo (mahlt schneller), Spiralfinale (größere Explosion), Elementfusion (+25 % Schaden ab zwei Elementen)
   und fünf Elemente, die Farbe und Wirkung ändern (`SkillData.RAS_ELEMENTS`):
   Wind (Schnitt + Blutung, größer, schneller), Feuer (neue Schadensart Feuer, Nachbrennen),
   Blitz (neue Schadensart Blitz, springt auf alle mitgeschobenen Gegner über, Betäubung am Ende),
   Wasser (neue Schadensart Wasser, schiebt Schwere voll, weiter, verlangsamt am Ende),
   Erde (Schlag, bricht Blocks, schiebt sogar Bosse). Schwächen/Resistenzen der Gegner gegen
-  Feuer/Blitz/Wasser: `EnemyData.ELEMENT_TYPES`. Ein Element ist aktiv (im Baum „Ins Rasengan“),
-  mit Elementfusion zwei.
+  Feuer/Blitz/Wasser: `EnemyData.ELEMENT_TYPES`. Alle gelernten Elemente können gleichzeitig
+  im Rasengan sein (im Baum einzeln hinein- und herausnehmen): alle Effekte wirken, die Treffer
+  wechseln der Reihe nach durch die Schadensarten.
 
 ## Haki-Aura, Aufladen, Fliegen
 

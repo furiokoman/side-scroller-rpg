@@ -106,6 +106,8 @@ const RAS_ELEMENTS := {
 	"earth":     {"name": "Erde", "kind": "blunt", "color": Color(0.65, 0.45, 0.25), "boss_push": 0.3, "damage": 0.1},
 }
 const RAS_ELEMENT_DAMAGE := 0.08
+## "Elementfusion": damage bonus with two or more elements in the ball.
+const RAS_FUSION_BONUS := 0.25
 
 
 ## Flight speed multiplier: +4 % per level, up to x2.5.
@@ -127,7 +129,7 @@ static func ras_tier(lvl: int) -> int:
 	return 1 if lvl >= RAS_ODAMA_LEVEL else 0
 
 
-## Ball color for a set of elements (mixed for two).
+## Ball color for a set of elements (mixed).
 static func ras_color(elements: Array) -> Color:
 	if elements.is_empty():
 		return RAS_COLOR
@@ -250,8 +252,8 @@ const UPGRADES := [
 
 	# ---------------- Rasengan-Baum (eigener Tab, braucht das Rasengan) ----------------
 	# Points here count only for this tree (TIER_POINTS like the others).
-	# kind "element": puts an element into the ball (RAS_ELEMENTS); one is
-	# active at a time, two with "Elementfusion".
+	# kind "element": puts an element into the ball (RAS_ELEMENTS). It
+	# is in as soon as it is learned; any number works at the same time.
 	{"id": "ras_power", "tier": 1, "path": "rasengan", "kind": "passive", "max": 5, "needs_skill": "rasengan",
 	 "name": "Chakra-Dichte", "desc": "+15 % Rasengan-Schaden", "stats": {"rasengan_damage": 0.15}},
 	{"id": "ras_spin", "tier": 1, "path": "rasengan", "kind": "passive", "max": 3, "needs_skill": "rasengan",
@@ -269,7 +271,7 @@ const UPGRADES := [
 	{"id": "ras_finale", "prof": {"rasengan": RAS_EXPLODE_LEVEL}, "tier": 3, "path": "rasengan", "kind": "passive", "max": 3, "needs_skill": "rasengan",
 	 "name": "Spiralfinale", "desc": "Explosion am Ende: +30 % Schaden und Radius", "stats": {"rasengan_finale": 0.3}},
 	{"id": "ras_dual", "prof": {"rasengan": 10}, "tier": 4, "path": "rasengan", "kind": "modifier", "flag": "ras_dual", "max": 1, "needs_skill": "rasengan",
-	 "name": "Elementfusion", "desc": "Zwei Elemente gleichzeitig im Rasengan (beide Effekte, beide Schadensarten)"},
+	 "name": "Elementfusion", "desc": "Die Elemente verstärken sich: +25 % Rasengan-Schaden, sobald mindestens zwei im Rasengan sind"},
 ]
 
 ## Evolution modes (U). Values are added to the stats while active. Each mode
