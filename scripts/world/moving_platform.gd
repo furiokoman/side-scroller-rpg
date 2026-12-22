@@ -1,0 +1,58 @@
+extends AnimatableBody2D
+## Crane platform (Nebelhafen): a one-way platform that travels back and
+## forth over a pit, hanging on chains. Its position comes from MapClock,
+## so it is the same for every player in co-op.
+
+var rect := Rect2()
+## How far it travels from its start (x and / or y).
+var travel := Vector2(200, 0)
+var period := 6.0
+var phase := 0.0
+
+
+func _ready() -> void:
+	collision_layer = 1
+	collision_mask = 0
+	sync_to_physics = true
+	z_index = -1
+	var shape := CollisionShape2D.new()
+	var r := RectangleShape2D.new()
+	r.size = rect.size
+	shape.shape = r
+	shape.position = rect.size * 0.5
+	shape.one_way_collision = true
+	add_child(shape)
+	position = _pos()
+
+
+func _pos() -> Vector2:
+	var k := 0.5 - 0.5 * cos((MapClock.now() / period + phase) * TAU)
+	return rect.position + travel * k
+
+
+func _physics_process(delta: float) -> void:
+	if delta <= 0.0:
+		return
+	MapClock.tick(delta)
+	position = _pos()
+
+
+func _draw() -> void:
+	var size := rect.size
+	var wood := Color(0.36, 0.27, 0.18)
+	var iron := Color(0.45, 0.47, 0.5)
+	# Chains up to the crane arm (far above, out of sight)
+	for cx in [10.0, size.x - 10.0]:
+		var y := 0.0
+		while y > -900.0:
+			draw_line(Vector2(cx, y), Vector2(cx, y - 10.0), iron, 3.0)
+			y -= 16.0
+	draw_rect(Rect2(Vector2(0, 6), size + Vector2(0, 6)), wood.darkened(0.35))
+	draw_rect(Rect2(Vector2.ZERO, size), wood)
+	draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 4)), wood.lightened(0.25))
+	draw_rect(Rect2(0, 0, 6, size.y), iron)
+	draw_rect(Rect2(size.x - 6, 0, 6, size.y), iron)
+	var x := 30.0
+	while x < size.x - 10.0:
+		draw_line(Vector2(x, 4), Vector2(x, size.y), wood.darkened(0.3), 2.0)
+		x += 30.0

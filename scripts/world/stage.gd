@@ -17,6 +17,9 @@ var _theme: Dictionary
 const SkyShard := preload("res://scripts/world/sky_shard.gd")
 const Ambient := preload("res://scripts/world/ambient.gd")
 const Watchfire := preload("res://scripts/world/watchfire.gd")
+const CrumblePlatform := preload("res://scripts/world/crumble_platform.gd")
+const MovingPlatform := preload("res://scripts/world/moving_platform.gd")
+const Tide := preload("res://scripts/world/tide.gd")
 
 ## Act IV look (StoryData.is_warped): wrong colors, buildings hang upside down.
 var _warped := false
@@ -35,8 +38,28 @@ func _ready() -> void:
 		_add_solid(Rect2(g.x0, g.y, g.x1 - g.x0, _bottom + 400.0 - float(g.y)))
 	_add_solid(Rect2(-200, -3000, 200, 3000 + _bottom + 400.0))    # left wall
 	_add_solid(Rect2(length, -3000, 200, 3000 + _bottom + 400.0))  # right wall
-	for r: Rect2 in platforms:
-		_add_solid(r, true)
+	var edge_c: Color = _theme.edge
+	var ground_c: Color = _theme.ground
+	for i in platforms.size():
+		var r: Rect2 = platforms[i]
+		var kind: String = _kinds[i]
+		if kind.begins_with("crumble"):
+			var cp := CrumblePlatform.new()
+			cp.rect = r
+			cp.body_color = Color(0.36, 0.26, 0.17) if kind == "crumble_plank" else ground_c.lightened(0.15)
+			cp.edge_color = edge_c.lightened(0.2)
+			add_child(cp)
+		else:
+			_add_solid(r, true)
+	for m: Dictionary in lay.get("movers", []):
+		var mp := MovingPlatform.new()
+		mp.rect = m.rect
+		mp.travel = m.travel
+		mp.period = float(m.period)
+		mp.phase = float(m.phase)
+		add_child(mp)
+	if String(lay.get("mechanic", "")) == "tide":
+		add_child(Tide.new())
 	_warped = StoryData.is_warped(GameState.stage)
 	if _warped:
 		# Act IV: the void's bad copy of the region. Dark ground, sick edge.
@@ -230,7 +253,7 @@ func _support_y(i: int, r: Rect2) -> float:
 ## makes a platform a roof, a deck, a battlement or a branch.
 func _platform_body(i: int, r: Rect2, sky: String, ground: Color, edge: Color) -> void:
 	var kind: String = _kinds[i] if i < _kinds.size() else "plat"
-	if kind in ["plank", "stone", "island"]:
+	if kind in ["plank", "crumble_plank", "stone", "island"]:
 		return
 	var base := _support_y(i, r)
 	if not is_finite(base):
@@ -300,6 +323,8 @@ func _platform_body(i: int, r: Rect2, sky: String, ground: Color, edge: Color) -
 
 func _platform(i: int, r: Rect2, sky: String, ground: Color, edge: Color, rng: RandomNumberGenerator) -> void:
 	var kind: String = _kinds[i] if i < _kinds.size() else "plat"
+	if kind.begins_with("crumble"):
+		return   # draws itself (crumble_platform.gd)
 	var body := ground.lightened(0.15)
 	var under := ground.darkened(0.2)
 	if kind == "plank":

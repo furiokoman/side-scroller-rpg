@@ -22,6 +22,9 @@ class_name MapGen
 ##               the boss code can keep thinking in absolute heights)
 ##   start       where the players begin
 ##   shards      [Vector2] Leerenkristalle on the sky towers
+##   movers      [{rect, travel, period, phase}] moving platforms
+##   mechanic    the region's own rule: "crumble" (brittle roofs), "tide", ""
+## A platform of kind "crumble" or "crumble_plank" breaks away under load.
 ##
 ## Heights: y grows downward, the boss arena is 0, the ground stays within
 ## about +-260 of it.
@@ -48,11 +51,13 @@ const KITS := [
 	# Ascheheim: village streets, house roofs in two floors, collapsed bridges.
 	{"trans": {"walk": 2, "stairs": 3, "bridge": 3, "pit": 1, "cliff": 1},
 	 "templates": {"storey": 3, "scatter": 2, "stack": 1, "open": 1},
-	 "w": [220.0, 320.0], "up_w": [150.0, 220.0], "tower_w": [170.0, 220.0], "tiers": 0},
+	 "w": [220.0, 320.0], "up_w": [150.0, 220.0], "tower_w": [170.0, 220.0], "tiers": 0,
+	 "mechanic": "crumble"},
 	# Nebelhafen: ships with water between them, gangways, masts.
 	{"trans": {"pit": 4, "bridge": 3, "walk": 1, "stairs": 1},
 	 "templates": {"storey": 3, "stack": 2, "open": 2, "scatter": 1},
-	 "w": [320.0, 440.0], "up_w": [110.0, 160.0], "tower_w": [130.0, 170.0], "tiers": 1},
+	 "w": [320.0, 440.0], "up_w": [110.0, 160.0], "tower_w": [130.0, 170.0], "tiers": 1,
+	 "mechanic": "tide"},
 	# Sonnenfeste: walls, big stairs and terraces.
 	{"trans": {"stairs": 4, "cliff": 4, "walk": 1, "pit": 1},
 	 "templates": {"stairs": 3, "stack": 2, "storey": 1, "open": 1},
@@ -130,6 +135,10 @@ class _Builder:
 	var pieces := []
 	var arenas := []
 	var shards := []
+	var movers := []
+	var mechanic := ""
+	## Never two brittle planks in a row.
+	var _last_plank_sound := true
 	var warped := false
 	var act := 1
 
@@ -137,6 +146,7 @@ class _Builder:
 		stage = st
 		rng.seed = st * 7919 + 13
 		kit = MapGen.KITS[MapGen.region(st)]
+		mechanic = String(kit.get("mechanic", ""))
 		act = StoryData.act(st)
 		warped = StoryData.is_warped(st)
 		var waves := MapGen.wave_count(st)
@@ -173,6 +183,7 @@ class _Builder:
 		return {
 			"length": x, "ground": _merged(), "platforms": platforms, "kinds": kinds, "pieces": pieces,
 			"arenas": arenas, "boss_at": boss_at, "shards": shards, "bottom": bottom,
+			"movers": movers, "mechanic": mechanic,
 			"start": Vector2(140.0, float(ground[0].y)),
 		}
 
@@ -203,6 +214,16 @@ class _Builder:
 		for o: Rect2 in platforms:
 			if o.grow_individual(30.0, 70.0, 30.0, 70.0).intersects(r):
 				return
+		if mechanic == "crumble" and stage > 1:
+			# Brittle roofs: upper floors (never the first one above the
+			# ground, so there is always sound footing) and bridge planks.
+			var share := 0.3 + (0.15 if act == 2 else 0.0)
+			if kind == "plat" and r.position.y < y - 180.0 and rng.randf() < share:
+				kind = "crumble"
+			elif kind == "plank" and _last_plank_sound and rng.randf() < share + 0.1:
+				kind = "crumble_plank"
+			if kind == "plank" or kind == "crumble_plank":
+				_last_plank_sound = kind == "plank"
 		platforms.append(r)
 		kinds.append(kind)
 
@@ -274,7 +295,12 @@ class _Builder:
 	func _pit() -> void:
 		var w := rng.randf_range(220.0, 380.0)
 		var x0 := x
-		if w > 270.0:
+		if mechanic == "tide" and stage > 2 and rng.randf() < 0.6:
+			# A wide stretch of water, crossed on a crane platform.
+			w = rng.randf_range(460.0, 620.0)
+			movers.append({"rect": Rect2(x + 40.0, y, 140.0, 22), "travel": Vector2(w - 220.0, 0.0),
+				"period": rng.randf_range(5.0, 7.0), "phase": rng.randf()})
+		elif w > 270.0:
 			_plat(Rect2(x + w * 0.5 - 55.0, y + rng.randf_range(-20.0, 30.0), 110.0, 24), "stone")
 		x += w
 		pieces.append({"kind": "pit", "x0": x0, "x1": x, "y": y})

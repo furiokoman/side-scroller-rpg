@@ -71,8 +71,27 @@ Ein Skript baut die Maps für Stage 1 bis 45 und prüft: Jedes Stück Boden und 
 ist vom Start aus erreichbar, jede Arena ist eben, der Boss steht auf Höhe 0, der Boden
 bleibt im erlaubten Band, und jede Map hat mindestens einen Leerenkristall.
 
+## Besonderheiten der Regionen
+
+Jede Region bekommt eine eigene Regel (`mechanic` im Baukasten). Sie gilt für Spieler und Gegner.
+
+- **Ascheheim, brüchige Dächer** (`scripts/world/crumble_platform.gd`): Ein Teil der oberen
+  Stockwerke und der Brückenplanken hat Risse. Wer gut eine halbe Sekunde darauf steht, bricht
+  ein; nach etwa drei Sekunden ist das Stück wieder da. Das erste Stockwerk über dem Boden ist
+  immer fest, und nie sind zwei Planken hintereinander brüchig. Stage 1 hat keine brüchigen
+  Stücke. In Akt II sind es mehr.
+- **Nebelhafen, Flut** (`scripts/world/tide.gd`): Alle 26 Sekunden steigt das Wasser für rund
+  zehn Sekunden über den Boden. Vorher läutet eine Warnung ("DIE FLUT KOMMT"). Im Wasser sind
+  Spieler und laufende Gegner langsamer, Spieler verlieren 1,5 % Leben pro Sekunde (nie
+  tödlich). Die Decks bleiben trocken, die Boss-Arena auch.
+- **Nebelhafen, Kranplattformen** (`scripts/world/moving_platform.gd`, Liste `movers` in der
+  Karte): Breite Wasserstellen ab Stage 7 überquert man auf einer Plattform an Ketten.
+
+Flut und Kräne laufen nach `MapClock`: solo nach Spielzeit, im Koop nach der Uhrzeit, damit
+alle dasselbe sehen, ohne dass Daten geschickt werden. Brüchige Dächer rechnet jedes Gerät für
+sich.
+
 ## Noch nicht gebaut
 
-Schritt 2 bis 5 des Plans: Besonderheiten der Regionen (brüchige Dächer, Flut, Treibsand und
-Sonnenstrahlen, Dunkelzonen, Risswind), bewegte Plattformen, Gegner aus Türen und auf
-Dächern, eigene Boss-Arenen, zerstörte Varianten in Akt II.
+Schritt 3 bis 5 des Plans: Treibsand und Sonnenstrahlen, Dunkelzonen, Risswind, Gegner aus
+Türen und auf Dächern, eigene Boss-Arenen, zerstörte Varianten in Akt II.
