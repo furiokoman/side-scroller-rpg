@@ -4,7 +4,9 @@ extends Node2D
 ## Styles: "kunai" (ninja), "orb" (boss energy ball), "wave" (ground shockwave),
 ## "cero" (big slow boss ball, jump over it), "pillar" (void pillar erupting
 ## from the ground after a warning), "beam" (horizontal arena beam after a
-## warning, jump over it), "tide" (big ground wave, use scale_k).
+## warning, jump over it), "tide" (big ground wave, use scale_k),
+## "crescent" (sword wave), "phantom" (afterimage rushing along the ground
+## after a warning), "snare" (marked ground that slows and hurts).
 
 var velocity := Vector2.ZERO
 var damage := 5
@@ -86,19 +88,13 @@ func _physics_process(delta: float) -> void:
 		if blast_radius > 0.0:
 			_blast(player)
 		if leaves_fire:
-			var f = get_script().new()
-			f.style = "fire"
-			f.persistent = true
-			f.hit_every = 0.6
-			f.damage = maxi(1, damage / 2)
-			f.knockback = Vector2(signf(velocity.x) * 150.0, -260.0)
-			f.lifetime = 3.5
-			f.position = Vector2(global_position.x, MapGen.floor_at(global_position.x))
-			get_parent().add_child(f)
+			_leave_fire()
 		queue_free()
 		return
 	if blast_radius > 0.0 and global_position.y >= MapGen.floor_at(global_position.x) - 6.0 and velocity.y > 0.0:
 		_blast(player)
+		if leaves_fire:
+			_leave_fire()
 		queue_free()
 		return
 
@@ -110,6 +106,8 @@ func _physics_process(delta: float) -> void:
 			_blast(player)
 			queue_free()
 			return
+		if style == "snare" and "env_slow_t" in player:
+			player.env_slow_t = maxf(player.env_slow_t, 0.8)
 		if player.take_hit(damage, knockback):
 			GameFeel.hit_spark(global_position, signf(velocity.x), Color(1, 0.5, 0.5))
 			if not persistent and boomerang <= 0.0:
@@ -117,6 +115,18 @@ func _physics_process(delta: float) -> void:
 				return
 		_hit_cd = hit_every
 	queue_redraw()
+
+
+func _leave_fire() -> void:
+	var f = get_script().new()
+	f.style = "fire"
+	f.persistent = true
+	f.hit_every = 0.6
+	f.damage = maxi(1, damage / 2)
+	f.knockback = Vector2(signf(velocity.x) * 150.0, -260.0)
+	f.lifetime = 3.5
+	f.position = Vector2(global_position.x, MapGen.floor_at(global_position.x))
+	get_parent().add_child(f)
 
 
 func _blast(player) -> void:
@@ -176,7 +186,7 @@ func net_apply(d: Dictionary) -> void:
 
 ## Sends the projectile back at enemies (used by deflect skills).
 func reflect() -> void:
-	if reflected or style in ["pillar", "beam", "tide", "fire"]:
+	if reflected or style in ["pillar", "beam", "tide", "fire", "phantom", "snare"]:
 		return
 	if net_puppet:
 		Net.send({"t": "refl", "id": net_id})
@@ -203,6 +213,12 @@ func _rect() -> Rect2:
 		return Rect2(global_position - Vector2(r, r), Vector2(r, r) * 2.0)
 	if style == "fire":
 		return Rect2(global_position + Vector2(-40, -36), Vector2(80, 36))
+	if style == "crescent":
+		return Rect2(global_position + Vector2(-20, -44) * scale_k, Vector2(40, 88) * scale_k)
+	if style == "phantom":
+		return Rect2(global_position + Vector2(-26, -104), Vector2(52, 104))
+	if style == "snare":
+		return Rect2(global_position + Vector2(-80, -30), Vector2(160, 30))
 	if style == "fireball":
 		return Rect2(global_position - Vector2(36, 36), Vector2(72, 72))
 	if style == "cero":
@@ -254,9 +270,42 @@ func _draw() -> void:
 			]), Color(0.9, 0.3, 0.4, 0.85) * tint)
 			draw_line(Vector2(-20, 0), Vector2(20, 0), Color(1, 0.8, 0.8), 3.0)
 		"bomb":
-			draw_circle(Vector2.ZERO, 10.0, Color(0.12, 0.12, 0.14))
-			draw_circle(Vector2(-3, -3), 3.0, Color(0.5, 0.5, 0.55))
-			draw_circle(Vector2(4, -11), 3.0 + sin(_t * 30.0), Color(1.0, 0.7, 0.2))
+			var bk := maxf(scale_k / 1.5, 0.67) if scale_k != 1.0 else 1.0
+			draw_circle(Vector2.ZERO, 10.0 * bk, Color(0.12, 0.12, 0.14))
+			draw_circle(Vector2(-3, -3) * bk, 3.0 * bk, Color(0.5, 0.5, 0.55))
+			draw_circle(Vector2(4, -11) * bk, 3.0 * bk + sin(_t * 30.0), Color(1.0, 0.7, 0.2))
+		"crescent":
+			# Sword wave: a bright arc bulging the way it flies.
+			var cdir := velocity.normalized() if velocity != Vector2.ZERO else Vector2(d, 0)
+			var c := Color(0.75, 0.85, 1.0) * tint
+			var mid := cdir.angle()
+			for i in 3:
+				draw_arc(-cdir * (22.0 + 10.0 * i) * scale_k, 46.0 * scale_k, mid - 0.95 + 0.12 * i, mid + 0.95 - 0.12 * i, 12, Color(c, 0.9 - 0.3 * i), 7.0 - 2.0 * i)
+		"phantom":
+			# Afterimage: flickers where it will start, then rushes.
+			var dark := Color(0.12, 0.05, 0.2, 0.85 if _t >= arm else (0.5 if int(_t * 24.0) % 2 == 0 else 0.15))
+			var lean := d * (18.0 if _t >= arm else 0.0)
+			draw_colored_polygon(PackedVector2Array([Vector2(-16, 0), Vector2(16, 0), Vector2(14 + lean, -78), Vector2(-14 + lean, -78)]), dark)
+			draw_circle(Vector2(lean, -90), 13.0, dark)
+			draw_circle(Vector2(lean + 5.0 * d, -92), 3.0, Color(1, 0.3, 0.3, dark.a))
+			if _t >= arm:
+				for i in 3:
+					draw_rect(Rect2(-d * (40.0 + i * 26.0) - 8.0, -80.0 + i * 12.0, 16.0, 60.0), Color(0.3, 0.1, 0.5, 0.25 - 0.07 * i))
+			else:
+				draw_line(Vector2(0, -40), Vector2(d * 140.0, -40), Color(1.0, 0.3, 0.3, 0.5), 3.0)
+		"snare":
+			var armed := _t >= arm
+			var fade3 := clampf(lifetime - _t, 0.0, 1.0)
+			var p3 := clampf(_t / maxf(arm, 0.01), 0.0, 1.0)
+			draw_set_transform(Vector2(0, -3), 0.0, Vector2(1.0, 0.22))
+			draw_circle(Vector2.ZERO, 80.0, Color(0.1, 0.0, 0.2, (0.3 + 0.4 * p3) * fade3))
+			draw_arc(Vector2.ZERO, 80.0, 0, TAU, 24, Color(0.8, 0.4, 1.0, (0.4 + 0.5 * p3) * fade3), 6.0)
+			draw_set_transform(Vector2.ZERO)
+			if armed:
+				for i in 5:
+					var hx := -60.0 + i * 30.0
+					var hh := 26.0 + sin(_t * 9.0 + i * 1.9) * 12.0
+					draw_line(Vector2(hx, 0), Vector2(hx + sin(_t * 5.0 + i) * 6.0, -hh), Color(0.15, 0.02, 0.3, 0.9 * fade3), 6.0)
 		"spirit":
 			var c := Color(0.4, 1.0, 0.55) * tint
 			draw_circle(Vector2.ZERO, 14.0, Color(c, 0.25))

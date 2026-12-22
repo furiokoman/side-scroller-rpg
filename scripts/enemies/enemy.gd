@@ -452,6 +452,9 @@ func _think(delta: float) -> void:
 			_think_golem(delta, dx, dist)
 		"wisp":
 			_think_wisp(delta, dx, dist)
+		"orb":
+			# Boss helper that just hangs in the air (Sonnenkugel).
+			velocity = velocity.move_toward(Vector2(0, sin(_anim * 2.0) * 12.0), 600.0 * delta)
 
 
 func _think_melee(delta: float, dx: float, dist: float) -> void:
@@ -517,7 +520,7 @@ func _smart_roll(base: float) -> bool:
 
 
 func _is_flyer() -> bool:
-	return data.ai in ["flyer", "wisp"]
+	return data.ai in ["flyer", "wisp", "orb"]
 
 
 func _jump(height: float, vx: float) -> void:
@@ -1066,6 +1069,10 @@ func _base_palette() -> Dictionary:
 			return {"body": Color(0.45, 0.36, 0.25), "accent": Color(1.0, 0.6, 0.2), "mask": Color(0.9, 0.85, 0.7)}
 		"wisp":
 			return {"body": Color(0.35, 0.2, 0.6), "accent": Color(0.7, 0.5, 1.0), "mask": Color(0.97, 0.95, 1.0)}
+		"sunorb":
+			return {"body": Color(1.0, 0.75, 0.25), "accent": Color(1.0, 0.9, 0.5), "mask": Color(1.0, 1.0, 0.9)}
+		"shard":
+			return {"body": Color(0.9, 0.9, 0.86), "accent": Color(0.9, 0.15, 0.3), "mask": Color(0.95, 0.94, 0.9)}
 		"boss":
 			return {"body": Color(0.12, 0.1, 0.14), "accent": Color(0.9, 0.2, 0.35), "mask": Color(0.95, 0.95, 0.9)}
 	return {"body": Color(0.18, 0.16, 0.2), "accent": Color(0.9, 0.3, 0.25), "mask": Color(0.95, 0.94, 0.88)}
@@ -1141,6 +1148,21 @@ func _draw() -> void:
 			_draw_golem(f, bob, lean, body, accent, mask)
 		"wisp":
 			_draw_wisp(f, body, accent, mask)
+		"sunorb":
+			var c := Vector2(0, -data.size.y * 0.5)
+			for i in 8:
+				var ang := _anim * 1.4 + i * TAU / 8.0
+				draw_line(c + Vector2(cos(ang), sin(ang)) * 20.0, c + Vector2(cos(ang), sin(ang)) * (32.0 + sin(_anim * 6.0 + i) * 5.0), Color(accent, 0.8 * alpha), 3.0)
+			draw_circle(c, 22.0, Color(accent, 0.35 * alpha))
+			draw_circle(c, 16.0, body)
+			draw_circle(c, 8.0, mask)
+		"shard":
+			var c := Vector2(0, -data.size.y * 0.5 + sin(_anim * 5.0) * 3.0)
+			var rot := _anim * 2.0 if ai != AI.ATTACK else _anim * 14.0
+			var d0 := Vector2(cos(rot), sin(rot)) * 22.0
+			draw_colored_polygon(PackedVector2Array([c + d0, c + d0.orthogonal() * 0.5, c - d0 * 0.7]), mask)
+			draw_colored_polygon(PackedVector2Array([c + d0, c - d0.orthogonal() * 0.45, c - d0 * 0.7]), mask.darkened(0.15))
+			_eye(c, accent, 3.0)
 		_:
 			_draw_grunt(f, bob, lean, body, accent, mask)
 	draw_set_transform(Vector2.ZERO)

@@ -105,29 +105,9 @@ func _start_boss() -> void:
 func _spawn_boss() -> void:
 	var boss: Enemy = BossScript.new()
 	boss.setup("boss", GameState.enemy_mult())
-	var th := EnemyData.theme(GameState.stage)
-	boss.display_name = EnemyData.boss_name(GameState.stage)
-	boss.kind = th.get("kind", "arrancar")
-	boss.title = EnemyData.boss_title(GameState.stage)
-	boss.attacks = th.get("attacks", boss.ATTACKS).duplicate()
-	boss.attacks2 = th.get("attacks2", []).duplicate()
-	if EnemyData.cycle(GameState.stage) > 1:
-		# Echo bosses know their full move set from the start, plus one
-		# move borrowed from another region per extra cycle.
-		boss.attacks.append_array(boss.attacks2)
-		var foreign: Array = []
-		for other: Dictionary in EnemyData.THEMES:
-			for atk in other.get("attacks", []):
-				if not boss.attacks.has(atk) and not foreign.has(atk) and atk not in ["summon", "shadow_clones"]:
-					foreign.append(atk)
-		foreign.shuffle()
-		for i in mini(EnemyData.cycle(GameState.stage) - 1, foreign.size()):
-			boss.attacks.append(foreign[i])
-	if StoryData.boss_form(GameState.stage) == "namenlos":
-		# The void has watched all four masters: one signature move each.
-		for atk in ["triple_dash", "anchor", "big_bang", "shuriken"]:
-			if not boss.attacks.has(atk):
-				boss.attacks.append(atk)
+	boss.def = BossData.for_stage(GameState.stage)
+	boss.display_name = boss.def.name
+	boss.title = boss.def.title
 	boss.position = Vector2(_arena_center + _arena_half * 0.6, -500)
 	boss.arena = Vector2(_arena_center - _arena_half, _arena_center + _arena_half)
 	boss.died.connect(_on_enemy_died)
@@ -203,6 +183,22 @@ func _scenery_spot(ai: String) -> Vector2:
 		elif not perch and up > 100.0 and up < 170.0 and r.size.x > 150.0 and absf(cx - px) > 240.0:
 			spots.append(Vector2(cx, _arena_y - 4.0))
 	return spots.pick_random() if not spots.is_empty() else none
+
+
+## A boss's double: same look and moves, little HP (boss.gd "split").
+func spawn_decoy(src: Enemy, x: float) -> Enemy:
+	var e: Enemy = BossScript.new()
+	e.setup("decoy", GameState.enemy_mult())
+	e.def = src.def
+	e.decoy = true
+	e.bar_i = src.bar_i
+	e.display_name = src.display_name
+	e.position = Vector2(x, src.position.y)
+	e.arena = src.arena
+	e.died.connect(_on_enemy_died)
+	add_child(e)
+	_alive.append(e)
+	return e
 
 
 ## Boss helpers (summons, shadow clones) spawn at x, dropping in.
