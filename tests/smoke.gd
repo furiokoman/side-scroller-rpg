@@ -585,6 +585,7 @@ func _challenges() -> void:
 	_gs.challenges = {}
 	_gs.load_progress()
 	check(ch.is_done(2, "pure") and ch.count() == 2, "challenges survive saving and loading")
+	check(int(root.get_node("Achievements").stats.get("challenges", 0)) >= 2, "challenges count for the achievements")
 	# The other way round, with a skill.
 	_max_out()
 	main = await _load_stage(2)
@@ -688,6 +689,7 @@ func _daily_stage() -> void:
 	var level_xp: float = _gs.level + float(_gs.xp) / _gs.xp_needed()
 	await _win_boss(main)
 	_godmode = false
+	check(int(root.get_node("Achievements").stats.get("dailies", 0)) >= 1, "the daily stage counts for the achievements")
 	check(ch.dailies() == 1 and ch.streak() == 1 and ch.today_best() > 0.0, "the win is counted")
 	check(_gs.level + float(_gs.xp) / _gs.xp_needed() > level_xp + 0.4, "the first win gives XP")
 	main._end_choice("daily_back")
@@ -1078,7 +1080,8 @@ func _achievements() -> void:
 	_gs.best_stage = 60
 	_gs.runs = 2
 	_gs.memories = range(load("res://data/story_data.gd").memory_total())
-	for s: Array in [["kills", 10000], ["bosses", 50], ["combo", 200], ["waves", 1], ["coop_bosses", 1]]:
+	for s: Array in [["kills", 10000], ["bosses", 50], ["combo", 200], ["waves", 1], ["coop_bosses", 1],
+			["flawless", 10], ["full_stages", 1], ["challenges", 25], ["dailies", 1], ["daily_streak", 7]]:
 		ach.best(s[0], s[1])
 	await _frames(60)
 	for a: Dictionary in data.LIST:

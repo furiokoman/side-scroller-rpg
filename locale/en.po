@@ -5566,6 +5566,50 @@ msgid "Beginne einen neuen Run"
 msgstr "Start a new run"
 
 #: data/achievement_data.gd
+msgid "Kein Kratzer"
+msgstr "Not a Scratch"
+
+#: data/achievement_data.gd
+msgid "Besiege einen Boss, ohne Schaden zu nehmen"
+msgstr "Beat a boss without taking damage"
+
+#: data/achievement_data.gd
+msgid "Besiege die Bosse von 10 Stages ohne Schaden"
+msgstr "Beat the bosses of 10 stages without damage"
+
+#: data/achievement_data.gd
+msgid "Nichts ausgelassen"
+msgstr "Nothing Left Undone"
+
+#: data/achievement_data.gd
+msgid "Schaffe alle Herausforderungen einer Stage"
+msgstr "Complete every challenge of one stage"
+
+#: data/achievement_data.gd
+msgid "Nie zufrieden"
+msgstr "Never Satisfied"
+
+#: data/achievement_data.gd
+msgid "Schaffe 25 Herausforderungen"
+msgstr "Complete 25 challenges"
+
+#: data/achievement_data.gd
+msgid "Tagwache"
+msgstr "Day Watch"
+
+#: data/achievement_data.gd
+msgid "Schaffe eine Tagesstage"
+msgstr "Clear a daily stage"
+
+#: data/achievement_data.gd
+msgid "Sieben Tage Wacht"
+msgstr "Seven Days on Watch"
+
+#: data/achievement_data.gd
+msgid "Schaffe die Tagesstage an 7 Tagen in Folge"
+msgstr "Clear the daily stage 7 days in a row"
+
+#: data/achievement_data.gd
 msgid "Gemeinsam auf Wacht"
 msgstr "Watch Together"
 

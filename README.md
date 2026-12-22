@@ -251,7 +251,7 @@ Texte, Regeln und Zahlen: `data/challenge_data.gd`. Zählen und Speichern:
 
 ## Errungenschaften
 
-39 Errungenschaften für Story, Kampf, Skills, Meisterungen und Koop, in jeder Version des Spiels. Übersicht im
+45 Errungenschaften für Story, Kampf, Skills, Meisterungen, Herausforderungen und Koop, in jeder Version des Spiels. Übersicht im
 Pausenmenü, neue kommen als Eintrag in `data/achievement_data.gd` dazu.
 
 ## Meisterung (Proficiency)

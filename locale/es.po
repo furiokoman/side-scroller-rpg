@@ -5566,6 +5566,50 @@ msgid "Beginne einen neuen Run"
 msgstr "Empieza una nueva partida"
 
 #: data/achievement_data.gd
+msgid "Kein Kratzer"
+msgstr "Ni un rasguño"
+
+#: data/achievement_data.gd
+msgid "Besiege einen Boss, ohne Schaden zu nehmen"
+msgstr "Vence a un jefe sin recibir daño"
+
+#: data/achievement_data.gd
+msgid "Besiege die Bosse von 10 Stages ohne Schaden"
+msgstr "Vence a los jefes de 10 etapas sin daño"
+
+#: data/achievement_data.gd
+msgid "Nichts ausgelassen"
+msgstr "Sin dejar nada"
+
+#: data/achievement_data.gd
+msgid "Schaffe alle Herausforderungen einer Stage"
+msgstr "Completa todos los desafíos de una etapa"
+
+#: data/achievement_data.gd
+msgid "Nie zufrieden"
+msgstr "Nunca satisfecho"
+
+#: data/achievement_data.gd
+msgid "Schaffe 25 Herausforderungen"
+msgstr "Completa 25 desafíos"
+
+#: data/achievement_data.gd
+msgid "Tagwache"
+msgstr "Guardia de día"
+
+#: data/achievement_data.gd
+msgid "Schaffe eine Tagesstage"
+msgstr "Supera una etapa diaria"
+
+#: data/achievement_data.gd
+msgid "Sieben Tage Wacht"
+msgstr "Siete días de guardia"
+
+#: data/achievement_data.gd
+msgid "Schaffe die Tagesstage an 7 Tagen in Folge"
+msgstr "Supera la etapa diaria 7 días seguidos"
+
+#: data/achievement_data.gd
 msgid "Gemeinsam auf Wacht"
 msgstr "Guardia en compañía"
 

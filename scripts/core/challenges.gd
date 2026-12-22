@@ -31,6 +31,20 @@ var _story_stage := 1
 var _story_kills := 0
 
 
+func _ready() -> void:
+	GameState.saved.connect(_count_for_achievements)
+
+
+## With every save, so a record from before the achievements or from a save
+## code counts too. (Data: the "stat" conditions in data/achievement_data.gd.)
+func _count_for_achievements() -> void:
+	Achievements.best("flawless", count("flawless"))
+	Achievements.best("full_stages", full_stages())
+	Achievements.best("challenges", count())
+	Achievements.best("dailies", dailies())
+	Achievements.best("daily_streak", _num("streak"))
+
+
 ## A stage was loaded (main.gd).
 func begin_stage(p: Node, d: Node) -> void:
 	player = p

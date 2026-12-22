@@ -5566,6 +5566,50 @@ msgid "Beginne einen neuen Run"
 msgstr "开始新的一局"
 
 #: data/achievement_data.gd
+msgid "Kein Kratzer"
+msgstr "毫发未损"
+
+#: data/achievement_data.gd
+msgid "Besiege einen Boss, ohne Schaden zu nehmen"
+msgstr "不受伤害击败一个首领"
+
+#: data/achievement_data.gd
+msgid "Besiege die Bosse von 10 Stages ohne Schaden"
+msgstr "无伤击败10个关卡的首领"
+
+#: data/achievement_data.gd
+msgid "Nichts ausgelassen"
+msgstr "一项不落"
+
+#: data/achievement_data.gd
+msgid "Schaffe alle Herausforderungen einer Stage"
+msgstr "完成一关的所有挑战"
+
+#: data/achievement_data.gd
+msgid "Nie zufrieden"
+msgstr "永不满足"
+
+#: data/achievement_data.gd
+msgid "Schaffe 25 Herausforderungen"
+msgstr "完成25项挑战"
+
+#: data/achievement_data.gd
+msgid "Tagwache"
+msgstr "白日守望"
+
+#: data/achievement_data.gd
+msgid "Schaffe eine Tagesstage"
+msgstr "完成一次每日关卡"
+
+#: data/achievement_data.gd
+msgid "Sieben Tage Wacht"
+msgstr "七日守望"
+
+#: data/achievement_data.gd
+msgid "Schaffe die Tagesstage an 7 Tagen in Folge"
+msgstr "连续7天完成每日关卡"
+
+#: data/achievement_data.gd
 msgid "Gemeinsam auf Wacht"
 msgstr "并肩守望"
 
