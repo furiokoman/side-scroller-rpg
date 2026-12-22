@@ -12,6 +12,7 @@ class_name BossData
 ##   body                how it is drawn (boss_art.gd)
 ##   look                colors / parts for the "rig" body
 ##   size, speed, hp     hurtbox, walk speed, total HP factor (all bars)
+##   damage              optional damage factor (the very first boss is gentler)
 ##   fly, hover          floats `hover` px above the ground
 ##   profile             [cut, blunt, bleeds, energy] damage multipliers
 ##   elements            {"fire": 1.2, ...}
@@ -39,7 +40,7 @@ const BOSSES := [
 	# ------------------------------------------------------------ Akt I
 	{"id": "vael", "name": "Vael", "title": "Die Klinge der Leere",
 	 "line": "„Jeder Wächter trägt am Ende eine Maske.“",
-	 "body": "vael", "size": Vector2(70, 150), "speed": 210.0, "hp": 1.3,
+	 "body": "vael", "size": Vector2(70, 150), "speed": 210.0, "hp": 1.15, "damage": 0.7,
 	 "profile": [0.85, 1.2, true, 0.9], "elements": {"fire": 0.9},
 	 "brain": {"range": [120, 300], "combo": 0.1},
 	 "bars": [
@@ -397,7 +398,7 @@ const BOSSES := [
 	 ]},
 	{"id": "truemmerkaiser", "name": "Der Trümmerkaiser", "title": "Die Leere erinnert sich",
 	 "line": "„Ich bin das Ende jeder …“ „Nein“, sagt die Wacht.",
-	 "body": "rubble", "size": Vector2(120, 200), "speed": 170.0, "hp": 2.4,
+	 "body": "rubble", "size": Vector2(120, 200), "speed": 170.0, "hp": 2.1,
 	 "profile": [0.7, 1.4, false, 1.1], "elements": {"water": 1.2, "lightning": 0.8},
 	 "brain": {"range": [200, 520], "lead": 0.25, "evade": "blink", "combo": 0.3},
 	 "bars": [

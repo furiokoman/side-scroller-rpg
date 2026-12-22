@@ -109,6 +109,11 @@ var _fly := false
 var _hover := 0.0
 var _gy := 0.0                 # ground height of the arena
 var _shape: CollisionShape2D
+## Bosses shake off stuns and flinches: after one they stand firm for a while
+## (EnemyData.BOSS_*_REST). `_stun_ok` = how long the running stun may last.
+var _stun_ok := 0.0
+var _stun_rest := 0.0
+var _flinch_rest := 0.0
 var _shift_t := 0.0            # untouchable while a bar breaks
 var _after_stun := 0.0
 var _after_nova := false
@@ -146,7 +151,8 @@ func _ready() -> void:
 	d.size = def.size
 	d.hp = float(d.hp) * float(def.hp) * 1.25
 	d.speed = def.speed
-	d.poise = float(d.poise) * level_mult
+	d.damage = float(d.damage) * float(def.get("damage", 1.0))
+	d.poise = float(d.poise) * level_mult * EnemyData.hp_surge(GameState.stage)
 	data = d
 	_windup_k = maxf(0.65, 1.0 - 0.02 * float(GameState.power_stage() - 1))
 	_wits = clampf(0.7 + 0.03 * float(GameState.power_stage()), 0.7, 1.3)
@@ -367,6 +373,16 @@ func _ring(radius: float, color: Color) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _shift_t > 0.0 and not net_puppet:
+		# Nothing holds a boss between two life bars. A stun or a push would
+		# stop the timer of the change, and with it the boss would stay
+		# untouchable for as long as the hits keep coming.
+		stunned = 0.0
+		_push_t = 0.0
+		if ai == AI.HURT:
+			_set_ai(AI.IDLE)
+	if not net_puppet:
+		_tick_resist(delta)
 	super._physics_process(delta)
 	if delta <= 0.0 or net_puppet:
 		return
@@ -391,6 +407,30 @@ func _physics_process(delta: float) -> void:
 	_floor_minions = _minions_alive() if "ward" in mods else 0
 	if ai != AI.DEAD:
 		_tick_mods(delta)
+
+
+## New hits don't make a running stun longer, and between two stuns the boss
+## gets to act. (With a stun on every other hit it never did.)
+func _tick_resist(delta: float) -> void:
+	_flinch_rest = maxf(0.0, _flinch_rest - delta)
+	if _stun_ok > 0.0:
+		_stun_ok -= delta
+		if _stun_ok <= 0.0 or stunned <= 0.0:
+			_stun_ok = 0.0
+			stunned = 0.0
+			_stun_rest = EnemyData.BOSS_STUN_REST
+	elif _stun_rest > 0.0:
+		_stun_rest -= delta
+		stunned = 0.0
+	elif stunned > 0.0:
+		_stun_ok = stunned
+
+
+## Stuns that belong to the fight itself always work, at full length.
+func _stun_self(seconds: float) -> void:
+	_stun_rest = 0.0
+	_stun_ok = seconds
+	stunned = seconds
 
 
 func _mark(x: float, delay: float, k := 1.0) -> void:
@@ -472,7 +512,11 @@ func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 		amount = maxi(1, int(round(amount * 0.65)))
 	if _falter_t > 0.0:
 		amount = int(round(amount * 1.5))
+	if _flinch_rest > 0.0:
+		_poise_left = maxf(_poise_left, float(amount) + 1.0)
 	super.take_hit(amount, knockback, crit)
+	if ai == AI.HURT and _flinch_rest <= 0.0:
+		_flinch_rest = EnemyData.BOSS_FLINCH_REST
 	_since_hit = 0.0
 	_recent += amount
 	if ai == AI.ATTACK and _attack == "drink":
@@ -543,7 +587,7 @@ func _tick_mods(delta: float) -> void:
 			"falter":
 				if _every("falter", 9.0, delta) and ai != AI.ATTACK:
 					var w := 2.0 + 0.4 * float(bar_i)
-					stunned = w
+					_stun_self(w)
 					_falter_t = w
 					velocity = Vector2.ZERO
 					GameFeel.text_popup(global_position + Vector2(0, -data.size.y - 50), "LIHIN HÄLT FEST!", Color(1.0, 0.92, 0.6))
@@ -709,7 +753,7 @@ func _after_shift() -> void:
 		_nova(12, 0.0)
 		Sfx.play("explosion", 0.8)
 	if _after_stun > 0.0:
-		stunned = _after_stun
+		_stun_self(_after_stun)
 		_after_stun = 0.0
 		GameFeel.text_popup(global_position + Vector2(0, -data.size.y - 40), "BENOMMEN!", Color(1.0, 0.9, 0.4))
 	if _after_fill:

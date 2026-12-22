@@ -162,7 +162,7 @@ func _ready() -> void:
 	add_to_group("enemies")
 	collision_layer = 1 << 2
 	collision_mask = 1
-	max_hp = data.hp * level_mult
+	max_hp = data.hp * level_mult * EnemyData.hp_surge(GameState.stage)
 	if not type_key in ["boss", "decoy"]:
 		max_hp *= StageData.mod("enemy_hp")
 	hp = max_hp
