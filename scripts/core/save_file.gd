@@ -136,7 +136,7 @@ static func to_code(cfg: ConfigFile) -> String:
 ## (messengers add both).
 static func from_code(text: String) -> ConfigFile:
 	var clean := RegEx.create_from_string("\\s+").sub(text, "", true)
-	var m := RegEx.create_from_string("SAVE1\\.([A-Za-z0-9_-]+)\\.([0-9a-f]{8})").search(clean)
+	var m := RegEx.create_from_string(CODE_PREFIX.replace(".", "\\.") + "([\\w-]+)\\.([0-9a-f]{8})").search(clean)
 	if m == null or m.get_string(1).md5_text().left(8) != m.get_string(2):
 		return null
 	var b64 := m.get_string(1).replace("-", "+").replace("_", "/")

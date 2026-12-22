@@ -6,7 +6,7 @@ extends RefCounted
 ## clipboard and Godot's taps don't count as a user gesture, so a small HTML
 ## panel with a text field and real buttons lies over the game instead.
 
-const PANEL_JS := """(function(mode, code){
+const PANEL_JS := """(function(mode, code, words){
   var old = document.getElementById('save-panel'); if (old) old.remove();
   window.savePanelResult = null;
   var bg = document.createElement('div'); bg.id = 'save-panel';
@@ -14,7 +14,7 @@ const PANEL_JS := """(function(mode, code){
   var box = document.createElement('div');
   box.style.cssText = 'width:min(560px,90vw);color:#fff;text-align:center';
   var h = document.createElement('div'); h.style.cssText = 'font-size:18px;margin-bottom:10px';
-  h.textContent = mode === 'copy' ? 'Diesen Code auf dem anderen Gerät einfügen:' : 'Code vom anderen Gerät hier einfügen:';
+  h.textContent = words[0];
   var ta = document.createElement('textarea'); ta.id = 'save-text';
   ta.style.cssText = 'width:100%%;box-sizing:border-box;height:32vh;font:14px monospace;background:#12122a;color:#cfe4ff;border:2px solid #6a8cc8;padding:8px;user-select:text;-webkit-user-select:text;touch-action:auto;word-break:break-all';
   ta.value = code; ta.readOnly = mode === 'copy'; ta.spellcheck = false;
@@ -26,21 +26,21 @@ const PANEL_JS := """(function(mode, code){
     b.addEventListener('click', fn); row.appendChild(b); return b;
   }
   if (mode === 'copy') {
-    var c = add('save-copy', 'Kopieren', '#2c7a4b', function(){
-      function ok(){ c.textContent = 'Kopiert'; }
+    var c = add('save-copy', words[1], '#2c7a4b', function(){
+      function ok(){ c.textContent = words[2]; }
       function manual(){ ta.focus(); ta.select(); if (document.execCommand('copy')) ok(); }
       if (navigator.clipboard) navigator.clipboard.writeText(code).then(ok, manual); else manual();
     });
-    if (navigator.share) add('save-share', 'Teilen', '#2f5f9e', function(){ navigator.share({text: code}).catch(function(){}); });
-    add('save-close', 'Fertig', '#444', function(){ close(''); });
+    if (navigator.share) add('save-share', words[3], '#2f5f9e', function(){ navigator.share({text: code}).catch(function(){}); });
+    add('save-close', words[4], '#444', function(){ close(''); });
   } else {
-    add('save-ok', 'Weiter', '#2c7a4b', function(){ close(ta.value); });
-    add('save-close', 'Abbrechen', '#444', function(){ close(''); });
+    add('save-ok', words[1], '#2c7a4b', function(){ close(ta.value); });
+    add('save-close', words[2], '#444', function(){ close(''); });
   }
   ['keydown','keyup','keypress'].forEach(function(t){ bg.addEventListener(t, function(e){ e.stopPropagation(); if (t === 'keydown' && e.key === 'Escape') close(''); }); });
   box.append(h, ta, row); bg.appendChild(box); document.body.appendChild(bg);
   if (mode === 'copy') { ta.focus(); ta.select(); } else ta.focus();
-})(%s, %s)"""
+})(%s, %s, %s)"""
 
 var menu: CanvasLayer        # menu_layer.gd
 ## A checked save from a code, waiting for the player's yes.
@@ -120,7 +120,10 @@ func process(_delta: float) -> void:
 
 func _open_panel(mode: String, code: String) -> void:
 	_note = ""
-	JavaScriptBridge.eval(PANEL_JS % [JSON.stringify(mode), JSON.stringify(code)], true)
+	var words := ["Diesen Code auf dem anderen Gerät einfügen:", "Kopieren", "Kopiert", "Teilen", "Fertig"]
+	if mode == "paste":
+		words = ["Code vom anderen Gerät hier einfügen:", "Weiter", "Abbrechen"]
+	JavaScriptBridge.eval(PANEL_JS % [JSON.stringify(mode), JSON.stringify(code), JSON.stringify(words.map(Lang.t))], true)
 	_panel = true
 
 
@@ -137,8 +140,8 @@ func draw(vp: Vector2) -> void:
 	var y := vp.y * 0.32
 	if pending:
 		menu._text(Vector2(mid, y), "Diesen Spielstand übernehmen?", 24, Color.WHITE, 4)
-		menu._text(Vector2(mid, y + 44), "Aus dem Code:  " + _summary(pending), 21, Color(0.5, 1.0, 0.6), 4)
-		menu._text(Vector2(mid, y + 76), "Hier bisher:  " + _summary(GameState.to_config()), 21, Color(1.0, 0.75, 0.5), 4)
+		menu._text(Vector2(mid, y + 44), Lang.t("Aus dem Code:") + "  " + _summary(pending), 21, Color(0.5, 1.0, 0.6), 4)
+		menu._text(Vector2(mid, y + 76), Lang.t("Hier bisher:") + "  " + _summary(GameState.to_config()), 21, Color(1.0, 0.75, 0.5), 4)
 		menu._text(Vector2(mid, y + 108), "Der bisherige Stand wird ersetzt. Das lässt sich hier rückgängig machen.", 16, Color(0.85, 0.85, 0.95, 0.85), 3)
 		_row(vp, [["save_use", "Übernehmen", Color(0.4, 1.0, 0.6)], ["save_cancel", "Abbrechen", Color(0.6, 0.8, 1.0)]])
 		return
@@ -157,7 +160,7 @@ func draw(vp: Vector2) -> void:
 
 
 func _summary(cfg: ConfigFile) -> String:
-	return "Level %d  ·  Stage %d  ·  Rekord: Stage %d  ·  Run %d" % [
+	return Lang.t("Level %d  ·  Stage %d  ·  Rekord: Stage %d  ·  Run %d") % [
 		int(cfg.get_value("progress", "level", 1)), int(cfg.get_value("progress", "stage", 1)),
 		int(cfg.get_value("meta", "best_stage", 1)), int(cfg.get_value("meta", "runs", 1))]
 

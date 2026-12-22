@@ -110,6 +110,8 @@ func force_release() -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		queue_redraw()
 	# Never leave an action stuck when hidden or removed.
 	if (what == NOTIFICATION_VISIBILITY_CHANGED or what == NOTIFICATION_EXIT_TREE) and _finger != -1:
 		_release()
@@ -142,21 +144,23 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-d * 8.0, -6.0), tip + Vector2(-d * 8.0, 6.0)]),
 				Color(1, 1, 1, 0.95 if on else 0.45))
 	var font := ThemeDB.fallback_font
-	var fs := int(radius * (0.42 if label.length() > 1 else 0.6))
+	var text := Lang.t(label)
+	var sub := Lang.t(sub_label)
+	var fs := int(radius * (0.42 if text.length() > 1 else 0.6))
 	var text_col := Color(1, 1, 1, 0.95 if is_ready else 0.45)
 	var y := fs * 0.35 - (radius * 0.18 if sub_label != "" else 0.0)
-	var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	draw_string_outline(font, c + Vector2(-w * 0.5, y), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.5))
-	draw_string(font, c + Vector2(-w * 0.5, y), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, text_col)
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	draw_string_outline(font, c + Vector2(-w * 0.5, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.5))
+	draw_string(font, c + Vector2(-w * 0.5, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, text_col)
 	if sub_label != "":
 		# Shrink the sub label until it fits the button, so neighbouring
 		# buttons' labels never run into each other.
 		var max_w := radius * 2.1
 		var sfs := 11
-		var sw := font.get_string_size(sub_label, HORIZONTAL_ALIGNMENT_LEFT, -1, sfs).x
+		var sw := font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, sfs).x
 		while sw > max_w and sfs > 8:
 			sfs -= 1
-			sw = font.get_string_size(sub_label, HORIZONTAL_ALIGNMENT_LEFT, -1, sfs).x
+			sw = font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, sfs).x
 		var sp := c + Vector2(-minf(sw, max_w) * 0.5, radius * 0.45)
-		draw_string_outline(font, sp, sub_label, HORIZONTAL_ALIGNMENT_LEFT, max_w, sfs, 3, Color(0, 0, 0, 0.7))
-		draw_string(font, sp, sub_label, HORIZONTAL_ALIGNMENT_LEFT, max_w, sfs, Color(1, 1, 1, 0.85 if is_ready else 0.5))
+		draw_string_outline(font, sp, sub, HORIZONTAL_ALIGNMENT_LEFT, max_w, sfs, 3, Color(0, 0, 0, 0.7))
+		draw_string(font, sp, sub, HORIZONTAL_ALIGNMENT_LEFT, max_w, sfs, Color(1, 1, 1, 0.85 if is_ready else 0.5))

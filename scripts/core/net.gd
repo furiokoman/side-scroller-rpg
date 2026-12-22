@@ -163,7 +163,7 @@ func _connect(url: String) -> void:
 	var err := _ws.connect_to_url(url)
 	error_text = ""
 	if err != OK:
-		_fail("Verbindung fehlgeschlagen (%d)" % err)
+		_fail(Lang.t("Verbindung fehlgeschlagen (%d)") % err)
 		return
 	_set_state(State.CONNECTING)
 
@@ -224,8 +224,8 @@ func _on_msg(m: Dictionary) -> void:
 			rtt_ms = float(Time.get_ticks_msec() - int(m.get("ts", 0)))
 		"fehler":
 			var g := String(m.get("grund", ""))
-			_fail({"raum_unbekannt": "Raum nicht gefunden", "raum_voll": "Raum ist schon voll (max. %d)" % MAX_PLAYERS,
-				"neu_laden": "Neue Spielversion: bitte die Seite neu laden"}.get(g, "Fehler: " + g))
+			_fail({"raum_unbekannt": Lang.t("Raum nicht gefunden"), "raum_voll": Lang.t("Raum ist schon voll (max. %d)") % MAX_PLAYERS,
+				"neu_laden": Lang.t("Neue Spielversion: bitte die Seite neu laden")}.get(g, Lang.t("Fehler: ") + g))
 			if _ws:
 				_ws.close()
 			_ws = null
@@ -297,8 +297,8 @@ func status_text() -> String:
 			return "Verbinde mit Koop-Server ..."
 		State.ROOM:
 			if partner:
-				return "Koop: %d Spieler (Raum %s, %d ms)" % [player_count(), code, int(rtt_ms)]
-			return "Raum %s: warte auf Mitspieler ..." % code
+				return Lang.t("Koop: %d Spieler (Raum %s, %d ms)") % [player_count(), code, int(rtt_ms)]
+			return Lang.t("Raum %s: warte auf Mitspieler ...") % code
 		State.ERROR:
-			return "Koop: " + error_text
+			return Lang.t("Koop: ") + Lang.t(error_text)
 	return ""
