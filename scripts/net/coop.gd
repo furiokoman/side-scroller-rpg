@@ -451,6 +451,7 @@ func _on_fx(m: Dictionary) -> void:
 			p.tier = int(m.get("gt", 0))
 			p.bankai = bool(m.get("bk", false))
 			p.set_meta("shooter", shooter)
+			p.returns = bool(m.get("rt", false))
 			main.fx.add_child(p)   # player = null: drawn only
 		"ras":
 			var rb := RasenganBall.new()   # player = null: drawn only

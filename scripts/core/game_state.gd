@@ -30,6 +30,8 @@ var evo_fusions: Array = []
 var ras_elements: Array = []
 ## Energy spent since the last Energieniveau XP point (not saved).
 var _energy_spent := 0.0
+## Fractions of mastery XP left over by PROF_XP_GAIN (not saved).
+var _prof_carry := {}
 ## Shows the title screen once per app start.
 var show_title := true
 ## Run statistics (for the game over screen).
@@ -39,7 +41,8 @@ var runs := 1
 var best_stage := 1
 
 const SAVE_PATH := "user://save.cfg"
-const SAVE_VERSION := 1
+## 2: masteries stretched to level 100 (prof XP on a new curve).
+const SAVE_VERSION := 2
 
 
 func _ready() -> void:
@@ -279,22 +282,20 @@ func compute_stats() -> Dictionary:
 
 ## Level from the stored XP (curve: SkillData.prof_xp_for).
 func prof_level(id: String) -> int:
-	var x := int(prof.get(id, 0))
-	var lvl := 0
-	while x >= SkillData.prof_xp_for(lvl):
-		x -= SkillData.prof_xp_for(lvl)
-		lvl += 1
-	return lvl
+	return SkillData.prof_level_at(int(prof.get(id, 0)))
 
 
 ## 0..1 progress to the next level.
 func prof_progress(id: String) -> float:
 	var x := int(prof.get(id, 0))
-	var lvl := 0
-	while x >= SkillData.prof_xp_for(lvl):
-		x -= SkillData.prof_xp_for(lvl)
-		lvl += 1
-	return float(x) / float(SkillData.prof_xp_for(lvl))
+	var lvl := SkillData.prof_level_at(x)
+	return float(x - SkillData.prof_xp_total(lvl)) / float(SkillData.prof_xp_for(lvl))
+
+
+## Has the mastery of `id` unlocked this ability (MasteryData.PERKS)?
+func has_perk(id: String, key: String) -> bool:
+	var need := MasteryData.perk_level(id, key)
+	return need >= 0 and prof_level(id) >= need
 
 
 func prof_mult(id: String) -> float:
@@ -303,10 +304,14 @@ func prof_mult(id: String) -> float:
 
 func add_prof(id: String, amount: int) -> void:
 	var before := prof_level(id)
-	prof[id] = int(prof.get(id, 0)) + amount
+	var gain := amount * SkillData.PROF_XP_GAIN + float(_prof_carry.get(id, 0.0))
+	_prof_carry[id] = gain - floorf(gain)
+	prof[id] = int(prof.get(id, 0)) + int(gain)
 	var after := prof_level(id)
 	if after > before:
-		prof_up.emit(id, after)
+		# One by one, so no unlock on the way is skipped.
+		for l in range(before + 1, after + 1):
+			prof_up.emit(id, l)
 		save_progress()
 
 
@@ -537,6 +542,9 @@ func load_progress() -> void:
 	if prof.has("aura_burst"):
 		prof["haoshoku"] = int(prof.get("haoshoku", 0)) + int(prof["aura_burst"])
 		prof.erase("aura_burst")
+	if int(cfg.get_value("meta", "version", 1)) < 2:
+		for id: String in prof:
+			prof[id] = SkillData.prof_xp_from_v1(int(prof[id]))
 	# Update: clones left the tree and come with the Energieniveau. Whoever had
 	# learned them keeps them: lift the mastery to the unlock level if needed.
 	if int(saved.get("clones", 0)) > 0:

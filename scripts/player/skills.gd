@@ -55,6 +55,7 @@ var _beam_net := 0.0
 var _beam_hum := 0.0
 var _beam_held_t := 0.0
 var _beam_fx: Node2D
+var _beam_fx_back: Node2D     # Doppelstrahl (mastery): second beam backwards
 const BEAM_TICK := 0.1
 
 var _aura_tick := 0.0
@@ -63,7 +64,7 @@ var _next_clone_id := 0
 var _sage_tick := 0.0
 var _shield_tick := 0.0
 
-## Super-Saiyajin: current stage (0 = not transformed, 1-3 = SSJ..SSJ3).
+## Super-Saiyajin: current stage (0 = not transformed, 1-4 = SSJ..SSJ Blue).
 var ssj_stage := 0
 ## Transformation in progress (scream): >= 0 while powering up. While
 ## `powerup_charging` the player holds U from normal form and the target
@@ -77,6 +78,7 @@ var _powerup_scream := 0.0
 var _u_held := 0.0
 var _u_open := false
 var _ssj_xp := 0.0
+var _ssj_aura_tick := 0.0
 
 
 func _ready() -> void:
@@ -218,6 +220,9 @@ func _pay_amount(cost: float, reduced := false) -> bool:
 		return true   # infinite ki
 	if not reduced:
 		cost *= GameState.energy_cost_mult()
+	if GameState.has_perk("energy_mastery", "free_cast") and randf() < 0.2:
+		GameFeel.text_popup(player.global_position + Vector2(0, -110), "Reine Energie!", Color(0.6, 1.0, 0.9))
+		return true
 	if player.energy < cost:
 		GameFeel.text_popup(player.global_position + Vector2(0, -110), "Keine Energie!", Color(0.5, 0.7, 1.0))
 		Sfx.play("no", 1.0)
@@ -240,7 +245,7 @@ func _use(id: String, button_skill: String) -> void:
 	var s: Dictionary = SkillData.SKILLS[id]
 	if not _pay(s):
 		return
-	_set_cooldown(button_skill, s.cd)
+	_set_cooldown(button_skill, s.cd * (0.7 if id == "getsuga" and GameState.has_perk("getsuga", "quick") else 1.0))
 	player.state = player.State.NORMAL
 	_fire(id, GameState.prof_mult(button_skill))
 	player.train(button_skill, SkillData.PROF_XP_SKILL)
@@ -335,7 +340,11 @@ func _fire(id: String, mult: float) -> void:
 			Sfx.play("shot", 1.3)
 			var a := read_aim()
 			var o: Vector2 = player.global_position + Vector2(0, -48.0) + aim_dir(f, a) * 30.0
-			_projectile("ki", o, aim_dir(f, a) * 1000.0, s.damage * mult, false, 0.9)
+			var homing := GameState.has_perk("kamehameha", "homing")
+			# Ki-Salve: two weaker blasts fan out beside the main one.
+			for spread: float in ([0.0, 0.14, -0.14] if GameState.has_perk("kamehameha", "salvo") else [0.0]):
+				var p := _projectile("ki", o, aim_dir(f, a + spread) * 1000.0, s.damage * mult * (1.0 if spread == 0.0 else 0.5), false, 0.9)
+				p.homing = homing
 		"clones":
 			_summon_clones()
 		"haoshoku":
@@ -360,14 +369,31 @@ func _fire_getsuga(s: Dictionary, mult: float) -> void:
 		reach *= float(SkillData.GETSUGA_BANKAI.range)
 		dmg *= float(SkillData.GETSUGA_BANKAI.damage)
 	var origin: Vector2 = player.global_position + Vector2(0, -48.0) + dir * 30.0
-	var p := _projectile("getsuga", origin, dir * SkillData.GETSUGA_SPEED, dmg, true,
-			SkillData.GETSUGA_BASE_LIFE * reach, {"sc": snappedf(size, 0.01), "gt": tier, "bk": bankai})
-	p.size_scale = size
-	p.tier = tier
-	p.bankai = bankai
+	_getsuga_wave(origin, dir, dmg, reach, size, tier, bankai)
+	if GameState.has_perk("getsuga", "twin"):
+		_second_getsuga(dir, dmg * 0.4, reach, size, tier, bankai)
 	Sfx.play("wave", 1.0 - 0.08 * tier - (0.12 if bankai else 0.0))
 	GameFeel.shake(4.0 + 2.0 * tier + (2.0 if bankai else 0.0))
 	player.velocity -= dir * 80.0 * Vector2(1.0, 0.5)  # small recoil, away from the shot
+
+
+func _getsuga_wave(origin: Vector2, dir: Vector2, dmg: float, reach: float, size: float, tier: int, bankai: bool) -> void:
+	var returns := GameState.has_perk("getsuga", "return")
+	var p := _projectile("getsuga", origin, dir * SkillData.GETSUGA_SPEED, dmg, true,
+			SkillData.GETSUGA_BASE_LIFE * reach, {"sc": snappedf(size, 0.01), "gt": tier, "bk": bankai, "rt": returns})
+	p.size_scale = size
+	p.tier = tier
+	p.bankai = bankai
+	p.returns = returns
+	p.deflects = GameState.has_perk("getsuga", "deflect")
+	p.breaks_guard = GameState.has_perk("getsuga", "breaker")
+
+
+## Doppelsichel (mastery): a weaker crescent follows the first one.
+func _second_getsuga(dir: Vector2, dmg: float, reach: float, size: float, tier: int, bankai: bool) -> void:
+	await get_tree().create_timer(0.16, false).timeout
+	if player.is_alive():
+		_getsuga_wave(player.global_position + Vector2(0, -48.0) + dir * 30.0, dir, dmg, reach, size, tier, bankai)
 
 
 ## Rasengan (rasengan_ball.gd): aimed like Getsuga (up / down, with a
@@ -392,28 +418,45 @@ func _fire_rasengan(s: Dictionary, mult: float) -> void:
 		reach *= 1.0 + float(el.get("range", 0.0)) * r
 	if elements.size() >= 2 and GameState.has_flag("ras_dual"):
 		dmg *= 1.0 + SkillData.RAS_FUSION_BONUS   # Elementfusion
+	var start: Vector2 = player.global_position + Vector2(0, -48.0) + dir * (30.0 + SkillData.RAS_RADIUS * (size - 1.0) * 0.6)
+	_rasengan_ball(s, start, dir, mult, 1.0, dmg, tick, size, reach, lvl, elements)
+	if GameState.has_perk("rasengan", "twin"):
+		# Rasenrengan: the second ball flies beside the first (above it when
+		# thrown level).
+		var side := dir.orthogonal()
+		if side.y > 0.0:
+			side = -side
+		_rasengan_ball(s, start + side * SkillData.RAS_RADIUS * size * 1.3, dir, mult, 0.6, dmg, tick, size, reach, lvl, elements)
+	Sfx.play("aura", 1.6 - 0.2 * tier)
+	GameFeel.shake(2.0 + 2.0 * tier)
+	player.velocity -= dir * 80.0 * Vector2(1.0, 0.5)  # small recoil
+
+
+## One ball. `share` scales all its damage (second ball of Rasenrengan).
+func _rasengan_ball(s: Dictionary, pos: Vector2, dir: Vector2, mult: float, share: float, dmg: float, tick: float,
+		size: float, reach: float, lvl: int, elements: Array) -> void:
+	var tier := SkillData.ras_tier(lvl)
 	var b := RasenganBall.new()
 	b.player = player
 	b.set_meta("shooter", player.get_instance_id())
 	b.dir = dir
-	b.position = player.global_position + Vector2(0, -48.0) + dir * (30.0 + SkillData.RAS_RADIUS * (size - 1.0) * 0.6)
+	b.position = pos
 	b.speed = SkillData.RAS_SPEED * SkillData.ras_speed(lvl)
 	b.range_px = SkillData.RAS_RANGE * reach
 	b.radius = SkillData.RAS_RADIUS * size
-	b.damage = dmg
+	b.damage = dmg * share
 	b.tick = tick
 	b.tier = tier
 	b.elements = elements
+	b.pull = GameState.has_perk("rasengan", "pull")
+	b.explode_twice = GameState.has_perk("rasengan", "chain")
 	if lvl >= SkillData.RAS_EXPLODE_LEVEL:
 		var fin: float = 1.0 + player.stat("rasengan_finale")
-		b.explode_damage = float(s.explode_damage) * mult * float(SkillData.RAS_TIER_DAMAGE[tier]) * player.stat("rasengan_damage") * fin
+		b.explode_damage = float(s.explode_damage) * mult * share * float(SkillData.RAS_TIER_DAMAGE[tier]) * player.stat("rasengan_damage") * fin
 		b.explode_radius = (70.0 + b.radius) * fin
 	GameFeel.fx_root.add_child(b)
 	_send_fx({"k": "ras", "x": roundf(b.position.x), "y": roundf(b.position.y), "dx": snappedf(dir.x, 0.01), "dy": snappedf(dir.y, 0.01),
 		"sp": roundf(b.speed), "rg": roundf(b.range_px), "r": roundf(b.radius), "el": elements, "tr": tier})
-	Sfx.play("aura", 1.6 - 0.2 * tier)
-	GameFeel.shake(2.0 + 2.0 * tier)
-	player.velocity -= dir * 80.0 * Vector2(1.0, 0.5)  # small recoil
 
 
 ## Strength of the current charge: 0.35 at the start, 1.0 after one
@@ -425,7 +468,7 @@ func charge_power() -> float:
 	return 0.35 + 0.65 * charge_amount
 
 
-## Kamehameha stage from mastery: 0 normal, 1 Super, 2 10×.
+## Kamehameha stage from mastery: 0 normal, 1 Super, 2 10×, 3 divine.
 func kame_tier() -> int:
 	return SkillData.kame_tier(GameState.prof_level("kamehameha"))
 
@@ -497,20 +540,23 @@ func _start_beam(power: float) -> void:
 	var origin := _beam_origin(f, aim)
 	player.train("kamehameha", SkillData.PROF_XP_SKILL + int(power))
 	# Ignition: one heavy hit, then damage over time while it lasts.
-	_beam_hits(origin, f, aim, length, height, float(s.beam_burst) * power * _beam_mult, 400.0)
-	var cols: Array = SkillData.kame_colors(_beam_tier)
-	_beam_fx = BeamFx.new()
-	_beam_fx.hold = true
-	_beam_fx.set_meta("shooter", player.get_instance_id())
-	_beam_fx.tier = _beam_tier
-	_beam_fx.color = cols[0]
-	_beam_fx.core = cols[1]
-	_update_beam_fx(origin, f, aim, length, height)
-	GameFeel.fx_root.add_child(_beam_fx)
+	var burst := float(s.beam_burst) * power * _beam_mult
+	_beam_hits(origin, f, aim, length, height, burst, 400.0)
+	_beam_fx = _new_beam_fx()
+	_update_beam_fx(_beam_fx, origin, f, aim, length, height)
 	_send_beam(origin, f, aim, length, height, false)
+	if GameState.has_perk("kamehameha", "twin"):
+		# Opposite direction = other facing, mirrored elevation.
+		var back := _beam_origin(-f, -aim)
+		_beam_hits(back, -f, -aim, length, height, burst * 0.5, 400.0)
+		_beam_fx_back = _new_beam_fx()
+		_update_beam_fx(_beam_fx_back, back, -f, -aim, length, height)
+		_send_beam(back, -f, -aim, length, height, true)
+	if GameState.has_perk("kamehameha", "blast"):
+		explode(player.global_position + Vector2(0, -44), 170.0, 15.0 * GameState.prof_mult("kamehameha"), SkillData.kame_colors(_beam_tier)[0], 800.0, true)
 	# Bigger charge = deeper, heavier sound and more shake.
 	Sfx.play("beam", clampf(1.25 - 0.12 * power, 0.45, 1.25))
-	if power >= 2.0 or _beam_tier == 2:
+	if power >= 2.0 or _beam_tier >= 2:
 		Sfx.play("explosion", clampf(1.0 - 0.08 * power, 0.5, 1.0))
 	GameFeel.shake(minf(4.0 + 5.0 * power + 4.0 * _beam_tier, 22.0))
 	if power >= 1.5:
@@ -557,15 +603,26 @@ func _tick_beam(delta: float, can_act: bool) -> void:
 	var length := SkillData.kame_length(_beam_tier, _beam_power)
 	var height := SkillData.kame_thickness(_beam_power)
 	var origin := _beam_origin(f, aim)
-	_update_beam_fx(origin, f, aim, length, height)
+	_update_beam_fx(_beam_fx, origin, f, aim, length, height)
+	var twin := is_instance_valid(_beam_fx_back)
+	var back := _beam_origin(-f, -aim)
+	if twin:
+		_update_beam_fx(_beam_fx_back, back, -f, -aim, length, height)
 	_beam_tick -= delta
 	if _beam_tick <= 0.0:
 		_beam_tick += BEAM_TICK
-		_beam_hits(origin, f, aim, length, height, float(s.beam_dps) * _beam_power * BEAM_TICK * _beam_mult, 120.0)
+		var dps := float(s.beam_dps) * _beam_power * _beam_mult
+		# Nachglühen (mastery): enemies keep burning after the beam.
+		var burn: float = dps * 0.2 * player.stat("damage_mult") if GameState.has_perk("kamehameha", "burn") else 0.0
+		_beam_hits(origin, f, aim, length, height, dps * BEAM_TICK, 120.0, burn)
+		if twin:
+			_beam_hits(back, -f, -aim, length, height, dps * BEAM_TICK * 0.5, 120.0, burn * 0.5)
 	_beam_net -= delta
 	if _beam_net <= 0.0:
 		_beam_net = 0.12
 		_send_beam(origin, f, aim, length, height, true)
+		if twin:
+			_send_beam(back, -f, -aim, length, height, true)
 	_beam_hum -= delta
 	if _beam_hum <= 0.0:
 		_beam_hum = 0.3
@@ -585,8 +642,9 @@ func _send_fx(d: Dictionary) -> void:
 ## A held beam lives in fx_root and only ends when told to. Whoever holds it
 ## leaves (a clone dies or is dismissed): let it go, or it stays forever.
 func _exit_tree() -> void:
-	if is_instance_valid(_beam_fx):
-		_beam_fx.release()
+	for fx in [_beam_fx, _beam_fx_back]:
+		if is_instance_valid(fx):
+			fx.release()
 
 
 func _end_beam() -> void:
@@ -595,20 +653,34 @@ func _end_beam() -> void:
 	beam_on = false
 	_beam_held = false
 	player.charging = false
-	if is_instance_valid(_beam_fx):
-		_beam_fx.release()
+	for fx in [_beam_fx, _beam_fx_back]:
+		if is_instance_valid(fx):
+			fx.release()
 	_beam_fx = null
+	_beam_fx_back = null
 	_set_cooldown("kamehameha", 1.0)
 
 
-func _update_beam_fx(origin: Vector2, f: float, a: float, length: float, height: float) -> void:
-	if not is_instance_valid(_beam_fx):
+func _new_beam_fx() -> Node2D:
+	var cols: Array = SkillData.kame_colors(_beam_tier)
+	var fx := BeamFx.new()
+	fx.hold = true
+	fx.set_meta("shooter", player.get_instance_id())
+	fx.tier = _beam_tier
+	fx.color = cols[0]
+	fx.core = cols[1]
+	GameFeel.fx_root.add_child(fx)
+	return fx
+
+
+func _update_beam_fx(fx: Node2D, origin: Vector2, f: float, a: float, length: float, height: float) -> void:
+	if not is_instance_valid(fx):
 		return
-	_beam_fx.position = origin
-	_beam_fx.facing = f
-	_beam_fx.rotation = -a * f
-	_beam_fx.length = length
-	_beam_fx.height = height
+	fx.position = origin
+	fx.facing = f
+	fx.rotation = -a * f
+	fx.length = length
+	fx.height = height
 
 
 ## Partner sees the beam: a short-lived copy, refreshed while it lasts.
@@ -619,8 +691,9 @@ func _send_beam(origin: Vector2, f: float, a: float, length: float, height: floa
 		"t": _beam_tier, "l": 0.2 if quiet else BeamFx.LIFE, "q": quiet})
 
 
-## Damage every enemy inside a beam (energy damage).
-func _beam_hits(origin: Vector2, f: float, angle: float, length: float, height: float, dmg: float, push: float) -> void:
+## Damage every enemy inside a beam (energy damage). burn = damage per second
+## of the fire it leaves on them.
+func _beam_hits(origin: Vector2, f: float, angle: float, length: float, height: float, dmg: float, push: float, burn := 0.0) -> void:
 	var d := aim_dir(f, angle)
 	for e in alive_enemies():
 		# Distance of the enemy's hurtbox from the beam's center line.
@@ -633,6 +706,8 @@ func _beam_hits(origin: Vector2, f: float, angle: float, length: float, height: 
 		if along >= -reach and along <= length + reach and side <= height * 0.5 + across:
 			var kb := d * push + Vector2(0, -push * 0.375 * cos(angle))
 			player.deal_damage(e, dmg, kb, "skill", false, "energy")
+			if burn > 0.0 and e.has_method("apply_burn"):
+				e.apply_burn(burn, 2.5)
 
 
 ## Instant beam (fusion cores): one hit, then fades.
@@ -672,8 +747,9 @@ func _projectile(style: String, pos: Vector2, vel: Vector2, dmg: float, pierce: 
 	return p
 
 
-## Area damage around `center`, pushing enemies outward.
-func explode(center: Vector2, radius: float, dmg: float, color: Color, push := 450.0) -> void:
+## Area damage around `center`, pushing enemies outward. soft = frequent small
+## waves: no explosion sound, hardly any shake.
+func explode(center: Vector2, radius: float, dmg: float, color: Color, push := 450.0, soft := false) -> void:
 	if player.is_clone:
 		GameFeel.quiet += 1
 	var r := radius
@@ -682,16 +758,22 @@ func explode(center: Vector2, radius: float, dmg: float, color: Color, push := 4
 		if c.distance_to(center) <= r + 20.0:
 			var dir: float = signf(c.x - center.x) if c.x != center.x else player.facing
 			player.deal_damage(e, dmg, Vector2(dir * push, -220.0), "skill")
-	Sfx.play("explosion")
+	if not soft:
+		Sfx.play("explosion")
 	var ring := RingFx.new()
 	ring.position = center
 	ring.radius = r
 	ring.color = color
 	GameFeel.fx_root.add_child(ring)
-	GameFeel.shake(5.0)
+	GameFeel.shake(1.5 if soft else 5.0)
 	_send_fx({"k": "ring", "x": roundf(center.x), "y": roundf(center.y), "r": roundf(r), "c": color.to_html(false)})
 	if player.is_clone:
 		GameFeel.quiet -= 1
+
+
+func explode_later(delay: float, center: Vector2, radius: float, dmg: float, color: Color) -> void:
+	await get_tree().create_timer(delay, false).timeout
+	explode(center, radius, dmg, color)
 
 
 ## Haki-Aura (Aura-Schub + Königshaki): pressure wave around the player.
@@ -699,7 +781,8 @@ func explode(center: Vector2, radius: float, dmg: float, color: Color, push := 4
 ## radius, stun, bonus damage on weak enemies, and finally "Ausschalten":
 ## enemies below a growing HP share are knocked out at once. At high
 ## mastery that is every enemy on screen.
-func _haoshoku(s: Dictionary, mult := 1.0) -> void:
+## echo = the weaker second wave (Nachbeben): trains nothing, no third wave.
+func _haoshoku(s: Dictionary, mult := 1.0, echo := false) -> void:
 	var center: Vector2 = player.global_position + Vector2(0, -44)
 	var lvl := GameState.prof_level("haoshoku")
 	var radius := SkillData.haki_radius(lvl)
@@ -714,6 +797,10 @@ func _haoshoku(s: Dictionary, mult := 1.0) -> void:
 		var dir: float = signf(c.x - center.x) if c.x != center.x else player.facing
 		var kb := Vector2(dir * (120.0 if boss else 520.0), -200.0)
 		e.stunned = maxf(e.stunned, SkillData.haki_stun(lvl, boss))
+		if GameState.has_perk("haoshoku", "fear"):
+			e.slowed = maxf(e.slowed, 3.0)
+		if GameState.has_perk("haoshoku", "breaker"):
+			e.guard_broken = maxf(e.guard_broken, 3.0)
 		if e.hp <= e.max_hp * SkillData.haki_execute(lvl, boss):
 			# Knocked out: ignores block and armor.
 			knocked += 1
@@ -730,9 +817,17 @@ func _haoshoku(s: Dictionary, mult := 1.0) -> void:
 	for p in get_tree().get_nodes_in_group("enemy_projectiles"):
 		if p.global_position.distance_to(center) < radius + 40.0:
 			p.reflect()
-	player._iframes = maxf(player._iframes, 0.3)
-	# Mastery grows faster the more enemies the wave catches.
-	player.train("haoshoku", mini(hits, 6))
+	player._iframes = maxf(player._iframes, 1.0 if GameState.has_perk("haoshoku", "ward") else 0.3)
+	if GameState.has_perk("haoshoku", "drain"):
+		player.add_energy(3.0 * hits)
+		player.add_overdrive(2.0 * hits)
+	if GameState.has_perk("haoshoku", "heal"):
+		player.heal(player.stats.max_hp * 0.01 * mini(hits, 10))
+	if not echo:
+		# Mastery grows faster the more enemies the wave catches.
+		player.train("haoshoku", mini(hits, 6))
+		if GameState.has_perk("haoshoku", "echo"):
+			get_tree().create_timer(0.5, false).timeout.connect(_haki_echo.bind(s, mult * 0.5))
 	var ring := RingFx.new()
 	ring.position = center
 	ring.radius = radius
@@ -748,6 +843,11 @@ func _haoshoku(s: Dictionary, mult := 1.0) -> void:
 	GameFeel.shake(8.0 + minf(lvl * 0.3, 8.0))
 	GameFeel.hitstop(0.08 if knocked > 0 else 0.05)
 	Sfx.play("aura", 0.6)
+
+
+func _haki_echo(s: Dictionary, mult: float) -> void:
+	if player.is_alive():
+		_haoshoku(s, mult, true)
 
 
 # ---------------------------------------------------------------------------
@@ -1031,6 +1131,18 @@ func _tick_mode(delta: float) -> void:
 			var n := int(_ssj_xp)
 			_ssj_xp -= n
 			player.train("super_saiyan", n)
+		if ssj_stage <= 2 and GameState.has_perk("super_saiyan", "calm"):
+			drain *= 0.7
+		if GameState.has_perk("super_saiyan", "aura"):
+			_ssj_aura_tick -= delta
+			if _ssj_aura_tick <= 0.0:
+				_ssj_aura_tick = 0.5
+				var burn_dmg: float = 5.0 * ssj_stage * GameState.prof_mult("super_saiyan") * player.stat("damage_mult")
+				for e in alive_enemies():
+					if e.global_position.distance_to(player.global_position) < 140.0:
+						e.take_hit(maxi(1, int(round(burn_dmg))), Vector2.ZERO, false)
+	if GameState.has_perk("energy_mastery", "master"):
+		drain *= 0.7
 	mode_time -= delta * drain
 	player.overdrive = 100.0 * clampf(mode_time / mode_duration, 0.0, 1.0)
 	# Sage: nature energy slows nearby enemies and heals you.
@@ -1059,13 +1171,50 @@ func on_swing(index: int) -> void:
 		var f: float = player.facing
 		var dmg := (10.0 + index * 4.0) * GameState.prof_mult(GameState.style)
 		_projectile("bankai_wave", player.global_position + Vector2(f * 40.0, -50.0), Vector2(f * 900.0, 0), dmg, true, 0.5)
+	elif not player.is_fist():
+		# Klingenwelle / Klingensturm (Schwertkampf mastery).
+		var last: bool = index == PlayerData.COMBO.size() - 1
+		if GameState.has_perk("sword", "wave_all") or (last and GameState.has_perk("sword", "wave")):
+			var f: float = player.facing
+			var dmg := float(PlayerData.COMBO[index].damage) * 0.5 * GameState.prof_mult("sword")
+			var life := 0.7 if GameState.has_perk("sword", "master") else 0.35
+			_projectile("sword_wave", player.global_position + Vector2(f * 40.0, -50.0), Vector2(f * 900.0, 0), dmg, true, life)
+	if player.is_fist() and index == PlayerData.FIST_COMBO.size() - 1 and GameState.has_perk("fist", "cannon"):
+		var f: float = player.facing
+		_projectile("air_ball", player.global_position + Vector2(f * 40.0, -50.0), Vector2(f * 850.0, 0), 20.0 * GameState.prof_mult("fist"), true, 0.6)
 
 
-## Called by the player for every melee hit that lands.
-func on_melee_hit(target: Node, finisher: bool) -> void:
-	if has_mode("gear") and finisher and is_instance_valid(target):
+## Called by the player for every melee hit that lands. dmg = damage dealt,
+## first = first enemy hit by this swing.
+func on_melee_hit(target: Node, finisher: bool, dmg: int, first: bool) -> void:
+	if not is_instance_valid(target):
+		return
+	var at: Vector2 = target.global_position + Vector2(0, -40)
+	var style_mult := GameState.prof_mult(GameState.style)
+	if has_mode("gear") and finisher:
 		# Gear: the finisher sends a shockwave through the crowd.
-		explode(target.global_position + Vector2(0, -40), 130.0, 18.0 * GameState.prof_mult(GameState.style), Color(1.0, 0.45, 0.55), 600.0)
+		explode(at, 130.0, 18.0 * style_mult, Color(1.0, 0.45, 0.55), 600.0)
+	if player.is_fist():
+		if finisher and "stunned" in target and GameState.has_perk("fist", "stun"):
+			target.stunned = maxf(target.stunned, 1.0)
+		if first and (GameState.has_perk("fist", "master") or (finisher and GameState.has_perk("fist", "shock"))):
+			explode(at, 100.0, 10.0 * style_mult, Color(1.0, 0.75, 0.4), 300.0, true)
+		return
+	if not "ai" in target or target.ai == target.AI.DEAD:
+		return
+	if GameState.has_perk("sword", "execute") and target.type_key != "boss" and target.hp <= target.max_hp * 0.15:
+		GameFeel.text_popup(target.global_position + Vector2(0, -target.data.size.y - 30), "GNADENSTOSS", Color(1.0, 0.4, 0.4))
+		target.take_hit(int(ceil(target.hp / 0.7)) + 1, Vector2(player.facing * 300.0, -200.0), true)
+	elif GameState.has_perk("sword", "double"):
+		player._delayed_extra_hit(target, dmg * 0.35, Vector2.ZERO)
+
+
+## Called for every enemy killed while this player is in the stage.
+func on_kill() -> void:
+	if GameState.has_perk("energy_mastery", "kill_energy"):
+		player.add_energy(5.0)
+	if ssj_stage > 0 and GameState.has_perk("super_saiyan", "frenzy"):
+		mode_time = minf(mode_time + 0.6, mode_duration)
 
 
 # ---------------------------------------------------------------------------
