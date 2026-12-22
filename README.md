@@ -30,7 +30,7 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 | Im Skillbaum | 1/2/3 = Tabs, Pfeile, Enter/J = lernen, E = Evolution auf U | Tabs und Knoten antippen |
 | Pause | Esc | II oben rechts |
 | Ton an/aus | T | im Pausemenü |
-| Neuer Run (Baum bleibt) | R | im Pausemenü |
+| Neuer Run (Baum bleibt, fragt vorher nach) | R | im Pausemenü |
 
 ### Controller
 
@@ -126,6 +126,14 @@ oben, der Hintergrund sinkt mit Parallaxe ab, Flieger steigen mit. Jede Region h
 Requisiten (Laternen, Kisten und Fässer, Urnen und Banner, Steinlaternen und Bambus,
 Säulenreste und Leerenkristalle), Gras am Boden, Wurzeln, Ketten oder Kristalle unter
 schwebenden Plattformen und eigene Partikel (Glut, Nieselregen, Staub, Blätter, Leerenfunken).
+
+## Spielstand
+
+`scripts/core/save_file.gd` schreibt den Spielstand mit Prüfsumme erst neben den alten und
+behält den vorigen als `save.cfg.bak`. Ist die Datei beschädigt, lädt das Spiel die Sicherung
+und sagt es im Titelbild. Über „Spielstand mitnehmen“ (Titelbild und Pausenmenü) lässt sich
+der Stand als Code kopieren und auf einem anderen Gerät einfügen. Neue Werte in
+`GameState.to_config()` wandern von selbst mit.
 
 ## Soundeffekte
 
