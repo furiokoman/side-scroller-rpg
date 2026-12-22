@@ -1,5 +1,7 @@
 class_name EnemyData
-## Enemy stats and stage layout. Balance here, not in the AI code.
+## Enemy stats, which types fight in which stage, and how a wave is put
+## together. Balance here, not in the AI code. (Regions, titles and the
+## layout of a stage are in data/stage_data.gd.)
 ##
 ##   ai        : "melee" (walk up and hit), "ranged" (keep distance, shoot)
 ##   poise     : damage an enemy can take before it flinches (0 = flinches
@@ -441,90 +443,6 @@ static func enemy_level(stage: int, elite := false, boss := false) -> int:
 	var l := LEVEL_PER_STAGE * mini(stage, 25) + LEVEL_PER_STAGE_LATE * maxi(stage - 25, 0)
 	return int(l) + (LEVEL_ELITE if elite else 0) + (LEVEL_BOSS if boss else 0)
 
-## Linear stage: when the player reaches `at` (px), an arena locks around that
-## point and the wave spawns. side: "right", "left" or "both" (alternating).
-const STAGE := {
-	"length": 5600.0,
-	"waves": [
-		{"at": 900.0, "side": "right", "enemies": ["grunt", "grunt", "grunt"]},
-		{"at": 1900.0, "side": "both", "enemies": ["grunt", "archer", "grunt", "archer"]},
-		{"at": 2900.0, "side": "both", "enemies": ["brute", "grunt", "flyer", "archer"]},
-		{"at": 3900.0, "side": "both", "enemies": ["archer", "shield", "brute", "grunt", "flyer", "grunt"]},
-	],
-	"boss_at": 4900.0,
-}
-
-
-## Story regions (docs/STORY.md), one per stage, cycling every 5 stages.
-## Look and favorite enemies per region. The story text of each chapter is
-## in data/story_data.gd, the bosses are in data/boss_data.gd.
-## Palette index matches parallax_background.gd PALETTES.
-const THEMES := [
-	{"name": "Ascheheim", "skyline": "roofs",
-	 "enemy_tint": Color(0.5, 0.2, 0.3), "favored": ["grunt", "archer", "shaman"],
-	 "ground": Color(0.16, 0.12, 0.14), "edge": Color(0.45, 0.32, 0.3), "boss_tint": Color(1, 1, 1),},
-	{"name": "Nebelhafen", "skyline": "masts",
-	 "enemy_tint": Color(0.3, 0.45, 0.7), "favored": ["brute", "bomber", "shield", "lancer"],
-	 "ground": Color(0.1, 0.13, 0.17), "edge": Color(0.35, 0.45, 0.5), "boss_tint": Color(0.6, 0.85, 1.0),},
-	{"name": "Sonnenfeste", "skyline": "towers",
-	 "enemy_tint": Color(0.7, 0.5, 0.25), "favored": ["charger", "golem", "flyer", "shield"],
-	 "ground": Color(0.3, 0.2, 0.12), "edge": Color(0.75, 0.55, 0.3), "boss_tint": Color(1.0, 0.8, 0.45),},
-	{"name": "Waldtempel", "skyline": "pines",
-	 "enemy_tint": Color(0.25, 0.45, 0.3), "favored": ["assassin", "leaper", "wisp", "archer"],
-	 "ground": Color(0.1, 0.14, 0.1), "edge": Color(0.35, 0.5, 0.3), "boss_tint": Color(0.6, 1.0, 0.6),},
-	{"name": "Himmelsriss", "skyline": "ruins",
-	 "enemy_tint": Color(0.45, 0.3, 0.75), "favored": ["leaper", "wisp", "shaman", "golem", "assassin"],
-	 "ground": Color(0.1, 0.08, 0.16), "edge": Color(0.55, 0.4, 0.85), "boss_tint": Color(0.8, 0.6, 1.0),},
-]
-
-## Story cycle (1 = stages 1-5, 2 = 6-10, ...). One cycle is one act of
-## the story (StoryData).
-static func cycle(stage: int) -> int:
-	return (maxi(stage, 1) - 1) / THEMES.size() + 1
-
-
-static func region(stage: int) -> int:
-	return (maxi(stage, 1) - 1) % THEMES.size()
-
-
-## Short form for the HUD and the stage picker: "Akt II · Ascheheim",
-## in the endless epilogue "3. Wacht · Ascheheim".
-static func stage_title(stage: int) -> String:
-	return "%s · %s" % [StoryData.act_short(stage), theme(stage).name]
-
-
-## Headline of the chapter card: "Akt II · Die Echos · Ascheheim".
-static func chapter_title(stage: int) -> String:
-	return "%s · %s" % [StoryData.act_title(stage), theme(stage).name]
-
-
-## The story texts live in StoryData; these stay as the one place the game
-## asks, so the callers don't care where the text comes from.
-static func boss_name(stage: int) -> String:
-	return StoryData.boss_name(stage)
-
-
-static func boss_title(stage: int) -> String:
-	return StoryData.boss_title(stage)
-
-
-static func boss_line(stage: int) -> String:
-	return StoryData.boss_line(stage)
-
-
-## Lines of the chapter card.
-static func story_intro(stage: int) -> Array:
-	return StoryData.intro(stage)
-
-
-static func wave_line(stage: int, wave_index: int, total := 0) -> String:
-	return StoryData.wave_line(stage, wave_index, total)
-
-
-## Line under "STAGE N GESCHAFFT".
-static func victory_line(stage: int) -> String:
-	return StoryData.victory_line(stage)
-
 
 ## The first four stages bring in the basic types, a few per stage.
 const UNLOCKS := {
@@ -563,8 +481,8 @@ static func returning_types(stage: int) -> Array:
 	for s: int in STAGE_OWN:
 		if s >= stage and stage <= LAST_STORY_STAGE:
 			continue
-		var same_region := region(s) == region(stage)
-		var same_act := cycle(s) == cycle(stage) and stage <= LAST_STORY_STAGE
+		var same_region := StageData.region(s) == StageData.region(stage)
+		var same_act := StageData.cycle(s) == StageData.cycle(stage) and stage <= LAST_STORY_STAGE
 		if same_region or same_act:
 			out.append(STAGE_OWN[s])
 	if stage > LAST_STORY_STAGE:
@@ -590,7 +508,7 @@ static func enemy_pool(stage: int) -> Array:
 				pool += UNLOCKS[s]
 		return pool
 	pool = ["grunt"]
-	for key: String in theme(stage).favored + StoryData.act_favored(stage):
+	for key: String in StageData.theme(stage).favored + StoryData.act_favored(stage):
 		if not pool.has(key):
 			pool.append(key)
 	for key: String in returning_types(stage):
@@ -625,7 +543,7 @@ static func elite_affixes(stage: int) -> Array:
 ## Tint of the normal enemies: the region's color, but pale for the echoes
 ## of act II and dark violet for the void's creatures of act IV.
 static func enemy_tint(stage: int) -> Color:
-	var c: Color = theme(stage).get("enemy_tint", Color(0, 0, 0, 0))
+	var c: Color = StageData.theme(stage).get("enemy_tint", Color(0, 0, 0, 0))
 	match StoryData.act(stage):
 		2:
 			return c.lerp(Color(0.85, 0.9, 1.0), 0.6)
@@ -665,38 +583,14 @@ static func _fits_wave(enemies: Array, key: String, wave_index: int, favored: Ar
 	return same < cap and not (heavy and heavies >= MAX_HEAVY)
 
 
-static func theme(stage: int) -> Dictionary:
-	return THEMES[(stage - 1) % THEMES.size()]
-
-
-## Layout of a stage: the map (MapGen: ground, platforms, arenas, boss
-## arena) plus the waves that are fought in its arenas. Same stage = same
-## layout.
-static func layout(stage: int) -> Dictionary:
-	var m: Dictionary = MapGen.build(stage)
-	if m.has("waves"):
-		return m
-	var rng := RandomNumberGenerator.new()
-	rng.seed = stage * 7919 + 17
-	var waves: Array
-	if stage <= 1:
-		waves = STAGE.waves.duplicate(true)
-	else:
-		waves = _waves(stage, m.arenas.size(), rng)
-	for i in waves.size():
-		waves[i].at = float(m.arenas[i].x)
-	m.waves = waves
-	return m
-
-
 ## Waves follow the story: every wave is led by the enemies its wave line
 ## talks about (StoryData.wave_cast), the rest comes from the pool with the
 ## region's and the act's favorites showing up more often.
-static func _waves(stage: int, wave_count: int, rng: RandomNumberGenerator) -> Array:
-	var waves := []
+static func waves(stage: int, wave_count: int, rng: RandomNumberGenerator) -> Array:
+	var out := []
 	var pool := enemy_pool(stage)
 	var own := own_type(stage)
-	var favored: Array = theme(stage).favored + StoryData.act_favored(stage)
+	var favored: Array = StageData.theme(stage).favored + StoryData.act_favored(stage)
 	# What the picker reaches for more often: the region's cast, the
 	# stage's new type (twice) and the types that return here.
 	var likes: Array = favored.duplicate()
@@ -738,5 +632,5 @@ static func _waves(stage: int, wave_count: int, rng: RandomNumberGenerator) -> A
 					break
 			enemies.append(key)
 		var side: String = "right" if i == 0 else ["both", "both", "left", "right"][rng.randi() % 4]
-		waves.append({"at": 0.0, "side": side, "enemies": enemies})
-	return waves
+		out.append({"at": 0.0, "side": side, "enemies": enemies})
+	return out

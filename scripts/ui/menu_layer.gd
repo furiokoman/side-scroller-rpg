@@ -329,7 +329,7 @@ func _control_rows(touch: bool) -> Array:
 	var add := func(actions: Array, touch_label: String, title: String, desc: String) -> void:
 		var caps: Array = [touch_label] if touch else GameInput.key_names(actions).slice(0, 4)   # room for 4 keys
 		rows.append([caps, title, desc])
-	var can_fly := GameState.prof_level("flight") >= SkillData.FLIGHT_LEVEL
+	var can_fly := GameState.prof_level("flight") >= MasteryData.FLIGHT_LEVEL
 	add.call(["move_left", "move_right"], "<  >", "Laufen", "Links und rechts")
 	add.call(["jump"], "JUMP", "Springen", "Länger drücken = höher, in der Luft nochmal")
 	add.call(["fly_down"], "↓", "Herunterfallen", "Auf einer Plattform drücken")
@@ -361,7 +361,7 @@ func _control_rows(touch: bool) -> Array:
 		var ud := "Verwandeln, wenn der Balken voll ist"
 		if "super_saiyan" in SkillData.evo_parts(GameState.evolution):
 			ud = "Verwandeln, im Modus halten = abschalten"
-			if SkillData.ssj_max_stage(GameState.prof_level("super_saiyan")) > 1:
+			if MasteryData.ssj_max_stage(GameState.prof_level("super_saiyan")) > 1:
 				ud = "Halten = Stufe wählen, im Modus: abschalten"
 		add.call(["ultimate"], "U", "Evolution", ud)
 

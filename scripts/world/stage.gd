@@ -1,8 +1,8 @@
 extends Node2D
 ## Builds the level geometry from data and draws it procedurally.
-## Every stage has its own layout and look (see EnemyData.layout / THEMES).
+## Every stage has its own layout and look (see StageData.layout / THEMES).
 
-## The map comes from MapGen (through EnemyData.layout): ground pieces at
+## The map comes from MapGen (through StageData.layout): ground pieces at
 ## changing heights with pits between them, and one-way platforms. The
 ## platforms are drawn as what they are in this region: house roofs, ship
 ## decks, battlements, branches, floating rock.
@@ -28,14 +28,14 @@ var _warped := false
 
 
 func _ready() -> void:
-	var lay := EnemyData.layout(GameState.stage)
+	var lay := StageData.layout(GameState.stage)
 	MapGen.current = lay
 	length = lay.length
 	platforms = lay.platforms
 	_kinds = lay.kinds
 	_ground = lay.ground
 	_bottom = float(lay.bottom)
-	_theme = EnemyData.theme(GameState.stage)
+	_theme = StageData.theme(GameState.stage)
 	for g: Dictionary in _ground:
 		_add_solid(Rect2(g.x0, g.y, g.x1 - g.x0, _bottom + 400.0 - float(g.y)))
 	_add_solid(Rect2(-200, -3000, 200, 3000 + _bottom + 400.0))    # left wall

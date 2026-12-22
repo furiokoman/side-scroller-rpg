@@ -460,7 +460,7 @@ func _draw_detail(r: Rect2) -> void:
 	elif not GameState.prof_ok(u):
 		var parts := []
 		for d: String in u.prof:
-			parts.append("%s %d" % [SkillData.discipline_name(d), int(u.prof[d])])
+			parts.append("%s %d" % [MasteryData.discipline_name(d), int(u.prof[d])])
 		status = "Braucht Meisterung: " + ", ".join(parts)
 	elif GameState.skill_points <= 0:
 		status = "Keine Skillpunkte: Gegner besiegen und leveln"
@@ -542,8 +542,8 @@ func _draw_skill_tree(tree_id: String, area: Rect2) -> void:
 func _prof_color(id: String) -> Color:
 	if SkillData.STYLES.has(id):
 		return SkillData.STYLES[id].color
-	if SkillData.EXTRA_DISCIPLINES.has(id):
-		return SkillData.EXTRA_DISCIPLINES[id].color
+	if MasteryData.EXTRA_DISCIPLINES.has(id):
+		return MasteryData.EXTRA_DISCIPLINES[id].color
 	for b: Array in SkillData.SKILL_BUTTONS:
 		if b[1] == id:
 			return SkillData.PATHS[b[2]].color
@@ -551,12 +551,12 @@ func _prof_color(id: String) -> Color:
 
 
 func _can_fly() -> bool:
-	return GameState.prof_level("flight") >= SkillData.FLIGHT_LEVEL
+	return GameState.prof_level("flight") >= MasteryData.FLIGHT_LEVEL
 
 
 ## Current numbers of a mastery in one line.
 func _prof_line(id: String, lvl: int) -> String:
-	var effect := SkillData.prof_effect(id, lvl, _can_fly())
+	var effect := MasteryData.prof_effect(id, lvl, _can_fly())
 	if id in ["flight", "energy_mastery", "super_saiyan"]:
 		return effect
 	return "+%d %% Schaden  ·  %s" % [int(round((GameState.prof_mult(id) - 1.0) * 100.0)), effect]
@@ -581,7 +581,7 @@ func _draw_prof(area: Rect2) -> void:
 		_canvas.draw_rect(r, Color(col, 0.1 if not active_style else 0.2))
 		_canvas.draw_rect(r, Color(col, 0.5), false, 1.5)
 		var lvl := GameState.prof_level(id)
-		_str(r.position + Vector2(8, 20), SkillData.discipline_name(id, lvl) + ("  (aktiver Stil)" if active_style else ""), 16, Color.WHITE)
+		_str(r.position + Vector2(8, 20), MasteryData.discipline_name(id, lvl) + ("  (aktiver Stil)" if active_style else ""), 16, Color.WHITE)
 		var lv_w := ThemeDB.fallback_font.get_string_size("Stufe %d" % lvl, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 		_str(r.position + Vector2(r.size.x - 8 - lv_w, 20), "Stufe %d" % lvl, 16, col.lightened(0.3))
 		var bar := Rect2(r.position + Vector2(8, 27), Vector2(r.size.x - 16, 5))
@@ -605,7 +605,7 @@ func _next_unlock(id: String, lvl: int) -> String:
 
 
 func _unlock_name(id: String, u: Dictionary) -> String:
-	if id == "flight" and int(u.lvl) == SkillData.FLIGHT_LEVEL and not _can_fly():
+	if id == "flight" and int(u.lvl) == MasteryData.FLIGHT_LEVEL and not _can_fly():
 		return "???"
 	return "%s: %s" % [u.name, u.desc] if id == "clones" and u.name == "Klone können" else String(u.name)
 
@@ -617,7 +617,7 @@ func _draw_prof_detail(area: Rect2, id: String) -> void:
 	var col := _prof_color(id)
 	var back := Rect2(area.position, Vector2(110, 32))
 	_chip("prof_back", back, "Zurück", Color(1.0, 0.85, 0.35), false)
-	_str(area.position + Vector2(124, 23), "%s  ·  Stufe %d" % [SkillData.discipline_name(id, lvl), lvl], 19, col.lightened(0.4))
+	_str(area.position + Vector2(124, 23), "%s  ·  Stufe %d" % [MasteryData.discipline_name(id, lvl), lvl], 19, col.lightened(0.4))
 	_str_fit(area.position + Vector2(4, 52), _prof_line(id, lvl), 14, Color(0.85, 0.85, 0.95), area.size.x - 8.0)
 	var list: Array = MasteryData.unlocks(id, _can_fly())
 	var cols := 2

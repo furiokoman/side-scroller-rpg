@@ -1,7 +1,7 @@
 class_name StoryData
 ## All story text of the game (docs/STORY.md). Text only, no gameplay.
 ##
-## One stage = one chapter. The five regions (EnemyData.THEMES) repeat every
+## One stage = one chapter. The five regions (StageData.THEMES) repeat every
 ## five stages; each pass is one act with its own text. After the four
 ## written acts (stages 1-20) the story goes on forever as "Die Ewige Wacht".
 ##
@@ -349,7 +349,7 @@ const CASTS_ETERNAL := [
 	[["duelist", "leaper"], ["brood", "flyer"], FOUR, ["warlock", "duelist"], ["knight", "brood"], ["knight!", "warlock", "duelist"]],
 ]
 
-## Enemy types an act prefers on top of the region's own (EnemyData.THEMES
+## Enemy types an act prefers on top of the region's own (StageData.THEMES
 ## "favored"). Act III depends on whose test it is.
 const ACT_FAVORED := {
 	2: ["shield", "lancer", "archer"],

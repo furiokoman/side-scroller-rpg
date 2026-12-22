@@ -46,7 +46,7 @@ func _ready() -> void:
 		_pal = [Color(0.01, 0.0, 0.03), Color(p[1]).lerp(Color(0.35, 0.05, 0.5), 0.7).darkened(0.35),
 			Color(p[2]).lerp(Color(0.3, 0.12, 0.45), 0.6), Color(p[3]).lerp(Color(0.2, 0.07, 0.32), 0.6),
 			Color(p[4]).lerp(Color(0.04, 0.0, 0.08), 0.7), Color(p[5])]
-	_skyline = String(EnemyData.theme(GameState.stage).skyline)
+	_skyline = String(StageData.theme(GameState.stage).skyline)
 	if not SKYLINE_SPACING.has(_skyline):
 		_skyline = "rooftops"
 	_spacing[4] = SKYLINE_SPACING[_skyline]

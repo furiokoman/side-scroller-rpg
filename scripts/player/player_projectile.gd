@@ -16,7 +16,7 @@ var pierce := false
 var lifetime := 1.0
 var explode_damage := 0.0
 var tick_rate := 0.0     # > 0: multi-hit on everything it touches
-## Getsuga only: size multiplier, form (SkillData.getsuga_tier), Bankai look.
+## Getsuga only: size multiplier, form (MasteryData.getsuga_tier), Bankai look.
 var size_scale := 1.0
 var tier := 0
 var bankai := false
@@ -114,7 +114,7 @@ func _check_hits() -> void:
 ## Getsuga hitbox: the crescent's chord, a thick line across the flight
 ## direction (works for any angle, scales with size_scale).
 func _getsuga_touches(hb: Rect2) -> bool:
-	var half := SkillData.GETSUGA_BASE_HALF_HEIGHT * size_scale
+	var half := MasteryData.GETSUGA_BASE_HALF_HEIGHT * size_scale
 	var r := 15.0 * size_scale
 	var dir := velocity.normalized() if velocity != Vector2.ZERO else Vector2.RIGHT
 	var across := dir.orthogonal()
@@ -139,7 +139,7 @@ func _finish() -> void:
 func _color() -> Color:
 	match style:
 		"getsuga":
-			return SkillData.getsuga_colors(tier, bankai)[0]
+			return MasteryData.getsuga_colors(tier, bankai)[0]
 		"bankai_wave":
 			return Color(0.8, 0.05, 0.1)
 		"sword_wave":
@@ -182,10 +182,10 @@ func _draw() -> void:
 ## tier 1), a huge crescent with an outer halo and trail (tier 2). Bankai
 ## uses black-red colors with a dark edge.
 func _draw_getsuga(fade: float) -> void:
-	var cols: Array = SkillData.getsuga_colors(tier, bankai)
+	var cols: Array = MasteryData.getsuga_colors(tier, bankai)
 	var c: Color = cols[0]
 	var edge: Color = cols[1]
-	var h := SkillData.GETSUGA_BASE_HALF_HEIGHT * size_scale
+	var h := MasteryData.GETSUGA_BASE_HALF_HEIGHT * size_scale
 	var w := size_scale
 	var ang := velocity.angle() if velocity != Vector2.ZERO else 0.0
 	var tilts: Array = [0.0] if tier != 1 else [-0.5, 0.5]

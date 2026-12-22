@@ -100,7 +100,7 @@ func _process(_delta: float) -> void:
 	if player == null or player.skills == null:
 		return
 	var sk = player.skills
-	var can_fly := GameState.prof_level("flight") >= SkillData.FLIGHT_LEVEL
+	var can_fly := GameState.prof_level("flight") >= MasteryData.FLIGHT_LEVEL
 	var can_aim := can_aim_skill()
 	for b in _left:
 		if b.action == "fly_up":
@@ -114,7 +114,7 @@ func _process(_delta: float) -> void:
 			b.visible = GameState.evolution != ""
 			var label := SkillData.evo_name(GameState.evolution)
 			if sk.ssj_stage > 0:
-				label = SkillData.SSJ_STAGES[sk.ssj_stage - 1].short
+				label = MasteryData.SSJ_STAGES[sk.ssj_stage - 1].short
 			b.set_state(label, player.overdrive / 100.0, player.overdrive >= 100.0 and sk.mode == "")
 		elif a == "clones_dismiss":
 			b.visible = not player.clones.is_empty()

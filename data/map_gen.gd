@@ -45,7 +45,7 @@ const STEP := [112.0, 126.0]
 const TOWER_STEP := 128.0
 const TOWER_TOP_LIMIT := -1000.0
 
-## What each region builds with (index = region, see EnemyData.THEMES).
+## What each region builds with (index = region, see StageData.THEMES).
 ##   trans     : transitions and how often they come up
 ##   templates : arena structures and how often they come up
 ##   w / up_w  : width of a structure's base / of the levels above it

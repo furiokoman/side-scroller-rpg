@@ -53,13 +53,13 @@ func _tick_ultimate(delta: float, can_act: bool) -> void:
 		if ssj_stage < _ssj_max():
 			_begin_powerup(ssj_stage + 1, false)
 		else:
-			var msg := "Höchste Stufe" if _ssj_max() >= SkillData.SSJ_STAGES.size() else \
-				"%s ab Meisterung %d" % [SkillData.SSJ_STAGES[ssj_stage].short, SkillData.SSJ_STAGE_LEVELS[ssj_stage]]
+			var msg := "Höchste Stufe" if _ssj_max() >= MasteryData.SSJ_STAGES.size() else \
+				"%s ab Meisterung %d" % [MasteryData.SSJ_STAGES[ssj_stage].short, MasteryData.SSJ_STAGE_LEVELS[ssj_stage]]
 			GameFeel.text_popup(player.global_position + Vector2(0, -120), msg, Color(1.0, 0.9, 0.4))
 
 
 func _ssj_max() -> int:
-	return SkillData.ssj_max_stage(GameState.prof_level("super_saiyan"))
+	return MasteryData.ssj_max_stage(GameState.prof_level("super_saiyan"))
 
 
 func _can_transform(quiet: bool) -> bool:
@@ -89,7 +89,7 @@ func _begin_powerup(target: int, charging: bool) -> void:
 	powerup_t = 0.0
 	powerup_target = target
 	powerup_charging = charging
-	_powerup_len = SkillData.SSJ_STEP_TIME if mode != "" else SkillData.SSJ_POWERUP_TIME
+	_powerup_len = MasteryData.SSJ_STEP_TIME if mode != "" else MasteryData.SSJ_POWERUP_TIME
 	_scream = Sfx.play("scream", _scream_pitch(target))
 	player.charging = true
 	player.invulnerable = true
@@ -111,11 +111,11 @@ func _tick_powerup(delta: float) -> void:
 		var p: Vector2 = player.global_position + Vector2(randf_range(-70, 70), -4)
 		GameFeel.hit_spark(p, 0.6, Color(1.0, 0.9, 0.5, 0.8), 1.0)
 	if powerup_charging:
-		var reached := 1 + int(powerup_t / SkillData.SSJ_CHARGE_PER_STAGE)
+		var reached := 1 + int(powerup_t / MasteryData.SSJ_CHARGE_PER_STAGE)
 		var top := mini(reached, _ssj_max())
 		if top > powerup_target:
 			powerup_target = top
-			GameFeel.text_popup(player.global_position + Vector2(0, -130), SkillData.SSJ_STAGES[top - 1].short, Color(1.0, 0.9, 0.3))
+			GameFeel.text_popup(player.global_position + Vector2(0, -130), MasteryData.SSJ_STAGES[top - 1].short, Color(1.0, 0.9, 0.3))
 			GameFeel.shake(10.0)
 			GameInput.vibrate(60)
 		if not player.inp.is_action_pressed("ultimate") and powerup_t >= 0.25:
@@ -140,7 +140,7 @@ func _finish_powerup() -> void:
 
 
 func _set_ssj_stage(stage: int) -> void:
-	ssj_stage = clampi(stage, 1, SkillData.SSJ_STAGES.size())
+	ssj_stage = clampi(stage, 1, MasteryData.SSJ_STAGES.size())
 	var col: Color = SkillData.MODES.super_saiyan.color
 	explode(player.global_position + Vector2(0, -44), 160.0 + 40.0 * ssj_stage, 14.0 * ssj_stage, col, 650.0)
 	GameFeel.shake(10.0 + 4.0 * ssj_stage)
@@ -156,7 +156,7 @@ func mode_name() -> String:
 	var names := []
 	for m: String in modes:
 		if m == "super_saiyan" and ssj_stage > 0:
-			names.append(SkillData.SSJ_STAGES[ssj_stage - 1].name)
+			names.append(MasteryData.SSJ_STAGES[ssj_stage - 1].name)
 		else:
 			names.append(SkillData.MODES[m].name)
 	return " × ".join(names)
@@ -177,7 +177,7 @@ func _try_ultimate(ssj := 1) -> void:
 	for m: String in modes:
 		var d := float(SkillData.MODES[m].duration)
 		if m == "super_saiyan":
-			d = SkillData.ssj_duration(GameState.prof_level("super_saiyan"))
+			d = MasteryData.ssj_duration(GameState.prof_level("super_saiyan"))
 		dur = maxf(dur, d)
 		col += SkillData.MODES[m].color / modes.size()
 	mode_duration = dur
@@ -192,7 +192,7 @@ func _try_ultimate(ssj := 1) -> void:
 				player.shield = 60.0
 			"super_saiyan":
 				player.energy = player.stats.max_energy
-				player.train("super_saiyan", SkillData.SSJ_XP_TRANSFORM)
+				player.train("super_saiyan", MasteryData.SSJ_XP_TRANSFORM)
 	player.refresh_stats()
 	Sfx.play("aura", 1.0)
 	if not player.is_clone:
@@ -227,9 +227,9 @@ func _tick_mode(delta: float) -> void:
 	# Higher SSJ stages burn through the time faster.
 	var drain := 1.0
 	if has_mode("super_saiyan") and ssj_stage > 0:
-		drain = float(SkillData.SSJ_STAGES[ssj_stage - 1].drain)
+		drain = float(MasteryData.SSJ_STAGES[ssj_stage - 1].drain)
 		# Mastery grows with every second spent transformed (more in higher stages).
-		_ssj_xp += delta * SkillData.SSJ_XP_PER_SEC * ssj_stage
+		_ssj_xp += delta * MasteryData.SSJ_XP_PER_SEC * ssj_stage
 		if _ssj_xp >= 1.0:
 			var n := int(_ssj_xp)
 			_ssj_xp -= n

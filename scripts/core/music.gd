@@ -14,7 +14,7 @@ extends Node
 ## menu, skill tree).
 
 const DIR := "res://assets/music/"
-## One track per stage theme, same order as EnemyData.THEMES.
+## One track per stage theme, same order as StageData.THEMES.
 const STAGE_TRACKS := ["village", "harbor", "desert", "forest", "rift"]
 
 ## Music sits under the sound effects.

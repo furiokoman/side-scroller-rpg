@@ -36,9 +36,10 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 
 ```
 data/player_data.gd        Alle Spieler-Werte + Kombo-Daten (Balancing hier)
-data/skill_data.gd         Pfade, Skills, Skillbaum-Knoten, Evolutionen, Fusionen (neue Fähigkeiten hier eintragen)
-data/mastery_data.gd       Was jede Meisterung auf dem Weg zu Stufe 100 freischaltet
-data/enemy_data.gd         Gegnerwerte, Regionen, welche Gegner in welcher Stage auftreten, Wellen
+data/skill_data.gd         Pfade, Skills, Skillbaum-Knoten, Rasengan-Elemente, Evolutionen, Fusionskerne (neue Knoten hier eintragen)
+data/mastery_data.gd       Meisterungen: was sie freischalten, die XP-Kurve und was jede Stufe bewirkt
+data/enemy_data.gd         Gegnerwerte, welche Gegner in welcher Stage auftreten, Aufbau der Wellen
+data/stage_data.gd         Regionen, Titel und Aufbau einer Stage (Map plus Wellen)
 data/boss_data.gd          Die 25 Bosse: Körper, Verhalten, Lebensleisten, Angriffe
 data/story_data.gd         Alle Story-Texte (Kapitelkarten, Wellenzeilen, Erinnerungssplitter)
 data/map_gen.gd            Map-Generator: baut jede Stage aus ihrer Nummer (siehe docs/MAPS.md)
@@ -164,7 +165,7 @@ weiter. Stufe L kostet 12 + 2L XP (`prof_xp_for`, bis 100 zusammen 11100), jeder
 x1,3 (`PROF_XP_GAIN`): an diesen beiden Werten dreht man das Tempo. Die Fähigkeiten stehen in
 `data/mastery_data.gd` (`MasteryData.PERKS`), im Code fragt man sie mit
 `GameState.has_perk(meisterung, schlüssel)` ab. Wachstumswerte zählen in **Schritten** zu 5 Stufen
-(`SkillData.steps`): „+4 % pro Schritt“ = +0,8 % pro Stufe. Alte Spielstände (Version 1) werden beim
+(`MasteryData.steps`): „+4 % pro Schritt“ = +0,8 % pro Stufe. Alte Spielstände (Version 1) werden beim
 Laden umgerechnet: eine alte Stufe = fünf neue, nichts Freigeschaltetes geht verloren.
 Im Tab „Meisterung“ zeigt ein Tippen auf eine Meisterung, was sie schon freigeschaltet hat und was als
 Nächstes kommt. Manche Skills erscheinen erst ab einer Meisterungsstufe im Baum
@@ -172,7 +173,7 @@ Nächstes kommt. Manche Skills erscheinen erst ab einer Meisterungsstufe im Baum
 Faustkampf 5, Bankai ab Schwertkampf 50, Sage-Modus ab Energieniveau 30).
 Schattendoppelgänger stehen nicht im Baum: sie sind ab Energieniveau 15 automatisch da
 (Feld `unlock` in `SkillData.SKILLS`). Schwertkampf macht Schwerthiebe pro Schritt 5 % schneller
-(bis +100 %, `SkillData.sword_speed_bonus`).
+(bis +100 %, `MasteryData.sword_speed_bonus`).
 Der Baum zeigt nur, was du gerade erwerben kannst.
 
 **Energieniveau** (`energy_mastery`) wächst mit verbrauchter Energie (1 XP pro 10 Energie, nicht

@@ -7,7 +7,7 @@ extends Node
 ## can: combo, jump, dash, skills, fusions, Evolution.
 ##
 ## What it may use and how clever it is grows with the clone mastery
-## (SkillData.CLONE_ABILITIES, SkillData.clone_smarts):
+## (MasteryData.CLONE_ABILITIES, MasteryData.clone_smarts):
 ##   dumb (low level): slow reactions, runs at the nearest enemy, single hits,
 ##     sometimes stands around.
 ##   clever (high level): reacts fast, spreads over the enemies, helps where
@@ -73,11 +73,11 @@ func _ready() -> void:
 
 func _refresh_level() -> void:
 	lvl = GameState.prof_level("clones")
-	smarts = SkillData.clone_smarts(lvl)
+	smarts = MasteryData.clone_smarts(lvl)
 
 
 func _can(ability: String) -> bool:
-	return SkillData.clone_can(lvl, ability)
+	return MasteryData.clone_can(lvl, ability)
 
 
 func _physics_process(delta: float) -> void:
@@ -285,7 +285,7 @@ func _face(e) -> void:
 ## Up to a higher target / down to a lower one: jump, air jump, fly.
 func _vertical(dy: float, adx: float, want_fly: bool) -> void:
 	_fly = 0.0
-	var can_fly: bool = _can("fusion") and GameState.prof_level("flight") >= SkillData.FLIGHT_LEVEL
+	var can_fly: bool = _can("fusion") and GameState.prof_level("flight") >= MasteryData.FLIGHT_LEVEL
 	if can_fly and (dy < -170.0 or (want_fly and dy < -40.0)) and adx < 320.0:
 		_fly = -1.0
 		return
@@ -363,7 +363,7 @@ func _skills() -> Array:
 	for b: Array in SkillData.SKILL_BUTTONS:
 		if b[1] != "clones" and GameState.has_skill(b[1]):
 			out.append(b)
-	return out.slice(0, SkillData.clone_skill_slots(lvl))
+	return out.slice(0, MasteryData.clone_skill_slots(lvl))
 
 
 func _ready_to(key: String) -> bool:

@@ -28,6 +28,7 @@ var _godmode := false
 var _gs: Node
 var _skill_data: GDScript
 var _enemy_data: GDScript
+var _stage_data: GDScript
 var _mastery_data: GDScript
 
 
@@ -42,6 +43,7 @@ func _run() -> void:
 	_gs = root.get_node("GameState")
 	_skill_data = load("res://data/skill_data.gd")
 	_enemy_data = load("res://data/enemy_data.gd")
+	_stage_data = load("res://data/stage_data.gd")
 	_mastery_data = load("res://data/mastery_data.gd")
 	root.get_node("Sfx").muted = true
 
@@ -109,7 +111,7 @@ func _all_enemies() -> void:
 	var main := await _load_stage(7)
 	_godmode = true
 	var director: Node = main.director
-	var lay: Dictionary = _enemy_data.layout(7)
+	var lay: Dictionary = _stage_data.layout(7)
 	main.player.global_position.x = float(lay.waves[0].at) + 10.0
 	await _frames(10)
 	director._spawn_queue.clear()
@@ -147,7 +149,7 @@ func _all_skills() -> void:
 	var main := await _load_stage(3)
 	_godmode = true
 	var director: Node = main.director
-	var lay: Dictionary = _enemy_data.layout(3)
+	var lay: Dictionary = _stage_data.layout(3)
 	main.player.global_position.x = float(lay.waves[0].at) + 10.0
 	await _frames(10)
 	for style: String in _skill_data.STYLES:
@@ -227,7 +229,7 @@ func _boss(stage: int) -> void:
 	var main := await _load_stage(stage)
 	_godmode = true
 	var director: Node = main.director
-	var lay: Dictionary = _enemy_data.layout(stage)
+	var lay: Dictionary = _stage_data.layout(stage)
 	check(not (lay.waves as Array).is_empty(), "stage %d has waves" % stage)
 	# The last wave, as the map generator planned it.
 	director._next_wave = lay.waves.size() - 1
@@ -285,7 +287,7 @@ func _max_out() -> void:
 			_gs.flags[u.flag] = true
 	var ids: Array = _mastery_data.PERKS.keys() + _skill_data.SKILLS.keys() + _skill_data.STYLES.keys() + _gs.disciplines()
 	for id: String in ids:
-		_gs.prof[id] = _skill_data.prof_xp_total(100)
+		_gs.prof[id] = _mastery_data.prof_xp_total(100)
 	_gs.ras_elements = _skill_data.RAS_ELEMENTS.keys()
 	_gs.skill_points = 500
 	var parts: Array = _skill_data.FUSION_TRAITS.keys()
