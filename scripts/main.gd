@@ -94,6 +94,7 @@ func _ready() -> void:
 	menu.wipe_pressed.connect(func() -> void:
 		GameState.reset()
 		_restart(false))
+	Gamepad.ui = self
 	menu.pause_requested.connect(func() -> void: _set_paused(true))
 	if GameState.show_title:
 		_set_mode(GameMode.MENU)
@@ -162,6 +163,7 @@ func _set_paused(on: bool) -> void:
 func _release_actions() -> void:
 	for a in ["move_left", "move_right", "attack", "jump", "dash", "ultimate", "switch_style", "skill_6", "skill_7"] + _skill_actions():
 		Input.action_release(a)
+	Gamepad.release_all()
 
 
 func _set_mode(m: GameMode) -> void:
@@ -189,7 +191,7 @@ func _on_prof_up(id: String, new_level: int) -> void:
 	for b: Array in SkillData.SKILL_BUTTONS:
 		var skill: Dictionary = SkillData.SKILLS[b[1]]
 		if skill.get("unlock", {}).get(id, -1) == new_level and GameState.has_skill(b[1]):
-			var how := "neue Taste rechts" if DisplayServer.is_touchscreen_available() else "Taste %s" % SkillData.key_label(b[0])
+			var how := "neue Taste rechts" if GameInput.touch_ui() else "Taste %s" % SkillData.key_label(b[0])
 			hud.banner(String(skill.name).to_upper(), "%s Stufe %d: freigeschaltet, %s" % [MasteryData.discipline_name(id, new_level), new_level, how], 4.0)
 	# Abilities and forms of the mastery itself.
 	var unlocks: Array = MasteryData.PERKS.get(id, []).duplicate()
@@ -200,7 +202,7 @@ func _on_prof_up(id: String, new_level: int) -> void:
 			continue
 		var text: String = m.desc
 		if id == "flight" and new_level == MasteryData.FLIGHT_LEVEL:
-			text = "Neue Tasten links: ↑ / ↓" if DisplayServer.is_touchscreen_available() else "W = hoch, S = runter"
+			text = "Neue Tasten links: ↑ / ↓" if GameInput.touch_ui() else "%s = hoch, %s = runter" % [SkillData.key_label("fly_up"), SkillData.key_label("fly_down")]
 		hud.banner(String(m.name).to_upper(), "%s Stufe %d: %s" % [MasteryData.discipline_name(id, new_level), new_level, text], 4.0)
 
 
@@ -456,7 +458,7 @@ func _on_xp_collected(amount: int) -> void:
 	Sfx.play("levelup", 1.0)
 	GameInput.vibrate(60)
 	player.heal(10.0 * gained)
-	var sub := "Skillbaum: Tab" if not DisplayServer.is_touchscreen_available() else "Skillbaum: Taste BAUM"
+	var sub := "Skillbaum: Taste %s" % SkillData.key_label("skill_tree")
 	if GameState.tree_complete():
 		hud.banner("LEVEL %d" % GameState.level, "Meisterschaft +%d  ·  mehr Schaden und HP" % gained)
 	else:
@@ -513,9 +515,39 @@ func _unhandled_input(event: InputEvent) -> void:
 		_end_screen_input(event)
 
 
-## Key hint for overlay buttons (keyboard only).
+## Is a menu open, so the controller moves through it instead of playing?
+func pad_menu_open() -> bool:
+	return tree.is_open or menu.screen != "" or mode == GameMode.GAME_OVER
+
+
+## Menu command from the controller (core/gamepad.gd). true = used here,
+## false = the button does its normal job in the fight.
+func pad_command(cmd: String) -> bool:
+	if tree.is_open:
+		tree.pad_command(cmd)
+	elif menu.screen != "":
+		menu.pad_command(cmd)
+	elif mode == GameMode.GAME_OVER:
+		if _mode_time > 1.5:
+			_end_choice({"left": "pick_prev", "right": "pick_next", "ok": "pick_go", "start": "pick_go"}.get(cmd, ""))
+	elif mode == GameMode.VICTORY and _mode_time > 1.5 and cmd in ["ok", "start"]:
+		_end_choice("next")
+	elif cmd == "start":
+		_set_paused(true)
+	elif cmd == "tree":
+		_open_tree()
+	else:
+		return false
+	return true
+
+
+## Key hint for overlay buttons (keyboard; controller: only the confirm button).
 func _key(k: String) -> String:
-	return "" if DisplayServer.is_touchscreen_available() else "  (%s)" % k
+	if GameInput.touch_ui():
+		return ""
+	if Gamepad.active:
+		return "  (%s)" % Gamepad.command_label("ok") if k == "J" else ""
+	return "  (%s)" % k
 
 
 ## Game over / stage clear: tap a button, or J / Leertaste; A / D pick the stage.
@@ -536,6 +568,10 @@ func _end_screen_input(event: InputEvent) -> void:
 		choice = "pick_prev"
 	elif mode == GameMode.GAME_OVER and event.is_action_pressed("move_right"):
 		choice = "pick_next"
+	_end_choice(choice)
+
+
+func _end_choice(choice: String) -> void:
 	match choice:
 		"next":
 			if Net.is_guest():

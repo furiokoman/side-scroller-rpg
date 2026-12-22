@@ -106,9 +106,8 @@ func _on_checked(result: int, code: int, _headers: PackedStringArray, body: Pack
 
 
 func _label() -> String:
-	if OS.has_feature("web"):
-		return "Neue Version: neu laden"
-	return "Update verfügbar: herunterladen"
+	var text := "Neue Version: neu laden" if OS.has_feature("web") else "Update verfügbar: herunterladen"
+	return text + ("  (%s)" % Gamepad.command_label("alt") if Gamepad.active else "")
 
 
 func _draw_button() -> void:
@@ -138,10 +137,10 @@ func _input(event: InputEvent) -> void:
 	if at == Vector2.INF or not _rect.has_point(at):
 		return
 	get_viewport().set_input_as_handled()
-	_update()
+	start_update()
 
 
-func _update() -> void:
+func start_update() -> void:
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval(RELOAD_JS, true)
 	else:

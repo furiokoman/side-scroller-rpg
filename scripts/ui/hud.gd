@@ -152,9 +152,9 @@ func _on_draw() -> void:
 		_text(Vector2(x + 248, y + 38), "ENERGY", 12, Color(0.7, 0.85, 1.0), false, 3)
 		var od_full: bool = player.overdrive >= 100.0 and GameState.evolution != ""
 		_bar(Rect2(x, y + 44, 240, 10), player.overdrive / 100.0, Color(1.0, 0.75, 0.2), -1.0, od_full)
-		var od_label := "OVERDRIVE" + ("  [U] BEREIT!" if od_full else "")
+		var od_label := "OVERDRIVE" + ("  [%s] BEREIT!" % SkillData.key_label("ultimate") if od_full else "")
 		if player.skills and player.skills.mode != "":
-			od_label = player.skills.mode_name() + "  (U halten = beenden)"
+			od_label = player.skills.mode_name() + "  (%s halten = beenden)" % SkillData.key_label("ultimate")
 		_text(Vector2(x + 248, y + 55), od_label, 12, Color(1.0, 0.85, 0.4), false, 3)
 
 	# --- Level / XP + skill slots ---
@@ -166,7 +166,7 @@ func _on_draw() -> void:
 		var slots := []
 		# On touch every skill has its own button with name + cooldown, so
 		# the list would only cover the fight.
-		var show_list := not DisplayServer.is_touchscreen_available()
+		var show_list := not GameInput.touch_ui()
 		for b: Array in (SkillData.SKILL_BUTTONS if show_list else []):
 			if GameState.has_skill(b[1]):
 				slots.append([SkillData.key_label(b[0]), SkillData.SKILLS[b[1]].name, sk.ready_ratio(b[1]) if sk else 1.0, SkillData.PATHS[b[2]].color])
@@ -175,21 +175,23 @@ func _on_draw() -> void:
 				var fu: Array = GameState.skill_fusions[i]
 				slots.append([SkillData.key_label(SkillData.FUSION_BUTTONS[i]), SkillData.fusion_name(fu), sk.ready_ratio("fusion_%d" % i) if sk else 1.0, SkillData.fusion_color(fu).lightened(0.4)])
 			if GameState.evolution != "":
-				slots.append(["U", sk.mode_name() if sk and sk.mode != "" else SkillData.evo_name(GameState.evolution), player.overdrive / 100.0, Color(1.0, 0.75, 0.2)])
-			slots.append(["Q", "%s (Meisterung %d)" % [SkillData.STYLES[GameState.style].name, GameState.prof_level(GameState.style)], 1.0, SkillData.STYLES[GameState.style].color])
+				slots.append([SkillData.key_label("ultimate"), sk.mode_name() if sk and sk.mode != "" else SkillData.evo_name(GameState.evolution), player.overdrive / 100.0, Color(1.0, 0.75, 0.2)])
+			slots.append([SkillData.key_label("switch_style"), "%s (Meisterung %d)" % [SkillData.STYLES[GameState.style].name, GameState.prof_level(GameState.style)], 1.0, SkillData.STYLES[GameState.style].color])
+		# Controller buttons ("RB") need wider boxes than single keys.
+		var box_w := 30.0 if Gamepad.active else 18.0
 		for i in slots.size():
 			var sy := y2 + 22.0 + i * 19.0
 			var ratio: float = slots[i][2]
 			var is_ready := ratio >= 1.0
 			var col := Color(1, 1, 1, 0.9) if is_ready else Color(1, 1, 1, 0.4)
-			_canvas.draw_rect(Rect2(20, sy - 13, 18, 16), Color(0, 0, 0, 0.5))
-			_canvas.draw_rect(Rect2(20, sy + 3 - 16 * ratio, 18, 16 * ratio), Color(slots[i][3], 0.65))
-			_text(Vector2(25, sy), slots[i][0], 13, Color.WHITE, false, 3)
-			_text(Vector2(44, sy), slots[i][1], 14, col, false, 3)
+			_canvas.draw_rect(Rect2(20, sy - 13, box_w, 16), Color(0, 0, 0, 0.5))
+			_canvas.draw_rect(Rect2(20, sy + 3 - 16 * ratio, box_w, 16 * ratio), Color(slots[i][3], 0.65))
+			_text(Vector2(20 + box_w * 0.5, sy), slots[i][0], 13, Color.WHITE, true, 3)
+			_text(Vector2(26 + box_w, sy), slots[i][1], 14, col, false, 3)
 		var pts := GameState.skill_points
 		if pts > 0:
 			var blink := 0.65 + 0.35 * sin(_time * 5.0)
-			_text(Vector2(250, y2), "+%d Skillpunkt%s%s" % [pts, "e" if pts > 1 else "", "" if DisplayServer.is_touchscreen_available() else "  [Tab]"], 15, Color(0.5, 1.0, 0.6, blink), false, 4)
+			_text(Vector2(250, y2), "+%d Skillpunkt%s%s" % [pts, "e" if pts > 1 else "", "" if GameInput.touch_ui() else "  [%s]" % SkillData.key_label("skill_tree")], 15, Color(0.5, 1.0, 0.6, blink), false, 4)
 		elif GameState.mastery > 0:
 			_text(Vector2(250, y2), "Meisterschaft %d" % GameState.mastery, 14, Color(1.0, 0.85, 0.4), false, 4)
 		var mode_y := y2 + 22.0 + slots.size() * 19.0 - 8.0
@@ -309,10 +311,13 @@ func _on_draw() -> void:
 			_canvas.draw_rect(r, Color(c, 0.9), false, 3.0)
 			_text(Vector2(r.get_center().x, r.position.y + 35), b[1], 22, Color.WHITE, true, 4)
 
-	# --- Controls help (keyboard only, first seconds) ---
-	if not DisplayServer.is_touchscreen_available() and _time < 12.0:
+	# --- Controls help (keyboard / controller, first seconds) ---
+	if not GameInput.touch_ui() and _time < 12.0:
 		var a := clampf(12.0 - _time, 0.0, 1.0) * 0.75
-		_text(Vector2(20, vp.y - 40), "A/D: Laufen  Leertaste: Springen  Shift: Dash  J: Kombo  Q: Schwert/Faust  K L I O P N M: Skills  X: Klone weg  U: Evolution  Tab: Skillbaum", 15, Color(1, 1, 1, a), false, 4)
+		if Gamepad.active:
+			_text(Vector2(20, vp.y - 40), "Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skillbaum  %s: Pause, alle Tasten unter Steuerung" % ["jump", "dash", "attack", "ultimate", "skill_tree", "pause"].map(SkillData.key_label), 15, Color(1, 1, 1, a), false, 4)
+		else:
+			_text(Vector2(20, vp.y - 40), "A/D: Laufen  Leertaste: Springen  Shift: Dash  J: Kombo  Q: Schwert/Faust  K L I O P N M: Skills  X: Klone weg  U: Evolution  Tab: Skillbaum", 15, Color(1, 1, 1, a), false, 4)
 
 	# --- Portrait phone: ask to rotate ---
 	if vp.y > vp.x:
