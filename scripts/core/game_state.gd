@@ -41,8 +41,11 @@ var runs := 1
 var best_stage := 1
 ## Tutorial hints already done (ids from TutorialData.STEPS, saved).
 var tutorial: Array = []
+## Demo: its last boss is beaten. The full version then starts one stage later.
+var demo_done := false
 
 const SAVE_PATH := "user://save.cfg"
+const DEMO_SAVE_PATH := "user://demo_save.cfg"
 ## 2: masteries stretched to level 100 (prof XP on a new curve).
 const SAVE_VERSION := 2
 
@@ -81,8 +84,16 @@ func new_run(start_stage := 1) -> void:
 
 ## Stage cleared: go on and remember the record.
 func next_stage() -> void:
+	if Demo.is_last_stage(stage):
+		return
 	stage += 1
 	best_stage = maxi(best_stage, stage)
+	save_progress()
+
+
+## Last boss of the demo beaten.
+func finish_demo() -> void:
+	demo_done = true
 	save_progress()
 
 
@@ -90,6 +101,7 @@ func next_stage() -> void:
 func reset() -> void:
 	runs = 1
 	best_stage = 1
+	demo_done = false
 	stage = 1
 	level = 1
 	xp = 0
@@ -116,9 +128,11 @@ func xp_needed() -> int:
 ## Adds XP and returns how many levels were gained. Every level gives skill
 ## points; once the tree is complete it gives mastery instead.
 func add_xp(amount: int) -> int:
+	if level_capped():
+		return 0
 	xp += amount
 	var gained := 0
-	while xp >= xp_needed():
+	while xp >= xp_needed() and not level_capped():
 		xp -= xp_needed()
 		level += 1
 		gained += 1
@@ -129,10 +143,22 @@ func add_xp(amount: int) -> int:
 			if level % SkillData.BONUS_POINT_EVERY == 0:
 				skill_points += 1
 		leveled_up.emit(level)
+	if level_capped():
+		xp = 0
 	if gained > 0:
 		build_changed.emit()
 		save_progress()
 	return gained
+
+
+## Demo only: no more levels.
+func level_capped() -> bool:
+	return Demo.on() and level >= Demo.MAX_LEVEL
+
+
+## Demo only: this mastery doesn't grow any further.
+func prof_capped(id: String) -> bool:
+	return Demo.on() and prof_level(id) >= Demo.MAX_MASTERY
 
 
 func rank(id: String) -> int:
@@ -308,10 +334,14 @@ func prof_mult(id: String) -> float:
 
 
 func add_prof(id: String, amount: int) -> void:
+	if prof_capped(id):
+		return
 	var before := prof_level(id)
 	var gain := amount * MasteryData.PROF_XP_GAIN + float(_prof_carry.get(id, 0.0))
 	_prof_carry[id] = gain - floorf(gain)
 	prof[id] = int(prof.get(id, 0)) + int(gain)
+	if prof_capped(id):
+		prof[id] = MasteryData.prof_xp_total(Demo.MAX_MASTERY)
 	var after := prof_level(id)
 	if after > before:
 		# One by one, so no unlock on the way is skipped.
@@ -480,12 +510,18 @@ func set_style(s: String) -> void:
 # Save / load
 # ---------------------------------------------------------------------------
 
+## The demo has its own file, so it can never overwrite the full game.
+func save_path() -> String:
+	return DEMO_SAVE_PATH if Demo.on() else SAVE_PATH
+
+
 func save_progress() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("meta", "version", SAVE_VERSION)
 	cfg.set_value("meta", "runs", runs)
 	cfg.set_value("meta", "best_stage", best_stage)
 	cfg.set_value("meta", "tutorial", tutorial)
+	cfg.set_value("meta", "demo_done", demo_done)
 	# Current stage too, so closing the browser tab doesn't end the run.
 	cfg.set_value("progress", "stage", stage)
 	cfg.set_value("progress", "level", level)
@@ -499,18 +535,28 @@ func save_progress() -> void:
 	cfg.set_value("progress", "skill_fusions", skill_fusions)
 	cfg.set_value("progress", "evo_fusions", evo_fusions)
 	cfg.set_value("progress", "ras_elements", ras_elements)
-	var err := cfg.save(SAVE_PATH)
+	var err := cfg.save(save_path())
 	if err != OK:
 		push_warning("Speichern fehlgeschlagen: %d" % err)
 
 
 func load_progress() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) != OK:
-		return
+	var from_demo := false
+	if cfg.load(save_path()) != OK:
+		# First start of the full version: go on where the demo ended.
+		if Demo.on() or FileAccess.file_exists(SAVE_PATH) or cfg.load(DEMO_SAVE_PATH) != OK:
+			return
+		from_demo = true
 	runs = int(cfg.get_value("meta", "runs", 1))
 	best_stage = int(cfg.get_value("meta", "best_stage", 1))
 	stage = maxi(1, int(cfg.get_value("progress", "stage", 1)))
+	demo_done = bool(cfg.get_value("meta", "demo_done", false))
+	if from_demo and demo_done:
+		stage = Demo.STAGES + 1
+	if Demo.on():
+		stage = mini(stage, Demo.STAGES)
+		best_stage = mini(best_stage, Demo.STAGES)
 	best_stage = maxi(best_stage, stage)
 	level = int(cfg.get_value("progress", "level", 1))
 	xp = int(cfg.get_value("progress", "xp", 0))
@@ -584,6 +630,8 @@ func load_progress() -> void:
 			ras_elements.append(String(e))
 	# Whoever played before there was a tutorial doesn't need it.
 	tutorial = cfg.get_value("meta", "tutorial", TutorialData.ids() if has_progress() else [])
+	if from_demo:
+		save_progress()
 
 
 # ---------------------------------------------------------------------------

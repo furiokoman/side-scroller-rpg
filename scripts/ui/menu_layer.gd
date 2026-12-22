@@ -181,6 +181,8 @@ func _pad_focus() -> String:
 
 
 func _press(id: String) -> void:
+	if id == "coop" and Demo.on():
+		return   # co-op is part of the full version
 	Sfx.play("pick", 1.0)
 	match id:
 		"start":
@@ -289,6 +291,8 @@ func _draw_title(vp: Vector2) -> void:
 	_text(Vector2(vp.x * 0.5, cy + bob), "SPIRIT CLASH", 78, Color(1.0, 0.85, 0.35), 12)
 	_text(Vector2(vp.x * 0.5, cy + 46), "Der Riss der Leere", 24, Color(0.9, 0.9, 1.0), 5)
 
+	if Demo.on():
+		_text(Vector2(vp.x * 0.5, cy - 84), "DEMO", 26, Color(0.6, 0.9, 1.0), 6)
 	if GameState.has_progress():
 		_text(Vector2(vp.x * 0.5, cy + 84), "Run %d  ·  Level %d  ·  Rekord: Stage %d" % [GameState.runs, GameState.level, GameState.best_stage], 20, Color(0.6, 1.0, 0.7), 4)
 	var a := 0.55 + 0.45 * sin(_t * 4.0)
@@ -315,7 +319,8 @@ func _draw_title(vp: Vector2) -> void:
 		_text(Vector2(vp.x * 0.5, vp.y * 0.81 + k * 26), lines[k], 18, Color(0.85, 0.85, 0.95, 0.85), 4)
 	# Online co-op
 	var cw := 300.0
-	_button("coop", Rect2(vp.x * 0.5 - cw * 0.5, vp.y * 0.66, cw, 48), "Mit Freunden spielen" + ("" if touch or Gamepad.active else " (C)"), Color(0.5, 0.8, 1.0))
+	if not Demo.on():
+		_button("coop", Rect2(vp.x * 0.5 - cw * 0.5, vp.y * 0.66, cw, 48), "Mit Freunden spielen" + ("" if touch or Gamepad.active else " (C)"), Color(0.5, 0.8, 1.0))
 
 
 func _draw_pause(vp: Vector2) -> void:
@@ -360,13 +365,15 @@ func _draw_pause(vp: Vector2) -> void:
 	var bw := 150.0
 	var gap := 12.0
 	var by := clampf(list_top + list_h + 24.0, minf(y + 190.0, vp.y - 130.0), vp.y - 130.0)
-	var bx0 := vp.x * 0.5 - (bw * 5.0 + gap * 4.0) * 0.5
+	var bn := 4.0 if Demo.on() else 5.0   # the demo has no co-op button
+	var bx0 := vp.x * 0.5 - (bw * bn + gap * (bn - 1.0)) * 0.5
 	var tree_label := "Skillbaum" + (" (%d)" % GameState.skill_points if GameState.skill_points > 0 else "")
 	_button("resume", Rect2(bx0, by, bw, 54), "Weiter", Color(0.4, 1.0, 0.6))
 	_button("tree", Rect2(bx0 + (bw + gap), by, bw, 54), tree_label, Color(1.0, 0.85, 0.35))
 	_button("restart", Rect2(bx0 + (bw + gap) * 2.0, by, bw, 54), "Neuer Run", Color(1.0, 0.45, 0.4))
 	_button("sound", Rect2(bx0 + (bw + gap) * 3.0, by, bw, 54), "Ton: " + ("aus" if Sfx.muted else "an"), Color(0.6, 0.8, 1.0))
-	_button("coop", Rect2(bx0 + (bw + gap) * 4.0, by, bw, 54), "Koop" + (" ✓" if Net.is_coop() else ""), Color(0.5, 0.8, 1.0))
+	if not Demo.on():
+		_button("coop", Rect2(bx0 + (bw + gap) * 4.0, by, bw, 54), "Koop" + (" ✓" if Net.is_coop() else ""), Color(0.5, 0.8, 1.0))
 	_button("controls", Rect2(vp.x * 0.5 - 100.0, by + 66.0, 200, 40), "Steuerung", Color(0.85, 0.85, 1.0))
 	# Version (bottom left) so players can compare builds.
 	var ver := Updater.version_text()
