@@ -156,6 +156,11 @@ func _think(delta: float) -> void:
 				_set_ai(AI.CHASE)
 		AI.CHASE:
 			facing = signf(dx) if dx != 0.0 else facing
+			# Boss arenas have roofs and decks now: never stay up there
+			# while the target is below (one-way platforms let him drop).
+			if is_on_floor() and global_position.y < MapGen.floor_at(global_position.x) - 10.0 \
+					and player.global_position.y > global_position.y + 60.0:
+				global_position.y += 6.0
 			# Walk a bit toward the player, then pick an attack.
 			if dist > 260.0:
 				velocity.x = move_toward(velocity.x, facing * spd() * _speed_mult(), 1500.0 * delta)

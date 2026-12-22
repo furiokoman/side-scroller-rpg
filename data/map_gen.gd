@@ -185,6 +185,7 @@ class _Builder:
 		var boss_x0 := x
 		_flat(MapGen.BOSS_HALF * 2.0, "boss")
 		var boss_at := boss_x0 + MapGen.BOSS_HALF
+		_boss_arena(boss_at)
 		var bottom := MapGen.PIT_DEPTH
 		for g: Dictionary in ground:
 			bottom = maxf(bottom, float(g.y) + MapGen.PIT_DEPTH)
@@ -194,6 +195,30 @@ class _Builder:
 			"movers": movers, "mechanic": mechanic, "zones": zones,
 			"start": Vector2(140.0, float(ground[0].y)),
 		}
+
+	## Every master fights on his own ground: [dx from the center, height
+	## above the ground, width]. Always sound footing, always symmetric
+	## enough that neither side is a trap.
+	const BOSS_ARENAS := [
+		# Ascheheim: the village square, a roof on each side, the bell house.
+		[[-620.0, 140.0, 300.0], [320.0, 140.0, 300.0], [-130.0, 264.0, 260.0]],
+		# Nebelhafen: the admiral's deck with two mast tops.
+		[[-330.0, 140.0, 660.0], [-520.0, 266.0, 150.0], [370.0, 266.0, 150.0]],
+		# Sonnenfeste: terraces up to the throne gallery.
+		[[-760.0, 120.0, 200.0], [-540.0, 240.0, 220.0], [560.0, 120.0, 200.0], [320.0, 240.0, 220.0], [-150.0, 360.0, 300.0]],
+		# Waldtempel: branches at two heights, nothing to hide behind.
+		[[-700.0, 140.0, 160.0], [-430.0, 260.0, 150.0], [-150.0, 150.0, 170.0], [120.0, 270.0, 150.0], [400.0, 145.0, 160.0], [640.0, 262.0, 150.0]],
+		# Himmelsriss: islands around the rift.
+		[[-640.0, 150.0, 190.0], [-300.0, 270.0, 180.0], [110.0, 270.0, 180.0], [450.0, 150.0, 190.0], [-90.0, 400.0, 180.0]],
+	]
+
+	func _boss_arena(c: float) -> void:
+		var region := MapGen.region(stage)
+		var keep := mechanic
+		mechanic = ""   # nothing brittle under a boss
+		for p: Array in BOSS_ARENAS[region]:
+			_plat(Rect2(c + float(p[0]), -float(p[1]), float(p[2]), 24), "island" if region == 4 else "plat")
+		mechanic = keep
 
 	# -- helpers -----------------------------------------------------------
 
