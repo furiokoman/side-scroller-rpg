@@ -428,6 +428,19 @@ const ELEMENT_TYPES := {
 ## Every stage after the first multiplies enemy HP and damage by this.
 const STAGE_SCALING := 0.35
 
+## Enemy level, on the player's level scale: about the level a player has in
+## the middle of that stage in one clean run (measured from the XP curve:
+## stage 5 = 18-23, 10 = 38-44, 20 = 78-82, 30 = 108-111, 40 = 133-136).
+const LEVEL_PER_STAGE := 4.0
+const LEVEL_PER_STAGE_LATE := 2.5   # after stage 25 levels come slower
+const LEVEL_ELITE := 3
+const LEVEL_BOSS := 10
+
+
+static func enemy_level(stage: int, elite := false, boss := false) -> int:
+	var l := LEVEL_PER_STAGE * mini(stage, 25) + LEVEL_PER_STAGE_LATE * maxi(stage - 25, 0)
+	return int(l) + (LEVEL_ELITE if elite else 0) + (LEVEL_BOSS if boss else 0)
+
 ## Linear stage: when the player reaches `at` (px), an arena locks around that
 ## point and the wave spawns. side: "right", "left" or "both" (alternating).
 const STAGE := {

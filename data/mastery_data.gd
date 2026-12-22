@@ -79,10 +79,10 @@ const PERKS := {
 		{"lvl": 10, "key": "fear", "name": "Einschüchtern", "desc": "Getroffene werden 3 Sekunden langsam"},
 		{"lvl": 25, "key": "ward", "name": "Unantastbar", "desc": "Danach 1 Sekunde unverwundbar"},
 		{"lvl": 40, "key": "breaker", "name": "Willensbrecher", "desc": "Blocks sind 3 Sekunden gebrochen"},
-		{"lvl": 55, "key": "echo", "name": "Nachbeben", "desc": "Eine zweite Welle folgt (50 % Schaden)"},
+		{"lvl": 55, "key": "echo", "name": "Nachbeben", "desc": "Eine zweite Welle folgt (halb so stark)"},
 		{"lvl": 70, "key": "drain", "name": "Kampfgeist", "desc": "Jeder Getroffene gibt Energie und Overdrive"},
 		{"lvl": 85, "key": "heal", "name": "Eroberer", "desc": "Jeder Getroffene heilt 1 % HP (bis 10 %)"},
-		{"lvl": 100, "key": "", "name": "Haki des Königs", "desc": "Schaltet alle Gegner im Radius aus, außer Bossen"},
+		{"lvl": 100, "key": "", "name": "Haki des Königs", "desc": "Schaltet auch Gegner auf deinem Level sofort aus, außer Bossen"},
 	],
 	"clones": [
 		{"lvl": 90, "key": "burst", "name": "Explosive Klone", "desc": "Besiegte Klone explodieren"},

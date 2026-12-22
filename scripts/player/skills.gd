@@ -348,7 +348,7 @@ func _fire(id: String, mult: float) -> void:
 		"clones":
 			_summon_clones()
 		"haoshoku":
-			_haoshoku(s, mult)
+			_haoshoku()
 
 
 ## Getsuga Tenshō: aimable like the Kamehameha (up / down, with a
@@ -777,57 +777,65 @@ func explode_later(delay: float, center: Vector2, radius: float, dmg: float, col
 
 
 ## Haki-Aura (Aura-Schub + Königshaki): pressure wave around the player.
-## Everything scales with the skill's own mastery (no cap):
-## radius, stun, bonus damage on weak enemies, and finally "Ausschalten":
-## enemies below a growing HP share are knocked out at once. At high
-## mastery that is every enemy on screen.
+## No damage. What it does depends on the enemy's level against the player's
+## level plus the Haki mastery (SkillData.haki_edge): far weaker enemies are
+## knocked out at once, equal ones stunned, far stronger ones don't care,
+## with a linear transition in between. Bosses are never knocked out.
 ## echo = the weaker second wave (Nachbeben): trains nothing, no third wave.
-func _haoshoku(s: Dictionary, mult := 1.0, echo := false) -> void:
+func _haoshoku(echo := false) -> void:
 	var center: Vector2 = player.global_position + Vector2(0, -44)
 	var lvl := GameState.prof_level("haoshoku")
 	var radius := SkillData.haki_radius(lvl)
-	var hits := 0
+	var strength := 0.5 if echo else 1.0
+	var hits := 0       # enemies in range
+	var gripped := 0    # enemies that felt it
 	var knocked := 0
 	for e in alive_enemies():
 		var c: Vector2 = e.hurtbox_rect().get_center()
 		if c.distance_to(center) > radius:
 			continue
 		hits += 1
+		e._hp_bar = 2.5   # shows its level
+		var popup_at: Vector2 = e.global_position + Vector2(0, -e.data.size.y - 46)
+		var edge := SkillData.haki_edge(GameState.level, lvl, e.level())
+		var grip := SkillData.haki_grip(edge) * strength
+		if grip <= 0.0:
+			if hits <= 4:
+				GameFeel.text_popup(popup_at, "ZU STARK", Color(0.65, 0.68, 0.75))
+			continue
+		gripped += 1
 		var boss: bool = e.type_key == "boss"
 		var dir: float = signf(c.x - center.x) if c.x != center.x else player.facing
 		var kb := Vector2(dir * (120.0 if boss else 520.0), -200.0)
-		e.stunned = maxf(e.stunned, SkillData.haki_stun(lvl, boss))
+		e.stunned = maxf(e.stunned, SkillData.haki_stun(lvl, boss) * grip)
 		if GameState.has_perk("haoshoku", "fear"):
-			e.slowed = maxf(e.slowed, 3.0)
+			e.slowed = maxf(e.slowed, 3.0 * grip)
 		if GameState.has_perk("haoshoku", "breaker"):
-			e.guard_broken = maxf(e.guard_broken, 3.0)
-		if e.hp <= e.max_hp * SkillData.haki_execute(lvl, boss):
-			# Knocked out: ignores block and armor.
+			e.guard_broken = maxf(e.guard_broken, 3.0 * grip)
+		if not boss and randf() < SkillData.haki_ko_chance(edge) * strength:
+			# Knocked out: enough to get through every damage reduction.
 			knocked += 1
-			e.take_hit(int(ceil(e.hp / 0.7)) + 1, kb, true)
-			GameFeel.text_popup(e.global_position + Vector2(0, -e.data.size.y - 30), "AUSGESCHALTET", Color(0.85, 0.5, 1.0))
+			e.take_hit(int(ceil(e.hp / 0.4)) + 1, kb, true)
+			GameFeel.text_popup(popup_at, "AUSGESCHALTET", Color(0.85, 0.5, 1.0))
 			continue
-		var dmg: float = float(s.damage) * mult
-		if e.hp < e.max_hp * 0.5:
-			dmg *= SkillData.haki_weak_mult(lvl)
-		player.deal_damage(e, dmg, kb, "skill")
+		e.shove(kb * grip)
 		if hits <= 4:
-			GameFeel.text_popup(e.global_position + Vector2(0, -e.data.size.y - 30), "BETÄUBT", Color(0.8, 0.5, 1.0))
+			GameFeel.text_popup(popup_at, "BETÄUBT", Color(0.8, 0.5, 1.0))
 	# Aura part: reflect enemy projectiles, short invulnerability.
 	for p in get_tree().get_nodes_in_group("enemy_projectiles"):
 		if p.global_position.distance_to(center) < radius + 40.0:
 			p.reflect()
 	player._iframes = maxf(player._iframes, 1.0 if GameState.has_perk("haoshoku", "ward") else 0.3)
 	if GameState.has_perk("haoshoku", "drain"):
-		player.add_energy(3.0 * hits)
-		player.add_overdrive(2.0 * hits)
+		player.add_energy(3.0 * gripped)
+		player.add_overdrive(2.0 * gripped)
 	if GameState.has_perk("haoshoku", "heal"):
-		player.heal(player.stats.max_hp * 0.01 * mini(hits, 10))
+		player.heal(player.stats.max_hp * 0.01 * mini(gripped, 10))
 	if not echo:
 		# Mastery grows faster the more enemies the wave catches.
 		player.train("haoshoku", mini(hits, 6))
 		if GameState.has_perk("haoshoku", "echo"):
-			get_tree().create_timer(0.5, false).timeout.connect(_haki_echo.bind(s, mult * 0.5))
+			get_tree().create_timer(0.5, false).timeout.connect(_haki_echo)
 	var ring := RingFx.new()
 	ring.position = center
 	ring.radius = radius
@@ -845,9 +853,9 @@ func _haoshoku(s: Dictionary, mult := 1.0, echo := false) -> void:
 	Sfx.play("aura", 0.6)
 
 
-func _haki_echo(s: Dictionary, mult: float) -> void:
+func _haki_echo() -> void:
 	if player.is_alive():
-		_haoshoku(s, mult, true)
+		_haoshoku(true)
 
 
 # ---------------------------------------------------------------------------

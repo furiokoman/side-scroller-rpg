@@ -177,10 +177,13 @@ x0,98 pro Schritt (`SkillData.energy_*`).
 
 ## Haki-Aura, Aufladen, Fliegen
 
-- **Haki-Aura** (Taste P, Aura-Schub und Königshaki in einem): Druckwelle betäubt, stößt weg,
-  wirft Geschosse zurück. Eigene Meisterung ohne Obergrenze: Radius 150 + 28/Schritt, Betäubung
-  0,6 s + 0,1 s/Schritt, Bonus-Schaden an Gegnern unter 50 % HP, und Gegner unter 1 % HP pro Stufe
-  werden sofort ausgeschaltet (ab Stufe 100 alle; Bosse 0,1 % pro Stufe). Formeln: `SkillData.haki_*`.
+- **Haki-Aura** (Taste P, Aura-Schub und Königshaki in einem): Druckwelle ohne Schaden, wirft
+  Geschosse zurück. Die Wirkung hängt am Levelunterschied: Vorsprung = eigenes Level + 0,3 pro
+  Haki-Stufe − Gegner-Level. Ab +30 sofort ausgeschaltet, +5 bis +30 betäubt mit linear steigender
+  Chance auf Ausschalten, −5 bis +5 voll betäubt, −5 bis −30 linear kürzer betäubt, ab −30 keine
+  Wirkung. Bosse werden nur betäubt. Gegner-Level = 4 pro Stage (ab Stage 26: 2,5), Elite +3, Boss +10
+  (`EnemyData.enemy_level`), steht am Lebensbalken. Meisterung ohne Obergrenze: Radius 150 + 28/Schritt,
+  Betäubung 0,6 s + 0,1 s/Schritt. Formeln: `SkillData.haki_*`.
 - **Skills zielen (Kamehameha, Getsuga, Rasengan):** W / S (oder ↑ / ↓) halten = senkrecht nach
   oben / unten, mit links/rechts = schräg, sonst geradeaus. Beim Laden kannst du dich mit
   links/rechts umdrehen, eine Ziellinie zeigt die Richtung. Am Handy erscheinen ↑ und ↓, sobald ein

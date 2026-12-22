@@ -216,6 +216,11 @@ func _on_message(m: Dictionary) -> void:
 				var e := _host_enemy(int(m.get("id", 0)))
 				if e:
 					e.rasengan_push(Vector2(float(m.get("vx", 0)), float(m.get("vy", 0))), float(m.get("s", 0.2)))
+		"shove":
+			if Net.is_host():
+				var e := _host_enemy(int(m.get("id", 0)))
+				if e:
+					e.shove(Vector2(float(m.get("vx", 0)), float(m.get("vy", 0))))
 		"burn":
 			if Net.is_host():
 				var e := _host_enemy(int(m.get("id", 0)))
