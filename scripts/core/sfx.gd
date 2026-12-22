@@ -1,7 +1,8 @@
 extends Node
-## Autoload "Sfx": all sound effects are synthesized at startup (no audio
-## files). Each sound is a short list of "voices" (tone sweeps / noise)
-## rendered into an AudioStreamWAV.
+## Autoload "Sfx": sound effects are synthesized at startup. Each one is a
+## short list of "voices" (tone sweeps / noise) rendered into an
+## AudioStreamWAV. The few recordings are in FILES (sources and licenses:
+## assets/sfx/CREDITS.md).
 ##
 ##   Sfx.play("hit")            # random slight pitch variation
 ##   Sfx.play("levelup", 1.0)   # fixed pitch
@@ -9,12 +10,11 @@ extends Node
 
 const MIX_RATE := 22050
 const POOL_SIZE := 12
+const VOLUME_DB := -6.0
 
 ## name -> list of voices
-##   wave: "sine" | "square" | "saw" | "noise" | "voice"
+##   wave: "sine" | "square" | "saw" | "noise"
 ##   f0 -> f1: frequency sweep (Hz), t: start offset, d: duration, v: volume
-##   voice: buzzy saw with vibrato through vowel formants (fm: [Hz, ...]),
-##          held at full volume (a shout) instead of decaying
 const SOUNDS := {
 	"swing":     [{"wave": "noise", "f0": 1800, "f1": 600, "d": 0.09, "v": 0.35}],
 	"hit":       [{"wave": "noise", "f0": 900, "f1": 200, "d": 0.08, "v": 0.6},
@@ -61,10 +61,12 @@ const SOUNDS := {
 				  {"wave": "square", "f0": 330, "f1": 311, "t": 0.25, "d": 0.25, "v": 0.2},
 				  {"wave": "square", "f0": 262, "f1": 196, "t": 0.5, "d": 0.6, "v": 0.22}],
 	"no":        [{"wave": "square", "f0": 160, "f1": 140, "d": 0.12, "v": 0.2}],
-	# Transformation scream ("AAAH!"), replayed while powering up.
-	"scream":    [{"wave": "voice", "f0": 190, "f1": 230, "d": 0.5, "v": 0.5, "fm": [750, 1200, 2600]},
-				  {"wave": "voice", "f0": 95, "f1": 115, "d": 0.5, "v": 0.25, "fm": [700, 1100]},
-				  {"wave": "noise", "f0": 3000, "f1": 3500, "d": 0.5, "v": 0.06}],
+}
+
+## Recorded sounds: name -> file.
+const FILES := {
+	# Super-Saiyajin transformation scream.
+	"scream": "res://assets/sfx/scream.ogg",
 }
 
 var muted := false
@@ -78,27 +80,45 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for i in POOL_SIZE:
 		var p := AudioStreamPlayer.new()
-		p.volume_db = -6.0
+		p.volume_db = VOLUME_DB
 		add_child(p)
 		_players.append(p)
 	for sound: String in SOUNDS:
 		_streams[sound] = _render(SOUNDS[sound])
+	for sound: String in FILES:
+		_streams[sound] = load(FILES[sound])
 
 
 ## Plays a sound. pitch < 0 = small random variation.
-func play(sound: String, pitch := -1.0) -> void:
+## Returns its player (null if nothing played), e.g. for fade_out().
+func play(sound: String, pitch := -1.0) -> AudioStreamPlayer:
 	if muted or not _streams.has(sound):
-		return
+		return null
 	# Don't stack the same sound more than once per 30 ms.
 	var now := Time.get_ticks_msec()
 	if now - int(_last_play.get(sound, -1000)) < 30:
-		return
+		return null
 	_last_play[sound] = now
 	var p := _players[_next]
 	_next = (_next + 1) % _players.size()
 	p.stream = _streams[sound]
 	p.pitch_scale = pitch if pitch > 0.0 else randf_range(0.92, 1.08)
+	p.volume_db = VOLUME_DB
 	p.play()
+	return p
+
+
+## Ends a longer sound softly, unless its player already plays another one.
+func fade_out(p: AudioStreamPlayer, sound: String, time := 0.25) -> void:
+	if p == null or not p.playing or p.stream != _streams.get(sound):
+		return
+	var tw := create_tween()
+	tw.tween_method(func(db: float) -> void:
+		if p.stream == _streams[sound]:
+			p.volume_db = db, VOLUME_DB, -40.0, time)
+	tw.tween_callback(func() -> void:
+		if p.stream == _streams[sound]:
+			p.stop())
 
 
 func toggle_mute() -> void:
@@ -121,17 +141,9 @@ func _render(voices: Array) -> AudioStreamWAV:
 		var phase := 0.0
 		var noise_val := 0.0
 		var noise_t := 0.0
-		# Formant resonators for "voice": [b0, a1, a2, y1, y2] per formant.
-		var res := []
-		for fm in v.get("fm", []):
-			var r := 0.94
-			var w := TAU * float(fm) / MIX_RATE
-			res.append([1.0 - r, 2.0 * r * cos(w), -r * r, 0.0, 0.0])
 		for i in count:
 			var k := float(i) / count
 			var freq := lerpf(float(v.f0), float(v.f1), k)
-			if v.wave == "voice":
-				freq *= 1.0 + 0.03 * sin(TAU * 6.0 * i / MIX_RATE) + randf_range(-0.01, 0.01)
 			phase += freq / MIX_RATE
 			var s := 0.0
 			match v.wave:
@@ -141,15 +153,6 @@ func _render(voices: Array) -> AudioStreamWAV:
 					s = 1.0 if fmod(phase, 1.0) < 0.5 else -1.0
 				"saw":
 					s = fmod(phase, 1.0) * 2.0 - 1.0
-				"voice":
-					var src := fmod(phase, 1.0) * 2.0 - 1.0 + randf_range(-0.15, 0.15)
-					var out := 0.0
-					for f: Array in res:
-						var y: float = f[0] * src + f[1] * f[3] + f[2] * f[4]
-						f[4] = f[3]
-						f[3] = y
-						out += y
-					s = clampf(out * 0.4, -1.0, 1.0)
 				"noise":
 					# Sample-and-hold noise: freq controls the "color"
 					noise_t += freq / MIX_RATE
@@ -159,9 +162,6 @@ func _render(voices: Array) -> AudioStreamWAV:
 					s = noise_val
 			# Envelope: 5 ms attack, exponential-ish decay
 			var env := minf(1.0, i / (0.005 * MIX_RATE)) * pow(1.0 - k, 1.6)
-			if v.wave == "voice":
-				# Held shout: soft attack, full body, short release.
-				env = minf(1.0, i / (0.04 * MIX_RATE)) * minf(1.0, (count - i) / (0.08 * MIX_RATE))
 			var idx := start + i
 			if idx < n:
 				buf[idx] += s * env * float(v.v)

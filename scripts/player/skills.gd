@@ -73,7 +73,7 @@ var powerup_t := -1.0
 var powerup_target := 0
 var powerup_charging := false
 var _powerup_len := 0.0
-var _powerup_scream := 0.0
+var _scream: AudioStreamPlayer   # running transformation scream
 ## U button: held since (s), and whether this press is still "open".
 var _u_held := 0.0
 var _u_open := false
@@ -985,6 +985,14 @@ func _can_transform(quiet: bool) -> bool:
 	return charge_t < 0.0 and not beam_on
 
 
+## Scream pitch per target stage (higher stage = a bit more strained).
+static func _scream_pitch(stage: int) -> float:
+	return minf(1.0 + 0.05 * (stage - 1), 1.2)
+
+
+const SCREAM_RISE := 0.06   # pitch gained per second
+
+
 ## Super-Saiyajin transformation: the player stands, screams and the aura
 ## flares; at the end the stage changes with a burst.
 func _begin_powerup(target: int, charging: bool) -> void:
@@ -992,7 +1000,7 @@ func _begin_powerup(target: int, charging: bool) -> void:
 	powerup_target = target
 	powerup_charging = charging
 	_powerup_len = SkillData.SSJ_STEP_TIME if mode != "" else SkillData.SSJ_POWERUP_TIME
-	_powerup_scream = 0.0
+	_scream = Sfx.play("scream", _scream_pitch(target))
 	player.charging = true
 	player.invulnerable = true
 	player.velocity.x = 0.0
@@ -1001,10 +1009,12 @@ func _begin_powerup(target: int, charging: bool) -> void:
 
 func _tick_powerup(delta: float) -> void:
 	powerup_t += delta
-	_powerup_scream -= delta
-	if _powerup_scream <= 0.0:
-		_powerup_scream = 0.42
-		Sfx.play("scream", 0.9 + 0.12 * powerup_target)
+	if _scream and not _scream.playing:
+		# Still holding U after a full breath: scream again.
+		_scream = Sfx.play("scream", _scream_pitch(powerup_target))
+	elif _scream:
+		# The voice climbs while the power rises.
+		_scream.pitch_scale += SCREAM_RISE * delta
 	GameFeel.shake(2.0 + 2.0 * powerup_target)
 	if int(powerup_t * 30.0) % 3 == 0:
 		# Dust and rocks pulled up around the feet.
@@ -1026,6 +1036,9 @@ func _tick_powerup(delta: float) -> void:
 
 
 func _finish_powerup() -> void:
+	# The scream rings out over the burst.
+	Sfx.fade_out(_scream, "scream", 0.8)
+	_scream = null
 	powerup_t = -1.0
 	powerup_charging = false
 	player.charging = false
