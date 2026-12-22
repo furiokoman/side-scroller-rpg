@@ -1,11 +1,13 @@
 # Builds the PC version (Windows and Linux, the Linux build is also the one
 # for the Steam Deck), starts the Windows build once on a real Windows, and
-# publishes both as the GitHub release "pc-latest" on every push to main.
+# publishes both, full game and free demo, as the GitHub release "pc-latest" on every push to main.
 # Pull requests only build and test (downloads on the run page).
 #
 # Fixed download links (always the newest build):
 #   https://github.com/furiokoman/side-scroller-rpg/releases/download/pc-latest/wardens-of-aurem-windows.zip
 #   https://github.com/furiokoman/side-scroller-rpg/releases/download/pc-latest/wardens-of-aurem-linux.zip
+#   .../wardens-of-aurem-demo-windows.zip and .../wardens-of-aurem-demo-linux.zip
+#   (the free demo, scripts/core/demo.gd)
 #
 # How this gets to Steam: docs/STEAM.md.
 name: PC build (Windows, Linux)
@@ -69,20 +71,28 @@ jobs:
 
       - name: Export for Windows and Linux
         run: |
-          mkdir -p build/windows build/linux
+          mkdir -p build/windows build/linux build/windows-demo build/linux-demo
           ~/godot/godot --headless --import
           ~/godot/godot --headless --export-release "Windows" build/windows/wardens-of-aurem.exe
           ~/godot/godot --headless --export-release "Linux" build/linux/wardens-of-aurem.x86_64
+          ~/godot/godot --headless --export-release "Windows Demo" build/windows-demo/wardens-of-aurem-demo.exe
+          ~/godot/godot --headless --export-release "Linux Demo" build/linux-demo/wardens-of-aurem-demo.x86_64
           test -s build/windows/wardens-of-aurem.exe
           test -x build/linux/wardens-of-aurem.x86_64
+          test -s build/windows-demo/wardens-of-aurem-demo.exe
+          test -x build/linux-demo/wardens-of-aurem-demo.x86_64
 
-      - name: Start the Linux build
-        run: tests/run_export.sh build/linux/wardens-of-aurem.x86_64
+      - name: Start the Linux builds
+        run: |
+          tests/run_export.sh build/linux/wardens-of-aurem.x86_64
+          tests/run_export.sh build/linux-demo/wardens-of-aurem-demo.x86_64 demo
 
       - name: Zip (keeps the Linux file executable)
         run: |
           (cd build/windows && zip -q -r ../wardens-of-aurem-windows.zip .)
           (cd build/linux && zip -q -r ../wardens-of-aurem-linux.zip .)
+          (cd build/windows-demo && zip -q -r ../wardens-of-aurem-demo-windows.zip .)
+          (cd build/linux-demo && zip -q -r ../wardens-of-aurem-demo-linux.zip .)
 
       - uses: actions/upload-artifact@v4
         with:
@@ -100,12 +110,14 @@ jobs:
           name: pc-builds
           path: build
 
-      - name: Start the Windows build
+      - name: Start the Windows builds
         shell: bash
         run: |
           mkdir -p build/windows
           7z x -obuild/windows build/wardens-of-aurem-windows.zip > /dev/null
           tests/run_export.sh build/windows/wardens-of-aurem.exe
+          7z x -obuild/windows-demo build/wardens-of-aurem-demo-windows.zip > /dev/null
+          tests/run_export.sh build/windows-demo/wardens-of-aurem-demo.exe demo
 
   release:
     if: github.ref == 'refs/heads/main'
@@ -130,7 +142,10 @@ jobs:
           **Windows:** wardens-of-aurem-windows.zip herunterladen, entpacken und wardens-of-aurem.exe starten. Windows warnt beim ersten Start vor einem unbekannten Herausgeber: "Weitere Informationen", dann "Trotzdem ausführen".
 
           **Linux und Steam Deck:** wardens-of-aurem-linux.zip entpacken und wardens-of-aurem.x86_64 starten. Auf dem Steam Deck im Desktop-Modus als "Steam-fremdes Spiel" hinzufügen.
+
+          **Kostenlose Demo:** wardens-of-aurem-demo-windows.zip und wardens-of-aurem-demo-linux.zip. Stage 1 bis 3, Installation genauso. Die Vollversion übernimmt den Fortschritt.
           EOF
           gh release delete pc-latest --cleanup-tag --yes || true
           gh release create pc-latest build/wardens-of-aurem-windows.zip build/wardens-of-aurem-linux.zip \
+            build/wardens-of-aurem-demo-windows.zip build/wardens-of-aurem-demo-linux.zip \
             --target "$GITHUB_SHA" --title "Wardens of Aurem für PC" --notes-file notes.md --latest=false

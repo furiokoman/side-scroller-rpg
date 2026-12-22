@@ -11,13 +11,28 @@ Was für Steam im Spiel steckt und was später in Steamworks eingetragen wird.
 | Windows (64 Bit) | `wardens-of-aurem.exe` | Windows 10 und 11 |
 | Linux (64 Bit) | `wardens-of-aurem.x86_64` | Linux und Steam Deck |
 
-Beide liegen im Release `pc-latest`. Der Workflow startet jeden Build einmal
+| Demo Windows | `wardens-of-aurem-demo.exe` | eigene App-ID |
+| Demo Linux | `wardens-of-aurem-demo.x86_64` | eigene App-ID |
+
+Alle liegen im Release `pc-latest`. Der Workflow startet jeden Build einmal
 (Windows auf einem echten Windows) und prüft dabei den Speicherordner.
 
 In Steamworks bekommt jedes System ein eigenes Depot und eine Startoption:
 Windows mit `wardens-of-aurem.exe`, Linux + SteamOS mit
 `wardens-of-aurem.x86_64`. Das Steam Deck nimmt dann von selbst den
 Linux-Build und braucht kein Proton.
+
+## Kostenlose Demo
+
+Umfang und Grenzen stehen in `scripts/core/demo.gd`. In Steamworks:
+
+1. Beim Hauptspiel „Demo hinzufügen“, die Demo bekommt eine eigene App-ID mit eigenen Depots.
+2. Die Shopseite des Hauptspiels muss vorher mindestens als „Demnächst“ sichtbar sein.
+3. Den Link zur Shopseite in `Demo.STORE_URL` eintragen, dann zeigt das Endbild der Demo einen Knopf dorthin.
+4. Die Demo speichert im selben Ordner wie das Spiel als `demo_save.cfg`. Am selben PC übernimmt die
+   Vollversion den Stand von selbst. Soll das auch auf einem anderen Gerät gehen, in der Steam Cloud der
+   Demo die gemeinsame Nutzung mit der App-ID des Hauptspiels einstellen und bei beiden das Muster
+   `demo_save.cfg` ergänzen.
 
 ## Speicherstände in der Steam Cloud (Auto-Cloud)
 
