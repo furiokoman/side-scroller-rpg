@@ -44,7 +44,13 @@ data/story_data.gd         Alle Story-Texte (Kapitelkarten, Wellenzeilen, Erinne
 data/map_gen.gd            Map-Generator: baut jede Stage aus ihrer Nummer (siehe docs/MAPS.md)
 scenes/                    main, player
 scripts/core/              Autoloads: GameInput (Tasten), GameFeel (Hitstop, Shake, FX), GameState (Fortschritt, Speichern), Sfx, Music, Net (Koop-Verbindung), Updater
-scripts/player/            Spielfigur (player.gd), Skills und Evolutionen (skills.gd), Klone, Projektile
+scripts/player/            Spielfigur, Skills, Klone, Projektile
+  player_body.gd           Was die Figur tut: Bewegung, Sprung, Flug, Dash, Kombo, Schadensformel, Koop
+  player.gd                Wie die Figur aussieht (alles per Code gezeichnet)
+  skills_base.gd           Was alle Skills teilen: Kosten, Cooldowns, Zielen, Projektile, Strahlen, Explosionen
+  skills_evolution.gd      U: Evolutionen, Super-Saiyajin, passive Auren
+  skills_kamehameha.gd     Aufladen und Dauerstrahl
+  skills.gd                Liest die Tasten; Getsuga, Rasengan, Haki-Aura, Klone, Fusionskerne
 scripts/enemies/           Gegner und Bosse (Schnittstelle: take_hit(damage, knockback, crit)), Projektile
   enemy_body.gd            Was jeder Gegner kann: Treffer, Brennen, Bluten, Sterben, Bewegung, Koop
   enemy_basic_types.gd     Verhalten der Gegnertypen aus Stage 1 bis 4
