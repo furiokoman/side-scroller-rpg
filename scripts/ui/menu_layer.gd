@@ -229,9 +229,9 @@ func pad_command(cmd: String) -> void:
 					_press("coop_back")
 				"save", "confirm_run":
 					_press(_back_button())
-
 				"reports":
 					_press("reports_back")
+
 
 ## The button that leaves the save screen or the question on it.
 func _back_button() -> String:
@@ -436,6 +436,7 @@ func _draw_title(vp: Vector2) -> void:
 
 	if CrashLog.has_unread():
 		_button("reports", Rect2(16, 66, 300, 44), "Neuer Fehlerbericht: ansehen", Color(1.0, 0.6, 0.4))
+
 
 ## "Take the save with me", at the bottom of the title and the pause menu.
 func _save_button(x: float) -> void:
