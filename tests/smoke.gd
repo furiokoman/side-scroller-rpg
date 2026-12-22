@@ -846,6 +846,7 @@ func _saves() -> void:
 	check(main.menu._buttons.has("save_use"), "the save screen asks before it replaces the save")
 	main.menu._press("save_use")
 	await _frames(10)
+	_gs.stats.time = 0.0   # the game is running again, so is the play time
 	check(_gs.to_config().encode_to_text() == before and not paused, "the save screen takes over the code")
 	_gs.undo_import()
 	_gs.reset()
