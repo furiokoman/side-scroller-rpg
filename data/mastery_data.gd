@@ -503,7 +503,7 @@ static func clone_skill_slots(lvl: int) -> int:
 ## Menu text of a clone ability. Clones also learn to fly with the fusion
 ## cores, but that is only mentioned once the player can fly.
 static func clone_ability_text(a: Array, can_fly: bool) -> String:
-	return a[2] + (", Fliegen" if can_fly and a[1] == "fusion" else "")
+	return Lang.t(a[2]) + (Lang.t(", Fliegen") if can_fly and a[1] == "fusion" else "")
 
 
 static func _clone_ability_now(lvl: int, can_fly: bool) -> String:
@@ -518,41 +518,41 @@ static func _clone_ability_now(lvl: int, can_fly: bool) -> String:
 static func prof_effect(id: String, lvl: int, can_fly := false) -> String:
 	match id:
 		"fist":
-			return "Schlagschaden · Reichweite +%d %%" % int(round((fist_reach(lvl) - 1.0) * 100.0))
+			return Lang.t("Schlagschaden · Reichweite +%d %%") % int(round((fist_reach(lvl) - 1.0) * 100.0))
 		"sword":
-			return "Schnittschaden (Blutung) · Angriffstempo +%d %%" % int(round(sword_speed_bonus(lvl) * 100.0))
+			return Lang.t("Schnittschaden (Blutung) · Angriffstempo +%d %%") % int(round(sword_speed_bonus(lvl) * 100.0))
 		"clones":
-			return "%d Klon%s · %d %% Leben/Schaden · %s" % [clone_count(lvl), "" if clone_count(lvl) == 1 else "e", int(round(clone_power(lvl) * 100.0)), _clone_ability_now(lvl, can_fly)]
+			return (Lang.t("%d Klon · %d %% Leben/Schaden · %s") if clone_count(lvl) == 1 else Lang.t("%d Klone · %d %% Leben/Schaden · %s")) % [clone_count(lvl), int(round(clone_power(lvl) * 100.0)), _clone_ability_now(lvl, can_fly)]
 		"haoshoku":
-			return "Radius %d · Betäubung %.1f s · Willensstärke: dein Level +%d" % [int(haki_radius(lvl)), haki_stun(lvl, false), int(haki_bonus(lvl))]
+			return Lang.t("Radius %d · Betäubung %.1f s · Willensstärke: dein Level +%d") % [int(haki_radius(lvl)), haki_stun(lvl, false), int(haki_bonus(lvl))]
 		"flight":
-			var t := "Sprung +%d %% · %d Extra-Sprünge" % [int(round((flight_jump_mult(lvl) - 1.0) * 100.0)), flight_air_jumps(lvl)]
+			var t := Lang.t("Sprung +%d %% · %d Extra-Sprünge") % [int(round((flight_jump_mult(lvl) - 1.0) * 100.0)), flight_air_jumps(lvl)]
 			if lvl >= FLIGHT_LEVEL:
-				t += " · FLIEGEN, %d px/s" % int(flight_speed(lvl))
+				t += Lang.t(" · FLIEGEN, %d px/s") % int(flight_speed(lvl))
 			return t
 		"getsuga":
-			var t := "Schnittschaden · Größe +%d %% · Reichweite +%d %%" % [int(round((getsuga_size(lvl) - 1.0) * 100.0)), int(round((getsuga_range(lvl) - 1.0) * 100.0))]
+			var t := Lang.t("Schnittschaden · Größe +%d %% · Reichweite +%d %%") % [int(round((getsuga_size(lvl) - 1.0) * 100.0)), int(round((getsuga_range(lvl) - 1.0) * 100.0))]
 			var gt := getsuga_tier(lvl)
-			t += " · " + GETSUGA_TIER_NAMES[gt]
+			t += " · " + Lang.t(GETSUGA_TIER_NAMES[gt])
 			return t
 		"rasengan":
-			var t := "Tempo +%d %% · Reichweite +%d %% · Größe +%d %%" % [int(round((ras_speed(lvl) - 1.0) * 100.0)), int(round((ras_range(lvl) - 1.0) * 100.0)), int(round((ras_size(lvl) - 1.0) * 100.0))]
+			var t := Lang.t("Tempo +%d %% · Reichweite +%d %% · Größe +%d %%") % [int(round((ras_speed(lvl) - 1.0) * 100.0)), int(round((ras_range(lvl) - 1.0) * 100.0)), int(round((ras_size(lvl) - 1.0) * 100.0))]
 			if lvl >= RAS_EXPLODE_LEVEL:
-				t += " · Explosion am Ende"
+				t += Lang.t(" · Explosion am Ende")
 			if ras_tier(lvl) > 0:
-				t += " · " + RAS_TIER_NAMES[ras_tier(lvl)]
+				t += " · " + Lang.t(RAS_TIER_NAMES[ras_tier(lvl)])
 			return t
 		"super_saiyan":
-			var t := "Dauer %d s · Aura +%d %%" % [int(ssj_duration(lvl)), int(round((ssj_aura_scale(lvl) - 1.0) * 100.0))]
+			var t := Lang.t("Dauer %d s · Aura +%d %%") % [int(ssj_duration(lvl)), int(round((ssj_aura_scale(lvl) - 1.0) * 100.0))]
 			var st := ssj_max_stage(lvl)
-			t += " · bis " + SSJ_STAGES[st - 1].short
+			t += Lang.t(" · bis ") + Lang.t(SSJ_STAGES[st - 1].short)
 			return t
 		"energy_mastery":
-			return "Max. Energie +%d · Regeneration +%d %% · Verbrauch -%d %%" % [int(energy_max_bonus(lvl)), int(round(energy_regen_bonus(lvl) * 100.0)), int(round((1.0 - energy_cost_mult(lvl)) * 100.0))]
+			return Lang.t("Max. Energie +%d · Regeneration +%d %% · Verbrauch -%d %%") % [int(energy_max_bonus(lvl)), int(round(energy_regen_bonus(lvl) * 100.0)), int(round((1.0 - energy_cost_mult(lvl)) * 100.0))]
 		"kamehameha":
-			var t := "Energieschaden · Laden +%d %% schneller · Verbrauch -%d %%" % [int(round((kame_charge_rate(lvl) - 1.0) * 100.0)), int(round((1.0 - kame_cost_mult(lvl)) * 100.0))]
+			var t := Lang.t("Energieschaden · Laden +%d %% schneller · Verbrauch -%d %%") % [int(round((kame_charge_rate(lvl) - 1.0) * 100.0)), int(round((1.0 - kame_cost_mult(lvl)) * 100.0))]
 			var tier := kame_tier(lvl)
-			t += " · " + KAME_TIER_NAMES[tier]
+			t += " · " + Lang.t(KAME_TIER_NAMES[tier])
 			return t
 	return ""
 
@@ -560,14 +560,14 @@ static func prof_effect(id: String, lvl: int, can_fly := false) -> String:
 ## `lvl`: current mastery level, for names that would spoil a later unlock.
 static func discipline_name(id: String, lvl := 0) -> String:
 	if SkillData.STYLES.has(id):
-		return SkillData.STYLES[id].name
+		return Lang.t(SkillData.STYLES[id].name)
 	if EXTRA_DISCIPLINES.has(id):
 		var d: Dictionary = EXTRA_DISCIPLINES[id]
 		if id == "flight" and lvl < FLIGHT_LEVEL:
-			return d.secret_name
-		return d.name
+			return Lang.t(d.secret_name)
+		return Lang.t(d.name)
 	if SkillData.SKILLS.has(id):
-		return SkillData.SKILLS[id].name
+		return Lang.t(SkillData.SKILLS[id].name)
 	return id
 
 

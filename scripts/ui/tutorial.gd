@@ -243,7 +243,7 @@ func _caps(s: Dictionary) -> Array:
 		return ["Stick"]
 	var actions: Array = [_first_skill()[0]] if s.id == "skill" else s.actions
 	return actions.map(func(a: String) -> String:
-		return main.touch.button(a).label if touch else SkillData.key_label(a))
+		return tr(main.touch.button(a).label) if touch else SkillData.key_label(a))
 
 
 ## Pulsing frame around the thing a hint is about.

@@ -54,7 +54,7 @@ func _tick_ultimate(delta: float, can_act: bool) -> void:
 			_begin_powerup(ssj_stage + 1, false)
 		else:
 			var msg := "Höchste Stufe" if _ssj_max() >= MasteryData.SSJ_STAGES.size() else \
-				"%s ab Meisterung %d" % [MasteryData.SSJ_STAGES[ssj_stage].short, MasteryData.SSJ_STAGE_LEVELS[ssj_stage]]
+				Lang.t("%s ab Meisterung %d") % [Lang.t(MasteryData.SSJ_STAGES[ssj_stage].short), MasteryData.SSJ_STAGE_LEVELS[ssj_stage]]
 			GameFeel.text_popup(player.global_position + Vector2(0, -120), msg, Color(1.0, 0.9, 0.4))
 
 

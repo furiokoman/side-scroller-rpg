@@ -30,6 +30,7 @@ var _skill_data: GDScript
 var _enemy_data: GDScript
 var _stage_data: GDScript
 var _mastery_data: GDScript
+var _lang: GDScript
 
 
 func _process(_delta: float) -> bool:
@@ -45,12 +46,13 @@ func _run() -> void:
 	_enemy_data = load("res://data/enemy_data.gd")
 	_stage_data = load("res://data/stage_data.gd")
 	_mastery_data = load("res://data/mastery_data.gd")
+	_lang = load("res://scripts/core/lang.gd")
 	root.get_node("Sfx").muted = true
 
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _demo]
+	var units: Array[Callable] = [_fresh_player, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _demo, _characters]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -58,6 +60,7 @@ func _run() -> void:
 	var parts := int(shard[1]) if shard.size() == 2 else 1
 	for i in units.size():
 		if i % parts == part - 1:
+			_lang.next()   # so every language gets its turn
 			await units[i].call()
 
 	print("SMOKE: %d checks, %d failed" % [_checks, _failed])
@@ -546,6 +549,22 @@ func _boss(stage: int) -> void:
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+## Every character of the translations is in the game's own fonts (the web
+## build has no others). What is missing: tools/fonts/make_chinese_font.py.
+func _characters() -> void:
+	var fonts: Array = [ThemeDB.fallback_font] + ThemeDB.fallback_font.fallbacks
+	for locale: String in _lang.NAMES:
+		var text: String = _lang.NAMES[locale]
+		if locale != "de":
+			var po: Translation = load("res://locale/%s.po" % locale)
+			text += "".join(po.get_translated_message_list())
+		var missing := {}
+		for c in text:
+			if c > " " and not fonts.any(func(f: Font) -> bool: return f.has_char(c.unicode_at(0))):
+				missing[c] = true
+		check(missing.is_empty(), "%s: characters without a font: %s" % [locale, "".join(missing.keys())])
+
 
 func check(ok: bool, what: String) -> void:
 	_checks += 1

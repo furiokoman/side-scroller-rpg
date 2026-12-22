@@ -142,13 +142,13 @@ func _on_start_pressed() -> void:
 
 ## Chapter card at the start of a stage (same for everyone in co-op).
 func _story_intro() -> void:
-	hud.story(StageData.chapter_title(GameState.stage), StageData.story_intro(GameState.stage) + ["Lauf nach rechts →"], 9.0)
+	hud.story(StageData.chapter_title(GameState.stage), StageData.story_intro(GameState.stage) + [Lang.t("Lauf nach rechts →")], 9.0)
 
 
 ## Erinnerungssplitter from a Leerenkristall: [source, line]. Only the
 ## player who took the crystal sees it (crystals are per player).
 func show_memory(m: Array) -> void:
-	hud.story("Erinnerungssplitter · " + String(m[0]), [String(m[1])], 7.0)
+	hud.story(Lang.t("Erinnerungssplitter") + " · " + Lang.t(m[0]), [Lang.t(m[1])], 7.0)
 
 
 ## Pause menu (Esc / II button). Only while actually playing.
@@ -188,20 +188,20 @@ func _set_mode(m: GameMode) -> void:
 func _on_prof_up(id: String, new_level: int) -> void:
 	if not is_instance_valid(player):
 		return
-	GameFeel.text_popup(player.global_position + Vector2(0, -135), "%s  Meisterung %d" % [MasteryData.discipline_name(id, new_level), new_level], Color(0.6, 0.9, 1.0))
+	GameFeel.text_popup(player.global_position + Vector2(0, -135), Lang.t("%s  Meisterung %d") % [MasteryData.discipline_name(id, new_level), new_level], Color(0.6, 0.9, 1.0))
 	Sfx.play("pick", 1.6)
 	for u: Dictionary in SkillData.UPGRADES:
 		var req: Dictionary = u.get("prof", {})
 		if req.get(id, -1) == new_level and GameState.tier_open(u) and GameState.prof_ok(u) and GameState.rank(u.id) == 0:
-			hud.banner("NEUER SKILL", "%s ist jetzt im Skillbaum" % u.name)
+			hud.banner("NEUER SKILL", Lang.t("%s ist jetzt im Skillbaum") % Lang.t(u.name))
 	if id == "energy_mastery":
 		player.refresh_stats()   # more max energy
 	# Skills that come with a mastery instead of a tree node.
 	for b: Array in SkillData.SKILL_BUTTONS:
 		var skill: Dictionary = SkillData.SKILLS[b[1]]
 		if skill.get("unlock", {}).get(id, -1) == new_level and GameState.has_skill(b[1]):
-			var how := "neue Taste rechts" if GameInput.touch_ui() else "Taste %s" % SkillData.key_label(b[0])
-			hud.banner(String(skill.name).to_upper(), "%s Stufe %d: freigeschaltet, %s" % [MasteryData.discipline_name(id, new_level), new_level, how], 4.0)
+			var how := Lang.t("neue Taste rechts") if GameInput.touch_ui() else Lang.t("Taste %s") % SkillData.key_label(b[0])
+			hud.banner(Lang.t(skill.name).to_upper(), Lang.t("%s Stufe %d: freigeschaltet, %s") % [MasteryData.discipline_name(id, new_level), new_level, how], 4.0)
 	# Abilities and forms of the mastery itself.
 	var unlocks: Array = MasteryData.PERKS.get(id, []).duplicate()
 	if id == "clones":
@@ -211,8 +211,8 @@ func _on_prof_up(id: String, new_level: int) -> void:
 			continue
 		var text: String = m.desc
 		if id == "flight" and new_level == MasteryData.FLIGHT_LEVEL:
-			text = "Neue Tasten links: ↑ / ↓" if GameInput.touch_ui() else "%s = hoch, %s = runter" % [SkillData.key_label("fly_up"), SkillData.key_label("fly_down")]
-		hud.banner(String(m.name).to_upper(), "%s Stufe %d: %s" % [MasteryData.discipline_name(id, new_level), new_level, text], 4.0)
+			text = "Neue Tasten links: ↑ / ↓" if GameInput.touch_ui() else Lang.t("%s = hoch, %s = runter") % [SkillData.key_label("fly_up"), SkillData.key_label("fly_down")]
+		hud.banner(Lang.t(m.name).to_upper(), Lang.t("%s Stufe %d: %s") % [MasteryData.discipline_name(id, new_level), new_level, Lang.t(text)], 4.0)
 
 
 func _on_hit_landed(_target: Node, damage: int, crit: bool) -> void:
@@ -231,9 +231,13 @@ func _on_enemy_killed(e: Enemy) -> void:
 
 
 func _on_wave_started(index: int, total: int) -> void:
-	var line := StageData.wave_line(GameState.stage, index - 1, total)
-	hud.banner("WELLE %d / %d" % [index, total], line, 3.0)
-	coop.host_event({"t": "banner", "a": "WELLE %d / %d" % [index, total], "b": line})
+	show_wave(index, total)
+	coop.host_event({"t": "wave", "i": index, "n": total})
+
+
+## Also called on a guest, so everyone reads it in their own language.
+func show_wave(index: int, total: int) -> void:
+	hud.banner(Lang.t("WELLE %d / %d") % [index, total], StageData.wave_line(GameState.stage, index - 1, total), 3.0)
 
 
 func _on_wave_cleared(_index: int) -> void:
@@ -241,7 +245,7 @@ func _on_wave_cleared(_index: int) -> void:
 	_coop_revive()
 	_vacuum_orbs()
 	player.heal(WAVE_CLEAR_HEAL)
-	hud.banner("GESCHAFFT", "+%d HP  ·  Weiter nach rechts →" % WAVE_CLEAR_HEAL)
+	hud.banner("GESCHAFFT", Lang.t("+%d HP  ·  Weiter nach rechts →") % WAVE_CLEAR_HEAL)
 	# Proficiency XP only saves on level-ups otherwise; don't lose a
 	# wave's worth of training when the browser tab is closed.
 	GameState.save_progress()
@@ -259,7 +263,7 @@ func _on_boss_warning() -> void:
 func _on_boss_spawned(boss: Enemy) -> void:
 	_set_mode(GameMode.PLAYING)
 	hud.boss = boss
-	hud.banner(boss.display_name.to_upper(), boss.title + "  ·  " + StageData.boss_line(GameState.stage), 4.0)
+	hud.banner(Lang.t(boss.display_name).to_upper(), Lang.t(boss.title) + "  ·  " + StageData.boss_line(GameState.stage), 4.0)
 	hud.boss_hint(String(boss.bars[0].get("hint", "")))
 	boss.bar_changed.connect(func(i: int) -> void:
 		var bar: Dictionary = boss.bars[i]
@@ -286,20 +290,20 @@ func _on_boss_defeated() -> void:
 		GameState.finish_demo()
 		_show_demo_end()
 		return
-	var sub := story + "  ·  Level %d  ·  %d Gegner besiegt" % [GameState.level, GameState.kills]
+	var sub := story + Lang.t("  ·  Level %d  ·  %d Gegner besiegt") % [GameState.level, GameState.kills]
 	if Net.is_guest():
 		# One line, no wrapping: the story line and the hint have to fit.
-		hud.overlay("STAGE %d GESCHAFFT!" % GameState.stage, story + "  ·  Der Gastgeber startet die nächste Stage", [])
+		hud.overlay(Lang.t("STAGE %d GESCHAFFT!") % GameState.stage, story + Lang.t("  ·  Der Gastgeber startet die nächste Stage"), [])
 	else:
-		hud.overlay("STAGE %d GESCHAFFT!" % GameState.stage, sub, [["next", "Nächste Stage" + _key("J"), Color(0.4, 1.0, 0.6)]])
+		hud.overlay(Lang.t("STAGE %d GESCHAFFT!") % GameState.stage, sub, [["next", Lang.t("Nächste Stage") + _key("J"), Color(0.4, 1.0, 0.6)]])
 
 
 ## End of the demo: what the full version adds, and on with the demo stages.
 func _show_demo_end() -> void:
 	var buttons := []
 	if Demo.STORE_URL != "":
-		buttons.append(["store", "Zur Vollversion" + ("  (%s)" % Gamepad.command_label("alt") if Gamepad.active else ""), Color(1.0, 0.85, 0.35)])
-	buttons.append(["next", "Weiterspielen" + _key("J"), Color(0.4, 1.0, 0.6)])
+		buttons.append(["store", Lang.t("Zur Vollversion") + ("  (%s)" % Gamepad.command_label("alt") if Gamepad.active else ""), Color(1.0, 0.85, 0.35)])
+	buttons.append(["next", Lang.t("Weiterspielen") + _key("J"), Color(0.4, 1.0, 0.6)])
 	hud.overlay("DEMO GESCHAFFT!", "Die Vollversion: 25 Bosse, vier Verwandlungen und Koop. Dein Fortschritt kommt mit.", buttons)
 
 
@@ -322,11 +326,11 @@ func _show_game_over() -> void:
 	var buttons := []
 	if GameState.best_stage > 1:
 		buttons.append(["pick_prev", "◀" + _key("A"), Color(0.6, 0.8, 1.0), 90.0])
-		buttons.append(["pick_go", "Ab Stage %d" % _pick_stage + _key("J"), Color(0.4, 1.0, 0.6), 260.0])
+		buttons.append(["pick_go", Lang.t("Ab Stage %d") % _pick_stage + _key("J"), Color(0.4, 1.0, 0.6), 260.0])
 		buttons.append(["pick_next", "▶" + _key("D"), Color(0.6, 0.8, 1.0), 90.0])
 	else:
-		buttons.append(["pick_go", "Neuer Run" + _key("J"), Color(0.4, 1.0, 0.6)])
-	hud.overlay(_game_over_title, "Stage %d erreicht  ·  Level %d und Skillbaum bleiben  ·  Start: %s" % [GameState.best_stage, GameState.level, StageData.stage_title(_pick_stage)], buttons)
+		buttons.append(["pick_go", Lang.t("Neuer Run") + _key("J"), Color(0.4, 1.0, 0.6)])
+	hud.overlay(_game_over_title, Lang.t("Stage %d erreicht  ·  Level %d und Skillbaum bleiben  ·  Start: %s") % [GameState.best_stage, GameState.level, StageData.stage_title(_pick_stage)], buttons)
 
 
 func _pick(delta_stage: int) -> void:
@@ -437,7 +441,7 @@ func on_wave_cleared_remote() -> void:
 	_coop_revive()
 	_vacuum_orbs()
 	player.heal(WAVE_CLEAR_HEAL)
-	hud.banner("GESCHAFFT", "+%d HP  ·  Weiter nach rechts →" % WAVE_CLEAR_HEAL)
+	hud.banner("GESCHAFFT", Lang.t("+%d HP  ·  Weiter nach rechts →") % WAVE_CLEAR_HEAL)
 	GameState.save_progress()
 
 
@@ -480,11 +484,11 @@ func _on_xp_collected(amount: int) -> void:
 	Sfx.play("levelup", 1.0)
 	GameInput.vibrate(60)
 	player.heal(10.0 * gained)
-	var sub := "Skillbaum: Taste %s" % SkillData.key_label("skill_tree")
+	var sub := Lang.t("Skillbaum: Taste %s") % SkillData.key_label("skill_tree")
 	if GameState.tree_complete():
-		hud.banner("LEVEL %d" % GameState.level, "Meisterschaft +%d  ·  mehr Schaden und HP" % gained)
+		hud.banner(Lang.t("LEVEL %d") % GameState.level, Lang.t("Meisterschaft +%d  ·  mehr Schaden und HP") % gained)
 	else:
-		hud.banner("LEVEL %d" % GameState.level, "+%d Skillpunkte  ·  %s" % [new_pts, sub])
+		hud.banner(Lang.t("LEVEL %d") % GameState.level, Lang.t("+%d Skillpunkte  ·  %s") % [new_pts, sub])
 	GameFeel.text_popup(player.global_position + Vector2(0, -120), "LEVEL UP!", Color(0.6, 1.0, 0.7))
 
 

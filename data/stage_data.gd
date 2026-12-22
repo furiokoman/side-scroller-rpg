@@ -58,12 +58,12 @@ static func region(stage: int) -> int:
 ## Short form for the HUD and the stage picker: "Akt II · Ascheheim",
 ## in the endless epilogue "3. Wacht · Ascheheim".
 static func stage_title(stage: int) -> String:
-	return "%s · %s" % [StoryData.act_short(stage), theme(stage).name]
+	return "%s · %s" % [StoryData.act_short(stage), Lang.t(theme(stage).name)]
 
 
 ## Headline of the chapter card: "Akt II · Die Echos · Ascheheim".
 static func chapter_title(stage: int) -> String:
-	return "%s · %s" % [StoryData.act_title(stage), theme(stage).name]
+	return "%s · %s" % [StoryData.act_title(stage), Lang.t(theme(stage).name)]
 
 
 ## The story texts live in StoryData; these stay as the one place the game

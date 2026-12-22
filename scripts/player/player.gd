@@ -44,7 +44,7 @@ func _draw() -> void:
 	elif puppet:
 		# Name tag over the partner.
 		var font := ThemeDB.fallback_font
-		var tag := "Spieler %d  %s" % [net_owner, puppet_name]
+		var tag := Lang.t("Spieler %d  %s") % [net_owner, puppet_name]
 		var w := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		draw_string_outline(font, Vector2(-w * 0.5, -112), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.8))
 		draw_string(font, Vector2(-w * 0.5, -112), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, _player_hair(net_owner).lightened(0.3))
