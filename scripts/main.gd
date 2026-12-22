@@ -184,7 +184,7 @@ func _on_prof_up(id: String, new_level: int) -> void:
 	for b: Array in SkillData.SKILL_BUTTONS:
 		var skill: Dictionary = SkillData.SKILLS[b[1]]
 		if skill.get("unlock", {}).get(id, -1) == new_level and GameState.has_skill(b[1]):
-			var how := "neue Taste rechts" if DisplayServer.is_touchscreen_available() else "Taste %s" % b[2]
+			var how := "neue Taste rechts" if DisplayServer.is_touchscreen_available() else "Taste %s" % SkillData.key_label(b[0])
 			hud.banner(String(skill.name).to_upper(), "%s Stufe %d: freigeschaltet, %s" % [SkillData.discipline_name(id, new_level), new_level, how], 4.0)
 	# Abilities and forms of the mastery itself.
 	var unlocks: Array = MasteryData.PERKS.get(id, []).duplicate()

@@ -22,14 +22,14 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 | Dash (mit i-Frames) | Shift | DASH |
 | Kombo (Schwert 3 Hiebe, Faust 4 Schläge) | J | ATK |
 | Kampfstil wechseln: Schwert / Faust | Q | STIL oben rechts |
-| Skills (sobald gelernt): 1 Getsuga · 2 Kamehameha (halten = Strahl, lädt endlos) · 3 Rasengan · 4 Klone · 5 Haki-Aura | 1–5 | eigener Button pro Skill |
-| Fusionskerne (im Tab „Fusion“ erstellt) | 6 / 7 | eigene Buttons 6 / 7 |
+| Skills (sobald gelernt): Getsuga · Kamehameha (halten = Strahl, lädt endlos) · Rasengan · Klone · Haki-Aura | K / L / I / O / P | eigene Buttons 1–5 |
+| Fusionskerne (im Tab „Fusion“ erstellt) | N / M | eigene Buttons 6 / 7 |
 | Alle Klone auflösen | X | AUF oben rechts (nur wenn Klone da sind) |
 | Evolution (bei vollem Overdrive). Super-Saiyajin: U halten = Stufe wählen, im Modus U = nächste Stufe, U halten = abschalten | U | U |
 | Skillbaum öffnen / schließen | Tab | BAUM oben rechts |
 | Im Skillbaum | 1/2/3 = Tabs, Pfeile, Enter/J = lernen, E = Evolution auf U | Tabs und Knoten antippen |
 | Pause | Esc | II oben rechts |
-| Ton an/aus | M | im Pausemenü |
+| Ton an/aus | T | im Pausemenü |
 | Neuer Run (Baum bleibt) | R | im Pausemenü |
 
 ## Projektstruktur
@@ -42,7 +42,7 @@ scripts/core/              Autoloads: GameInput (Tasten), GameFeel (Hitstop, Sha
 assets/music/              Soundtrack als OGG-Loops (erzeugt von tools/music/generate_music.py)
 assets/fonts/              Kleine Symbol-Schrift (Pfeile, Haken), weil die Web-Version keine Systemschriften hat
 scripts/player/player.gd   Bewegung, Sprung, Dash, Kombo, Schadensformel, Zeichnen der Figur
-scripts/player/skills.gd   Skills 1–6 / U, Evolutions-Modi, passive Auren
+scripts/player/skills.gd   Skills / U, Evolutions-Modi, passive Auren
 scripts/core/game_state.gd Stage, Level, XP, Skillpunkte, gelernte Knoten (bleiben über Stages erhalten)
 data/enemy_data.gd         Gegnerwerte + Stage-Ablauf (Wellen, Boss)
 scripts/enemies/           Gegner, Boss, Projektile (Schnittstelle: take_hit(damage, knockback, crit))
@@ -91,7 +91,7 @@ schwebenden Plattformen und eigene Partikel (Glut, Nieselregen, Staub, Blätter,
 
 Jede Kulisse hat einen eigenen Stage-Track und eine Boss-Version, dazu ein
 Titel-Track. Beim Boss-Alarm blendet die Musik zum Boss-Track über, in Pause
-und Skillbaum wird sie leiser, die Ton-Taste (M) schaltet sie mit aus.
+und Skillbaum wird sie leiser, die Ton-Taste (T) schaltet sie mit aus.
 
 | Track | Stil |
 |---|---|
@@ -177,7 +177,7 @@ x0,98 pro Schritt (`SkillData.energy_*`).
 
 ## Haki-Aura, Aufladen, Fliegen
 
-- **Haki-Aura** (Taste 5, Aura-Schub und Königshaki in einem): Druckwelle betäubt, stößt weg,
+- **Haki-Aura** (Taste P, Aura-Schub und Königshaki in einem): Druckwelle betäubt, stößt weg,
   wirft Geschosse zurück. Eigene Meisterung ohne Obergrenze: Radius 150 + 28/Schritt, Betäubung
   0,6 s + 0,1 s/Schritt, Bonus-Schaden an Gegnern unter 50 % HP, und Gegner unter 1 % HP pro Stufe
   werden sofort ausgeschaltet (ab Stufe 100 alle; Bosse 0,1 % pro Stufe). Formeln: `SkillData.haki_*`.
@@ -217,7 +217,7 @@ x0,98 pro Schritt (`SkillData.energy_*`).
   Haki-Aura = Start-Druckwelle, betäubt, größeres Finale.
 - Preis steigt mit der Zahl der Teile: 6 / 12 / 20 / 30 Punkte, Schaden x1,5 bis x3,0.
   Bonus ab 3 Teilen (größeres Finale), 4 (Sog), 5 (Allfusion: zweite Explosion, trifft alle).
-  Zwei Plätze (Tasten 6 / 7). Auflösen gibt die Hälfte der Punkte zurück.
+  Zwei Plätze (Tasten N / M). Auflösen gibt die Hälfte der Punkte zurück.
 - **U-Fusion:** zwei bis vier gelernte Evolutionen verschmelzen (10 Punkte je weitere Evolution):
   alle Modi mit allen Effekten. Ohne Evolution macht U nichts (kein allgemeiner Overdrive-Modus mehr).
 - Evolutionen haben eigene Effekte: Bankai (Wellen pro Hieb, Dash ohne Cooldown, der schneidet),
@@ -286,7 +286,7 @@ Den Skillbaum kannst du jederzeit öffnen, das Spiel pausiert solange.
 - Der Energie-Baum ist kleiner (Kamehameha, Wucht, Super-Saiyajin) und öffnet seine Stufen schon ab
   1 / 3 / 5 Punkten (`SkillData.TIER_POINTS_OF`). Energie und Regeneration kommen vom Energieniveau.
 - **Synergien** (Baum-Stufe 5, passive Kombis) brauchen je 10 Punkte in zwei Bäumen (Energie-Baum nur 5): Ki-Klinge (Schwert +50 % Reichweite), Shunpo-Sprengung (Dash endet mit Explosion), Super-Gear.
-- **Schattendoppelgänger (Taste 4, automatisch ab Energieniveau 15)**: Klone sind echte Kopien der Spielfigur mit deinem Build,
+- **Schattendoppelgänger (Taste O, automatisch ab Energieniveau 15)**: Klone sind echte Kopien der Spielfigur mit deinem Build,
   gesteuert von einer KI (`scripts/player/clone_brain.gd`). Sie bleiben, bis sie sterben oder du
   sie mit X auflöst, und Gegner greifen sie an. Ihre Treffer trainieren die Klon-Meisterung:
   1 Klon, alle 10 Stufen einer mehr (höchstens 8); Leben und Schaden wachsen von 25 % auf 100 %

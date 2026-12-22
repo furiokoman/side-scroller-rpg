@@ -200,7 +200,7 @@ func _tick(delta: float) -> void:
 				_use(GameState.effective_skill(skill), skill)
 			break
 		for i in SkillData.FUSION_BUTTONS.size():
-			if player.inp.is_action_just_pressed(SkillData.FUSION_BUTTONS[i][0]):
+			if player.inp.is_action_just_pressed(SkillData.FUSION_BUTTONS[i]):
 				_use_fusion(i)
 	_tick_ultimate(delta, can_act)
 
@@ -254,7 +254,7 @@ func _use(id: String, button_skill: String) -> void:
 ## Fusion slot i (keys 7 / 8): launches the fusion core (fusion_orb.gd).
 func _use_fusion(i: int) -> void:
 	if i >= GameState.skill_fusions.size():
-		GameFeel.text_popup(player.global_position + Vector2(0, -110), "Keine Fusion auf %s" % SkillData.FUSION_BUTTONS[i][1], Color(0.8, 0.8, 0.9))
+		GameFeel.text_popup(player.global_position + Vector2(0, -110), "Keine Fusion auf %s" % SkillData.key_label(SkillData.FUSION_BUTTONS[i]), Color(0.8, 0.8, 0.9))
 		Sfx.play("no", 1.0)
 		return
 	var key := "fusion_%d" % i

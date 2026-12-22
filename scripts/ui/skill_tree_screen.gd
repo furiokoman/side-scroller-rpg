@@ -409,7 +409,7 @@ func _draw_node(u: Dictionary, r: Rect2, col: Color) -> void:
 		"active":
 			for b: Array in SkillData.SKILL_BUTTONS:
 				if b[1] == u.skill:
-					tag = "[" + str(b[2]) + "]"
+					tag = "[" + SkillData.key_label(b[0]) + "]"
 		"evolution":
 			tag = "[U]" if GameState.evolution != u.mode or rk == 0 else "[U] aktiv"
 		"modifier":
@@ -442,7 +442,12 @@ func _draw_detail(r: Rect2) -> void:
 	var font := ThemeDB.fallback_font
 	var title := "%s   (%d / %d)" % [u.name, rk, mx]
 	_str(r.position + Vector2(10, 22), title, 18, col.lightened(0.3))
-	_canvas.draw_multiline_string(font, r.position + Vector2(10, 44), u.desc + ("  ·  pro Rang" if u.kind == "passive" and mx > 1 else ""), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 230, 14, 2, Color(0.88, 0.88, 0.92))
+	var desc: String = u.desc
+	if u.kind == "active":
+		for b: Array in SkillData.SKILL_BUTTONS:
+			if b[1] == u.skill:
+				desc = "Taste %s: %s" % [SkillData.key_label(b[0]), desc]
+	_canvas.draw_multiline_string(font, r.position + Vector2(10, 44), desc + ("  ·  pro Rang" if u.kind == "passive" and mx > 1 else ""), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 230, 14, 2, Color(0.88, 0.88, 0.92))
 	# Requirement / status line
 	var status := ""
 	if rk >= mx:
@@ -543,7 +548,7 @@ func _prof_color(id: String) -> Color:
 		return SkillData.EXTRA_DISCIPLINES[id].color
 	for b: Array in SkillData.SKILL_BUTTONS:
 		if b[1] == id:
-			return SkillData.PATHS[b[3]].color
+			return SkillData.PATHS[b[2]].color
 	return Color(0.6, 0.8, 1.0)
 
 
@@ -673,7 +678,7 @@ func _draw_fusion(area: Rect2) -> void:
 	# --- Skill fusion: 2..6 skills become one fusion core ---
 	var x := left.position.x + 8.0
 	var y := left.position.y + 22.0
-	_str(Vector2(x, y), "Fusionskern  (Tasten 6 / 7)", 17, Color(0.6, 0.85, 1.0))
+	_str(Vector2(x, y), "Fusionskern  (Tasten %s / %s)" % SkillData.FUSION_BUTTONS.map(SkillData.key_label), 17, Color(0.6, 0.85, 1.0))
 	var n := _fuse_pick.size()
 	var info := "Wähle 2 bis 5 Skills: ein neuer Angriff, jeder Teil bringt einen Effekt. Mehr Teile = teurer, aber stärker."
 	if n >= 2:
@@ -690,7 +695,7 @@ func _draw_fusion(area: Rect2) -> void:
 		var col := Color(0.6, 0.8, 1.0)
 		for b: Array in SkillData.SKILL_BUTTONS:
 			if b[1] == id:
-				col = SkillData.PATHS[b[3]].color
+				col = SkillData.PATHS[b[2]].color
 		_chip("chip_s_" + id, r, SkillData.SKILLS[id].name, col, id in _fuse_pick)
 	if actives.size() < 2:
 		_str(Vector2(x, y + 50), "Lerne mindestens zwei aktive Skills.", 14, Color(1, 0.8, 0.5))
@@ -709,7 +714,7 @@ func _draw_fusion(area: Rect2) -> void:
 	var sy := by + 46.0
 	for i in SkillData.SKILL_FUSION_SLOTS:
 		var r := Rect2(x, sy + i * 40.0, left.size.x - 16.0 - 96.0, 34)
-		var key: String = SkillData.FUSION_BUTTONS[i][1]
+		var key: String = SkillData.key_label(SkillData.FUSION_BUTTONS[i])
 		if i < GameState.skill_fusions.size():
 			var f: Array = GameState.skill_fusions[i]
 			_canvas.draw_rect(r, Color(SkillData.fusion_color(f), 0.2))

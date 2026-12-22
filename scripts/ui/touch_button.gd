@@ -13,7 +13,7 @@ extends Control
 ## move_right, so one thumb can aim (and fly) diagonally.
 @export var side_moves := false
 
-## Optional small text under the label (e.g. the skill on 1-7 / U).
+## Optional small text under the label (e.g. the skill on it).
 var sub_label := ""
 ## 0..1: cooldown / charge fill. 1 = ready.
 var ready_ratio := 1.0

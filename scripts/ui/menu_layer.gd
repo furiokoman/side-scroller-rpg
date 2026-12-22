@@ -90,7 +90,7 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				resume_pressed.emit()
 				return
-			if event is InputEventKey and event.pressed and event.physical_keycode == KEY_M:
+			if event.is_action_pressed("mute"):
 				Sfx.toggle_mute()
 			# Short guard: one tap can arrive twice (touch + emulated mouse),
 			# and "Zurück" on the controls screen sits where "Steuerung" is.
@@ -239,7 +239,7 @@ func _draw_title(vp: Vector2) -> void:
 
 	var lines := [
 		"Laufen A/D  ·  Springen Leertaste  ·  Dash Shift  ·  Kombo J",
-		"Skills 1-5  ·  Evolution U  ·  Skillbaum Tab  ·  Pause Esc",
+		"Skills K L I O P  ·  Evolution U  ·  Skillbaum Tab  ·  Pause Esc",
 	] if not touch else [
 		"Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U",
 		"BAUM oben rechts = Skillbaum  ·  II = Pause",
@@ -330,10 +330,10 @@ func _control_rows(touch: bool) -> Array:
 	}
 	for b: Array in SkillData.SKILL_BUTTONS:
 		if GameState.has_skill(b[1]):
-			add.call([b[0]], b[2], SkillData.SKILLS[b[1]].name, descs[b[1]])
+			add.call([b[0]], SkillData.key_label(b[0]), SkillData.SKILLS[b[1]].name, descs[b[1]])
 	for i in mini(GameState.skill_fusions.size(), SkillData.FUSION_BUTTONS.size()):
-		var fb: Array = SkillData.FUSION_BUTTONS[i]
-		add.call([fb[0]], fb[1], SkillData.fusion_name(GameState.skill_fusions[i]), "Fusionskern")
+		var action: String = SkillData.FUSION_BUTTONS[i]
+		add.call([action], SkillData.key_label(action), SkillData.fusion_name(GameState.skill_fusions[i]), "Fusionskern")
 	if TouchControls.can_aim_skill():
 		add.call(["fly_up", "fly_down"], "↑  ↓", "Zielen",
 			"Zum Skill halten, Daumen seitlich = schräg" if touch else "Zum Skill halten, mit A / D schräg")

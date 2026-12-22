@@ -387,7 +387,7 @@ func _use_skill(e: Node, dx: float, dy: float) -> bool:
 			if _ready_to("fusion_%d" % i) and adx < 520.0 and absf(dy) < 80.0 and clone.energy > 40.0:
 				_face(e)
 				if _facing_ok(dx):
-					_tap(SkillData.FUSION_BUTTONS[i][0])
+					_tap(SkillData.FUSION_BUTTONS[i])
 					return true
 	for b: Array in _skills():
 		var action: String = b[0]
