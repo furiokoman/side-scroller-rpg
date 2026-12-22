@@ -109,7 +109,7 @@ func _physics_process(delta: float) -> void:
 
 
 func damage_profile() -> Array:
-	return EnemyData.BOSS_DAMAGE_TYPES.get(kind, [1.0, 1.0, true])
+	return EnemyData.BOSS_DAMAGE_TYPES.get(kind, [1.0, 1.0, true, 1.0])
 
 
 func _speed_mult() -> float:

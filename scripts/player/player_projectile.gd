@@ -60,7 +60,7 @@ func _check_hits() -> void:
 		if _rect().intersects(e.hurtbox_rect()):
 			_hit.append(e)
 			var kb := Vector2(signf(velocity.x) * (60.0 if tick_rate > 0.0 else 260.0), -100.0 if tick_rate > 0.0 else -140.0)
-			player.deal_damage(e, damage, kb, "skill", false, "cut" if style in ["getsuga", "bankai_wave"] else "")
+			player.deal_damage(e, damage, kb, "skill", false, _damage_kind())
 			if not pierce:
 				_finish()
 				return
@@ -114,3 +114,12 @@ func _draw() -> void:
 			draw_line(Vector2(-d * 30.0, 0), Vector2.ZERO, Color(c, 0.4), 10.0)
 			draw_circle(Vector2.ZERO, 11.0, Color(c, 0.5))
 			draw_circle(Vector2.ZERO, 6.0, Color(1, 1, 1, 0.95))
+
+
+## Damage type of this projectile: blades cut, ki is energy.
+func _damage_kind() -> String:
+	if style in ["getsuga", "bankai_wave"]:
+		return "cut"
+	if style == "ki":
+		return "energy"
+	return ""

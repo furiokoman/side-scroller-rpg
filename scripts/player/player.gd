@@ -133,6 +133,7 @@ func fist_reach() -> float:
 
 var puppet_fist_reach := 1.0
 var puppet_aim := 0.0
+var puppet_kame_tier := 0
 
 
 func is_fist() -> bool:
@@ -394,7 +395,8 @@ func _tick_timers(delta: float) -> void:
 	_since_attack += delta
 	_iframes -= delta
 	_anim += delta
-	add_energy(stats.energy_regen * stat("energy_regen_mult") * delta)
+	if not (skills and skills.beam_on):   # no regen while the Kamehameha burns
+		add_energy(stats.energy_regen * stat("energy_regen_mult") * delta)
 	if Input.is_action_just_pressed("jump"):
 		_jump_buffer = M.jump_buffer
 	if is_on_floor():
@@ -602,8 +604,8 @@ func _check_hits(move: Dictionary) -> void:
 
 ## The one damage formula for every player attack (melee, skills, clones).
 ## Returns the damage dealt.
-## kind: "cut" (blades), "blunt" (fists) or "" (energy); enemies resist or
-## are weak to cut / blunt (EnemyData.DAMAGE_TYPES).
+## kind: "cut" (blades), "blunt" (fists), "energy" (ki) or "" (untyped);
+## enemies resist or are weak to each type (EnemyData.DAMAGE_TYPES).
 func deal_damage(target: Node, base: float, knockback: Vector2, source := "melee", finisher := false, kind := "") -> int:
 	if not is_instance_valid(target) or not target.has_method("take_hit"):
 		return 0
@@ -629,7 +631,7 @@ func deal_damage(target: Node, base: float, knockback: Vector2, source := "melee
 		if target._type_popup <= 0.0 and absf(type_mult - 1.0) >= 0.15:
 			target._type_popup = 2.0
 			var weak := type_mult > 1.0
-			var label := ("SCHNITT" if kind == "cut" else "SCHLAG") + (" WIRKT!" if weak else ": RESISTENT")
+			var label: String = {"cut": "SCHNITT", "blunt": "SCHLAG", "energy": "ENERGIE"}.get(kind, "TREFFER") + (" WIRKT!" if weak else ": RESISTENT")
 			GameFeel.text_popup(target.global_position + Vector2(0, -target.data.size.y - 46), label, Color(1.0, 0.6, 0.25) if weak else Color(0.65, 0.68, 0.75))
 	if kind == "blunt":
 		kb *= 1.25   # blunt hits send enemies further
@@ -912,12 +914,19 @@ func _draw_charge(f: float) -> void:
 		for i in 6:
 			var p0 := pos + dirv * (r + 30.0 + i * 46.0)
 			draw_line(p0, p0 + dirv * 22.0, Color(0.6, 0.9, 1.0, 0.5 - i * 0.07), 3.0)
-	var getsuga: bool = skills.charge_skill == "getsuga"
-	var col := Color(0.15, 0.55, 1.0) if getsuga else Color(0.45, 0.8, 1.0)
+	# Super / 10× Kamehameha: own colors and a bigger halo.
+	var tier: int = puppet_kame_tier if puppet else skills.kame_tier()
+	var cols: Array = SkillData.kame_colors(tier)
+	var col: Color = cols[0]
 	var flick := 1.0 + 0.08 * sin(_anim * 40.0)
-	draw_circle(pos, r * 1.6 * flick, Color(col, 0.18))
+	draw_circle(pos, r * (1.6 + 0.5 * tier) * flick, Color(col, 0.18))
 	draw_circle(pos, r * flick, Color(col, 0.75))
-	draw_circle(pos, r * 0.45, Color(0.6, 0.0, 0.1, 0.9) if getsuga else Color(1, 1, 1, 0.95))
+	draw_circle(pos, r * 0.45, Color(cols[1], 0.95))
+	if tier >= 2:
+		for i in 3:
+			var la := _anim * 17.0 + i * 2.1
+			var p1 := pos + Vector2.from_angle(la) * r * 1.1
+			draw_line(p1, p1 + Vector2.from_angle(la + 1.2) * r * 0.7, Color(0.85, 0.8, 1.0, 0.9), 2.0)
 	# Sparks being pulled in
 	for i in 4:
 		var a := _anim * 6.0 + i * TAU / 4.0
@@ -989,7 +998,7 @@ func net_state() -> Dictionary:
 		"m": skills.modes, "ct": snappedf(skills.charge_t, 0.01), "cs": skills.charge_skill,
 		"fl": flying, "og": is_on_floor(), "hp": roundf(hp), "mhp": roundf(stats.max_hp),
 		"sh": roundf(shield), "iv": invulnerable, "rm": snappedf(stat("reach_mult"), 0.01),
-		"lv": GameState.level, "fr": snappedf(fist_reach(), 0.01), "ka": snappedf(skills.aim, 0.01),
+		"lv": GameState.level, "fr": snappedf(fist_reach(), 0.01), "ka": snappedf(skills.aim, 0.01), "kt": skills.kame_tier(),
 	}
 
 
@@ -1012,6 +1021,7 @@ func net_apply(d: Dictionary) -> void:
 	puppet_style = String(d.get("st", "sword"))
 	puppet_fist_reach = float(d.get("fr", 1.0))
 	puppet_aim = float(d.get("ka", 0.0))
+	puppet_kame_tier = int(d.get("kt", 0))
 	puppet_path = String(d.get("pa", ""))
 	puppet_path_lvl = int(d.get("pl", 0))
 	puppet_floor = bool(d.get("og", true))
