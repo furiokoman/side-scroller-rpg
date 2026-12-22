@@ -235,7 +235,7 @@ func _draw_title(vp: Vector2) -> void:
 		i += 1
 	var cy := vp.y * 0.32
 	var bob := sin(_t * 2.0) * 4.0
-	_text(Vector2(vp.x * 0.5, cy + bob), "SPIRIT CLASH", 78, Color(1.0, 0.85, 0.35), 12)
+	_text(Vector2(vp.x * 0.5, cy + bob), "WARDENS OF AUREM", 78, Color(1.0, 0.85, 0.35), 12)
 	_text(Vector2(vp.x * 0.5, cy + 46), "Der Riss der Leere", 24, Color(0.9, 0.9, 1.0), 5)
 
 	if GameState.has_progress():
@@ -340,8 +340,8 @@ func _control_rows(touch: bool) -> Array:
 	add.call(["switch_style"], "STIL", "Stil wechseln", "Schwert oder Faust")
 
 	var descs := {
-		"getsuga": "Sichelwelle durch alle Gegner",
-		"kamehameha": "Antippen = Ki-Blast, halten = aufladen",
+		"getsuga": "Riss, der durch alle Gegner geht",
+		"kamehameha": "Antippen = Lichtpfeil, halten = aufladen",
 		"rasengan": "Kugel schiebt Gegner vor sich her",
 		"clones": "Klone kämpfen mit",
 		"haoshoku": "Schaltet Schwache aus, betäubt Ebenbürtige",
@@ -464,7 +464,7 @@ func _draw_coop(vp: Vector2) -> void:
 ## So the share runs right away if activation is still active, otherwise on
 ## the finger lifting (the same tap). No share API: copy the link instead.
 const SHARE_JS := """(function(u){
-  var data = {title: 'Spirit Clash Koop', text: 'Spiel mit mir Spirit Clash!', url: u};
+  var data = {title: 'Wardens of Aurem Koop', text: 'Spiel mit mir Wardens of Aurem!', url: u};
   function copy(){ try { navigator.clipboard && navigator.clipboard.writeText(u); } catch(e){} }
   if (!navigator.share) { copy(); return; }
   var done = false;

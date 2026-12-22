@@ -2,8 +2,8 @@ class_name MasteryData
 ## The masteries (Meisterung): they grow by USING things and are never
 ## capped. First what every mastery unlocks on its way to level 100 (PERKS),
 ## then the curve (XP per level) and, mastery by mastery, what a level does:
-## Haki-Aura, Sprung & Flug, sword and fist, Kamehameha, Getsuga, Super-
-## Saiyajin, clones, Rasengan, Energieniveau.
+## Wille der Wacht, Sprung & Flug, sword and fist, Sonnenlanze, Leerenschnitt, the
+## Sonnenform, clones, Mahlstrom, Energieniveau.
 ## By level 100 everything is unlocked; the levels go on forever after that
 ## and keep raising the numbers (damage, range, ...).
 ##
@@ -45,39 +45,39 @@ const PERKS := {
 	"energy_mastery": [
 		{"lvl": 8, "key": "kill_energy", "name": "Energieernte", "desc": "Jeder besiegte Gegner gibt 5 Energie"},
 		{"lvl": 22, "key": "second_wind", "name": "Zweiter Atem", "desc": "Unter 25 % Energie doppelte Regeneration"},
-		{"lvl": 55, "key": "armor", "name": "Ki-Rüstung", "desc": "Über 50 % Energie: 10 % weniger Schaden"},
+		{"lvl": 55, "key": "armor", "name": "Energierüstung", "desc": "Über 50 % Energie: 10 % weniger Schaden"},
 		{"lvl": 65, "key": "overdrive", "name": "Innere Kraft", "desc": "Der Overdrive füllt sich 30 % schneller"},
-		{"lvl": 75, "key": "surplus", "name": "Ki-Überschuss", "desc": "Über 80 % Energie: Skills +20 % Schaden"},
+		{"lvl": 75, "key": "surplus", "name": "Überschuss", "desc": "Über 80 % Energie: Skills +20 % Schaden"},
 		{"lvl": 88, "key": "free_cast", "name": "Reine Energie", "desc": "20 % Chance, dass ein Skill nichts kostet"},
 		{"lvl": 100, "key": "master", "name": "Grenzenlos", "desc": "Alle Evolutionen halten gut 40 % länger"},
 	],
 	"kamehameha": [
-		{"lvl": 8, "key": "salvo", "name": "Ki-Salve", "desc": "Antippen schießt drei Ki-Blasts"},
-		{"lvl": 20, "key": "", "name": "Super-Kamehameha", "desc": "x1,5 Schaden, heller und größer"},
+		{"lvl": 8, "key": "salvo", "name": "Pfeilsalve", "desc": "Antippen schießt drei Lichtpfeile"},
+		{"lvl": 20, "key": "", "name": "Gleißende Lanze", "desc": "x1,5 Schaden, heller und größer"},
 		{"lvl": 32, "key": "burn", "name": "Nachglühen", "desc": "Der Strahl setzt Gegner in Brand"},
 		{"lvl": 45, "key": "blast", "name": "Druckwelle", "desc": "Beim Abfeuern fliegen nahe Gegner weg"},
-		{"lvl": 60, "key": "", "name": "10×-Kamehameha", "desc": "10-facher Schaden"},
-		{"lvl": 75, "key": "homing", "name": "Lenk-Ki", "desc": "Ki-Blasts verfolgen Gegner"},
+		{"lvl": 60, "key": "", "name": "Zenitlanze", "desc": "10-facher Schaden"},
+		{"lvl": 75, "key": "homing", "name": "Suchende Pfeile", "desc": "Lichtpfeile verfolgen Gegner"},
 		{"lvl": 88, "key": "twin", "name": "Doppelstrahl", "desc": "Ein zweiter Strahl nach hinten (50 % Schaden)"},
-		{"lvl": 100, "key": "", "name": "Göttliches Kamehameha", "desc": "20-facher Schaden"},
+		{"lvl": 100, "key": "", "name": "Urlicht", "desc": "20-facher Schaden"},
 	],
 	"getsuga": [
-		{"lvl": 10, "key": "deflect", "name": "Klingenwind", "desc": "Die Sichel wirft Geschosse zurück"},
-		{"lvl": 20, "key": "", "name": "Getsuga Jūjishō", "desc": "Gekreuzte Sicheln, x1,5 Schaden"},
-		{"lvl": 32, "key": "twin", "name": "Doppelsichel", "desc": "Eine zweite Sichel folgt (40 % Schaden)"},
+		{"lvl": 10, "key": "deflect", "name": "Klingenwind", "desc": "Der Schnitt wirft Geschosse zurück"},
+		{"lvl": 20, "key": "", "name": "Kreuzschnitt", "desc": "Zwei gekreuzte Schnitte, x1,5 Schaden"},
+		{"lvl": 32, "key": "twin", "name": "Doppelschnitt", "desc": "Ein zweiter Schnitt folgt (40 % Schaden)"},
 		{"lvl": 45, "key": "quick", "name": "Schnellziehen", "desc": "30 % kürzerer Cooldown"},
-		{"lvl": 60, "key": "", "name": "Saigo no Getsuga", "desc": "Riesige Sichel, x3 Schaden"},
-		{"lvl": 75, "key": "return", "name": "Rückkehr", "desc": "Die Sichel fliegt zurück und trifft noch einmal"},
-		{"lvl": 88, "key": "breaker", "name": "Panzerschnitt", "desc": "Die Sichel bricht Blocks"},
-		{"lvl": 100, "key": "", "name": "Mugetsu", "desc": "Schwarze Sichel, x5 Schaden"},
+		{"lvl": 60, "key": "", "name": "Himmelsschnitt", "desc": "Riesiger Riss, x3 Schaden"},
+		{"lvl": 75, "key": "return", "name": "Rückkehr", "desc": "Der Schnitt fliegt zurück und trifft noch einmal"},
+		{"lvl": 88, "key": "breaker", "name": "Panzerschnitt", "desc": "Der Schnitt bricht Blocks"},
+		{"lvl": 100, "key": "", "name": "Stille Klinge", "desc": "Lautloser weißer Riss, x5 Schaden"},
 	],
 	"rasengan": [
-		{"lvl": 30, "key": "", "name": "Rasengan-Explosion", "desc": "Die Kugel explodiert am Ende"},
-		{"lvl": 55, "key": "", "name": "Ōdama-Rasengan", "desc": "x1,5 größer und stärker"},
+		{"lvl": 30, "key": "", "name": "Berstender Strom", "desc": "Die Kugel explodiert am Ende"},
+		{"lvl": 55, "key": "", "name": "Großer Mahlstrom", "desc": "x1,5 größer und stärker"},
 		{"lvl": 68, "key": "pull", "name": "Sog", "desc": "Zieht Gegner vor der Kugel an"},
 		{"lvl": 78, "key": "chain", "name": "Kettenexplosion", "desc": "Explodiert zweimal, das zweite Mal größer"},
-		{"lvl": 90, "key": "twin", "name": "Rasenrengan", "desc": "Zwei Kugeln auf einmal (die zweite 60 % Schaden)"},
-		{"lvl": 100, "key": "", "name": "Chō-Ōdama-Rasengan", "desc": "Doppelt so groß, x3 Schaden"},
+		{"lvl": 90, "key": "twin", "name": "Zwillingsstrom", "desc": "Zwei Kugeln auf einmal (die zweite 60 % Schaden)"},
+		{"lvl": 100, "key": "", "name": "Auge des Sturms", "desc": "Doppelt so groß, x3 Schaden"},
 	],
 	"haoshoku": [
 		{"lvl": 10, "key": "fear", "name": "Einschüchtern", "desc": "Getroffene werden 3 Sekunden langsam"},
@@ -85,21 +85,21 @@ const PERKS := {
 		{"lvl": 40, "key": "breaker", "name": "Willensbrecher", "desc": "Blocks sind 3 Sekunden gebrochen"},
 		{"lvl": 55, "key": "echo", "name": "Nachbeben", "desc": "Eine zweite Welle folgt (halb so stark)"},
 		{"lvl": 70, "key": "drain", "name": "Kampfgeist", "desc": "Jeder Getroffene gibt Energie und Overdrive"},
-		{"lvl": 85, "key": "heal", "name": "Eroberer", "desc": "Jeder Getroffene heilt 1 % HP (bis 10 %)"},
-		{"lvl": 100, "key": "", "name": "Haki des Königs", "desc": "Schaltet auch Gegner auf deinem Level sofort aus, außer Bossen"},
+		{"lvl": 85, "key": "heal", "name": "Zuversicht", "desc": "Jeder Getroffene heilt 1 % HP (bis 10 %)"},
+		{"lvl": 100, "key": "", "name": "Lihins Wille", "desc": "Schaltet auch Gegner auf deinem Level sofort aus, außer Bossen"},
 	],
 	"clones": [
 		{"lvl": 90, "key": "burst", "name": "Explosive Klone", "desc": "Besiegte Klone explodieren"},
 	],
 	"super_saiyan": [
 		{"lvl": 10, "key": "armor", "name": "Goldene Haut", "desc": "Verwandelt 15 % weniger Schaden"},
-		{"lvl": 25, "key": "", "name": "Super-Saiyajin 2", "desc": "+100 % Schaden, schneller"},
+		{"lvl": 25, "key": "", "name": "Zenit", "desc": "+100 % Schaden, schneller"},
 		{"lvl": 35, "key": "aura", "name": "Brennende Aura", "desc": "Die Aura verletzt nahe Gegner"},
 		{"lvl": 48, "key": "frenzy", "name": "Kampfrausch", "desc": "Jeder besiegte Gegner verlängert die Verwandlung"},
-		{"lvl": 60, "key": "", "name": "Super-Saiyajin 3", "desc": "+180 % Schaden, läuft schneller ab"},
-		{"lvl": 75, "key": "calm", "name": "Ruhige Kraft", "desc": "SSJ und SSJ2 halten gut 40 % länger"},
+		{"lvl": 60, "key": "", "name": "Korona", "desc": "+180 % Schaden, läuft schneller ab"},
+		{"lvl": 75, "key": "calm", "name": "Ruhige Kraft", "desc": "Morgenrot und Zenit halten gut 40 % länger"},
 		{"lvl": 88, "key": "rage", "name": "Zorn", "desc": "Verwandelt unter 30 % HP: +50 % Schaden"},
-		{"lvl": 100, "key": "", "name": "Super-Saiyajin Blue", "desc": "+260 % Schaden"},
+		{"lvl": 100, "key": "", "name": "Finsternis", "desc": "+260 % Schaden"},
 	],
 }
 
@@ -187,7 +187,7 @@ static func steps(lvl: int) -> float:
 	return lvl / LEVELS_PER_STEP
 
 
-# --- Haki-Aura: everything grows with its mastery level L (never capped) ---
+# --- Wille der Wacht: everything grows with its mastery level L (never capped) ---
 static func haki_radius(lvl: int) -> float:
 	return 150.0 + 28.0 * steps(lvl)
 
@@ -196,7 +196,7 @@ static func haki_stun(lvl: int, boss: bool) -> float:
 	return minf(0.3 + 0.03 * steps(lvl), 2.0) if boss else 0.6 + 0.1 * steps(lvl)
 
 
-## Haki decides by level: edge = (player level + haki bonus) - enemy level
+## Wille decides by level: edge = (player level + haki bonus) - enemy level
 ## (EnemyData.enemy_level).
 ##   edge >= HAKI_FAR          knocked out at once
 ##   HAKI_NEAR .. HAKI_FAR     stunned, knock-out chance rises linearly 0..100 %
@@ -234,7 +234,7 @@ static func haki_grip(edge: float) -> float:
 const EXTRA_DISCIPLINES := {
 	"flight": {"name": "Sprung & Flug", "secret_name": "Sprung", "color": Color(0.6, 0.9, 1.0)},
 	"energy_mastery": {"name": "Energieniveau", "color": Color(1.0, 0.85, 0.3)},
-	"super_saiyan": {"name": "Super-Saiyajin", "color": Color(1.0, 0.9, 0.35)},
+	"super_saiyan": {"name": "Sonnenform", "color": Color(1.0, 0.9, 0.35)},
 }
 const FLIGHT_XP_JUMP := 1
 const FLIGHT_XP_AIR_JUMP := 2
@@ -268,18 +268,18 @@ static func sword_speed_bonus(lvl: int) -> float:
 	return minf(0.05 * steps(lvl), 1.0)
 
 
-## Faustkampf: reach of punches grows with mastery (rubber arms).
+## Faustkampf: reach of punches grows with mastery (the fist flies on a chain).
 static func fist_reach(lvl: int) -> float:
 	return minf(1.0 + 0.035 * steps(lvl), 2.5)
 
 
-# --- Kamehameha: mastery level L (never capped) ---
-## Super-Kamehameha (x1.5 damage), 10×-Kamehameha (x10) and the divine
-## Kamehameha (x20) unlock by mastery.
+# --- Sonnenlanze: mastery level L (never capped) ---
+## Gleißende Lanze (x1.5 damage), Zenitlanze (x10) and Urlicht
+## (x20) unlock by mastery.
 const KAME_SUPER_LEVEL := 20
 const KAME_10X_LEVEL := 60
 const KAME_GOD_LEVEL := 100
-const KAME_TIER_NAMES := ["Kamehameha", "Super-Kamehameha", "10×-Kamehameha", "Göttliches Kamehameha"]
+const KAME_TIER_NAMES := ["Sonnenlanze", "Gleißende Lanze", "Zenitlanze", "Urlicht"]
 const KAME_TIER_DAMAGE := [1.0, 1.5, 10.0, 20.0]
 ## Shortest beam per tier (px); it grows with the charge from there, no cap.
 const KAME_MIN_LENGTH := [900.0, 1000.0, 1200.0, 1400.0]
@@ -307,17 +307,16 @@ static func kame_cost_mult(lvl: int) -> float:
 	return pow(0.97, steps(lvl))
 
 
-## Beam (color, core) per tier: blue/white, bright cyan/white-hot,
-## deep blue-violet/light lilac, divine red/warm white.
+## Beam (color, core) per tier: gold, brighter gold, white-hot, first light.
 static func kame_colors(tier: int) -> Array:
 	match tier:
 		1:
-			return [Color(0.25, 0.95, 1.0), Color(1.0, 1.0, 0.92)]
+			return [Color(1.0, 0.68, 0.2), Color(1.0, 1.0, 0.88)]
 		2:
-			return [Color(0.38, 0.28, 1.0), Color(0.88, 0.85, 1.0)]
+			return [Color(1.0, 0.86, 0.5), Color(1.0, 1.0, 1.0)]
 		3:
-			return [Color(1.0, 0.25, 0.2), Color(1.0, 0.95, 0.8)]
-	return [Color(0.4, 0.8, 1.0), Color(1, 1, 1)]
+			return [Color(1.0, 0.7, 0.78), Color(1.0, 1.0, 1.0)]
+	return [Color(1.0, 0.78, 0.28), Color(1.0, 0.98, 0.85)]
 
 
 static func kame_length(tier: int, power: float) -> float:
@@ -335,13 +334,13 @@ static func kame_ball_radius(power: float) -> float:
 	return 4.0 + 22.0 * sqrt(power)
 
 
-# --- Getsuga Tenshō: mastery level L (never capped) ---
+# --- Leerenschnitt: mastery level L (never capped) ---
 ## The crescent grows with mastery (size up to GETSUGA_MAX_SIZE, range
-## without limit). Stronger forms unlock like the Kamehameha's.
+## without limit). Stronger forms unlock like the Sonnenlanze's.
 const GETSUGA_CROSS_LEVEL := 20
 const GETSUGA_FINAL_LEVEL := 60
 const GETSUGA_MUGETSU_LEVEL := 100
-const GETSUGA_TIER_NAMES := ["Getsuga Tenshō", "Getsuga Jūjishō", "Saigo no Getsuga", "Mugetsu"]
+const GETSUGA_TIER_NAMES := ["Leerenschnitt", "Kreuzschnitt", "Himmelsschnitt", "Stille Klinge"]
 const GETSUGA_TIER_DAMAGE := [1.0, 1.5, 3.0, 5.0]
 const GETSUGA_TIER_SIZE := [1.0, 1.15, 1.35, 1.6]
 ## Crescent height (px, half) and flight time at mastery 0.
@@ -349,7 +348,7 @@ const GETSUGA_BASE_HALF_HEIGHT := 60.0
 const GETSUGA_BASE_LIFE := 1.1
 const GETSUGA_SPEED := 820.0
 const GETSUGA_MAX_SIZE := 3.0
-## Bankai: the crescent turns black-red and is stronger, bigger, longer.
+## Schwarzglut: the crescent turns ember orange and is stronger, bigger, longer.
 const GETSUGA_BANKAI := {"damage": 1.6, "size": 1.4, "range": 1.5}
 
 
@@ -373,35 +372,35 @@ static func getsuga_range(lvl: int) -> float:
 	return 1.0 + 0.05 * steps(lvl)
 
 
-## Crescent (glow, edge) colors per tier, and the Bankai black-red.
+## Rift (rim, inside) colors per tier, and the Schwarzglut embers.
 static func getsuga_colors(tier: int, bankai: bool) -> Array:
 	if bankai:
-		return [Color(0.85, 0.05, 0.1), Color(0.05, 0.0, 0.03)]
+		return [Color(1.0, 0.45, 0.12), Color(0.16, 0.1, 0.1)]
 	match tier:
 		1:
-			return [Color(0.35, 0.95, 1.0), Color(1.0, 1.0, 0.95)]
+			return [Color(0.72, 0.45, 1.0), Color(0.1, 0.03, 0.2)]
 		2:
-			return [Color(0.75, 0.8, 1.0), Color(1.0, 1.0, 1.0)]
+			return [Color(0.85, 0.55, 1.0), Color(0.08, 0.02, 0.18)]
 		3:
-			return [Color(0.2, 0.1, 0.38), Color(0.8, 0.65, 1.0)]
-	return [Color(0.6, 0.85, 1.0), Color(1, 1, 1)]
+			return [Color(0.55, 0.55, 0.7), Color(1.0, 1.0, 1.0)]
+	return [Color(0.62, 0.42, 1.0), Color(0.12, 0.05, 0.25)]
 
 
-# --- Super-Saiyajin: own mastery level L (never capped), trained in the mode ---
+# --- Sonnenform: own mastery level L (never capped), trained in the mode ---
 ## Energieniveau needed to learn the evolution.
 const SSJ_UNLOCK_LEVEL := 45
-## Mastery levels that unlock SSJ2, SSJ3 and SSJ Blue.
+## Mastery levels that unlock Zenit, Korona and Finsternis.
 const SSJ_STAGE_LEVELS := [0, 25, 60, 100]
 ## Per stage: name, stat bonus while active, how fast the timer runs down
-## (SSJ3 burns out fast), hair spikes and aura size.
+## (Korona burns out fast), number of light rings and aura size.
 const SSJ_STAGES := [
-	{"name": "SUPER-SAIYAJIN", "short": "SSJ", "stats": {"damage_mult": 0.5}, "drain": 1.0, "spike": 1.35, "aura": 1.0},
-	{"name": "SUPER-SAIYAJIN 2", "short": "SSJ2", "stats": {"damage_mult": 1.0, "move_speed_mult": 0.1, "attack_speed": 0.15},
-	 "drain": 1.5, "spike": 1.55, "aura": 1.15},
-	{"name": "SUPER-SAIYAJIN 3", "short": "SSJ3", "stats": {"damage_mult": 1.8, "move_speed_mult": 0.2, "attack_speed": 0.3},
-	 "drain": 2.5, "spike": 1.6, "aura": 1.3},
-	{"name": "SUPER-SAIYAJIN BLUE", "short": "BLUE", "stats": {"damage_mult": 2.6, "move_speed_mult": 0.3, "attack_speed": 0.4},
-	 "drain": 3.0, "spike": 1.55, "aura": 1.45},
+	{"name": "SONNENFORM: MORGENROT", "short": "Morgenrot", "stats": {"damage_mult": 0.5}, "drain": 1.0, "rings": 1, "aura": 1.0},
+	{"name": "SONNENFORM: ZENIT", "short": "Zenit", "stats": {"damage_mult": 1.0, "move_speed_mult": 0.1, "attack_speed": 0.15},
+	 "drain": 1.5, "rings": 2, "aura": 1.15},
+	{"name": "SONNENFORM: KORONA", "short": "Korona", "stats": {"damage_mult": 1.8, "move_speed_mult": 0.2, "attack_speed": 0.3},
+	 "drain": 2.5, "rings": 3, "aura": 1.3},
+	{"name": "SONNENFORM: FINSTERNIS", "short": "Finsternis", "stats": {"damage_mult": 2.6, "move_speed_mult": 0.3, "attack_speed": 0.4},
+	 "drain": 3.0, "rings": 4, "aura": 1.45},
 ]
 ## Base time in the mode (s) and seconds added per mastery step (no cap).
 const SSJ_BASE_DURATION := 12.0
@@ -444,7 +443,7 @@ static func ssj_spark_size(lvl: int) -> float:
 
 
 ## One-line summary of what a discipline's mastery does at level `lvl`.
-# --- Schattendoppelgänger: everything grows with the clone mastery L ---
+# --- Schattenwacht: everything grows with the clone mastery L ---
 ## Clones are real copies of the player (player.tscn driven by clone_brain.gd)
 ## with the player's build and masteries. Mastery decides how many come, how
 ## strong they are, what they can do and how clever they fight. At
@@ -525,14 +524,14 @@ static func prof_effect(id: String, lvl: int, can_fly := false) -> String:
 		"clones":
 			return "%d Klon%s · %d %% Leben/Schaden · %s" % [clone_count(lvl), "" if clone_count(lvl) == 1 else "e", int(round(clone_power(lvl) * 100.0)), _clone_ability_now(lvl, can_fly)]
 		"haoshoku":
-			return "Radius %d · Betäubung %.1f s · Haki-Stärke: dein Level +%d" % [int(haki_radius(lvl)), haki_stun(lvl, false), int(haki_bonus(lvl))]
+			return "Radius %d · Betäubung %.1f s · Willensstärke: dein Level +%d" % [int(haki_radius(lvl)), haki_stun(lvl, false), int(haki_bonus(lvl))]
 		"flight":
 			var t := "Sprung +%d %% · %d Extra-Sprünge" % [int(round((flight_jump_mult(lvl) - 1.0) * 100.0)), flight_air_jumps(lvl)]
 			if lvl >= FLIGHT_LEVEL:
 				t += " · FLIEGEN, %d px/s" % int(flight_speed(lvl))
 			return t
 		"getsuga":
-			var t := "Schnittschaden · Sichel +%d %% · Reichweite +%d %%" % [int(round((getsuga_size(lvl) - 1.0) * 100.0)), int(round((getsuga_range(lvl) - 1.0) * 100.0))]
+			var t := "Schnittschaden · Größe +%d %% · Reichweite +%d %%" % [int(round((getsuga_size(lvl) - 1.0) * 100.0)), int(round((getsuga_range(lvl) - 1.0) * 100.0))]
 			var gt := getsuga_tier(lvl)
 			t += " · " + GETSUGA_TIER_NAMES[gt]
 			return t
@@ -572,7 +571,7 @@ static func discipline_name(id: String, lvl := 0) -> String:
 	return id
 
 
-# --- Rasengan: mastery level L (never capped) ---
+# --- Mahlstrom: mastery level L (never capped) ---
 ## Ball at mastery 0: speed (px/s), range (px), hitbox radius (px), tick (s).
 const RAS_SPEED := 420.0
 const RAS_RANGE := 380.0
@@ -580,13 +579,13 @@ const RAS_RADIUS := 24.0
 const RAS_TICK := 0.1
 ## Mastery level that unlocks the explosion at the end of the flight.
 const RAS_EXPLODE_LEVEL := 30
-## Ōdama-Rasengan: bigger and stronger (like the Kamehameha / Getsuga tiers).
+## Großer Mahlstrom: bigger and stronger (like the Sonnenlanze / Leerenschnitt tiers).
 const RAS_ODAMA_LEVEL := 55
 const RAS_CHO_LEVEL := 100
-const RAS_TIER_NAMES := ["Rasengan", "Ōdama-Rasengan", "Chō-Ōdama-Rasengan"]
+const RAS_TIER_NAMES := ["Mahlstrom", "Großer Mahlstrom", "Auge des Sturms"]
 const RAS_TIER_DAMAGE := [1.0, 1.5, 3.0]
 const RAS_TIER_SIZE := [1.0, 1.5, 2.0]
-const RAS_COLOR := Color(0.45, 0.8, 1.0)
+const RAS_COLOR := Color(0.25, 0.85, 0.7)
 
 
 ## Flight speed multiplier: +4 % per step, up to x2.5.
@@ -599,7 +598,7 @@ static func ras_range(lvl: int) -> float:
 	return 1.0 + 0.06 * steps(lvl)
 
 
-## Size multiplier: +4 % per step, up to x2.5 (times the Ōdama size).
+## Size multiplier: +4 % per step, up to x2.5 (times the Großer Mahlstrom size).
 static func ras_size(lvl: int) -> float:
 	return minf(1.0 + 0.04 * steps(lvl), 2.5)
 

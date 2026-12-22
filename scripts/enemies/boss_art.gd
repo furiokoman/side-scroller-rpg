@@ -13,14 +13,14 @@ extends RefCounted
 static func draw(b: Boss, f: float, breathe: float, white: bool, a: float) -> void:
 	match b.kind:
 		# The first five (Akt I) and Das Namenlose
-		"arrancar":
-			_arrancar(b, f, breathe, white, a)
-		"admiral":
-			_admiral(b, f, breathe, white, a)
-		"saiyan":
-			_saiyan(b, f, breathe, white, a)
-		"ninja":
-			_ninja(b, f, breathe, white, a)
+		"vael":
+			_vael(b, f, breathe, white, a)
+		"korrag":
+			_korrag(b, f, breathe, white, a)
+		"sarukh":
+			_sarukh(b, f, breathe, white, a)
+		"ren":
+			_ren(b, f, breathe, white, a)
 		"nihil":
 			_nihil(b, f, breathe, white, a)
 		"namenlos":
@@ -540,7 +540,7 @@ static func _c(col: Color, white: bool, a: float) -> Color:
 	return c
 
 
-static func _arrancar(b: Boss, f: float, breathe: float, white: bool, a: float) -> void:
+static func _vael(b: Boss, f: float, breathe: float, white: bool, a: float) -> void:
 	var body := _c(Color(0.12, 0.1, 0.14), white, a)
 	var accent := _c(Color(0.9, 0.2, 0.35), white, a)
 	var mask := _c(Color(0.95, 0.95, 0.9), white, a)
@@ -699,7 +699,7 @@ static func _namenlos(b: Boss, f: float, breathe: float, white: bool, a: float) 
 		b.draw_circle(c + Vector2(0, -1), 2.0, Color(0, 0, 0, a))
 
 
-static func _admiral(b: Boss, f: float, breathe: float, white: bool, a: float) -> void:
+static func _korrag(b: Boss, f: float, breathe: float, white: bool, a: float) -> void:
 	var suit := _c(Color(0.15, 0.2, 0.35), white, a)
 	var coat := _c(Color(0.95, 0.95, 0.98), white, a)
 	var skin := _c(Color(0.95, 0.75, 0.6), white, a)
@@ -741,7 +741,7 @@ static func _admiral(b: Boss, f: float, breathe: float, white: bool, a: float) -
 		b.draw_arc(hand + down * 50.0, 26.0, 0.2, PI - 0.2, 10, Color(0.35, 0.35, 0.4, a), 7.0)
 
 
-static func _saiyan(b: Boss, f: float, breathe: float, white: bool, a: float) -> void:
+static func _sarukh(b: Boss, f: float, breathe: float, white: bool, a: float) -> void:
 	var suit := _c(Color(0.12, 0.15, 0.4), white, a)
 	var armor := _c(Color(0.92, 0.92, 0.95), white, a)
 	var pads := _c(Color(0.9, 0.75, 0.3), white, a)
@@ -783,7 +783,7 @@ static func _saiyan(b: Boss, f: float, breathe: float, white: bool, a: float) ->
 		b.draw_polyline(PackedVector2Array([p, p + Vector2(8, 12), p + Vector2(-4, 18), p + Vector2(6, 30)]), Color(0.7, 0.9, 1.0, a), 2.0)
 
 
-static func _ninja(b: Boss, f: float, breathe: float, white: bool, a: float) -> void:
+static func _ren(b: Boss, f: float, breathe: float, white: bool, a: float) -> void:
 	var cloak := _c(Color(0.06, 0.06, 0.08), white, a)
 	var cloud := _c(Color(0.85, 0.1, 0.12), white, a)
 	var skin := _c(Color(0.95, 0.85, 0.75), white, a)

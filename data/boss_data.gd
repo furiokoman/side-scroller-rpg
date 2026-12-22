@@ -39,7 +39,7 @@ const BOSSES := [
 	# ------------------------------------------------------------ Akt I
 	{"id": "vael", "name": "Vael", "title": "Die Klinge der Leere",
 	 "line": "„Jeder Wächter trägt am Ende eine Maske.“",
-	 "body": "arrancar", "size": Vector2(70, 150), "speed": 210.0, "hp": 1.3,
+	 "body": "vael", "size": Vector2(70, 150), "speed": 210.0, "hp": 1.3,
 	 "profile": [0.85, 1.2, true, 0.9], "elements": {"fire": 0.9},
 	 "brain": {"range": [120, 300], "combo": 0.1},
 	 "bars": [
@@ -49,7 +49,7 @@ const BOSSES := [
 	 ]},
 	{"id": "korrag", "name": "Korrag", "title": "Admiral der Flut",
 	 "line": "„Die Flut nimmt alles. Auch die Tapferen.“",
-	 "body": "admiral", "size": Vector2(100, 175), "speed": 160.0, "hp": 1.7,
+	 "body": "korrag", "size": Vector2(100, 175), "speed": 160.0, "hp": 1.7,
 	 "profile": [1.2, 0.8, true, 1.0], "elements": {"lightning": 1.25, "water": 0.7},
 	 "brain": {"range": [140, 420], "idle": 1.1},
 	 "bars": [
@@ -61,7 +61,7 @@ const BOSSES := [
 	 ]},
 	{"id": "sarukh", "name": "Sarukh", "title": "Der Sonnenbrecher",
 	 "line": "„Ich habe die Sonne zerbrochen. Was ist dagegen eine Wacht?“",
-	 "body": "saiyan", "size": Vector2(62, 140), "speed": 270.0, "hp": 1.6,
+	 "body": "sarukh", "size": Vector2(62, 140), "speed": 270.0, "hp": 1.6,
 	 "profile": [1.0, 1.0, true, 0.75], "elements": {"water": 1.1},
 	 "brain": {"range": [200, 480], "lead": 0.2, "dodge": 0.15, "evade": "hop"},
 	 "bars": [
@@ -74,7 +74,7 @@ const BOSSES := [
 	 ]},
 	{"id": "ren", "name": "Ren", "title": "Herr der roten Schatten",
 	 "line": "„Niemand sieht mich. Man sieht nur meine Schatten.“",
-	 "body": "ninja", "size": Vector2(48, 140), "speed": 290.0, "hp": 1.5,
+	 "body": "ren", "size": Vector2(48, 140), "speed": 290.0, "hp": 1.5,
 	 "profile": [1.2, 0.85, true, 1.0], "elements": {"fire": 0.85, "lightning": 1.15},
 	 "brain": {"range": [160, 420], "dodge": 0.25, "evade": "blink", "combo": 0.15},
 	 "bars": [

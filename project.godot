@@ -10,8 +10,12 @@ config_version=5
 
 [application]
 
-config/name="Spirit Clash"
-config/description="2D Side-Scrolling Action-RPG (Bleach Training DNA)"
+config/name="Wardens of Aurem"
+; The save folder keeps its first name: without this, a new config/name would
+; start every player from zero.
+config/use_custom_user_dir=true
+config/custom_user_dir_name="godot/app_userdata/Spirit Clash"
+config/description="2D Side-Scrolling Action-RPG"
 run/main_scene="res://scenes/main.tscn"
 ; Android: the back gesture must not close the game mid-run.
 config/quit_on_go_back=false

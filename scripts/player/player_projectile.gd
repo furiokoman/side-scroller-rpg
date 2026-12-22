@@ -1,10 +1,10 @@
 extends Node2D
 ## Player projectile. Styles:
 ##   shot        : small energy bullet (default K)
-##   ki          : Ki-Blast (tap Kamehameha)
-##   getsuga     : big piercing crescent wave (any direction; grows with
-##                 mastery, cross / final form by tier, black-red in Bankai)
-##   bankai_wave : black-red wave launched by sword swings in Bankai
+##   ki          : Lichtpfeil (tap Sonnenlanze)
+##   getsuga     : big piercing rift in the air (any direction; grows with
+##                 mastery, cross / final form by tier, embers in Schwarzglut)
+##   bankai_wave : row of ember shards launched by sword swings in Schwarzglut
 ##   sword_wave  : pale wave of the Schwertkampf mastery
 ##   air_ball    : compressed air of the Faustkampf mastery
 
@@ -16,7 +16,7 @@ var pierce := false
 var lifetime := 1.0
 var explode_damage := 0.0
 var tick_rate := 0.0     # > 0: multi-hit on everything it touches
-## Getsuga only: size multiplier, form (MasteryData.getsuga_tier), Bankai look.
+## Leerenschnitt only: size multiplier, form (MasteryData.getsuga_tier), Schwarzglut look.
 var size_scale := 1.0
 var tier := 0
 var bankai := false
@@ -64,7 +64,7 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
-## Homing ki blasts bend toward the nearest enemy ahead of them.
+## Homing light bolts bend toward the nearest enemy ahead of them.
 func _steer(delta: float) -> void:
 	var best := Vector2.ZERO
 	var best_d := 420.0
@@ -111,7 +111,7 @@ func _check_hits() -> void:
 				return
 
 
-## Getsuga hitbox: the crescent's chord, a thick line across the flight
+## Leerenschnitt hitbox: the rift's length, a thick line across the flight
 ## direction (works for any angle, scales with size_scale).
 func _getsuga_touches(hb: Rect2) -> bool:
 	var half := MasteryData.GETSUGA_BASE_HALF_HEIGHT * size_scale
@@ -129,7 +129,7 @@ func _getsuga_touches(hb: Rect2) -> bool:
 
 func _finish() -> void:
 	if explode_damage > 0.0 and player:
-		player.skills.explode(global_position, 95.0, explode_damage, Color(0.5, 0.8, 1.0))
+		player.skills.explode(global_position, 95.0, explode_damage, Color(1.0, 0.85, 0.5))
 		explode_damage = 0.0
 	else:
 		GameFeel.hit_spark(global_position, signf(velocity.x), _color(), 0.8)
@@ -141,7 +141,7 @@ func _color() -> Color:
 		"getsuga":
 			return MasteryData.getsuga_colors(tier, bankai)[0]
 		"bankai_wave":
-			return Color(0.8, 0.05, 0.1)
+			return Color(1.0, 0.45, 0.12)
 		"sword_wave":
 			return Color(0.7, 0.88, 1.0)
 		"air_ball":
@@ -162,57 +162,90 @@ func _draw() -> void:
 			draw_circle(Vector2.ZERO, 26.0, Color(c, 0.25 * fade))
 			for i in 3:
 				draw_arc(Vector2.ZERO, 26.0 - i * 7.0, _t * 14.0 + i * 2.1, _t * 14.0 + i * 2.1 + 3.6, 14, Color(1, 1, 1, 0.8 * fade), 3.0)
-		"bankai_wave", "sword_wave":
-			var h := 45.0
-			var inner := Color(0.05, 0.0, 0.05, 0.9 * fade) if style == "bankai_wave" else Color(1, 1, 1, 0.9 * fade)
-			# Crescent made of two arcs
-			var center := Vector2(-d * h * 0.6, 0)
-			var a0 := -1.1 if d > 0 else PI - 1.1
-			var a1 := 1.1 if d > 0 else PI + 1.1
-			draw_arc(center, h, a0, a1, 20, Color(c, 0.35 * fade), 26.0)
-			draw_arc(center, h, a0, a1, 20, Color(c, 0.9 * fade), 12.0)
-			draw_arc(center, h, a0, a1, 20, inner, 4.0)
+		"bankai_wave":
+			# A row of glowing shards, the middle one leads.
+			for i in 5:
+				var k := i - 2
+				var at := Vector2(-d * (absf(k) * 13.0) + d * 8.0, k * 19.0 + sin(_t * 30.0 + i) * 2.0)
+				var pts := PackedVector2Array([at + Vector2(d * 17.0, 0), at + Vector2(0, -7), at + Vector2(-d * 13.0, 0), at + Vector2(0, 7)])
+				draw_line(at, at - Vector2(d * 34.0, 0), Color(c, 0.3 * fade), 9.0)
+				draw_colored_polygon(pts, Color(0.16, 0.1, 0.1, 0.95 * fade))
+				pts.append(pts[0])
+				draw_polyline(pts, Color(c, fade), 2.5)
+		"sword_wave":
+			# A gust: three thin lines bent like a drawn bow.
+			for i in 3:
+				var h := 42.0 - i * 9.0
+				var x := d * (10.0 - i * 13.0)
+				draw_polyline(PackedVector2Array([Vector2(x - d * 16.0, -h), Vector2(x, -h * 0.4), Vector2(x, h * 0.4), Vector2(x - d * 16.0, h)]), Color(c if i > 0 else Color.WHITE, (0.9 - 0.25 * i) * fade), 5.0 - i)
+		"ki":
+			# Bolt of light
+			var dirv := velocity.normalized() if velocity != Vector2.ZERO else Vector2(d, 0)
+			var side := dirv.orthogonal()
+			draw_line(-dirv * 34.0, Vector2.ZERO, Color(c, 0.4), 7.0)
+			draw_colored_polygon(PackedVector2Array([dirv * 18.0, side * 6.0, -dirv * 14.0, -side * 6.0]), Color(c, 0.95))
+			draw_colored_polygon(PackedVector2Array([dirv * 14.0, side * 2.5, -dirv * 8.0, -side * 2.5]), Color(1, 1, 1, 0.95))
 		_:
 			draw_line(Vector2(-d * 30.0, 0), Vector2.ZERO, Color(c, 0.4), 10.0)
 			draw_circle(Vector2.ZERO, 11.0, Color(c, 0.5))
 			draw_circle(Vector2.ZERO, 6.0, Color(1, 1, 1, 0.95))
 
 
-## Getsuga look: one crescent (tier 0), two crossed crescents (Jūjishō,
-## tier 1), a huge crescent with an outer halo and trail (tier 2). Bankai
-## uses black-red colors with a dark edge.
+## Leerenschnitt look: a jagged rift in the air across the flight direction.
+## One rift (tier 0), two crossed ones (Kreuzschnitt, tier 1), a huge one with
+## echoes behind it (tier 2), a silent white one (tier 3). In Schwarzglut
+## the rift glows like embers.
 func _draw_getsuga(fade: float) -> void:
 	var cols: Array = MasteryData.getsuga_colors(tier, bankai)
-	var c: Color = cols[0]
-	var edge: Color = cols[1]
+	var rim: Color = cols[0]
+	var inside: Color = cols[1]
 	var h := MasteryData.GETSUGA_BASE_HALF_HEIGHT * size_scale
-	var w := size_scale
+	var w := 11.0 * size_scale
 	var ang := velocity.angle() if velocity != Vector2.ZERO else 0.0
-	var tilts: Array = [0.0] if tier != 1 else [-0.5, 0.5]
+	var back := -Vector2.from_angle(ang)
 	if tier >= 2:
-		# Halo and a fading trail behind the crescent.
-		var back := Vector2.from_angle(ang)
 		for i in 3:
-			var off := -back * (28.0 + i * 26.0) * w
-			_crescent(off, h * (1.0 - 0.12 * i), ang, 1.1, Color(c, 0.18 * fade * (1.0 - 0.3 * i)), 20.0 * w)
-		_crescent(Vector2.ZERO, h * 1.12, ang, 1.2, Color(c, 0.22 * fade), 40.0 * w)
-	for t: float in tilts:
+			_rift(back * (30.0 + i * 28.0) * size_scale, h * (0.86 - 0.14 * i), w * 0.6, ang, Color(rim, 0.22 * fade * (1.0 - 0.28 * i)))
+	for t: float in ([0.0] if tier != 1 else [-0.5, 0.5]):
 		var a := ang + t
-		_crescent(Vector2.ZERO, h, a, 1.1, Color(c, 0.35 * fade), 26.0 * w)
-		_crescent(Vector2.ZERO, h, a, 1.1, Color(c, 0.9 * fade), 12.0 * w)
-		_crescent(Vector2.ZERO, h, a, 1.1, Color(edge, 0.9 * fade), 4.0 * w)
-	if bankai:
-		# Red glow line through the black core.
-		_crescent(Vector2.ZERO, h, ang, 1.0, Color(1.0, 0.2, 0.2, 0.7 * fade), 1.5 * w)
+		_rift(Vector2.ZERO, h * 1.08, w * 2.3, a, Color(rim, 0.25 * fade))
+		_rift(Vector2.ZERO, h, w * 1.35, a, Color(rim, 0.95 * fade))
+		_rift(Vector2.ZERO, h * 0.88, w * 0.72, a, Color(inside, fade))
+	# Splinters of air falling behind
+	for i in 6:
+		var k := fmod(_t * 3.0 + i * 0.29, 1.0)
+		var at := (Vector2.from_angle(ang).orthogonal() * (i - 2.5) * h * 0.32) + back * k * 60.0 * size_scale
+		draw_circle(at, (1.0 - k) * 3.5 * size_scale, Color(rim.lightened(0.3), (1.0 - k) * fade))
 
 
-## One crescent: an arc whose front edge sits at `tip`, facing angle `a`.
-func _crescent(tip: Vector2, h: float, a: float, spread: float, col: Color, width: float) -> void:
-	var center := tip - Vector2.from_angle(a) * h * 0.6
-	draw_arc(center, h, a - spread, a + spread, 24, col, width)
+## One rift: a thin spindle with ragged edges, `h` half its length, `w` half
+## its width, across direction `a`.
+func _rift(at: Vector2, h: float, w: float, a: float, col: Color) -> void:
+	var fwd := Vector2.from_angle(a)
+	var up := fwd.orthogonal()
+	const N := 10
+	var prev_l := at + up * -h
+	var prev_r := prev_l
+	for i in range(1, N + 1):
+		var k := float(i) / N
+		var width := sin(k * PI) * w
+		var jag := (0.35 if i % 2 == 0 else -0.2) * width
+		# Bent a little against the flight, so it reads as moving
+		var mid := at + up * lerpf(-h, h, k) - fwd * (1.0 - sin(k * PI)) * w * 1.6
+		if i == N:
+			width = 0.0
+			jag = 0.0
+		var l := mid - fwd * (width - jag)
+		var rr := mid + fwd * (width + jag)
+		if i > 1:
+			draw_colored_polygon(PackedVector2Array([prev_l, prev_r, rr]), col)
+		if i < N:
+			draw_colored_polygon(PackedVector2Array([prev_l, rr, l]), col)
+		prev_l = l
+		prev_r = rr
 
 
-## Damage type of this projectile: blades cut, ki is energy.
+## Damage type of this projectile: blades cut, light is energy.
 func _damage_kind() -> String:
 	if style in ["getsuga", "bankai_wave", "sword_wave"]:
 		return "cut"

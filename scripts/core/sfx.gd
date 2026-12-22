@@ -65,7 +65,7 @@ const SOUNDS := {
 
 ## Recorded sounds: name -> file.
 const FILES := {
-	# Super-Saiyajin transformation scream.
+	# Sonnenform transformation scream.
 	"scream": "res://assets/sfx/scream.ogg",
 }
 

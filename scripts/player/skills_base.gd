@@ -5,10 +5,10 @@ extends Node
 ##
 ## The skill runner is built in layers, each file adding to the one before:
 ##     skills_base.gd         this file
-##     skills_evolution.gd    U: evolution modes, Super-Saiyajin, passives
+##     skills_evolution.gd    U: evolution modes, Sonnenform, passives
 ##     skills_kamehameha.gd   charging and the sustained beam
-##     skills.gd              reads the buttons; Getsuga, Rasengan,
-##                            Haki-Aura, clones, fusion cores
+##     skills.gd              reads the buttons; Leerenschnitt, Mahlstrom,
+##                            Wille der Wacht, clones, fusion cores
 
 signal mode_started(mode_name: String)
 signal mode_ended
@@ -38,14 +38,14 @@ var charge_t := -1.0          # >= 0 while charging a beam (real seconds)
 var charge_skill := ""        # "kamehameha"
 ## Charge in "mastery seconds": real time x MasteryData.kame_charge_rate.
 var charge_amount := 0.0
-## Kamehameha aim (elevation, radians): 0 = forward, PI/4 = diagonally up,
+## Sonnenlanze aim (elevation, radians): 0 = forward, PI/4 = diagonally up,
 ## PI/2 = straight up, negative = the same downwards. Up / down held =
 ## straight up / down, with left/right = diagonal.
 var aim := 0.0
 var _charge_action := ""
 var _charge_sound := 0.0
 
-## Kamehameha beam after release. Without a new press it lasts
+## Sonnenlanze beam after release. Without a new press it lasts
 ## SKILLS.kamehameha.short_beam seconds; pressing the key again right away and
 ## holding it keeps it on until release or the energy runs out.
 var beam_on := false
@@ -68,7 +68,7 @@ var _next_clone_id := 0
 var _sage_tick := 0.0
 var _shield_tick := 0.0
 
-## Super-Saiyajin: current stage (0 = not transformed, 1-4 = SSJ..SSJ Blue).
+## Sonnenform: current stage (0 = not transformed, 1-4 = Sonnenform..Finsternis).
 var ssj_stage := 0
 ## Transformation in progress (scream): >= 0 while powering up. While
 ## `powerup_charging` the player holds U from normal form and the target
@@ -98,7 +98,7 @@ func mode_bonus(key: String) -> float:
 	return v
 
 
-## Stat bonus of the current Super-Saiyajin stage (0 when not transformed).
+## Stat bonus of the current Sonnenform stage (0 when not transformed).
 func ssj_bonus(key: String) -> float:
 	if ssj_stage <= 0 or not has_mode("super_saiyan"):
 		return 0.0

@@ -1,19 +1,19 @@
 extends "res://scripts/player/skills_base.gd"
 ## U: evolution / overdrive. Evolution modes when the Overdrive bar is full
-## (several at once if fused), Super-Saiyajin with its stages and power-up,
+## (several at once if fused), Sonnenform with its stages and power-up,
 ## what the modes add to swings, hits and kills, and the passive effects
-## that tick on their own (Reiatsu pressure, Super-Gear).
+## that tick on their own (Klingendruck, Springflut).
 
-## U: tap = transform (Super-Saiyajin: SSJ), hold from normal form =
+## U: tap = transform (Sonnenform: first stage), hold from normal form =
 ## charge up through the unlocked stages and release on the one you want.
-## While transformed: tap = next SSJ stage, hold = power down.
+## While transformed: tap = next Sonnenform stage, hold = power down.
 const U_HOLD := 0.3
 const U_POWER_DOWN := 0.6
 
 
 func _tick_ultimate(delta: float, can_act: bool) -> void:
 	if player.is_clone:
-		# Clones: U = their evolution right away (never Super-Saiyajin,
+		# Clones: U = their evolution right away (never Sonnenform,
 		# so no scream / stages).
 		if player.inp.is_action_just_pressed("ultimate") and can_act:
 			_try_ultimate()
@@ -83,7 +83,7 @@ static func _scream_pitch(stage: int) -> float:
 const SCREAM_RISE := 0.06   # pitch gained per second
 
 
-## Super-Saiyajin transformation: the player stands, screams and the aura
+## Sonnenform transformation: the player stands, screams and the aura
 ## flares; at the end the stage changes with a burst.
 func _begin_powerup(target: int, charging: bool) -> void:
 	powerup_t = 0.0
@@ -151,7 +151,7 @@ func _set_ssj_stage(stage: int) -> void:
 	mode_started.emit(mode_name())
 
 
-## Banner name of the active mode, with the SSJ stage.
+## Banner name of the active mode, with the Sonnenform stage.
 func mode_name() -> String:
 	var names := []
 	for m: String in modes:
@@ -167,7 +167,7 @@ func _try_ultimate(ssj := 1) -> void:
 		return
 	modes = SkillData.evo_parts(GameState.evolution)
 	if player.is_clone:
-		modes.erase("super_saiyan")   # Marcel: Super-Saiyajin doesn't power up clones
+		modes.erase("super_saiyan")   # Marcel: Sonnenform doesn't power up clones
 		if modes.is_empty():
 			return
 	mode = modes[0]
@@ -182,7 +182,7 @@ func _try_ultimate(ssj := 1) -> void:
 		col += SkillData.MODES[m].color / modes.size()
 	mode_duration = dur
 	mode_time = mode_duration
-	# Activation burst (bigger for fused evolutions and higher SSJ stages)
+	# Activation burst (bigger for fused evolutions and higher Sonnenform stages)
 	explode(player.global_position + Vector2(0, -44), 200.0 * (1.0 + 0.3 * (modes.size() - 1) + 0.2 * maxi(0, ssj_stage - 1)), 20.0 * modes.size(), col, 700.0)
 	GameFeel.shake(14.0)
 	GameFeel.hitstop(0.12)
@@ -224,7 +224,7 @@ func _end_mode() -> void:
 func _tick_mode(delta: float) -> void:
 	if mode == "":
 		return
-	# Higher SSJ stages burn through the time faster.
+	# Higher Sonnenform stages burn through the time faster.
 	var drain := 1.0
 	if has_mode("super_saiyan") and ssj_stage > 0:
 		drain = float(MasteryData.SSJ_STAGES[ssj_stage - 1].drain)
@@ -248,7 +248,7 @@ func _tick_mode(delta: float) -> void:
 		drain *= 0.7
 	mode_time -= delta * drain
 	player.overdrive = 100.0 * clampf(mode_time / mode_duration, 0.0, 1.0)
-	# Sage: nature energy slows nearby enemies and heals you.
+	# Wurzelwacht: nature energy slows nearby enemies and heals you.
 	if has_mode("sage"):
 		player.heal(4.0 * delta)
 		_sage_tick -= delta
@@ -257,7 +257,7 @@ func _tick_mode(delta: float) -> void:
 			for e in alive_enemies():
 				if e.global_position.distance_to(player.global_position) < 280.0:
 					e.slowed = maxf(e.slowed, 0.4)
-	# Gear: the shield recharges.
+	# Flutform: the shield recharges.
 	if has_mode("gear"):
 		_shield_tick -= delta
 		if _shield_tick <= 0.0:
@@ -270,7 +270,7 @@ func _tick_mode(delta: float) -> void:
 ## Called by the player at the start of every combo swing.
 func on_swing(index: int) -> void:
 	if has_mode("bankai"):
-		# Bankai: every swing launches a black-red sword wave.
+		# Schwarzglut: every swing launches a wave of embers.
 		var f: float = player.facing
 		var dmg := (10.0 + index * 4.0) * GameState.prof_mult(GameState.style)
 		_projectile("bankai_wave", player.global_position + Vector2(f * 40.0, -50.0), Vector2(f * 900.0, 0), dmg, true, 0.5)
@@ -295,8 +295,8 @@ func on_melee_hit(target: Node, finisher: bool, dmg: int, first: bool) -> void:
 	var at: Vector2 = target.global_position + Vector2(0, -40)
 	var style_mult := GameState.prof_mult(GameState.style)
 	if has_mode("gear") and finisher:
-		# Gear: the finisher sends a shockwave through the crowd.
-		explode(at, 130.0, 18.0 * style_mult, Color(1.0, 0.45, 0.55), 600.0)
+		# Flutform: the finisher sends a shockwave through the crowd.
+		explode(at, 130.0, 18.0 * style_mult, Color(0.35, 0.7, 1.0), 600.0)
 	if player.is_fist():
 		if finisher and "stunned" in target and GameState.has_perk("fist", "stun"):
 			target.stunned = maxf(target.stunned, 1.0)
@@ -321,7 +321,7 @@ func on_kill() -> void:
 
 
 func _tick_passives(delta: float) -> void:
-	# Reiatsu pressure: damage nearby enemies twice per second.
+	# Klingendruck: damage nearby enemies twice per second.
 	var aura_dps: float = player.stat("aura_damage")
 	if aura_dps > 0.0:
 		_aura_tick -= delta
@@ -330,7 +330,7 @@ func _tick_passives(delta: float) -> void:
 			for e in alive_enemies():
 				if e.global_position.distance_to(player.global_position) < 120.0:
 					e.take_hit(maxi(1, int(round(aura_dps * 0.5))), Vector2.ZERO, false)
-	# Super-Gear fusion: push enemies away and regenerate HP.
+	# Springflut fusion: push enemies away and regenerate HP.
 	if GameState.has_flag("super_gear"):
 		player.heal(1.5 * delta)
 		_gear_tick -= delta

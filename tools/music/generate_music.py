@@ -11,10 +11,10 @@ OGG loops, so the phone never has to synthesize music at runtime.
 
 Tracks (one stage track + one boss track per stage theme, plus the title):
     title              Titel-Bildschirm
-    village / _boss    Nachtdorf        (Bleach: dark rock, D minor)
-    harbor  / _boss    Hafen im Nebel   (One Piece: shanty in 6/8, A minor)
-    desert  / _boss    Wüstenfestung    (Dragon Ball: heroic, E phrygian)
-    forest  / _boss    Waldtempel       (Naruto: koto, shakuhachi, taiko)
+    village / _boss    Nachtdorf        (dark rock, D minor)
+    harbor  / _boss    Hafen im Nebel   (shanty in 6/8, A minor)
+    desert  / _boss    Wüstenfestung    (heroic, E phrygian)
+    forest  / _boss    Waldtempel       (koto, shakuhachi, taiko)
 
 Every track is a seamless loop: notes that ring past the end are wrapped
 around to the start. Melodies are written as "NOTE:beats" strings, e.g.
@@ -435,7 +435,7 @@ def title():
     s.render("title")
 
 
-# --- Nachtdorf (Bleach) -----------------------------------------------------
+# --- Nachtdorf -----------------------------------------------------
 
 def village():
     """Night village: dark, driving rock in D minor, 150 BPM, 32 bars."""
@@ -513,7 +513,7 @@ def village_boss():
     s.render("village_boss")
 
 
-# --- Hafen im Nebel (One Piece) ---------------------------------------------
+# --- Hafen im Nebel ---------------------------------------------
 
 def harbor():
     """Foggy harbour: sea shanty in 6/8, A minor. One beat = one eighth."""
@@ -546,7 +546,7 @@ def harbor():
 
 
 def harbor_boss():
-    """Marine vice admiral: marching 6/8, snare rolls, brass, A minor."""
+    """Tide admiral: marching 6/8, snare rolls, brass, A minor."""
     s = Song(240, 16, beats_per_bar=6)
     prog = [("A", "m"), ("F", "M"), ("G", "M"), ("E", "M")]
     for bar in range(16):
@@ -572,7 +572,7 @@ def harbor_boss():
     s.render("harbor_boss")
 
 
-# --- Wüstenfestung (Dragon Ball) --------------------------------------------
+# --- Wüstenfestung --------------------------------------------
 
 def desert():
     """Desert fortress: E phrygian dominant ostinato, then heroic brass. 160 BPM."""
@@ -620,7 +620,7 @@ def desert():
 
 
 def desert_boss():
-    """Saiyan warrior: fast power synths, E minor, 176 BPM."""
+    """Sun warrior: fast power synths, E minor, 176 BPM."""
     s = Song(176, 16)
     prog = [("E", "m"), ("E", "m"), ("C", "M"), ("D", "M"), ("E", "m"), ("E", "m"), ("C", "M"), ("B", "M")]
     for bar in range(16):
@@ -646,7 +646,7 @@ def desert_boss():
     s.render("desert_boss")
 
 
-# --- Waldtempel (Naruto) ----------------------------------------------------
+# --- Waldtempel ----------------------------------------------------
 
 def forest():
     """Forest temple: koto arpeggios, taiko, shakuhachi. A minor, 120 BPM."""
@@ -681,7 +681,7 @@ def forest():
 
 
 def forest_boss():
-    """Akatsuki ninja: dark 'in' scale, fast koto, taiko ensemble. 150 BPM."""
+    """Shadow master: dark 'in' scale, fast koto, taiko ensemble. 150 BPM."""
     s = Song(150, 16)
     # A "in" scale: A Bb D E F
     ost = ["A3", "Bb3", "E4", "A4", "F4", "E4", "Bb3", "D4"]

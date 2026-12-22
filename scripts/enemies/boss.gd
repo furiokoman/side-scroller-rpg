@@ -14,10 +14,10 @@ extends "res://scripts/enemies/boss_core.gd"
 ##   anchor : throws an anchor on a chain that comes back (jump / dash)
 ##   cannon : marks spots on the ground, cannonballs rain down there
 ##   summon : calls two soldiers into the arena
-##   barrage: rapid stream of ki blasts aimed at you
+##   barrage: rapid stream of light bolts aimed at you
 ##   rush   : flash step in front of you, three-hit combo
 ##   big_bang: huge slow energy ball that explodes on impact
-##   skyfall: flies up and rains ki blasts from above, then crashes down
+##   skyfall: flies up and rains light bolts from above, then crashes down
 ##   shadow_clones: two fragile clones join the fight
 ##   fireball: giant fire ball along the ground, leaves burning ground
 ##   shuriken: giant boomerang shuriken (jump or dash through it)
@@ -657,9 +657,9 @@ func _run_attack(delta: float) -> void:
 # Visuals
 # ---------------------------------------------------------------------------
 
-const OLD_BODIES := ["arrancar", "admiral", "saiyan", "ninja", "nihil", "namenlos"]
-const AURAS := {"arrancar": Color(0.5, 0.2, 0.9), "admiral": Color(0.4, 0.7, 1.0),
-	"saiyan": Color(0.5, 0.7, 1.0), "ninja": Color(0.8, 0.1, 0.15), "nihil": Color(0.35, 0.1, 0.7),
+const OLD_BODIES := ["vael", "korrag", "sarukh", "ren", "nihil", "namenlos"]
+const AURAS := {"vael": Color(0.5, 0.2, 0.9), "korrag": Color(0.4, 0.7, 1.0),
+	"sarukh": Color(0.5, 0.7, 1.0), "ren": Color(0.8, 0.1, 0.15), "nihil": Color(0.35, 0.1, 0.7),
 	"namenlos": Color(0.35, 0.1, 0.7)}
 
 
@@ -703,7 +703,7 @@ func _draw() -> void:
 		if last and form != "lihin":
 			aura_col = Color(0.08, 0.0, 0.12)
 		elif bar_i >= 1:
-			aura_col = Color(1.0, 0.85, 0.2) if kind == "saiyan" else Color(0.9, 0.1, 0.3)
+			aura_col = Color(1.0, 0.85, 0.2) if kind == "sarukh" else Color(0.9, 0.1, 0.3)
 		var aura_strength := 0.15 + 0.1 * float(mini(bar_i, 3)) + (0.25 if ai == AI.WINDUP else 0.0)
 		for i in 3:
 			var r: float = sz.y * 0.5 + i * 14.0 + sin(_anim * 8.0 + i) * 6.0

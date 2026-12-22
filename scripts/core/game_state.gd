@@ -26,7 +26,7 @@ var style := "sword"
 var skill_fusions: Array = []
 ## Free evolution fusions: ["bankai+gear", ...] (selectable for U).
 var evo_fusions: Array = []
-## Elements put into the Rasengan (Rasengan tree), any number at once.
+## Elements put into the Mahlstrom (Mahlstrom tree), any number at once.
 var ras_elements: Array = []
 ## Energy spent since the last Energieniveau XP point (not saved).
 var _energy_spent := 0.0
@@ -343,7 +343,7 @@ func energy_cost_mult() -> float:
 
 
 # ---------------------------------------------------------------------------
-# Rasengan elements
+# Mahlstrom elements
 # ---------------------------------------------------------------------------
 
 ## Rank of an element node (0 = not learned).
@@ -351,7 +351,7 @@ func ras_element_rank(element: String) -> int:
 	return rank("ras_" + element)
 
 
-## Puts a learned element into the Rasengan or takes it out.
+## Puts a learned element into the Mahlstrom or takes it out.
 func toggle_ras_element(element: String) -> void:
 	if ras_element_rank(element) <= 0:
 		return
@@ -517,11 +517,11 @@ func load_progress() -> void:
 	flags = {}
 	var saved: Dictionary = cfg.get_value("progress", "build", {})
 	var refund := 0
-	# Update: Aura-Schub was merged into Haki-Aura (haoshoku).
+	# Update: Aura-Schub was merged into Wille der Wacht (haoshoku).
 	if saved.has("aura_burst"):
 		if int(saved.get("haoshoku", 0)) == 0:
 			saved["haoshoku"] = 1
-			refund -= 1   # the aura point now pays for Haki-Aura
+			refund -= 1   # the aura point now pays for Wille der Wacht
 		saved.erase("aura_burst")
 		refund += 1
 	for id: String in saved:
