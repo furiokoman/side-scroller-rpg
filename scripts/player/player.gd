@@ -1321,4 +1321,15 @@ func vanish() -> void:
 			Net.send({"t": "pcx", "cl": clone_id})
 		if is_instance_valid(clone_owner):
 			clone_owner.clones.erase(self)
+	_remove_shots()
 	queue_free()
+
+
+## Everything this clone fired goes with it: beams, balls, waves, cores.
+## (skills.gd and coop.gd mark each shot with its shooter.)
+func _remove_shots() -> void:
+	if not is_instance_valid(GameFeel.fx_root):
+		return
+	for n in GameFeel.fx_root.get_children():
+		if int(n.get_meta("shooter", 0)) == get_instance_id():
+			n.queue_free()
