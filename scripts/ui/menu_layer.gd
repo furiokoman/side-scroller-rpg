@@ -3,6 +3,7 @@ extends CanvasLayer
 ##   title : shown on first start, tap / J / Space / Enter starts
 ##   pause : Esc / P or the "II" button (top right); buttons for
 ##           resume, restart and sound on/off; shows the current build.
+##   controls : opened from the pause menu, lists the keys / touch buttons
 
 signal start_pressed
 signal resume_pressed
@@ -13,7 +14,7 @@ signal wipe_pressed
 signal coop_host_pressed
 signal coop_leave_pressed
 
-var screen := ""            # "", "title", "pause", "coop"
+var screen := ""            # "", "title", "pause", "controls", "coop"
 var _coop_from := "title"   # where the coop screen was opened from
 var _shared_t := 0.0
 ## Note under the room code after "Link einfügen" (app only), and how long it shows.
@@ -89,12 +90,22 @@ func _input(event: InputEvent) -> void:
 				return
 			if event is InputEventKey and event.pressed and event.physical_keycode == KEY_M:
 				Sfx.toggle_mute()
-			if tap_pos.x >= 0.0:
+			# Short guard: one tap can arrive twice (touch + emulated mouse),
+			# and "Zurück" on the controls screen sits where "Steuerung" is.
+			if tap_pos.x >= 0.0 and _t >= 0.2:
 				for id: String in _buttons:
 					if _buttons[id].has_point(tap_pos):
 						get_viewport().set_input_as_handled()
 						_press(id)
 						return
+		"controls":
+			if event.is_action_pressed("pause"):
+				get_viewport().set_input_as_handled()
+				_press("controls_back")
+				return
+			if tap_pos.x >= 0.0 and _t >= 0.2 and _buttons.has("controls_back") and _buttons["controls_back"].has_point(tap_pos):
+				get_viewport().set_input_as_handled()
+				_press("controls_back")
 		"coop":
 			if _t < 0.2:
 				return
@@ -129,6 +140,10 @@ func _press(id: String) -> void:
 			Sfx.toggle_mute()
 		"tree":
 			tree_requested.emit()
+		"controls":
+			open("controls")
+		"controls_back":
+			open("pause")
 		"coop":
 			if not Net.in_room() and Net.state != Net.State.CONNECTING:
 				coop_host_pressed.emit()
@@ -194,6 +209,8 @@ func _on_draw() -> void:
 		_draw_title(vp)
 	elif screen == "pause":
 		_draw_pause(vp)
+	elif screen == "controls":
+		_draw_controls(vp)
 	elif screen == "coop":
 		_draw_coop(vp)
 
@@ -270,6 +287,7 @@ func _draw_pause(vp: Vector2) -> void:
 	_button("restart", Rect2(bx0 + (bw + gap) * 2.0, by, bw, 54), "Neuer Run", Color(1.0, 0.45, 0.4))
 	_button("sound", Rect2(bx0 + (bw + gap) * 3.0, by, bw, 54), "Ton: " + ("aus" if Sfx.muted else "an"), Color(0.6, 0.8, 1.0))
 	_button("coop", Rect2(bx0 + (bw + gap) * 4.0, by, bw, 54), "Koop" + (" ✓" if Net.is_coop() else ""), Color(0.5, 0.8, 1.0))
+	_button("controls", Rect2(vp.x * 0.5 - 100.0, minf(by + 70.0, vp.y - 70.0), 200, 38), "Steuerung", Color(0.85, 0.85, 1.0))
 	# Version (bottom left) so players can compare builds.
 	var ver := Updater.version_text()
 	var vw := ThemeDB.fallback_font.get_string_size(ver, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
@@ -282,6 +300,106 @@ func _draw_pause(vp: Vector2) -> void:
 	_canvas.draw_rect(wr, Color(1.0, 0.4, 0.4, 0.9 if armed else 0.4), false, 2.0)
 	var wl := "Wirklich alles löschen?" if armed else "Fortschritt löschen"
 	_text(Vector2(wr.get_center().x, wr.position.y + 24), wl, 15, Color(1, 0.85, 0.85, 1.0 if armed else 0.6), 3)
+
+
+## Rows of the controls screen: [key / button labels, title, description].
+## Only lists what the player can already do, so nothing gets spoiled.
+func _control_rows(touch: bool) -> Array:
+	var rows := []
+	var add := func(actions: Array, touch_label: String, title: String, desc: String) -> void:
+		var caps: Array = [touch_label] if touch else GameInput.key_names(actions)
+		rows.append([caps, title, desc])
+	var can_fly := GameState.prof_level("flight") >= SkillData.FLIGHT_LEVEL
+	add.call(["move_left", "move_right"], "<  >", "Laufen", "Links und rechts")
+	add.call(["jump"], "JUMP", "Springen", "Länger drücken = höher, in der Luft nochmal")
+	if can_fly:
+		add.call(["fly_up", "fly_down"], "↑  ↓", "Fliegen", "Hoch und runter, Landen beendet den Flug")
+	add.call(["dash"], "DASH", "Dash", "Schnell ausweichen, auch in der Luft")
+	add.call(["attack"], "ATK", "Kombo", "Mehrmals drücken für die 3er-Kombo")
+	add.call(["switch_style"], "STIL", "Stil wechseln", "Schwert oder Faust")
+
+	var descs := {
+		"getsuga": "Sichelwelle durch alle Gegner",
+		"kamehameha": "Antippen = Ki-Blast, halten = aufladen",
+		"rasengan": "Kugel schiebt Gegner vor sich her",
+		"clones": "Klone kämpfen mit",
+		"haoshoku": "Druckwelle betäubt und stößt weg",
+	}
+	for b: Array in SkillData.SKILL_BUTTONS:
+		if GameState.has_skill(b[1]):
+			add.call([b[0]], b[2], SkillData.find(b[1]).name, descs[b[1]])
+	for i in mini(GameState.skill_fusions.size(), SkillData.FUSION_BUTTONS.size()):
+		var fb: Array = SkillData.FUSION_BUTTONS[i]
+		add.call([fb[0]], fb[1], SkillData.fusion_name(GameState.skill_fusions[i]), "Fusionskern")
+	# The touch ↑ button only exists while flying is unlocked or while the
+	# Kamehameha charges (see touch_controls.gd).
+	if touch and not can_fly:
+		if GameState.has_skill("kamehameha"):
+			add.call([], "↑", "Zielen", "Beim Aufladen: hoch, mit < > schräg")
+	elif GameState.has_skill("getsuga") or GameState.has_skill("kamehameha") or GameState.has_skill("rasengan"):
+		add.call(["fly_up"], "↑", "Zielen", "Zum Skill dazu halten: hoch, mit ← → schräg")
+	if GameState.has_skill("clones"):
+		add.call(["clones_dismiss"], "AUF", "Klone auflösen", "Alle Klone verschwinden")
+	if GameState.evolution != "":
+		var ud := "Verwandeln, wenn der Balken voll ist"
+		if "super_saiyan" in SkillData.evo_parts(GameState.evolution):
+			ud = "Verwandeln, im Modus halten = abschalten"
+			if SkillData.ssj_max_stage(GameState.prof_level("super_saiyan")) > 1:
+				ud = "Halten = Stufe wählen, im Modus: abschalten"
+		add.call(["ultimate"], "U", "Evolution", ud)
+
+	add.call(["skill_tree"], "BAUM", "Skillbaum", "Punkte ausgeben")
+	add.call(["pause"], "II", "Pause", "Menü öffnen")
+	if not touch:
+		add.call(["mute"], "", "Ton", "An und aus")
+		add.call(["restart"], "", "Neuer Run", "Sofort, ab dem letzten Checkpoint")
+	return rows
+
+
+## Controls screen: two columns, key caps on the left of each row.
+func _draw_controls(vp: Vector2) -> void:
+	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.02, 0.02, 0.06, 0.9))
+	_text(Vector2(vp.x * 0.5, 48), "STEUERUNG", 36, Color(1, 0.85, 0.4), 8)
+	var rows := _control_rows(DisplayServer.is_touchscreen_available())
+	var per_col := ceili(rows.size() / 2.0)
+	var top := 66.0
+	var bottom := vp.y - 92.0
+	var row_h := minf((bottom - top) / per_col, 56.0)
+	var col_w := minf((vp.x - 48.0) * 0.5, 480.0)
+	var x0 := vp.x * 0.5 - col_w
+	for i in rows.size():
+		var pos := Vector2(x0 + col_w * (i / per_col) + 8.0, top + row_h * (i % per_col))
+		_draw_control_row(pos, col_w - 16.0, row_h, rows[i])
+	_text(Vector2(vp.x * 0.5, vp.y - 72), "Neue Fähigkeiten stehen hier, sobald du sie kannst.", 14, Color(0.8, 0.85, 1.0, 0.75), 3)
+	_button("controls_back", Rect2(vp.x * 0.5 - 100.0, vp.y - 60.0, 200, 46), "Zurück", Color(0.6, 0.8, 1.0))
+
+
+func _draw_control_row(pos: Vector2, width: float, height: float, row: Array) -> void:
+	# Touch rows have one short label, keyboard rows up to four keys.
+	var caps_w := 84.0 if DisplayServer.is_touchscreen_available() else 146.0
+	var font := ThemeDB.fallback_font
+	var cap_h := minf(height - 6.0, 30.0)
+	var cy := pos.y + height * 0.5
+	var x := pos.x
+	for cap: String in row[0]:
+		var tw := font.get_string_size(cap, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+		var r := Rect2(x, cy - cap_h * 0.5, maxf(tw + 14.0, cap_h), cap_h)
+		_canvas.draw_rect(r, Color(1, 1, 1, 0.12))
+		_canvas.draw_rect(r, Color(1, 1, 1, 0.55), false, 2.0)
+		_text(Vector2(r.get_center().x, cy + 5.5), cap, 15, Color.WHITE, 0)
+		x += r.size.x + 5.0
+	var tx := pos.x + caps_w
+	var max_w := width - caps_w
+	_fit_text(Vector2(tx, cy - 2.0), row[1], 17, max_w, Color.WHITE)
+	_fit_text(Vector2(tx, cy + 14.0), row[2], 13, max_w, Color(0.8, 0.85, 0.95))
+
+
+## Left-aligned text that shrinks until it fits `max_w`.
+func _fit_text(pos: Vector2, text: String, size: int, max_w: float, color: Color) -> void:
+	var font := ThemeDB.fallback_font
+	while size > 10 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > max_w:
+		size -= 1
+	_canvas.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 
 
 ## Co-op screen: room code, invite link, share button, connection state.
