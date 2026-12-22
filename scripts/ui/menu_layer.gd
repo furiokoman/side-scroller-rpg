@@ -86,12 +86,6 @@ func open_options(tab := "") -> void:
 	open("options")
 
 
-## Options screen; "Zurück" leads to the screen it was opened from.
-func open_options(tab := "") -> void:
-	options.open(screen, tab)
-	open("options")
-
-
 func close() -> void:
 	options.stop_capture()
 	screen = ""
