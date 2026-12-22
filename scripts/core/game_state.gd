@@ -243,21 +243,6 @@ func tree_complete() -> bool:
 	return true
 
 
-## Total and spent points, for the tree screen.
-func total_ranks() -> int:
-	var n := 0
-	for u: Dictionary in SkillData.UPGRADES:
-		n += int(u.max)
-	return n
-
-
-func spent_ranks() -> int:
-	var n := 0
-	for id: String in build:
-		n += int(build[id])
-	return n
-
-
 ## Full stat sheet: core player stats + learned passives + mastery.
 func compute_stats() -> Dictionary:
 	var s: Dictionary = PlayerData.STATS.duplicate()
@@ -423,7 +408,7 @@ func remove_skill_fusion(index: int) -> void:
 
 
 ## "bankai+gear+super_saiyan": sorted mode ids joined with "+".
-static func evo_key(parts: Array) -> String:
+func evo_key(parts: Array) -> String:
 	var p := parts.duplicate()
 	p.sort()
 	return "+".join(p)
@@ -469,11 +454,6 @@ func set_style(s: String) -> void:
 	if SkillData.STYLES.has(s):
 		style = s
 		save_progress()
-
-
-## Skill actually fired by a button (fusions can upgrade it).
-func effective_skill(skill: String) -> String:
-	return skill
 
 
 # ---------------------------------------------------------------------------

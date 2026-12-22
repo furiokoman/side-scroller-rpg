@@ -248,7 +248,6 @@ func _nodes_of(path: String, tier: int) -> Array[Dictionary]:
 
 func _on_draw() -> void:
 	var vp := _canvas.get_viewport_rect().size
-	var font := ThemeDB.fallback_font
 	_node_rects.clear()
 	_buttons.clear()
 	_order.clear()
@@ -318,7 +317,6 @@ func _on_draw() -> void:
 		for tier: int in [4, 3, 2, 1]:
 			var y0 := top + (4 - tier) * row_h
 			var nodes := _nodes_of(path, tier)
-			var open := spent >= SkillData.tier_points(path, tier)
 			var n := nodes.size()
 			var gap := 6.0
 			var w := (col_w - 12.0 - gap * (n - 1)) / n if n > 1 else (col_w - 12.0) * 0.62
@@ -362,7 +360,7 @@ func _draw_node(u: Dictionary, r: Rect2, col: Color) -> void:
 	_node_rects[u.id] = r
 	var rk := GameState.rank(u.id)
 	var mx := int(u.max)
-	var open := GameState.tier_open(u)
+	var tier_open := GameState.tier_open(u)
 	var learnable := GameState.can_learn(u)
 	var maxed := rk >= mx
 	var sel: bool = u.id == _selected
@@ -370,7 +368,7 @@ func _draw_node(u: Dictionary, r: Rect2, col: Color) -> void:
 	var bg := Color(0.12, 0.11, 0.16)
 	if rk > 0:
 		bg = col.darkened(0.55)
-	if not open:
+	if not tier_open:
 		bg = Color(0.08, 0.08, 0.1)
 	# Pop after learning
 	var pop := 0.0
@@ -393,7 +391,7 @@ func _draw_node(u: Dictionary, r: Rect2, col: Color) -> void:
 		bw = 3.0
 	_canvas.draw_rect(rr, border, false, bw)
 
-	var name_col := Color.WHITE if open else Color(1, 1, 1, 0.35)
+	var name_col := Color.WHITE if tier_open else Color(1, 1, 1, 0.35)
 	var font := ThemeDB.fallback_font
 	var fs := 12 if r.size.x < 120 else 14
 	# Shrink long single words (e.g. "Schattendoppelgänger") to fit.
@@ -416,15 +414,15 @@ func _draw_node(u: Dictionary, r: Rect2, col: Color) -> void:
 			tag = "Mod"
 		"element":
 			tag = "im Rasengan" if u.element in GameState.ras_elements else "Element"
-	if not open:
+	if not tier_open:
 		tag = "2 Bäume" if u.kind == "fusion" else ("ab %d Pkt." % SkillData.tier_points(u.path, int(u.tier)))
 	if tag != "":
-		_str(Vector2(r.position.x + r.size.x - 4 - font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x, r.position.y + r.size.y - 5), tag, 11, Color(col.lightened(0.4), 0.9 if open else 0.35))
+		_str(Vector2(r.position.x + r.size.x - 4 - font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x, r.position.y + r.size.y - 5), tag, 11, Color(col.lightened(0.4), 0.9 if tier_open else 0.35))
 	# Rank pips (bottom left)
 	var pip_w := minf(10.0, (r.size.x - 40.0) / mx - 2.0) if mx > 1 else 10.0
 	for k in mx:
 		var pr := Rect2(r.position + Vector2(5 + k * (pip_w + 2), r.size.y - 9), Vector2(pip_w, 5))
-		_canvas.draw_rect(pr, col if k < rk else Color(1, 1, 1, 0.15 if open else 0.06))
+		_canvas.draw_rect(pr, col if k < rk else Color(1, 1, 1, 0.15 if tier_open else 0.06))
 
 
 func _draw_detail(r: Rect2) -> void:

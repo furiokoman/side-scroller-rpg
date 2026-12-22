@@ -139,9 +139,9 @@ static func _hooker(e, bob: float, lean: float, body: Color, accent: Color, mask
 	e.draw_line(Vector2(lean, -60 + bob), hand, body, 8.0)
 	if e.ai == e.AI.WINDUP or e.ai == e.AI.CHASE:
 		var fast = 16.0 if e.ai == e.AI.WINDUP else 5.0
-		var len = 34.0 if e.ai == e.AI.WINDUP else 18.0
+		var length = 34.0 if e.ai == e.AI.WINDUP else 18.0
 		var ang: float = e._anim * fast * f
-		var hook = hand + Vector2(cos(ang), sin(ang)) * len + (Vector2(0, -18) if e.ai == e.AI.WINDUP else Vector2.ZERO)
+		var hook = hand + Vector2(cos(ang), sin(ang)) * length + (Vector2(0, -18) if e.ai == e.AI.WINDUP else Vector2.ZERO)
 		e.draw_line(hand, hook, accent, 2.5)
 		e.draw_arc(hook, 8.0, ang, ang + 4.0, 8, accent, 4.0)
 	else:

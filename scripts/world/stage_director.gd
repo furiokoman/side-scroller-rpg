@@ -233,10 +233,6 @@ func _on_enemy_died(e: Enemy) -> void:
 				other.take_hit(int(other.hp) + 1, Vector2(0, -200), false)
 
 
-func alive_count() -> int:
-	return _alive.size() + _spawn_queue.size()
-
-
 # ---------------------------------------------------------------------------
 # Arena lock
 # ---------------------------------------------------------------------------

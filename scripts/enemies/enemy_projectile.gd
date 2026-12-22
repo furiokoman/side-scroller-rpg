@@ -88,13 +88,13 @@ func _physics_process(delta: float) -> void:
 	position += velocity * delta
 	if _t >= lifetime:
 		if blast_radius > 0.0:
-			_blast(player)
+			_blast()
 		if leaves_fire:
 			_leave_fire()
 		queue_free()
 		return
 	if blast_radius > 0.0 and global_position.y >= MapGen.floor_at(global_position.x) - 6.0 and velocity.y > 0.0:
-		_blast(player)
+		_blast()
 		if leaves_fire:
 			_leave_fire()
 		queue_free()
@@ -105,7 +105,7 @@ func _physics_process(delta: float) -> void:
 	elif _hit_cd <= 0.0 and _touching() != null:
 		player = _touching()
 		if blast_radius > 0.0:
-			_blast(player)
+			_blast()
 			queue_free()
 			return
 		if style == "snare" and "env_slow_t" in player:
@@ -131,7 +131,7 @@ func _leave_fire() -> void:
 	get_parent().add_child(f)
 
 
-func _blast(player) -> void:
+func _blast() -> void:
 	var ring := preload("res://scripts/fx/ring_fx.gd").new()
 	ring.position = global_position
 	ring.radius = blast_radius

@@ -108,7 +108,7 @@ func new_id() -> int:
 
 ## Room code from an invite link ("...?raum=ABCDE") or a bare code;
 ## "" when the text holds neither.
-static func room_from_text(text: String) -> String:
+func room_from_text(text: String) -> String:
 	var re := RegEx.new()
 	re.compile("(?i)[?&]raum=([a-z0-9]{3,8})")
 	var m := re.search(text)

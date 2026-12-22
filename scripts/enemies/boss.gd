@@ -175,7 +175,6 @@ var _mt := {}                  # timers of the mods
 var _dark: Node2D
 var _dmg_k := 1.0
 var _dive_v := Vector2.ZERO
-var _aim := Vector2.ZERO
 var _final := false
 
 
