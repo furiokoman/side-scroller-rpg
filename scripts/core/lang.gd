@@ -62,7 +62,11 @@ static func current() -> String:
 ## Switches to the next language and remembers it.
 static func next() -> void:
 	var all := NAMES.keys()
-	var locale: String = all[(all.find(_current) + 1) % all.size()]
+	choose(all[(all.find(_current) + 1) % all.size()])
+
+
+## Switches to a language and remembers it.
+static func choose(locale: String) -> void:
 	_use(locale)
 	var cfg := ConfigFile.new()
 	cfg.load(SETTINGS_PATH)

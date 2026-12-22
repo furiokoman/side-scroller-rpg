@@ -6,7 +6,7 @@ extends Node
 ##
 ##   Sfx.play("hit")            # random slight pitch variation
 ##   Sfx.play("levelup", 1.0)   # fixed pitch
-##   Sfx.muted = true
+##   Sfx.toggle_mute()          # volumes: core/settings.gd
 
 const MIX_RATE := 22050
 const POOL_SIZE := 12
@@ -69,7 +69,9 @@ const FILES := {
 	"scream": "res://assets/sfx/scream.ogg",
 }
 
-var muted := false
+var muted: bool:
+	get:
+		return Settings.muted
 var _streams := {}
 var _players: Array[AudioStreamPlayer] = []
 var _next := 0
@@ -81,6 +83,7 @@ func _ready() -> void:
 	for i in POOL_SIZE:
 		var p := AudioStreamPlayer.new()
 		p.volume_db = VOLUME_DB
+		p.bus = "SFX"
 		add_child(p)
 		_players.append(p)
 	for sound: String in SOUNDS:
@@ -122,7 +125,7 @@ func fade_out(p: AudioStreamPlayer, sound: String, time := 0.25) -> void:
 
 
 func toggle_mute() -> void:
-	muted = not muted
+	Settings.change("muted", not muted)
 	if muted:
 		for p in _players:
 			p.stop()

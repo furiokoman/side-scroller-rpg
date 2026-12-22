@@ -6,6 +6,7 @@ extends CanvasLayer
 ##   controls : opened from the pause menu, lists the keys / touch buttons
 ##   save : take the save to another device as a code (ui/save_transfer.gd)
 ##   confirm_run : the restart key asks before it ends the run
+##   options : see options_screen.gd, opened from title, pause and controls
 ##   reports : saved error reports (core/crash_log.gd), from title or pause
 ## Controller: main.gd passes menu commands on to pad_command().
 
@@ -24,14 +25,16 @@ signal screen_changed(which: String)
 
 const TouchControls := preload("res://scripts/ui/touch_controls.gd")
 const SaveTransfer := preload("res://scripts/ui/save_transfer.gd")
+const OptionsScreen := preload("res://scripts/ui/options_screen.gd")
 
-var screen := "":          # "", "title", "pause", "controls", "coop", "save", "confirm_run", "reports"
+var screen := "":          # "", "title", "pause", "controls", "coop", "save", "confirm_run", "options", "reports"
 	set(value):
 		screen = value
 		screen_changed.emit(value)
 var _coop_from := "title"   # where the coop screen was opened from
 var _save_from := "title"   # where the save screen was opened from
 var _transfer := SaveTransfer.new()
+var options := OptionsScreen.new()
 var _reports_from := "title"
 var _report_i := 0
 var _copied_t := 0.0
@@ -52,6 +55,7 @@ var overlay_open := false
 
 func _ready() -> void:
 	layer = 30
+	options.menu = self
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_canvas = Control.new()
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -76,7 +80,14 @@ func open(which: String) -> void:
 		"save": "save_copy", "confirm_run": "confirm_no", "reports": "reports_back"}.get(which, "")
 
 
+## Options screen; "Zurück" leads to the screen it was opened from.
+func open_options(tab := "") -> void:
+	options.open(screen, tab)
+	open("options")
+
+
 func close() -> void:
+	options.stop_capture()
 	screen = ""
 
 
@@ -88,6 +99,7 @@ func _process(delta: float) -> void:
 	_t += delta
 	if screen == "save":
 		_transfer.process(delta)
+	options.process(delta)
 	_canvas.queue_redraw()
 
 
@@ -108,6 +120,10 @@ func _input(event: InputEvent) -> void:
 						get_viewport().set_input_as_handled()
 						_press(id)
 						return
+			if event is InputEventKey and event.pressed and event.physical_keycode == KEY_O:
+				get_viewport().set_input_as_handled()
+				_press("options")
+				return
 			if event is InputEventKey and event.pressed and event.physical_keycode == KEY_C:
 				get_viewport().set_input_as_handled()
 				_press("coop")
@@ -143,6 +159,8 @@ func _input(event: InputEvent) -> void:
 						get_viewport().set_input_as_handled()
 						_press(id)
 						return
+		"options":
+			options.input(event, tap_pos)
 		"reports":
 			if _t < 0.2:
 				return
@@ -202,6 +220,9 @@ func _input(event: InputEvent) -> void:
 ## Menu command from the controller (see core/gamepad.gd).
 func pad_command(cmd: String) -> void:
 	if _t < 0.2:
+		return
+	if screen == "options":
+		options.pad_command(cmd)
 		return
 	match cmd:
 		"up", "down", "left", "right":
@@ -280,6 +301,10 @@ func _press(id: String) -> void:
 			quick_restart_pressed.emit()
 		"confirm_no":
 			resume_pressed.emit()
+		"options":
+			open_options()
+		"rebind":
+			open_options("keys")
 		"tutorial":
 			tutorial_pressed.emit()
 		"reports":
@@ -379,6 +404,8 @@ func _on_draw() -> void:
 		_transfer.draw(vp)
 	elif screen == "confirm_run":
 		_draw_confirm_run(vp)
+	elif screen == "options":
+		options.draw(_canvas, vp)
 	elif screen == "reports":
 		_draw_reports(vp)
 	if Gamepad.active and _buttons.has(_pad_focus()):
@@ -405,15 +432,15 @@ func _draw_title(vp: Vector2) -> void:
 		_text(Vector2(vp.x * 0.5, cy + 84), Lang.t("Run %d  ·  Level %d  ·  Rekord: Stage %d") % [GameState.runs, GameState.level, GameState.best_stage], 20, Color(0.6, 1.0, 0.7), 4)
 	var a := 0.55 + 0.45 * sin(_t * 4.0)
 	var touch := GameInput.touch_ui()
-	var start_text := "Tippen zum Starten (Vollbild)" if touch else "J / Leertaste / Klick zum Starten"
+	var start_text := "Tippen zum Starten (Vollbild)" if touch else Lang.t("%s / %s / Klick zum Starten") % [SkillData.key_label("attack"), SkillData.key_label("jump")]
 	if Gamepad.active:
 		start_text = Lang.t("%s zum Starten") % Gamepad.command_label("ok")
 	_buttons["start"] = Rect2(vp.x * 0.5 - 260.0, vp.y * 0.62 - 34.0, 520.0, 46.0)   # selected by the controller
 	_text(Vector2(vp.x * 0.5, vp.y * 0.62), start_text, 30, Color(1, 1, 1, a), 6)
 
 	var lines := [
-		"Laufen A/D  ·  Springen Leertaste  ·  Dash Shift  ·  Kombo J",
-		"Skills K L I O P  ·  Evolution U  ·  Skillbaum Tab  ·  Pause Esc",
+		Lang.t("Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s") % ["move_left", "move_right", "jump", "dash", "attack"].map(SkillData.key_label),
+		Lang.t("Skills %s %s %s %s %s  ·  Evolution %s  ·  Skillbaum %s  ·  Pause Esc") % ["skill_1", "skill_2", "skill_3", "skill_4", "skill_5", "ultimate", "skill_tree"].map(SkillData.key_label),
 	] if not touch else [
 		"Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U",
 		"BAUM oben rechts = Skillbaum  ·  II = Pause",
@@ -428,12 +455,16 @@ func _draw_title(vp: Vector2) -> void:
 	# Online co-op
 	var cw := 300.0
 	_button("language", Rect2(16, 16, 190, 40), Lang.button_label(), Color(0.85, 0.85, 1.0))
-	if not Demo.on():
-		_button("coop", Rect2(vp.x * 0.5 - cw * 0.5, vp.y * 0.66, cw, 48), Lang.t("Mit Freunden spielen") + ("" if touch or Gamepad.active else " (C)"), Color(0.5, 0.8, 1.0))
+	var ow := 190.0
+	var bx := vp.x * 0.5 - (cw + 12.0 + ow) * 0.5
+	if Demo.on():   # no co-op: only the options, in the middle
+		bx = vp.x * 0.5 - ow * 0.5 - cw - 12.0
+	else:
+		_button("coop", Rect2(bx, vp.y * 0.66, cw, 48), Lang.t("Mit Freunden spielen") + ("" if touch or Gamepad.active else " (C)"), Color(0.5, 0.8, 1.0))
+	_button("options", Rect2(bx + cw + 12.0, vp.y * 0.66, ow, 48), Lang.t("Optionen") + ("" if touch or Gamepad.active else " (O)"), Color(0.85, 0.85, 1.0))
 	_save_button(16.0)
 	if SaveFile.restored:
 		_text(Vector2(vp.x * 0.5, 34.0), "Der Spielstand war beschädigt. Die letzte Sicherung ist geladen.", 17, Color(1.0, 0.8, 0.45), 4)
-
 	if CrashLog.has_unread():
 		_button("reports", Rect2(16, 66, 300, 44), "Neuer Fehlerbericht: ansehen", Color(1.0, 0.6, 0.4))
 
@@ -510,7 +541,7 @@ func _draw_pause(vp: Vector2) -> void:
 	if not Demo.on():
 		_button("coop", Rect2(bx0 + (bw + gap) * 4.0, by, bw, 54), Lang.t("Koop") + (" ✓" if Net.is_coop() else ""), Color(0.5, 0.8, 1.0))
 	_button("controls", Rect2(vp.x * 0.5 - 206.0, by + 66.0, 200, 40), "Steuerung", Color(0.85, 0.85, 1.0))
-	_button("language", Rect2(vp.x * 0.5 + 6.0, by + 66.0, 200, 40), Lang.button_label(), Color(0.85, 0.85, 1.0))
+	_button("options", Rect2(vp.x * 0.5 + 6.0, by + 66.0, 200, 40), "Optionen", Color(0.85, 0.85, 1.0))
 	# Version (bottom left) so players can compare builds.
 	var ver := Updater.version_text()
 	var vw := ThemeDB.fallback_font.get_string_size(ver, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
@@ -562,7 +593,7 @@ func _control_rows(touch: bool) -> Array:
 		add.call([action], SkillData.key_label(action), SkillData.fusion_name(GameState.skill_fusions[i]), "Fusionskern")
 	if TouchControls.can_aim_skill():
 		add.call(["fly_up", "fly_down"], "↑  ↓", "Zielen",
-			"Zum Skill halten, Daumen seitlich = schräg" if touch else "Zum Skill halten, auch schräg" if Gamepad.active else "Zum Skill halten, mit A / D schräg")
+			"Zum Skill halten, Daumen seitlich = schräg" if touch else "Zum Skill halten, auch schräg" if Gamepad.active else Lang.t("Zum Skill halten, mit %s / %s schräg") % [SkillData.key_label("move_left"), SkillData.key_label("move_right")])
 	if GameState.has_skill("clones"):
 		add.call(["clones_dismiss"], "AUF", "Klone auflösen", "Alle Klone verschwinden")
 	if GameState.evolution != "":
@@ -596,9 +627,15 @@ func _draw_controls(vp: Vector2) -> void:
 		var pos := Vector2(x0 + col_w * (i / per_col) + 8.0, top + row_h * (i % per_col))
 		_draw_control_row(pos, col_w - 16.0, row_h, rows[i])
 	_text(Vector2(vp.x * 0.5, vp.y - 72), "Neue Fähigkeiten stehen hier, sobald du sie kannst.", 14, Color(0.8, 0.85, 1.0, 0.75), 3)
-	_button("controls_back", Rect2(vp.x * 0.5 - 246.0, vp.y - 60.0, 240, 46), "Zurück", Color(0.6, 0.8, 1.0))
+	# Touch buttons can't be rebound, so there is one button less.
+	var bw := 200.0
+	var bx := vp.x * 0.5 - (bw * 2.0 + 12.0) * 0.5
+	if not GameInput.touch_ui():
+		bx -= (bw + 12.0) * 0.5
+		_button("rebind", Rect2(bx + bw + 12.0, vp.y - 60.0, bw, 46), "Knöpfe ändern" if Gamepad.active else "Tasten ändern", Color(0.85, 0.85, 1.0))
+	_button("controls_back", Rect2(bx, vp.y - 60.0, bw, 46), "Zurück", Color(0.6, 0.8, 1.0))
 	var tut := "Tutorial überspringen" if GameState.tutorial_running() else "Tutorial wiederholen"
-	_button("tutorial", Rect2(vp.x * 0.5 + 6.0, vp.y - 60.0, 240, 46), tut, Color(0.5, 1.0, 0.7))
+	_button("tutorial", Rect2(bx + (bw + 12.0) * (1.0 if GameInput.touch_ui() else 2.0), vp.y - 60.0, bw, 46), tut, Color(0.5, 1.0, 0.7))
 
 
 func _draw_control_row(pos: Vector2, width: float, height: float, row: Array) -> void:
@@ -628,6 +665,15 @@ func _fit_text(pos: Vector2, text: String, size: int, max_w: float, color: Color
 	while size > 10 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > max_w:
 		size -= 1
 	_canvas.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
+
+## The same, centered on `pos`.
+func _fit_text_centered(pos: Vector2, text: String, size: int, max_w: float, color: Color) -> void:
+	text = Lang.t(text)
+	var font := ThemeDB.fallback_font
+	while size > 9 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > max_w:
+		size -= 1
+	_text(pos, text, size, color, 0)
 
 
 ## Co-op screen: room code, invite link, share button, connection state.

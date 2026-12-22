@@ -5,6 +5,326 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: options
+msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skillbaum"
+msgstr "%s/%s：移动  %s：跳跃  %s：冲刺  %s：连击  %s：剑/拳  %s %s %s %s %s %s %s：技能  %s：解散分身  %s：进化  %s：技能树"
+
+#: options
+msgid "%s / %s / Klick zum Starten"
+msgstr "按 %s / %s / 点击开始"
+
+#: options
+msgid "Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
+msgstr "移动 %s/%s  ·  跳跃 %s  ·  冲刺 %s  ·  连击 %s"
+
+#: options
+msgid "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skillbaum %s  ·  Pause Esc"
+msgstr "技能 %s %s %s %s %s  ·  进化 %s  ·  技能树 %s  ·  暂停 Esc"
+
+#: options
+msgid "Optionen"
+msgstr "选项"
+
+#: options
+msgid "OPTIONEN"
+msgstr "选项"
+
+#: options
+msgid "Zum Skill halten, mit %s / %s schräg"
+msgstr "使用技能时按住，加 %s / %s 为斜向"
+
+#: options
+msgid "Knöpfe ändern"
+msgstr "更改按键"
+
+#: options
+msgid "Tasten ändern"
+msgstr "更改键位"
+
+#: options
+msgid "Nach links"
+msgstr "向左"
+
+#: options
+msgid "Nach rechts"
+msgstr "向右"
+
+#: options
+msgid "Nach oben / zielen"
+msgstr "向上 / 瞄准"
+
+#: options
+msgid "Nach unten / fallen"
+msgstr "向下 / 落下"
+
+#: options
+msgid "Fusion 1"
+msgstr "融合 1"
+
+#: options
+msgid "Fusion 2"
+msgstr "融合 2"
+
+#: options
+msgid "Ton an / aus"
+msgstr "声音开关"
+
+#: options
+msgid "Allgemein"
+msgstr "常规"
+
+#: options
+msgid "Knöpfe"
+msgstr "按钮"
+
+#: options
+msgid "Tasten"
+msgstr "键位"
+
+#: options
+msgid "Barrierefreiheit"
+msgstr "辅助功能"
+
+#: options
+msgid "Aus"
+msgstr "关"
+
+#: options
+msgid "An"
+msgstr "开"
+
+#: options
+msgid "Vollbild"
+msgstr "全屏"
+
+#: options
+msgid "Auch mit F11 oder Alt + Enter"
+msgstr "也可按 F11 或 Alt + Enter"
+
+#: options
+msgid "Browser: Esc beendet das Vollbild"
+msgstr "网页版：按 Esc 退出全屏"
+
+#: options
+msgid "Automatisch"
+msgstr "自动"
+
+#: options
+msgid "Auflösung"
+msgstr "分辨率"
+
+#: options
+msgid "Niedriger = schneller auf schwachen PCs"
+msgstr "越低，在低配电脑上越流畅"
+
+#: options
+msgid "Größe des Fensters"
+msgstr "窗口大小"
+
+#: options
+msgid "VSync"
+msgstr "垂直同步"
+
+#: options
+msgid "Verhindert Risse im Bild"
+msgstr "防止画面撕裂"
+
+#: options
+msgid "Gesamt"
+msgstr "总音量"
+
+#: options
+msgid "Lautstärke von allem"
+msgstr "所有声音的音量"
+
+#: options
+msgid "Musik"
+msgstr "音乐"
+
+#: options
+msgid "Effekte"
+msgstr "音效"
+
+#: options
+msgid "Schläge, Skills, Menüs"
+msgstr "攻击、技能、菜单"
+
+#: options
+msgid "Stumm"
+msgstr "静音"
+
+#: options
+msgid "Alles aus"
+msgstr "关闭所有声音"
+
+#: options
+msgid "Größe"
+msgstr "大小"
+
+#: options
+msgid "Wie groß die Knöpfe sind"
+msgstr "按钮的大小"
+
+#: options
+msgid "Klein"
+msgstr "小"
+
+#: options
+msgid "Normal"
+msgstr "普通"
+
+#: options
+msgid "Groß"
+msgstr "大"
+
+#: options
+msgid "Sehr groß"
+msgstr "特大"
+
+#: options
+msgid "Sichtbarkeit"
+msgstr "可见度"
+
+#: options
+msgid "Wie deutlich die Knöpfe zu sehen sind"
+msgstr "按钮显示的清晰程度"
+
+#: options
+msgid "Seiten tauschen"
+msgstr "左右互换"
+
+#: options
+msgid "Laufen rechts, angreifen links"
+msgstr "右侧移动，左侧攻击"
+
+#: options
+msgid "Farbenblind-Modus"
+msgstr "色盲模式"
+
+#: options
+msgid "Verschiebt Farben, die schwer zu unterscheiden sind"
+msgstr "调整难以区分的颜色"
+
+#: options
+msgid "Rotschwäche"
+msgstr "红色弱"
+
+#: options
+msgid "Grünschwäche"
+msgstr "绿色弱"
+
+#: options
+msgid "Blauschwäche"
+msgstr "蓝色弱"
+
+#: options
+msgid "Schriftgröße"
+msgstr "文字大小"
+
+#: options
+msgid "Texte, Menüs und Anzeigen"
+msgstr "文字、菜单和状态栏"
+
+#: options
+msgid "Bildschirm-Wackeln"
+msgstr "屏幕震动"
+
+#: options
+msgid "Bei harten Treffern und Explosionen"
+msgstr "受到重击和爆炸时"
+
+#: options
+msgid "Wenig"
+msgstr "轻微"
+
+#: options
+msgid "Weniger Blitzen"
+msgstr "减少闪光"
+
+#: options
+msgid "Kein Aufblitzen und Flackern bei Treffern"
+msgstr "命中时不再闪烁"
+
+#: options
+msgid "Dunkler Hintergrund"
+msgstr "深色背景"
+
+#: options
+msgid "Figuren und Schüsse heben sich besser ab"
+msgstr "角色和弹幕更醒目"
+
+#: options
+msgid "Kombo durch Halten"
+msgstr "按住连击"
+
+#: options
+msgid "Angriff halten statt immer wieder drücken"
+msgstr "按住攻击，无需反复点按"
+
+#: options
+msgid "Texte länger zeigen"
+msgstr "延长文字显示"
+
+#: options
+msgid "Story und Hinweise bleiben fast doppelt so lang"
+msgstr "剧情和提示停留近两倍时间"
+
+#: options
+msgid "Vibration"
+msgstr "振动"
+
+#: options
+msgid "Handy und Controller"
+msgstr "手机和手柄"
+
+#: options
+msgid "Noch unbekannt"
+msgstr "尚未知晓"
+
+#: options
+msgid "Skill %s"
+msgstr "技能 %s"
+
+#: options
+msgid "Standard wiederhergestellt"
+msgstr "已恢复默认设置"
+
+#: options
+msgid "Diese Taste geht nicht, nimm eine andere"
+msgstr "此键不可用，请换一个"
+
+#: options
+msgid "%s liegt jetzt auf %s"
+msgstr "%s 现在是 %s"
+
+#: options
+msgid ", %s auf %s"
+msgstr "，%s 是 %s"
+
+#: options
+msgid "Knopf wählen und den neuen drücken. %s und %s bleiben fest."
+msgstr "选择后按下新按键。%s 和 %s 固定不变。"
+
+#: options
+msgid "Taste anklicken und die neue drücken. Esc bleibt Pause."
+msgstr "点击后按下新键。Esc 始终为暂停。"
+
+#: options
+msgid "Standard"
+msgstr "默认"
+
+#: options
+msgid "Drück den neuen Knopf"
+msgstr "请按下新按键"
+
+#: options
+msgid "Drück die neue Taste"
+msgstr "请按下新键"
+
+#: options
+msgid "%s = abbrechen"
+msgstr "%s = 取消"
+
 #: data/boss_data.gd
 msgid "Vael"
 msgstr "维尔"
@@ -3914,12 +4234,100 @@ msgid "Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skil
 msgstr "摇杆：移动  %s：跳跃  %s：冲刺  %s：连击  %s：进化  %s：技能树  %s：暂停，所有按键见“操作”"
 
 #: scripts/ui/hud.gd
-msgid "A/D: Laufen  Leertaste: Springen  Shift: Dash  J: Kombo  Q: Schwert/Faust  K L I O P N M: Skills  X: Klone weg  U: Evolution  Tab: Skillbaum"
-msgstr "A/D：移动  空格：跳跃  Shift：冲刺  J：连击  Q：剑/拳  K L I O P N M：技能  X：解散分身  U：进化  Tab：技能树"
-
-#: scripts/ui/hud.gd
 msgid "Bitte Handy quer halten"
 msgstr "请将手机横放"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code kopiert. Auf dem anderen Gerät „Code einfügen“ drücken."
+msgstr "代码已复制。请在另一台设备上按“粘贴代码”。"
+
+#: scripts/ui/save_transfer.gd
+msgid "Im Koop geht das nicht. Bitte erst den Koop verlassen."
+msgstr "联机中无法使用，请先离开联机。"
+
+#: scripts/ui/save_transfer.gd
+msgid "Der alte Stand ließ sich nicht sichern, deshalb wurde nichts geändert."
+msgstr "无法备份旧存档，因此未作任何更改。"
+
+#: scripts/ui/save_transfer.gd
+msgid "Die Zwischenablage ist leer. Erst auf dem anderen Gerät den Code kopieren."
+msgstr "剪贴板为空，请先在另一台设备上复制代码。"
+
+#: scripts/ui/save_transfer.gd
+msgid "Diesen Code auf dem anderen Gerät einfügen:"
+msgstr "在另一台设备上粘贴此代码："
+
+#: scripts/ui/save_transfer.gd
+msgid "Kopieren"
+msgstr "复制"
+
+#: scripts/ui/save_transfer.gd
+msgid "Kopiert"
+msgstr "已复制"
+
+#: scripts/ui/save_transfer.gd
+msgid "Teilen"
+msgstr "分享"
+
+#: scripts/ui/save_transfer.gd
+msgid "Fertig"
+msgstr "完成"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code vom anderen Gerät hier einfügen:"
+msgstr "在此粘贴另一台设备的代码："
+
+#: scripts/ui/save_transfer.gd
+msgid "Abbrechen"
+msgstr "取消"
+
+#: scripts/ui/save_transfer.gd
+msgid "SPIELSTAND"
+msgstr "存档"
+
+#: scripts/ui/save_transfer.gd
+msgid "Diesen Spielstand übernehmen?"
+msgstr "使用这个存档？"
+
+#: scripts/ui/save_transfer.gd
+msgid "Aus dem Code:"
+msgstr "代码中："
+
+#: scripts/ui/save_transfer.gd
+msgid "Hier bisher:"
+msgstr "本机现有："
+
+#: scripts/ui/save_transfer.gd
+msgid "Der bisherige Stand wird ersetzt. Das lässt sich hier rückgängig machen."
+msgstr "现有存档将被替换，可在此处撤销。"
+
+#: scripts/ui/save_transfer.gd
+msgid "Übernehmen"
+msgstr "使用"
+
+#: scripts/ui/save_transfer.gd
+msgid "Am PC und am Handy weiterspielen: hier den Code kopieren,"
+msgstr "在电脑和手机上接着玩：在此复制代码，"
+
+#: scripts/ui/save_transfer.gd
+msgid "dir selbst schicken und auf dem anderen Gerät einfügen."
+msgstr "发给自己，再到另一台设备上粘贴。"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code kopieren"
+msgstr "复制代码"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code einfügen"
+msgstr "粘贴代码"
+
+#: scripts/ui/save_transfer.gd
+msgid "Rückgängig"
+msgstr "撤销"
+
+#: scripts/ui/save_transfer.gd
+msgid "Level %d  ·  Stage %d  ·  Rekord: Stage %d  ·  Run %d"
+msgstr "等级%d  ·  第%d关  ·  最高：第%d关  ·  第%d局"
 
 #: scripts/ui/menu_layer.gd
 msgid "WARDENS OF AUREM"
@@ -3938,20 +4346,8 @@ msgid "Tippen zum Starten (Vollbild)"
 msgstr "点击开始（全屏）"
 
 #: scripts/ui/menu_layer.gd
-msgid "J / Leertaste / Klick zum Starten"
-msgstr "按 J / 空格 / 点击开始"
-
-#: scripts/ui/menu_layer.gd
 msgid "%s zum Starten"
 msgstr "按 %s 开始"
-
-#: scripts/ui/menu_layer.gd
-msgid "Laufen A/D  ·  Springen Leertaste  ·  Dash Shift  ·  Kombo J"
-msgstr "移动 A/D  ·  跳跃 空格  ·  冲刺 Shift  ·  连击 J"
-
-#: scripts/ui/menu_layer.gd
-msgid "Skills K L I O P  ·  Evolution U  ·  Skillbaum Tab  ·  Pause Esc"
-msgstr "技能 K L I O P  ·  进化 U  ·  技能树 Tab  ·  暂停 Esc"
 
 #: scripts/ui/menu_layer.gd
 msgid "Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U"
@@ -4116,10 +4512,6 @@ msgstr "使用技能时按住，拇指偏向一侧 = 斜向"
 #: scripts/ui/menu_layer.gd
 msgid "Zum Skill halten, auch schräg"
 msgstr "使用技能时按住，也可斜向"
-
-#: scripts/ui/menu_layer.gd
-msgid "Zum Skill halten, mit A / D schräg"
-msgstr "使用技能时按住，加 A / D 为斜向"
 
 #: scripts/ui/menu_layer.gd
 msgid "AUF"
@@ -4528,98 +4920,6 @@ msgstr "第%d关到此结束，将从第%d关重新开始。等级和技能树�
 #: scripts/ui/menu_layer.gd
 msgid "Ab dem letzten Checkpoint, fragt vorher nach"
 msgstr "从最近的检查点开始，会先询问"
-
-#: scripts/ui/save_transfer.gd
-msgid "Code kopiert. Auf dem anderen Gerät „Code einfügen“ drücken."
-msgstr "代码已复制。请在另一台设备上按“粘贴代码”。"
-
-#: scripts/ui/save_transfer.gd
-msgid "Im Koop geht das nicht. Bitte erst den Koop verlassen."
-msgstr "联机中无法使用，请先离开联机。"
-
-#: scripts/ui/save_transfer.gd
-msgid "Der alte Stand ließ sich nicht sichern, deshalb wurde nichts geändert."
-msgstr "无法备份旧存档，因此未作任何更改。"
-
-#: scripts/ui/save_transfer.gd
-msgid "Die Zwischenablage ist leer. Erst auf dem anderen Gerät den Code kopieren."
-msgstr "剪贴板为空，请先在另一台设备上复制代码。"
-
-#: scripts/ui/save_transfer.gd
-msgid "Diesen Code auf dem anderen Gerät einfügen:"
-msgstr "在另一台设备上粘贴此代码："
-
-#: scripts/ui/save_transfer.gd
-msgid "Kopieren"
-msgstr "复制"
-
-#: scripts/ui/save_transfer.gd
-msgid "Kopiert"
-msgstr "已复制"
-
-#: scripts/ui/save_transfer.gd
-msgid "Teilen"
-msgstr "分享"
-
-#: scripts/ui/save_transfer.gd
-msgid "Fertig"
-msgstr "完成"
-
-#: scripts/ui/save_transfer.gd
-msgid "Code vom anderen Gerät hier einfügen:"
-msgstr "在此粘贴另一台设备的代码："
-
-#: scripts/ui/save_transfer.gd
-msgid "Abbrechen"
-msgstr "取消"
-
-#: scripts/ui/save_transfer.gd
-msgid "SPIELSTAND"
-msgstr "存档"
-
-#: scripts/ui/save_transfer.gd
-msgid "Diesen Spielstand übernehmen?"
-msgstr "使用这个存档？"
-
-#: scripts/ui/save_transfer.gd
-msgid "Aus dem Code:"
-msgstr "代码中："
-
-#: scripts/ui/save_transfer.gd
-msgid "Hier bisher:"
-msgstr "本机现有："
-
-#: scripts/ui/save_transfer.gd
-msgid "Der bisherige Stand wird ersetzt. Das lässt sich hier rückgängig machen."
-msgstr "现有存档将被替换，可在此处撤销。"
-
-#: scripts/ui/save_transfer.gd
-msgid "Übernehmen"
-msgstr "使用"
-
-#: scripts/ui/save_transfer.gd
-msgid "Am PC und am Handy weiterspielen: hier den Code kopieren,"
-msgstr "在电脑和手机上接着玩：在此复制代码，"
-
-#: scripts/ui/save_transfer.gd
-msgid "dir selbst schicken und auf dem anderen Gerät einfügen."
-msgstr "发给自己，再到另一台设备上粘贴。"
-
-#: scripts/ui/save_transfer.gd
-msgid "Code kopieren"
-msgstr "复制代码"
-
-#: scripts/ui/save_transfer.gd
-msgid "Code einfügen"
-msgstr "粘贴代码"
-
-#: scripts/ui/save_transfer.gd
-msgid "Rückgängig"
-msgstr "撤销"
-
-#: scripts/ui/save_transfer.gd
-msgid "Level %d  ·  Stage %d  ·  Rekord: Stage %d  ·  Run %d"
-msgstr "等级%d  ·  第%d关  ·  最高：第%d关  ·  第%d局"
 
 #: scripts/core/crash_log.gd
 msgid "Spiel abgestürzt"

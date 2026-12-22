@@ -16,7 +16,8 @@ signal device_changed
 const TRIGGER_L := 100
 const TRIGGER_R := 101
 
-## button -> [action while playing, command in menus]
+## button -> [action while playing, command in menus]. The actions are how the
+## game ships; `actions` holds what the player made of them.
 const BUTTONS := {
 	JOY_BUTTON_A: ["jump", "ok"],
 	JOY_BUTTON_B: ["dash", "back"],
@@ -34,6 +35,11 @@ const BUTTONS := {
 	JOY_BUTTON_BACK: ["skill_tree", "tree"],
 	JOY_BUTTON_START: ["pause", "start"],
 }
+
+## These keep their job: without them no menu could be reached.
+const FIXED := [JOY_BUTTON_BACK, JOY_BUTTON_START]
+## button -> action in use, changed by rebind() and Settings.
+static var actions: Dictionary = default_actions()
 
 ## What the buttons are called, per controller family. A / B / X / Y are
 ## positions in Godot (A = bottom), so Nintendo's swapped letters differ.
@@ -81,6 +87,10 @@ var device := 0
 ## (false = not for a menu). Set by main.gd.
 var ui: Node
 
+## While set, the next button goes here (code) instead of doing its job:
+## the options screen waits for the button to bind.
+var capture := Callable()
+
 var _held := {}              # button code -> action it presses
 var _stick := {}             # device -> Vector2
 var _stick_acts: Array[String] = []
@@ -100,10 +110,46 @@ func _ready() -> void:
 static func label(action: String) -> String:
 	if STICK_NAMES.has(action):
 		return STICK_NAMES[action]
-	for code: int in BUTTONS:
-		if BUTTONS[code][0] == action:
+	for code: int in actions:
+		if actions[code] == action:
 			return _button_name(code)
 	return ""
+
+
+static func default_actions() -> Dictionary:
+	var out := {}
+	for code: int in BUTTONS:
+		out[code] = BUTTONS[code][0]
+	return out
+
+
+## Button an action is on (-1 = none).
+static func button_of(action: String) -> int:
+	var code: Variant = actions.find_key(action)
+	return -1 if code == null else int(code)
+
+
+## Puts an action on a button; the action that was there moves to the old one.
+static func rebind(action: String, code: int) -> void:
+	var old := button_of(action)
+	if old < 0 or code in FIXED or old in FIXED or not actions.has(code):
+		return
+	actions[old] = actions[code]
+	actions[code] = action
+
+
+## Saved buttons: code -> action. Only a complete swap is taken over.
+static func load_actions(saved: Dictionary) -> void:
+	var out := default_actions()
+	for code: int in saved:
+		if out.has(code) and code not in FIXED:
+			out[code] = saved[code]
+	var want := default_actions().values()
+	var got := out.values()
+	want.sort()
+	got.sort()
+	if want == got:
+		actions = out
 
 
 ## Name of the button for a menu command ("ok", "back", ...).
@@ -207,6 +253,9 @@ func _trigger(event: InputEventJoypadMotion, code: int) -> void:
 func _down(code: int) -> void:
 	if not BUTTONS.has(code):
 		return
+	if capture.is_valid():
+		capture.call(code)
+		return
 	var cmd: String = BUTTONS[code][1]
 	if is_instance_valid(ui) and ui.pad_command(cmd):
 		if cmd in ["up", "down", "left", "right"]:
@@ -214,7 +263,7 @@ func _down(code: int) -> void:
 			_nav_button = true
 			_nav_t = REPEAT_FIRST
 		return
-	_held[code] = BUTTONS[code][0]
+	_held[code] = actions[code]
 	Input.action_press(_held[code])
 
 

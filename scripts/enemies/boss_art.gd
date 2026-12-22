@@ -835,7 +835,7 @@ static func _ren(b: Boss, f: float, breathe: float, white: bool, a: float) -> vo
 	var skin := _c(Color(0.7, 0.56, 0.46), white, a)
 	var ribbon := _c(Color(0.8, 0.22, 0.2), white, a)
 	# Flicker while blinking
-	if b.ai == Enemy.AI.WINDUP and b._attack == "blink" and int(b._anim * 30.0) % 2 == 0:
+	if b.ai == Enemy.AI.WINDUP and b._attack == "blink" and int(b._anim * 30.0) % 2 == 0 and not Settings.reduce_flashes:
 		return
 	var flow := -f * (12.0 + absf(b.velocity.x) * 0.04)
 	b.draw_line(Vector2(-7, -44), Vector2(-10, 0), bark, 8.0)
