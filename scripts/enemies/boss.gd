@@ -621,7 +621,7 @@ func _run_attack(delta: float) -> void:
 			var limit: float = max_hp * (0.05 if _fill else 0.07)
 			if _drink_dmg >= limit:
 				_fill = false
-				stunned = 2.2
+				_stun_self(2.2)
 				GameFeel.text_popup(global_position + Vector2(0, -data.size.y - 40), "UNTERBROCHEN!", Color(1.0, 0.9, 0.4))
 				Sfx.play("hit", 0.6)
 				_set_ai(AI.RECOVER)

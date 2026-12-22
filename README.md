@@ -130,6 +130,11 @@ alle Menüs, alle 25 Bosse durch alle Lebensleisten und ein paar endlose Stages.
 ersten Skriptfehler fehl. Er läuft bei jedem Push und jedem Pull Request automatisch und dauert
 etwa zwei Minuten. Der echte Spielstand wird dabei nicht angefasst.
 
+`tests/run_playtest.sh <Pfad zu Godot>` ist für das Balancing: Bots spielen ab einem neuen Spielstand
+Stage für Stage durch, sterben, leveln und versuchen es wieder. Danach steht pro Stage da, wie viele
+Versuche es brauchte, wie lange der Boss hielt und wie viel Schaden genommen wurde. Einstellungen
+(`BUILDS`, `SKILLS`, `SEEDS`, `BOT_FROM`, `BOT_TO`) stehen oben im Skript.
+
 `tests/bench.gd` misst, wie viel Rechenzeit ein Bild in einem großen Kampf kostet (Aufruf und
 Schalter stehen oben in der Datei). Vor und nach einer Änderung laufen lassen und vergleichen.
 

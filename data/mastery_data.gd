@@ -452,8 +452,11 @@ const CLONE_COPY_LEVEL := 100
 ## Hard cap on clones at once (each one is a full fighter; phones).
 const CLONE_MAX := 8
 ## Clone mastery XP per clone hit, shared by the squad (plus PROF_XP_SKILL
-## per summon): the squad trains about as fast as one fighter.
+## per summon), given on this share of the hits. Their beams and balls hit
+## many times per second: with XP on every hit the clone mastery outran all
+## others and eight full copies were there by stage 15.
 const CLONE_XP_HIT := 1
+const CLONE_XP_SHARE := 0.35
 ## What clones can do, by mastery level (level, key, text for the menu).
 const CLONE_ABILITIES := [
 	[0, "basic", "laufen, einzelne Hiebe"],

@@ -429,6 +429,26 @@ const ELEMENT_TYPES := {
 
 ## Every stage after the first multiplies enemy HP and damage by this.
 const STAGE_SCALING := 0.35
+## From HP_SURGE_FROM on enemies get extra HP on top, more every stage: by
+## then the masteries (clones, the big beam forms, evolutions) multiply
+## the player's damage, and with STAGE_SCALING alone bosses fell in seconds.
+## Damage and XP don't follow this. Tuned with tests/run_playtest.sh.
+const HP_SURGE_FROM := 5
+const HP_SURGE := 0.02            # x (stages past HP_SURGE_FROM) squared ...
+const HP_SURGE_LATE_FROM := 25     # ... up to here, then a straight line
+const HP_SURGE_LATE := 0.6
+
+
+## Extra HP factor of all enemies in this stage: 1 up to stage 5, then
+## 1.5 (10), 3 (15), 5.5 (20), 9 (25), 12 (30), ...
+static func hp_surge(stage: int) -> float:
+	var n := clampi(stage, HP_SURGE_FROM, HP_SURGE_LATE_FROM) - HP_SURGE_FROM
+	return 1.0 + HP_SURGE * n * n + HP_SURGE_LATE * maxi(stage - HP_SURGE_LATE_FROM, 0)
+
+
+## Seconds a boss can't be stunned / made to flinch again after the last time.
+const BOSS_STUN_REST := 3.0
+const BOSS_FLINCH_REST := 4.0
 
 ## Enemy level, on the player's level scale: about the level a player has in
 ## the middle of that stage in one clean run (measured from the XP curve:

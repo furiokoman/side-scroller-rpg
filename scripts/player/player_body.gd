@@ -364,7 +364,8 @@ func _state_normal(delta: float) -> void:
 		charging = false
 		_try_dash(inp.get_axis("move_left", "move_right"))
 	elif _attack_wanted() and not charging:
-		_start_attack(0 if _since_attack > C.combo_reset else _combo_index)
+		# (A clone may have been in the fourth punch when the style changed.)
+		_start_attack(0 if _since_attack > C.combo_reset or _combo_index >= _combo().size() else _combo_index)
 
 
 func _state_hurt(delta: float) -> void:
@@ -811,7 +812,7 @@ func deal_damage(target: Node, base: float, knockback: Vector2, source := "melee
 	GameFeel.quiet -= 1
 	# The squad shares one hit's worth of XP, so eight clones don't train
 	# eight times as fast as one.
-	if n > 0 and is_instance_valid(clone_owner) and randf() < 1.0 / maxf(1.0, clone_owner.clones.size()):
+	if n > 0 and is_instance_valid(clone_owner) and randf() < MasteryData.CLONE_XP_SHARE / maxf(1.0, clone_owner.clones.size()):
 		GameState.add_prof("clones", MasteryData.CLONE_XP_HIT)
 	return n
 
