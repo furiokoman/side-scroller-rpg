@@ -133,7 +133,7 @@ func _process(_delta: float) -> void:
 			var charging: bool = sk.charge_t >= 0.0 and sk.charge_skill == skill
 			if charging:
 				ratio = fposmod(sk.charge_t, 1.0)
-			b.color = SkillData.PATHS[SkillData.find(skill).path].color
+			b.color = _skill_color(a)
 			b.set_state(("x%.1f" % sk.charge_power()) if charging else SkillData.short_name(eff), ratio, charging and sk.charge_t >= 1.0)
 
 
@@ -142,6 +142,13 @@ func _fusion_index(action: String) -> int:
 		if SkillData.FUSION_BUTTONS[i][0] == action:
 			return i
 	return -1
+
+
+func _skill_color(action: String) -> Color:
+	for d: Array in SkillData.SKILL_BUTTONS:
+		if d[0] == action:
+			return SkillData.PATHS[d[3]].color
+	return Color.WHITE
 
 
 func _skill_for(action: String) -> String:

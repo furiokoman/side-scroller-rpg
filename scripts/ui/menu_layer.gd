@@ -327,7 +327,7 @@ func _control_rows(touch: bool) -> Array:
 	}
 	for b: Array in SkillData.SKILL_BUTTONS:
 		if GameState.has_skill(b[1]):
-			add.call([b[0]], b[2], SkillData.find(b[1]).name, descs[b[1]])
+			add.call([b[0]], b[2], SkillData.SKILLS[b[1]].name, descs[b[1]])
 	for i in mini(GameState.skill_fusions.size(), SkillData.FUSION_BUTTONS.size()):
 		var fb: Array = SkillData.FUSION_BUTTONS[i]
 		add.call([fb[0]], fb[1], SkillData.fusion_name(GameState.skill_fusions[i]), "Fusionskern")

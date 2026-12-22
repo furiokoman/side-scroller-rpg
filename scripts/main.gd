@@ -185,6 +185,12 @@ func _on_prof_up(id: String, new_level: int) -> void:
 			hud.banner("10×-KAMEHAMEHA", "Kamehameha-Meisterung %d: 10-facher Schaden" % new_level, 4.0)
 	if id == "energy_mastery":
 		player.refresh_stats()   # more max energy
+	# Skills that come with a mastery instead of a tree node.
+	for b: Array in SkillData.SKILL_BUTTONS:
+		var skill: Dictionary = SkillData.SKILLS[b[1]]
+		if skill.get("unlock", {}).get(id, -1) == new_level and GameState.has_skill(b[1]):
+			var how := "neue Taste rechts" if DisplayServer.is_touchscreen_available() else "Taste %s" % b[2]
+			hud.banner(String(skill.name).to_upper(), "%s Stufe %d: freigeschaltet, %s" % [SkillData.discipline_name(id, new_level), new_level, how], 4.0)
 	if id == "rasengan":
 		if new_level == SkillData.RAS_EXPLODE_LEVEL:
 			hud.banner("RASENGAN-EXPLOSION", "Rasengan-Meisterung %d: explodiert am Ende" % new_level, 4.0)

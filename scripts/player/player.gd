@@ -158,6 +158,15 @@ func fist_reach() -> float:
 	return SkillData.fist_reach(GameState.prof_level("fist"))
 
 
+## Swing speed: build and mode, plus Schwertkampf mastery for the sword.
+func attack_speed() -> float:
+	if puppet:
+		return puppet_attack_speed
+	var bonus := 0.0 if is_fist() else SkillData.sword_speed_bonus(GameState.prof_level("sword"))
+	return stat("attack_speed") + bonus
+
+
+var puppet_attack_speed := 1.0
 var puppet_fist_reach := 1.0
 var puppet_aim := 0.0
 var puppet_kame_tier := 0
@@ -380,7 +389,7 @@ func _dash_cut() -> void:
 
 func _state_attack(delta: float) -> void:
 	var move: Dictionary = _combo()[_combo_index]
-	var spd := stat("attack_speed")
+	var spd := attack_speed()
 	_attack_time += delta * spd
 	var t := _attack_time
 	var active_start: float = move.startup
@@ -1144,6 +1153,7 @@ func _net_state() -> Dictionary:
 		"lv": GameState.level, "fr": snappedf(fist_reach(), 0.01), "ka": snappedf(skills.aim, 0.01), "kt": skills.kame_tier(),
 		"ss": skills.ssj_stage, "pu": skills.powerup_target if skills.powering_up() else 0,
 		"sj": GameState.prof_level("super_saiyan"),
+		"as": snappedf(attack_speed(), 0.01),
 	}
 
 
@@ -1164,6 +1174,7 @@ func net_apply(d: Dictionary) -> void:
 	if state != State.ATTACK:
 		_attack_time = 0.0
 	puppet_style = String(d.get("st", "sword"))
+	puppet_attack_speed = float(d.get("as", 1.0))
 	puppet_fist_reach = float(d.get("fr", 1.0))
 	puppet_aim = float(d.get("ka", 0.0))
 	puppet_kame_tier = int(d.get("kt", 0))
@@ -1198,7 +1209,7 @@ func _puppet_tick(delta: float) -> void:
 	_anim += delta
 	_iframes = maxf(0.0, _iframes - delta)
 	if state == State.ATTACK:
-		_attack_time += delta * stat("attack_speed")
+		_attack_time += delta * attack_speed()
 	if skills.charge_t >= 0.0:
 		skills.charge_t += delta
 	# Dead reckoning: move with the last known velocity, then ease toward

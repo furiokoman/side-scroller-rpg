@@ -22,7 +22,6 @@ const BASE_STATS := {
 	"reach_mult": 1.0,
 	"aura_damage": 0.0,         # Reiatsu pressure: damage/sec to nearby enemies
 	"energy_regen_mult": 1.0,
-	"explosion_mult": 1.0,
 	"knockback_mult": 1.0,
 	"cooldown_reduction": 0.0,  # 0.3 = 30 % shorter cooldowns
 	"move_speed_mult": 1.0,
@@ -53,7 +52,9 @@ const SKILLS := {
 	# unlocked by mastery (RAS_EXPLODE_LEVEL). See rasengan_ball.gd.
 	"rasengan":     {"name": "Rasengan", "cost": 20.0, "cd": 0.9, "damage": 6, "explode_damage": 30},
 	# Clones are full copies of the player, see the CLONE_* rules below.
-	"clones":       {"name": "Schattendoppelgänger", "cost": 30.0, "cd": 6.0},
+	# unlock = {discipline: level}: not in the tree, available as soon as the
+	# mastery is reached (GameState.has_skill).
+	"clones":       {"name": "Schattendoppelgänger", "cost": 30.0, "cd": 6.0, "unlock": {"energy_mastery": 4}},
 	# Haki-Aura (Aura-Schub + Königshaki in one): grows with its own mastery,
 	# see haki_radius / haki_stun / haki_execute below.
 	"haoshoku":     {"name": "Haki-Aura", "cost": 25.0, "cd": 4.0, "damage": 14},
@@ -141,9 +142,14 @@ static func ras_color(elements: Array) -> Color:
 const ENERGY_PER_XP := 10.0
 
 
-## +5 max energy per level (no limit).
+## +10 max energy per level (no limit).
 static func energy_max_bonus(lvl: int) -> float:
-	return 5.0 * lvl
+	return 10.0 * lvl
+
+
+## Energy regeneration: +10 % of the base value per level (no limit).
+static func energy_regen_bonus(lvl: int) -> float:
+	return 0.1 * lvl
 
 
 ## Energy cost multiplier: -2 % of the current cost per level (never 0).
@@ -157,13 +163,16 @@ static func energy_cost_mult(lvl: int) -> float:
 ##          active   -> unlocks `skill` (own button, see SKILL_BUTTONS)
 ##          modifier -> sets `flag` (Shunpo, Rüstungshaki ...)
 ##          evolution-> unlocks `mode` for U
-##          fusion   -> sets `flag`; needs FUSION_POINTS in both trees
+##          fusion   -> sets `flag`; needs the points in `requires` in both trees
 ##   prof : optional proficiency requirement {discipline: level}. Skills only
 ##          appear in the tree once their tier is open AND this is met.
 ## Points that must be spent in a tree before a tier opens.
 const TIER_POINTS := {1: 0, 2: 3, 3: 8, 4: 15}
+## Trees with fewer nodes open their tiers earlier.
+const TIER_POINTS_OF := {"energy": {1: 0, 2: 1, 3: 3, 4: 5}}
 ## Points needed in BOTH trees for a fusion node.
 const FUSION_POINTS := 10
+const FUSION_POINTS_ENERGY := 5   # small tree
 ## Skill points per level-up, plus a bonus point every N levels.
 const POINTS_PER_LEVEL := 2
 const BONUS_POINT_EVERY := 5
@@ -172,9 +181,8 @@ const MASTERY_STATS := {"damage_mult": 0.02, "max_hp": 4.0}
 
 const UPGRADES := [
 	# ---------------- A. Schwert (Bleach) ----------------
-	{"id": "sword_speed", "tier": 1, "path": "sword", "kind": "passive", "max": 5,
-	 "name": "Flinke Klinge", "desc": "+15 % Angriffstempo", "stats": {"attack_speed": 0.15}},
-	{"id": "sword_crit", "tier": 2, "path": "sword", "kind": "passive", "max": 5,
+	# (attack speed comes from Schwertkampf mastery, see sword_speed_bonus)
+	{"id": "sword_crit", "tier": 1, "path": "sword", "kind": "passive", "max": 5,
 	 "name": "Kritische Klinge", "desc": "+8 % Krit-Chance", "stats": {"crit_chance": 0.08}},
 	{"id": "sword_reach", "tier": 2, "path": "sword", "kind": "passive", "max": 5,
 	 "name": "Lange Klinge", "desc": "+15 % Schwertreichweite", "stats": {"reach_mult": 0.15}},
@@ -186,13 +194,8 @@ const UPGRADES := [
 	 "name": "Shunpo", "desc": "Dash: weiter, kürzerer Cooldown, schneidet durch Gegner"},
 
 	# ---------------- B. Energie (Dragon Ball) ----------------
-	{"id": "energy_max", "tier": 1, "path": "energy", "kind": "passive", "max": 5,
-	 "name": "Ki-Reserve", "desc": "+25 max. Energy", "stats": {"max_energy": 25.0}},
-	{"id": "energy_regen", "tier": 2, "path": "energy", "kind": "passive", "max": 5,
-	 "name": "Ki-Fluss", "desc": "+40 % Energy-Regeneration", "stats": {"energy_regen_mult": 0.4}},
-	{"id": "energy_radius", "tier": 2, "path": "energy", "kind": "passive", "max": 5,
-	 "name": "Große Explosion", "desc": "+25 % Explosionsradius", "stats": {"explosion_mult": 0.25}},
-	{"id": "energy_knockback", "tier": 3, "path": "energy", "kind": "passive", "max": 5,
+	# (max energy and regeneration come from the Energieniveau mastery)
+	{"id": "energy_knockback", "tier": 2, "path": "energy", "kind": "passive", "max": 5,
 	 "name": "Wucht", "desc": "+30 % Rückstoß, +5 % Schaden", "stats": {"knockback_mult": 0.3, "damage_mult": 0.05}},
 	{"id": "kamehameha", "tier": 1, "path": "energy", "kind": "active", "skill": "kamehameha", "max": 1,
 	 "name": "Kamehameha", "desc": "Taste 2: Antippen = Ki-Blast, Halten = aufladen, Loslassen = Strahl. Sofort wieder halten = Dauerstrahl, solange Energie da ist"},
@@ -206,8 +209,6 @@ const UPGRADES := [
 	 "name": "Tausch-Jutsu", "desc": "+8 % Ausweichchance", "stats": {"dodge": 0.08}},
 	{"id": "tech_multihit", "tier": 3, "path": "technique", "kind": "passive", "max": 5,
 	 "name": "Schattenhiebe", "desc": "+20 % Chance auf Extra-Treffer", "stats": {"multi_hit": 0.20}},
-	{"id": "clones", "prof": {"energy_mastery": 4}, "tier": 3, "path": "technique", "kind": "active", "skill": "clones", "max": 1,
-	 "name": "Schattendoppelgänger", "desc": "Taste 4: Klone kämpfen mit, bis sie fallen oder du sie auflöst (X). Eigene Meisterung: mehr Klone, mehr Können, klüger, am Ende exakte Kopien"},
 	{"id": "rasengan", "prof": {"fist": 2}, "tier": 1, "path": "technique", "kind": "active", "skill": "rasengan", "max": 1,
 	 "name": "Rasengan", "desc": "Taste 3: Wirbelkugel schiebt Gegner vor sich her und mahlt den vordersten. Mit ↑ nach oben/schräg. Eigener Baum (Tab Rasengan)"},
 
@@ -235,16 +236,16 @@ const UPGRADES := [
 	{"id": "evo_gear", "prof": {"fist": 10}, "tier": 4, "path": "power", "kind": "evolution", "mode": "gear", "max": 1,
 	 "name": "GEAR-MODUS", "desc": "U: 60 HP-Schild (lädt nach), Kombo-Finisher erzeugen Schockwellen, Dreifachsprung"},
 
-	# ---------------- Synergien (Stufe 5, passiv, je 10 Punkte in 2 Bäumen) ----------------
+	# ---------------- Synergien (Stufe 5, passiv, Punkte in 2 Bäumen) ----------------
 	# (id kept from the old Getsuga-Kamehameha node so saves keep their point)
 	{"id": "fusion_gk", "tier": 5, "path": "fusion", "kind": "fusion", "flag": "ki_blade", "max": 1,
-	 "requires": {"sword": FUSION_POINTS, "energy": FUSION_POINTS}, "paths": ["sword", "energy"],
+	 "requires": {"sword": FUSION_POINTS, "energy": FUSION_POINTS_ENERGY}, "paths": ["sword", "energy"],
 	 "name": "Ki-Klinge", "desc": "Ki fließt in die Klinge: Schwert +50 % Reichweite"},
 	{"id": "fusion_sr", "tier": 5, "path": "fusion", "kind": "fusion", "flag": "shunpo_rasengan", "max": 1,
 	 "requires": {"sword": FUSION_POINTS, "technique": FUSION_POINTS}, "paths": ["sword", "technique"],
 	 "name": "Shunpo-Sprengung", "desc": "Dash endet mit einer Explosion"},
 	{"id": "fusion_sg", "tier": 5, "path": "fusion", "kind": "fusion", "flag": "super_gear", "max": 1,
-	 "requires": {"energy": FUSION_POINTS, "power": FUSION_POINTS}, "paths": ["energy", "power"],
+	 "requires": {"energy": FUSION_POINTS_ENERGY, "power": FUSION_POINTS}, "paths": ["energy", "power"],
 	 "name": "Super-Gear", "desc": "Dauer-Aura: stößt Gegner weg, regeneriert HP"},
 
 	# ---------------- Rasengan-Baum (eigener Tab, braucht das Rasengan) ----------------
@@ -291,7 +292,7 @@ const MODES := {
 					 "stats": {"damage_mult": 0.6, "knockback_mult": 0.5, "move_speed_mult": 0.15}},
 }
 
-## XP needed for the next level. Grows quadratically so the tree (96 ranks)
+## XP needed for the next level. Grows quadratically so the tree (100 ranks)
 ## is complete around stage 15 of one clean run, instead of stage 6 before.
 ## Later stages give more XP (EnemyData.STAGE_SCALING), which keeps levels
 ## coming at a steady pace.
@@ -318,6 +319,14 @@ const PROF_XP_SKILL := 3      # every skill use
 ## Proficiency XP needed to go from level L to L+1.
 static func prof_xp_for(level: int) -> int:
 	return 12 + 6 * level
+
+
+## Total proficiency XP needed to reach level L from zero.
+static func prof_xp_total(level: int) -> int:
+	var sum := 0
+	for l in level:
+		sum += prof_xp_for(l)
+	return sum
 
 
 # --- Haki-Aura: everything grows with its mastery level L (never capped) ---
@@ -372,6 +381,12 @@ static func flight_air_jumps(lvl: int) -> int:
 ## Climb speed while flying (px/s); grows forever with mastery.
 static func flight_speed(lvl: int) -> float:
 	return 220.0 + 12.0 * maxi(0, lvl - FLIGHT_LEVEL)
+
+
+## Schwertkampf: swings get faster with mastery, +5 % per level up to x2
+## (replaces the old tree node "Flinke Klinge", which gave up to +75 %).
+static func sword_speed_bonus(lvl: int) -> float:
+	return minf(0.05 * lvl, 1.0)
 
 
 ## Faustkampf: reach of punches grows with mastery (rubber arms).
@@ -616,7 +631,7 @@ static func prof_effect(id: String, lvl: int, can_fly := false) -> String:
 		"fist":
 			return "Schlagschaden · Reichweite +%d %%" % int(round((fist_reach(lvl) - 1.0) * 100.0))
 		"sword":
-			return "Schnittschaden (Blutung)"
+			return "Schnittschaden (Blutung) · Angriffstempo +%d %%" % int(round(sword_speed_bonus(lvl) * 100.0))
 		"clones":
 			var t := "%d Klon%s · %d %% Leben/Schaden · %s" % [clone_count(lvl), "" if clone_count(lvl) == 1 else "e", int(round(clone_power(lvl) * 100.0)), _clone_ability_now(lvl, can_fly)]
 			var nxt := _clone_next(lvl, can_fly)
@@ -666,7 +681,7 @@ static func prof_effect(id: String, lvl: int, can_fly := false) -> String:
 				t += " · Stufe %d: %s" % [SSJ_STAGE_LEVELS[st], SSJ_STAGES[st].short]
 			return t
 		"energy_mastery":
-			return "Max. Energie +%d · Verbrauch -%d %% · wächst durch verbrauchte Energie" % [int(energy_max_bonus(lvl)), int(round((1.0 - energy_cost_mult(lvl)) * 100.0))]
+			return "Max. Energie +%d · Regeneration +%d %% · Verbrauch -%d %% · wächst durch verbrauchte Energie" % [int(energy_max_bonus(lvl)), int(round(energy_regen_bonus(lvl) * 100.0)), int(round((1.0 - energy_cost_mult(lvl)) * 100.0))]
 		"kamehameha":
 			var t := "Energieschaden · Laden +%d %% schneller · Verbrauch -%d %%" % [int(round((kame_charge_rate(lvl) - 1.0) * 100.0)), int(round((1.0 - kame_cost_mult(lvl)) * 100.0))]
 			var tier := kame_tier(lvl)
@@ -815,6 +830,11 @@ const SHORT_NAMES := {
 
 static func short_name(id: String) -> String:
 	return SHORT_NAMES.get(id, SKILLS[id].name if SKILLS.has(id) else id)
+
+
+## Points needed in tree `path` before `tier` opens.
+static func tier_points(path: String, tier: int) -> int:
+	return int(TIER_POINTS_OF.get(path, TIER_POINTS).get(tier, 0))
 
 
 static func find(id: String) -> Dictionary:
