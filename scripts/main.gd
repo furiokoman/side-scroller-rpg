@@ -178,11 +178,6 @@ func _on_prof_up(id: String, new_level: int) -> void:
 		var req: Dictionary = u.get("prof", {})
 		if req.get(id, -1) == new_level and GameState.tier_open(u) and GameState.prof_ok(u) and GameState.rank(u.id) == 0:
 			hud.banner("NEUER SKILL", "%s ist jetzt im Skillbaum" % u.name)
-	if id == "kamehameha":
-		if new_level == SkillData.KAME_SUPER_LEVEL:
-			hud.banner("SUPER-KAMEHAMEHA", "Kamehameha-Meisterung %d: x1,5 Schaden, heller und größer" % new_level, 4.0)
-		elif new_level == SkillData.KAME_10X_LEVEL:
-			hud.banner("10×-KAMEHAMEHA", "Kamehameha-Meisterung %d: 10-facher Schaden" % new_level, 4.0)
 	if id == "energy_mastery":
 		player.refresh_stats()   # more max energy
 	# Skills that come with a mastery instead of a tree node.
@@ -191,16 +186,17 @@ func _on_prof_up(id: String, new_level: int) -> void:
 		if skill.get("unlock", {}).get(id, -1) == new_level and GameState.has_skill(b[1]):
 			var how := "neue Taste rechts" if DisplayServer.is_touchscreen_available() else "Taste %s" % SkillData.key_label(b[0])
 			hud.banner(String(skill.name).to_upper(), "%s Stufe %d: freigeschaltet, %s" % [SkillData.discipline_name(id, new_level), new_level, how], 4.0)
-	if id == "rasengan":
-		if new_level == SkillData.RAS_EXPLODE_LEVEL:
-			hud.banner("RASENGAN-EXPLOSION", "Rasengan-Meisterung %d: explodiert am Ende" % new_level, 4.0)
-		elif new_level == SkillData.RAS_ODAMA_LEVEL:
-			hud.banner("ŌDAMA-RASENGAN", "Rasengan-Meisterung %d: x1,5 größer und stärker" % new_level, 4.0)
-	if id == "flight":
-		if new_level == SkillData.FLIGHT_LEVEL:
-			hud.banner("FLIEGEN", "Neue Tasten links: ↑ / ↓" if DisplayServer.is_touchscreen_available() else "W = hoch, S = runter", 4.0)
-		elif new_level in SkillData.FLIGHT_AIR_JUMP_LEVELS:
-			hud.banner("+1 LUFTSPRUNG", "%s Meisterung %d" % [SkillData.discipline_name(id, new_level), new_level])
+	# Abilities and forms of the mastery itself.
+	var unlocks: Array = MasteryData.PERKS.get(id, []).duplicate()
+	if id == "clones":
+		unlocks = MasteryData.unlocks(id, GameState.prof_level("flight") >= SkillData.FLIGHT_LEVEL)
+	for m: Dictionary in unlocks:
+		if int(m.lvl) != new_level:
+			continue
+		var text: String = m.desc
+		if id == "flight" and new_level == SkillData.FLIGHT_LEVEL:
+			text = "Neue Tasten links: ↑ / ↓" if DisplayServer.is_touchscreen_available() else "W = hoch, S = runter"
+		hud.banner(String(m.name).to_upper(), "%s Stufe %d: %s" % [SkillData.discipline_name(id, new_level), new_level, text], 4.0)
 
 
 func _on_hit_landed(_target: Node, damage: int, crit: bool) -> void:
@@ -211,6 +207,7 @@ func _on_enemy_killed(e: Enemy) -> void:
 	GameState.kills += 1
 	Sfx.play("enemy_die")
 	player.add_overdrive(player.stats.overdrive_per_kill)
+	player.skills.on_kill()
 	if int(e.data.xp) > 0:
 		_drop_xp(e.global_position + Vector2(0, -40), int(e.data.xp))
 	if e.type_key == "boss":

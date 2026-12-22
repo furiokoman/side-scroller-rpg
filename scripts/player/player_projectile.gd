@@ -5,6 +5,8 @@ extends Node2D
 ##   getsuga     : big piercing crescent wave (any direction; grows with
 ##                 mastery, cross / final form by tier, black-red in Bankai)
 ##   bankai_wave : black-red wave launched by sword swings in Bankai
+##   sword_wave  : pale wave of the Schwertkampf mastery
+##   air_ball    : compressed air of the Faustkampf mastery
 
 var player            # owner, provides deal_damage()
 var style := "shot"
@@ -18,6 +20,12 @@ var tick_rate := 0.0     # > 0: multi-hit on everything it touches
 var size_scale := 1.0
 var tier := 0
 var bankai := false
+## Mastery abilities (MasteryData): fly back once at the end, throw enemy
+## projectiles back, break blocks, chase the nearest enemy.
+var returns := false
+var deflects := false
+var breaks_guard := false
+var homing := false
 
 var _t := 0.0
 var _hit: Array[Node] = []
@@ -32,6 +40,8 @@ func _physics_process(delta: float) -> void:
 	if delta <= 0.0:
 		return
 	_t += delta
+	if homing and player:
+		_steer(delta)
 	position += velocity * delta
 	if tick_rate > 0.0:
 		_tick -= delta
@@ -39,16 +49,43 @@ func _physics_process(delta: float) -> void:
 			_tick = tick_rate
 			_hit.clear()       # allows hitting the same enemy again
 	_check_hits()
+	if deflects and player:
+		for p in get_tree().get_nodes_in_group("enemy_projectiles"):
+			if _getsuga_touches(Rect2(p.global_position - Vector2(10, 10), Vector2(20, 20))):
+				p.reflect()
 	if _t >= lifetime:
-		_finish()
+		if returns:
+			returns = false
+			velocity = -velocity
+			_t = 0.0
+			_hit.clear()
+		else:
+			_finish()
 	queue_redraw()
+
+
+## Homing ki blasts bend toward the nearest enemy ahead of them.
+func _steer(delta: float) -> void:
+	var best := Vector2.ZERO
+	var best_d := 420.0
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not e.has_method("hurtbox_rect") or e.ai == e.AI.DEAD:
+			continue
+		var to: Vector2 = e.hurtbox_rect().get_center() - global_position
+		if to.length() < best_d and to.dot(velocity) > 0.0:
+			best_d = to.length()
+			best = to
+	if best != Vector2.ZERO:
+		velocity = velocity.rotated(clampf(velocity.angle_to(best), -7.0 * delta, 7.0 * delta))
 
 
 func _rect() -> Rect2:
 	match style:
 		"getsuga":
 			return Rect2(global_position - Vector2(30, 60), Vector2(60, 120))
-		"bankai_wave":
+		"air_ball":
+			return Rect2(global_position - Vector2(26, 26), Vector2(52, 52))
+		"bankai_wave", "sword_wave":
 			return Rect2(global_position - Vector2(24, 45), Vector2(48, 90))
 	return Rect2(global_position - Vector2(12, 10), Vector2(24, 20))
 
@@ -66,6 +103,8 @@ func _check_hits() -> void:
 			if style == "getsuga":
 				# Pushed only in the direction of the shot.
 				kb = velocity.normalized() * 300.0 * (1.0 + 0.25 * tier)
+			if breaks_guard and "guard_broken" in e:
+				e.guard_broken = maxf(e.guard_broken, 1.5)
 			player.deal_damage(e, damage, kb, "skill", false, _damage_kind())
 			if not pierce:
 				_finish()
@@ -103,6 +142,10 @@ func _color() -> Color:
 			return SkillData.getsuga_colors(tier, bankai)[0]
 		"bankai_wave":
 			return Color(0.8, 0.05, 0.1)
+		"sword_wave":
+			return Color(0.7, 0.88, 1.0)
+		"air_ball":
+			return Color(1.0, 0.85, 0.6)
 		"ki":
 			return Color(1.0, 0.85, 0.3)
 	return Color(0.6, 0.85, 1.0)
@@ -115,9 +158,13 @@ func _draw() -> void:
 	match style:
 		"getsuga":
 			_draw_getsuga(fade)
-		"bankai_wave":
+		"air_ball":
+			draw_circle(Vector2.ZERO, 26.0, Color(c, 0.25 * fade))
+			for i in 3:
+				draw_arc(Vector2.ZERO, 26.0 - i * 7.0, _t * 14.0 + i * 2.1, _t * 14.0 + i * 2.1 + 3.6, 14, Color(1, 1, 1, 0.8 * fade), 3.0)
+		"bankai_wave", "sword_wave":
 			var h := 45.0
-			var inner := Color(0.05, 0.0, 0.05, 0.9 * fade)
+			var inner := Color(0.05, 0.0, 0.05, 0.9 * fade) if style == "bankai_wave" else Color(1, 1, 1, 0.9 * fade)
 			# Crescent made of two arcs
 			var center := Vector2(-d * h * 0.6, 0)
 			var a0 := -1.1 if d > 0 else PI - 1.1
@@ -167,8 +214,10 @@ func _crescent(tip: Vector2, h: float, a: float, spread: float, col: Color, widt
 
 ## Damage type of this projectile: blades cut, ki is energy.
 func _damage_kind() -> String:
-	if style in ["getsuga", "bankai_wave"]:
+	if style in ["getsuga", "bankai_wave", "sword_wave"]:
 		return "cut"
 	if style == "ki":
 		return "energy"
+	if style == "air_ball":
+		return "blunt"
 	return ""

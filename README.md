@@ -18,7 +18,7 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 | Laufen | A / D oder Pfeiltasten | ◀ ▶ |
 | Springen (Doppelsprung; mit Meisterung höher, mehr Luftsprünge, mehr dazu unten) | Leertaste | JUMP |
 | Von einer Plattform herunterfallen | S / ↓ | ↓ (erscheint auf Plattformen) |
-| Fliegen (ab Sprung-Stufe 12) | W / S oder ↑ / ↓ | ↑ ↓ |
+| Fliegen (ab Sprung-Stufe 40) | W / S oder ↑ / ↓ | ↑ ↓ |
 | Dash (mit i-Frames) | Shift | DASH |
 | Kombo (Schwert 3 Hiebe, Faust 4 Schläge) | J | ATK |
 | Kampfstil wechseln: Schwert / Faust | Q | STIL oben rechts |
@@ -132,18 +132,27 @@ Im Pausemenü löscht „Fortschritt löschen“ (zweimal tippen) alles.
 ## Meisterung (Proficiency)
 
 Schwertkampf, Faustkampf und jeder Skill werden durch Benutzen stärker: jeder Treffer bzw.
-jeder Einsatz gibt Meisterungs-XP, jede Stufe +5 % Schaden, ohne Obergrenze
-(`SkillData.PROF_*`). Manche Skills erscheinen erst ab einer Meisterungsstufe im Baum
-(Feld `prof` in `SkillData.UPGRADES`, z. B. Getsuga ab Schwertkampf 2, Rasengan ab
-Faustkampf 2, Bankai ab Schwertkampf 10, Sage-Modus ab Energieniveau 8).
-Schattendoppelgänger stehen nicht im Baum: sie sind ab Energieniveau 4 automatisch da
-(Feld `unlock` in `SkillData.SKILLS`). Schwertkampf macht Schwerthiebe pro Stufe 5 % schneller
+jeder Einsatz gibt Meisterungs-XP, jede Stufe +1 % Schaden, ohne Obergrenze
+(`SkillData.PROF_*`). Alle Meisterungen sind auf **Stufe 100** gestreckt: bis dahin kommt alle 5 bis 15
+Stufen eine neue Fähigkeit oder Form, bei 100 ist alles freigeschaltet, danach wachsen die Werte endlos
+weiter. Stufe L kostet 12 + 2L XP (`prof_xp_for`, bis 100 zusammen 11100), jeder XP-Gewinn zählt
+x1,3 (`PROF_XP_GAIN`): an diesen beiden Werten dreht man das Tempo. Die Fähigkeiten stehen in
+`data/mastery_data.gd` (`MasteryData.PERKS`), im Code fragt man sie mit
+`GameState.has_perk(meisterung, schlüssel)` ab. Wachstumswerte zählen in **Schritten** zu 5 Stufen
+(`SkillData.steps`): „+4 % pro Schritt“ = +0,8 % pro Stufe. Alte Spielstände (Version 1) werden beim
+Laden umgerechnet: eine alte Stufe = fünf neue, nichts Freigeschaltetes geht verloren.
+Im Tab „Meisterung“ zeigt ein Tippen auf eine Meisterung, was sie schon freigeschaltet hat und was als
+Nächstes kommt. Manche Skills erscheinen erst ab einer Meisterungsstufe im Baum
+(Feld `prof` in `SkillData.UPGRADES`, z. B. Getsuga ab Schwertkampf 5, Rasengan ab
+Faustkampf 5, Bankai ab Schwertkampf 50, Sage-Modus ab Energieniveau 30).
+Schattendoppelgänger stehen nicht im Baum: sie sind ab Energieniveau 15 automatisch da
+(Feld `unlock` in `SkillData.SKILLS`). Schwertkampf macht Schwerthiebe pro Schritt 5 % schneller
 (bis +100 %, `SkillData.sword_speed_bonus`).
 Der Baum zeigt nur, was du gerade erwerben kannst.
 
 **Energieniveau** (`energy_mastery`) wächst mit verbrauchter Energie (1 XP pro 10 Energie, nicht
-im Super-Saiyajin-Modus, wo Skills nichts kosten): +10 max. Energie und +10 % Regeneration pro Stufe, jeder Energieverbrauch
-x0,98 pro Stufe (`SkillData.energy_*`).
+im Super-Saiyajin-Modus, wo Skills nichts kosten): +10 max. Energie und +10 % Regeneration pro Schritt, jeder Energieverbrauch
+x0,98 pro Schritt (`SkillData.energy_*`).
 
 ## Rasengan
 
@@ -153,8 +162,8 @@ x0,98 pro Stufe (`SkillData.energy_*`).
   bremsen den Schub, Bosse und Arenawände halten die Kugel auf (sie mahlt dann auf der Stelle).
   Zielen wie Getsuga: W / S (↑ / ↓) = nach oben / unten, mit Richtung = schräg. Schräg nach unten rollt sie am Boden weiter.
 - **Meisterung:** +4 % Tempo (bis x2,5), +6 % Reichweite (unbegrenzt), +4 % Größe (bis x2,5) pro
-  Stufe, +5 % Schaden. Ab Stufe 6 explodiert die Kugel am Ende, ab Stufe 12 **Ōdama-Rasengan**
-  (x1,5 Größe und Schaden). Formeln: `SkillData.ras_*`.
+  Schritt. Ab Stufe 30 explodiert die Kugel am Ende, ab Stufe 55 **Ōdama-Rasengan**
+  (x1,5 Größe und Schaden), ab 100 **Chō-Ōdama-Rasengan** (x2 Größe, x3 Schaden). Formeln: `SkillData.ras_*`.
 - **Eigener Baum** (Tab „Rasengan“ im Skillbaum, Taste 4 dort): Chakra-Dichte (+Schaden),
   Wirbeltempo (mahlt schneller), Spiralfinale (größere Explosion), Elementfusion (+25 % Schaden ab zwei Elementen)
   und fünf Elemente, die Farbe und Wirkung ändern (`SkillData.RAS_ELEMENTS`):
@@ -169,9 +178,9 @@ x0,98 pro Stufe (`SkillData.energy_*`).
 ## Haki-Aura, Aufladen, Fliegen
 
 - **Haki-Aura** (Taste P, Aura-Schub und Königshaki in einem): Druckwelle betäubt, stößt weg,
-  wirft Geschosse zurück. Eigene Meisterung ohne Obergrenze: Radius 150 + 28/Stufe, Betäubung
-  0,6 s + 0,1 s/Stufe, Bonus-Schaden an Gegnern unter 50 % HP, und Gegner unter 3 % HP pro Stufe
-  werden sofort ausgeschaltet (ab Stufe 34 alle; Bosse 0,5 % pro Stufe). Formeln: `SkillData.haki_*`.
+  wirft Geschosse zurück. Eigene Meisterung ohne Obergrenze: Radius 150 + 28/Schritt, Betäubung
+  0,6 s + 0,1 s/Schritt, Bonus-Schaden an Gegnern unter 50 % HP, und Gegner unter 1 % HP pro Stufe
+  werden sofort ausgeschaltet (ab Stufe 100 alle; Bosse 0,1 % pro Stufe). Formeln: `SkillData.haki_*`.
 - **Skills zielen (Kamehameha, Getsuga, Rasengan):** W / S (oder ↑ / ↓) halten = senkrecht nach
   oben / unten, mit links/rechts = schräg, sonst geradeaus. Beim Laden kannst du dich mit
   links/rechts umdrehen, eine Ziellinie zeigt die Richtung. Am Handy erscheinen ↑ und ↓, sobald ein
@@ -183,19 +192,19 @@ x0,98 pro Stufe (`SkillData.energy_*`).
   Strahl (mind. 900 px, ohne Obergrenze) und mehr Verbrauch pro Sekunde. Auch Dicke und
   Ladekugel wachsen ohne Obergrenze. Schadenstyp **Energie** (`EnemyData.DAMAGE_TYPES[3]`: Panzer/Golem schwach,
   Irrlichter/Schamanen/Saiyajin-Boss resistent). Treffer oder Dash beenden Laden und Strahl.
-  Meisterung: +4 %/Stufe schneller laden (unbegrenzt), Energieverbrauch x0,97 pro Stufe, ab Stufe 8
-  **Super-Kamehameha** (x1,5, cyan, Lichtringe), ab 16 **10×-Kamehameha** (x10, blau-violett,
-  Blitze). Formeln: `SkillData.kame_*`.
-- **Sprung & Flug:** jede Sprung gibt Meisterung. +4 % Sprungkraft pro Stufe (bis x2), Stufe 4 und 8
-  je ein Extra-Luftsprung, ab Stufe 12 fliegen: W / S oder ↑/↓ (am Handy eigene Tasten, die erst dann erscheinen), ohne
+  Meisterung: +4 %/Schritt schneller laden (unbegrenzt), Energieverbrauch x0,97 pro Schritt, ab Stufe 20
+  **Super-Kamehameha** (x1,5, cyan, Lichtringe), ab 60 **10×-Kamehameha** (x10, blau-violett,
+  Blitze), ab 100 **Göttliches Kamehameha** (x20, rot). Formeln: `SkillData.kame_*`.
+- **Sprung & Flug:** jede Sprung gibt Meisterung. +4 % Sprungkraft pro Schritt (bis x2), Stufe 10, 25 und 70
+  je ein Extra-Luftsprung, ab Stufe 40 fliegen: W / S oder ↑/↓ (am Handy eigene Tasten, die erst dann erscheinen), ohne
   Eingabe schwebst du, Landen beendet den Flug. Springen bleibt Springen. Im Spiel bleibt die
-  Stufe-12-Belohnung bis dahin geheim, die Meisterung heißt so lange nur „Sprung“ (`SkillData.flight_*`).
+  Stufe-40-Belohnung bis dahin geheim, die Meisterung heißt so lange nur „Sprung“ (`SkillData.flight_*`).
 - **Schnitt und Schlag:** Schwert (und Getsuga) macht Schnittschaden, die Faust Schlagschaden.
   Jeder Gegnertyp reagiert anders (`EnemyData.DAMAGE_TYPES`): Schildwache und Sandkoloss stecken
   Schnitte weg, brechen aber unter Schlägen; Flatterer, Schützen und Schattenklingen sind
   schnittanfällig; Irrlichter lassen Fäuste durch. Schnitte lassen Gegner bluten (Schaden über
   Zeit, nicht bei Rüstung, Stein und Licht), Schläge brechen Poise und schleudern weiter.
-  Die Faust-Reichweite wächst mit der Faustkampf-Meisterung (+3,5 % pro Stufe, bis x2,5,
+  Die Faust-Reichweite wächst mit der Faustkampf-Meisterung (+3,5 % pro Schritt, bis x2,5,
   Gummi-Arm).
 - **Lebenshunger:** 1 % Lebensraub pro Rang, aber höchstens 4 % der max. HP pro Sekunde.
 
@@ -214,9 +223,9 @@ x0,98 pro Stufe (`SkillData.energy_*`).
 - Evolutionen haben eigene Effekte: Bankai (Wellen pro Hieb, Dash ohne Cooldown, der schneidet),
   Super-Saiyajin (siehe unten), Sage (verlangsamt Gegner, heilt),
   Gear (nachladender Schild, Schockwellen, Dreifachsprung).
-- **Super-Saiyajin** (lernbar ab Energieniveau 10): Skills kosten keine Energie. Eigene Meisterung,
-  die mit jeder Sekunde im Modus wächst: +1 s Dauer pro Stufe (Start 12 s), größere Aura, mehr und
-  größere Blitze. SSJ2 ab Meisterung 8 (+100 % Schaden, schneller), SSJ3 ab 16 (+180 %, lange Mähne,
+- **Super-Saiyajin** (lernbar ab Energieniveau 45): Skills kosten keine Energie. Eigene Meisterung,
+  die mit jeder Sekunde im Modus wächst: +1 s Dauer pro Schritt (Start 12 s), größere Aura, mehr und
+  größere Blitze. SSJ2 ab 25 (+100 % Schaden, schneller), SSJ Blue ab 100 (+260 %), SSJ3 ab 60 (+180 %, lange Mähne,
   die Zeit läuft aber 2,5-mal so schnell ab). U antippen = verwandeln mit Schrei; U halten = aufladen
   und bei der gewünschten Stufe loslassen; im Modus U = nächste Stufe, U halten = abschalten (der Rest
   des Balkens bleibt). Klone werden vom Super-Saiyajin nicht verstärkt.
@@ -277,12 +286,12 @@ Den Skillbaum kannst du jederzeit öffnen, das Spiel pausiert solange.
 - Der Energie-Baum ist kleiner (Kamehameha, Wucht, Super-Saiyajin) und öffnet seine Stufen schon ab
   1 / 3 / 5 Punkten (`SkillData.TIER_POINTS_OF`). Energie und Regeneration kommen vom Energieniveau.
 - **Synergien** (Baum-Stufe 5, passive Kombis) brauchen je 10 Punkte in zwei Bäumen (Energie-Baum nur 5): Ki-Klinge (Schwert +50 % Reichweite), Shunpo-Sprengung (Dash endet mit Explosion), Super-Gear.
-- **Schattendoppelgänger (Taste O, automatisch ab Energieniveau 4)**: Klone sind echte Kopien der Spielfigur mit deinem Build,
+- **Schattendoppelgänger (Taste O, automatisch ab Energieniveau 15)**: Klone sind echte Kopien der Spielfigur mit deinem Build,
   gesteuert von einer KI (`scripts/player/clone_brain.gd`). Sie bleiben, bis sie sterben oder du
   sie mit X auflöst, und Gegner greifen sie an. Ihre Treffer trainieren die Klon-Meisterung:
-  1 Klon, alle 2 Stufen einer mehr (höchstens 8); Leben und Schaden wachsen von 25 % auf 100 %
-  bei Stufe 20. Was sie können, schaltet die Meisterung frei (Sprung 2, Kombo 4, Dash 6,
-  Skills ab 8, alle Skills 14, Fusionskerne und Fliegen 16, Evolution 20 = exakte Kopie); mit der
+  1 Klon, alle 10 Stufen einer mehr (höchstens 8); Leben und Schaden wachsen von 25 % auf 100 %
+  bei Stufe 100. Was sie können, schaltet die Meisterung frei (Sprung 10, Kombo 20, Dash 30,
+  Skills ab 40, alle Skills 70, Fusionskerne und Fliegen 80, Explosion 90, Evolution 100 = exakte Kopie); mit der
   Stufe reagieren sie schneller, verteilen sich auf die Gegner, helfen dir, weichen aus und
   zielen. Im Koop sehen alle die Klone (`"pc"`-Nachrichten). Regeln: `SkillData.CLONE_*`.
 - Mehrere Evolutionen gelernt? Im Baum wählen, welche U auslöst.

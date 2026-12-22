@@ -4,7 +4,7 @@ extends Node2D
 ## the player's sustained Kamehameha) stays at full strength and follows
 ## the player until release() is called, then fades.
 ## tier: 0 Kamehameha, 1 Super-Kamehameha (light rings, bigger glow),
-## 2 10×-Kamehameha (lightning, even bigger glow). The hitbox never grows
+## 2 10×-Kamehameha (lightning, even bigger glow), 3 divine Kamehameha. The hitbox never grows
 ## with the tier; only the glow does.
 
 var facing := 1.0
@@ -19,7 +19,7 @@ var _t := 0.0
 var _anim := 0.0
 const LIFE := 0.45
 ## Outer glow size (x thickness) per tier.
-const GLOW := [1.5, 2.1, 2.8]
+const GLOW := [1.5, 2.1, 2.8, 3.3]
 ## How far the muzzle ball may reach back over the player (px).
 const MUZZLE_BACK := 67.0
 
@@ -54,7 +54,7 @@ func _draw() -> void:
 	var start := clampf(ball - MUZZLE_BACK, 0.0, length * 0.5)
 	var body := length - start
 	var x0 := start if facing > 0 else -length
-	var glow: float = GLOW[clampi(tier, 0, 2)]
+	var glow: float = GLOW[clampi(tier, 0, GLOW.size() - 1)]
 	draw_rect(Rect2(x0, -h * glow * 0.5, body, h * glow), Color(color, 0.22 * a))
 	if tier >= 1:
 		draw_rect(Rect2(x0, -h * glow * 0.35, body, h * glow * 0.7), Color(color, 0.2 * a))

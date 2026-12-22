@@ -23,6 +23,12 @@ var explode_damage := 0.0
 var explode_radius := 95.0
 var elements: Array = []
 var tier := 0
+## Mastery (MasteryData): Sog pulls enemies ahead onto the ball,
+## Kettenexplosion adds a second, bigger explosion.
+var pull := false
+var explode_twice := false
+const PULL_RANGE := 190.0
+const PULL_SPEED := 260.0
 
 var _t := 0.0
 var _travel := 0.0
@@ -68,6 +74,8 @@ func _physics_process(delta: float) -> void:
 	if dir.y > 0.0 and _touch_ground():
 		return
 	_push(factor)
+	if pull and player:
+		_pull_ahead()
 	if player:
 		_tick_t -= delta
 		if _tick_t <= 0.0 and not _caught.is_empty():
@@ -195,6 +203,16 @@ func _push(factor: float) -> void:
 		e.rasengan_push(v)
 
 
+## Sog: enemies in front of the ball are dragged toward it.
+func _pull_ahead() -> void:
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e in _caught or not _alive(e) or _is_boss(e):
+			continue
+		var to: Vector2 = global_position - e.hurtbox_rect().get_center()
+		if to.length() < radius + PULL_RANGE and to.dot(dir) < 0.0:
+			e.rasengan_push(to.normalized() * PULL_SPEED)
+
+
 ## One grinding tick on the front enemy (+ element effects).
 func _hit_front() -> void:
 	var front = _caught[0]
@@ -240,6 +258,8 @@ func _finish() -> void:
 				e.slowed = maxf(e.slowed, float(SkillData.RAS_ELEMENTS.water.slow) + 1.0 * (_rank("water") - 1))
 		if explode_damage > 0.0:
 			player.skills.explode(global_position, explode_radius, explode_damage, _color)
+			if explode_twice:
+				player.skills.explode_later(0.25, global_position, explode_radius * 1.4, explode_damage * 0.6, _color)
 		else:
 			GameFeel.hit_spark(global_position, signf(dir.x), _color, 1.0)
 	queue_free()

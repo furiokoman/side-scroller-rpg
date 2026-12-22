@@ -78,7 +78,7 @@ var _was_on_floor := true
 var _dash_time := 0.0
 var _dash_cooldown := 0.0
 var _dash_dir := 1.0
-var _air_dash_used := false
+var _air_dashes := 0           # dashes used since the last landing
 var _afterimage_timer := 0.0
 var _dash_hit: Array[Node] = []
 
@@ -163,6 +163,8 @@ func attack_speed() -> float:
 	if puppet:
 		return puppet_attack_speed
 	var bonus := 0.0 if is_fist() else SkillData.sword_speed_bonus(GameState.prof_level("sword"))
+	if is_fist() and GameState.has_perk("fist", "gatling"):
+		bonus += 0.3
 	return stat("attack_speed") + bonus
 
 
@@ -218,6 +220,10 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 		GameFeel.text_popup(global_position + Vector2(0, -100), "Ausgewichen!", Color(1.0, 0.7, 0.3))
 		return false
 	var dmg := float(damage) * (1.0 - clampf(stat("armor"), 0.0, 0.8))
+	if GameState.has_perk("energy_mastery", "armor") and energy > stats.max_energy * 0.5:
+		dmg *= 0.9
+	if skills.ssj_stage > 0 and GameState.has_perk("super_saiyan", "armor"):
+		dmg *= 0.85
 	if shield > 0.0:
 		var absorbed := minf(shield, dmg)
 		shield -= absorbed
@@ -240,6 +246,8 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 		state = State.DEAD
 		died.emit()
 		if is_clone:
+			if is_instance_valid(clone_owner) and GameState.has_perk("clones", "burst"):
+				skills.explode(global_position + Vector2(0, -44), 150.0, 30.0 * GameState.prof_mult("clones"), Color(0.8, 0.86, 1.0))
 			vanish()
 		return true
 	state = State.HURT
@@ -271,6 +279,8 @@ func heal(amount: float) -> void:
 
 
 func add_overdrive(amount: float) -> void:
+	if amount > 0.0 and GameState.has_perk("energy_mastery", "overdrive"):
+		amount *= 1.3
 	overdrive = clampf(overdrive + amount, 0.0, 100.0)
 
 
@@ -367,7 +377,8 @@ func _state_dash(delta: float) -> void:
 	if _afterimage_timer <= 0.0:
 		_afterimage_timer = D.afterimage_every
 		_spawn_afterimage()
-	if GameState.has_flag("shunpo") or skills.has_mode("bankai"):
+	if GameState.has_flag("shunpo") or skills.has_mode("bankai") \
+			or (not is_on_floor() and GameState.has_perk("flight", "air_cut")):
 		_dash_cut()
 	if _dash_time <= 0.0:
 		state = State.NORMAL
@@ -449,7 +460,10 @@ func _tick_timers(delta: float) -> void:
 	_iframes -= delta
 	_anim += delta
 	if not (skills and skills.beam_on):   # no regen while the Kamehameha burns
-		add_energy(stats.energy_regen * stat("energy_regen_mult") * delta)
+		var regen: float = stats.energy_regen * stat("energy_regen_mult")
+		if energy < stats.max_energy * 0.25 and GameState.has_perk("energy_mastery", "second_wind"):
+			regen *= 2.0
+		add_energy(regen * delta)
 	if inp.is_action_just_pressed("jump"):
 		_jump_buffer = M.jump_buffer
 	if not _dropping.is_empty():
@@ -460,11 +474,13 @@ func _tick_timers(delta: float) -> void:
 		_coyote = M.coyote_time
 		_air_jumps_left = M.air_jumps + (1 if skills and skills.has_mode("gear") else 0) \
 			+ SkillData.flight_air_jumps(GameState.prof_level("flight"))
-		_air_dash_used = false
+		_air_dashes = 0
 
 
 func _apply_horizontal(dir: float, delta: float) -> void:
 	var target: float = dir * M.run_speed * stat("move_speed_mult")
+	if GameState.has_perk("flight", "speed"):
+		target *= 1.15
 	if env_slow_t > 0.0 and is_on_floor():
 		target *= ENV_SLOW
 	if env_push_t > 0.0:
@@ -599,7 +615,7 @@ func _handle_flight(delta: float) -> void:
 		flying = false
 	if not flying:
 		return
-	var speed := SkillData.flight_speed(lvl)
+	var speed := SkillData.flight_speed(lvl) * (1.5 if GameState.has_perk("flight", "master") else 1.0)
 	velocity.y = move_toward(velocity.y, v_axis * speed * (1.4 if v_axis > 0.0 else 1.0), 2600.0 * delta)
 	if global_position.y <= FLIGHT_CEILING and velocity.y < 0.0:
 		global_position.y = FLIGHT_CEILING
@@ -625,9 +641,10 @@ func _try_dash(dir: float) -> void:
 	if _dash_cooldown > 0.0:
 		return
 	if not is_on_floor():
-		if _air_dash_used:
+		var limit := 2 if GameState.has_perk("flight", "air_dash") else 1
+		if _air_dashes >= limit and not GameState.has_perk("flight", "master"):
 			return
-		_air_dash_used = true
+		_air_dashes += 1
 	_dash_dir = signf(dir) if dir != 0.0 else facing
 	facing = _dash_dir
 	_dash_time = D.duration
@@ -672,11 +689,20 @@ func _check_fall() -> void:
 		Sfx.play("hurt")
 
 
+## Meteorlandung (Sprung & Flug mastery): a landing after falling this far
+## (px, a bit more than an ordinary double jump) sends out a shockwave.
+const IMPACT_FALL := 420.0
+var _apex_y := 0.0            # highest point since the last landing
+
+
 func _after_move() -> void:
 	_check_fall()
 	var on_floor := is_on_floor()
 	if on_floor and not _was_on_floor:
 		_squash = Vector2(1.3, 0.75)  # landing squash
+		if global_position.y - _apex_y > IMPACT_FALL and GameState.has_perk("flight", "impact"):
+			skills.explode(global_position + Vector2(0, -20), 150.0, 25.0 * GameState.prof_mult("flight"), Color(1.0, 0.7, 0.35), 500.0, true)
+	_apex_y = global_position.y if on_floor else minf(_apex_y, global_position.y)
 	_was_on_floor = on_floor
 	_squash = _squash.lerp(Vector2.ONE, 0.2)
 
@@ -705,27 +731,38 @@ func _check_hits(move: Dictionary) -> void:
 	var base_size: Vector2 = move.hitbox
 	var style_reach := fist_reach() if is_fist() else (1.5 if GameState.has_flag("ki_blade") else 1.0)
 	var size := base_size * Vector2(stat("reach_mult") * style_reach, 1.0)
+	var finisher := _combo_index == _combo().size() - 1
+	var center := Vector2(facing * size.x * 0.5, -40.0)
+	if finisher and not is_fist() and GameState.has_perk("sword", "spin"):
+		size.x *= 2.0   # Rundumschlag: behind the player too
+		center.x = 0.0
 	_hitbox_shape.size = size
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = _hitbox_shape
-	query.transform = Transform2D(0.0, global_position + Vector2(facing * size.x * 0.5, -40.0))
+	query.transform = Transform2D(0.0, global_position + center)
 	query.collision_mask = ENEMY_LAYER
 	query.collide_with_areas = false
 	query.collide_with_bodies = true
 
-	var finisher := _combo_index == _combo().size() - 1
 	for result in get_world_2d().direct_space_state.intersect_shape(query, 16):
 		var target: Node = result.collider
 		if target in _hit_this_swing or not target.has_method("take_hit"):
 			continue
 		_hit_this_swing.append(target)
 		var kb: Vector2 = move.knockback
+		var push_dir := facing
+		if center.x == 0.0:
+			push_dir = signf(target.global_position.x - global_position.x)
 		var base_dmg: float = float(move.damage) * GameState.prof_mult(GameState.style)
-		var dmg: int = deal_damage(target, base_dmg, Vector2(kb.x * facing, kb.y), "melee", finisher, "blunt" if is_fist() else "cut")
+		if not is_fist() and GameState.has_perk("sword", "master"):
+			base_dmg *= 1.5
+		if is_fist() and "guard_broken" in target and GameState.has_perk("fist", "breaker"):
+			target.guard_broken = maxf(target.guard_broken, 1.0)
+		var dmg: int = deal_damage(target, base_dmg, Vector2(kb.x * push_dir, kb.y), "melee", finisher, "blunt" if is_fist() else "cut")
 		if dmg <= 0:
 			continue
 		train(GameState.style, SkillData.PROF_XP_HIT)
-		skills.on_melee_hit(target, finisher)
+		skills.on_melee_hit(target, finisher, dmg, _hit_this_swing.size() == 1)
 		# Game feel: freeze, shake, spark.
 		GameFeel.hitstop(float(move.hitstop))
 		GameFeel.shake(float(move.shake))
@@ -764,6 +801,10 @@ func _deal_damage(target: Node, base: float, knockback: Vector2, source := "mele
 		# Clones are not powered up by the Super-Saiyajin.
 		mult -= skills.ssj_bonus("damage_mult")
 	var dmg: float = base * mult
+	if source == "skill" and energy >= stats.max_energy * 0.8 and GameState.has_perk("energy_mastery", "surplus"):
+		dmg *= 1.2
+	if skills and skills.ssj_stage > 0 and hp < stats.max_hp * 0.3 and GameState.has_perk("super_saiyan", "rage"):
+		dmg *= 1.5
 	if crit:
 		dmg *= stat("crit_multiplier")
 	# Rüstungshaki: the combo finisher hits twice as hard and breaks armor.
@@ -797,7 +838,7 @@ func _deal_damage(target: Node, base: float, knockback: Vector2, source := "mele
 	target.take_hit(amount, kb, crit)
 	# Cut hits make fleshy enemies bleed.
 	if kind == "cut" and target.has_method("apply_bleed"):
-		target.apply_bleed(amount * 0.12, 2.5)
+		target.apply_bleed(amount * (0.24 if GameState.has_perk("sword", "deep_cut") else 0.12), 2.5)
 	hit_landed.emit(target, amount, crit)
 	Sfx.play("crit" if crit else "hit")
 
@@ -959,6 +1000,8 @@ func _draw() -> void:
 		scarf = Color(0.3, 0.5, 0.95)
 	if ssj > 0:
 		hair = Color(1.0, 0.9, 0.3) if ssj < 2 else Color(1.0, 0.93, 0.45)
+		if ssj >= 4:
+			hair = Color(0.3, 0.75, 1.0)   # SSJ Blue
 	if "bankai" in modes:
 		coat = Color(0.05, 0.03, 0.05)
 		scarf = Color(0.6, 0.05, 0.08)
@@ -974,7 +1017,7 @@ func _draw() -> void:
 	var air := not _floor()
 	var leg_l := Vector2(-6 + swing, 0) if not air else Vector2(-10, -8)
 	var leg_r := Vector2(6 - swing, 0) if not air else Vector2(8, -14)
-	if ssj >= 3:
+	if ssj == 3:
 		# SSJ3: long mane down the back (behind the body).
 		var back := -f
 		var sway := sin(_anim * 6.0) * 3.0
@@ -1080,7 +1123,7 @@ func _draw() -> void:
 ## Super-Saiyajin aura: grows with the stage and the SSJ mastery; while
 ## transforming it flares into a pillar of light.
 func _draw_ssj_aura(stage: int, lvl: int, powering: bool) -> void:
-	var gold := Color(1.0, 0.85, 0.2)
+	var gold := Color(1.0, 0.85, 0.2) if stage < 4 else Color(0.25, 0.65, 1.0)
 	var scale := SkillData.ssj_aura_scale(lvl) * float(SkillData.SSJ_STAGES[maxi(stage, 1) - 1].aura)
 	if powering:
 		scale *= 1.25 + 0.15 * sin(_anim * 30.0)
