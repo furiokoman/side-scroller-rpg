@@ -11,6 +11,8 @@ const BACK := 0.5        # fading back in
 var rect := Rect2()
 var body_color := Color(0.4, 0.3, 0.3)
 var edge_color := Color(0.6, 0.5, 0.5)
+## Floating rock instead of a roof: a tapering underside.
+var island := false
 
 var _shape: CollisionShape2D
 var _load := 0.0
@@ -85,7 +87,11 @@ func _draw() -> void:
 		a = 1.0 - _gone / BACK
 	elif _load > 0.0:
 		off = Vector2(sin(_load * 70.0) * 3.0 * (_load / HOLD), 0)
-	draw_rect(Rect2(off + Vector2(0, 6), size + Vector2(0, 8)), Color(body_color.darkened(0.3), a))
+	if island:
+		draw_colored_polygon(PackedVector2Array([off + Vector2(4, size.y), off + Vector2(size.x - 4, size.y),
+			off + Vector2(size.x * 0.6, size.y + 46), off + Vector2(size.x * 0.35, size.y + 34)]), Color(body_color.darkened(0.35), a))
+	else:
+		draw_rect(Rect2(off + Vector2(0, 6), size + Vector2(0, 8)), Color(body_color.darkened(0.3), a))
 	draw_rect(Rect2(off, size), Color(body_color, a))
 	draw_rect(Rect2(off, Vector2(size.x, 5)), Color(edge_color, a))
 	# Cracks: this is how a brittle roof is told from a sound one.

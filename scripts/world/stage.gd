@@ -20,6 +20,8 @@ const Watchfire := preload("res://scripts/world/watchfire.gd")
 const CrumblePlatform := preload("res://scripts/world/crumble_platform.gd")
 const MovingPlatform := preload("res://scripts/world/moving_platform.gd")
 const Tide := preload("res://scripts/world/tide.gd")
+const MapZone := preload("res://scripts/world/map_zone.gd")
+const RiftWind := preload("res://scripts/world/rift_wind.gd")
 
 ## Act IV look (StoryData.is_warped): wrong colors, buildings hang upside down.
 var _warped := false
@@ -47,6 +49,7 @@ func _ready() -> void:
 			var cp := CrumblePlatform.new()
 			cp.rect = r
 			cp.body_color = Color(0.36, 0.26, 0.17) if kind == "crumble_plank" else ground_c.lightened(0.15)
+			cp.island = kind == "crumble_island"
 			cp.edge_color = edge_c.lightened(0.2)
 			add_child(cp)
 		else:
@@ -57,9 +60,33 @@ func _ready() -> void:
 		mp.travel = m.travel
 		mp.period = float(m.period)
 		mp.phase = float(m.phase)
+		mp.look = String(m.get("look", "crane"))
+		mp.body_color = ground_c
+		mp.edge_color = edge_c
 		add_child(mp)
-	if String(lay.get("mechanic", "")) == "tide":
-		add_child(Tide.new())
+	match String(lay.get("mechanic", "")):
+		"tide":
+			add_child(Tide.new())
+		"wind":
+			add_child(RiftWind.new())
+	if String(_theme.get("skyline", "")) == "pines":
+		# Waldtempel: the planks of a bridge hang on ropes.
+		for pc: Dictionary in lay.get("pieces", []):
+			if pc.kind == "bridge":
+				var rope := Node2D.new()
+				rope.z_index = -1
+				rope.draw.connect(_draw_ropes.bind(rope, float(pc.x0), float(pc.x1), float(pc.y)))
+				add_child(rope)
+	for z: Dictionary in lay.get("zones", []):
+		var mz := MapZone.new()
+		mz.kind = z.kind
+		mz.x0 = z.x0
+		mz.x1 = z.x1
+		mz.ground_y = z.y
+		mz.period = float(z.get("period", 10.0))
+		mz.phase = float(z.get("phase", 0.0))
+		mz.platforms = platforms
+		add_child(mz)
 	_warped = StoryData.is_warped(GameState.stage)
 	if _warped:
 		# Act IV: the void's bad copy of the region. Dark ground, sick edge.
@@ -98,6 +125,24 @@ func _add_solid(r: Rect2, one_way := false) -> void:
 	shape.one_way_collision = one_way
 	body.add_child(shape)
 	add_child(body)
+
+
+func _draw_ropes(ci: Node2D, x0: float, x1: float, y: float) -> void:
+	var w := x1 - x0
+	var rope := Color(0.55, 0.43, 0.26)
+	for post_x in [x0 - 6.0, x1 + 6.0]:
+		ci.draw_rect(Rect2(post_x - 5.0, y - 78.0, 10.0, 78.0), rope.darkened(0.45))
+	for lift in [70.0, 0.0]:
+		var pts := PackedVector2Array()
+		for i in 25:
+			var k := i / 24.0
+			pts.append(Vector2(x0 + w * k, y - lift + sin(k * PI) * (26.0 + lift * 0.25)))
+		ci.draw_polyline(pts, rope if lift == 0.0 else rope.darkened(0.2), 3.0)
+	var hx := x0 + 40.0
+	while hx < x1 - 20.0:
+		var k2 := (hx - x0) / w
+		ci.draw_line(Vector2(hx, y - 70.0 + sin(k2 * PI) * 43.5), Vector2(hx, y + sin(k2 * PI) * 26.0), rope.darkened(0.3), 2.0)
+		hx += 44.0
 
 
 ## The level art is split into chunks, each its own canvas item: Godot culls
@@ -253,7 +298,7 @@ func _support_y(i: int, r: Rect2) -> float:
 ## makes a platform a roof, a deck, a battlement or a branch.
 func _platform_body(i: int, r: Rect2, sky: String, ground: Color, edge: Color) -> void:
 	var kind: String = _kinds[i] if i < _kinds.size() else "plat"
-	if kind in ["plank", "crumble_plank", "stone", "island"]:
+	if kind in ["plank", "crumble_plank", "crumble_island", "stone", "island"]:
 		return
 	var base := _support_y(i, r)
 	if not is_finite(base):

@@ -8,6 +8,10 @@ var rect := Rect2()
 var travel := Vector2(200, 0)
 var period := 6.0
 var phase := 0.0
+## "crane" (planks on chains) or "island" (a drifting rock of the rift).
+var look := "crane"
+var body_color := Color(0.3, 0.3, 0.35)
+var edge_color := Color(0.6, 0.6, 0.7)
 
 
 func _ready() -> void:
@@ -39,6 +43,15 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	var size := rect.size
+	if look == "island":
+		draw_colored_polygon(PackedVector2Array([Vector2(4, size.y), Vector2(size.x - 4, size.y),
+			Vector2(size.x * 0.6, size.y + 46), Vector2(size.x * 0.35, size.y + 34)]), body_color.darkened(0.35))
+		draw_rect(Rect2(Vector2.ZERO, size), body_color)
+		draw_rect(Rect2(Vector2.ZERO, Vector2(size.x, 5)), edge_color)
+		# A glow below: this one moves.
+		draw_circle(Vector2(size.x * 0.5, size.y + 30), 7.0, Color(0.7, 0.5, 1.0, 0.8))
+		draw_circle(Vector2(size.x * 0.5, size.y + 30), 14.0, Color(0.7, 0.5, 1.0, 0.25))
+		return
 	var wood := Color(0.36, 0.27, 0.18)
 	var iron := Color(0.45, 0.47, 0.5)
 	# Chains up to the crane arm (far above, out of sight)

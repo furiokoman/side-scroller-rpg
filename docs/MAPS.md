@@ -87,11 +87,22 @@ Jede Region bekommt eine eigene Regel (`mechanic` im Baukasten). Sie gilt für S
 - **Nebelhafen, Kranplattformen** (`scripts/world/moving_platform.gd`, Liste `movers` in der
   Karte): Breite Wasserstellen ab Stage 7 überquert man auf einer Plattform an Ketten.
 
-Flut und Kräne laufen nach `MapClock`: solo nach Spielzeit, im Koop nach der Uhrzeit, damit
-alle dasselbe sehen, ohne dass Daten geschickt werden. Brüchige Dächer rechnet jedes Gerät für
-sich.
+- **Sonnenfeste, Treibsand und Sonnenstrahl** (`scripts/world/map_zone.gd`, Liste `zones`):
+  Helle Sandflächen in den Arenen bremsen alle, die hindurchlaufen. Ab der zweiten Arena
+  wandert ein Sonnenstrahl hin und her. Er kostet Spieler 3 % Leben pro Sekunde (nie tödlich)
+  und blendet Gegner, die dann langsamer sind. Unter jeder Plattform ist Schatten.
+- **Waldtempel, Dunkelheit und Hängebrücken:** Manche Arenen liegen im Dunkeln, nie die erste
+  und nie zwei hintereinander. Hell ist nur der Umkreis der Spieler. Brücken hängen an Seilen.
+- **Himmelsriss, Risswind** (`scripts/world/rift_wind.gd`): Alle 21 Sekunden weht für
+  viereinhalb Sekunden eine Böe, abwechselnd nach rechts und links, und schiebt Spieler und
+  Gegner mit. Die Boss-Arena bleibt windstill. Manche Inseln brechen weg (`crumble_island`),
+  und je Inselstrecke kann eine Insel auf und ab treiben (`movers` mit `look: island`).
+
+Flut, Kräne, Sonnenstrahl und Wind laufen nach `MapClock`: solo nach Spielzeit, im Koop nach
+der Uhrzeit, damit alle dasselbe sehen, ohne dass Daten geschickt werden. Brüchige Stücke
+rechnet jedes Gerät für sich.
 
 ## Noch nicht gebaut
 
-Schritt 3 bis 5 des Plans: Treibsand und Sonnenstrahlen, Dunkelzonen, Risswind, Gegner aus
-Türen und auf Dächern, eigene Boss-Arenen, zerstörte Varianten in Akt II.
+Schritt 4 und 5 des Plans: Gegner aus Türen und auf Dächern, eigene Boss-Arenen, zerstörte
+Varianten in Akt II.
