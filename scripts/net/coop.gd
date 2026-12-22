@@ -243,6 +243,9 @@ func _on_message(m: Dictionary) -> void:
 						who = c
 			if who:
 				who.take_hit(int(m.get("a", 0)), Vector2(float(m.get("kx", 0)), float(m.get("ky", 0))))
+		"est":
+			if Net.is_guest():
+				EnemyScript.apply_effect(main.player, String(m.get("w", "")), float(m.get("v", 0.0)))
 		"kill":
 			if Net.is_guest():
 				var e: Enemy = _enemies.get(int(m.get("id", 0)))

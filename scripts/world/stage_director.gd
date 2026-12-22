@@ -141,6 +141,14 @@ func _spawn(key: String, side: String) -> void:
 			e.facing = 1.0
 		e.stunned = 0.35
 		GameFeel.hit_spark(spot + Vector2(0, -40), e.facing, Color(0.1, 0.08, 0.12), 1.6)
+	elif String(e.data.get("ai", "")) in ["turret", "grabber"]:
+		# Types that stay where they land are set down all over the arena,
+		# not in a row at its edge (and not on top of the player).
+		var px: float = player.global_position.x if player else _arena_center
+		for attempt in 6:
+			e.position.x = _arena_center + randf_range(-1.0, 1.0) * (_arena_half - inset)
+			if absf(e.position.x - px) > 260.0:
+				break
 	e.arena = Vector2(_arena_center - _arena_half, _arena_center + _arena_half)
 	e.died.connect(_on_enemy_died)
 	add_child(e)
@@ -163,8 +171,8 @@ func _spawn(key: String, side: String) -> void:
 ## the enemy drops in at the edge as before.
 func _scenery_spot(ai: String) -> Vector2:
 	var none := Vector2(INF, INF)
-	var perch := ai in ["ranged", "bomber", "shaman"]
-	if not perch and not ai in ["melee", "assassin", "charger", "leaper"]:
+	var perch := ai in ["ranged", "bomber", "shaman", "turret"]
+	if not perch and not ai in ["melee", "assassin", "charger", "leaper", "spinner", "glitch", "thief"]:
 		return none
 	if randf() > (0.65 if perch else 0.5):
 		return none
