@@ -4619,4 +4619,4 @@ msgstr "Undo"
 
 #: scripts/ui/save_transfer.gd
 msgid "Level %d  ·  Stage %d  ·  Rekord: Stage %d  ·  Run %d"
-msgstr "Level %d  ·  Stage %d  ·  Best: Stage %d  ·  Run %d"
+msgstr "Level %d  ·  Stage %d  ·  Record: Stage %d  ·  Run %d"
