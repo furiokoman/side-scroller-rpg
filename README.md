@@ -110,8 +110,8 @@ Tritt im Spiel ein Fehler auf oder stürzt es ab, speichert `scripts/core/crash_
 was passiert ist, an welcher Stelle, in welcher Stage und Version, auf welchem Gerät. Die Berichte
 bleiben auf dem Gerät, verschickt wird nichts. Ansehen, kopieren und löschen: Pausenmenü →
 „Fehlerberichte“ (der Knopf erscheint erst, wenn es einen gibt), nach einem Absturz auch auf dem
-Titelbildschirm. Einzelne Skriptfehler bemerkt nur die Browser-Version (Export mit `--export-debug`),
-Abstürze des ganzen Spiels bemerken alle Versionen.
+Titelbildschirm. Die veröffentlichten Versionen melden nur Abstürze des ganzen Spiels. Einzelne
+Skriptfehler bemerkt nur ein Export mit `--export-debug`: gut zum Testen, aber langsamer.
 
 ## Story und Stages
 

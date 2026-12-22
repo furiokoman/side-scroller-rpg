@@ -3,9 +3,10 @@ extends CanvasLayer
 ## player's own device only. Nothing is ever sent anywhere.
 ##
 ## Two kinds of reports:
-##   script : an error in a game script while the game runs on. Only builds
-##            exported with --export-debug notice these (the web build is one):
-##            Godot's release templates leave the checks out.
+##   script : an error in a game script while the game runs on. Only the
+##            editor and builds exported with --export-debug notice these:
+##            Godot's release templates leave the checks out. The published
+##            builds are release builds, because debug ones are slower.
 ##   crash  : the whole game went down. While it runs, a marker holds what the
 ##            player was doing; a normal exit removes it. If it is still there
 ##            at the next start, the last run crashed. On the web the browser

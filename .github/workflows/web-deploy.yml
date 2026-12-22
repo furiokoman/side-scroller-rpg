@@ -91,9 +91,7 @@ jobs:
         run: |
           mkdir -p build/web
           ~/godot/godot --headless --import
-          # Debug template: only it notices script errors, so crash_log.gd can
-          # save a report (about 15 % more CPU time than release).
-          ~/godot/godot --headless --export-debug "Web" build/web/index.html
+          ~/godot/godot --headless --export-release "Web" build/web/index.html
           test -f build/web/index.wasm
           printf '{"sha": "%s", "build": %s}\n' "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" > build/web/version.json
 
