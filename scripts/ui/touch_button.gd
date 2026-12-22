@@ -42,8 +42,14 @@ func _process(delta: float) -> void:
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_radius(radius)
+
+
+func set_radius(r: float) -> void:
+	radius = r
 	custom_minimum_size = Vector2.ONE * radius * 2.0
 	size = custom_minimum_size
+	queue_redraw()
 
 
 func _input(event: InputEvent) -> void:

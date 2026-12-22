@@ -28,7 +28,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var k := _t / LIFETIME
-	var a := 1.0 - k
+	var a := (1.0 - k) * (0.4 if Settings.reduce_flashes else 1.0)
 	# Flash ring
 	draw_arc(Vector2.ZERO, (14.0 + 30.0 * k) * _size, 0, TAU, 20, Color(_color, a * 0.8), 3.0 * a + 1.0)
 	# Rays

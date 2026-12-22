@@ -54,6 +54,20 @@ Gerät zuletzt benutzt wurde, und zeigt überall die passenden Tastennamen (hier
 
 Wird der Controller im Kampf getrennt, pausiert das Spiel. Belegung und Namen: `scripts/core/gamepad.gd`.
 
+### Optionen und Barrierefreiheit
+
+Im Titelbild (O) und im Pausenmenü. Alles bleibt in `user://settings.cfg` gespeichert, auch wenn der
+Fortschritt gelöscht wird.
+
+| Reiter | Einstellungen |
+|---|---|
+| Allgemein | Sprache. Am PC: Vollbild (auch F11 / Alt + Enter), Auflösung (Fenstergröße, im Vollbild die Render-Auflösung), VSync |
+| Ton | Gesamt, Musik, Effekte, stumm |
+| Tasten / Knöpfe | Jede Taste und jeder Controller-Knopf frei belegbar. Eine schon benutzte Taste wird getauscht, so bleibt nichts ohne Taste. Fest sind Esc, View und Menu. Am Handy: Größe, Sichtbarkeit und Seite der Knöpfe |
+| Barrierefreiheit | Farbenblind-Modus (Rot-, Grün-, Blauschwäche), Schriftgröße (PC), Bildschirm-Wackeln, weniger Blitzen, dunkler Hintergrund, Kombo durch Halten, Texte länger zeigen, Vibration |
+
+Neue Einstellung: Variable in `scripts/core/settings.gd`, Zeile in `scripts/ui/options_screen.gd`.
+
 ## Projektstruktur
 
 ```
@@ -66,7 +80,7 @@ data/boss_data.gd          Die 25 Bosse: Körper, Verhalten, Lebensleisten, Angr
 data/story_data.gd         Alle Story-Texte (Kapitelkarten, Wellenzeilen, Erinnerungssplitter)
 data/map_gen.gd            Map-Generator: baut jede Stage aus ihrer Nummer (siehe docs/MAPS.md)
 scenes/                    main, player
-scripts/core/              Autoloads: GameInput (Tasten), Gamepad (Controller), GameFeel (Hitstop, Shake, FX), GameState (Fortschritt, Speichern), Sfx, Music, Net (Koop-Verbindung), Updater, CrashLog (Fehlerberichte)
+scripts/core/              Autoloads: Settings (Optionen), GameInput (Tasten), Gamepad (Controller), GameFeel (Hitstop, Shake, FX), GameState (Fortschritt, Speichern), Sfx, Music, Net (Koop-Verbindung), Updater, CrashLog (Fehlerberichte)
 scripts/player/            Spielfigur, Skills, Klone, Projektile
   player_body.gd           Was die Figur tut: Bewegung, Sprung, Flug, Dash, Kombo, Schadensformel, Koop
   player.gd                Wie die Figur aussieht (alles per Code gezeichnet)
@@ -85,7 +99,7 @@ scripts/enemies/           Gegner und Bosse (Schnittstelle: take_hit(damage, kno
   boss_art.gd              Aussehen aller Bosse
 scripts/net/               Koop: Abgleich zwischen Gastgeber und Gästen
 scripts/fx/                Schadenszahlen, Treffer-Funken, Afterimages, Kamera-Shake
-scripts/ui/                HUD, Skillbaum, Menüs, Touch-Steuerung
+scripts/ui/                HUD, Skillbaum, Menüs, Optionen, Touch-Steuerung
 scripts/world/             Stage-Geometrie, Wellen-Director (Arena-Lock), Parallax-Hintergrund, Besonderheiten der Regionen
 assets/music/              Soundtrack als OGG-Loops (erzeugt von tools/music/generate_music.py)
 assets/fonts/              Symbol-Schrift (Pfeile, Haken) und chinesische Schrift, weil die Web-Version keine Systemschriften hat (chinesisch: tools/fonts/make_chinese_font.py)

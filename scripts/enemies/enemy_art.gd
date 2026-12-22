@@ -874,7 +874,7 @@ static func _bomber(e: Enemy, f: float, bob: float, lean: float, body: Color, ac
 
 static func _assassin(e: Enemy, f: float, bob: float, lean: float, body: Color, accent: Color, mask: Color) -> void:
 	# Flicker while vanishing
-	if e.ai == Enemy.AI.WINDUP and int(e._anim * 30.0) % 2 == 0:
+	if e.ai == Enemy.AI.WINDUP and (Settings.reduce_flashes or int(e._anim * 30.0) % 2 == 0):
 		return
 	var step := sin(e._anim * 16.0) * 9.0 if e.ai == Enemy.AI.CHASE else 0.0
 	e.draw_line(Vector2(-4, -30), Vector2(-8 + step, 0), body, 6.0)
