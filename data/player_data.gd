@@ -1,7 +1,7 @@
 class_name PlayerData
 ## All player tuning in one place. Balance the game by editing numbers here,
-## not by digging through player.gd. Later upgrades (level-up cards) will
-## modify copies of these values at runtime.
+## not by digging through player_body.gd. The skill tree and the masteries
+## add to copies of these values at runtime (GameState.compute_stats).
 
 ## Resources: HP, Energy (Reiatsu/Ki/Chakra/Haki) and the Overdrive bar.
 const STATS := {

@@ -291,7 +291,7 @@ const UPGRADES := [
 ]
 
 ## Evolution modes (U). Values are added to the stats while active. Each mode
-## also has its own gameplay effect (skills.gd: _tick_mode / on_* hooks):
+## also has its own gameplay effect (skills_evolution.gd: _tick_mode / on_* hooks):
 ##   bankai       : every swing fires a sword wave, dash has no cooldown and cuts
 ##   super_saiyan : skills cost no energy; stages SSJ / SSJ2 / SSJ3 (SSJ_STAGES)
 ##                  from its own mastery, which also makes it last longer
