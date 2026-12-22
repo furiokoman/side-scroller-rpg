@@ -123,6 +123,15 @@ Feuer.
 
 **Ende von Akt IV:** Über Aurem stehen zum ersten Mal seit tausend Jahren Sterne.
 
+### Das Ende
+
+Fällt Das Namenlose zum ersten Mal, folgt statt des üblichen „Stage geschafft“ das Ende
+(`scripts/ui/ending.gd`, Texte in `data/ending_data.gd`): fünf Bilder, der Abspann und eine
+Statistik über alle Runs. Der Riss schließt sich, die Lichter der alten Wächter verlassen die
+Siegelsteine, die vier Meister hüten ihre Feuer, Lihin zählt die neuen Sterne, und die Wacht
+steht vor dem Siegel. Danach geht es mit Stage 21 weiter. Jeder sieht das Ende einmal von
+selbst, später jederzeit über die Chronik. Im Koop startet der Gastgeber die nächste Stage.
+
 ## Epilog ohne Ende · Die Ewige Wacht (ab Stage 21)
 
 Die Leere lässt sich nicht töten. Sie ist das, was zwischen den Sternen liegt. Das alte Siegel
@@ -164,8 +173,12 @@ stärker werden oder mehr Wächter mitbringen.
 - **Erinnerungssplitter:** Jeder Leerenkristall auf einem Himmelsturm zeigt beim Einsammeln
   eine Zeile Vorgeschichte: Vaels Übungsbuch, Korrags Logbuch, die Chronik des Ordens, Rens
   Zettel, ab Akt III Lihins eigene Erinnerungen. Pro Akt gibt es sechs Splitter, und kein
-  Splitter verrät mehr, als der Akt schon erzählt hat. Die Texte stehen in
-  `StoryData.MEMORIES`.
+  Splitter verrät mehr, als der Akt schon erzählt hat. Die Splitter kommen in fester
+  Reihenfolge, jeder nur einmal. Hat jemand alle bis zum aktuellen Akt gefunden, geben
+  weitere Kristalle nur noch Essenz und HP. Die Texte stehen in `StoryData.MEMORIES`. Neue
+  Splitter nur hinten an eine Liste anhängen, sonst passen gespeicherte Nummern nicht mehr.
+- **Chronik:** Im Pausenmenü stehen alle gefundenen Splitter, nach Akten sortiert
+  (`scripts/ui/chronicle.gd`). Noch nicht erreichte Akte werden nicht angezeigt.
 - **Zerrbild-Regionen (Akt IV):** Der Himmel ist schwarz, am Horizont glüht es violett, statt
   des Mondes steht eine schwarze Sonne mit hellem Rand, und manche Gebäude hängen kopfüber in
   der Luft. Die Bosse der vier Regionen sind dunkelviolette, zuckende Kopien der Meister.
@@ -233,8 +246,7 @@ Stages desselben Akts wieder auf und immer dann, wenn die Story in seine Region 
 1. **Meister als Helfer.** In Stage 15 und 20 halten die Meister laut Text den Rücken frei.
    Sie könnten kurz ins Bild springen und einen Angriff beisteuern. Das braucht Abgleich im
    Koop.
-2. **Chronik im Menü.** Ein Menüpunkt, der alle gefundenen Erinnerungssplitter sammelt.
-3. **Eine sechste Region.** „Die Stille Halle“ im Inneren eines Siegelsteins, als Kapitel
+2. **Eine sechste Region.** „Die Stille Halle“ im Inneren eines Siegelsteins, als Kapitel
    zwischen Waldtempel und Himmelsriss. Dort stehen die Wächter früherer Generationen als
    Statuen. Das würde jeden Akt auf sechs Kapitel verlängern, verschiebt aber alle
    Stage-Nummern und damit gespeicherte Fortschritte.

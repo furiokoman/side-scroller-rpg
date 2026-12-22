@@ -39,6 +39,15 @@ var kills := 0
 ## Meta statistics (saved).
 var runs := 1
 var best_stage := 1
+## Erinnerungssplitter found so far (StoryData.memory_id).
+var memories: Array = []
+## Has the ending (stage 20) been shown?
+var ending_seen := false
+## Counted over all runs, for the statistics of the ending. "time" in
+## seconds, "combo" = longest hit streak, "late" = the save is older than
+## these counters.
+const NO_STATS := {"time": 0.0, "kills": 0, "deaths": 0, "bosses": 0, "combo": 0, "late": false}
+var stats := NO_STATS.duplicate()
 
 const SAVE_PATH := "user://save.cfg"
 ## 2: masteries stretched to level 100 (prof XP on a new curve).
@@ -101,6 +110,9 @@ func reset() -> void:
 	skill_fusions = []
 	evo_fusions = []
 	ras_elements = []
+	memories = []
+	ending_seen = false
+	stats = NO_STATS.duplicate()
 	kills = 0
 	build_changed.emit()
 	save_progress()
@@ -482,6 +494,9 @@ func save_progress() -> void:
 	cfg.set_value("meta", "version", SAVE_VERSION)
 	cfg.set_value("meta", "runs", runs)
 	cfg.set_value("meta", "best_stage", best_stage)
+	cfg.set_value("story", "memories", memories)
+	cfg.set_value("story", "ending_seen", ending_seen)
+	cfg.set_value("stats", "stats", stats)
 	# Current stage too, so closing the browser tab doesn't end the run.
 	cfg.set_value("progress", "stage", stage)
 	cfg.set_value("progress", "level", level)
@@ -578,6 +593,34 @@ func load_progress() -> void:
 	for e in cfg.get_value("progress", "ras_elements", []):
 		if SkillData.RAS_ELEMENTS.has(String(e)) and ras_element_rank(String(e)) > 0:
 			ras_elements.append(String(e))
+	memories = []
+	for m in cfg.get_value("story", "memories", []):
+		if not memories.has(int(m)):
+			memories.append(int(m))
+	ending_seen = bool(cfg.get_value("story", "ending_seen", false))
+	stats = NO_STATS.duplicate()
+	stats.late = has_progress()   # overwritten by a save that has the counters
+	stats.merge(cfg.get_value("stats", "stats", {}), true)
+
+
+# ---------------------------------------------------------------------------
+# Story
+# ---------------------------------------------------------------------------
+
+## Takes the next Erinnerungssplitter: [act, index], or [] if there is none
+## left for this act.
+func find_memory() -> Array:
+	var m := StoryData.next_memory(stage, memories)
+	if not m.is_empty():
+		memories.append(StoryData.memory_id(m[0], m[1]))
+		save_progress()
+	return m
+
+
+## The ending can be watched again (also by whoever got past it before it
+## existed).
+func ending_unlocked() -> bool:
+	return ending_seen or best_stage > EndingData.STAGE
 
 
 func has_progress() -> bool:

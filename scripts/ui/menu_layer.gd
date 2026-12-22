@@ -4,6 +4,7 @@ extends CanvasLayer
 ##   pause : Esc or the "II" button (top right); buttons for
 ##           resume, restart and sound on/off; shows the current build.
 ##   controls : opened from the pause menu, lists the keys / touch buttons
+##   chronicle : opened from the pause menu, memories found (chronicle.gd)
 ## Controller: main.gd passes menu commands on to pad_command().
 
 signal start_pressed
@@ -12,16 +13,19 @@ signal restart_pressed
 signal pause_requested
 signal tree_requested
 signal wipe_pressed
+signal ending_requested
 signal coop_host_pressed
 signal coop_leave_pressed
 signal screen_changed(which: String)
 
 const TouchControls := preload("res://scripts/ui/touch_controls.gd")
+const Chronicle := preload("res://scripts/ui/chronicle.gd")
 
-var screen := "":          # "", "title", "pause", "controls", "coop"
+var screen := "":          # "", "title", "pause", "controls", "coop", "chronicle"
 	set(value):
 		screen = value
 		screen_changed.emit(value)
+var _chronicle := Chronicle.new()
 var _coop_from := "title"   # where the coop screen was opened from
 var _shared_t := 0.0
 ## Note under the room code after "Link einfügen" (app only), and how long it shows.
@@ -53,7 +57,7 @@ func open(which: String) -> void:
 		_coop_from = screen if screen != "" else "title"
 	screen = which
 	_t = 0.0
-	_focus = {"title": "start", "pause": "resume", "controls": "controls_back", "coop": "coop_go"}.get(which, "")
+	_focus = {"title": "start", "pause": "resume", "controls": "controls_back", "coop": "coop_go", "chronicle": "chronicle_back"}.get(which, "")
 
 
 func close() -> void:
@@ -115,6 +119,21 @@ func _input(event: InputEvent) -> void:
 			if tap_pos.x >= 0.0 and _t >= 0.2 and _buttons.has("controls_back") and _buttons["controls_back"].has_point(tap_pos):
 				get_viewport().set_input_as_handled()
 				_press("controls_back")
+		"chronicle":
+			if event.is_action_pressed("pause"):
+				get_viewport().set_input_as_handled()
+				_press("chronicle_back")
+				return
+			if event.is_action_pressed("move_left") or event.is_action_pressed("move_right"):
+				_chronicle.turn(-1 if event.is_action_pressed("move_left") else 1)
+				Sfx.play("pick", 1.2)
+				return
+			if tap_pos.x >= 0.0 and _t >= 0.2:
+				for id: String in _buttons:
+					if _buttons[id].has_point(tap_pos):
+						get_viewport().set_input_as_handled()
+						_press(id)
+						return
 		"coop":
 			if _t < 0.2:
 				return
@@ -166,6 +185,8 @@ func pad_command(cmd: String) -> void:
 					_press("controls_back")
 				"coop":
 					_press("coop_back")
+				"chronicle":
+					_press("chronicle_back")
 
 
 ## The selected button; falls back to the first one if it is gone (the co-op
@@ -191,8 +212,13 @@ func _press(id: String) -> void:
 			tree_requested.emit()
 		"controls":
 			open("controls")
-		"controls_back":
+		"controls_back", "chronicle_back":
 			open("pause")
+		"chronicle":
+			_chronicle.opened()
+			open("chronicle")
+		"ending":
+			ending_requested.emit()
 		"coop":
 			if not Net.in_room() and Net.state != Net.State.CONNECTING:
 				coop_host_pressed.emit()
@@ -223,6 +249,9 @@ func _press(id: String) -> void:
 				wipe_pressed.emit()
 			else:
 				_wipe_armed = 3.0
+		_:
+			if id.begins_with("act_"):
+				_chronicle.act = int(id.trim_prefix("act_"))
 
 
 func _text(pos: Vector2, text: String, size: int, color: Color, outline := 6) -> void:
@@ -265,6 +294,8 @@ func _on_draw() -> void:
 		_draw_controls(vp)
 	elif screen == "coop":
 		_draw_coop(vp)
+	elif screen == "chronicle":
+		_chronicle.draw(self, _canvas, vp)
 	if Gamepad.active and _buttons.has(_pad_focus()):
 		Gamepad.draw_focus(_canvas, _buttons[_pad_focus()])
 
@@ -361,7 +392,8 @@ func _draw_pause(vp: Vector2) -> void:
 	_button("restart", Rect2(bx0 + (bw + gap) * 2.0, by, bw, 54), "Neuer Run", Color(1.0, 0.45, 0.4))
 	_button("sound", Rect2(bx0 + (bw + gap) * 3.0, by, bw, 54), "Ton: " + ("aus" if Sfx.muted else "an"), Color(0.6, 0.8, 1.0))
 	_button("coop", Rect2(bx0 + (bw + gap) * 4.0, by, bw, 54), "Koop" + (" ✓" if Net.is_coop() else ""), Color(0.5, 0.8, 1.0))
-	_button("controls", Rect2(vp.x * 0.5 - 100.0, by + 66.0, 200, 40), "Steuerung", Color(0.85, 0.85, 1.0))
+	_button("controls", Rect2(vp.x * 0.5 - 206.0, by + 66.0, 200, 40), "Steuerung", Color(0.85, 0.85, 1.0))
+	_button("chronicle", Rect2(vp.x * 0.5 + 6.0, by + 66.0, 200, 40), "Chronik", Color(0.7, 0.85, 1.0))
 	# Version (bottom left) so players can compare builds.
 	var ver := Updater.version_text()
 	var vw := ThemeDB.fallback_font.get_string_size(ver, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x

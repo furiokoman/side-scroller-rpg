@@ -52,6 +52,11 @@ func register_hit(_damage: int, _crit: bool) -> void:
 	_pop = 1.0
 
 
+## Hits of the running streak.
+func hits() -> int:
+	return _hits
+
+
 ## Short rule of the current boss bar, shown under the bar ("" = none).
 func boss_hint(text: String) -> void:
 	_boss_hint = text
