@@ -22,7 +22,7 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 | Kampfstil wechseln: Schwert / Faust | Q | STIL oben rechts |
 | Skills (sobald gelernt): 1 Getsuga · 2 Kamehameha (halten = Strahl, lädt endlos) · 3 Rasengan · 4 Klone · 5 Haki-Aura | 1–5 (K = 1, L = 2) | eigener Button pro Skill |
 | Fusionskerne (im Tab „Fusion“ erstellt) | 6 / 7 | eigene Buttons 6 / 7 |
-| Evolution (bei vollem Overdrive) | U | U |
+| Evolution (bei vollem Overdrive). Super-Saiyajin: U halten = Stufe wählen, im Modus U = nächste Stufe, U halten = abschalten | U | U |
 | Skillbaum öffnen / schließen | Tab / B | BAUM oben rechts |
 | Im Skillbaum | 1/2/3 = Tabs, Pfeile, Enter/J = lernen, E = Evolution auf U | Tabs und Knoten antippen |
 | Pause | Esc / P | II oben rechts |
@@ -199,10 +199,17 @@ x0,98 pro Stufe (`SkillData.energy_*`).
 - Preis steigt mit der Zahl der Teile: 6 / 12 / 20 / 30 Punkte, Schaden x1,5 bis x3,0.
   Bonus ab 3 Teilen (größeres Finale), 4 (Sog), 5 (Allfusion: zweite Explosion, trifft alle).
   Zwei Plätze (Tasten 6 / 7). Auflösen gibt die Hälfte der Punkte zurück.
-- **U-Fusion:** zwei gelernte Evolutionen verschmelzen (10 Punkte): beide Modi mit allen Effekten.
+- **U-Fusion:** zwei bis vier gelernte Evolutionen verschmelzen (10 Punkte je weitere Evolution):
+  alle Modi mit allen Effekten. Ohne Evolution macht U nichts (kein allgemeiner Overdrive-Modus mehr).
 - Evolutionen haben eigene Effekte: Bankai (Wellen pro Hieb, Dash ohne Cooldown, der schneidet),
-  Super-Saiyajin (Skills ohne Energie, Ki-Blasts), Sage (Klon, verlangsamt Gegner, heilt),
+  Super-Saiyajin (siehe unten), Sage (Klon, verlangsamt Gegner, heilt),
   Gear (nachladender Schild, Schockwellen, Dreifachsprung).
+- **Super-Saiyajin** (lernbar ab Energieniveau 10): Skills kosten keine Energie. Eigene Meisterung,
+  die mit jeder Sekunde im Modus wächst: +1 s Dauer pro Stufe (Start 12 s), größere Aura, mehr und
+  größere Blitze. SSJ2 ab Meisterung 8 (+100 % Schaden, schneller), SSJ3 ab 16 (+180 %, lange Mähne,
+  die Zeit läuft aber 2,5-mal so schnell ab). U antippen = verwandeln mit Schrei; U halten = aufladen
+  und bei der gewünschten Stufe loslassen; im Modus U = nächste Stufe, U halten = abschalten (der Rest
+  des Balkens bleibt). Klone werden vom Super-Saiyajin nicht verstärkt.
 
 ## Gegner und Bosse
 

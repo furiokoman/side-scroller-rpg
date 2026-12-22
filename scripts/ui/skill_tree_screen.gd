@@ -5,7 +5,7 @@ extends CanvasLayer
 ##                fusions below. Only nodes you can acquire right now (tier
 ##                open + proficiency reached) or already own are shown.
 ##   Meisterung : proficiency of sword, fist and every skill (grows by use)
-##   Fusion     : fuse 2-5 skills (keys 6 / 7) or two evolutions (U)
+##   Fusion     : fuse 2-5 skills (keys 6 / 7) or 2-4 evolutions (U)
 ##   Rasengan   : own tree of the Rasengan (once learned), elements (key 4)
 ## Keyboard: arrows move, Enter / J / Space learn, E = evolution for U /
 ## element into the Rasengan,
@@ -175,7 +175,7 @@ func _press(id: String) -> void:
 			else:
 				Sfx.play("no", 1.0)
 		"fuse_e":
-			if _evo_pick.size() == 2 and GameState.fuse_evos(_evo_pick[0], _evo_pick[1]):
+			if GameState.fuse_evos(_evo_pick):
 				Sfx.play("levelup", 0.9)
 				GameInput.vibrate(80)
 				_evo_pick.clear()
@@ -560,7 +560,7 @@ func _draw_prof(area: Rect2) -> void:
 		_canvas.draw_rect(Rect2(bar.position, Vector2(bar.size.x * GameState.prof_progress(id), bar.size.y)), col)
 		var next := _next_unlock(id, lvl)
 		var line := "+%d %% Schaden" % int(round((GameState.prof_mult(id) - 1.0) * 100.0))
-		if id in ["flight", "energy_mastery"]:
+		if id in ["flight", "energy_mastery", "super_saiyan"]:
 			line = ""
 		var effect := SkillData.prof_effect(id, lvl)
 		if effect != "":
@@ -675,7 +675,7 @@ func _draw_fusion(area: Rect2) -> void:
 	x = right.position.x + 8.0
 	y = right.position.y + 22.0
 	_str(Vector2(x, y), "U-Fusion", 17, Color(1.0, 0.85, 0.4))
-	_str(Vector2(x, y + 20), "Zwei Evolutionen gleichzeitig, mit allen Effekten. Preis: %d Punkte." % SkillData.EVO_FUSION_PRICE, 12, Color(0.85, 0.85, 0.9))
+	_str_fit(Vector2(x, y + 20), "Zwei oder mehr Evolutionen gleichzeitig, mit allen Effekten. Preis: %d Punkte je weitere Evolution." % SkillData.EVO_FUSION_PRICE, 12, Color(0.85, 0.85, 0.9), right.size.x - 16.0)
 	var evos: Array = GameState.learned_evolutions()
 	var ew := (right.size.x - 16.0 - 6.0) / 2.0
 	for i in evos.size():
@@ -685,24 +685,32 @@ func _draw_fusion(area: Rect2) -> void:
 	if evos.size() < 2:
 		_str(Vector2(x, y + 50), "Lerne mindestens zwei Evolutionen (Stufe 4).", 14, Color(1, 0.8, 0.5))
 	var eby := y + 32.0 + 2 * 40.0 + 6.0
-	var can_e := _evo_pick.size() == 2 and GameState.can_fuse_evos(_evo_pick[0], _evo_pick[1])
-	var elabel := "Zwei Evolutionen wählen"
-	if _evo_pick.size() == 2:
-		elabel = "%s verschmelzen" % SkillData.evo_name(GameState.evo_key(_evo_pick[0], _evo_pick[1]))
-		if GameState.evo_fusions.has(GameState.evo_key(_evo_pick[0], _evo_pick[1])):
+	var can_e := GameState.can_fuse_evos(_evo_pick)
+	var elabel := "Mindestens zwei Evolutionen wählen"
+	if _evo_pick.size() >= 2:
+		var price := SkillData.evo_fusion_price(_evo_pick.size())
+		elabel = "%s verschmelzen (%d P.)" % [SkillData.evo_name(GameState.evo_key(_evo_pick)), price]
+		if GameState.evo_fusions.has(GameState.evo_key(_evo_pick)):
 			elabel = "Diese U-Fusion hast du schon"
-		elif GameState.skill_points < SkillData.EVO_FUSION_PRICE:
-			elabel = "Braucht %d Punkte (du hast %d)" % [SkillData.EVO_FUSION_PRICE, GameState.skill_points]
+		elif GameState.skill_points < price:
+			elabel = "Braucht %d Punkte (du hast %d)" % [price, GameState.skill_points]
 	_chip("fuse_e", Rect2(x, eby, right.size.x - 16.0, 36), elabel, Color(1.0, 0.8, 0.3), can_e, can_e)
 	var uy := eby + 50.0
 	_str(Vector2(x, uy), "Auf U liegt:", 14, Color(0.85, 0.85, 0.9))
 	var choices: Array = GameState.evolution_choices()
 	if choices.is_empty():
-		_str(Vector2(x + 100, uy), "Overdrive (noch keine Evolution)", 14, Color(1, 1, 1, 0.6))
+		_str(Vector2(x + 100, uy), "noch keine Evolution", 14, Color(1, 1, 1, 0.6))
+	# Many fusions: three narrower columns so they still fit.
+	var cols := 2 if choices.size() <= 6 else 3
+	var ccw := (right.size.x - 16.0 - 6.0 * (cols - 1)) / cols
+	var ch := 32.0 if cols == 2 else 26.0
 	for i in choices.size():
 		var c: String = choices[i]
-		var r := Rect2(x + (i % 2) * (ew + 6.0), uy + 10.0 + (i / 2) * 38.0, ew, 32)
+		var r := Rect2(x + (i % cols) * (ccw + 6.0), uy + 10.0 + (i / cols) * (ch + 6.0), ccw, ch)
 		if r.end.y > area.end.y:
 			break
 		var col: Color = SkillData.MODES[SkillData.evo_parts(c)[0]].color
-		_chip("evo_" + c, r, SkillData.evo_name(c), col, GameState.evolution == c)
+		var evo_label := SkillData.evo_name(c)
+		if SkillData.evo_parts(c).size() > 2:
+			evo_label = evo_label.replace("-MODUS", "").replace("SUPER-SAIYAJIN", "SSJ")
+		_chip("evo_" + c, r, evo_label, col, GameState.evolution == c)
