@@ -403,7 +403,12 @@ static func tier_points(path: String, tier: int) -> int:
 
 
 static func find(id: String) -> Dictionary:
-	for u: Dictionary in UPGRADES:
-		if u.id == id:
-			return u
-	return {}
+	if _by_id.is_empty():
+		for u: Dictionary in UPGRADES:
+			_by_id[u.id] = u
+	return _by_id.get(id, {})
+
+
+## id -> node, filled on first use. find() is asked many times per frame
+## (stats, visuals), so it must not walk the whole list every time.
+static var _by_id := {}

@@ -79,6 +79,9 @@ alle Menüs, alle 25 Bosse durch alle Lebensleisten und ein paar endlose Stages.
 ersten Skriptfehler fehl. Er läuft bei jedem Push und jedem Pull Request automatisch und dauert
 etwa zwei Minuten. Der echte Spielstand wird dabei nicht angefasst.
 
+`tests/bench.gd` misst, wie viel Rechenzeit ein Bild in einem großen Kampf kostet (Aufruf und
+Schalter stehen oben in der Datei). Vor und nach einer Änderung laufen lassen und vergleichen.
+
 ## Story und Stages
 
 Die Story steht in [docs/STORY.md](docs/STORY.md): Ein Riss im Himmel lässt die Leere ins Reich
