@@ -32,7 +32,7 @@ var hp := 0.0
 var max_hp := 0.0
 var facing := -1.0
 var ai := AI.IDLE
-var stunned := 0.0:        # extra stun from skills (Haki etc.)
+var stunned := 0.0:        # extra stun from skills (Wille etc.)
 	set(v):
 		if net_puppet and not _net_applying and v > stunned + 0.05:
 			_net_effect("stunned", v)
@@ -42,7 +42,7 @@ var stunned := 0.0:        # extra stun from skills (Haki etc.)
 var arena := Vector2(-INF, INF)
 ## Shown name (the boss name changes per stage).
 var display_name := ""
-## Slowed by Sage mode (seconds left): moves and attacks at ~55 % speed.
+## Slowed by Wurzelwacht mode (seconds left): moves and attacks at ~55 % speed.
 var slowed := 0.0:
 	set(v):
 		if net_puppet and not _net_applying and v > slowed + 0.05:
@@ -53,7 +53,7 @@ var elite := false
 var affix := ""
 ## Color tint from the stage theme (each region dresses its enemies).
 var theme_tint := Color(0, 0, 0, 0)
-## > 0: shield block is broken (Rüstungshaki), seconds left.
+## > 0: shield block is broken (Eisenwille), seconds left.
 var guard_broken := 0.0:
 	set(v):
 		if net_puppet and not _net_applying and v > guard_broken + 0.05:
@@ -93,7 +93,7 @@ var _net_floor := true
 # --- state of the special types (stage 5+) ---
 var _buffed := 0.0           # inside a Standartenträger's aura
 var _sub_used := false       # Echo-Schüler: the swap trick is spent
-var _log_t := 0.0            # ... and the log it left behind
+var _log_t := 0.0            # ... and the shape of mist it left behind
 var _log_pos := Vector2.ZERO
 var _aim_ang := 0.0          # Sonnenspiegel: where the mirror points
 var _carry := 0.0            # Erinnerungsdieb: stolen share of the energy
@@ -188,7 +188,7 @@ func hurtbox_rect() -> Rect2:
 	return Rect2(global_position + Vector2(-sz.x * 0.5, -sz.y), sz)
 
 
-## Level on the player's scale (shown at the HP bar, decides Haki-Aura).
+## Level on the player's scale (shown at the HP bar, decides Wille der Wacht).
 ## Decoys show the boss's level so it doesn't give them away.
 func level() -> int:
 	return EnemyData.enemy_level(GameState.stage, elite, type_key in ["boss", "decoy"])
@@ -213,7 +213,7 @@ func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 		_hp_bar = 2.5
 		GameFeel.damage_number(global_position + Vector2(randf_range(-12, 12), -data.size.y - 20), amount, crit)
 		return
-	# Echo-Schüler: the first hit only finds a log.
+	# Echo-Schüler: the first hit only finds a shape of mist.
 	if data.get("substitute", false) and not _sub_used and stunned <= 0.0 and is_instance_valid(player):
 		_sub_used = true
 		_substitute()
@@ -285,14 +285,14 @@ func damage_type_mult(kind: String) -> float:
 
 
 # ---------------------------------------------------------------------------
-# Rasengan: pushed along, and fire burns
+# Mahlstrom: pushed along, and fire burns
 # ---------------------------------------------------------------------------
 
 var _push_v := Vector2.ZERO
 var _push_t := 0.0
 var _push_sent := 0
 
-## Pushed by a Rasengan for a short moment (called every frame while it
+## Pushed by a Mahlstrom for a short moment (called every frame while it
 ## lasts). Interrupts attacks; bosses keep their AI state.
 func rasengan_push(v: Vector2, seconds := 0.12) -> void:
 	if ai == AI.DEAD:
@@ -310,7 +310,7 @@ func rasengan_push(v: Vector2, seconds := 0.12) -> void:
 		_set_ai(AI.HURT)
 
 
-## Push without damage (Haki-Aura). Whoever is being held gets free.
+## Push without damage (Wille der Wacht). Whoever is being held gets free.
 func shove(v: Vector2) -> void:
 	if ai == AI.DEAD:
 		return
@@ -327,7 +327,7 @@ var _burn_t := 0.0
 var _burn_dps := 0.0
 var _burn_acc := 0.0
 
-## Fire (Rasengan element): lose `dps` HP per second for `seconds`.
+## Fire (Mahlstrom element): lose `dps` HP per second for `seconds`.
 ## Unlike bleeding every enemy burns.
 func apply_burn(dps: float, seconds: float) -> void:
 	if ai == AI.DEAD:
@@ -490,7 +490,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	if _push_t > 0.0:
-		# Rasengan push: moves with the ball (gravity still pulls unless
+		# Mahlstrom push: moves with the ball (gravity still pulls unless
 		# the ball goes up).
 		_push_t -= delta
 		velocity.x = _push_v.x
@@ -548,7 +548,7 @@ func _death_special() -> void:
 	pass
 
 
-## Echo-Schüler: a log takes the first hit (enemy_special_types.gd).
+## Echo-Schüler: a shape of mist takes the first hit (enemy_special_types.gd).
 func _substitute() -> void:
 	pass
 

@@ -1,7 +1,7 @@
-# Spirit Clash (Side Scroller RPG)
+# Wardens of Aurem (Side Scroller RPG)
 
-Lineares 2D-Side-Scrolling-Action-RPG (inspiriert von *Bleach Training*),
-das Kräfte aus Bleach, Dragon Ball, Naruto und One Piece mischt.
+Lineares 2D-Side-Scrolling-Action-RPG im Reich Aurem: vier Pfade, eigene
+Verwandlungen, frei verschmelzbare Skills, solo oder im Online-Koop.
 Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 
 ## Spielen
@@ -22,10 +22,10 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 | Dash (mit i-Frames) | Shift | DASH |
 | Kombo (Schwert 3 Hiebe, Faust 4 Schläge) | J | ATK |
 | Kampfstil wechseln: Schwert / Faust | Q | STIL oben rechts |
-| Skills (sobald gelernt): Getsuga · Kamehameha (halten = Strahl, lädt endlos) · Rasengan · Klone · Haki-Aura | K / L / I / O / P | eigene Buttons 1–5 |
+| Skills (sobald gelernt): Leerenschnitt · Sonnenlanze (halten = Strahl, lädt endlos) · Mahlstrom · Klone · Wille der Wacht | K / L / I / O / P | eigene Buttons 1–5 |
 | Fusionskerne (im Tab „Fusion“ erstellt) | N / M | eigene Buttons 6 / 7 |
 | Alle Klone auflösen | X | AUF oben rechts (nur wenn Klone da sind) |
-| Evolution (bei vollem Overdrive). Super-Saiyajin: U halten = Stufe wählen, im Modus U = nächste Stufe, U halten = abschalten | U | U |
+| Evolution (bei vollem Overdrive). Sonnenform: U halten = Stufe wählen, im Modus U = nächste Stufe, U halten = abschalten | U | U |
 | Skillbaum öffnen / schließen | Tab | BAUM oben rechts |
 | Im Skillbaum | 1/2/3 = Tabs, Pfeile, Enter/J = lernen, E = Evolution auf U | Tabs und Knoten antippen |
 | Pause | Esc | II oben rechts |
@@ -41,7 +41,7 @@ Gerät zuletzt benutzt wurde, und zeigt überall die passenden Tastennamen (hier
 |---|---|---|
 | Linker Stick | Laufen, fliegen, Skills zielen (auch schräg), ↓ = durch Plattform fallen | Auswählen |
 | A / B / X / Y | Springen / Dash / Kombo / Evolution | OK / Zurück / – / Evolution oder Element einsetzen |
-| RB / RT / LB / LT | Getsuga / Kamehameha (halten) / Rasengan / Haki-Aura | LB, RB = Reiter wechseln |
+| RB / RT / LB / LT | Leerenschnitt / Sonnenlanze (halten) / Mahlstrom / Wille der Wacht | LB, RB = Reiter wechseln |
 | Steuerkreuz ↑ / ← / → / ↓ | Klone / Fusion 1 / Fusion 2 / Klone auflösen | Auswählen |
 | Rechten Stick drücken | Schwert / Faust | |
 | View / Menu | Skillbaum / Pause | Schließen |
@@ -52,7 +52,7 @@ Wird der Controller im Kampf getrennt, pausiert das Spiel. Belegung und Namen: `
 
 ```
 data/player_data.gd        Alle Spieler-Werte + Kombo-Daten (Balancing hier)
-data/skill_data.gd         Pfade, Skills, Skillbaum-Knoten, Rasengan-Elemente, Evolutionen, Fusionskerne (neue Knoten hier eintragen)
+data/skill_data.gd         Pfade, Skills, Skillbaum-Knoten, Mahlstrom-Elemente, Evolutionen, Fusionskerne (neue Knoten hier eintragen)
 data/mastery_data.gd       Meisterungen: was sie freischalten, die XP-Kurve und was jede Stufe bewirkt
 data/enemy_data.gd         Gegnerwerte, welche Gegner in welcher Stage auftreten, Aufbau der Wellen
 data/stage_data.gd         Regionen, Titel und Aufbau einer Stage (Map plus Wellen)
@@ -66,9 +66,9 @@ scripts/player/            Spielfigur, Skills, Klone, Projektile
   player_body.gd           Was die Figur tut: Bewegung, Sprung, Flug, Dash, Kombo, Schadensformel, Koop
   player.gd                Wie die Figur aussieht (alles per Code gezeichnet)
   skills_base.gd           Was alle Skills teilen: Kosten, Cooldowns, Zielen, Projektile, Strahlen, Explosionen
-  skills_evolution.gd      U: Evolutionen, Super-Saiyajin, passive Auren
+  skills_evolution.gd      U: Evolutionen, Sonnenform, passive Auren
   skills_kamehameha.gd     Aufladen und Dauerstrahl
-  skills.gd                Liest die Tasten; Getsuga, Rasengan, Haki-Aura, Klone, Fusionskerne
+  skills.gd                Liest die Tasten; Leerenschnitt, Mahlstrom, Wille der Wacht, Klone, Fusionskerne
 scripts/enemies/           Gegner und Bosse (Schnittstelle: take_hit(damage, knockback, crit)), Projektile
   enemy_body.gd            Was jeder Gegner kann: Treffer, Brennen, Bluten, Sterben, Bewegung, Koop
   enemy_basic_types.gd     Verhalten der Gegnertypen aus Stage 1 bis 4
@@ -130,8 +130,8 @@ schwebenden Plattformen und eigene Partikel (Glut, Nieselregen, Staub, Blätter,
 
 ## Soundeffekte
 
-Fast alle Effekte entstehen per Code (`scripts/core/sfx.gd`). Der Verwandlungsschrei des
-Super-Saiyajin ist eine echte Aufnahme (CC0), Quelle und Lizenz stehen in `assets/sfx/CREDITS.md`.
+Fast alle Effekte entstehen per Code (`scripts/core/sfx.gd`). Der Verwandlungsschrei der
+Sonnenform ist eine echte Aufnahme (CC0), Quelle und Lizenz stehen in `assets/sfx/CREDITS.md`.
 
 ## Musik
 
@@ -198,28 +198,28 @@ x1,3 (`PROF_XP_GAIN`): an diesen beiden Werten dreht man das Tempo. Die Fähigke
 Laden umgerechnet: eine alte Stufe = fünf neue, nichts Freigeschaltetes geht verloren.
 Im Tab „Meisterung“ zeigt ein Tippen auf eine Meisterung, was sie schon freigeschaltet hat und was als
 Nächstes kommt. Manche Skills erscheinen erst ab einer Meisterungsstufe im Baum
-(Feld `prof` in `SkillData.UPGRADES`, z. B. Getsuga ab Schwertkampf 5, Rasengan ab
-Faustkampf 5, Bankai ab Schwertkampf 50, Sage-Modus ab Energieniveau 30).
-Schattendoppelgänger stehen nicht im Baum: sie sind ab Energieniveau 15 automatisch da
+(Feld `prof` in `SkillData.UPGRADES`, z. B. Leerenschnitt ab Schwertkampf 5, Mahlstrom ab
+Faustkampf 5, Schwarzglut ab Schwertkampf 50, Wurzelwacht ab Energieniveau 30).
+Schattenwacht stehen nicht im Baum: sie sind ab Energieniveau 15 automatisch da
 (Feld `unlock` in `SkillData.SKILLS`). Schwertkampf macht Schwerthiebe pro Schritt 5 % schneller
 (bis +100 %, `MasteryData.sword_speed_bonus`).
 Der Baum zeigt nur, was du gerade erwerben kannst.
 
 **Energieniveau** (`energy_mastery`) wächst mit verbrauchter Energie (1 XP pro 10 Energie, nicht
-im Super-Saiyajin-Modus, wo Skills nichts kosten): +10 max. Energie und +10 % Regeneration pro Schritt, jeder Energieverbrauch
+in der Sonnenform, wo Skills nichts kosten): +10 max. Energie und +10 % Regeneration pro Schritt, jeder Energieverbrauch
 x0,98 pro Schritt (`SkillData.energy_*`).
 
-## Rasengan
+## Mahlstrom
 
 - **Verhalten** (`scripts/player/rasengan_ball.gd`): die Kugel geht nicht mehr durch Gegner. Der
   erste Gegner wird zurückgeschoben und dauerhaft gemahlen (Schaden alle 0,1 s), alle dahinter
   werden mitgeschoben, ohne Schaden. Stirbt der vorderste, trifft es den nächsten. Schwere Gegner
   bremsen den Schub, Bosse und Arenawände halten die Kugel auf (sie mahlt dann auf der Stelle).
-  Zielen wie Getsuga: W / S (↑ / ↓) = nach oben / unten, mit Richtung = schräg. Schräg nach unten rollt sie am Boden weiter.
+  Zielen wie Leerenschnitt: W / S (↑ / ↓) = nach oben / unten, mit Richtung = schräg. Schräg nach unten rollt sie am Boden weiter.
 - **Meisterung:** +4 % Tempo (bis x2,5), +6 % Reichweite (unbegrenzt), +4 % Größe (bis x2,5) pro
-  Schritt. Ab Stufe 30 explodiert die Kugel am Ende, ab Stufe 55 **Ōdama-Rasengan**
-  (x1,5 Größe und Schaden), ab 100 **Chō-Ōdama-Rasengan** (x2 Größe, x3 Schaden). Formeln: `SkillData.ras_*`.
-- **Eigener Baum** (Tab „Rasengan“ im Skillbaum, Taste 4 dort): Chakra-Dichte (+Schaden),
+  Schritt. Ab Stufe 30 explodiert die Kugel am Ende, ab Stufe 55 **Großer Mahlstrom**
+  (x1,5 Größe und Schaden), ab 100 **Auge des Sturms** (x2 Größe, x3 Schaden). Formeln: `SkillData.ras_*`.
+- **Eigener Baum** (Tab „Mahlstrom“ im Skillbaum, Taste 4 dort): Dichter Strom (+Schaden),
   Wirbeltempo (mahlt schneller), Spiralfinale (größere Explosion), Elementfusion (+25 % Schaden ab zwei Elementen)
   und fünf Elemente, die Farbe und Wirkung ändern (`SkillData.RAS_ELEMENTS`):
   Wind (Schnitt + Blutung, größer, schneller), Feuer (neue Schadensart Feuer, Nachbrennen),
@@ -227,73 +227,73 @@ x0,98 pro Schritt (`SkillData.energy_*`).
   Wasser (neue Schadensart Wasser, schiebt Schwere voll, weiter, verlangsamt am Ende),
   Erde (Schlag, bricht Blocks, schiebt sogar Bosse). Schwächen/Resistenzen der Gegner gegen
   Feuer/Blitz/Wasser: `EnemyData.ELEMENT_TYPES`. Alle gelernten Elemente können gleichzeitig
-  im Rasengan sein (im Baum einzeln hinein- und herausnehmen): alle Effekte wirken, die Treffer
+  im Mahlstrom sein (im Baum einzeln hinein- und herausnehmen): alle Effekte wirken, die Treffer
   wechseln der Reihe nach durch die Schadensarten.
 
-## Haki-Aura, Aufladen, Fliegen
+## Wille der Wacht, Aufladen, Fliegen
 
-- **Haki-Aura** (Taste P, Aura-Schub und Königshaki in einem): Druckwelle ohne Schaden, wirft
+- **Wille der Wacht** (Taste P, Aura-Schub und Lihins Wille in einem): Druckwelle ohne Schaden, wirft
   Geschosse zurück. Die Wirkung hängt am Levelunterschied: Vorsprung = eigenes Level + 0,3 pro
-  Haki-Stufe − Gegner-Level. Ab +30 sofort ausgeschaltet, +5 bis +30 betäubt mit linear steigender
+  Wille-Stufe − Gegner-Level. Ab +30 sofort ausgeschaltet, +5 bis +30 betäubt mit linear steigender
   Chance auf Ausschalten, −5 bis +5 voll betäubt, −5 bis −30 linear kürzer betäubt, ab −30 keine
   Wirkung. Bosse werden nur betäubt. Gegner-Level = 4 pro Stage (ab Stage 26: 2,5), Elite +3, Boss +10
   (`EnemyData.enemy_level`), steht am Lebensbalken. Meisterung ohne Obergrenze: Radius 150 + 28/Schritt,
   Betäubung 0,6 s + 0,1 s/Schritt. Formeln: `SkillData.haki_*`.
-- **Skills zielen (Kamehameha, Getsuga, Rasengan):** W / S (oder ↑ / ↓) halten = senkrecht nach
+- **Skills zielen (Sonnenlanze, Leerenschnitt, Mahlstrom):** W / S (oder ↑ / ↓) halten = senkrecht nach
   oben / unten, mit links/rechts = schräg, sonst geradeaus. Beim Laden kannst du dich mit
   links/rechts umdrehen, eine Ziellinie zeigt die Richtung. Am Handy erscheinen ↑ und ↓, sobald ein
   zielbarer Skill gelernt ist; Daumen darauf zur Seite schieben = schräg. Auf Plattformen fällst du
   bei gehaltenem S erst nach 0,15 s: ein Skill in dieser Zeit geht nach unten und du bleibst stehen.
-- **Kamehameha:** antippen = Ki-Blast, halten lädt ohne Zeitlimit, loslassen feuert den Strahl
+- **Sonnenlanze:** antippen = Lichtpfeil, halten lädt ohne Zeitlimit, loslassen feuert den Strahl
   (kurz, 0,45 s). Taste sofort wieder drücken und halten = Dauerstrahl, bis du loslässt oder die
   Energie leer ist (keine Regeneration dabei). Länger geladen = mehr Schaden pro Sekunde, längerer
   Strahl (mind. 900 px, ohne Obergrenze) und mehr Verbrauch pro Sekunde. Auch Dicke und
   Ladekugel wachsen ohne Obergrenze. Schadenstyp **Energie** (`EnemyData.DAMAGE_TYPES[3]`: Panzer/Golem schwach,
-  Irrlichter/Schamanen/Saiyajin-Boss resistent). Treffer oder Dash beenden Laden und Strahl.
+  Irrlichter/Schamanen/Sarukh resistent). Treffer oder Dash beenden Laden und Strahl.
   Meisterung: +4 %/Schritt schneller laden (unbegrenzt), Energieverbrauch x0,97 pro Schritt, ab Stufe 20
-  **Super-Kamehameha** (x1,5, cyan, Lichtringe), ab 60 **10×-Kamehameha** (x10, blau-violett,
-  Blitze), ab 100 **Göttliches Kamehameha** (x20, rot). Formeln: `SkillData.kame_*`.
+  **Gleißende Lanze** (x1,5, heller, Lichtspitzen), ab 60 **Zenitlanze** (x10, weißglühend,
+  Sonnenstrahlen), ab 100 **Urlicht** (x20, rosé-weiß). Formeln: `SkillData.kame_*`.
 - **Sprung & Flug:** jede Sprung gibt Meisterung. +4 % Sprungkraft pro Schritt (bis x2), Stufe 10, 25 und 70
   je ein Extra-Luftsprung, ab Stufe 40 fliegen: W / S oder ↑/↓ (am Handy eigene Tasten, die erst dann erscheinen), ohne
   Eingabe schwebst du, Landen beendet den Flug. Springen bleibt Springen. Im Spiel bleibt die
   Stufe-40-Belohnung bis dahin geheim, die Meisterung heißt so lange nur „Sprung“ (`SkillData.flight_*`).
-- **Schnitt und Schlag:** Schwert (und Getsuga) macht Schnittschaden, die Faust Schlagschaden.
+- **Schnitt und Schlag:** Schwert (und Leerenschnitt) macht Schnittschaden, die Faust Schlagschaden.
   Jeder Gegnertyp reagiert anders (`EnemyData.DAMAGE_TYPES`): Schildwache und Sandkoloss stecken
   Schnitte weg, brechen aber unter Schlägen; Flatterer, Schützen und Schattenklingen sind
   schnittanfällig; Irrlichter lassen Fäuste durch. Schnitte lassen Gegner bluten (Schaden über
   Zeit, nicht bei Rüstung, Stein und Licht), Schläge brechen Poise und schleudern weiter.
   Die Faust-Reichweite wächst mit der Faustkampf-Meisterung (+3,5 % pro Schritt, bis x2,5,
-  Gummi-Arm).
+  die Faust fliegt an einer Kette).
 - **Lebenshunger:** 1 % Lebensraub pro Rang, aber höchstens 4 % der max. HP pro Sekunde.
 
 ## Fusionen
 
 - **Fusionskern:** 2 bis 5 beliebige gelernte Skills zu einem **neuen** Angriff verschmelzen
   (`fusion_orb.gd`). Er feuert nicht die alten Skills, sondern jeder Teil bringt einen Effekt
-  (`SkillData.FUSION_TRAITS`): Getsuga = durchschlägt alles + Klingen, Kamehameha = Strahl nach
-  vorn und hinten beim Platzen, Rasengan = Mehrfachtreffer + Sog, Klone = Kern teilt sich in drei,
-  Haki-Aura = Start-Druckwelle, betäubt, größeres Finale.
+  (`SkillData.FUSION_TRAITS`): Leerenschnitt = durchschlägt alles + Klingen, Sonnenlanze = Strahl nach
+  vorn und hinten beim Platzen, Mahlstrom = Mehrfachtreffer + Sog, Klone = Kern teilt sich in drei,
+  Wille der Wacht = Start-Druckwelle, betäubt, größeres Finale.
 - Preis steigt mit der Zahl der Teile: 6 / 12 / 20 / 30 Punkte, Schaden x1,5 bis x3,0.
   Bonus ab 3 Teilen (größeres Finale), 4 (Sog), 5 (Allfusion: zweite Explosion, trifft alle).
   Zwei Plätze (Tasten N / M). Auflösen gibt die Hälfte der Punkte zurück.
 - **U-Fusion:** zwei bis vier gelernte Evolutionen verschmelzen (10 Punkte je weitere Evolution):
   alle Modi mit allen Effekten. Ohne Evolution macht U nichts (kein allgemeiner Overdrive-Modus mehr).
-- Evolutionen haben eigene Effekte: Bankai (Wellen pro Hieb, Dash ohne Cooldown, der schneidet),
-  Super-Saiyajin (siehe unten), Sage (verlangsamt Gegner, heilt),
-  Gear (nachladender Schild, Schockwellen, Dreifachsprung).
-- **Super-Saiyajin** (lernbar ab Energieniveau 45): Skills kosten keine Energie. Eigene Meisterung,
+- Evolutionen haben eigene Effekte: Schwarzglut (Wellen pro Hieb, Dash ohne Cooldown, der schneidet),
+  Sonnenform (siehe unten), Wurzelwacht (verlangsamt Gegner, heilt),
+  Flutform (nachladender Schild, Schockwellen, Dreifachsprung).
+- **Sonnenform** (lernbar ab Energieniveau 45): Skills kosten keine Energie. Eigene Meisterung,
   die mit jeder Sekunde im Modus wächst: +1 s Dauer pro Schritt (Start 12 s), größere Aura, mehr und
-  größere Blitze. SSJ2 ab 25 (+100 % Schaden, schneller), SSJ Blue ab 100 (+260 %), SSJ3 ab 60 (+180 %, lange Mähne,
+  größere Lichtfunken. Jede Stufe hat einen Lichtring mehr hinter dem Rücken, die letzte eine schwarze Sonne. Zenit ab 25 (+100 % Schaden, schneller), Finsternis ab 100 (+260 %), Korona ab 60 (+180 %,
   die Zeit läuft aber 2,5-mal so schnell ab). U antippen = verwandeln mit Schrei; U halten = aufladen
   und bei der gewünschten Stufe loslassen; im Modus U = nächste Stufe, U halten = abschalten (der Rest
-  des Balkens bleibt). Klone werden vom Super-Saiyajin nicht verstärkt.
+  des Balkens bleibt). Klone werden von der Sonnenform nicht verstärkt.
 
 ## Gegner und Bosse
 
 Dreißig Gegnertypen mit eigenem Verhalten. Die ersten dreizehn kommen in Stage 1 bis 4 dazu:
 Maskenkrieger, Schattenschütze (zielt voraus),
 Panzerhüne, Leerenflatterer (fliegt, stößt herab), Schildwache (blockt von vorn; von hinten
-angreifen, mit dem Schwert-Finisher, dem Uppercut oder Rüstungshaki durchbrechen), Flutpirat
+angreifen, mit dem Schwert-Finisher, dem Uppercut oder Eisenwille durchbrechen), Flutpirat
 (wirft Bomben), Schattenklinge (teleportiert hinter dich), Leerenpriester (heilt andere),
 Kampfbulle (rammt quer durch die Arena), Speerträger (lange Reichweite, springt nach dem
 Stoß zurück), Rissspringer (hüpft herum und springt dich in hohem Bogen an), Sandkoloss
@@ -329,19 +329,19 @@ Gegner lassen grüne Essenz-Orbs fallen (spätere Stages geben mehr). Jedes Leve
 2 Skillpunkte, jedes 5. Level einen Bonuspunkt. Leveln ist endlos.
 Den Skillbaum kannst du jederzeit öffnen, das Spiel pausiert solange.
 
-4 Bäume (Schwert/Bleach, Energie/Dragon Ball, Technik/Naruto, Kraft/One Piece) mit je 4 Stufen:
+4 Bäume (Schwert, Energie, Technik, Kraft) mit je 4 Stufen:
 
 | Stufe | frei ab (Punkte im Baum) | Inhalt |
 |---|---|---|
 | 1 | 0 | erster aktiver Skill + Passiv |
 | 2 | 3 | ein bis zwei Passive (bis Rang 5) |
-| 3 | 8 | weiteres Passiv, dazu Shunpo bzw. Haki-Aura |
-| 4 | 15 | Evolution (Bankai, Super-Saiyajin, Sage-Modus, Gear-Modus) |
+| 3 | 8 | weiteres Passiv, dazu Rissschritt bzw. Wille der Wacht |
+| 4 | 15 | Evolution (Schwarzglut, Sonnenform, Wurzelwacht, Flutform) |
 
-- Der Energie-Baum ist kleiner (Kamehameha, Wucht, Super-Saiyajin) und öffnet seine Stufen schon ab
+- Der Energie-Baum ist kleiner (Sonnenlanze, Wucht, Sonnenform) und öffnet seine Stufen schon ab
   1 / 3 / 5 Punkten (`SkillData.TIER_POINTS_OF`). Energie und Regeneration kommen vom Energieniveau.
-- **Synergien** (Baum-Stufe 5, passive Kombis) brauchen je 10 Punkte in zwei Bäumen (Energie-Baum nur 5): Ki-Klinge (Schwert +50 % Reichweite), Shunpo-Sprengung (Dash endet mit Explosion), Super-Gear.
-- **Schattendoppelgänger (Taste O, automatisch ab Energieniveau 15)**: Klone sind echte Kopien der Spielfigur mit deinem Build,
+- **Synergien** (Baum-Stufe 5, passive Kombis) brauchen je 10 Punkte in zwei Bäumen (Energie-Baum nur 5): Lichtklinge (Schwert +50 % Reichweite), Rissbruch (Dash endet mit Explosion), Springflut.
+- **Schattenwacht (Taste O, automatisch ab Energieniveau 15)**: Klone sind echte Kopien der Spielfigur mit deinem Build,
   gesteuert von einer KI (`scripts/player/clone_brain.gd`). Sie bleiben, bis sie sterben oder du
   sie mit X auflöst, und Gegner greifen sie an. Ihre Treffer trainieren die Klon-Meisterung:
   1 Klon, alle 10 Stufen einer mehr (höchstens 8); Leben und Schaden wachsen von 25 % auf 100 %

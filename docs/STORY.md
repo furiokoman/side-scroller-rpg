@@ -1,4 +1,4 @@
-# Spirit Clash – Der Riss der Leere
+# Wardens of Aurem – Der Riss der Leere
 
 Die Geschichte des Spiels in vier Akten mit zwanzig Kapiteln und einem endlosen Epilog.
 Eine Stage ist ein Kapitel. Die fünf Regionen wiederholen sich alle fünf Stages, aber jeder
