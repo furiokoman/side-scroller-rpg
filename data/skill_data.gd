@@ -58,8 +58,8 @@ const SKILLS := {
 	# mastery is reached (GameState.has_skill).
 	"clones":       {"name": "Schattendoppelgänger", "cost": 30.0, "cd": 6.0, "unlock": {"energy_mastery": 15}},
 	# Haki-Aura (Aura-Schub + Königshaki in one): grows with its own mastery,
-	# see haki_radius / haki_stun / haki_execute below.
-	"haoshoku":     {"name": "Haki-Aura", "cost": 25.0, "cd": 4.0, "damage": 14},
+	# see haki_radius / haki_stun / haki_edge below. Deals no damage.
+	"haoshoku":     {"name": "Haki-Aura", "cost": 25.0, "cd": 4.0},
 }
 
 ## One button per skill: input action, skill id, path.
@@ -242,7 +242,7 @@ const UPGRADES := [
 	{"id": "armament", "prof": {"fist": 10}, "tier": 1, "path": "power", "kind": "modifier", "flag": "armament", "max": 1,
 	 "name": "Rüstungshaki", "desc": "3. Kombo-Treffer: doppelter Schaden, bricht Panzer"},
 	{"id": "haoshoku", "prof": {"fist": 15}, "tier": 3, "path": "power", "kind": "active", "skill": "haoshoku", "max": 1,
-	 "name": "Haki-Aura", "desc": "Druckwelle betäubt, stößt weg, wirft Geschosse zurück. Eigene Meisterung: Radius, Betäubung und Ausschalten Schwacher wachsen endlos"},
+	 "name": "Haki-Aura", "desc": "Druckwelle ohne Schaden: schaltet Gegner weit unter deinem Level sofort aus, betäubt Gegner in deinem Bereich, weit stärkere spüren nichts. Wirft Geschosse zurück. Eigene Meisterung: Radius, Betäubung und Haki-Stärke wachsen endlos"},
 
 	# ---------------- Evolutionen (U, ab Pfad-Stufe 3) ----------------
 	{"id": "evo_bankai", "prof": {"sword": 50}, "tier": 4, "path": "sword", "kind": "evolution", "mode": "bankai", "max": 1,
@@ -388,15 +388,36 @@ static func haki_stun(lvl: int, boss: bool) -> float:
 	return minf(0.3 + 0.03 * steps(lvl), 2.0) if boss else 0.6 + 0.1 * steps(lvl)
 
 
-## Damage factor against enemies below 50 % HP.
-static func haki_weak_mult(lvl: int) -> float:
-	return 1.0 + 0.15 * steps(lvl)
+## Haki decides by level: edge = (player level + haki bonus) - enemy level
+## (EnemyData.enemy_level).
+##   edge >= HAKI_FAR          knocked out at once
+##   HAKI_NEAR .. HAKI_FAR     stunned, knock-out chance rises linearly 0..100 %
+##   -HAKI_NEAR .. HAKI_NEAR   "my range": fully stunned
+##   -HAKI_FAR .. -HAKI_NEAR   stun and push fade linearly to nothing
+##   edge <= -HAKI_FAR         no effect
+const HAKI_NEAR := 5.0
+const HAKI_FAR := 30.0
+## Player levels that one mastery level is worth. At mastery 100 this equals
+## HAKI_FAR: enemies of the player's own level are knocked out at once.
+const HAKI_LEVEL_WORTH := 0.3
 
 
-## Enemies at or below this HP share are knocked out at once
-## (+1 % per level: everything in range at level 100; bosses 0.1 %).
-static func haki_execute(lvl: int, boss: bool) -> float:
-	return minf(1.0, (0.001 if boss else 0.01) * lvl)
+static func haki_bonus(lvl: int) -> float:
+	return HAKI_LEVEL_WORTH * lvl
+
+
+static func haki_edge(player_level: int, lvl: int, enemy_level: int) -> float:
+	return player_level + haki_bonus(lvl) - enemy_level
+
+
+## Chance to knock the enemy out at once.
+static func haki_ko_chance(edge: float) -> float:
+	return clampf((edge - HAKI_NEAR) / (HAKI_FAR - HAKI_NEAR), 0.0, 1.0)
+
+
+## Strength of stun and push (1 = full, 0 = the enemy doesn't care).
+static func haki_grip(edge: float) -> float:
+	return clampf((edge + HAKI_FAR) / (HAKI_FAR - HAKI_NEAR), 0.0, 1.0)
 
 
 # --- Sprung & Flug: mastered by jumping ---
@@ -696,7 +717,7 @@ static func prof_effect(id: String, lvl: int, can_fly := false) -> String:
 		"clones":
 			return "%d Klon%s · %d %% Leben/Schaden · %s" % [clone_count(lvl), "" if clone_count(lvl) == 1 else "e", int(round(clone_power(lvl) * 100.0)), _clone_ability_now(lvl, can_fly)]
 		"haoshoku":
-			return "Radius %d · Betäubung %.1f s · Schwache x%.1f · schaltet aus bis %d %% HP" % [int(haki_radius(lvl)), haki_stun(lvl, false), haki_weak_mult(lvl), int(haki_execute(lvl, false) * 100.0)]
+			return "Radius %d · Betäubung %.1f s · Haki-Stärke: dein Level +%d" % [int(haki_radius(lvl)), haki_stun(lvl, false), int(haki_bonus(lvl))]
 		"flight":
 			var t := "Sprung +%d %% · %d Extra-Sprünge" % [int(round((flight_jump_mult(lvl) - 1.0) * 100.0)), flight_air_jumps(lvl)]
 			if lvl >= FLIGHT_LEVEL:

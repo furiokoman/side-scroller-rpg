@@ -183,6 +183,12 @@ func hurtbox_rect() -> Rect2:
 	return Rect2(global_position + Vector2(-sz.x * 0.5, -sz.y), sz)
 
 
+## Level on the player's scale (shown at the HP bar, decides Haki-Aura).
+## Decoys show the boss's level so it doesn't give them away.
+func level() -> int:
+	return EnemyData.enemy_level(GameState.stage, elite, type_key in ["boss", "decoy"])
+
+
 func damage() -> int:
 	return int(round(data.damage * level_mult))
 
@@ -297,6 +303,19 @@ func rasengan_push(v: Vector2, seconds := 0.12) -> void:
 	_push_t = seconds
 	if type_key != "boss" and ai != AI.HURT:
 		_set_ai(AI.HURT)
+
+
+## Push without damage (Haki-Aura). Whoever is being held gets free.
+func shove(v: Vector2) -> void:
+	if ai == AI.DEAD:
+		return
+	if net_puppet:
+		Net.send({"t": "shove", "id": net_id, "vx": roundf(v.x), "vy": roundf(v.y)})
+		return
+	velocity = v / data.weight
+	if _grab != null:
+		_grab = null
+		_set_ai(AI.RECOVER)
 
 
 var _burn_t := 0.0
@@ -1820,7 +1839,7 @@ func _draw() -> void:
 				_draw_grunt(f, bob, lean, body, accent, mask)
 	draw_set_transform(Vector2.ZERO)
 	if elite and ai != AI.DEAD:
-		var label: String = EnemyData.ELITE_AFFIXES.get(affix, "Elite")
+		var label := "%s · LV %d" % [EnemyData.ELITE_AFFIXES.get(affix, "Elite"), level()]
 		var font := ThemeDB.fallback_font
 		var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		draw_string_outline(font, Vector2(-w * 0.5, -data.size.y - 30), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color(0, 0, 0, 0.7))
@@ -1863,6 +1882,11 @@ func _draw() -> void:
 		var y: float = -data.size.y - 16.0
 		draw_rect(Rect2(-w / 2 - 2, y - 2, w + 4, 8), Color(0, 0, 0, 0.7 * a))
 		draw_rect(Rect2(-w / 2, y, w * clampf(hp / max_hp, 0.0, 1.0), 4), Color(0.95, 0.3, 0.3, a))
+		if not elite:   # elites carry it in their name tag
+			var lv := "LV %d" % level()
+			var lw := ThemeDB.fallback_font.get_string_size(lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+			draw_string_outline(ThemeDB.fallback_font, Vector2(-lw * 0.5, y - 5), lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3, Color(0, 0, 0, 0.7 * a))
+			draw_string(ThemeDB.fallback_font, Vector2(-lw * 0.5, y - 5), lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, a))
 
 
 func _floor() -> bool:

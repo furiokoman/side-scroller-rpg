@@ -227,7 +227,7 @@ func _on_draw() -> void:
 		if left > 0:
 			_canvas.draw_rect(r, BOSS_BAR_COLORS[clampi(left - 1, 0, BOSS_BAR_COLORS.size() - 1)].darkened(0.45))
 		_bar(r, boss.hp / boss.max_hp, col, _boss_trail, false, left > 0)
-		_text(Vector2(bx + w * 0.5, 46), boss.display_name, 14, Color(1.0, 0.8, 0.85), true, 3)
+		_text(Vector2(bx + w * 0.5, 46), "%s  ·  LV %d" % [boss.display_name, boss.level()], 14, Color(1.0, 0.8, 0.85), true, 3)
 		for i in total - 1:
 			var c := Vector2(bx + w - 8.0 - 14.0 * i, 40)
 			var on := i < left

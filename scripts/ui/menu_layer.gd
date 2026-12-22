@@ -344,7 +344,7 @@ func _control_rows(touch: bool) -> Array:
 		"kamehameha": "Antippen = Ki-Blast, halten = aufladen",
 		"rasengan": "Kugel schiebt Gegner vor sich her",
 		"clones": "Klone kämpfen mit",
-		"haoshoku": "Druckwelle betäubt und stößt weg",
+		"haoshoku": "Schaltet Schwache aus, betäubt Ebenbürtige",
 	}
 	for b: Array in SkillData.SKILL_BUTTONS:
 		if GameState.has_skill(b[1]):
