@@ -45,6 +45,13 @@ const LIST := [
 	{"id": "COMBO_200", "name": "Unaufhaltsam", "desc": "Lande 200 Treffer in Folge", "if": {"stat": ["combo", 200]}},
 	{"id": "SECOND_RUN", "name": "Wieder aufgestanden", "desc": "Beginne einen neuen Run", "if": {"runs": 2}},
 	{"id": "COOP_BOSS", "name": "Gemeinsam auf Wacht", "desc": "Besiege im Koop einen Boss", "if": {"stat": ["coop_bosses", 1]}},
+	# --- Challenges and daily stage (counted in scripts/core/challenges.gd) ---
+	{"id": "FLAWLESS_1", "name": "Kein Kratzer", "desc": "Besiege einen Boss, ohne Schaden zu nehmen", "if": {"stat": ["flawless", 1]}},
+	{"id": "FLAWLESS_10", "name": "Unantastbar", "desc": "Besiege die Bosse von 10 Stages ohne Schaden", "if": {"stat": ["flawless", 10]}},
+	{"id": "STAGE_MASTER", "name": "Nichts ausgelassen", "desc": "Schaffe alle Herausforderungen einer Stage", "if": {"stat": ["full_stages", 1]}},
+	{"id": "CHALLENGES_25", "name": "Nie zufrieden", "desc": "Schaffe 25 Herausforderungen", "if": {"stat": ["challenges", 25]}},
+	{"id": "DAILY_1", "name": "Tagwache", "desc": "Schaffe eine Tagesstage", "if": {"stat": ["dailies", 1]}},
+	{"id": "DAILY_7", "name": "Sieben Tage Wacht", "desc": "Schaffe die Tagesstage an 7 Tagen in Folge", "if": {"stat": ["daily_streak", 7]}},
 	# --- Growth ---
 	{"id": "LEVEL_10", "name": "Lehrling der Wacht", "desc": "Erreiche Level 10", "if": {"level": 10}},
 	{"id": "LEVEL_50", "name": "Hüter der Wacht", "desc": "Erreiche Level 50", "if": {"level": 50}},

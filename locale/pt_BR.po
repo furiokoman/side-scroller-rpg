@@ -5566,6 +5566,50 @@ msgid "Beginne einen neuen Run"
 msgstr "Comece uma nova partida"
 
 #: data/achievement_data.gd
+msgid "Kein Kratzer"
+msgstr "Nem um arranhão"
+
+#: data/achievement_data.gd
+msgid "Besiege einen Boss, ohne Schaden zu nehmen"
+msgstr "Vença um chefe sem sofrer dano"
+
+#: data/achievement_data.gd
+msgid "Besiege die Bosse von 10 Stages ohne Schaden"
+msgstr "Vença os chefes de 10 fases sem dano"
+
+#: data/achievement_data.gd
+msgid "Nichts ausgelassen"
+msgstr "Nada ficou para trás"
+
+#: data/achievement_data.gd
+msgid "Schaffe alle Herausforderungen einer Stage"
+msgstr "Conclua todos os desafios de uma fase"
+
+#: data/achievement_data.gd
+msgid "Nie zufrieden"
+msgstr "Nunca satisfeito"
+
+#: data/achievement_data.gd
+msgid "Schaffe 25 Herausforderungen"
+msgstr "Conclua 25 desafios"
+
+#: data/achievement_data.gd
+msgid "Tagwache"
+msgstr "Guarda do dia"
+
+#: data/achievement_data.gd
+msgid "Schaffe eine Tagesstage"
+msgstr "Conclua uma fase diária"
+
+#: data/achievement_data.gd
+msgid "Sieben Tage Wacht"
+msgstr "Sete dias de guarda"
+
+#: data/achievement_data.gd
+msgid "Schaffe die Tagesstage an 7 Tagen in Folge"
+msgstr "Conclua a fase diária 7 dias seguidos"
+
+#: data/achievement_data.gd
 msgid "Gemeinsam auf Wacht"
 msgstr "Guarda em conjunto"
 
