@@ -736,6 +736,8 @@ func _attack_wanted() -> bool:
 
 
 func _start_attack(index: int) -> void:
+	# The fists' combo is longer: after a style switch the index may not exist.
+	index %= _combo().size()
 	var move: Dictionary = _combo()[index]
 	_combo_index = index
 	_attack_time = 0.0

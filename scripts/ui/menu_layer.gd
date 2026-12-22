@@ -7,6 +7,7 @@ extends CanvasLayer
 ##   chronicle : opened from the pause menu, memories found (chronicle.gd)
 ##   save : take the save to another device as a code (ui/save_transfer.gd)
 ##   confirm_run : the restart key asks before it ends the run
+##   achievements : opened from the pause menu, all Errungenschaften in pages
 ##   options : see options_screen.gd, opened from title, pause and controls
 ##   reports : saved error reports (core/crash_log.gd), from title or pause
 ## Controller: main.gd passes menu commands on to pad_command().
@@ -28,13 +29,14 @@ signal daily_pressed
 signal stage_pressed(stage: int)
 signal screen_changed(which: String)
 
+const Toast := preload("res://scripts/ui/achievement_toast.gd")
 const ChallengeScreen := preload("res://scripts/ui/challenge_screen.gd")
 const TouchControls := preload("res://scripts/ui/touch_controls.gd")
 const Chronicle := preload("res://scripts/ui/chronicle.gd")
 const SaveTransfer := preload("res://scripts/ui/save_transfer.gd")
 const OptionsScreen := preload("res://scripts/ui/options_screen.gd")
 
-var screen := "":          # "", "title", "pause", "controls", "coop", "chronicle", "save", "confirm_run", "options", "reports"
+var screen := "":          # "", "title", "pause", "controls", "achievements", "coop", "chronicle", "save", "confirm_run", "options", "reports"
 	set(value):
 		screen = value
 		screen_changed.emit(value)
@@ -56,6 +58,7 @@ var _t := 0.0
 var _canvas: Control
 var _wipe_armed := 0.0       # >0: next tap on "wipe" really deletes
 var _buttons := {}          # id -> Rect2 (rebuilt every draw)
+var _page := 0               # achievements screen
 var _focus := ""             # button the controller has selected
 var _pause_btn := Rect2()
 ## Set by main while the skill tree is open. In co-op the tree doesn't pause
@@ -89,7 +92,7 @@ func open(which: String) -> void:
 		_report_i = 0
 	screen = which
 	_t = 0.0
-	_focus = {"title": "start", "pause": "resume", "controls": "controls_back", "challenges": "ch_daily", "coop": "coop_go",
+	_focus = {"title": "start", "pause": "resume", "controls": "controls_back", "achievements": "ach_next", "challenges": "ch_daily", "coop": "coop_go",
 		"save": "save_copy", "confirm_run": "confirm_no", "chronicle": "chronicle_back", "reports": "reports_back"}.get(which, "")
 
 
@@ -171,6 +174,19 @@ func _input(event: InputEvent) -> void:
 				_press("controls_back")
 				return
 			if tap_pos.x >= 0.0 and _t >= 0.2:
+				for id: String in _buttons:
+					if _buttons[id].has_point(tap_pos):
+						get_viewport().set_input_as_handled()
+						_press(id)
+						return
+		"achievements":
+			if event.is_action_pressed("pause"):
+				get_viewport().set_input_as_handled()
+				_press("controls_back")
+			elif event.is_action_pressed("move_left") or event.is_action_pressed("move_right"):
+				get_viewport().set_input_as_handled()
+				_press("ach_prev" if event.is_action_pressed("move_left") else "ach_next")
+			elif tap_pos.x >= 0.0 and _t >= 0.2:
 				for id: String in _buttons:
 					if _buttons[id].has_point(tap_pos):
 						get_viewport().set_input_as_handled()
@@ -288,6 +304,8 @@ func pad_command(cmd: String) -> void:
 					_press("resume")
 				"controls":
 					_press("controls_back")
+				"achievements":
+					_press("controls_back")
 				"coop":
 					_press("coop_back")
 				"challenges":
@@ -342,6 +360,15 @@ func _press(id: String) -> void:
 			tree_requested.emit()
 		"controls":
 			open("controls")
+		"achievements":
+			_page = 0
+			open("achievements")
+		"ach_prev":
+			_page -= 1   # wraps around when drawn
+		"ach_next":
+			_page += 1
+		"quit":
+			Desktop.quit()
 		"controls_back", "chronicle_back":
 			open("pause")
 		"chronicle":
@@ -457,6 +484,8 @@ func _on_draw() -> void:
 		_draw_pause(vp)
 	elif screen == "controls":
 		_draw_controls(vp)
+	elif screen == "achievements":
+		_draw_achievements(vp)
 	elif screen == "coop":
 		_draw_coop(vp)
 	elif screen == "challenges":
@@ -532,6 +561,8 @@ func _draw_title(vp: Vector2) -> void:
 		_text(Vector2(vp.x * 0.5, 34.0), "Der Spielstand war beschädigt. Die letzte Sicherung ist geladen.", 17, Color(1.0, 0.8, 0.45), 4)
 	if CrashLog.has_unread():
 		_button("reports", Rect2(16, 66, 300, 44), "Neuer Fehlerbericht: ansehen", Color(1.0, 0.6, 0.4))
+	if Desktop.on:
+		_button("quit", Rect2(vp.x - 166.0, vp.y - 56.0, 150, 40), "Beenden", Color(1.0, 0.45, 0.4))
 
 
 ## "Take the save with me", at the bottom of the title and the pause menu.
@@ -609,10 +640,19 @@ func _draw_pause(vp: Vector2) -> void:
 	_button("sound", Rect2(bx0 + (bw + gap) * 3.0, by, bw, 54), "Ton: aus" if Sfx.muted else "Ton: an", Color(0.6, 0.8, 1.0))
 	if with_coop:
 		_button("coop", Rect2(bx0 + (bw + gap) * 4.0, by, bw, 54), Lang.t("Koop") + (" ✓" if Net.is_coop() else ""), Color(0.5, 0.8, 1.0))
-	_button("controls", Rect2(vp.x * 0.5 - 418.0, by + 66.0, 200, 40), "Steuerung", Color(0.85, 0.85, 1.0))
-	_button("options", Rect2(vp.x * 0.5 - 206.0, by + 66.0, 200, 40), "Optionen", Color(0.85, 0.85, 1.0))
-	_button("challenges", Rect2(vp.x * 0.5 + 6.0, by + 66.0, 200, 40), "Herausforderungen", Color(1.0, 0.85, 0.35))
-	_button("chronicle", Rect2(vp.x * 0.5 + 218.0, by + 66.0, 200, 40), "Chronik", Color(0.7, 0.85, 1.0))
+	# Second row, centered; on phones the buttons share the width.
+	var row := [["controls", "Steuerung", Color(0.85, 0.85, 1.0)],
+		["options", "Optionen", Color(0.85, 0.85, 1.0)],
+		["challenges", "Herausforderungen", Color(1.0, 0.85, 0.35)],
+		["achievements", "Errungenschaften", Toast.GOLD],
+		["chronicle", "Chronik", Color(0.7, 0.85, 1.0)]]
+	if Desktop.on:
+		row.append(["quit", "Beenden", Color(1.0, 0.45, 0.4)])
+	var rw := minf(200.0, (vp.x - 24.0 + gap) / row.size() - gap)
+	var rx := vp.x * 0.5 - ((rw + gap) * row.size() - gap) * 0.5
+	for b: Array in row:
+		_button(b[0], Rect2(rx, by + 66.0, rw, 40), b[1], b[2])
+		rx += rw + gap
 	# Version (bottom left) so players can compare builds.
 	var ver := Updater.version_text()
 	var vw := ThemeDB.fallback_font.get_string_size(ver, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
@@ -745,6 +785,51 @@ func _fit_text_centered(pos: Vector2, text: String, size: int, max_w: float, col
 	while size > 9 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > max_w:
 		size -= 1
 	_text(pos, text, size, color, 0)
+
+
+## All achievements in two columns, as many per page as fit.
+func _draw_achievements(vp: Vector2) -> void:
+	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.02, 0.02, 0.06, 0.92))
+	var list := AchievementData.LIST
+	_text(Vector2(vp.x * 0.5, 44), "ERRUNGENSCHAFTEN", 34, Color(1, 0.85, 0.4), 8)
+	var got := list.filter(func(a: Dictionary) -> bool: return Achievements.is_done(a.id)).size()
+	_text(Vector2(vp.x * 0.5, 66), Lang.t("%d von %d") % [got, list.size()], 15, Color(0.85, 0.88, 1.0), 3)
+	var top := 78.0
+	var row_h := 58.0
+	var rows := maxi(1, int((vp.y - 72.0 - top) / row_h))
+	var pages := ceili(list.size() / float(rows * 2))
+	_page = wrapi(_page, 0, pages)
+	var col_w := minf((vp.x - 40.0) * 0.5, 520.0)
+	for i in mini(rows * 2, list.size() - _page * rows * 2):
+		var at := Vector2(vp.x * 0.5 - col_w + col_w * (i / rows), top + row_h * (i % rows))
+		_draw_achievement(Rect2(at + Vector2(5, 3), Vector2(col_w - 10.0, row_h - 6.0)), list[_page * rows * 2 + i])
+	var by := vp.y - 60.0
+	if pages > 1:
+		_button("ach_prev", Rect2(vp.x * 0.5 - 240.0, by, 120, 46), "◀", Color(0.6, 0.8, 1.0))
+		_button("ach_next", Rect2(vp.x * 0.5 + 120.0, by, 120, 46), "▶", Color(0.6, 0.8, 1.0))
+		_text(Vector2(vp.x * 0.5 + 300.0, by + 29.0), Lang.t("Seite %d / %d") % [_page + 1, pages], 15, Color(0.85, 0.88, 1.0), 3)
+	_button("controls_back", Rect2(vp.x * 0.5 - 100.0, by, 200, 46), "Zurück", Color(0.6, 0.8, 1.0))
+
+
+func _draw_achievement(r: Rect2, a: Dictionary) -> void:
+	var got := Achievements.is_done(a.id)
+	var secret: bool = not got and a.get("hidden", false)
+	_canvas.draw_rect(r, Color(Toast.GOLD, 0.13) if got else Color(1, 1, 1, 0.04))
+	_canvas.draw_rect(r, Color(Toast.GOLD, 0.7) if got else Color(1, 1, 1, 0.16), false, 1.5)
+	Toast.draw_medal(_canvas, Vector2(r.position.x + 27.0, r.get_center().y), got, 16.0)
+	var x := r.position.x + 52.0
+	var w := r.size.x - 62.0
+	var p := Achievements.progress(a)
+	if not got and not secret and p.y > 1:
+		# How far along: number and thin bar.
+		var t := "%d / %d" % [mini(p.x, p.y), p.y]
+		var tw := ThemeDB.fallback_font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+		_text(Vector2(r.end.x - 10.0 - tw * 0.5, r.position.y + 21.0), t, 14, Color(0.8, 0.85, 0.95), 0)
+		_canvas.draw_rect(Rect2(x, r.end.y - 6.0, w, 3), Color(1, 1, 1, 0.12))
+		_canvas.draw_rect(Rect2(x, r.end.y - 6.0, w * clampf(float(p.x) / p.y, 0.0, 1.0), 3), Color(0.6, 0.8, 1.0))
+		w -= tw + 10.0
+	_fit_text(Vector2(x, r.position.y + 21.0), "???" if secret else String(a.name), 17, w, Color.WHITE if got else Color(0.78, 0.8, 0.88))
+	_fit_text(Vector2(x, r.position.y + 39.0), "Noch geheim" if secret else String(a.desc), 13, r.size.x - 62.0, Color(0.8, 0.85, 0.95, 1.0 if got else 0.7))
 
 
 ## Co-op screen: room code, invite link, share button, connection state.

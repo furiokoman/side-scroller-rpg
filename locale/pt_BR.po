@@ -5440,3 +5440,347 @@ msgstr "Copiado ✓"
 #: scripts/ui/menu_layer.gd
 msgid "Löschen"
 msgstr "Excluir"
+
+#: data/achievement_data.gd
+msgid "Erste Wacht"
+msgstr "Primeira guarda"
+
+#: data/achievement_data.gd
+msgid "Schaffe deine erste Welle"
+msgstr "Vença sua primeira onda"
+
+#: data/achievement_data.gd
+msgid "Asche und Glut"
+msgstr "Cinzas e brasas"
+
+#: data/achievement_data.gd
+msgid "Schaffe Stage 1"
+msgstr "Vença a fase 1"
+
+#: data/achievement_data.gd
+msgid "Hinter dem Riss"
+msgstr "Além da Fenda"
+
+#: data/achievement_data.gd
+msgid "Beende den ersten Akt"
+msgstr "Termine o primeiro ato"
+
+#: data/achievement_data.gd
+msgid "Echos verstummen"
+msgstr "Os ecos se calam"
+
+#: data/achievement_data.gd
+msgid "Beende den zweiten Akt"
+msgstr "Termine o segundo ato"
+
+#: data/achievement_data.gd
+msgid "Das Erbe der Wächterin"
+msgstr "O legado da Guardiã"
+
+#: data/achievement_data.gd
+msgid "Beende den dritten Akt"
+msgstr "Termine o terceiro ato"
+
+#: data/achievement_data.gd
+msgid "Beim Namen genannt"
+msgstr "Chamado pelo nome"
+
+#: data/achievement_data.gd
+msgid "Beende den vierten Akt"
+msgstr "Termine o quarto ato"
+
+#: data/achievement_data.gd
+msgid "Schaffe Stage 25"
+msgstr "Vença a fase 25"
+
+#: data/achievement_data.gd
+msgid "Ohne Ablösung"
+msgstr "Sem revezamento"
+
+#: data/achievement_data.gd
+msgid "Schaffe Stage 50"
+msgstr "Vença a fase 50"
+
+#: data/achievement_data.gd
+msgid "Leere vertreiben"
+msgstr "Expulsar o Vazio"
+
+#: data/achievement_data.gd
+msgid "Besiege 100 Gegner"
+msgstr "Derrote 100 inimigos"
+
+#: data/achievement_data.gd
+msgid "Tausend Schatten"
+msgstr "Mil sombras"
+
+#: data/achievement_data.gd
+msgid "Besiege 1000 Gegner"
+msgstr "Derrote 1000 inimigos"
+
+#: data/achievement_data.gd
+msgid "Niemand kommt vorbei"
+msgstr "Ninguém passará"
+
+#: data/achievement_data.gd
+msgid "Besiege 10000 Gegner"
+msgstr "Derrote 10000 inimigos"
+
+#: data/achievement_data.gd
+msgid "Maskenbrecher"
+msgstr "Quebra-máscaras"
+
+#: data/achievement_data.gd
+msgid "Besiege 10 Bosse"
+msgstr "Derrote 10 chefes"
+
+#: data/achievement_data.gd
+msgid "Schrecken der Masken"
+msgstr "Terror das máscaras"
+
+#: data/achievement_data.gd
+msgid "Besiege 50 Bosse"
+msgstr "Derrote 50 chefes"
+
+#: data/achievement_data.gd
+msgid "Im Fluss"
+msgstr "No ritmo"
+
+#: data/achievement_data.gd
+msgid "Lande 50 Treffer in Folge"
+msgstr "Acerte 50 golpes seguidos"
+
+#: data/achievement_data.gd
+msgid "Unaufhaltsam"
+msgstr "Imparável"
+
+#: data/achievement_data.gd
+msgid "Lande 200 Treffer in Folge"
+msgstr "Acerte 200 golpes seguidos"
+
+#: data/achievement_data.gd
+msgid "Wieder aufgestanden"
+msgstr "De pé outra vez"
+
+#: data/achievement_data.gd
+msgid "Beginne einen neuen Run"
+msgstr "Comece uma nova partida"
+
+#: data/achievement_data.gd
+msgid "Gemeinsam auf Wacht"
+msgstr "Guarda em conjunto"
+
+#: data/achievement_data.gd
+msgid "Besiege im Koop einen Boss"
+msgstr "Derrote um chefe no co-op"
+
+#: data/achievement_data.gd
+msgid "Lehrling der Wacht"
+msgstr "Aprendiz da Guarda"
+
+#: data/achievement_data.gd
+msgid "Erreiche Level 10"
+msgstr "Alcance o nível 10"
+
+#: data/achievement_data.gd
+msgid "Hüter der Wacht"
+msgstr "Protetor da Guarda"
+
+#: data/achievement_data.gd
+msgid "Erreiche Level 50"
+msgstr "Alcance o nível 50"
+
+#: data/achievement_data.gd
+msgid "Legende von Aurem"
+msgstr "Lenda de Aurem"
+
+#: data/achievement_data.gd
+msgid "Erreiche Level 100"
+msgstr "Alcance o nível 100"
+
+#: data/achievement_data.gd
+msgid "Alle Pfade gegangen"
+msgstr "Todos os caminhos"
+
+#: data/achievement_data.gd
+msgid "Lerne den ganzen Skillbaum"
+msgstr "Aprenda toda a árvore de habilidades"
+
+#: data/achievement_data.gd
+msgid "Riss in der Luft"
+msgstr "Um rasgo no ar"
+
+#: data/achievement_data.gd
+msgid "Lerne den Leerenschnitt"
+msgstr "Aprenda o Corte do Vazio"
+
+#: data/achievement_data.gd
+msgid "Licht am Horizont"
+msgstr "Luz no horizonte"
+
+#: data/achievement_data.gd
+msgid "Lerne die Sonnenlanze"
+msgstr "Aprenda a Lança solar"
+
+#: data/achievement_data.gd
+msgid "Im Auge des Sturms"
+msgstr "No olho do furacão"
+
+#: data/achievement_data.gd
+msgid "Lerne den Mahlstrom"
+msgstr "Aprenda o Turbilhão"
+
+#: data/achievement_data.gd
+msgid "Nie mehr allein"
+msgstr "Nunca mais só"
+
+#: data/achievement_data.gd
+msgid "Schalte die Schattenwacht frei"
+msgstr "Desbloqueie a Guarda das sombras"
+
+#: data/achievement_data.gd
+msgid "Eiserner Blick"
+msgstr "Olhar de ferro"
+
+#: data/achievement_data.gd
+msgid "Lerne den Willen der Wacht"
+msgstr "Aprenda a Vontade da Guarda"
+
+#: data/achievement_data.gd
+msgid "Fünf Elemente"
+msgstr "Cinco elementos"
+
+#: data/achievement_data.gd
+msgid "Lerne alle Elemente des Mahlstroms"
+msgstr "Aprenda todos os elementos do Turbilhão"
+
+#: data/achievement_data.gd
+msgid "Kernschmelze"
+msgstr "Fusão do núcleo"
+
+#: data/achievement_data.gd
+msgid "Fusioniere Skills zu einem Fusionskern"
+msgstr "Funda habilidades em um núcleo"
+
+#: data/achievement_data.gd
+msgid "Schwarze Glut"
+msgstr "Brasas negras"
+
+#: data/achievement_data.gd
+msgid "Lerne die Schwarzglut"
+msgstr "Aprenda a Brasa negra"
+
+#: data/achievement_data.gd
+msgid "Lerne die Sonnenform"
+msgstr "Aprenda a Forma solar"
+
+#: data/achievement_data.gd
+msgid "Tief verwurzelt"
+msgstr "Raízes profundas"
+
+#: data/achievement_data.gd
+msgid "Lerne die Wurzelwacht"
+msgstr "Aprenda o Guardião raiz"
+
+#: data/achievement_data.gd
+msgid "Steigende Flut"
+msgstr "Maré crescente"
+
+#: data/achievement_data.gd
+msgid "Lerne die Flutform"
+msgstr "Aprenda a Forma maré"
+
+#: data/achievement_data.gd
+msgid "Zwei Formen, ein Wille"
+msgstr "Duas formas, uma vontade"
+
+#: data/achievement_data.gd
+msgid "Fusioniere zwei Evolutionen"
+msgstr "Funda duas evoluções"
+
+#: data/achievement_data.gd
+msgid "Kein Boden mehr"
+msgstr "Sem tocar o chão"
+
+#: data/achievement_data.gd
+msgid "Lerne zu fliegen"
+msgstr "Aprenda a voar"
+
+#: data/achievement_data.gd
+msgid "Klingenmeister"
+msgstr "Mestre da lâmina"
+
+#: data/achievement_data.gd
+msgid "Schwertkampf auf Meisterung 50"
+msgstr "Luta com espada na maestria 50"
+
+#: data/achievement_data.gd
+msgid "Eisenfaust"
+msgstr "Punho de ferro"
+
+#: data/achievement_data.gd
+msgid "Faustkampf auf Meisterung 50"
+msgstr "Luta com punhos na maestria 50"
+
+#: data/achievement_data.gd
+msgid "Vollendung"
+msgstr "Perfeição"
+
+#: data/achievement_data.gd
+msgid "Bringe eine Meisterung auf 100"
+msgstr "Leve uma maestria a 100"
+
+#: data/achievement_data.gd
+msgid "Wächter der vier Pfade"
+msgstr "Guardião dos quatro caminhos"
+
+#: data/achievement_data.gd
+msgid "Bringe fünf Meisterungen auf 100"
+msgstr "Leve cinco maestrias a 100"
+
+#: scripts/core/achievements.gd
+msgid "%d Errungenschaften nachgetragen"
+msgstr "%d conquistas adicionadas"
+
+#: scripts/core/achievements.gd
+msgid "Pausenmenü: Errungenschaften"
+msgstr "Menu de pausa: Conquistas"
+
+#: scripts/ui/achievement_toast.gd
+msgid "+%d weitere Errungenschaften"
+msgstr "+%d outras conquistas"
+
+#: scripts/ui/achievement_toast.gd
+msgid "Errungenschaft"
+msgstr "Conquista"
+
+#: scripts/ui/menu_layer.gd
+msgid "Errungenschaften"
+msgstr "Conquistas"
+
+#: scripts/ui/menu_layer.gd
+msgid "ERRUNGENSCHAFTEN"
+msgstr "CONQUISTAS"
+
+#: scripts/ui/menu_layer.gd
+msgid "Beenden"
+msgstr "Sair"
+
+#: scripts/ui/menu_layer.gd
+msgid "%d von %d"
+msgstr "%d de %d"
+
+#: scripts/ui/menu_layer.gd
+msgid "Seite %d / %d"
+msgstr "Página %d / %d"
+
+#: scripts/ui/menu_layer.gd
+msgid "Noch geheim"
+msgstr "Ainda é segredo"
+
+#: data/achievement_data.gd
+msgid "Nichts vergessen"
+msgstr "Nada esquecido"
+
+#: data/achievement_data.gd
+msgid "Finde alle Erinnerungssplitter"
+msgstr "Encontre todos os fragmentos"

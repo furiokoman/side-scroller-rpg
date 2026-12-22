@@ -24,7 +24,7 @@ os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 LITERAL = re.compile(r'"((?:[^"\\]|\\.)*)"')
 ## Whole lines that never hold a text for the player.
-SKIP_LINE = re.compile(r"push_warning|print\(|preload\(|get_environment|has_feature|get_node|\.name = |eval\(|^\s*(const \w+ := )?\"(res|user|https?|wss?)://")
+SKIP_LINE = re.compile(r"push_warning|push_error|_steam\.|print\(|preload\(|get_environment|has_feature|get_node|\.name = |eval\(|^\s*(const \w+ := )?\"(res|user|https?|wss?)://")
 ## Placeholders with nothing around them, ids, symbols, single letters.
 NO_WORDS = re.compile(r"%[-+.\d]*[a-z%]|\\.|[^A-Za-zÄÖÜäöüß]")
 NOT_TEXT = set("""
@@ -99,6 +99,7 @@ Menü
 Welle %d
 Boss 
 Evolution 
+Steam
 """.strip("\n").split("\n"))
 
 
@@ -106,8 +107,12 @@ def unescape(s):
     return s.replace('\\"', '"').replace("\\n", "\n").replace("\\t", "\t").replace("\\\\", "\\")
 
 
+## Achievement ids (STAGE_1).
+ID = re.compile(r"[A-Z]+(_[A-Z0-9]+)+")
+
+
 def is_text(s):
-    if s in NOT_TEXT or "://" in s:
+    if s in NOT_TEXT or "://" in s or ID.fullmatch(s):
         return False
     words = NO_WORDS.sub(" ", s).split()
     if not any(len(w) > 1 for w in words):
