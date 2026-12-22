@@ -13,10 +13,14 @@ signal tree_requested
 signal wipe_pressed
 signal coop_host_pressed
 signal coop_leave_pressed
+signal screen_changed(which: String)
 
 const TouchControls := preload("res://scripts/ui/touch_controls.gd")
 
-var screen := ""            # "", "title", "pause", "controls", "coop"
+var screen := "":          # "", "title", "pause", "controls", "coop"
+	set(value):
+		screen = value
+		screen_changed.emit(value)
 var _coop_from := "title"   # where the coop screen was opened from
 var _shared_t := 0.0
 ## Note under the room code after "Link einfügen" (app only), and how long it shows.
@@ -190,7 +194,10 @@ func _button(id: String, rect: Rect2, label: String, color: Color) -> void:
 	_buttons[id] = rect
 	_canvas.draw_rect(rect, Color(color, 0.25))
 	_canvas.draw_rect(rect, Color(color, 0.9), false, 3.0)
-	_text(Vector2(rect.get_center().x, rect.get_center().y + 8), label, 22, Color.WHITE, 4)
+	var size := 22
+	while size > 12 and ThemeDB.fallback_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > rect.size.x - 16.0:
+		size -= 1
+	_text(Vector2(rect.get_center().x, rect.get_center().y + size * 0.36), label, size, Color.WHITE, 4)
 
 
 func _on_draw() -> void:
@@ -252,13 +259,13 @@ func _draw_title(vp: Vector2) -> void:
 
 
 func _draw_pause(vp: Vector2) -> void:
-	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0, 0, 0, 0.7))
-	_text(Vector2(vp.x * 0.5, 80), "PAUSE", 56, Color(1, 0.85, 0.4), 10)
-	_text(Vector2(vp.x * 0.5, 116), "Stage %d  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d" % [GameState.stage, GameState.level, GameState.runs, GameState.best_stage], 20, Color.WHITE, 4)
+	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.01, 0.01, 0.03, 0.85))
+	_text(Vector2(vp.x * 0.5, 56), "PAUSE", 48, Color(1, 0.85, 0.4), 10)
+	_text(Vector2(vp.x * 0.5, 88), "Stage %d  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d" % [GameState.stage, GameState.level, GameState.runs, GameState.best_stage], 20, Color.WHITE, 4)
 
 	# Build overview: path levels
 	var x := vp.x * 0.5 - 300.0
-	var y := 160.0
+	var y := 106.0
 	var i := 0
 	for p: String in SkillData.PATHS:
 		var info: Dictionary = SkillData.PATHS[p]
@@ -275,13 +282,24 @@ func _draw_pause(vp: Vector2) -> void:
 		var u := SkillData.find(id)
 		if not u.is_empty():
 			var n := int(GameState.build[id])
-			names.append(u.name + ("" if n == 1 else " x%d" % n))
+			# No-break spaces: lines only break between skills.
+			names.append((u.name + ("" if n == 1 else " x%d" % n)).replace(" ", "\u00a0"))
 	var listing := ", ".join(names) if not names.is_empty() else "Noch nichts gelernt"
-	_canvas.draw_multiline_string(ThemeDB.fallback_font, Vector2(x, y + 92), listing, HORIZONTAL_ALIGNMENT_CENTER, 600, 16, 4, Color(0.85, 0.85, 0.95))
+	# The whole list has to fit above the buttons: smaller text if needed.
+	var font := ThemeDB.fallback_font
+	var list_w := minf(vp.x - 60.0, 900.0)
+	var list_top := y + 72.0
+	var list_max := vp.y - 130.0 - 14.0 - list_top
+	var fs := 16
+	var list_h := font.get_multiline_string_size(listing, HORIZONTAL_ALIGNMENT_CENTER, list_w, fs).y
+	while fs > 9 and list_h > list_max:
+		fs -= 1
+		list_h = font.get_multiline_string_size(listing, HORIZONTAL_ALIGNMENT_CENTER, list_w, fs).y
+	_canvas.draw_multiline_string(font, Vector2(vp.x * 0.5 - list_w * 0.5, list_top + font.get_ascent(fs)), listing, HORIZONTAL_ALIGNMENT_CENTER, list_w, fs, -1, Color(0.88, 0.88, 0.97))
 
 	var bw := 150.0
 	var gap := 12.0
-	var by := minf(y + 190, vp.y - 80)
+	var by := clampf(list_top + list_h + 24.0, minf(y + 190.0, vp.y - 130.0), vp.y - 130.0)
 	var bx0 := vp.x * 0.5 - (bw * 5.0 + gap * 4.0) * 0.5
 	var tree_label := "Skillbaum" + (" (%d)" % GameState.skill_points if GameState.skill_points > 0 else "")
 	_button("resume", Rect2(bx0, by, bw, 54), "Weiter", Color(0.4, 1.0, 0.6))
@@ -289,7 +307,7 @@ func _draw_pause(vp: Vector2) -> void:
 	_button("restart", Rect2(bx0 + (bw + gap) * 2.0, by, bw, 54), "Neuer Run", Color(1.0, 0.45, 0.4))
 	_button("sound", Rect2(bx0 + (bw + gap) * 3.0, by, bw, 54), "Ton: " + ("aus" if Sfx.muted else "an"), Color(0.6, 0.8, 1.0))
 	_button("coop", Rect2(bx0 + (bw + gap) * 4.0, by, bw, 54), "Koop" + (" ✓" if Net.is_coop() else ""), Color(0.5, 0.8, 1.0))
-	_button("controls", Rect2(vp.x * 0.5 - 100.0, minf(by + 70.0, vp.y - 70.0), 200, 38), "Steuerung", Color(0.85, 0.85, 1.0))
+	_button("controls", Rect2(vp.x * 0.5 - 100.0, by + 66.0, 200, 40), "Steuerung", Color(0.85, 0.85, 1.0))
 	# Version (bottom left) so players can compare builds.
 	var ver := Updater.version_text()
 	var vw := ThemeDB.fallback_font.get_string_size(ver, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
