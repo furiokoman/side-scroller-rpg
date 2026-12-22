@@ -54,10 +54,21 @@ func open() -> void:
 	_fuse_pick.clear()
 	_evo_pick.clear()
 	# Start on something learnable, if anything is.
+	# Without a skill of their own yet, players start on one.
+	var no_skill := GameState.learned_actives().is_empty()
 	for u: Dictionary in SkillData.UPGRADES:
-		if GameState.can_learn(u):
+		if GameState.can_learn(u) and (u.kind == "active" or not no_skill):
 			_selected = u.id
 			break
+
+
+func current_tab() -> String:
+	return _tab
+
+
+## Where a button was drawn last (empty = not on screen).
+func button_rect(id: String) -> Rect2:
+	return _buttons.get(id, Rect2())
 
 
 func close() -> void:
