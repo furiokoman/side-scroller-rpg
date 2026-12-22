@@ -295,6 +295,8 @@ func add_prof(id: String, amount: int) -> void:
 ## Disciplines the player has (for the proficiency tab).
 func disciplines() -> Array:
 	var out := ["sword", "fist", "flight", "energy_mastery"]
+	if "super_saiyan" in learned_evolutions():
+		out.append("super_saiyan")
 	for b: Array in SkillData.SKILL_BUTTONS:
 		if has_skill(b[1]):
 			out.append(b[1])
@@ -404,22 +406,30 @@ func remove_skill_fusion(index: int) -> void:
 		save_progress()
 
 
-static func evo_key(a: String, b: String) -> String:
-	var parts := [a, b]
-	parts.sort()
-	return "+".join(parts)
+## "bankai+gear+super_saiyan": sorted mode ids joined with "+".
+static func evo_key(parts: Array) -> String:
+	var p := parts.duplicate()
+	p.sort()
+	return "+".join(p)
 
 
-func can_fuse_evos(a: String, b: String) -> bool:
-	return a != b and a in learned_evolutions() and b in learned_evolutions() \
-		and not evo_fusions.has(evo_key(a, b)) and skill_points >= SkillData.EVO_FUSION_PRICE
-
-
-func fuse_evos(a: String, b: String) -> bool:
-	if not can_fuse_evos(a, b):
+## Any 2 or more different learned evolutions, not fused like this before.
+func can_fuse_evos(parts: Array) -> bool:
+	if parts.size() < 2:
 		return false
-	skill_points -= SkillData.EVO_FUSION_PRICE
-	var key := evo_key(a, b)
+	var seen := {}
+	for m: String in parts:
+		if seen.has(m) or not m in learned_evolutions():
+			return false
+		seen[m] = true
+	return not evo_fusions.has(evo_key(parts)) and skill_points >= SkillData.evo_fusion_price(parts.size())
+
+
+func fuse_evos(parts: Array) -> bool:
+	if not can_fuse_evos(parts):
+		return false
+	skill_points -= SkillData.evo_fusion_price(parts.size())
+	var key := evo_key(parts)
 	evo_fusions.append(key)
 	evolution = key
 	build_changed.emit()
