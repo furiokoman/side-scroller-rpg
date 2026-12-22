@@ -50,7 +50,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _memories, _ending]
+	var units: Array[Callable] = [_fresh_player, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _memories, _ending, _demo]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -311,6 +311,61 @@ func _key_tap(code: Key) -> void:
 		e.pressed = down
 		Input.parse_input_event(e)
 		await _frames(2)
+
+
+## The free demo (scripts/core/demo.gd): limits, end screen, own save file,
+## and the full version taking that save over.
+func _demo() -> void:
+	print("SMOKE demo")
+	var demo: GDScript = load("res://scripts/core/demo.gd")
+	check(not demo.on(), "the demo is off by default")
+	_gs.reset()
+	demo._on = true
+	_gs.reset()
+	_gs.show_title = true
+	var main := await _load_stage(1, false)
+	await _frames(20)
+	main.menu._press("coop")
+	check(main.menu.screen == "title", "demo: no co-op")
+	await _pad(JOY_BUTTON_DPAD_DOWN)
+	await _pad(JOY_BUTTON_A)
+	check(main.menu.screen == "", "demo: the controller starts the game")
+	main._set_paused(true)
+	await _frames(5)
+	main._set_paused(false)
+	_gs.add_xp(1000000)
+	check(_gs.level == demo.MAX_LEVEL and _gs.add_xp(100) == 0, "demo: level limit")
+	for id: String in _gs.disciplines() + ["kamehameha"]:
+		_gs.add_prof(id, 1000000)
+		check(_gs.prof_level(id) == demo.MAX_MASTERY, "demo: mastery limit of %s" % id)
+	check(_gs.learn("kamehameha"), "demo: skills can be learned")
+	main._open_tree()
+	main.tree._tab = "prof"
+	await _frames(5)
+	main.tree.close()
+	await _frames(5)
+	main = await _load_stage(demo.STAGES)
+	await main._on_boss_defeated()
+	check(_gs.demo_done and main.hud.button_at(Vector2.ZERO) == "", "demo: the last boss ends it")
+	main._mode_time = 2.0
+	await _frames(3)
+	var key := InputEventAction.new()
+	key.action = "attack"
+	key.pressed = true
+	main._end_screen_input(key)
+	check(main.mode == main.GameMode.GAME_OVER and _gs.stage == demo.STAGES, "demo: back to the stage picker")
+	_gs.next_stage()
+	check(_gs.stage == demo.STAGES, "demo: no stage after the last one")
+	# Full version: an existing save wins, without one the demo's is taken over.
+	demo._on = false
+	_gs.load_progress()
+	check(_gs.level == 1, "the demo never touches the full save")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(_gs.SAVE_PATH))
+	_gs.load_progress()
+	check(_gs.level == demo.MAX_LEVEL and _gs.has_skill("kamehameha"), "the full version takes over the demo save")
+	check(_gs.stage == demo.STAGES + 1, "the full version goes on after the demo")
+	check(FileAccess.file_exists(_gs.SAVE_PATH), "the taken over save is stored")
+	_gs.reset()
 
 
 ## Controller: plays with stick, buttons and triggers, then walks through every
