@@ -231,6 +231,20 @@ Ausprobieren auch in der Web-Version mit `?demo=1` am Link oder lokal mit `SPIRI
 speichert in `user://demo_save.cfg`. Die Vollversion übernimmt diesen Stand beim ersten Start, wenn sie
 selbst noch keinen hat, und macht nach der Demo bei Stage 4 weiter.
 
+## Herausforderungen und Tagesstage
+
+Bildschirm „Herausforderungen“ im Titel (H) und im Pausenmenü. Beides nur allein, nicht im Koop.
+
+- **Herausforderungen:** Jede Stage hat dieselben vier, je einmal gegen XP: Boss ohne Schaden,
+  Boss nur mit der Kombo, Zeitlimit, alle Leerenkristalle.
+- **Tagesstage:** ab dem ersten besiegten Boss jeden Tag eine neue Zufallsstage mit fünf Wellen und
+  zwei Sonderregeln. Region, Gegner und Boss kommen aus schon geschafften Stages, die Stärke
+  richtet sich nach der letzten davon. Der erste Sieg des Tages gibt viel XP, mehr für Tage in
+  Folge. Die Story-Stage bleibt, wo sie ist.
+
+Texte, Regeln und Zahlen: `data/challenge_data.gd`. Zählen und Speichern:
+`scripts/core/challenges.gd`. Eine Sonderregel wirkt über `StageData.mod(...)`.
+
 ## Meisterung (Proficiency)
 
 Schwertkampf, Faustkampf und jeder Skill werden durch Benutzen stärker: jeder Treffer bzw.

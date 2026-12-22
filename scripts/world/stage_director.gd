@@ -105,7 +105,7 @@ func _start_boss() -> void:
 func _spawn_boss() -> void:
 	var boss: Enemy = BossScript.new()
 	boss.setup("boss", GameState.enemy_mult())
-	boss.def = BossData.for_stage(GameState.stage)
+	boss.def = StageData.boss_def(GameState.stage)
 	boss.display_name = boss.def.name
 	boss.title = boss.def.title
 	boss.position = Vector2(_arena_center + _arena_half * 0.6, -500)
@@ -123,7 +123,7 @@ func _spawn(key: String, side: String) -> void:
 	var e: Enemy = EnemyScript.new()
 	e.setup(key, GameState.enemy_mult())
 	e.theme_tint = EnemyData.enemy_tint(GameState.stage)
-	if forced or randf() < EnemyData.elite_chance(GameState.stage):
+	if forced or randf() < EnemyData.elite_chance(GameState.power_stage()) + StageData.mod("elite_add", 0.0):
 		e.make_elite(EnemyData.elite_affixes(GameState.stage).pick_random())
 	var dir := 1.0 if side == "right" else -1.0
 	# Spawn INSIDE the arena near its edge, dropping in from above, so no

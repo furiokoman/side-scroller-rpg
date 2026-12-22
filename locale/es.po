@@ -4594,10 +4594,6 @@ msgid "PAUSE"
 msgstr "PAUSA"
 
 #: scripts/ui/menu_layer.gd
-msgid "Stage %d  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d"
-msgstr "Etapa %d  ·  Nivel %d  ·  Partida %d  ·  Récord: Etapa %d"
-
-#: scripts/ui/menu_layer.gd
 msgid "%d Punkte"
 msgstr "%d puntos"
 
@@ -5108,6 +5104,238 @@ msgstr "¡Arriba, a las cubiertas!"
 #: scripts/world/watchfire.gd
 msgid "Wachfeuer entzündet"
 msgstr "Hoguera encendida"
+
+#: data/challenge_data.gd
+msgid "Unberührt"
+msgstr "Intacto"
+
+#: data/challenge_data.gd
+msgid "Besiege den Boss, ohne Schaden zu nehmen"
+msgstr "Vence al jefe sin recibir daño"
+
+#: data/challenge_data.gd
+msgid "Ohne Schaden"
+msgstr "Sin daño"
+
+#: data/challenge_data.gd
+msgid "Reine Technik"
+msgstr "Técnica pura"
+
+#: data/challenge_data.gd
+msgid "Besiege den Boss nur mit deiner Kombo"
+msgstr "Vence al jefe solo con tu combo"
+
+#: data/challenge_data.gd
+msgid "Nur Kombo"
+msgstr "Solo combo"
+
+#: data/challenge_data.gd
+msgid "Eilmarsch"
+msgstr "Marcha forzada"
+
+#: data/challenge_data.gd
+msgid "Schaffe die Stage in höchstens %s"
+msgstr "Supera la etapa en %s como máximo"
+
+#: data/challenge_data.gd
+msgid "Turmsteiger"
+msgstr "Escalatorres"
+
+#: data/challenge_data.gd
+msgid "Sammle alle Leerenkristalle der Stage"
+msgstr "Reúne todos los cristales de la etapa"
+
+#: data/challenge_data.gd
+msgid "Elitejagd"
+msgstr "Caza de élite"
+
+#: data/challenge_data.gd
+msgid "Viel mehr Elite-Gegner"
+msgstr "Muchos más enemigos de élite"
+
+#: data/challenge_data.gd
+msgid "Eile"
+msgstr "Prisa"
+
+#: data/challenge_data.gd
+msgid "Gegner sind 30 % schneller"
+msgstr "Los enemigos son un 30 % más rápidos"
+
+#: data/challenge_data.gd
+msgid "Übermacht"
+msgstr "Superioridad"
+
+#: data/challenge_data.gd
+msgid "Viel mehr Gegner, die weniger aushalten"
+msgstr "Muchos más enemigos, pero más frágiles"
+
+#: data/challenge_data.gd
+msgid "Keine Rast"
+msgstr "Sin descanso"
+
+#: data/challenge_data.gd
+msgid "Keine Heilung nach einer Welle"
+msgstr "Sin curación tras una oleada"
+
+#: data/challenge_data.gd
+msgid "Dürre"
+msgstr "Sequía"
+
+#: data/challenge_data.gd
+msgid "Energie kommt nur halb so schnell zurück"
+msgstr "La energía vuelve a la mitad de velocidad"
+
+#: data/challenge_data.gd
+msgid "Zähe Haut"
+msgstr "Piel dura"
+
+#: data/challenge_data.gd
+msgid "Gegner halten 50 % mehr aus"
+msgstr "Los enemigos aguantan un 50 % más"
+
+#: data/challenge_data.gd
+msgid "Glasklinge"
+msgstr "Hoja de cristal"
+
+#: data/challenge_data.gd
+msgid "Du teilst doppelt aus und steckst 50 % mehr ein"
+msgstr "Haces el doble de daño y recibes un 50 % más"
+
+#: data/challenge_data.gd
+msgid "Federleicht"
+msgstr "Ligero como pluma"
+
+#: data/challenge_data.gd
+msgid "Du springst viel höher und fällst langsamer"
+msgstr "Saltas mucho más alto y caes más lento"
+
+#: data/challenge_data.gd
+msgid "Überfluss"
+msgstr "Abundancia"
+
+#: data/challenge_data.gd
+msgid "Energie kommt dreimal so schnell zurück"
+msgstr "La energía vuelve el triple de rápido"
+
+#: data/challenge_data.gd
+msgid "Overdrive füllt sich doppelt so schnell"
+msgstr "El Overdrive se llena el doble de rápido"
+
+#: scripts/main.gd
+msgid "Tagesstage %s  ·  %s"
+msgstr "Etapa diaria %s  ·  %s"
+
+#: scripts/main.gd
+msgid "Weiter nach rechts →"
+msgstr "Sigue hacia la derecha →"
+
+#: scripts/main.gd
+msgid "Zeit %s"
+msgstr "Tiempo %s"
+
+#: scripts/main.gd
+msgid "Neue Bestzeit!"
+msgstr "¡Nuevo mejor tiempo!"
+
+#: scripts/main.gd
+msgid "Bestzeit %s"
+msgstr "Mejor tiempo %s"
+
+#: scripts/main.gd
+msgid "%d Tage in Folge"
+msgstr "%d días seguidos"
+
+#: scripts/ui/menu_layer.gd
+msgid "TAGESSTAGE NEU STARTEN?"
+msgstr "¿REINICIAR LA ETAPA DIARIA?"
+
+#: scripts/ui/menu_layer.gd
+msgid "Sie beginnt wieder ganz von vorne."
+msgstr "Empieza de nuevo desde el principio."
+
+#: scripts/main.gd
+msgid "TAGESSTAGE GESCHAFFT!"
+msgstr "¡ETAPA DIARIA SUPERADA!"
+
+#: scripts/main.gd
+msgid "Zur Story"
+msgstr "A la historia"
+
+#: scripts/main.gd
+msgid "Die Tagesstage bleibt bis Mitternacht  ·  Level und Skillbaum bleiben"
+msgstr "La etapa diaria sigue hasta medianoche  ·  Conservas nivel y habilidades"
+
+#: scripts/ui/challenge_screen.gd
+msgid "HERAUSFORDERUNGEN"
+msgstr "DESAFÍOS"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Tagesstage"
+msgstr "Etapa diaria"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Jeden Tag eine neue Zufallsstage"
+msgstr "Una nueva etapa aleatoria cada día"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Besiege zuerst den Boss von Stage 1"
+msgstr "Primero vence al jefe de la etapa 1"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Heute geschafft  ·  Bestzeit %s"
+msgstr "Superada hoy  ·  Mejor tiempo %s"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Der erste Sieg des Tages gibt viel XP"
+msgstr "La primera victoria del día da mucha XP"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Tage in Folge: %d  ·  Insgesamt geschafft: %d"
+msgstr "Días seguidos: %d  ·  Superadas en total: %d"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Morgen wartet eine andere. Deine Story-Stage bleibt gespeichert."
+msgstr "Mañana habrá otra. Tu etapa de la historia queda guardada."
+
+#: scripts/ui/challenge_screen.gd
+msgid "Tagesstage spielen"
+msgstr "Jugar etapa diaria"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Stage %d"
+msgstr "Etapa %d"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Je Herausforderung +%d XP"
+msgstr "+%d XP por desafío"
+
+#: scripts/ui/challenge_screen.gd
+msgid "  ·  Bestzeit %s"
+msgstr "  ·  Mejor tiempo %s"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Insgesamt geschafft: %d von %d"
+msgstr "Completados en total: %d de %d"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Stage %d spielen"
+msgstr "Jugar etapa %d"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Nur allein spielbar, nicht im Koop"
+msgstr "Solo en solitario, no en cooperativo"
+
+#: scripts/ui/hud.gd
+msgid "TAGESSTAGE  ·  %s"
+msgstr "ETAPA DIARIA  ·  %s"
+
+#: scripts/ui/menu_layer.gd
+msgid "Herausforderungen"
+msgstr "Desafíos"
+
+#: scripts/ui/menu_layer.gd
+msgid "  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d"
+msgstr "  ·  Nivel %d  ·  Partida %d  ·  Récord: Etapa %d"
 
 #: scripts/core/game_state.gd
 msgid "Darin steckt kein vollständiger Spielstand-Code."

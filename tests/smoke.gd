@@ -30,6 +30,7 @@ var _skill_data: GDScript
 var _enemy_data: GDScript
 var _stage_data: GDScript
 var _mastery_data: GDScript
+var _challenge_data: GDScript
 var _lang: GDScript
 
 
@@ -46,19 +47,23 @@ func _run() -> void:
 	_enemy_data = load("res://data/enemy_data.gd")
 	_stage_data = load("res://data/stage_data.gd")
 	_mastery_data = load("res://data/mastery_data.gd")
+	_challenge_data = load("res://data/challenge_data.gd")
 	_lang = load("res://scripts/core/lang.gd")
 	root.get_node("Sfx").muted = true
 
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _memories, _ending, _demo, _saves, _characters, _error_reports, _options]
+	var units: Array[Callable] = [_fresh_player, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _characters, _error_reports, _options]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
 	var part := int(shard[0]) if shard.size() == 2 else 1
 	var parts := int(shard[1]) if shard.size() == 2 else 1
+	var only := OS.get_environment("SMOKE_ONLY")   # name of one scenario
 	for i in units.size():
+		if only != "" and String(units[i].get_method()) != only:
+			continue
 		if i % parts == part - 1:
 			_lang.next()   # so every language gets its turn
 			await units[i].call()
@@ -399,7 +404,7 @@ func _demo() -> void:
 	main.menu._press("coop")
 	check(main.menu.screen == "title", "demo: no co-op")
 	await _pad(JOY_BUTTON_DPAD_DOWN)
-	check(main.menu._focus == "options", "demo: the only other button is the options")
+	check(main.menu._focus in ["challenges", "options"], "demo: challenges and options take the place of co-op")
 	await _pad(JOY_BUTTON_DPAD_UP)
 	await _pad(JOY_BUTTON_A)
 	check(main.menu.screen == "", "demo: the controller starts the game")
@@ -553,6 +558,167 @@ func _controller() -> void:
 	Input.parse_input_event(key)
 	await _frames(2)
 	check(not pad.active, "a key switches back to the keyboard")
+
+
+## Challenges of a stage: done once, kept in the save, lost by a hit or a skill.
+func _challenges() -> void:
+	print("SMOKE challenges")
+	var ch: Node = root.get_node("Challenges")
+	_max_out()
+	var main := await _load_stage(2)
+	for c: Dictionary in _challenge_data.CHALLENGES:
+		check(not ch.is_done(2, c.id), "%s starts open" % c.id)
+	await _boss_fight_start(main, 2)
+	check(ch.live_rows().size() == 2, "the boss fight shows its two challenges")
+	main.player._iframes = 0.0
+	_gs.build.clear()   # nothing dodges or blocks this hit
+	main.player.refresh_stats()
+	main.player.take_hit(1, Vector2.ZERO)
+	check(not ch.open_now("flawless") and ch.open_now("pure"), "a hit loses only the no-damage challenge")
+	await _win_boss(main)
+	check(not ch.is_done(2, "flawless"), "no-damage challenge is not given after a hit")
+	check(ch.is_done(2, "pure") and ch.is_done(2, "swift"), "combo and time challenges are done")
+	check(not ch.is_done(2, "crystals"), "crystals were not collected")
+	check(main.hud.overlay_rows.size() == 4, "the victory screen lists the challenges")
+	check(ch.best_time(2) > 0.0, "best time is kept")
+	_gs.challenges = {}
+	_gs.load_progress()
+	check(ch.is_done(2, "pure") and ch.count() == 2, "challenges survive saving and loading")
+	# The other way round, with a skill.
+	_max_out()
+	main = await _load_stage(2)
+	for i in (_stage_data.layout(2).shards as Array).size():
+		ch.crystal_taken()
+	await _boss_fight_start(main, 2)
+	main.player._iframes = 999.0
+	main.player.state = main.player.State.NORMAL
+	main.player.energy = main.player.stats.max_energy
+	await _tap("skill_1", 10)
+	check(not ch.open_now("pure") and ch.open_now("flawless"), "a skill loses only the combo challenge")
+	await _win_boss(main)
+	check(ch.is_done(2, "flawless") and ch.is_done(2, "crystals") and not ch.is_done(2, "pure"), "no damage and all crystals count")
+	# Screen, from the pause menu and back.
+	main = await _load_stage(2)
+	main._set_paused(true)
+	main.menu._press("challenges")
+	await _frames(5)
+	check(main.menu.screen == "challenges", "challenge screen opens")
+	_check_reach(root.get_node("Gamepad"), main.menu._buttons, "challenges")
+	for id: String in ["ch_next", "ch_prev", "ch_back"]:
+		main.menu._press(id)
+		await _frames(3)
+	check(main.menu.screen == "pause", "challenge screen goes back to the pause menu")
+	main._set_paused(false)
+
+
+## The daily stage: every rule once, won and lost, and the story untouched.
+func _daily_stage() -> void:
+	print("SMOKE daily stage")
+	var ch: Node = root.get_node("Challenges")
+	_max_out()
+	_gs.best_stage = 1
+	check(not ch.start_daily(), "no daily stage before the first boss")
+	var main := await _load_stage(12)
+	var first: Dictionary = ch.today()
+	_gs.best_stage = 30
+	check(ch.today() == first, "today's stage stays the same all day")
+	# A save code taken in during the daily stage: the code's story stage counts.
+	_gs.challenges = {"done": {"3": ["pure"]}, "times": {"3": 200.5}, "streak": 2}
+	var kept: Dictionary = _gs.challenges.duplicate(true)
+	var code: String = _gs.save_code()
+	_gs.challenges = {}
+	_gs.stage = 5
+	check(ch.start_daily(), "daily stage starts from stage 5")
+	check(_gs.import_save(_gs.check_code(code).cfg), "a code is taken in during the daily stage")
+	check(not ch.daily_running() and _gs.stage == 12 and _gs.challenges == kept, "the code brings its stage and its challenges")
+	# Every rule, a different day each.
+	var seen := {}
+	var day: int = _challenge_data.today() - 400
+	while seen.size() < _challenge_data.HARD.size() + _challenge_data.TWIST.size() and day < _challenge_data.today():
+		day += 1
+		var d: Dictionary = _challenge_data.daily(day, 25)
+		check(d.look <= 25 and d.boss <= 25 and d.look != d.boss, "daily stage uses known stages")
+		if seen.has(d.hard) and seen.has(d.twist):
+			continue
+		seen[d.hard] = true
+		seen[d.twist] = true
+		print("SMOKE   rules %s + %s, look %d, boss %d" % [d.hard, d.twist, d.look, d.boss])
+		ch.stop_daily()
+		check(ch.start_daily(), "daily stage starts")
+		_stage_data.daily = d
+		main = await _load_stage(d.look)
+		_godmode = true
+		main.director._next_wave = 1
+		main.player.global_position = _on_ground(float(d.layout.waves[1].at) + 10.0)
+		await _mash(main, 160)
+		await _boss_fight_start(main, d.look)
+		await _mash(main, 100)
+		await _win_boss(main)
+		check(main._daily_end == ["daily_back", "daily_again"], "winning ends the daily stage")
+		_godmode = false
+	ch.stop_daily()
+	# Today's: lose, again, win, back to the story.
+	_max_out()
+	main = await _load_stage(12)
+	_gs.kills = 7
+	main._set_paused(true)
+	main.menu._press("challenges")
+	main.menu._press("ch_daily")
+	await _frames(8)
+	main = current_scene
+	check(ch.daily_running() and not paused, "the button starts today's stage")
+	_gs.save_progress()
+	var cfg := ConfigFile.new()
+	cfg.load(_gs.save_path())
+	check(cfg.get_value("progress", "stage") == 12, "the save keeps the story stage")
+	await _until(func() -> bool:
+			if main.player.is_alive():
+				main.player.take_hit(999999, Vector2.ZERO)
+			return main.mode == main.GameMode.GAME_OVER, 400)
+	await _frames(150)
+	var runs: int = _gs.runs
+	await _tap("attack", 10)   # J: polled actions don't reach menus, so press the choice
+	main._end_choice(main._daily_end[0])
+	await _frames(8)
+	main = current_scene
+	check(ch.daily_running() and _gs.runs == runs, "once more, and no story run is counted")
+	_godmode = true
+	await _boss_fight_start(main, _gs.stage)
+	var level_xp: float = _gs.level + float(_gs.xp) / _gs.xp_needed()
+	await _win_boss(main)
+	_godmode = false
+	check(ch.dailies() == 1 and ch.streak() == 1 and ch.today_best() > 0.0, "the win is counted")
+	check(_gs.level + float(_gs.xp) / _gs.xp_needed() > level_xp + 0.4, "the first win gives XP")
+	main._end_choice("daily_back")
+	await _frames(8)
+	check(not ch.daily_running() and _gs.stage == 12 and _gs.kills == 7 and _gs.best_stage == 12, "the story goes on where it was")
+
+
+func _boss_fight_start(main: Node, stage: int) -> void:
+	var director: Node = main.director
+	var lay: Dictionary = _stage_data.layout(stage)
+	director._next_wave = lay.waves.size()
+	if not await _until(func() -> bool:
+			_kill_all(director)   # again and again: some leave little ones behind
+			return not director._in_arena, 600):
+		check(false, "the wave before the boss clears")
+	main.player.global_position = _on_ground(float(lay.boss_at) + 10.0)
+	main.player._iframes = 999.0
+	if not await _until(func() -> bool: return is_instance_valid(main.hud.boss), 600):
+		check(false, "boss appears")
+
+
+func _win_boss(main: Node) -> void:
+	var boss: Node = main.hud.boss
+	main.player._iframes = 999.0
+	for step in 900:
+		if not is_instance_valid(boss) or boss.ai == boss.AI.DEAD:
+			break
+		boss.take_hit(int(boss.max_hp) + 1, Vector2.ZERO, false)
+		await _frames(4)
+	if not await _until(func() -> bool: return main.hud._overlay_title != "", 900):
+		check(false, "beating the boss wins")
+	await _frames(100)
 
 
 ## Options screen: every setting stepped through, keys and buttons rebound,

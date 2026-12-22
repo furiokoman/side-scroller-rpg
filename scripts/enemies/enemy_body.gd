@@ -134,7 +134,7 @@ func make_elite(a: String) -> void:
 
 ## Movement speed with slow / elite affix.
 func spd() -> float:
-	var v: float = data.speed
+	var v: float = data.speed * StageData.mod("enemy_speed")
 	if slowed > 0.0:
 		v *= 0.55
 	if affix == "schnell":
@@ -163,6 +163,8 @@ func _ready() -> void:
 	collision_layer = 1 << 2
 	collision_mask = 1
 	max_hp = data.hp * level_mult
+	if not type_key in ["boss", "decoy"]:
+		max_hp *= StageData.mod("enemy_hp")
 	hp = max_hp
 	_poise_left = data.poise
 	var shape := CollisionShape2D.new()
@@ -191,7 +193,7 @@ func hurtbox_rect() -> Rect2:
 ## Level on the player's scale (shown at the HP bar, decides Wille der Wacht).
 ## Decoys show the boss's level so it doesn't give them away.
 func level() -> int:
-	return EnemyData.enemy_level(GameState.stage, elite, type_key in ["boss", "decoy"])
+	return EnemyData.enemy_level(GameState.power_stage(), elite, type_key in ["boss", "decoy"])
 
 
 func damage() -> int:
@@ -559,7 +561,7 @@ func _substitute() -> void:
 
 ## 0..1: how clever enemies play. Grows with the stage (and for elites).
 func smart() -> float:
-	return clampf(0.3 + 0.05 * GameState.stage, 0.3, 0.9) * (1.2 if elite else 1.0)
+	return clampf(0.3 + 0.05 * GameState.power_stage(), 0.3, 0.9) * (1.2 if elite else 1.0)
 
 
 func _smart_roll(base: float) -> bool:
@@ -628,7 +630,7 @@ func _flank_side() -> float:
 
 ## Only a few walkers swing at the same target at once; the rest wait.
 func _attack_slot_free() -> bool:
-	var limit := 2 + mini(GameState.stage / 4, 2)
+	var limit := 2 + mini(GameState.power_stage() / 4, 2)
 	var busy := 0
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e == self or not e is Enemy or e.net_puppet:

@@ -34,6 +34,7 @@ var _ending_due := false   # last boss just fell, the ending is about to open
 var tutorial: CanvasLayer   # scripts/ui/tutorial.gd
 var _pick_stage := 1      # game over: stage the next run starts at
 var _game_over_title := "GAME OVER"
+var _daily_end: Array = []   # daily stage over: [choice of the confirm button, the other one]
 var _coop_down := false   # knocked out in co-op, waiting for the wave to end
 var _wiping := false
 
@@ -52,6 +53,7 @@ func _ready() -> void:
 	player.global_position = Vector2(lay.start)
 	camera.global_position = player.global_position
 
+	Challenges.begin_stage(player, director)
 	player.hit_landed.connect(_on_hit_landed)
 	player.died.connect(_on_player_died)
 	director.wave_started.connect(_on_wave_started)
@@ -99,6 +101,9 @@ func _ready() -> void:
 		# (Not in co-op: the host's stage is everyone's stage.)
 		if Net.is_coop():
 			return
+		if Challenges.daily_running():
+			_leave_daily()
+			return
 		menu.close()
 		_freeze_world(false)
 		player.invulnerable = true
@@ -111,6 +116,11 @@ func _ready() -> void:
 	menu.wipe_pressed.connect(func() -> void:
 		GameState.reset()
 		_restart(false))
+	menu.daily_pressed.connect(_start_daily)
+	menu.stage_pressed.connect(func(stage: int) -> void:
+		Challenges.stop_daily()
+		GameState.show_title = false
+		_restart(false, stage))
 	menu.quick_restart_pressed.connect(func() -> void: _restart(false))
 	menu.save_replaced.connect(_on_save_replaced)
 	Gamepad.ui = self
@@ -154,6 +164,13 @@ func _on_start_pressed() -> void:
 
 ## Chapter card at the start of a stage (same for everyone in co-op).
 func _story_intro() -> void:
+	if Challenges.daily_running():
+		var d: Dictionary = StageData.daily
+		var rules := []
+		for rule: Dictionary in [ChallengeData.HARD[d.hard], ChallengeData.TWIST[d.twist]]:
+			rules.append("%s: %s" % [Lang.t(rule.name), Lang.t(rule.desc)])
+		hud.story(Lang.t("Tagesstage %s  ·  %s") % [ChallengeData.day_text(d.day), Lang.t(StageData.theme(GameState.stage).name)], rules + ["Lauf nach rechts →"], 9.0)
+		return
 	hud.story(StageData.chapter_title(GameState.stage), StageData.story_intro(GameState.stage) + [Lang.t("Lauf nach rechts →")], 9.0)
 
 
@@ -182,7 +199,7 @@ func _set_paused(on: bool) -> void:
 		menu.open("pause")
 		Sfx.play("pick", 1.0)
 	else:
-		if menu.screen not in ["pause", "controls", "coop", "chronicle", "save", "confirm_run", "options"]:
+		if menu.screen not in ["pause", "controls", "coop", "challenges", "chronicle", "save", "confirm_run", "options"]:
 			return
 		menu.close()
 		_freeze_world(false)
@@ -258,15 +275,17 @@ func _on_wave_started(index: int, total: int) -> void:
 
 ## Also called on a guest, so everyone reads it in their own language.
 func show_wave(index: int, total: int) -> void:
-	hud.banner(Lang.t("WELLE %d / %d") % [index, total], StageData.wave_line(GameState.stage, index - 1, total), 3.0)
+	var line := "" if Challenges.daily_running() else StageData.wave_line(GameState.stage, index - 1, total)
+	hud.banner(Lang.t("WELLE %d / %d") % [index, total], line, 3.0)
 
 
 func _on_wave_cleared(_index: int) -> void:
 	coop.host_event({"t": "wclear"})
 	_coop_revive()
 	_vacuum_orbs()
-	player.heal(WAVE_CLEAR_HEAL)
-	hud.banner("GESCHAFFT", Lang.t("+%d HP  ·  Weiter nach rechts →") % WAVE_CLEAR_HEAL)
+	var healed := int(WAVE_CLEAR_HEAL * StageData.mod("wave_heal"))
+	player.heal(healed)
+	hud.banner("GESCHAFFT", Lang.t("+%d HP  ·  Weiter nach rechts →") % healed if healed > 0 else "Weiter nach rechts →")
 	# Proficiency XP only saves on level-ups otherwise; don't lose a
 	# wave's worth of training when the browser tab is closed.
 	GameState.save_progress()
@@ -284,7 +303,7 @@ func _on_boss_warning() -> void:
 func _on_boss_spawned(boss: Enemy) -> void:
 	_set_mode(GameMode.PLAYING)
 	hud.boss = boss
-	hud.banner(Lang.t(boss.display_name).to_upper(), Lang.t(boss.title) + "  ·  " + StageData.boss_line(GameState.stage), 4.0)
+	hud.banner(Lang.t(boss.display_name).to_upper(), Lang.t(boss.title) + "  ·  " + Lang.t(boss.def.line), 4.0)
 	hud.boss_hint(String(boss.bars[0].get("hint", "")))
 	boss.bar_changed.connect(func(i: int) -> void:
 		var bar: Dictionary = boss.bars[i]
@@ -294,6 +313,8 @@ func _on_boss_spawned(boss: Enemy) -> void:
 
 func _on_boss_defeated() -> void:
 	_coop_revive()
+	var daily := Challenges.finish_daily() if Challenges.daily_running() else {}
+	var results := Challenges.finish_stage()
 	_set_mode(GameMode.VICTORY)
 	GameState.stats.bosses += 1
 	GameState.save_progress()
@@ -308,6 +329,10 @@ func _on_boss_defeated() -> void:
 	Engine.time_scale = 1.0
 	Sfx.play("victory", 1.0)
 	get_tree().call_group("watchfire", "light")
+	if not daily.is_empty():
+		_show_daily_won(daily)
+		return
+	_show_challenges(results)
 	if GameState.stage == EndingData.STAGE and not GameState.ending_seen:
 		_start_ending()
 		return
@@ -322,6 +347,68 @@ func _on_boss_defeated() -> void:
 		hud.overlay(Lang.t("STAGE %d GESCHAFFT!") % GameState.stage, story + Lang.t("  ·  Der Gastgeber startet die nächste Stage"), [])
 	else:
 		hud.overlay(Lang.t("STAGE %d GESCHAFFT!") % GameState.stage, sub, [["next", Lang.t("Nächste Stage") + _key("attack"), Color(0.4, 1.0, 0.6)]])
+
+
+## The stage's challenges under the victory screen, and the XP for new ones.
+func _show_challenges(results: Array) -> void:
+	var rows := []
+	var xp := 0
+	for r: Dictionary in results:
+		var gain := Challenges.reward(GameState.stage) if r.new else 0
+		xp += gain
+		rows.append([r.ok, r.name, r.desc, "+%d XP" % gain if gain > 0 else ""])
+	hud.overlay_rows = rows
+	if xp > 0:
+		_on_xp_collected(xp)
+
+
+## Daily stage won: time, days in a row, XP for the first win of the day.
+func _show_daily_won(r: Dictionary) -> void:
+	hud.overlay_rows = []
+	if int(r.xp) > 0:
+		_on_xp_collected(int(r.xp))
+	var parts := [Lang.t("Zeit %s") % ChallengeData.time_text(r.time)]
+	parts.append(Lang.t("Neue Bestzeit!") if r.record else Lang.t("Bestzeit %s") % ChallengeData.time_text(r.best))
+	if int(r.streak) > 1:
+		parts.append(Lang.t("%d Tage in Folge") % r.streak)
+	if int(r.xp) > 0:
+		parts.append("+%d XP" % r.xp)
+	_daily_end = ["daily_back", "daily_again"]
+	hud.overlay("TAGESSTAGE GESCHAFFT!", "  ·  ".join(parts), _daily_buttons())
+
+
+## Daily stage over: back to the story or once more. The first button is the
+## one J / the controller's confirm button presses.
+func _daily_buttons() -> Array:
+	var labels := {"daily_back": ["Zur Story", Color(0.6, 0.8, 1.0)], "daily_again": ["Nochmal", Color(0.4, 1.0, 0.6)]}
+	var other := ""
+	if Gamepad.active:
+		other = "  (%s)" % Gamepad.command_label("back")
+	elif not GameInput.touch_ui():
+		other = "  (Esc)"
+	return [
+		[_daily_end[0], Lang.t(labels[_daily_end[0]][0]) + _key("attack"), labels[_daily_end[0]][1]],
+		[_daily_end[1], Lang.t(labels[_daily_end[1]][0]) + other, labels[_daily_end[1]][1]],
+	]
+
+
+## Starts today's random stage (from the challenge screen, or once more).
+func _start_daily() -> void:
+	if not Challenges.start_daily():
+		return
+	GameState.show_title = false
+	_reload()
+
+
+func _leave_daily() -> void:
+	Challenges.stop_daily()
+	_reload()
+
+
+func _reload() -> void:
+	Engine.time_scale = 1.0
+	get_tree().paused = false
+	get_tree().reload_current_scene()
 
 
 ## Stage 20 beaten for the first time: a moment to see the boss fall, then
@@ -356,7 +443,7 @@ func _show_demo_end() -> void:
 	var buttons := []
 	if Demo.STORE_URL != "":
 		buttons.append(["store", Lang.t("Zur Vollversion") + ("  (%s)" % Gamepad.command_label("alt") if Gamepad.active else ""), Color(1.0, 0.85, 0.35)])
-	buttons.append(["next", Lang.t("Weiterspielen") + _key("J"), Color(0.4, 1.0, 0.6)])
+	buttons.append(["next", Lang.t("Weiterspielen") + _key("attack"), Color(0.4, 1.0, 0.6)])
 	hud.overlay("DEMO GESCHAFFT!", "Die Vollversion: 25 Bosse, vier Verwandlungen und Koop. Dein Fortschritt kommt mit.", buttons)
 
 
@@ -369,6 +456,10 @@ func _on_player_died() -> void:
 	Music.stop(1.5)
 	Sfx.play("gameover", 1.0)
 	await get_tree().create_timer(0.8).timeout
+	if Challenges.daily_running():
+		_daily_end = ["daily_again", "daily_back"]
+		hud.overlay("GAME OVER", "Die Tagesstage bleibt bis Mitternacht  ·  Level und Skillbaum bleiben", _daily_buttons())
+		return
 	GameState.best_stage = maxi(GameState.best_stage, GameState.stage)
 	_pick_stage = GameState.stage
 	_game_over_title = "GAME OVER"
@@ -464,6 +555,7 @@ func coop_partner_lost() -> void:
 
 ## Host sends us to its stage.
 func join_stage(st: int) -> void:
+	Challenges.stop_daily()
 	GameState.stage = maxi(1, st)
 	GameState.show_title = false
 	Engine.time_scale = 1.0
@@ -591,6 +683,9 @@ func _close_tree() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
+		if not _daily_end.is_empty() and _mode_time > 1.5:
+			_end_choice(_daily_end[1])
+			return
 		_set_paused(true)
 		return
 	if event.is_action_pressed("mute"):
@@ -615,7 +710,7 @@ func _ask_new_run() -> void:
 
 ## Is a menu open, so the controller moves through it instead of playing?
 func pad_menu_open() -> bool:
-	return ending.is_open() or tree.is_open or menu.screen != "" or mode == GameMode.GAME_OVER
+	return ending.is_open() or tree.is_open or menu.screen != "" or mode == GameMode.GAME_OVER or not _daily_end.is_empty()
 
 
 ## Menu command from the controller (core/gamepad.gd). true = used here,
@@ -627,6 +722,9 @@ func pad_command(cmd: String) -> bool:
 		tree.pad_command(cmd)
 	elif menu.screen != "":
 		menu.pad_command(cmd)
+	elif not _daily_end.is_empty():
+		if _mode_time > 1.5:
+			_end_choice({"ok": _daily_end[0], "start": _daily_end[0], "back": _daily_end[1]}.get(cmd, ""))
 	elif mode == GameMode.GAME_OVER:
 		if _mode_time > 1.5:
 			_end_choice({"left": "pick_prev", "right": "pick_next", "ok": "pick_go", "start": "pick_go"}.get(cmd, ""))
@@ -662,8 +760,11 @@ func _end_screen_input(event: InputEvent) -> void:
 	var choice := ""
 	if tap.x >= 0.0:
 		choice = hud.button_at(tap)
-		if choice == "" and mode == GameMode.VICTORY and not Demo.is_last_stage(GameState.stage):
+		if choice == "" and mode == GameMode.VICTORY and not Demo.is_last_stage(GameState.stage) and not Challenges.daily_running():
 			choice = "next"   # stage clear: tapping anywhere goes on
+	elif Challenges.daily_running():
+		if not _daily_end.is_empty() and (event.is_action_pressed("attack") or event.is_action_pressed("jump")):
+			choice = _daily_end[0]
 	elif event.is_action_pressed("attack") or event.is_action_pressed("jump"):
 		choice = "next" if mode == GameMode.VICTORY else "pick_go"
 	elif mode == GameMode.GAME_OVER and event.is_action_pressed("move_left"):
@@ -675,6 +776,10 @@ func _end_screen_input(event: InputEvent) -> void:
 
 func _end_choice(choice: String) -> void:
 	match choice:
+		"daily_back":
+			_leave_daily()
+		"daily_again":
+			_start_daily()
 		"next":
 			if Net.is_guest() or _ending_due:
 				return   # guests: the host decides when the next stage starts
@@ -700,6 +805,9 @@ func _end_choice(choice: String) -> void:
 ## next_stage = stage cleared. Otherwise a new run from `start_stage`
 ## (-1 = the latest checkpoint).
 func _restart(next_stage: bool, start_stage := -1) -> void:
+	if Challenges.daily_running():
+		_start_daily()   # the same daily stage from its start
+		return
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	if next_stage:

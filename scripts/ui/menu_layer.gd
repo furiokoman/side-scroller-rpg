@@ -23,8 +23,12 @@ signal save_replaced
 signal tutorial_pressed
 signal coop_host_pressed
 signal coop_leave_pressed
+## Challenge screen: today's random stage / a story stage from its start.
+signal daily_pressed
+signal stage_pressed(stage: int)
 signal screen_changed(which: String)
 
+const ChallengeScreen := preload("res://scripts/ui/challenge_screen.gd")
 const TouchControls := preload("res://scripts/ui/touch_controls.gd")
 const Chronicle := preload("res://scripts/ui/chronicle.gd")
 const SaveTransfer := preload("res://scripts/ui/save_transfer.gd")
@@ -34,6 +38,8 @@ var screen := "":          # "", "title", "pause", "controls", "coop", "chronicl
 	set(value):
 		screen = value
 		screen_changed.emit(value)
+var _challenges := ChallengeScreen.new(self)
+var _challenges_from := "title"
 var _chronicle := Chronicle.new()
 var _coop_from := "title"   # where the coop screen was opened from
 var _save_from := "title"   # where the save screen was opened from
@@ -72,6 +78,9 @@ func _ready() -> void:
 func open(which: String) -> void:
 	if which == "coop" and screen != "coop":
 		_coop_from = screen if screen != "" else "title"
+	if which == "challenges" and screen != "challenges":
+		_challenges_from = screen if screen != "" else "title"
+		_challenges.opened()
 	if which == "save" and screen != "save":
 		_save_from = screen
 		_transfer.reset()
@@ -80,7 +89,7 @@ func open(which: String) -> void:
 		_report_i = 0
 	screen = which
 	_t = 0.0
-	_focus = {"title": "start", "pause": "resume", "controls": "controls_back", "coop": "coop_go",
+	_focus = {"title": "start", "pause": "resume", "controls": "controls_back", "challenges": "ch_daily", "coop": "coop_go",
 		"save": "save_copy", "confirm_run": "confirm_no", "chronicle": "chronicle_back", "reports": "reports_back"}.get(which, "")
 
 
@@ -132,6 +141,10 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				_press("coop")
 				return
+			if event is InputEventKey and event.pressed and event.physical_keycode == KEY_H:
+				get_viewport().set_input_as_handled()
+				_press("challenges")
+				return
 			var go: bool = tap_pos.x >= 0.0 or event.is_action_pressed("attack") or event.is_action_pressed("jump") \
 				or (event is InputEventKey and event.pressed and event.physical_keycode == KEY_ENTER)
 			if go:
@@ -163,6 +176,16 @@ func _input(event: InputEvent) -> void:
 						get_viewport().set_input_as_handled()
 						_press(id)
 						return
+		"challenges":
+			if _t < 0.2:
+				return
+			var id := _challenges.key_choice(event)
+			for b: String in _buttons:
+				if tap_pos.x >= 0.0 and _buttons[b].has_point(tap_pos):
+					id = b
+			if id != "":
+				get_viewport().set_input_as_handled()
+				_press(id)
 		"chronicle":
 			if event.is_action_pressed("pause"):
 				get_viewport().set_input_as_handled()
@@ -267,6 +290,8 @@ func pad_command(cmd: String) -> void:
 					_press("controls_back")
 				"coop":
 					_press("coop_back")
+				"challenges":
+					_press("ch_back")
 				"chronicle":
 					_press("chronicle_back")
 				"save", "confirm_run":
@@ -291,12 +316,17 @@ func _pad_focus() -> String:
 
 
 func _press(id: String) -> void:
-	if id == "coop" and Demo.on():
+	if id == "coop" and (Demo.on() or Challenges.daily_running()):
 		return   # co-op is part of the full version
 	Sfx.play("pick", 1.0)
+	if id.begins_with("ch_"):
+		_challenges.press(id)
+		return
 	if _transfer.press(id):
 		return
 	match id:
+		"challenges":
+			open("challenges")
 		"start":
 			start_pressed.emit()
 		"resume":
@@ -429,6 +459,8 @@ func _on_draw() -> void:
 		_draw_controls(vp)
 	elif screen == "coop":
 		_draw_coop(vp)
+	elif screen == "challenges":
+		_challenges.draw(_canvas, vp)
 	elif screen == "chronicle":
 		_chronicle.draw(self, _canvas, vp)
 	elif screen == "save":
@@ -483,16 +515,18 @@ func _draw_title(vp: Vector2) -> void:
 		]
 	for k in lines.size():
 		_text(Vector2(vp.x * 0.5, vp.y * 0.81 + k * 26), lines[k], 18, Color(0.85, 0.85, 0.95, 0.85), 4)
-	# Online co-op
+	# Online co-op and challenges
 	var cw := 300.0
 	_button("language", Rect2(16, 16, 190, 40), Lang.button_label(), Color(0.85, 0.85, 1.0))
 	var ow := 190.0
-	var bx := vp.x * 0.5 - (cw + 12.0 + ow) * 0.5
-	if Demo.on():   # no co-op: only the options, in the middle
-		bx = vp.x * 0.5 - ow * 0.5 - cw - 12.0
-	else:
+	var wide := cw + 12.0
+	var bx := vp.x * 0.5 - (wide * (1.0 if Demo.on() else 2.0) + ow) * 0.5
+	_button("challenges", Rect2(bx, vp.y * 0.66, cw, 48), Lang.t("Herausforderungen") + ("" if touch or Gamepad.active else " (H)"), Color(1.0, 0.85, 0.35))
+	bx += wide
+	if not Demo.on():   # no co-op in the demo
 		_button("coop", Rect2(bx, vp.y * 0.66, cw, 48), Lang.t("Mit Freunden spielen") + ("" if touch or Gamepad.active else " (C)"), Color(0.5, 0.8, 1.0))
-	_button("options", Rect2(bx + cw + 12.0, vp.y * 0.66, ow, 48), Lang.t("Optionen") + ("" if touch or Gamepad.active else " (O)"), Color(0.85, 0.85, 1.0))
+		bx += wide
+	_button("options", Rect2(bx, vp.y * 0.66, ow, 48), Lang.t("Optionen") + ("" if touch or Gamepad.active else " (O)"), Color(0.85, 0.85, 1.0))
 	_save_button(16.0)
 	if SaveFile.restored:
 		_text(Vector2(vp.x * 0.5, 34.0), "Der Spielstand war beschädigt. Die letzte Sicherung ist geladen.", 17, Color(1.0, 0.8, 0.45), 4)
@@ -511,19 +545,22 @@ func _save_button(x: float) -> void:
 
 func _draw_confirm_run(vp: Vector2) -> void:
 	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.01, 0.01, 0.03, 0.85))
+	var daily := Challenges.daily_running()
 	var y := vp.y * 0.36
-	_text(Vector2(vp.x * 0.5, y), "NEUEN RUN STARTEN?", 44, Color(1, 0.85, 0.4), 10)
-	_text(Vector2(vp.x * 0.5, y + 44.0), Lang.t("Stage %d endet hier, los geht es wieder ab Stage %d. Level und Skillbaum bleiben.") % [GameState.stage, GameState.checkpoint()], 20, Color.WHITE, 4)
+	_text(Vector2(vp.x * 0.5, y), "TAGESSTAGE NEU STARTEN?" if daily else "NEUEN RUN STARTEN?", 44, Color(1, 0.85, 0.4), 10)
+	_text(Vector2(vp.x * 0.5, y + 44.0), "Sie beginnt wieder ganz von vorne." if daily else Lang.t("Stage %d endet hier, los geht es wieder ab Stage %d. Level und Skillbaum bleiben.") % [GameState.stage, GameState.checkpoint()], 20, Color.WHITE, 4)
 	var keys := not GameInput.touch_ui() and not Gamepad.active
 	var bw := 260.0
 	_button("confirm_no", Rect2(vp.x * 0.5 - bw - 8.0, y + 84.0, bw, 54), Lang.t("Weiterspielen") + ("  (%s)" % "Esc" if keys else ""), Color(0.4, 1.0, 0.6))
-	_button("confirm_yes", Rect2(vp.x * 0.5 + 8.0, y + 84.0, bw, 54), Lang.t("Neuer Run") + ("  (%s)" % "Enter" if keys else ""), Color(1.0, 0.45, 0.4))
+	_button("confirm_yes", Rect2(vp.x * 0.5 + 8.0, y + 84.0, bw, 54), Lang.t("Nochmal" if daily else "Neuer Run") + ("  (%s)" % "Enter" if keys else ""), Color(1.0, 0.45, 0.4))
 
 
 func _draw_pause(vp: Vector2) -> void:
 	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.01, 0.01, 0.03, 0.85))
+	var daily := Challenges.daily_running()
 	_text(Vector2(vp.x * 0.5, 56), "PAUSE", 48, Color(1, 0.85, 0.4), 10)
-	_text(Vector2(vp.x * 0.5, 88), Lang.t("Stage %d  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d") % [GameState.stage, GameState.level, GameState.runs, GameState.best_stage], 20, Color.WHITE, 4)
+	var where := Lang.t("Tagesstage") if daily else Lang.t("Stage %d") % GameState.stage
+	_text(Vector2(vp.x * 0.5, 88), where + Lang.t("  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d") % [GameState.level, GameState.runs, GameState.best_stage], 20, Color.WHITE, 4)
 
 	# Build overview: path levels
 	var x := vp.x * 0.5 - 300.0
@@ -562,18 +599,20 @@ func _draw_pause(vp: Vector2) -> void:
 	var bw := 150.0
 	var gap := 12.0
 	var by := clampf(list_top + list_h + 24.0, minf(y + 190.0, vp.y - 130.0), vp.y - 130.0)
-	var bn := 4.0 if Demo.on() else 5.0   # the demo has no co-op button
+	var with_coop := not Demo.on() and not daily   # neither has co-op
+	var bn := 5.0 if with_coop else 4.0
 	var bx0 := vp.x * 0.5 - (bw * bn + gap * (bn - 1.0)) * 0.5
 	var tree_label := Lang.t("Skillbaum") + (" (%d)" % GameState.skill_points if GameState.skill_points > 0 else "")
 	_button("resume", Rect2(bx0, by, bw, 54), "Weiter", Color(0.4, 1.0, 0.6))
 	_button("tree", Rect2(bx0 + (bw + gap), by, bw, 54), tree_label, Color(1.0, 0.85, 0.35))
-	_button("restart", Rect2(bx0 + (bw + gap) * 2.0, by, bw, 54), "Neuer Run", Color(1.0, 0.45, 0.4))
+	_button("restart", Rect2(bx0 + (bw + gap) * 2.0, by, bw, 54), "Zur Story" if daily else "Neuer Run", Color(1.0, 0.45, 0.4))
 	_button("sound", Rect2(bx0 + (bw + gap) * 3.0, by, bw, 54), "Ton: aus" if Sfx.muted else "Ton: an", Color(0.6, 0.8, 1.0))
-	if not Demo.on():
+	if with_coop:
 		_button("coop", Rect2(bx0 + (bw + gap) * 4.0, by, bw, 54), Lang.t("Koop") + (" ✓" if Net.is_coop() else ""), Color(0.5, 0.8, 1.0))
-	_button("controls", Rect2(vp.x * 0.5 - 312.0, by + 66.0, 200, 40), "Steuerung", Color(0.85, 0.85, 1.0))
-	_button("options", Rect2(vp.x * 0.5 - 100.0, by + 66.0, 200, 40), "Optionen", Color(0.85, 0.85, 1.0))
-	_button("chronicle", Rect2(vp.x * 0.5 + 112.0, by + 66.0, 200, 40), "Chronik", Color(0.7, 0.85, 1.0))
+	_button("controls", Rect2(vp.x * 0.5 - 418.0, by + 66.0, 200, 40), "Steuerung", Color(0.85, 0.85, 1.0))
+	_button("options", Rect2(vp.x * 0.5 - 206.0, by + 66.0, 200, 40), "Optionen", Color(0.85, 0.85, 1.0))
+	_button("challenges", Rect2(vp.x * 0.5 + 6.0, by + 66.0, 200, 40), "Herausforderungen", Color(1.0, 0.85, 0.35))
+	_button("chronicle", Rect2(vp.x * 0.5 + 218.0, by + 66.0, 200, 40), "Chronik", Color(0.7, 0.85, 1.0))
 	# Version (bottom left) so players can compare builds.
 	var ver := Updater.version_text()
 	var vw := ThemeDB.fallback_font.get_string_size(ver, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
