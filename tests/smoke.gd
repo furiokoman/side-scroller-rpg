@@ -236,6 +236,8 @@ func _demo() -> void:
 	main.menu._press("coop")
 	check(main.menu.screen == "title", "demo: no co-op")
 	await _pad(JOY_BUTTON_DPAD_DOWN)
+	check(main.menu._focus == "options", "demo: the only other button is the options")
+	await _pad(JOY_BUTTON_DPAD_UP)
 	await _pad(JOY_BUTTON_A)
 	check(main.menu.screen == "", "demo: the controller starts the game")
 	main._set_paused(true)
