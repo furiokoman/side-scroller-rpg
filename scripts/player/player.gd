@@ -53,7 +53,9 @@ func _draw() -> void:
 		draw_rect(Rect2(-20, -106, hpw, 4), Color(0.4, 1.0, 0.5))
 	var f := facing
 	# Blink while invulnerable after a hit.
-	if _iframes > 0.0 and state != State.HURT and int(_iframes * 20.0) % 2 == 0:
+	var blinking: bool = _iframes > 0.0 and state != State.HURT
+	self_modulate.a = 0.55 if blinking and Settings.reduce_flashes else 1.0
+	if blinking and not Settings.reduce_flashes and int(_iframes * 20.0) % 2 == 0:
 		return
 
 	var path := puppet_path if puppet else GameState.dominant_path()
@@ -63,7 +65,7 @@ func _draw() -> void:
 	var modes: Array = skills.modes if skills else []
 	var powering: bool = skills != null and skills.powering_up()
 	var ssj: int = skills.ssj_stage if (skills and "super_saiyan" in modes) else 0
-	if powering and int(_anim * 14.0) % 2 == 0:
+	if powering and (Settings.reduce_flashes or int(_anim * 14.0) % 2 == 0):
 		ssj = skills.powerup_target
 	var ssj_lvl := puppet_ssj_lvl if puppet else GameState.prof_level("super_saiyan")
 
@@ -268,6 +270,8 @@ func _draw_ssj_sparks(stage: int, lvl: int) -> void:
 	var rate := MasteryData.ssj_spark_rate(lvl) * (1.0 + 0.8 * (stage - 1))
 	var size := MasteryData.ssj_spark_size(lvl) * (1.0 + 0.2 * (stage - 1))
 	# Expected sparks this frame (redrawn every physics frame, ~60/s).
+	if Settings.reduce_flashes:
+		rate *= 0.25
 	var n := int(rate / 20.0) + (1 if randf() < fmod(rate / 20.0, 1.0) else 0)
 	var spread := 30.0 * MasteryData.ssj_aura_scale(lvl)
 	for i in n:

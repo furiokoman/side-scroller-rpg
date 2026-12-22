@@ -87,7 +87,7 @@ func _draw_rings(h: float, a: float, start: float) -> void:
 func _draw_lightning(h: float, a: float, start: float) -> void:
 	var seg := maxf(70.0, h * 0.6)
 	var n := mini(int((length - start) / seg), 120)
-	var frame := int(_anim * 20.0)
+	var frame := int(_anim * (3.0 if Settings.reduce_flashes else 20.0))
 	for side in [-1.0, 1.0]:
 		var prev := Vector2(facing * start, side * h * 0.7)
 		for i in range(1, n + 1):

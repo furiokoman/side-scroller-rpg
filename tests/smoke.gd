@@ -50,7 +50,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _demo]
+	var units: Array[Callable] = [_fresh_player, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _demo, _options]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -387,6 +387,110 @@ func _controller() -> void:
 	Input.parse_input_event(key)
 	await _frames(2)
 	check(not pad.active, "a key switches back to the keyboard")
+
+
+## Options screen: every setting stepped through, keys and buttons rebound,
+## everything saved and loaded again.
+func _options() -> void:
+	print("SMOKE options")
+	var st: Node = root.get_node("Settings")
+	var inp: Node = root.get_node("GameInput")
+	var pad: Node = root.get_node("Gamepad")
+	_gs.show_title = true
+	var main := await _load_stage(1, false)
+	await _frames(20)
+	await _key(KEY_O)
+	var opt: RefCounted = main.menu.options
+	check(main.menu.screen == "options", "O opens the options from the title")
+	await _frames(20)
+	for tab: Array in opt._tabs():
+		opt._open_tab(tab[0])
+		await _frames(3)
+		_check_reach(pad, opt.selectable(), "options " + tab[0])
+		for row: Array in opt._rows():
+			var before: int = opt._index(row)
+			opt._press("row:" + row[0])
+			await _frames(2)
+			check(opt._index(row) != before, "%s changes" % row[0])
+			for i in row[3].size() - 1:
+				opt._press("row:" + row[0])
+				await _frames(2)
+			check(opt._index(row) == before, "%s comes around again" % row[0])
+	# Volume by keyboard.
+	opt._open_tab("sound")
+	await _frames(3)
+	await _key(KEY_LEFT)
+	check(is_equal_approx(st.volume_master, 0.9), "left turns the volume down")
+	check(AudioServer.get_bus_volume_db(0) < -1.0, "the volume reaches the audio bus")
+	# A key: Y on the attack, then K, which belongs to a skill.
+	opt._open_tab("keys")
+	await _frames(3)
+	opt._press("key:attack:0")
+	await _key(KEY_Y)
+	check(inp.keys.attack == [KEY_Y] and opt.capturing.is_empty(), "attack is on Y")
+	opt._press("key:attack:0")
+	await _key(KEY_K)
+	check(inp.keys.attack == [KEY_K] and inp.keys.skill_1 == [KEY_Y], "a used key is swapped")
+	opt._press("key:attack:0")
+	await _key(KEY_ESCAPE)
+	check(main.menu.screen == "options" and inp.keys.attack == [KEY_K], "Esc cancels")
+	# A controller button.
+	await _pad(JOY_BUTTON_DPAD_DOWN)
+	await _frames(3)
+	opt._press("key:jump:0")
+	await _pad(JOY_BUTTON_X)
+	check(pad.label("jump") == "X" and pad.label("attack") == "A", "controller buttons swap")
+	opt._press("key:jump:0")
+	await _pad(JOY_BUTTON_START)
+	check(opt.capturing.is_empty() and main.menu.screen == "options", "Start cancels")
+	# Saved and loaded; other sections of the file survive.
+	var cf := ConfigFile.new()
+	cf.load(st.SAVE_PATH)
+	cf.set_value("general", "language", "de")
+	cf.save(st.SAVE_PATH)
+	st.change("shake", 0.5)
+	inp.reset_keys()
+	pad.actions = pad.default_actions()
+	st.shake = 1.0
+	st._load()
+	inp._register()
+	check(is_equal_approx(st.shake, 0.5) and inp.keys.attack == [KEY_K] and pad.label("jump") == "X", "settings are loaded again")
+	cf.load(st.SAVE_PATH)
+	check(cf.get_value("general", "language", "") == "de", "saving keeps other sections")
+	# Holding the attack does the whole combo.
+	await _pad(JOY_BUTTON_B, 20)
+	check(main.menu.screen == "title", "B leads back to the title")
+	st.change("hold_combo", true)
+	main._on_start_pressed()
+	await _frames(20)
+	var reached := 0
+	_key_event(KEY_K, true)
+	for i in 90:
+		await _frames(1)
+		reached = maxi(reached, main.player._combo_index)
+	_key_event(KEY_K, false)
+	check(reached >= 2, "holding the attack plays the whole combo")
+	# Back to standard.
+	inp.reset_keys()
+	pad.actions = pad.default_actions()
+	for section: String in st.SAVED:
+		st.reset(st.SAVED[section])
+	check(st.shake == 1.0 and not st.hold_combo and inp.keys == inp.BINDINGS, "everything back to standard")
+
+
+func _key(code: int) -> void:
+	_key_event(code, true)
+	await _frames(3)
+	_key_event(code, false)
+	await _frames(3)
+
+
+func _key_event(code: int, down: bool) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = code as Key
+	e.keycode = code as Key
+	e.pressed = down
+	Input.parse_input_event(e)
 
 
 ## Can the controller get from the first rectangle to every other one?

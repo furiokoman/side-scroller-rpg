@@ -789,7 +789,7 @@ static func _ninja(b: Boss, f: float, breathe: float, white: bool, a: float) -> 
 	var skin := _c(Color(0.95, 0.85, 0.75), white, a)
 	var hair := _c(Color(0.08, 0.08, 0.12), white, a)
 	# Flicker while blinking
-	if b.ai == Enemy.AI.WINDUP and b._attack == "blink" and int(b._anim * 30.0) % 2 == 0:
+	if b.ai == Enemy.AI.WINDUP and b._attack == "blink" and int(b._anim * 30.0) % 2 == 0 and not Settings.reduce_flashes:
 		return
 	var flow := -f * (20.0 + absf(b.velocity.x) * 0.04)
 	# Long cloak with high collar

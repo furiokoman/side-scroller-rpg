@@ -5,7 +5,7 @@ extends CanvasLayer
 const TouchButton := preload("res://scripts/ui/touch_button.gd")
 
 ## action, label, radius, color, offset from the bottom-right corner.
-## Sized for the 480 px tall touch layout (see GameInput.TOUCH_VIEW_HEIGHT).
+## Sized for the 480 px tall touch layout (see Settings.TOUCH_BASE_SIZE).
 ## All buttons stay in the bottom ~200 px (the ground band), so they never
 ## cover the fighters.
 const RIGHT_BUTTONS := [
@@ -37,6 +37,9 @@ const LEFT_BUTTONS := [
 	["fly_down", "↓", 38.0, Color(0.6, 0.9, 1.0), Vector2(184, -198)],
 ]
 
+## Width of the LEFT_BUTTONS block with its margins.
+const LEFT_BLOCK_W := 276.0
+
 var _root: Control
 var _right: Array[Control] = []
 var _left: Array[Control] = []
@@ -57,6 +60,7 @@ func _ready() -> void:
 		release_all()
 		visible = GameInput.touch_ui())
 	get_viewport().size_changed.connect(_layout)
+	Settings.changed.connect(_layout)
 	_layout()
 
 
@@ -65,6 +69,7 @@ func _make(d: Array, slide: bool) -> Control:
 	b.action = d[0]
 	b.label = d[1]
 	b.radius = d[2]
+	b.set_meta("radius", d[2])
 	b.color = d[3]
 	b.slide_in = slide
 	b.side_moves = String(d[0]).begins_with("fly_")
@@ -75,6 +80,9 @@ func _make(d: Array, slide: bool) -> Control:
 
 func _layout() -> void:
 	var vp := get_viewport().get_visible_rect().size
+	_root.modulate.a = Settings.touch_opacity
+	for b in _right + _left:
+		b.set_radius(b.get_meta("radius") * Settings.touch_size)
 	for b in _right:
 		var off: Vector2 = b.get_meta("offset")
 		var base := Vector2(vp.x, 0.0 if off.y > 0.0 else vp.y)
@@ -82,6 +90,12 @@ func _layout() -> void:
 	for b in _left:
 		var off: Vector2 = b.get_meta("offset")
 		b.position = Vector2(0, vp.y) + off - b.size * 0.5
+	if Settings.touch_mirror:
+		for b in _right:
+			if b.get_meta("offset").y < 0.0:   # the row at the top stays
+				b.position.x = vp.x - b.position.x - b.size.x
+		for b in _left:   # moved over as a block: ← stays left of →
+			b.position.x += vp.x - LEFT_BLOCK_W
 
 
 ## Hides the buttons behind a menu. `visible` stays "touch is in use".
