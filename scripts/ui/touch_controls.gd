@@ -81,6 +81,11 @@ func _layout() -> void:
 		b.position = Vector2(0, vp.y) + off - b.size * 0.5
 
 
+## Hides the buttons behind a menu. `visible` stays "this is a touch device".
+func set_shown(on: bool) -> void:
+	_root.visible = on
+
+
 ## Lets go of every button (used when the game pauses).
 func release_all() -> void:
 	for b in _right + _left:

@@ -71,6 +71,11 @@ func _ready() -> void:
 		_set_paused(false)
 		_open_tree())
 	menu.start_pressed.connect(_on_start_pressed)
+	# Behind a menu the HUD, story card and touch buttons would only make it
+	# hard to read.
+	menu.screen_changed.connect(func(which: String) -> void:
+		hud.visible = which == ""
+		touch.set_shown(which == ""))
 	menu.resume_pressed.connect(func() -> void: _set_paused(false))
 	menu.restart_pressed.connect(func() -> void:
 		# Pause menu "Neuer Run": same stage picker as after a death.
