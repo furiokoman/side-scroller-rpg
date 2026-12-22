@@ -66,7 +66,7 @@ func _think(delta: float) -> void:
 
 func _draw() -> void:
 	var pal := _palette()
-	var white := _flash > 0.0
+	var white := _flash > 0.0 and not Settings.reduce_flashes
 	var body: Color = Color.WHITE if white else pal.body
 	var accent: Color = Color.WHITE if white else pal.accent
 	var mask: Color = Color.WHITE if white else pal.mask

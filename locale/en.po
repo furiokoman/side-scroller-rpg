@@ -5,6 +5,326 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: options
+msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skillbaum"
+msgstr "%s/%s: Run  %s: Jump  %s: Dash  %s: Combo  %s: Sword/Fist  %s %s %s %s %s %s %s: Skills  %s: Dismiss clones  %s: Evolution  %s: Skill tree"
+
+#: options
+msgid "%s / %s / Klick zum Starten"
+msgstr "%s / %s / click to start"
+
+#: options
+msgid "Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
+msgstr "Run %s/%s  ·  Jump %s  ·  Dash %s  ·  Combo %s"
+
+#: options
+msgid "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skillbaum %s  ·  Pause Esc"
+msgstr "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skill tree %s  ·  Pause Esc"
+
+#: options
+msgid "Optionen"
+msgstr "Options"
+
+#: options
+msgid "OPTIONEN"
+msgstr "OPTIONS"
+
+#: options
+msgid "Zum Skill halten, mit %s / %s schräg"
+msgstr "Hold with a skill, add %s / %s = diagonal"
+
+#: options
+msgid "Knöpfe ändern"
+msgstr "Change buttons"
+
+#: options
+msgid "Tasten ändern"
+msgstr "Change keys"
+
+#: options
+msgid "Nach links"
+msgstr "Move left"
+
+#: options
+msgid "Nach rechts"
+msgstr "Move right"
+
+#: options
+msgid "Nach oben / zielen"
+msgstr "Up / aim"
+
+#: options
+msgid "Nach unten / fallen"
+msgstr "Down / drop"
+
+#: options
+msgid "Fusion 1"
+msgstr "Fusion 1"
+
+#: options
+msgid "Fusion 2"
+msgstr "Fusion 2"
+
+#: options
+msgid "Ton an / aus"
+msgstr "Sound on / off"
+
+#: options
+msgid "Allgemein"
+msgstr "General"
+
+#: options
+msgid "Knöpfe"
+msgstr "Buttons"
+
+#: options
+msgid "Tasten"
+msgstr "Keys"
+
+#: options
+msgid "Barrierefreiheit"
+msgstr "Accessibility"
+
+#: options
+msgid "Aus"
+msgstr "Off"
+
+#: options
+msgid "An"
+msgstr "On"
+
+#: options
+msgid "Vollbild"
+msgstr "Fullscreen"
+
+#: options
+msgid "Auch mit F11 oder Alt + Enter"
+msgstr "Also with F11 or Alt + Enter"
+
+#: options
+msgid "Browser: Esc beendet das Vollbild"
+msgstr "Browser: Esc leaves fullscreen"
+
+#: options
+msgid "Automatisch"
+msgstr "Automatic"
+
+#: options
+msgid "Auflösung"
+msgstr "Resolution"
+
+#: options
+msgid "Niedriger = schneller auf schwachen PCs"
+msgstr "Lower = faster on weak PCs"
+
+#: options
+msgid "Größe des Fensters"
+msgstr "Size of the window"
+
+#: options
+msgid "VSync"
+msgstr "VSync"
+
+#: options
+msgid "Verhindert Risse im Bild"
+msgstr "Prevents screen tearing"
+
+#: options
+msgid "Gesamt"
+msgstr "Overall"
+
+#: options
+msgid "Lautstärke von allem"
+msgstr "Volume of everything"
+
+#: options
+msgid "Musik"
+msgstr "Music"
+
+#: options
+msgid "Effekte"
+msgstr "Effects"
+
+#: options
+msgid "Schläge, Skills, Menüs"
+msgstr "Hits, skills, menus"
+
+#: options
+msgid "Stumm"
+msgstr "Mute"
+
+#: options
+msgid "Alles aus"
+msgstr "Everything off"
+
+#: options
+msgid "Größe"
+msgstr "Size"
+
+#: options
+msgid "Wie groß die Knöpfe sind"
+msgstr "How big the buttons are"
+
+#: options
+msgid "Klein"
+msgstr "Small"
+
+#: options
+msgid "Normal"
+msgstr "Normal"
+
+#: options
+msgid "Groß"
+msgstr "Large"
+
+#: options
+msgid "Sehr groß"
+msgstr "Very large"
+
+#: options
+msgid "Sichtbarkeit"
+msgstr "Visibility"
+
+#: options
+msgid "Wie deutlich die Knöpfe zu sehen sind"
+msgstr "How clearly the buttons show"
+
+#: options
+msgid "Seiten tauschen"
+msgstr "Swap sides"
+
+#: options
+msgid "Laufen rechts, angreifen links"
+msgstr "Run on the right, attack on the left"
+
+#: options
+msgid "Farbenblind-Modus"
+msgstr "Color blind mode"
+
+#: options
+msgid "Verschiebt Farben, die schwer zu unterscheiden sind"
+msgstr "Shifts colors that are hard to tell apart"
+
+#: options
+msgid "Rotschwäche"
+msgstr "Red weakness"
+
+#: options
+msgid "Grünschwäche"
+msgstr "Green weakness"
+
+#: options
+msgid "Blauschwäche"
+msgstr "Blue weakness"
+
+#: options
+msgid "Schriftgröße"
+msgstr "Text size"
+
+#: options
+msgid "Texte, Menüs und Anzeigen"
+msgstr "Texts, menus and bars"
+
+#: options
+msgid "Bildschirm-Wackeln"
+msgstr "Screen shake"
+
+#: options
+msgid "Bei harten Treffern und Explosionen"
+msgstr "On hard hits and explosions"
+
+#: options
+msgid "Wenig"
+msgstr "A little"
+
+#: options
+msgid "Weniger Blitzen"
+msgstr "Less flashing"
+
+#: options
+msgid "Kein Aufblitzen und Flackern bei Treffern"
+msgstr "No flashing and flickering on hits"
+
+#: options
+msgid "Dunkler Hintergrund"
+msgstr "Dark background"
+
+#: options
+msgid "Figuren und Schüsse heben sich besser ab"
+msgstr "Characters and shots stand out more"
+
+#: options
+msgid "Kombo durch Halten"
+msgstr "Hold for combo"
+
+#: options
+msgid "Angriff halten statt immer wieder drücken"
+msgstr "Hold attack instead of tapping it"
+
+#: options
+msgid "Texte länger zeigen"
+msgstr "Show texts longer"
+
+#: options
+msgid "Story und Hinweise bleiben fast doppelt so lang"
+msgstr "Story and hints stay almost twice as long"
+
+#: options
+msgid "Vibration"
+msgstr "Vibration"
+
+#: options
+msgid "Handy und Controller"
+msgstr "Phone and controller"
+
+#: options
+msgid "Noch unbekannt"
+msgstr "Still unknown"
+
+#: options
+msgid "Skill %s"
+msgstr "Skill %s"
+
+#: options
+msgid "Standard wiederhergestellt"
+msgstr "Defaults restored"
+
+#: options
+msgid "Diese Taste geht nicht, nimm eine andere"
+msgstr "This key doesn't work, pick another one"
+
+#: options
+msgid "%s liegt jetzt auf %s"
+msgstr "%s is now on %s"
+
+#: options
+msgid ", %s auf %s"
+msgstr ", %s on %s"
+
+#: options
+msgid "Knopf wählen und den neuen drücken. %s und %s bleiben fest."
+msgstr "Select one and press the new button. %s and %s stay fixed."
+
+#: options
+msgid "Taste anklicken und die neue drücken. Esc bleibt Pause."
+msgstr "Click a key and press the new one. Esc stays pause."
+
+#: options
+msgid "Standard"
+msgstr "Defaults"
+
+#: options
+msgid "Drück den neuen Knopf"
+msgstr "Press the new button"
+
+#: options
+msgid "Drück die neue Taste"
+msgstr "Press the new key"
+
+#: options
+msgid "%s = abbrechen"
+msgstr "%s = cancel"
+
 #: data/boss_data.gd
 msgid "Vael"
 msgstr "Vael"
@@ -4134,12 +4454,100 @@ msgid "Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skil
 msgstr "Stick: Run  %s: Jump  %s: Dash  %s: Combo  %s: Evolution  %s: Skill tree  %s: Pause, all buttons under Controls"
 
 #: scripts/ui/hud.gd
-msgid "A/D: Laufen  Leertaste: Springen  Shift: Dash  J: Kombo  Q: Schwert/Faust  K L I O P N M: Skills  X: Klone weg  U: Evolution  Tab: Skillbaum"
-msgstr "A/D: Run  Space: Jump  Shift: Dash  J: Combo  Q: Sword/Fist  K L I O P N M: Skills  X: Dismiss clones  U: Evolution  Tab: Skill tree"
-
-#: scripts/ui/hud.gd
 msgid "Bitte Handy quer halten"
 msgstr "Please turn your phone sideways"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code kopiert. Auf dem anderen Gerät „Code einfügen“ drücken."
+msgstr "Code copied. Press “Paste code” on the other device."
+
+#: scripts/ui/save_transfer.gd
+msgid "Im Koop geht das nicht. Bitte erst den Koop verlassen."
+msgstr "Not possible in co-op. Please leave co-op first."
+
+#: scripts/ui/save_transfer.gd
+msgid "Der alte Stand ließ sich nicht sichern, deshalb wurde nichts geändert."
+msgstr "The old save could not be backed up, so nothing was changed."
+
+#: scripts/ui/save_transfer.gd
+msgid "Die Zwischenablage ist leer. Erst auf dem anderen Gerät den Code kopieren."
+msgstr "The clipboard is empty. Copy the code on the other device first."
+
+#: scripts/ui/save_transfer.gd
+msgid "Diesen Code auf dem anderen Gerät einfügen:"
+msgstr "Paste this code on the other device:"
+
+#: scripts/ui/save_transfer.gd
+msgid "Kopieren"
+msgstr "Copy"
+
+#: scripts/ui/save_transfer.gd
+msgid "Kopiert"
+msgstr "Copied"
+
+#: scripts/ui/save_transfer.gd
+msgid "Teilen"
+msgstr "Share"
+
+#: scripts/ui/save_transfer.gd
+msgid "Fertig"
+msgstr "Done"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code vom anderen Gerät hier einfügen:"
+msgstr "Paste the code from the other device here:"
+
+#: scripts/ui/save_transfer.gd
+msgid "Abbrechen"
+msgstr "Cancel"
+
+#: scripts/ui/save_transfer.gd
+msgid "SPIELSTAND"
+msgstr "SAVE"
+
+#: scripts/ui/save_transfer.gd
+msgid "Diesen Spielstand übernehmen?"
+msgstr "Use this save?"
+
+#: scripts/ui/save_transfer.gd
+msgid "Aus dem Code:"
+msgstr "From the code:"
+
+#: scripts/ui/save_transfer.gd
+msgid "Hier bisher:"
+msgstr "Here so far:"
+
+#: scripts/ui/save_transfer.gd
+msgid "Der bisherige Stand wird ersetzt. Das lässt sich hier rückgängig machen."
+msgstr "The current save will be replaced. You can undo this here."
+
+#: scripts/ui/save_transfer.gd
+msgid "Übernehmen"
+msgstr "Use it"
+
+#: scripts/ui/save_transfer.gd
+msgid "Am PC und am Handy weiterspielen: hier den Code kopieren,"
+msgstr "Keep playing on PC and phone: copy the code here,"
+
+#: scripts/ui/save_transfer.gd
+msgid "dir selbst schicken und auf dem anderen Gerät einfügen."
+msgstr "send it to yourself and paste it on the other device."
+
+#: scripts/ui/save_transfer.gd
+msgid "Code kopieren"
+msgstr "Copy code"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code einfügen"
+msgstr "Paste code"
+
+#: scripts/ui/save_transfer.gd
+msgid "Rückgängig"
+msgstr "Undo"
+
+#: scripts/ui/save_transfer.gd
+msgid "Level %d  ·  Stage %d  ·  Rekord: Stage %d  ·  Run %d"
+msgstr "Level %d  ·  Stage %d  ·  Record: Stage %d  ·  Run %d"
 
 #: scripts/ui/menu_layer.gd
 msgid "WARDENS OF AUREM"
@@ -4158,20 +4566,8 @@ msgid "Tippen zum Starten (Vollbild)"
 msgstr "Tap to start (full screen)"
 
 #: scripts/ui/menu_layer.gd
-msgid "J / Leertaste / Klick zum Starten"
-msgstr "J / Space / click to start"
-
-#: scripts/ui/menu_layer.gd
 msgid "%s zum Starten"
 msgstr "%s to start"
-
-#: scripts/ui/menu_layer.gd
-msgid "Laufen A/D  ·  Springen Leertaste  ·  Dash Shift  ·  Kombo J"
-msgstr "Run A/D  ·  Jump Space  ·  Dash Shift  ·  Combo J"
-
-#: scripts/ui/menu_layer.gd
-msgid "Skills K L I O P  ·  Evolution U  ·  Skillbaum Tab  ·  Pause Esc"
-msgstr "Skills K L I O P  ·  Evolution U  ·  Skill tree Tab  ·  Pause Esc"
 
 #: scripts/ui/menu_layer.gd
 msgid "Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U"
@@ -4338,10 +4734,6 @@ msgid "Zum Skill halten, auch schräg"
 msgstr "Hold with a skill, also diagonally"
 
 #: scripts/ui/menu_layer.gd
-msgid "Zum Skill halten, mit A / D schräg"
-msgstr "Hold with a skill, add A / D = diagonal"
-
-#: scripts/ui/menu_layer.gd
 msgid "AUF"
 msgstr "CLEAR"
 
@@ -4388,10 +4780,6 @@ msgstr "Sound"
 #: scripts/ui/menu_layer.gd
 msgid "An und aus"
 msgstr "On and off"
-
-#: scripts/ui/menu_layer.gd
-msgid "Sofort, ab dem letzten Checkpoint"
-msgstr "At once, from the last checkpoint"
 
 #: scripts/ui/menu_layer.gd
 msgid "STEUERUNG"
@@ -4721,6 +5109,38 @@ msgstr "Up onto the decks!"
 msgid "Wachfeuer entzündet"
 msgstr "Watchfire lit"
 
+#: scripts/core/game_state.gd
+msgid "Darin steckt kein vollständiger Spielstand-Code."
+msgstr "There is no complete save code in it."
+
+#: scripts/core/game_state.gd
+msgid "Der Code kommt aus einer neueren Version. Bitte erst das Spiel aktualisieren."
+msgstr "This code comes from a newer version. Please update the game first."
+
+#: scripts/core/game_state.gd
+msgid "Mit diesem Code stimmt etwas nicht."
+msgstr "Something is wrong with this code."
+
+#: scripts/ui/menu_layer.gd
+msgid "Der Spielstand war beschädigt. Die letzte Sicherung ist geladen."
+msgstr "The save was damaged. The last backup has been loaded."
+
+#: scripts/ui/menu_layer.gd
+msgid "Spielstand mitnehmen"
+msgstr "Transfer save"
+
+#: scripts/ui/menu_layer.gd
+msgid "NEUEN RUN STARTEN?"
+msgstr "START A NEW RUN?"
+
+#: scripts/ui/menu_layer.gd
+msgid "Stage %d endet hier, los geht es wieder ab Stage %d. Level und Skillbaum bleiben."
+msgstr "Stage %d ends here, you start again from Stage %d. Level and skill tree stay."
+
+#: scripts/ui/menu_layer.gd
+msgid "Ab dem letzten Checkpoint, fragt vorher nach"
+msgstr "From the last checkpoint, asks first"
+
 #: scripts/core/crash_log.gd
 msgid "Spiel abgestürzt"
 msgstr "Game crashed"
@@ -4788,10 +5208,6 @@ msgstr "No error reports"
 #: scripts/ui/menu_layer.gd
 msgid "Kopiert ✓"
 msgstr "Copied ✓"
-
-#: scripts/ui/menu_layer.gd
-msgid "Kopieren"
-msgstr "Copy"
 
 #: scripts/ui/menu_layer.gd
 msgid "Löschen"

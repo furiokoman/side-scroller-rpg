@@ -66,7 +66,7 @@ func shake(strength: float) -> void:
 	if quiet > 0:
 		return
 	if camera and camera.has_method("add_shake"):
-		camera.add_shake(strength)
+		camera.add_shake(strength * Settings.shake)
 
 
 func damage_number(pos: Vector2, amount: int, crit := false, color := Color.WHITE) -> void:

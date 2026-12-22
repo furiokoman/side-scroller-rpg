@@ -29,8 +29,8 @@ func draw(menu: CanvasLayer, canvas: Control, vp: Vector2) -> void:
 
 	# Tabs
 	var n := last_act()
-	var tw := 200.0
 	var gap := 12.0
+	var tw := minf(200.0, (vp.x - 32.0 - gap * (n - 1)) / n)
 	var x := vp.x * 0.5 - (tw * n + gap * (n - 1)) * 0.5
 	for a in range(1, n + 1):
 		var on := a == act
@@ -46,6 +46,10 @@ func draw(menu: CanvasLayer, canvas: Control, vp: Vector2) -> void:
 	var top := 160.0
 	var rows := StoryData.memory_list(act)
 	var h := minf(ROW_H, (vp.y - 76.0 - top) / rows.size())
+	# Little room (options: bigger texts make the layout smaller): tighter rows.
+	var tight := h < 60.0
+	var up := 5.0 if tight else 12.0
+	var down := 11.0 if tight else 14.0
 	for i in rows.size():
 		var y := top + h * i
 		var has := GameState.memories.has(StoryData.memory_id(act, i))
@@ -53,8 +57,8 @@ func draw(menu: CanvasLayer, canvas: Control, vp: Vector2) -> void:
 		canvas.draw_rect(Rect2(left, y, 4, h - 6.0), Color(0.6, 0.85, 1.0, 0.9 if has else 0.2))
 		_crystal(canvas, Vector2(left + 34.0, y + (h - 6.0) * 0.5), has)
 		if has:
-			menu._fit_text(Vector2(left + 66.0, y + h * 0.5 - 12.0), rows[i][0], 17, w - 82.0, Color(1.0, 0.88, 0.55))
-			menu._fit_text(Vector2(left + 66.0, y + h * 0.5 + 14.0), rows[i][1], 21, w - 82.0, Color(0.94, 0.93, 1.0))
+			menu._fit_text(Vector2(left + 66.0, y + h * 0.5 - up), rows[i][0], 12 if tight else 17, w - 82.0, Color(1.0, 0.88, 0.55))
+			menu._fit_text(Vector2(left + 66.0, y + h * 0.5 + down), rows[i][1], 16 if tight else 21, w - 82.0, Color(0.94, 0.93, 1.0))
 		else:
 			menu._fit_text(Vector2(left + 66.0, y + h * 0.5 + 3.0), "Noch nicht gefunden", 18, w - 82.0, Color(0.7, 0.75, 0.9, 0.55))
 

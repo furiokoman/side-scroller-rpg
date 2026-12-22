@@ -26,6 +26,7 @@ config/icon="res://icon.png"
 
 CrashLog="*res://scripts/core/crash_log.gd"
 SymbolFont="*res://scripts/core/symbol_font.gd"
+Settings="*res://scripts/core/settings.gd"
 GameInput="*res://scripts/core/game_input.gd"
 Gamepad="*res://scripts/core/gamepad.gd"
 GameFeel="*res://scripts/core/game_feel.gd"

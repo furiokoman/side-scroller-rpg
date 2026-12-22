@@ -5,6 +5,326 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: options
+msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skillbaum"
+msgstr "%s/%s: Correr  %s: Pular  %s: Dash  %s: Combo  %s: Espada/Punho  %s %s %s %s %s %s %s: Habilidades  %s: Dispensar clones  %s: Evolução  %s: Árvore"
+
+#: options
+msgid "%s / %s / Klick zum Starten"
+msgstr "%s / %s / clique para começar"
+
+#: options
+msgid "Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
+msgstr "Correr %s/%s  ·  Pular %s  ·  Dash %s  ·  Combo %s"
+
+#: options
+msgid "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skillbaum %s  ·  Pause Esc"
+msgstr "Habilidades %s %s %s %s %s  ·  Evolução %s  ·  Árvore %s  ·  Pausa Esc"
+
+#: options
+msgid "Optionen"
+msgstr "Opções"
+
+#: options
+msgid "OPTIONEN"
+msgstr "OPÇÕES"
+
+#: options
+msgid "Zum Skill halten, mit %s / %s schräg"
+msgstr "Segure com uma habilidade, com %s / %s na diagonal"
+
+#: options
+msgid "Knöpfe ändern"
+msgstr "Mudar botões"
+
+#: options
+msgid "Tasten ändern"
+msgstr "Mudar teclas"
+
+#: options
+msgid "Nach links"
+msgstr "Esquerda"
+
+#: options
+msgid "Nach rechts"
+msgstr "Direita"
+
+#: options
+msgid "Nach oben / zielen"
+msgstr "Cima / mirar"
+
+#: options
+msgid "Nach unten / fallen"
+msgstr "Baixo / descer"
+
+#: options
+msgid "Fusion 1"
+msgstr "Fusão 1"
+
+#: options
+msgid "Fusion 2"
+msgstr "Fusão 2"
+
+#: options
+msgid "Ton an / aus"
+msgstr "Som liga / desliga"
+
+#: options
+msgid "Allgemein"
+msgstr "Geral"
+
+#: options
+msgid "Knöpfe"
+msgstr "Botões"
+
+#: options
+msgid "Tasten"
+msgstr "Teclas"
+
+#: options
+msgid "Barrierefreiheit"
+msgstr "Acessibilidade"
+
+#: options
+msgid "Aus"
+msgstr "Não"
+
+#: options
+msgid "An"
+msgstr "Sim"
+
+#: options
+msgid "Vollbild"
+msgstr "Tela cheia"
+
+#: options
+msgid "Auch mit F11 oder Alt + Enter"
+msgstr "Também com F11 ou Alt + Enter"
+
+#: options
+msgid "Browser: Esc beendet das Vollbild"
+msgstr "Navegador: Esc sai da tela cheia"
+
+#: options
+msgid "Automatisch"
+msgstr "Automática"
+
+#: options
+msgid "Auflösung"
+msgstr "Resolução"
+
+#: options
+msgid "Niedriger = schneller auf schwachen PCs"
+msgstr "Menor = mais rápido em PCs fracos"
+
+#: options
+msgid "Größe des Fensters"
+msgstr "Tamanho da janela"
+
+#: options
+msgid "VSync"
+msgstr "VSync"
+
+#: options
+msgid "Verhindert Risse im Bild"
+msgstr "Evita cortes na imagem"
+
+#: options
+msgid "Gesamt"
+msgstr "Geral"
+
+#: options
+msgid "Lautstärke von allem"
+msgstr "Volume de tudo"
+
+#: options
+msgid "Musik"
+msgstr "Música"
+
+#: options
+msgid "Effekte"
+msgstr "Efeitos"
+
+#: options
+msgid "Schläge, Skills, Menüs"
+msgstr "Golpes, habilidades, menus"
+
+#: options
+msgid "Stumm"
+msgstr "Mudo"
+
+#: options
+msgid "Alles aus"
+msgstr "Tudo desligado"
+
+#: options
+msgid "Größe"
+msgstr "Tamanho"
+
+#: options
+msgid "Wie groß die Knöpfe sind"
+msgstr "Tamanho dos botões"
+
+#: options
+msgid "Klein"
+msgstr "Pequeno"
+
+#: options
+msgid "Normal"
+msgstr "Normal"
+
+#: options
+msgid "Groß"
+msgstr "Grande"
+
+#: options
+msgid "Sehr groß"
+msgstr "Muito grande"
+
+#: options
+msgid "Sichtbarkeit"
+msgstr "Visibilidade"
+
+#: options
+msgid "Wie deutlich die Knöpfe zu sehen sind"
+msgstr "O quanto os botões aparecem"
+
+#: options
+msgid "Seiten tauschen"
+msgstr "Trocar lados"
+
+#: options
+msgid "Laufen rechts, angreifen links"
+msgstr "Correr à direita, atacar à esquerda"
+
+#: options
+msgid "Farbenblind-Modus"
+msgstr "Modo para daltônicos"
+
+#: options
+msgid "Verschiebt Farben, die schwer zu unterscheiden sind"
+msgstr "Muda cores difíceis de distinguir"
+
+#: options
+msgid "Rotschwäche"
+msgstr "Vermelho fraco"
+
+#: options
+msgid "Grünschwäche"
+msgstr "Verde fraco"
+
+#: options
+msgid "Blauschwäche"
+msgstr "Azul fraco"
+
+#: options
+msgid "Schriftgröße"
+msgstr "Tamanho do texto"
+
+#: options
+msgid "Texte, Menüs und Anzeigen"
+msgstr "Textos, menus e barras"
+
+#: options
+msgid "Bildschirm-Wackeln"
+msgstr "Tremor da tela"
+
+#: options
+msgid "Bei harten Treffern und Explosionen"
+msgstr "Em golpes fortes e explosões"
+
+#: options
+msgid "Wenig"
+msgstr "Pouco"
+
+#: options
+msgid "Weniger Blitzen"
+msgstr "Menos flashes"
+
+#: options
+msgid "Kein Aufblitzen und Flackern bei Treffern"
+msgstr "Sem flashes nem piscar nos golpes"
+
+#: options
+msgid "Dunkler Hintergrund"
+msgstr "Fundo escuro"
+
+#: options
+msgid "Figuren und Schüsse heben sich besser ab"
+msgstr "Personagens e tiros se destacam mais"
+
+#: options
+msgid "Kombo durch Halten"
+msgstr "Combo ao segurar"
+
+#: options
+msgid "Angriff halten statt immer wieder drücken"
+msgstr "Segure o ataque em vez de apertar"
+
+#: options
+msgid "Texte länger zeigen"
+msgstr "Textos por mais tempo"
+
+#: options
+msgid "Story und Hinweise bleiben fast doppelt so lang"
+msgstr "História e avisos duram quase o dobro"
+
+#: options
+msgid "Vibration"
+msgstr "Vibração"
+
+#: options
+msgid "Handy und Controller"
+msgstr "Celular e controle"
+
+#: options
+msgid "Noch unbekannt"
+msgstr "Ainda desconhecido"
+
+#: options
+msgid "Skill %s"
+msgstr "Habilidade %s"
+
+#: options
+msgid "Standard wiederhergestellt"
+msgstr "Padrão restaurado"
+
+#: options
+msgid "Diese Taste geht nicht, nimm eine andere"
+msgstr "Esta tecla não serve, escolha outra"
+
+#: options
+msgid "%s liegt jetzt auf %s"
+msgstr "%s agora está em %s"
+
+#: options
+msgid ", %s auf %s"
+msgstr ", %s em %s"
+
+#: options
+msgid "Knopf wählen und den neuen drücken. %s und %s bleiben fest."
+msgstr "Escolha um e aperte o novo botão. %s e %s não mudam."
+
+#: options
+msgid "Taste anklicken und die neue drücken. Esc bleibt Pause."
+msgstr "Clique e aperte a nova tecla. Esc continua sendo pausa."
+
+#: options
+msgid "Standard"
+msgstr "Padrão"
+
+#: options
+msgid "Drück den neuen Knopf"
+msgstr "Aperte o novo botão"
+
+#: options
+msgid "Drück die neue Taste"
+msgstr "Aperte a nova tecla"
+
+#: options
+msgid "%s = abbrechen"
+msgstr "%s = cancelar"
+
 #: data/boss_data.gd
 msgid "Vael"
 msgstr "Vael"
@@ -4134,12 +4454,100 @@ msgid "Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skil
 msgstr "Stick: Correr  %s: Pular  %s: Dash  %s: Combo  %s: Evolução  %s: Árvore  %s: Pausa, todos os botões em Controles"
 
 #: scripts/ui/hud.gd
-msgid "A/D: Laufen  Leertaste: Springen  Shift: Dash  J: Kombo  Q: Schwert/Faust  K L I O P N M: Skills  X: Klone weg  U: Evolution  Tab: Skillbaum"
-msgstr "A/D: Correr  Espaço: Pular  Shift: Dash  J: Combo  Q: Espada/Punho  K L I O P N M: Habilidades  X: Dispensar clones  U: Evolução  Tab: Árvore"
-
-#: scripts/ui/hud.gd
 msgid "Bitte Handy quer halten"
 msgstr "Segure o celular na horizontal"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code kopiert. Auf dem anderen Gerät „Code einfügen“ drücken."
+msgstr "Código copiado. Toque em “Colar código” no outro aparelho."
+
+#: scripts/ui/save_transfer.gd
+msgid "Im Koop geht das nicht. Bitte erst den Koop verlassen."
+msgstr "Não é possível no co-op. Saia do co-op primeiro."
+
+#: scripts/ui/save_transfer.gd
+msgid "Der alte Stand ließ sich nicht sichern, deshalb wurde nichts geändert."
+msgstr "Não foi possível fazer backup do save antigo, então nada mudou."
+
+#: scripts/ui/save_transfer.gd
+msgid "Die Zwischenablage ist leer. Erst auf dem anderen Gerät den Code kopieren."
+msgstr "A área de transferência está vazia. Copie primeiro o código no outro aparelho."
+
+#: scripts/ui/save_transfer.gd
+msgid "Diesen Code auf dem anderen Gerät einfügen:"
+msgstr "Cole este código no outro aparelho:"
+
+#: scripts/ui/save_transfer.gd
+msgid "Kopieren"
+msgstr "Copiar"
+
+#: scripts/ui/save_transfer.gd
+msgid "Kopiert"
+msgstr "Copiado"
+
+#: scripts/ui/save_transfer.gd
+msgid "Teilen"
+msgstr "Compartilhar"
+
+#: scripts/ui/save_transfer.gd
+msgid "Fertig"
+msgstr "Pronto"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code vom anderen Gerät hier einfügen:"
+msgstr "Cole aqui o código do outro aparelho:"
+
+#: scripts/ui/save_transfer.gd
+msgid "Abbrechen"
+msgstr "Cancelar"
+
+#: scripts/ui/save_transfer.gd
+msgid "SPIELSTAND"
+msgstr "SAVE"
+
+#: scripts/ui/save_transfer.gd
+msgid "Diesen Spielstand übernehmen?"
+msgstr "Usar este save?"
+
+#: scripts/ui/save_transfer.gd
+msgid "Aus dem Code:"
+msgstr "Do código:"
+
+#: scripts/ui/save_transfer.gd
+msgid "Hier bisher:"
+msgstr "Aqui até agora:"
+
+#: scripts/ui/save_transfer.gd
+msgid "Der bisherige Stand wird ersetzt. Das lässt sich hier rückgängig machen."
+msgstr "O save atual será substituído. Você pode desfazer isso aqui."
+
+#: scripts/ui/save_transfer.gd
+msgid "Übernehmen"
+msgstr "Usar"
+
+#: scripts/ui/save_transfer.gd
+msgid "Am PC und am Handy weiterspielen: hier den Code kopieren,"
+msgstr "Continue no PC e no celular: copie o código aqui,"
+
+#: scripts/ui/save_transfer.gd
+msgid "dir selbst schicken und auf dem anderen Gerät einfügen."
+msgstr "envie para você mesmo e cole no outro aparelho."
+
+#: scripts/ui/save_transfer.gd
+msgid "Code kopieren"
+msgstr "Copiar código"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code einfügen"
+msgstr "Colar código"
+
+#: scripts/ui/save_transfer.gd
+msgid "Rückgängig"
+msgstr "Desfazer"
+
+#: scripts/ui/save_transfer.gd
+msgid "Level %d  ·  Stage %d  ·  Rekord: Stage %d  ·  Run %d"
+msgstr "Nível %d  ·  Fase %d  ·  Recorde: Fase %d  ·  Partida %d"
 
 #: scripts/ui/menu_layer.gd
 msgid "WARDENS OF AUREM"
@@ -4158,20 +4566,8 @@ msgid "Tippen zum Starten (Vollbild)"
 msgstr "Toque para começar (tela cheia)"
 
 #: scripts/ui/menu_layer.gd
-msgid "J / Leertaste / Klick zum Starten"
-msgstr "J / Espaço / clique para começar"
-
-#: scripts/ui/menu_layer.gd
 msgid "%s zum Starten"
 msgstr "%s para começar"
-
-#: scripts/ui/menu_layer.gd
-msgid "Laufen A/D  ·  Springen Leertaste  ·  Dash Shift  ·  Kombo J"
-msgstr "Correr A/D  ·  Pular Espaço  ·  Dash Shift  ·  Combo J"
-
-#: scripts/ui/menu_layer.gd
-msgid "Skills K L I O P  ·  Evolution U  ·  Skillbaum Tab  ·  Pause Esc"
-msgstr "Habilidades K L I O P  ·  Evolução U  ·  Árvore Tab  ·  Pausa Esc"
 
 #: scripts/ui/menu_layer.gd
 msgid "Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U"
@@ -4338,10 +4734,6 @@ msgid "Zum Skill halten, auch schräg"
 msgstr "Segure com uma habilidade, também na diagonal"
 
 #: scripts/ui/menu_layer.gd
-msgid "Zum Skill halten, mit A / D schräg"
-msgstr "Segure com uma habilidade, com A / D na diagonal"
-
-#: scripts/ui/menu_layer.gd
 msgid "AUF"
 msgstr "SUMIR"
 
@@ -4388,10 +4780,6 @@ msgstr "Som"
 #: scripts/ui/menu_layer.gd
 msgid "An und aus"
 msgstr "Ligar e desligar"
-
-#: scripts/ui/menu_layer.gd
-msgid "Sofort, ab dem letzten Checkpoint"
-msgstr "Na hora, do último ponto de controle"
 
 #: scripts/ui/menu_layer.gd
 msgid "STEUERUNG"
@@ -4721,6 +5109,38 @@ msgstr "Para cima, aos conveses!"
 msgid "Wachfeuer entzündet"
 msgstr "Fogueira acesa"
 
+#: scripts/core/game_state.gd
+msgid "Darin steckt kein vollständiger Spielstand-Code."
+msgstr "Não há um código de save completo aqui."
+
+#: scripts/core/game_state.gd
+msgid "Der Code kommt aus einer neueren Version. Bitte erst das Spiel aktualisieren."
+msgstr "O código é de uma versão mais nova. Atualize o jogo primeiro."
+
+#: scripts/core/game_state.gd
+msgid "Mit diesem Code stimmt etwas nicht."
+msgstr "Há algo errado com este código."
+
+#: scripts/ui/menu_layer.gd
+msgid "Der Spielstand war beschädigt. Die letzte Sicherung ist geladen."
+msgstr "O save estava danificado. O último backup foi carregado."
+
+#: scripts/ui/menu_layer.gd
+msgid "Spielstand mitnehmen"
+msgstr "Transferir save"
+
+#: scripts/ui/menu_layer.gd
+msgid "NEUEN RUN STARTEN?"
+msgstr "COMEÇAR NOVA PARTIDA?"
+
+#: scripts/ui/menu_layer.gd
+msgid "Stage %d endet hier, los geht es wieder ab Stage %d. Level und Skillbaum bleiben."
+msgstr "A Fase %d termina aqui e você recomeça da Fase %d. Nível e habilidades ficam."
+
+#: scripts/ui/menu_layer.gd
+msgid "Ab dem letzten Checkpoint, fragt vorher nach"
+msgstr "Do último checkpoint, pergunta antes"
+
 #: scripts/core/crash_log.gd
 msgid "Spiel abgestürzt"
 msgstr "O jogo travou"
@@ -4788,10 +5208,6 @@ msgstr "Nenhum relatório de erro"
 #: scripts/ui/menu_layer.gd
 msgid "Kopiert ✓"
 msgstr "Copiado ✓"
-
-#: scripts/ui/menu_layer.gd
-msgid "Kopieren"
-msgstr "Copiar"
 
 #: scripts/ui/menu_layer.gd
 msgid "Löschen"

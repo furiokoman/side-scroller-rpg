@@ -85,7 +85,7 @@ func _process(delta: float) -> void:
 		_next_scene()
 	elif page == "credits":
 		_scroll += delta * (SCROLL_FAST if _fast else SCROLL)
-		if _scroll > _credits_height() + _canvas.get_viewport_rect().size.y:
+		if _scroll > _credits_height() + _canvas.get_viewport_rect().size.y / _scale():
 			_show_page("stats")
 	_canvas.queue_redraw()
 
@@ -153,7 +153,7 @@ func _input(event: InputEvent) -> void:
 	var released := false
 	if event is InputEventScreenTouch or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT):
 		if event.pressed:
-			tap = event.position
+			tap = event.position / _scale()
 		else:
 			released = true
 	if tap.x >= 0.0:
@@ -195,8 +195,16 @@ func _text(pos: Vector2, text: String, size: int, color: Color, outline := 5) ->
 	_canvas.draw_string(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 
 
-func _on_draw() -> void:
+## The pages are laid out for at least 1280 x 720. With bigger texts (options)
+## the layout is smaller than that, so everything is drawn scaled down.
+func _scale() -> float:
 	var vp := _canvas.get_viewport_rect().size
+	return minf(1.0, minf(vp.x / 1280.0, vp.y / 720.0))
+
+
+func _on_draw() -> void:
+	var vp := _canvas.get_viewport_rect().size / _scale()
+	_canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * _scale())
 	_buttons.clear()
 	match page:
 		"scenes":

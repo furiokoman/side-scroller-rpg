@@ -111,6 +111,8 @@ func _ready() -> void:
 	menu.wipe_pressed.connect(func() -> void:
 		GameState.reset()
 		_restart(false))
+	menu.quick_restart_pressed.connect(func() -> void: _restart(false))
+	menu.save_replaced.connect(_on_save_replaced)
 	Gamepad.ui = self
 	menu.pause_requested.connect(func() -> void: _set_paused(true))
 	if GameState.show_title:
@@ -180,7 +182,7 @@ func _set_paused(on: bool) -> void:
 		menu.open("pause")
 		Sfx.play("pick", 1.0)
 	else:
-		if menu.screen not in ["pause", "controls", "coop", "chronicle"]:
+		if menu.screen not in ["pause", "controls", "coop", "chronicle", "save", "confirm_run", "options"]:
 			return
 		menu.close()
 		_freeze_world(false)
@@ -319,7 +321,7 @@ func _on_boss_defeated() -> void:
 		# One line, no wrapping: the story line and the hint have to fit.
 		hud.overlay(Lang.t("STAGE %d GESCHAFFT!") % GameState.stage, story + Lang.t("  ·  Der Gastgeber startet die nächste Stage"), [])
 	else:
-		hud.overlay(Lang.t("STAGE %d GESCHAFFT!") % GameState.stage, sub, [["next", Lang.t("Nächste Stage") + _key("J"), Color(0.4, 1.0, 0.6)]])
+		hud.overlay(Lang.t("STAGE %d GESCHAFFT!") % GameState.stage, sub, [["next", Lang.t("Nächste Stage") + _key("attack"), Color(0.4, 1.0, 0.6)]])
 
 
 ## Stage 20 beaten for the first time: a moment to see the boss fall, then
@@ -377,11 +379,11 @@ func _on_player_died() -> void:
 func _show_game_over() -> void:
 	var buttons := []
 	if GameState.best_stage > 1:
-		buttons.append(["pick_prev", "◀" + _key("A"), Color(0.6, 0.8, 1.0), 90.0])
-		buttons.append(["pick_go", Lang.t("Ab Stage %d") % _pick_stage + _key("J"), Color(0.4, 1.0, 0.6), 260.0])
-		buttons.append(["pick_next", "▶" + _key("D"), Color(0.6, 0.8, 1.0), 90.0])
+		buttons.append(["pick_prev", "◀" + _key("move_left"), Color(0.6, 0.8, 1.0), 90.0])
+		buttons.append(["pick_go", Lang.t("Ab Stage %d") % _pick_stage + _key("attack"), Color(0.4, 1.0, 0.6), 260.0])
+		buttons.append(["pick_next", "▶" + _key("move_right"), Color(0.6, 0.8, 1.0), 90.0])
 	else:
-		buttons.append(["pick_go", Lang.t("Neuer Run") + _key("J"), Color(0.4, 1.0, 0.6)])
+		buttons.append(["pick_go", Lang.t("Neuer Run") + _key("attack"), Color(0.4, 1.0, 0.6)])
 	hud.overlay(_game_over_title, Lang.t("Stage %d erreicht  ·  Level %d und Skillbaum bleiben  ·  Start: %s") % [GameState.best_stage, GameState.level, StageData.stage_title(_pick_stage)], buttons)
 
 
@@ -472,6 +474,14 @@ func join_stage(st: int) -> void:
 ## Partner left as guest, or we left the room: run this stage on our own.
 func restart_stage_solo() -> void:
 	GameState.show_title = false
+	Engine.time_scale = 1.0
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
+## Another save was loaded: start over with it, on the title screen if the
+## player was there.
+func _on_save_replaced() -> void:
 	Engine.time_scale = 1.0
 	get_tree().paused = false
 	get_tree().reload_current_scene()
@@ -587,10 +597,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		Sfx.toggle_mute()
 		return
 	if event.is_action_pressed("restart"):
-		_restart(false)
+		_ask_new_run()
 		return
 	if mode in [GameMode.GAME_OVER, GameMode.VICTORY] and _mode_time > 1.5:
 		_end_screen_input(event)
+
+
+## Restart key: asks first, a slip of the finger must not end the run.
+## (Not in co-op: the host's stage is everyone's stage.)
+func _ask_new_run() -> void:
+	if Net.is_coop():
+		return
+	_set_paused(true)
+	if menu.screen == "pause":
+		menu.open("confirm_run")
 
 
 ## Is a menu open, so the controller moves through it instead of playing?
@@ -624,12 +644,12 @@ func pad_command(cmd: String) -> bool:
 
 
 ## Key hint for overlay buttons (keyboard; controller: only the confirm button).
-func _key(k: String) -> String:
+func _key(action: String) -> String:
 	if GameInput.touch_ui():
 		return ""
 	if Gamepad.active:
-		return "  (%s)" % Gamepad.command_label("ok") if k == "J" else ""
-	return "  (%s)" % k
+		return "  (%s)" % Gamepad.command_label("ok") if action == "attack" else ""
+	return "  (%s)" % SkillData.key_label(action)
 
 
 ## Game over / stage clear: tap a button, or J / Leertaste; A / D pick the stage.

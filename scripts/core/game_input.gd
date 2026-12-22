@@ -7,7 +7,8 @@ extends Node
 
 const GamepadScript := preload("res://scripts/core/gamepad.gd")
 
-## action name -> list of keys
+## action name -> list of keys, as the game ships. The player can change them on
+## the options screen: `keys` holds what is really in use.
 const BINDINGS := {
 	"move_left":  [KEY_A, KEY_LEFT],
 	"move_right": [KEY_D, KEY_RIGHT],
@@ -35,6 +36,13 @@ const BINDINGS := {
 }
 
 
+## Keys in use (same form as BINDINGS), changed by rebind() and Settings.
+static var keys: Dictionary = BINDINGS.duplicate(true)
+## Key code -> what is printed on it, for keys the player picked. The codes are
+## positions on a US keyboard; on a German one KEY_Y is the key that says Z.
+static var key_labels := {}
+
+
 ## Key names for the controls screen. Letters and digits need none.
 const KEY_NAMES := {
 	KEY_LEFT: "←", KEY_RIGHT: "→", KEY_UP: "↑", KEY_DOWN: "↓",
@@ -60,35 +68,33 @@ static func button_name(action: String) -> String:
 		return GamepadScript.label(action)
 	if touch_ui():
 		return TOUCH_NAMES.get(action, action.trim_prefix("skill_"))
-	var code: int = BINDINGS[action][0]
-	return KEY_NAMES.get(code, OS.get_keycode_string(code))
+	return key_name(keys[action][0])
 
 
-## Names of the keys bound to these actions, straight from BINDINGS: first
+static func key_name(code: int) -> String:
+	if KEY_NAMES.has(code):
+		return Lang.t(KEY_NAMES[code])
+	var label: int = key_labels.get(code, KEY_NONE)
+	if label == KEY_NONE and OS.has_feature("pc") and not OS.has_feature("web") and DisplayServer.get_name() != "headless":
+		label = DisplayServer.keyboard_get_label_from_physical(code as Key)   # e.g. a French keyboard
+	return OS.get_keycode_string(label if label != KEY_NONE else code)
+
+
+## Names of the keys bound to these actions, straight from `keys`: first
 ## every action's main key, then the alternatives (A, D, ←, →).
 func key_names(actions: Array) -> Array[String]:
 	var out: Array[String] = []
 	for i in 2:
 		for a: String in actions:
-			if i < BINDINGS[a].size():
-				var code: int = BINDINGS[a][i]
-				out.append(Lang.t(KEY_NAMES.get(code, OS.get_keycode_string(code))))
+			if i < keys[a].size():
+				out.append(key_name(keys[a][i]))
 	return out
-
-
-## On phones/tablets the game renders at this (smaller) base height, so
-## characters, text and buttons appear ~1.5x larger than on desktop.
-const TOUCH_VIEW_HEIGHT := 480
-
-
-func _ready() -> void:
-	if DisplayServer.is_touchscreen_available():
-		var root := get_tree().root
-		root.content_scale_size = Vector2i(854, TOUCH_VIEW_HEIGHT)
 
 
 ## Short rumble on phones and controllers (ignored where unsupported).
 func vibrate(ms: int) -> void:
+	if not Settings.vibration:
+		return
 	if GamepadScript.active:
 		Gamepad.vibrate(ms)
 		return
@@ -97,10 +103,53 @@ func vibrate(ms: int) -> void:
 
 
 func _enter_tree() -> void:
-	for action: String in BINDINGS:
-		if not InputMap.has_action(action):
+	_register()
+
+
+## Puts `keys` into Godot's input map.
+static func _register() -> void:
+	for action: String in keys:
+		if InputMap.has_action(action):
+			InputMap.action_erase_events(action)
+		else:
 			InputMap.add_action(action, 0.2)
-		for code: int in BINDINGS[action]:
+		for code: int in keys[action]:
 			var key := InputEventKey.new()
 			key.physical_keycode = code as Key
 			InputMap.action_add_event(action, key)
+
+
+## Binds a key to an action. An action that had this key gets the old one in
+## return, so no action ever loses its key.
+static func rebind(action: String, slot: int, code: int, label := KEY_NONE) -> void:
+	var old: int = keys[action][slot]
+	for other: String in keys:
+		var i: int = keys[other].find(code)
+		if i >= 0:
+			keys[other][i] = old
+	keys[action][slot] = code
+	if label != KEY_NONE:
+		key_labels[code] = label
+	_register()
+
+
+static func reset_keys() -> void:
+	keys = BINDINGS.duplicate(true)
+	key_labels = {}
+	_register()
+
+
+## Saved keys: action -> list. Takes them only if they fit the actions of
+## this version and no key is used twice; otherwise the standard stays.
+static func load_keys(saved: Dictionary) -> void:
+	var out: Dictionary = BINDINGS.duplicate(true)
+	for action: String in saved:
+		if out.has(action) and saved[action] is Array and saved[action].size() == out[action].size():
+			out[action] = saved[action]
+	var used := {}
+	for action: String in out:
+		for code: Variant in out[action]:
+			if not code is int or used.has(code):
+				return
+			used[code] = true
+	keys = out

@@ -664,7 +664,7 @@ const AURAS := {"vael": Color(0.5, 0.2, 0.9), "korrag": Color(0.4, 0.7, 1.0),
 
 
 func _draw() -> void:
-	var white := _flash > 0.0
+	var white := _flash > 0.0 and not Settings.reduce_flashes
 	var a := 1.0
 	if ai == AI.DEAD:
 		a = clampf(1.0 - _death_t / 0.6, 0.0, 1.0)

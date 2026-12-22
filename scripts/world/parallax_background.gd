@@ -58,6 +58,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	modulate = Color(0.4, 0.4, 0.4) if Settings.dim_background else Color.WHITE
 	var size := get_viewport_rect().size
 	var cam := get_viewport().get_camera_2d()
 	var center := cam.get_screen_center_position() if cam else Vector2.ZERO
