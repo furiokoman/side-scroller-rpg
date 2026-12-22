@@ -37,43 +37,49 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 ```
 data/player_data.gd        Alle Spieler-Werte + Kombo-Daten (Balancing hier)
 data/skill_data.gd         Pfade, Skills, Skillbaum-Knoten, Evolutionen, Fusionen (neue Fähigkeiten hier eintragen)
-scenes/                    main, player, training_dummy
-scripts/core/              Autoloads: GameInput (Tasten), GameFeel (Hitstop, Shake, FX), GameState, Sfx (Sounds per Code), Music (Soundtrack)
-assets/music/              Soundtrack als OGG-Loops (erzeugt von tools/music/generate_music.py)
-assets/fonts/              Kleine Symbol-Schrift (Pfeile, Haken), weil die Web-Version keine Systemschriften hat
-scripts/player/player.gd   Bewegung, Sprung, Dash, Kombo, Schadensformel, Zeichnen der Figur
-scripts/player/skills.gd   Skills / U, Evolutions-Modi, passive Auren
-scripts/core/game_state.gd Stage, Level, XP, Skillpunkte, gelernte Knoten (bleiben über Stages erhalten)
-data/enemy_data.gd         Gegnerwerte + Stage-Ablauf (Wellen, Boss)
-scripts/enemies/           Gegner, Boss, Projektile (Schnittstelle: take_hit(damage, knockback, crit))
+data/mastery_data.gd       Was jede Meisterung auf dem Weg zu Stufe 100 freischaltet
+data/enemy_data.gd         Gegnerwerte, Regionen, welche Gegner in welcher Stage auftreten, Wellen
+data/boss_data.gd          Die 25 Bosse: Körper, Verhalten, Lebensleisten, Angriffe
+data/story_data.gd         Alle Story-Texte (Kapitelkarten, Wellenzeilen, Erinnerungssplitter)
+data/map_gen.gd            Map-Generator: baut jede Stage aus ihrer Nummer (siehe docs/MAPS.md)
+scenes/                    main, player
+scripts/core/              Autoloads: GameInput (Tasten), GameFeel (Hitstop, Shake, FX), GameState (Fortschritt, Speichern), Sfx, Music, Net (Koop-Verbindung), Updater
+scripts/player/            Spielfigur (player.gd), Skills und Evolutionen (skills.gd), Klone, Projektile
+scripts/enemies/           Gegner, Bosse, ihr Aussehen (enemy_art.gd, boss_art.gd), Projektile (Schnittstelle: take_hit(damage, knockback, crit))
+scripts/net/               Koop: Abgleich zwischen Gastgeber und Gästen
 scripts/fx/                Schadenszahlen, Treffer-Funken, Afterimages, Kamera-Shake
 scripts/ui/                HUD, Skillbaum, Menüs, Touch-Steuerung
-scripts/world/             Stage-Geometrie, Wellen-Director (Arena-Lock), Parallax-Hintergrund
-.github/workflows/         Web-Export + Deploy auf GitHub Pages
+scripts/world/             Stage-Geometrie, Wellen-Director (Arena-Lock), Parallax-Hintergrund, Besonderheiten der Regionen
+assets/music/              Soundtrack als OGG-Loops (erzeugt von tools/music/generate_music.py)
+assets/fonts/              Kleine Symbol-Schrift (Pfeile, Haken), weil die Web-Version keine Systemschriften hat
+tests/                     Automatischer Test, der das ganze Spiel einmal durchspielt
+.github/workflows/         Test, Web-Export + Deploy auf GitHub Pages, Android-APK
 ```
 
-## Fahrplan
+## Test
 
-1. ✅ Grundgerüst & Kampf (Bewegung, Sprung, Dash, Kombo, Game Feel, Touch, Web-Deploy)
-2. ✅ Gegner & Stage (3 Gegnertypen, Wellen, Boss, HP/Energy/Overdrive)
-3. ✅ Level-up & Evolutionen (4 Skillbäume, Evolutionen, Fusionen)
-4. ✅ Feinschliff (Titelmenü, Pause, synthetische Sounds, Stage-Farbpaletten, Statistik)
+`tests/run_smoke.sh <Pfad zu Godot>` spielt das Spiel per Skript durch: neuer Spielstand, Tod und
+neuer Run, alle Gegnertypen (normal und als Elite), alle Skills mit allen Evolutionen und Fusionskernen,
+alle Menüs, alle 25 Bosse durch alle Lebensleisten und ein paar endlose Stages. Der Test schlägt beim
+ersten Skriptfehler fehl. Er läuft bei jedem Push und jedem Pull Request automatisch und dauert
+etwa zwei Minuten. Der echte Spielstand wird dabei nicht angefasst.
 
 ## Story und Stages
 
 Die Story steht in [docs/STORY.md](docs/STORY.md): Ein Riss im Himmel lässt die Leere ins Reich
-Aurem sickern, die Vier Masken halten die Siegelsteine, und am Ende wartet Nihil, der Leere
-Kaiser. Jede Stage ist ein Kapitel. Nach Kapitel 5 beginnt ein neuer, stärkerer Zyklus.
-Stage 1 ist handgebaut, alle weiteren werden aus ihrer Nummer erzeugt (`EnemyData.layout`):
-länger, mehr Wellen, mehr und härtere Gegner, eigene Plattformen.
+Aurem sickern, die Vier Masken halten die Siegelsteine, und dahinter wartet Nihil, der Leere
+Kaiser. Jede Stage ist ein Kapitel. Die Geschichte hat vier Akte mit je fünf Kapiteln (Stage 1
+bis 20), danach folgt ein Epilog ohne Ende. Die fünf Regionen wiederholen sich alle fünf Stages,
+jeder Durchgang erzählt einen neuen Akt. Alle Maps baut der Map-Generator aus der Stage-Nummer
+(siehe [docs/MAPS.md](docs/MAPS.md)): länger, mehr Wellen, mehr und härtere Gegner.
 
-| Kapitel | Region | Boss | Besonderer Angriff |
-|---|---|---|---|
-| 1 | Ascheheim | Vael, die Klinge der Leere | große Leerenkugel am Boden (drüberspringen) |
-| 2 | Nebelhafen | Korrag, Admiral der Flut | Anker, Kanonenhagel, ruft Soldaten |
-| 3 | Sonnenfeste | Sarukh, der Sonnenbrecher | fliegt, Energie-Salven, riesige Energiekugel |
-| 4 | Waldtempel | Ren, Herr der roten Schatten | teleportiert sich hinter dich, Schattenklone |
-| 5 | Himmelsriss | Nihil, der Leere Kaiser | Leerensäulen, Strahl, mischt die Angriffe aller Herolde |
+| Region | Stages | Boss in Akt I |
+|---|---|---|
+| Ascheheim | 1, 6, 11, 16, … | Vael, die Klinge der Leere |
+| Nebelhafen | 2, 7, 12, 17, … | Korrag, Admiral der Flut |
+| Sonnenfeste | 3, 8, 13, 18, … | Sarukh, der Sonnenbrecher |
+| Waldtempel | 4, 9, 14, 19, … | Ren, Herr der roten Schatten |
+| Himmelsriss | 5, 10, 15, 20, … | Nihil, der Leere Kaiser |
 
 Jede Stage beginnt mit einer Kapitelkarte, jede Welle hat eine eigene Zeile. Nach dem Tod
 (oder über Pause → Neuer Run) wählst du, ab welcher erreichten Stage der nächste Run startet.
@@ -240,7 +246,8 @@ x0,98 pro Schritt (`SkillData.energy_*`).
 
 ## Gegner und Bosse
 
-Dreizehn Gegnertypen mit eigenem Verhalten: Maskenkrieger, Schattenschütze (zielt voraus),
+Dreißig Gegnertypen mit eigenem Verhalten. Die ersten dreizehn kommen in Stage 1 bis 4 dazu:
+Maskenkrieger, Schattenschütze (zielt voraus),
 Panzerhüne, Leerenflatterer (fliegt, stößt herab), Schildwache (blockt von vorn; von hinten
 angreifen, mit dem Schwert-Finisher, dem Uppercut oder Rüstungshaki durchbrechen), Flutpirat
 (wirft Bomben), Schattenklinge (teleportiert hinter dich), Leerenpriester (heilt andere),
@@ -248,6 +255,12 @@ Kampfbulle (rammt quer durch die Arena), Speerträger (lange Reichweite, springt
 Stoß zurück), Rissspringer (hüpft herum und springt dich in hohem Bogen an), Sandkoloss
 (Faustschlag oder Schockwellen am Boden, drüberspringen), Irrlichter (kommen zu dritt,
 kreisen und stürzen sich explodierend auf dich).
+
+Ab Stage 5 bringt jede Story-Stage bis Stage 20 einen eigenen neuen Typ mit, der im Rest seines
+Akts und in seiner Region wiederkommt: vom Thronwächter über Standartenträger, Sandläufer und
+Sonnenspiegel bis zum Leerenritter. Die ganze Liste mit Stage und Verhalten steht in
+[docs/STORY.md](docs/STORY.md) („Level und Gegner folgen der Story“), die Werte in
+`data/enemy_data.gd`. Jeder Gegner hat ein Level, das an seiner Lebensleiste steht.
 
 Gegner springen auf Plattformen hinterher und lassen sich durch sie fallen, verteilen sich
 links und rechts um dich, greifen nur zu wenigen gleichzeitig an, lesen deine Hiebe und
@@ -257,24 +270,14 @@ explosiv oder Vampir). Jede Region bevorzugt eigene Typen. Eine Welle hat höchs
 2 Gegner desselben Typs (Maskenkrieger ausgenommen) und höchstens 2 Tanks (Panzerhüne,
 Kampfbulle, Sandkoloss), die erste Welle keine.
 
-Fünf Bosse mit eigenem Körper und eigenen Angriffen, jeder mit drei Phasen:
-
-| Boss | Phase 1 | ab Phase 2 (50 % HP) dazu |
-|---|---|---|
-| Vael | Ansturm, Kugel-Salve, Sprungstampfer, Leerenkugel | Dreifach-Ansturm, Strahl quer durch die Arena |
-| Korrag | Anker, Kanonenhagel, Stampfer, ruft Soldaten, Flutwelle | Kunai-Fächer, zweite Flutwelle von hinten |
-| Sarukh | Ki-Salve, Nahkampf-Kombo, Energiekugel, Himmelsangriff | Strahl, Dreifach-Ansturm |
-| Ren | Teleport, Schattenklone, Feuerball, Riesen-Shuriken, Kunai-Fächer | Leerensäulen, Dreifach-Ansturm |
-| Nihil | Teleport, Leerensäulen, Strahl, Energiekugel, ruft Diener, Salve | Himmelsangriff, Flutwelle, Fächer, Dreifach-Ansturm |
+Jede Stage von 1 bis 25 hat ihren eigenen Boss mit eigenem Körper, eigenem Verhalten und eigenen
+Angriffen (`data/boss_data.gd`). Ein Boss kämpft über mehrere Lebensleisten (drei bis sechs). Was
+eine neue Leiste ändert, ist bei jedem Boss anders: neue Angriffe, ein anderer Körper, eine neue
+Regel. Die Stages nach 25 wiederholen die Bosse von 21 bis 25, nur stärker.
 
 Jeder Angriff wird angekündigt (Ausrufezeichen, Leuchten, Warnlinie am Boden):
 Leerensäulen brechen nacheinander aus dem Boden (in Bewegung bleiben), der Strahl
 füllt die Arena auf Kniehöhe (springen), die Flutwelle rollt über den Boden (springen).
-Unter 25 % HP folgt Phase 3, die **Leerenform**: schwarze Aura, noch schneller, kaum
-Erholung, Säulen und Fächer werden dichter, nach dem tiefen Strahl kommt ein hoher
-(am Boden bleiben). Mit jeder Stage werden die Ankündigungen kürzer (bis 65 %).
-Echo-Bosse ab Zyklus 2 können ihr ganzes Repertoire sofort und leihen sich pro Zyklus
-einen Angriff eines anderen Bosses.
 
 ## Skillbäume
 

@@ -136,13 +136,12 @@ func _process(_delta: float) -> void:
 			b.visible = GameState.has_skill(skill)
 			if not b.visible:
 				continue
-			var eff := GameState.effective_skill(skill)
 			var ratio: float = sk.ready_ratio(skill)
 			var charging: bool = sk.charge_t >= 0.0 and sk.charge_skill == skill
 			if charging:
 				ratio = fposmod(sk.charge_t, 1.0)
 			b.color = _skill_color(a)
-			b.set_state(("x%.1f" % sk.charge_power()) if charging else SkillData.short_name(eff), ratio, charging and sk.charge_t >= 1.0)
+			b.set_state(("x%.1f" % sk.charge_power()) if charging else SkillData.short_name(skill), ratio, charging and sk.charge_t >= 1.0)
 
 
 ## Has the player learned a skill that can be aimed?

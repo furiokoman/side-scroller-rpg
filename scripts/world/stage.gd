@@ -207,7 +207,7 @@ func _draw_chunk(c: CanvasItem, idx: int, x0: float, x1: float, front: bool) -> 
 			_platform_body(i, pr, sky, ground, edge)
 
 
-func _draw_front(idx: int, x0: float, x1: float, ground: Color, edge: Color, sky: String, rng: RandomNumberGenerator) -> void:
+func _draw_front(_idx: int, x0: float, x1: float, ground: Color, edge: Color, sky: String, rng: RandomNumberGenerator) -> void:
 	# What fills the pits: water in the harbor, the void in the rift, dark elsewhere.
 	var deep := _bottom + 400.0
 	var pit_top := Color(0.03, 0.02, 0.05, 0.0)
@@ -296,7 +296,7 @@ func _support_y(i: int, r: Rect2) -> float:
 
 ## The body under a platform, in the look of the region. This is what
 ## makes a platform a roof, a deck, a battlement or a branch.
-func _platform_body(i: int, r: Rect2, sky: String, ground: Color, edge: Color) -> void:
+func _platform_body(i: int, r: Rect2, sky: String, ground: Color, _edge: Color) -> void:
 	var kind: String = _kinds[i] if i < _kinds.size() else "plat"
 	if kind in ["plank", "crumble_plank", "crumble_island", "stone", "island"]:
 		return
@@ -622,7 +622,7 @@ func _prop_extra(sky: String, p: Vector2, rng: RandomNumberGenerator, ground: Co
 
 
 ## Large background structure per region, darker than the props.
-func _structure(sky: String, p: Vector2, rng: RandomNumberGenerator, ground: Color, edge: Color) -> void:
+func _structure(sky: String, p: Vector2, rng: RandomNumberGenerator, ground: Color, _edge: Color) -> void:
 	var c := ground.lightened(0.06)
 	var c2 := ground.darkened(0.15)
 	match sky:

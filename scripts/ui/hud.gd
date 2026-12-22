@@ -169,7 +169,7 @@ func _on_draw() -> void:
 		var show_list := not DisplayServer.is_touchscreen_available()
 		for b: Array in (SkillData.SKILL_BUTTONS if show_list else []):
 			if GameState.has_skill(b[1]):
-				slots.append([SkillData.key_label(b[0]), SkillData.SKILLS[GameState.effective_skill(b[1])].name, sk.ready_ratio(b[1]) if sk else 1.0, SkillData.PATHS[b[2]].color])
+				slots.append([SkillData.key_label(b[0]), SkillData.SKILLS[b[1]].name, sk.ready_ratio(b[1]) if sk else 1.0, SkillData.PATHS[b[2]].color])
 		if show_list:
 			for i in GameState.skill_fusions.size():
 				var fu: Array = GameState.skill_fusions[i]
@@ -180,8 +180,8 @@ func _on_draw() -> void:
 		for i in slots.size():
 			var sy := y2 + 22.0 + i * 19.0
 			var ratio: float = slots[i][2]
-			var ready := ratio >= 1.0
-			var col := Color(1, 1, 1, 0.9) if ready else Color(1, 1, 1, 0.4)
+			var is_ready := ratio >= 1.0
+			var col := Color(1, 1, 1, 0.9) if is_ready else Color(1, 1, 1, 0.4)
 			_canvas.draw_rect(Rect2(20, sy - 13, 18, 16), Color(0, 0, 0, 0.5))
 			_canvas.draw_rect(Rect2(20, sy + 3 - 16 * ratio, 18, 16 * ratio), Color(slots[i][3], 0.65))
 			_text(Vector2(25, sy), slots[i][0], 13, Color.WHITE, false, 3)

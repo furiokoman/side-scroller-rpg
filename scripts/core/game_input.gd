@@ -76,5 +76,5 @@ func _enter_tree() -> void:
 			InputMap.add_action(action, 0.2)
 		for code: int in BINDINGS[action]:
 			var key := InputEventKey.new()
-			key.physical_keycode = code
+			key.physical_keycode = code as Key
 			InputMap.action_add_event(action, key)

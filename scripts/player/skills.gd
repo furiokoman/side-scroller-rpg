@@ -197,7 +197,7 @@ func _tick(delta: float) -> void:
 				player.charging = true
 				player.state = player.State.NORMAL
 			else:
-				_use(GameState.effective_skill(skill), skill)
+				_use(skill, skill)
 			break
 		for i in SkillData.FUSION_BUTTONS.size():
 			if player.inp.is_action_just_pressed(SkillData.FUSION_BUTTONS[i]):
@@ -329,8 +329,6 @@ static func aim_dir(f: float, a: float) -> Vector2:
 func _fire(id: String, mult: float) -> void:
 	var s: Dictionary = SkillData.SKILLS[id]
 	var f: float = player.facing
-	var origin: Vector2 = player.global_position + Vector2(f * 30.0, -48.0)
-	var center: Vector2 = player.global_position + Vector2(0, -44)
 	match id:
 		"getsuga":
 			_fire_getsuga(s, mult)

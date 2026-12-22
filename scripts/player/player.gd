@@ -296,10 +296,6 @@ func add_energy(amount: float) -> void:
 	energy = clampf(energy + amount, 0.0, stats.max_energy)
 
 
-func is_dashing() -> bool:
-	return state == State.DASH
-
-
 # ---------------------------------------------------------------------------
 # Main loop
 # ---------------------------------------------------------------------------
@@ -1073,8 +1069,8 @@ func _draw() -> void:
 		var mouth := head + Vector2(6 * f, 5)
 		draw_circle(mouth, 3.0 + sin(_anim * 40.0) * 0.8, Color(0.25, 0.05, 0.05))
 		for i in 3:
-			var ang := deg_to_rad(-35.0 + i * 30.0)
-			var d := Vector2(cos(ang) * f, sin(ang))
+			var ray := deg_to_rad(-35.0 + i * 30.0)
+			var d := Vector2(cos(ray) * f, sin(ray))
 			var r0 := 16.0 + fmod(_anim * 120.0 + i * 7.0, 14.0)
 			draw_line(mouth + d * r0, mouth + d * (r0 + 9.0), Color(1, 1, 1, 0.8), 2.0)
 	if is_fist():
@@ -1132,27 +1128,27 @@ func _draw() -> void:
 ## transforming it flares into a pillar of light.
 func _draw_ssj_aura(stage: int, lvl: int, powering: bool) -> void:
 	var gold := Color(1.0, 0.85, 0.2) if stage < 4 else Color(0.25, 0.65, 1.0)
-	var scale := SkillData.ssj_aura_scale(lvl) * float(SkillData.SSJ_STAGES[maxi(stage, 1) - 1].aura)
+	var aura := SkillData.ssj_aura_scale(lvl) * float(SkillData.SSJ_STAGES[maxi(stage, 1) - 1].aura)
 	if powering:
-		scale *= 1.25 + 0.15 * sin(_anim * 30.0)
+		aura *= 1.25 + 0.15 * sin(_anim * 30.0)
 		# Light pillar
-		var w := 34.0 * scale
+		var w := 34.0 * aura
 		draw_rect(Rect2(-w * 0.5, -260, w, 266), Color(1.0, 0.95, 0.6, 0.18))
 		draw_rect(Rect2(-w * 0.2, -260, w * 0.4, 266), Color(1, 1, 1, 0.22))
 		# Ground ring
-		var rr := fmod(_anim * 220.0, 90.0) * scale
-		draw_arc(Vector2(0, 0), 20.0 + rr, PI, TAU, 20, Color(gold, 0.5 * (1.0 - rr / (90.0 * scale))), 3.0)
+		var rr := fmod(_anim * 220.0, 90.0) * aura
+		draw_arc(Vector2(0, 0), 20.0 + rr, PI, TAU, 20, Color(gold, 0.5 * (1.0 - rr / (90.0 * aura))), 3.0)
 	# Bigger aura = thinner, so the fight stays readable.
-	var strength := (0.28 if stage < 3 else 0.32) / sqrt(scale)
+	var strength := (0.28 if stage < 3 else 0.32) / sqrt(aura)
 	for i in 3:
-		var r := (46.0 + i * 12.0 + sin(_anim * 9.0 + i * 1.7) * 5.0) * scale
+		var r := (46.0 + i * 12.0 + sin(_anim * 9.0 + i * 1.7) * 5.0) * aura
 		draw_circle(Vector2(0, -44), r, Color(gold, strength / (i + 1)))
 	# Flame tongues rising from the aura: more and taller with stage / mastery.
 	var tongues := 5 + 2 * maxi(stage, 1)
 	for i in tongues:
-		var x := sin(_anim * 5.0 + i * 2.3) * 26.0 * scale
-		var h := (60.0 + fmod(_anim * 160.0 + i * 37.0, 50.0)) * scale
-		draw_line(Vector2(x, -10), Vector2(x * 0.6, -h - 30.0), Color(gold.lightened(0.2), 0.3), 4.0 + scale)
+		var x := sin(_anim * 5.0 + i * 2.3) * 26.0 * aura
+		var h := (60.0 + fmod(_anim * 160.0 + i * 37.0, 50.0)) * aura
+		draw_line(Vector2(x, -10), Vector2(x * 0.6, -h - 30.0), Color(gold.lightened(0.2), 0.3), 4.0 + aura)
 
 
 ## Blue-white lightning around the body: from SSJ2 on always, and more

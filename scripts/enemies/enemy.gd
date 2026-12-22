@@ -1297,7 +1297,7 @@ func _think_banner(delta: float, dx: float, dist: float) -> void:
 
 # --- Sandläufer: travels under the ground (untouchable), bursts out under
 #     the target, then lies in the open for a moment. ---
-func _think_burrower(delta: float, dx: float, dist: float) -> void:
+func _think_burrower(delta: float, dx: float, _dist: float) -> void:
 	match ai:
 		AI.CHASE:
 			facing = signf(dx) if dx != 0.0 else facing
@@ -1457,7 +1457,7 @@ func _think_turret(delta: float, dx: float, dist: float) -> void:
 
 # --- Erinnerung: faded, it drifts behind the target and is hard to hurt.
 #     To strike it has to become solid, and stays so for a while. ---
-func _think_ghost(delta: float, dx: float, dist: float) -> void:
+func _think_ghost(delta: float, dx: float, _dist: float) -> void:
 	match ai:
 		AI.CHASE, AI.IDLE:
 			facing = signf(dx) if dx != 0.0 else facing
@@ -1608,12 +1608,12 @@ func _think_knight(delta: float, dx: float, dist: float) -> void:
 			facing = signf(dx) if dx != 0.0 else facing
 			velocity.x = move_toward(velocity.x, facing * spd() if dist > 110.0 else 0.0, 700.0 * delta)
 			_follow_vertically(dx)
-			var level: bool = absf(player.global_position.y - global_position.y) < 100.0
-			if _t > 0.7 and (level or _t > 3.0):
-				if dist < 150.0 and level:
+			var same_height: bool = absf(player.global_position.y - global_position.y) < 100.0
+			if _t > 0.7 and (same_height or _t > 3.0):
+				if dist < 150.0 and same_height:
 					_move = 0
 					_set_ai(AI.WINDUP)
-				elif dist < 430.0 and _t > 1.4 and level:
+				elif dist < 430.0 and _t > 1.4 and same_height:
 					_move = 1
 					_set_ai(AI.WINDUP)
 				elif _t > 2.2:
@@ -2077,7 +2077,7 @@ func _draw_flyer(f: float, lean: float, body: Color, accent: Color, mask: Color)
 		draw_line(c, c - velocity.normalized() * 40.0, Color(accent, 0.4), 8.0)
 
 
-func _draw_shield(f: float, bob: float, lean: float, body: Color, accent: Color, mask: Color) -> void:
+func _draw_shield(f: float, bob: float, lean: float, body: Color, accent: Color, _mask: Color) -> void:
 	var step := sin(_anim * 8.0) * 6.0 if ai == AI.CHASE else 0.0
 	draw_line(Vector2(-8, -36), Vector2(-10 + step, 0), body.darkened(0.3), 11.0)
 	draw_line(Vector2(8, -36), Vector2(10 - step, 0), body.darkened(0.3), 11.0)
@@ -2161,7 +2161,7 @@ func _draw_shaman(f: float, bob: float, lean: float, body: Color, accent: Color,
 	draw_circle(staff_top, 7.0 + glow * 2.0, Color(accent, 0.9))
 
 
-func _draw_charger(f: float, bob: float, lean: float, body: Color, accent: Color, mask: Color) -> void:
+func _draw_charger(f: float, bob: float, lean: float, body: Color, accent: Color, _mask: Color) -> void:
 	# Bull-man: huge shoulders, horns, head lowered when charging
 	var step := sin(_anim * (18.0 if ai == AI.ATTACK else 7.0)) * 8.0 if ai in [AI.CHASE, AI.ATTACK] else 0.0
 	draw_line(Vector2(-16, -38), Vector2(-18 + step, 0), body.darkened(0.3), 15.0)
