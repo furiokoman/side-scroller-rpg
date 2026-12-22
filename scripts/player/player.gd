@@ -337,9 +337,8 @@ func _state_normal(delta: float) -> void:
 
 	_apply_horizontal(dir, delta)
 	_apply_gravity(delta, 0.3 if charging else 1.0)
+	_handle_drop(delta)
 	if not charging:
-		if not is_clone and inp.is_action_just_pressed("fly_down"):
-			_drop_through()
 		_handle_jump()
 		_handle_flight(delta)
 
@@ -533,8 +532,29 @@ func can_drop() -> bool:
 
 ## S / ↓ on a one-way platform: fall through it.
 const DROP_TIME := 0.25
+## S also aims skills down, so a held S waits this long: a skill pressed in
+## that time is aimed down and the player stays on the platform. Letting go
+## drops at once.
+const DROP_DELAY := 0.15
+var _drop_wait := -1.0
 var _dropping: Array[Node] = []
 var _drop_t := 0.0
+
+
+func _handle_drop(delta: float) -> void:
+	if is_clone:
+		return
+	if inp.is_action_just_pressed("fly_down") and not charging and not _platforms_below().is_empty():
+		_drop_wait = DROP_DELAY
+	if _drop_wait < 0.0:
+		return
+	if charging or SkillData.AIMED_SKILLS.any(func(a: String) -> bool: return inp.is_action_just_pressed(a)):
+		_drop_wait = -1.0
+		return
+	_drop_wait -= delta
+	if _drop_wait <= 0.0 or not inp.is_action_pressed("fly_down"):
+		_drop_wait = -1.0
+		_drop_through()
 
 
 func _drop_through() -> void:

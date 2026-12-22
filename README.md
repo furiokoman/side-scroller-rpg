@@ -151,7 +151,7 @@ x0,98 pro Stufe (`SkillData.energy_*`).
   erste Gegner wird zurückgeschoben und dauerhaft gemahlen (Schaden alle 0,1 s), alle dahinter
   werden mitgeschoben, ohne Schaden. Stirbt der vorderste, trifft es den nächsten. Schwere Gegner
   bremsen den Schub, Bosse und Arenawände halten die Kugel auf (sie mahlt dann auf der Stelle).
-  Zielen wie Getsuga: ↑ = nach oben, ↑ + Richtung = schräg.
+  Zielen wie Getsuga: W / S (↑ / ↓) = nach oben / unten, mit Richtung = schräg. Schräg nach unten rollt sie am Boden weiter.
 - **Meisterung:** +4 % Tempo (bis x2,5), +6 % Reichweite (unbegrenzt), +4 % Größe (bis x2,5) pro
   Stufe, +5 % Schaden. Ab Stufe 6 explodiert die Kugel am Ende, ab Stufe 12 **Ōdama-Rasengan**
   (x1,5 Größe und Schaden). Formeln: `SkillData.ras_*`.
@@ -172,9 +172,11 @@ x0,98 pro Stufe (`SkillData.energy_*`).
   wirft Geschosse zurück. Eigene Meisterung ohne Obergrenze: Radius 150 + 28/Stufe, Betäubung
   0,6 s + 0,1 s/Stufe, Bonus-Schaden an Gegnern unter 50 % HP, und Gegner unter 3 % HP pro Stufe
   werden sofort ausgeschaltet (ab Stufe 34 alle; Bosse 0,5 % pro Stufe). Formeln: `SkillData.haki_*`.
-- **Kamehameha zielen:** beim Laden (oder Antippen) ↑ halten = senkrecht nach oben, ↑ + links/rechts
-  = schräg nach oben, sonst geradeaus. Beim Laden kannst du dich mit links/rechts umdrehen, eine
-  Ziellinie zeigt die Richtung. Am Handy erscheint die ↑-Taste beim Laden.
+- **Skills zielen (Kamehameha, Getsuga, Rasengan):** W / S (oder ↑ / ↓) halten = senkrecht nach
+  oben / unten, mit links/rechts = schräg, sonst geradeaus. Beim Laden kannst du dich mit
+  links/rechts umdrehen, eine Ziellinie zeigt die Richtung. Am Handy erscheinen ↑ und ↓, sobald ein
+  zielbarer Skill gelernt ist; Daumen darauf zur Seite schieben = schräg. Auf Plattformen fällst du
+  bei gehaltenem S erst nach 0,15 s: ein Skill in dieser Zeit geht nach unten und du bleibst stehen.
 - **Kamehameha:** antippen = Ki-Blast, halten lädt ohne Zeitlimit, loslassen feuert den Strahl
   (kurz, 0,45 s). Taste sofort wieder drücken und halten = Dauerstrahl, bis du loslässt oder die
   Energie leer ist (keine Regeneration dabei). Länger geladen = mehr Schaden pro Sekunde, längerer

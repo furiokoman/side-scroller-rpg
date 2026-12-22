@@ -13,7 +13,7 @@ extends Node
 ##   clever (high level): reacts fast, spreads over the enemies, helps where
 ##     the player is attacked, finishes weak enemies, dodges windups and
 ##     projectiles, keeps its distance with ranged skills, falls back when
-##     hurt, aims skills up and diagonally.
+##     hurt, aims skills up, down and diagonally.
 
 ## Same API as Godot's Input for the actions player.gd / skills.gd read.
 class VirtualInput:
@@ -48,7 +48,7 @@ var smarts := 0.0
 var _think := 0.0
 var _move := 0.0             # -1 / 0 / 1 held move direction
 var _fly := 0.0              # -1 up / 0 / 1 down
-var _aim_up := false         # hold fly_up to aim a skill
+var _aim_v := 0.0            # -1 / 1: hold fly_up / fly_down to aim a skill
 var _taps: Array = []        # actions pressed for one frame
 var _holds := {}             # action -> seconds left to hold it
 var _charge_left := -1.0     # Kamehameha: hold the key this much longer
@@ -114,9 +114,10 @@ func _feed(delta: float) -> void:
 		now["move_left"] = true
 	elif _move > 0.0:
 		now["move_right"] = true
-	if _fly < 0.0 or _aim_up:
+	var v := _aim_v if _aim_v != 0.0 else _fly
+	if v < 0.0:
 		now["fly_up"] = true
-	elif _fly > 0.0:
+	elif v > 0.0:
 		now["fly_down"] = true
 	for a: String in _holds.keys():
 		_holds[a] = float(_holds[a]) - delta
@@ -130,7 +131,7 @@ func _feed(delta: float) -> void:
 			now[_charge_action] = true
 		else:
 			_charge_left = -1.0
-			_aim_up = false
+			_aim_v = 0.0
 	for a: String in _taps:
 		# A tap needs the key up the frame before (just_pressed).
 		if not vin.held.has(a):
@@ -153,7 +154,8 @@ func _hold(action: String, seconds: float) -> void:
 # ---------------------------------------------------------------------------
 
 func _decide(owner_p) -> void:
-	_aim_up = false if _charge_left < 0.0 else _aim_up
+	if _charge_left < 0.0:
+		_aim_v = 0.0
 	if _charge_left >= 0.0:
 		_face(target)
 		return   # busy charging a Kamehameha
@@ -405,22 +407,20 @@ func _use_skill(e: Node, dx: float, dy: float) -> bool:
 					_tap(action)
 					return true
 			_:
-				# Shots: in line, or aimed up / diagonally at higher enemies.
+				# Shots: in line, or aimed up / down / diagonally.
 				if adx > 620.0 or (picky and adx < 60.0 and absf(dy) < 60.0):
 					continue
-				var up := dy < -70.0
-				if up and not picky:
-					continue
-				if absf(dy) > 70.0 and not up:
+				var off_line := absf(dy) > 70.0
+				if off_line and not picky:
 					continue
 				_face(e)
 				if not _facing_ok(dx):
 					return true   # turn first, fire next think
 				_move = 0.0
-				if up:
-					_aim_up = true
+				if off_line:
+					_aim_v = signf(dy)
 					if absf(dx) > absf(dy) * 0.4:
-						_move = signf(dx)   # ↑ + direction = diagonal
+						_move = signf(dx)   # with a direction = diagonal
 				if id == "kamehameha":
 					# Hold to charge; clever clones charge longer.
 					_charge_action = action

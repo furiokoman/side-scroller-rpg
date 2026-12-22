@@ -65,6 +65,8 @@ func _physics_process(delta: float) -> void:
 	_travel += step
 	_collect()
 	_clamp_to_front()
+	if dir.y > 0.0 and _touch_ground():
+		return
 	_push(factor)
 	if player:
 		_tick_t -= delta
@@ -164,6 +166,23 @@ func _clamp_to_front() -> void:
 	if over > 0.0:
 		position -= dir * over
 		_travel = maxf(0.0, _travel - over * 0.5)   # blocked: range runs out slower
+
+
+## Aimed down it reaches the ground: a diagonal ball rolls on along it, one
+## thrown straight down bursts there (unless it is grinding someone).
+## Returns true if the flight ended.
+func _touch_ground() -> bool:
+	var ground := MapGen.ground_at(position.x)
+	var y := ground - minf(radius * 0.6, 40.0)
+	if not is_finite(ground) or position.y < y or position.y > ground + 60.0:
+		return false
+	position.y = y
+	if absf(dir.x) > 0.1:
+		dir = Vector2(signf(dir.x), 0.0)
+	elif _caught.is_empty():
+		_finish()
+		return true
+	return false
 
 
 func _push(factor: float) -> void:
