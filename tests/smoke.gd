@@ -50,7 +50,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _demo]
+	var units: Array[Callable] = [_fresh_player, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _demo, _error_reports]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -452,6 +452,51 @@ func _controller() -> void:
 	Input.parse_input_event(key)
 	await _frames(2)
 	check(not pad.active, "a key switches back to the keyboard")
+
+
+## Error reports: written once per error, shown in the menus, copied, deleted.
+## (Fed by hand: a real error would fail the test run.)
+func _error_reports() -> void:
+	print("SMOKE error reports")
+	var crash_log: Node = root.get_node("CrashLog")
+	var pad: Node = root.get_node("Gamepad")
+	_max_out()
+	var main := await _load_stage(3)
+	while not crash_log.reports.is_empty():
+		crash_log.remove(0)
+	for i in 5:
+		crash_log._listener._log_error("_draw", "res://scripts/x.gd", 7, "Broken at C:\\Users\\Someone\\x?raum=ABCD", "", false, 2, [] as Array[ScriptBacktrace])
+	crash_log._listener._log_error("connect", "net.cpp", 1, "No network", "", false, 0, [] as Array[ScriptBacktrace])
+	await _frames(5)
+	check(crash_log.reports.size() == 1 and int(crash_log.reports[0].count) == 5, "the same error makes one report that counts")
+	var text: String = crash_log.as_text(crash_log.reports[0])
+	check("Stage 3" in text and "x.gd:7" in text, "a report says where it happened")
+	check(not "Someone" in text and not "ABCD" in text, "a report holds no user name and no room code")
+	crash_log.on_crash_found(JSON.stringify({"state": "Stage 9", "version": "1.0", "trail": ["00:01 Stage 9"]}))
+	crash_log.on_crash_found("{broken")
+	check(crash_log.reports.size() == 3 and crash_log.has_unread(), "a crash of the last run makes a report")
+	crash_log.reports.clear()
+	crash_log._load()
+	check(crash_log.reports.size() == 3 and crash_log.reports[1].state == "Stage 9", "reports survive a restart")
+	main._set_paused(true)
+	await _frames(20)
+	check(main.menu._buttons.has("reports"), "the pause menu offers the reports")
+	_check_reach(pad, main.menu._buttons, "pause with reports")
+	main.menu._press("reports")
+	await _frames(5)
+	check(main.menu.screen == "reports" and not crash_log.has_unread(), "looking at the reports marks them as read")
+	main.menu._press("report_next")
+	await _frames(3)
+	_check_reach(pad, main.menu._buttons, "reports")
+	main.menu._press("report_copy")
+	for i in 3:
+		main.menu._press("report_delete")
+		await _frames(3)
+	check(crash_log.reports.is_empty() and main.menu._buttons.keys() == ["reports_back"], "reports can be deleted")
+	main.menu._press("reports_back")
+	check(main.menu.screen == "pause", "back leads to the pause menu")
+	main._set_paused(false)
+	await _frames(3)
 
 
 ## Can the controller get from the first rectangle to every other one?

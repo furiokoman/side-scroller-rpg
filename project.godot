@@ -24,6 +24,7 @@ config/icon="res://icon.png"
 
 [autoload]
 
+CrashLog="*res://scripts/core/crash_log.gd"
 SymbolFont="*res://scripts/core/symbol_font.gd"
 GameInput="*res://scripts/core/game_input.gd"
 Gamepad="*res://scripts/core/gamepad.gd"
