@@ -4237,6 +4237,98 @@ msgstr "Stick: Run  %s: Jump  %s: Dash  %s: Combo  %s: Evolution  %s: Skill tree
 msgid "Bitte Handy quer halten"
 msgstr "Please turn your phone sideways"
 
+#: scripts/ui/save_transfer.gd
+msgid "Code kopiert. Auf dem anderen Gerät „Code einfügen“ drücken."
+msgstr "Code copied. Press “Paste code” on the other device."
+
+#: scripts/ui/save_transfer.gd
+msgid "Im Koop geht das nicht. Bitte erst den Koop verlassen."
+msgstr "Not possible in co-op. Please leave co-op first."
+
+#: scripts/ui/save_transfer.gd
+msgid "Der alte Stand ließ sich nicht sichern, deshalb wurde nichts geändert."
+msgstr "The old save could not be backed up, so nothing was changed."
+
+#: scripts/ui/save_transfer.gd
+msgid "Die Zwischenablage ist leer. Erst auf dem anderen Gerät den Code kopieren."
+msgstr "The clipboard is empty. Copy the code on the other device first."
+
+#: scripts/ui/save_transfer.gd
+msgid "Diesen Code auf dem anderen Gerät einfügen:"
+msgstr "Paste this code on the other device:"
+
+#: scripts/ui/save_transfer.gd
+msgid "Kopieren"
+msgstr "Copy"
+
+#: scripts/ui/save_transfer.gd
+msgid "Kopiert"
+msgstr "Copied"
+
+#: scripts/ui/save_transfer.gd
+msgid "Teilen"
+msgstr "Share"
+
+#: scripts/ui/save_transfer.gd
+msgid "Fertig"
+msgstr "Done"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code vom anderen Gerät hier einfügen:"
+msgstr "Paste the code from the other device here:"
+
+#: scripts/ui/save_transfer.gd
+msgid "Abbrechen"
+msgstr "Cancel"
+
+#: scripts/ui/save_transfer.gd
+msgid "SPIELSTAND"
+msgstr "SAVE"
+
+#: scripts/ui/save_transfer.gd
+msgid "Diesen Spielstand übernehmen?"
+msgstr "Use this save?"
+
+#: scripts/ui/save_transfer.gd
+msgid "Aus dem Code:"
+msgstr "From the code:"
+
+#: scripts/ui/save_transfer.gd
+msgid "Hier bisher:"
+msgstr "Here so far:"
+
+#: scripts/ui/save_transfer.gd
+msgid "Der bisherige Stand wird ersetzt. Das lässt sich hier rückgängig machen."
+msgstr "The current save will be replaced. You can undo this here."
+
+#: scripts/ui/save_transfer.gd
+msgid "Übernehmen"
+msgstr "Use it"
+
+#: scripts/ui/save_transfer.gd
+msgid "Am PC und am Handy weiterspielen: hier den Code kopieren,"
+msgstr "Keep playing on PC and phone: copy the code here,"
+
+#: scripts/ui/save_transfer.gd
+msgid "dir selbst schicken und auf dem anderen Gerät einfügen."
+msgstr "send it to yourself and paste it on the other device."
+
+#: scripts/ui/save_transfer.gd
+msgid "Code kopieren"
+msgstr "Copy code"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code einfügen"
+msgstr "Paste code"
+
+#: scripts/ui/save_transfer.gd
+msgid "Rückgängig"
+msgstr "Undo"
+
+#: scripts/ui/save_transfer.gd
+msgid "Level %d  ·  Stage %d  ·  Rekord: Stage %d  ·  Run %d"
+msgstr "Level %d  ·  Stage %d  ·  Record: Stage %d  ·  Run %d"
+
 #: scripts/ui/menu_layer.gd
 msgid "WARDENS OF AUREM"
 msgstr "WARDENS OF AUREM"
@@ -4464,10 +4556,6 @@ msgstr "Sound"
 #: scripts/ui/menu_layer.gd
 msgid "An und aus"
 msgstr "On and off"
-
-#: scripts/ui/menu_layer.gd
-msgid "Sofort, ab dem letzten Checkpoint"
-msgstr "At once, from the last checkpoint"
 
 #: scripts/ui/menu_layer.gd
 msgid "STEUERUNG"
@@ -4937,6 +5025,14 @@ msgstr "Best time %s"
 msgid "%d Tage in Folge"
 msgstr "%d days in a row"
 
+#: scripts/ui/menu_layer.gd
+msgid "TAGESSTAGE NEU STARTEN?"
+msgstr "RESTART DAILY STAGE?"
+
+#: scripts/ui/menu_layer.gd
+msgid "Sie beginnt wieder ganz von vorne."
+msgstr "It starts over from the very beginning."
+
 #: scripts/main.gd
 msgid "TAGESSTAGE GESCHAFFT!"
 msgstr "DAILY STAGE CLEARED!"
@@ -5021,6 +5117,38 @@ msgstr "Challenges"
 msgid "  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d"
 msgstr "  ·  Level %d  ·  Run %d  ·  Record: Stage %d"
 
+#: scripts/core/game_state.gd
+msgid "Darin steckt kein vollständiger Spielstand-Code."
+msgstr "There is no complete save code in it."
+
+#: scripts/core/game_state.gd
+msgid "Der Code kommt aus einer neueren Version. Bitte erst das Spiel aktualisieren."
+msgstr "This code comes from a newer version. Please update the game first."
+
+#: scripts/core/game_state.gd
+msgid "Mit diesem Code stimmt etwas nicht."
+msgstr "Something is wrong with this code."
+
+#: scripts/ui/menu_layer.gd
+msgid "Der Spielstand war beschädigt. Die letzte Sicherung ist geladen."
+msgstr "The save was damaged. The last backup has been loaded."
+
+#: scripts/ui/menu_layer.gd
+msgid "Spielstand mitnehmen"
+msgstr "Transfer save"
+
+#: scripts/ui/menu_layer.gd
+msgid "NEUEN RUN STARTEN?"
+msgstr "START A NEW RUN?"
+
+#: scripts/ui/menu_layer.gd
+msgid "Stage %d endet hier, los geht es wieder ab Stage %d. Level und Skillbaum bleiben."
+msgstr "Stage %d ends here, you start again from Stage %d. Level and skill tree stay."
+
+#: scripts/ui/menu_layer.gd
+msgid "Ab dem letzten Checkpoint, fragt vorher nach"
+msgstr "From the last checkpoint, asks first"
+
 #: scripts/core/crash_log.gd
 msgid "Spiel abgestürzt"
 msgstr "Game crashed"
@@ -5088,10 +5216,6 @@ msgstr "No error reports"
 #: scripts/ui/menu_layer.gd
 msgid "Kopiert ✓"
 msgstr "Copied ✓"
-
-#: scripts/ui/menu_layer.gd
-msgid "Kopieren"
-msgstr "Copy"
 
 #: scripts/ui/menu_layer.gd
 msgid "Löschen"

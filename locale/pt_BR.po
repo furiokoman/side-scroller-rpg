@@ -4237,6 +4237,98 @@ msgstr "Stick: Correr  %s: Pular  %s: Dash  %s: Combo  %s: Evolução  %s: Árvo
 msgid "Bitte Handy quer halten"
 msgstr "Segure o celular na horizontal"
 
+#: scripts/ui/save_transfer.gd
+msgid "Code kopiert. Auf dem anderen Gerät „Code einfügen“ drücken."
+msgstr "Código copiado. Toque em “Colar código” no outro aparelho."
+
+#: scripts/ui/save_transfer.gd
+msgid "Im Koop geht das nicht. Bitte erst den Koop verlassen."
+msgstr "Não é possível no co-op. Saia do co-op primeiro."
+
+#: scripts/ui/save_transfer.gd
+msgid "Der alte Stand ließ sich nicht sichern, deshalb wurde nichts geändert."
+msgstr "Não foi possível fazer backup do save antigo, então nada mudou."
+
+#: scripts/ui/save_transfer.gd
+msgid "Die Zwischenablage ist leer. Erst auf dem anderen Gerät den Code kopieren."
+msgstr "A área de transferência está vazia. Copie primeiro o código no outro aparelho."
+
+#: scripts/ui/save_transfer.gd
+msgid "Diesen Code auf dem anderen Gerät einfügen:"
+msgstr "Cole este código no outro aparelho:"
+
+#: scripts/ui/save_transfer.gd
+msgid "Kopieren"
+msgstr "Copiar"
+
+#: scripts/ui/save_transfer.gd
+msgid "Kopiert"
+msgstr "Copiado"
+
+#: scripts/ui/save_transfer.gd
+msgid "Teilen"
+msgstr "Compartilhar"
+
+#: scripts/ui/save_transfer.gd
+msgid "Fertig"
+msgstr "Pronto"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code vom anderen Gerät hier einfügen:"
+msgstr "Cole aqui o código do outro aparelho:"
+
+#: scripts/ui/save_transfer.gd
+msgid "Abbrechen"
+msgstr "Cancelar"
+
+#: scripts/ui/save_transfer.gd
+msgid "SPIELSTAND"
+msgstr "SAVE"
+
+#: scripts/ui/save_transfer.gd
+msgid "Diesen Spielstand übernehmen?"
+msgstr "Usar este save?"
+
+#: scripts/ui/save_transfer.gd
+msgid "Aus dem Code:"
+msgstr "Do código:"
+
+#: scripts/ui/save_transfer.gd
+msgid "Hier bisher:"
+msgstr "Aqui até agora:"
+
+#: scripts/ui/save_transfer.gd
+msgid "Der bisherige Stand wird ersetzt. Das lässt sich hier rückgängig machen."
+msgstr "O save atual será substituído. Você pode desfazer isso aqui."
+
+#: scripts/ui/save_transfer.gd
+msgid "Übernehmen"
+msgstr "Usar"
+
+#: scripts/ui/save_transfer.gd
+msgid "Am PC und am Handy weiterspielen: hier den Code kopieren,"
+msgstr "Continue no PC e no celular: copie o código aqui,"
+
+#: scripts/ui/save_transfer.gd
+msgid "dir selbst schicken und auf dem anderen Gerät einfügen."
+msgstr "envie para você mesmo e cole no outro aparelho."
+
+#: scripts/ui/save_transfer.gd
+msgid "Code kopieren"
+msgstr "Copiar código"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code einfügen"
+msgstr "Colar código"
+
+#: scripts/ui/save_transfer.gd
+msgid "Rückgängig"
+msgstr "Desfazer"
+
+#: scripts/ui/save_transfer.gd
+msgid "Level %d  ·  Stage %d  ·  Rekord: Stage %d  ·  Run %d"
+msgstr "Nível %d  ·  Fase %d  ·  Recorde: Fase %d  ·  Partida %d"
+
 #: scripts/ui/menu_layer.gd
 msgid "WARDENS OF AUREM"
 msgstr "WARDENS OF AUREM"
@@ -4464,10 +4556,6 @@ msgstr "Som"
 #: scripts/ui/menu_layer.gd
 msgid "An und aus"
 msgstr "Ligar e desligar"
-
-#: scripts/ui/menu_layer.gd
-msgid "Sofort, ab dem letzten Checkpoint"
-msgstr "Na hora, do último ponto de controle"
 
 #: scripts/ui/menu_layer.gd
 msgid "STEUERUNG"
@@ -4937,6 +5025,14 @@ msgstr "Melhor tempo %s"
 msgid "%d Tage in Folge"
 msgstr "%d dias seguidos"
 
+#: scripts/ui/menu_layer.gd
+msgid "TAGESSTAGE NEU STARTEN?"
+msgstr "REINICIAR A FASE DIÁRIA?"
+
+#: scripts/ui/menu_layer.gd
+msgid "Sie beginnt wieder ganz von vorne."
+msgstr "Ela recomeça do início."
+
 #: scripts/main.gd
 msgid "TAGESSTAGE GESCHAFFT!"
 msgstr "FASE DIÁRIA CONCLUÍDA!"
@@ -5021,6 +5117,38 @@ msgstr "Desafios"
 msgid "  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d"
 msgstr "  ·  Nível %d  ·  Partida %d  ·  Recorde: Fase %d"
 
+#: scripts/core/game_state.gd
+msgid "Darin steckt kein vollständiger Spielstand-Code."
+msgstr "Não há um código de save completo aqui."
+
+#: scripts/core/game_state.gd
+msgid "Der Code kommt aus einer neueren Version. Bitte erst das Spiel aktualisieren."
+msgstr "O código é de uma versão mais nova. Atualize o jogo primeiro."
+
+#: scripts/core/game_state.gd
+msgid "Mit diesem Code stimmt etwas nicht."
+msgstr "Há algo errado com este código."
+
+#: scripts/ui/menu_layer.gd
+msgid "Der Spielstand war beschädigt. Die letzte Sicherung ist geladen."
+msgstr "O save estava danificado. O último backup foi carregado."
+
+#: scripts/ui/menu_layer.gd
+msgid "Spielstand mitnehmen"
+msgstr "Transferir save"
+
+#: scripts/ui/menu_layer.gd
+msgid "NEUEN RUN STARTEN?"
+msgstr "COMEÇAR NOVA PARTIDA?"
+
+#: scripts/ui/menu_layer.gd
+msgid "Stage %d endet hier, los geht es wieder ab Stage %d. Level und Skillbaum bleiben."
+msgstr "A Fase %d termina aqui e você recomeça da Fase %d. Nível e habilidades ficam."
+
+#: scripts/ui/menu_layer.gd
+msgid "Ab dem letzten Checkpoint, fragt vorher nach"
+msgstr "Do último checkpoint, pergunta antes"
+
 #: scripts/core/crash_log.gd
 msgid "Spiel abgestürzt"
 msgstr "O jogo travou"
@@ -5088,10 +5216,6 @@ msgstr "Nenhum relatório de erro"
 #: scripts/ui/menu_layer.gd
 msgid "Kopiert ✓"
 msgstr "Copiado ✓"
-
-#: scripts/ui/menu_layer.gd
-msgid "Kopieren"
-msgstr "Copiar"
 
 #: scripts/ui/menu_layer.gd
 msgid "Löschen"

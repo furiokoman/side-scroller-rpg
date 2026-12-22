@@ -113,6 +113,8 @@ func _ready() -> void:
 		Challenges.stop_daily()
 		GameState.show_title = false
 		_restart(false, stage))
+	menu.quick_restart_pressed.connect(func() -> void: _restart(false))
+	menu.save_replaced.connect(_on_save_replaced)
 	Gamepad.ui = self
 	menu.pause_requested.connect(func() -> void: _set_paused(true))
 	if GameState.show_title:
@@ -180,7 +182,7 @@ func _set_paused(on: bool) -> void:
 		menu.open("pause")
 		Sfx.play("pick", 1.0)
 	else:
-		if menu.screen not in ["pause", "controls", "coop", "challenges", "options"]:
+		if menu.screen not in ["pause", "controls", "coop", "challenges", "save", "confirm_run", "options"]:
 			return
 		menu.close()
 		_freeze_world(false)
@@ -517,6 +519,14 @@ func restart_stage_solo() -> void:
 	get_tree().reload_current_scene()
 
 
+## Another save was loaded: start over with it, on the title screen if the
+## player was there.
+func _on_save_replaced() -> void:
+	Engine.time_scale = 1.0
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
 func next_stage_remote() -> void:
 	_restart(true)
 
@@ -630,10 +640,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		Sfx.toggle_mute()
 		return
 	if event.is_action_pressed("restart"):
-		_restart(false)
+		_ask_new_run()
 		return
 	if mode in [GameMode.GAME_OVER, GameMode.VICTORY] and _mode_time > 1.5:
 		_end_screen_input(event)
+
+
+## Restart key: asks first, a slip of the finger must not end the run.
+## (Not in co-op: the host's stage is everyone's stage.)
+func _ask_new_run() -> void:
+	if Net.is_coop():
+		return
+	_set_paused(true)
+	if menu.screen == "pause":
+		menu.open("confirm_run")
 
 
 ## Is a menu open, so the controller moves through it instead of playing?
