@@ -987,6 +987,34 @@ func _saves() -> void:
 	cfg.set_value("progress", "prof", {"sword": "viel"})
 	check(_gs.check_code(load("res://scripts/core/save_file.gd").to_code(cfg)).has("error"), "a code with wrong values is refused")
 
+	# Achievements travel along and are merged, not replaced.
+	var ach: Node = root.get_node("Achievements")
+	var old_ach := [ach.done, ach.stats]
+	_gs.reset()
+	ach.done = {"KILLS_100": 1000, "FIRST_WAVE": 5000}
+	ach.stats = {"kills": 150, "waves": 7}
+	var with_ach: String = _gs.save_code()
+	ach.done = {"KILLS_100": 2000, "KILLS_1000": 3000}
+	ach.stats = {"kills": 1200, "waves": 2}
+	for i in 2:
+		check(_gs.import_save(_gs.check_code(with_ach).cfg), "a code with achievements is taken over")
+	check(ach.done == {"KILLS_100": 1000, "KILLS_1000": 3000, "FIRST_WAVE": 5000}, "achievements of both devices count, the earlier unlock wins")
+	check(ach.stats == {"kills": 1200, "waves": 7}, "the higher counter wins")
+	ach.done = {}
+	ach._load()
+	check(ach.done.size() == 3, "merged achievements are saved")
+	_gs.undo_import()
+	check(ach.done.size() == 3, "undoing an import keeps the achievements")
+	check(not _gs.to_config().has_section("achievements"), "the save itself holds no achievements")
+	cfg = _gs.to_config()   # a code from before the achievements
+	check(_gs.import_save(_gs.check_code(load("res://scripts/core/save_file.gd").to_code(cfg)).cfg) and ach.done.size() == 3, "a code without achievements changes none")
+	for bad: Variant in [5, {"done": []}, {"done": {"KILLS_100": "gestern"}}, {"stats": {"kills": 1.5}}]:
+		cfg.set_value("achievements", "data", bad)
+		check(_gs.check_code(load("res://scripts/core/save_file.gd").to_code(cfg)).has("error"), "wrong achievements in a code are refused")
+	_gs.undo_import()
+	ach.done = old_ach[0]
+	ach.stats = old_ach[1]
+
 	# Screens and the restart key.
 	_gs.stage = 6
 	_gs.best_stage = 6
