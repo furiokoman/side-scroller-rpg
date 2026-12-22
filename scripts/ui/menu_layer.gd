@@ -14,6 +14,8 @@ signal wipe_pressed
 signal coop_host_pressed
 signal coop_leave_pressed
 
+const TouchControls := preload("res://scripts/ui/touch_controls.gd")
+
 var screen := ""            # "", "title", "pause", "controls", "coop"
 var _coop_from := "title"   # where the coop screen was opened from
 var _shared_t := 0.0
@@ -312,7 +314,7 @@ func _control_rows(touch: bool) -> Array:
 	var can_fly := GameState.prof_level("flight") >= SkillData.FLIGHT_LEVEL
 	add.call(["move_left", "move_right"], "<  >", "Laufen", "Links und rechts")
 	add.call(["jump"], "JUMP", "Springen", "Länger drücken = höher, in der Luft nochmal")
-	add.call(["fly_down"], "↓", "Herunterfallen", "Taste erscheint auf Plattformen" if touch else "Auf einer Plattform drücken")
+	add.call(["fly_down"], "↓", "Herunterfallen", "Auf einer Plattform drücken")
 	if can_fly:
 		add.call(["fly_up", "fly_down"], "↑  ↓", "Fliegen", "Hoch und runter, Landen beendet den Flug")
 	add.call(["dash"], "DASH", "Dash", "Schnell ausweichen, auch in der Luft")
@@ -332,13 +334,9 @@ func _control_rows(touch: bool) -> Array:
 	for i in mini(GameState.skill_fusions.size(), SkillData.FUSION_BUTTONS.size()):
 		var fb: Array = SkillData.FUSION_BUTTONS[i]
 		add.call([fb[0]], fb[1], SkillData.fusion_name(GameState.skill_fusions[i]), "Fusionskern")
-	# The touch ↑ button only exists while flying is unlocked or while the
-	# Kamehameha charges (see touch_controls.gd).
-	if touch and not can_fly:
-		if GameState.has_skill("kamehameha"):
-			add.call([], "↑", "Zielen", "Beim Aufladen: hoch, mit < > schräg")
-	elif GameState.has_skill("getsuga") or GameState.has_skill("kamehameha") or GameState.has_skill("rasengan"):
-		add.call(["fly_up"], "↑", "Zielen", "Zum Skill dazu halten: hoch, mit ← → schräg")
+	if TouchControls.can_aim_skill():
+		add.call(["fly_up", "fly_down"], "↑  ↓", "Zielen",
+			"Zum Skill halten, Daumen seitlich = schräg" if touch else "Zum Skill halten, mit A / D schräg")
 	if GameState.has_skill("clones"):
 		add.call(["clones_dismiss"], "AUF", "Klone auflösen", "Alle Klone verschwinden")
 	if GameState.evolution != "":

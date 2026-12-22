@@ -9,6 +9,9 @@ extends Control
 @export var color := Color(1, 1, 1)
 ## Movement buttons let a finger slide from one to the other.
 @export var slide_in := false
+## ↑ / ↓: the thumb off-center to the left / right also presses move_left /
+## move_right, so one thumb can aim (and fly) diagonally.
+@export var side_moves := false
 
 ## Optional small text under the label (e.g. the skill on 1-7 / U).
 var sub_label := ""
@@ -18,6 +21,7 @@ var ready_ratio := 1.0
 var glow := false
 
 var _finger := -1
+var _side := ""              # move action held through side_moves
 var _t := 0.0
 
 
@@ -49,14 +53,18 @@ func _input(event: InputEvent) -> void:
 		var touch := event as InputEventScreenTouch
 		if touch.pressed and _finger == -1 and _contains(touch.position):
 			_press(touch.index)
+			_update_side(touch.position)
 		elif not touch.pressed and touch.index == _finger:
 			_release()
 	elif event is InputEventScreenDrag:
 		var drag := event as InputEventScreenDrag
-		if drag.index == _finger and not _contains(drag.position, 1.4):
+		if drag.index == _finger and not _contains(drag.position, 1.25 if side_moves else 1.4):
 			_release()
+		elif drag.index == _finger:
+			_update_side(drag.position)
 		elif slide_in and _finger == -1 and _contains(drag.position):
 			_press(drag.index)
+			_update_side(drag.position)
 
 
 func _contains(screen_pos: Vector2, scale_factor := 1.15) -> bool:
@@ -70,8 +78,28 @@ func _press(index: int) -> void:
 	queue_redraw()
 
 
+func _update_side(at: Vector2) -> void:
+	if not side_moves:
+		return
+	var dx := at.x - get_global_rect().get_center().x
+	var side := ""
+	if absf(dx) > radius * 0.45:
+		side = "move_left" if dx < 0.0 else "move_right"
+	if side == _side:
+		return
+	if _side != "":
+		Input.action_release(_side)
+	_side = side
+	if _side != "":
+		Input.action_press(_side)
+	queue_redraw()
+
+
 func _release() -> void:
 	_finger = -1
+	if _side != "":
+		Input.action_release(_side)
+		_side = ""
 	Input.action_release(action)
 	queue_redraw()
 
@@ -106,6 +134,13 @@ func _draw() -> void:
 			c + Vector2(d * r, 0), c + Vector2(-d * r * 0.6, -r), c + Vector2(-d * r * 0.6, r),
 		]), Color(1, 1, 1, 0.85))
 		return
+	if side_moves:
+		# Small arrows left and right: slide there for diagonal.
+		for d: float in [-1.0, 1.0]:
+			var on := _side == ("move_left" if d < 0.0 else "move_right")
+			var tip := c + Vector2(d * radius * 0.8, 0)
+			draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-d * 8.0, -6.0), tip + Vector2(-d * 8.0, 6.0)]),
+				Color(1, 1, 1, 0.95 if on else 0.45))
 	var font := ThemeDB.fallback_font
 	var fs := int(radius * (0.42 if label.length() > 1 else 0.6))
 	var text_col := Color(1, 1, 1, 0.95 if ready else 0.45)

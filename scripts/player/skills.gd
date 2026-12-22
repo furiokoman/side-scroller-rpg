@@ -35,7 +35,8 @@ var charge_skill := ""        # "kamehameha"
 ## Charge in "mastery seconds": real time x SkillData.kame_charge_rate.
 var charge_amount := 0.0
 ## Kamehameha aim (elevation, radians): 0 = forward, PI/4 = diagonally up,
-## PI/2 = straight up. Up held = straight up, up + left/right = diagonal.
+## PI/2 = straight up, negative = the same downwards. Up / down held =
+## straight up / down, with left/right = diagonal.
 var aim := 0.0
 var _charge_action := ""
 var _charge_sound := 0.0
@@ -305,11 +306,12 @@ func beam_at(origin: Vector2, f: float, length: float, height: float, dmg: float
 
 ## Aim from the current input (see `aim`).
 func read_aim() -> float:
-	if not player.inp.is_action_pressed("fly_up"):
+	var v := signf(player.inp.get_axis("fly_down", "fly_up"))
+	if v == 0.0:
 		return 0.0
 	if player.inp.is_action_pressed("move_left") or player.inp.is_action_pressed("move_right"):
-		return PI * 0.25
-	return PI * 0.5
+		return v * PI * 0.25
+	return v * PI * 0.5
 
 
 ## Unit direction of an aimed shot for facing `f` and elevation `a`.
@@ -339,8 +341,8 @@ func _fire(id: String, mult: float) -> void:
 			_haoshoku(s, mult)
 
 
-## Getsuga Tenshō: aimable like the Kamehameha (↑ = up, ↑ + direction =
-## diagonal). Mastery makes the crescent bigger and fly further and unlocks
+## Getsuga Tenshō: aimable like the Kamehameha (up / down, with a
+## direction = diagonal). Mastery makes the crescent bigger and fly further and unlocks
 ## stronger forms (SkillData.getsuga_*); Bankai turns it black-red.
 func _fire_getsuga(s: Dictionary, mult: float) -> void:
 	var f: float = player.facing
@@ -367,8 +369,8 @@ func _fire_getsuga(s: Dictionary, mult: float) -> void:
 	player.velocity -= dir * 80.0 * Vector2(1.0, 0.5)  # small recoil, away from the shot
 
 
-## Rasengan (rasengan_ball.gd): aimed like Getsuga (↑ = up, ↑ + direction
-## = diagonal). Mastery: faster, further, bigger, end explosion, Ōdama.
+## Rasengan (rasengan_ball.gd): aimed like Getsuga (up / down, with a
+## direction = diagonal). Mastery: faster, further, bigger, end explosion, Ōdama.
 ## The Rasengan tree adds damage, faster grinding and the elements.
 func _fire_rasengan(s: Dictionary, mult: float) -> void:
 	var f: float = player.facing

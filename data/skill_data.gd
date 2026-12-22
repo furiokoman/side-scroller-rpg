@@ -70,6 +70,9 @@ const SKILL_BUTTONS := [
 	["skill_5", "haoshoku", "5", "power"],
 ]
 
+## Buttons of the skills that can be aimed up / down and diagonally.
+const AIMED_SKILLS := ["skill_1", "skill_2", "skill_3"]
+
 # --- Rasengan: mastery level L (never capped) ---
 ## Ball at mastery 0: speed (px/s), range (px), hitbox radius (px), tick (s).
 const RAS_SPEED := 420.0
@@ -191,7 +194,7 @@ const UPGRADES := [
 	{"id": "sword_pressure", "tier": 3, "path": "sword", "kind": "passive", "max": 5,
 	 "name": "Reiatsu-Druck", "desc": "Nahe Gegner nehmen 5 Schaden/Sek.", "stats": {"aura_damage": 5.0}},
 	{"id": "getsuga", "prof": {"sword": 2}, "tier": 1, "path": "sword", "kind": "active", "skill": "getsuga", "max": 1,
-	 "name": "Getsuga Tensho", "desc": "Taste 1: Sichelwelle, durchschlägt Gegner. Mit ↑ nach oben/schräg. Wächst mit der Meisterung"},
+	 "name": "Getsuga Tensho", "desc": "Taste 1: Sichelwelle, durchschlägt Gegner. Mit ↑ / ↓ nach oben, unten, schräg. Wächst mit der Meisterung"},
 	{"id": "shunpo", "prof": {"sword": 6}, "tier": 3, "path": "sword", "kind": "modifier", "flag": "shunpo", "max": 1,
 	 "name": "Shunpo", "desc": "Dash: weiter, kürzerer Cooldown, schneidet durch Gegner"},
 
@@ -212,7 +215,7 @@ const UPGRADES := [
 	{"id": "tech_multihit", "tier": 3, "path": "technique", "kind": "passive", "max": 5,
 	 "name": "Schattenhiebe", "desc": "+20 % Chance auf Extra-Treffer", "stats": {"multi_hit": 0.20}},
 	{"id": "rasengan", "prof": {"fist": 2}, "tier": 1, "path": "technique", "kind": "active", "skill": "rasengan", "max": 1,
-	 "name": "Rasengan", "desc": "Taste 3: Wirbelkugel schiebt Gegner vor sich her und mahlt den vordersten. Mit ↑ nach oben/schräg. Eigener Baum (Tab Rasengan)"},
+	 "name": "Rasengan", "desc": "Taste 3: Wirbelkugel schiebt Gegner vor sich her und mahlt den vordersten. Mit ↑ / ↓ nach oben, unten, schräg. Eigener Baum (Tab Rasengan)"},
 
 	# ---------------- D. Kraft & Haki (One Piece) ----------------
 	{"id": "power_hp", "tier": 1, "path": "power", "kind": "passive", "max": 5,

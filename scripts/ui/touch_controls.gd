@@ -31,8 +31,8 @@ const RIGHT_BUTTONS := [
 const LEFT_BUTTONS := [
 	["move_left", "<", 54.0, Color.WHITE, Vector2(76, -80)],
 	["move_right", ">", 54.0, Color.WHITE, Vector2(200, -80)],
-	# Flying, only once unlocked (Sprung & Flug mastery). ↓ also shows up on
-	# platforms (drop through).
+	# Aim skills up / down and fly. Shown once there is something to aim or
+	# flying is unlocked; ↓ also shows up on platforms (drop through).
 	["fly_up", "↑", 38.0, Color(0.6, 0.9, 1.0), Vector2(92, -198)],
 	["fly_down", "↓", 38.0, Color(0.6, 0.9, 1.0), Vector2(184, -198)],
 ]
@@ -64,6 +64,7 @@ func _make(d: Array, slide: bool) -> Control:
 	b.radius = d[2]
 	b.color = d[3]
 	b.slide_in = slide
+	b.side_moves = String(d[0]).begins_with("fly_")
 	b.set_meta("offset", d[4])
 	_root.add_child(b)
 	return b
@@ -95,13 +96,13 @@ func _process(_delta: float) -> void:
 		return
 	var sk = player.skills
 	var can_fly := GameState.prof_level("flight") >= SkillData.FLIGHT_LEVEL
-	var aiming: bool = sk.charge_t >= 0.0
+	var can_aim := can_aim_skill()
 	for b in _left:
 		if b.action == "fly_up":
-			b.visible = can_fly or aiming   # ↑ also aims the Kamehameha
+			b.visible = can_fly or can_aim
 		elif b.action == "fly_down":
 			# Also drops through the platform you stand on.
-			b.visible = can_fly or player.can_drop()
+			b.visible = can_fly or can_aim or player.can_drop()
 	for b in _right:
 		var a: String = b.action
 		if a == "ultimate":
@@ -137,6 +138,12 @@ func _process(_delta: float) -> void:
 				ratio = fposmod(sk.charge_t, 1.0)
 			b.color = _skill_color(a)
 			b.set_state(("x%.1f" % sk.charge_power()) if charging else SkillData.short_name(eff), ratio, charging and sk.charge_t >= 1.0)
+
+
+## Has the player learned a skill that can be aimed?
+static func can_aim_skill() -> bool:
+	return SkillData.SKILL_BUTTONS.any(func(b: Array) -> bool:
+		return b[0] in SkillData.AIMED_SKILLS and GameState.has_skill(b[1]))
 
 
 func _fusion_index(action: String) -> int:
