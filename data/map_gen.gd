@@ -150,6 +150,53 @@ class _Builder:
 	var warped := false
 	var act := 1
 
+	## What this map is built from: the region's kit, bent by the act.
+	var trans := {}
+	var templates := {}
+	## Act II: the bridges have lost planks.
+	var gap_add := 0.0
+
+	## The same region is a different place in every act:
+	##   II  Die Echos: ruined. More pits and broken bridges, wider gaps.
+	##   III Die Erste Wächterin: the masters' test grounds. Orderly, built
+	##       stairs and towers, hardly a pit.
+	##   IV  Das Namenlose: the ground is torn apart, islands everywhere.
+	##   Ewige Wacht: every map borrows pieces from a second region.
+	func _act_variant() -> void:
+		trans = (kit.trans as Dictionary).duplicate()
+		templates = (kit.templates as Dictionary).duplicate()
+		if StoryData.is_eternal(stage):
+			var other: Dictionary = MapGen.KITS[(MapGen.region(stage) + 1 + rng.randi() % 4) % 5]
+			for k: String in other.trans:
+				trans[k] = float(trans.get(k, 0)) + float(other.trans[k]) * 0.6
+			for k: String in other.templates:
+				templates[k] = float(templates.get(k, 0)) + float(other.templates[k]) * 0.6
+			return
+		match act:
+			2:
+				for k in ["pit", "bridge"]:
+					trans[k] = float(trans.get(k, 0)) * 1.5 + 1.5
+				trans["walk"] = float(trans.get("walk", 0)) * 0.5
+				templates["scatter"] = float(templates.get("scatter", 0)) + 2.0
+				gap_add = 30.0
+			3:
+				for k in ["pit", "bridge", "islands", "cliff"]:
+					if trans.has(k):
+						trans[k] = float(trans[k]) * 0.4
+				trans["stairs"] = float(trans.get("stairs", 0)) + 3.0
+				trans["walk"] = float(trans.get("walk", 0)) + 2.0
+				templates["stack"] = float(templates.get("stack", 0)) + 3.0
+				templates["stairs"] = float(templates.get("stairs", 0)) + 2.0
+				templates["scatter"] = float(templates.get("scatter", 0)) * 0.4
+			4:
+				trans["islands"] = float(trans.get("islands", 0)) + 4.0
+				trans["walk"] = float(trans.get("walk", 0)) * 0.4
+
+	## _pick works with whole weights.
+	func _whole(table: Dictionary) -> void:
+		for k: String in table:
+			table[k] = maxi(int(roundf(float(table[k]) * 2.0)), 1 if float(table[k]) > 0.0 else 0)
+
 	func run(st: int) -> Dictionary:
 		stage = st
 		rng.seed = st * 7919 + 13
@@ -157,6 +204,10 @@ class _Builder:
 		mechanic = String(kit.get("mechanic", ""))
 		act = StoryData.act(st)
 		warped = StoryData.is_warped(st)
+		_act_variant()
+		if act != 1:
+			_whole(trans)
+			_whole(templates)
 		var waves := MapGen.wave_count(st)
 		# Start a little off the boss level, so the way there goes somewhere.
 		y = 0.0 if st <= 1 else [-128.0, 0.0, 128.0, 192.0, -192.0][rng.randi() % 5]
@@ -166,7 +217,7 @@ class _Builder:
 		var towers_left := 1 + (waves - 1) / 3
 		for i in waves:
 			var left := waves - i
-			var t := _pick(kit.trans, last_t)
+			var t := _pick(trans, last_t)
 			if st <= 1:
 				t = ["walk", "stairs", "walk", "bridge"][i % 4]
 			# Sky towers (with a Leerenkristall) spread over the map.
@@ -176,7 +227,7 @@ class _Builder:
 				_tower_piece()
 			_transition(t)
 			last_t = t
-			var a := "open" if (st <= 1 and i == 0) else _pick(kit.templates, last_a)
+			var a := "open" if (st <= 1 and i == 0) else _pick(templates, last_a)
 			last_a = a
 			_arena(a)
 		# The way to the boss ends at height 0, whatever came before.
@@ -357,7 +408,7 @@ class _Builder:
 			pw = minf(pw, x + w - px)
 			var sag := sin((px + pw * 0.5 - x) / w * PI) * 26.0
 			_plat(Rect2(px, y + sag, pw, 20), "plank")
-			px += pw + rng.randf_range(60.0, 115.0)
+			px += pw + rng.randf_range(60.0, 115.0) + gap_add
 		x += w
 		pieces.append({"kind": "bridge", "x0": x0, "x1": x, "y": y})
 		_flat(160.0, "walk")
