@@ -100,7 +100,7 @@ func _ready() -> void:
 		_set_mode(GameMode.MENU)
 		get_tree().paused = true
 		Music.play("title")
-		if Net.url_room != "" and not Net.in_room():
+		if Net.url_room != "" and not Net.in_room() and not Demo.on():
 			# Opened through a friend's invite link: join their room.
 			menu.open("coop")
 			Net.join(Net.url_room)
@@ -273,12 +273,25 @@ func _on_boss_defeated() -> void:
 	Sfx.play("victory", 1.0)
 	get_tree().call_group("watchfire", "light")
 	var story := StageData.victory_line(GameState.stage)
+	if Demo.is_last_stage(GameState.stage):
+		GameState.finish_demo()
+		_show_demo_end()
+		return
 	var sub := story + "  ·  Level %d  ·  %d Gegner besiegt" % [GameState.level, GameState.kills]
 	if Net.is_guest():
 		# One line, no wrapping: the story line and the hint have to fit.
 		hud.overlay("STAGE %d GESCHAFFT!" % GameState.stage, story + "  ·  Der Gastgeber startet die nächste Stage", [])
 	else:
 		hud.overlay("STAGE %d GESCHAFFT!" % GameState.stage, sub, [["next", "Nächste Stage" + _key("J"), Color(0.4, 1.0, 0.6)]])
+
+
+## End of the demo: what the full version adds, and on with the demo stages.
+func _show_demo_end() -> void:
+	var buttons := []
+	if Demo.STORE_URL != "":
+		buttons.append(["store", "Zur Vollversion" + ("  (%s)" % Gamepad.command_label("alt") if Gamepad.active else ""), Color(1.0, 0.85, 0.35)])
+	buttons.append(["next", "Weiterspielen" + _key("J"), Color(0.4, 1.0, 0.6)])
+	hud.overlay("DEMO GESCHAFFT!", "Die Vollversion: 25 Bosse, vier Verwandlungen und Koop. Dein Fortschritt kommt mit.", buttons)
 
 
 func _on_player_died() -> void:
@@ -532,6 +545,8 @@ func pad_command(cmd: String) -> bool:
 			_end_choice({"left": "pick_prev", "right": "pick_next", "ok": "pick_go", "start": "pick_go"}.get(cmd, ""))
 	elif mode == GameMode.VICTORY and _mode_time > 1.5 and cmd in ["ok", "start"]:
 		_end_choice("next")
+	elif mode == GameMode.VICTORY and cmd == "alt" and hud.has_button("store"):
+		_end_choice("store")
 	elif cmd == "start":
 		_set_paused(true)
 	elif cmd == "tree":
@@ -560,7 +575,7 @@ func _end_screen_input(event: InputEvent) -> void:
 	var choice := ""
 	if tap.x >= 0.0:
 		choice = hud.button_at(tap)
-		if choice == "" and mode == GameMode.VICTORY:
+		if choice == "" and mode == GameMode.VICTORY and not Demo.is_last_stage(GameState.stage):
 			choice = "next"   # stage clear: tapping anywhere goes on
 	elif event.is_action_pressed("attack") or event.is_action_pressed("jump"):
 		choice = "next" if mode == GameMode.VICTORY else "pick_go"
@@ -576,8 +591,17 @@ func _end_choice(choice: String) -> void:
 		"next":
 			if Net.is_guest():
 				return   # the host decides when the next stage starts
+			if Demo.is_last_stage(GameState.stage):
+				# Nothing comes after it: pick one of the demo stages again.
+				_set_mode(GameMode.GAME_OVER)
+				_pick_stage = GameState.stage
+				_game_over_title = "NEUER RUN"
+				_show_game_over()
+				return
 			coop.host_event({"t": "next"})
 			_restart(true)
+		"store":
+			OS.shell_open(Demo.STORE_URL)
 		"pick_prev":
 			_pick(-1)
 		"pick_next":

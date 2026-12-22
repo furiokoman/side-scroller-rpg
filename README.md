@@ -174,6 +174,15 @@ Auch die aktuelle Stage wird gespeichert: Tab schließen oder Handy sperren been
 (`user://save.cfg`, im Browser im Speicher der Seite), also auch nach dem Neuladen.
 Im Pausemenü löscht „Fortschritt löschen“ (zweimal tippen) alles.
 
+## Demo
+
+Die kostenlose Demo ist dasselbe Spiel mit einem Ende (`scripts/core/demo.gd`, dort stehen alle Grenzen):
+Stage 1 bis 3 mit ihren Bossen, Level bis 15, jede Meisterung bis Stufe 20, kein Koop. Alle fünf Skills
+sind erreichbar, die Evolutionen nicht. Sie ist aktiv, wenn das Export-Preset das Feature `demo` hat, zum
+Ausprobieren auch in der Web-Version mit `?demo=1` am Link oder lokal mit `SPIRIT_DEMO=1`. Die Demo
+speichert in `user://demo_save.cfg`. Die Vollversion übernimmt diesen Stand beim ersten Start, wenn sie
+selbst noch keinen hat, und macht nach der Demo bei Stage 4 weiter.
+
 ## Meisterung (Proficiency)
 
 Schwertkampf, Faustkampf und jeder Skill werden durch Benutzen stärker: jeder Treffer bzw.
