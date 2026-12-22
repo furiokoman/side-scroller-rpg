@@ -1,0 +1,393 @@
+extends SceneTree
+## Smoke test: plays through the whole game by script and fails on the first
+## script error. It does not judge balance, it only proves that every stage,
+## enemy, boss, skill and menu still starts and runs.
+##
+## Run it with tests/run_smoke.sh (CI does the same). The runner also fails
+## when Godot prints an error, so a broken script shows up even where no
+## check() below looks.
+##
+## Notes for whoever extends this:
+## - Autoloads don't exist yet in _init, so everything starts in the first
+##   _process.
+## - No class_name of the game may appear in the type hints here: this script
+##   compiles before the autoloads those classes use.
+
+const MAIN := "res://scenes/main.tscn"
+## Stages played with their boss: the whole story (25 different bosses) and a
+## few of the endless stages after it.
+const BOSS_STAGES := 25
+const LATE_STAGES := [26, 33, 47, 60]
+const SKILL_ACTIONS := ["skill_1", "skill_2", "skill_3", "skill_4", "skill_5", "skill_6", "skill_7"]
+
+var _started := false
+var _failed := 0
+var _checks := 0
+## Keeps the player alive and full of energy while a scenario runs.
+var _godmode := false
+var _gs: Node
+var _skill_data: GDScript
+var _enemy_data: GDScript
+var _mastery_data: GDScript
+
+
+func _process(_delta: float) -> bool:
+	if not _started:
+		_started = true
+		_run()
+	return false
+
+
+func _run() -> void:
+	_gs = root.get_node("GameState")
+	_skill_data = load("res://data/skill_data.gd")
+	_enemy_data = load("res://data/enemy_data.gd")
+	_mastery_data = load("res://data/mastery_data.gd")
+	root.get_node("Sfx").muted = true
+
+	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
+	# fourth unit starting with the second, so the runner can split the work
+	# over several processes.
+	var units: Array[Callable] = [_fresh_player, _death_and_new_run, _all_enemies, _all_skills, _menus]
+	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
+		units.append(_boss.bind(stage))
+	var shard := OS.get_environment("SMOKE_SHARD").split("/")
+	var part := int(shard[0]) if shard.size() == 2 else 1
+	var parts := int(shard[1]) if shard.size() == 2 else 1
+	for i in units.size():
+		if i % parts == part - 1:
+			await units[i].call()
+
+	print("SMOKE: %d checks, %d failed" % [_checks, _failed])
+	quit(1 if _failed > 0 else 0)
+
+
+# ---------------------------------------------------------------------------
+# Scenarios
+# ---------------------------------------------------------------------------
+
+## A new save: title screen, start, walk into the first wave and fight with
+## nothing but the basic combo (locked skills must only say "locked").
+func _fresh_player() -> void:
+	print("SMOKE fresh player")
+	_gs.reset()
+	_gs.show_title = true
+	var main := await _load_stage(1, false)
+	check(main.menu.screen == "title", "title screen is shown on start")
+	await _frames(20)
+	main._on_start_pressed()
+	check(main.menu.screen == "", "title screen closes on start")
+	Input.action_press("move_right")
+	await _frames(240)
+	Input.action_release("move_right")
+	await _mash(main, 240)
+	check(is_instance_valid(main.player), "player survives the first seconds")
+
+
+## Dying shows the game over screen, picking a stage starts a new run.
+func _death_and_new_run() -> void:
+	print("SMOKE death and new run")
+	_gs.reset()
+	_gs.best_stage = 4
+	var main := await _load_stage(2)
+	var runs: int = _gs.runs
+	main.player.take_hit(999999, Vector2.ZERO)
+	await _frames(120)
+	check(main.mode == main.GameMode.GAME_OVER, "death leads to game over")
+	main._pick(1)
+	main._pick(-1)
+	await _frames(5)
+	main._restart(false, 1)
+	await _frames(10)
+	check(_gs.runs == runs + 1 and _gs.stage == 1, "a new run starts at the picked stage")
+
+
+## Every enemy type, plain and as each kind of elite, fights and dies.
+func _all_enemies() -> void:
+	print("SMOKE enemies")
+	_max_out()
+	var main := await _load_stage(7)
+	_godmode = true
+	var director: Node = main.director
+	var lay: Dictionary = _enemy_data.layout(7)
+	main.player.global_position.x = float(lay.waves[0].at) + 10.0
+	await _frames(10)
+	director._spawn_queue.clear()
+	var affixes: Array = _enemy_data.ELITE_AFFIXES.keys()
+	var keys: Array = _enemy_data.TYPES.keys()
+	keys.erase("boss")
+	var n := 0
+	for key: String in keys:
+		print("SMOKE   enemy ", key)
+		director._spawn(key, "right" if n % 2 == 0 else "left")
+		director._spawn(key, "left" if n % 2 == 0 else "right")
+		if not director._alive.back().elite:
+			director._alive.back().make_elite(affixes[n % affixes.size()])
+		n += 1
+		# Let them act untouched first, then fight them, then finish them.
+		await _frames(150)
+		await _mash(main, 150)
+		for e: Node in director._alive:
+			if is_instance_valid(e) and e.ai != e.AI.DEAD:
+				e.apply_burn(5.0, 1.0)
+				e.apply_bleed(5.0, 1.0)
+				e.stunned = 0.3
+		await _frames(30)
+		_kill_all(director)
+		await _frames(50)
+	check(director._alive.is_empty(), "all spawned enemies are gone")
+	_godmode = false
+
+
+## Every skill, every aim direction, every evolution, both fighting styles,
+## the fusion cores and the shadow clones, against a crowd.
+func _all_skills() -> void:
+	print("SMOKE skills")
+	_max_out()
+	var main := await _load_stage(3)
+	_godmode = true
+	var director: Node = main.director
+	var lay: Dictionary = _enemy_data.layout(3)
+	main.player.global_position.x = float(lay.waves[0].at) + 10.0
+	await _frames(10)
+	for style: String in _skill_data.STYLES:
+		_gs.set_style(style)
+		for evo: String in _gs.evolution_choices():
+			print("SMOKE   style %s, evolution %s" % [style, evo])
+			_gs.set_evolution(evo)
+			if director._alive.size() < 4:
+				for key: String in ["grunt", "archer", "brute", "flyer"]:
+					director._spawn(key, "right")
+			main.player.overdrive = 100.0
+			await _tap("ultimate", 30)
+			for aim: String in ["", "fly_up", "fly_down"]:
+				if aim != "":
+					Input.action_press(aim)
+				for action: String in SKILL_ACTIONS:
+					await _tap(action, 25)
+				# Kamehameha: hold to charge, release for the beam.
+				Input.action_press("skill_2")
+				await _frames(50)
+				Input.action_release("skill_2")
+				await _frames(40)
+				if aim != "":
+					Input.action_release(aim)
+			await _mash(main, 90)
+			await _tap("clones_dismiss", 10)
+			main.player.skills.power_down()
+			await _frames(20)
+	check(is_instance_valid(main.player) and main.player.hp > 0.0, "player survives the skill run")
+	_kill_all(director)
+	await _frames(50)
+	_godmode = false
+
+
+## Skill tree with all its tabs, pause, controls and co-op screen.
+func _menus() -> void:
+	print("SMOKE menus")
+	_max_out()
+	_gs.skill_points = 50
+	var main := await _load_stage(1)
+	main._open_tree()
+	check(main.tree.is_open, "skill tree opens")
+	for tab: String in ["tree", "prof", "fusion", "rasengan"]:
+		main.tree._tab = tab
+		await _frames(8)
+	main.tree._tab = "prof"
+	for id: String in _gs.disciplines():
+		main.tree._prof_open = id
+		await _frames(3)
+	main.tree.close()
+	await _frames(5)
+	check(not main.tree.is_open and not paused, "skill tree closes and the game goes on")
+	main._set_paused(true)
+	for screen: String in ["pause", "controls", "coop", "title"]:
+		main.menu.open(screen)
+		await _frames(8)
+	main.menu.open("pause")
+	main._set_paused(false)
+	await _frames(5)
+	check(not paused, "pause ends")
+	# A fresh save sees a different tree (hidden nodes, locked masteries).
+	_gs.reset()
+	main = await _load_stage(1)
+	main._open_tree()
+	for tab: String in ["tree", "prof", "fusion", "rasengan"]:
+		main.tree._tab = tab
+		await _frames(8)
+	main.tree.close()
+	await _frames(5)
+
+
+## One stage from its last wave to the victory screen: a normal wave, the
+## boss with all its life bars, then on to the next stage.
+func _boss(stage: int) -> void:
+	print("SMOKE stage %d" % stage)
+	_max_out()
+	var main := await _load_stage(stage)
+	_godmode = true
+	var director: Node = main.director
+	var lay: Dictionary = _enemy_data.layout(stage)
+	check(not (lay.waves as Array).is_empty(), "stage %d has waves" % stage)
+	# The last wave, as the map generator planned it.
+	director._next_wave = lay.waves.size() - 1
+	main.player.global_position = _on_ground(float(lay.waves.back().at) + 10.0)
+	await _mash(main, 200)
+	_kill_all(director)
+	if not await _until(func() -> bool: return not director._in_arena, 600):
+		check(false, "stage %d: last wave clears" % stage)
+	# Boss.
+	main.player.global_position = _on_ground(float(lay.boss_at) + 10.0)
+	if not await _until(func() -> bool: return is_instance_valid(main.hud.boss), 600):
+		check(false, "stage %d: boss appears" % stage)
+		_godmode = false
+		return
+	var boss: Node = main.hud.boss
+	var bars: int = boss.bars.size()
+	# Fight every life bar for a while, then break it.
+	for i in bars + 2:
+		if not is_instance_valid(boss) or boss.ai == boss.AI.DEAD:
+			break
+		await _mash(main, 160)
+		for step in 400:
+			if not is_instance_valid(boss) or boss.ai == boss.AI.DEAD or boss.bar_i > i:
+				break
+			boss.take_hit(int(boss.max_hp) + 1, Vector2.ZERO, false)
+			await _frames(4)
+	if not await _until(func() -> bool: return main.mode == main.GameMode.VICTORY, 900):
+		check(false, "stage %d: beating the boss wins the stage" % stage)
+	_godmode = false
+	await _frames(120)
+	main._restart(true)
+	await _frames(10)
+	check(_gs.stage == stage + 1, "stage %d leads to stage %d" % [stage, stage + 1])
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+func check(ok: bool, what: String) -> void:
+	_checks += 1
+	if not ok:
+		_failed += 1
+		print("SMOKE FAIL: ", what)
+
+
+## Everything learned, every mastery at 100, both fusion slots filled.
+func _max_out() -> void:
+	_gs.reset()
+	_gs.show_title = false
+	_gs.level = 150
+	for u: Dictionary in _skill_data.UPGRADES:
+		_gs.build[u.id] = int(u.max)
+		if u.kind in ["modifier", "fusion"]:
+			_gs.flags[u.flag] = true
+	var ids: Array = _mastery_data.PERKS.keys() + _skill_data.SKILLS.keys() + _skill_data.STYLES.keys() + _gs.disciplines()
+	for id: String in ids:
+		_gs.prof[id] = _skill_data.prof_xp_total(100)
+	_gs.ras_elements = _skill_data.RAS_ELEMENTS.keys()
+	_gs.skill_points = 500
+	var parts: Array = _skill_data.FUSION_TRAITS.keys()
+	check(_gs.fuse_skills(parts.slice(0, 2)), "two skills fuse into a core")
+	check(_gs.fuse_skills(parts), "all skills fuse into a core")
+	var evos: Array = _gs.learned_evolutions()
+	check(evos.size() == _skill_data.MODES.size(), "all evolutions are learned")
+	check(_gs.fuse_evos(evos.slice(0, 2)), "two evolutions fuse")
+	check(_gs.fuse_evos(evos), "all evolutions fuse")
+	_gs.skill_points = 0
+
+
+func _load_stage(stage: int, skip_title := true) -> Node:
+	_release_all()
+	Engine.time_scale = 1.0
+	paused = false
+	_gs.stage = stage
+	_gs.best_stage = maxi(_gs.best_stage, stage)
+	if skip_title:
+		_gs.show_title = false
+	change_scene_to_file(MAIN)
+	await process_frame
+	await process_frame
+	await _frames(5)
+	check(current_scene != null and current_scene.name == "Main", "stage %d loads" % stage)
+	return current_scene
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await physics_frame
+		if _godmode and current_scene and is_instance_valid(current_scene.get("player")):
+			var p: Node = current_scene.player
+			p.hp = p.stats.max_hp
+			p.energy = p.stats.max_energy
+
+
+## Waits until `done` is true. false = it never was within `limit` frames.
+func _until(done: Callable, limit: int) -> bool:
+	for i in limit:
+		if done.call():
+			return true
+		await _frames(1)
+	return done.call()
+
+
+func _tap(action: String, wait: int) -> void:
+	Input.action_press(action)
+	await _frames(3)
+	Input.action_release(action)
+	await _frames(wait)
+
+
+## Plays like someone hammering the buttons: combo, jumps, dashes, skills,
+## turning towards the nearest enemy.
+func _mash(main: Node, frames: int) -> void:
+	var actions := ["attack", "attack", "jump", "attack", "dash", "attack", "skill_1", "attack",
+		"skill_3", "jump", "jump", "skill_5", "attack", "skill_4", "fly_down", "switch_style",
+		"skill_6", "attack", "ultimate", "skill_7", "fly_up", "attack", "skill_2"]
+	var i := 0
+	var left := frames
+	while left > 0:
+		if not is_instance_valid(main) or not is_instance_valid(main.player):
+			return
+		var dir := "move_right"
+		var target: Node = _nearest_enemy(main)
+		if target and target.global_position.x < main.player.global_position.x:
+			dir = "move_left"
+		Input.action_press(dir)
+		await _tap(actions[i % actions.size()], 7)
+		Input.action_release(dir)
+		i += 1
+		left -= 10
+	_release_all()
+
+
+func _nearest_enemy(main: Node) -> Node:
+	var best: Node = null
+	for e: Node in main.director._alive:
+		if not is_instance_valid(e):
+			continue
+		if best == null or absf(e.global_position.x - main.player.global_position.x) < absf(best.global_position.x - main.player.global_position.x):
+			best = e
+	return best
+
+
+func _kill_all(director: Node) -> void:
+	director._spawn_queue.clear()
+	for e: Node in director._alive.duplicate():
+		if is_instance_valid(e) and e.type_key != "boss":
+			e.stunned = 0.0
+			for i in 3:
+				if is_instance_valid(e) and e.ai != e.AI.DEAD:
+					e.take_hit(999999, Vector2.ZERO, false)
+
+
+func _on_ground(x: float) -> Vector2:
+	var map_gen: GDScript = load("res://data/map_gen.gd")
+	return Vector2(x, map_gen.ground_at(x) - 4.0)
+
+
+func _release_all() -> void:
+	for action: String in ["move_left", "move_right", "jump", "fly_up", "fly_down", "dash", "attack",
+			"ultimate", "switch_style", "clones_dismiss"] + SKILL_ACTIONS:
+		Input.action_release(action)

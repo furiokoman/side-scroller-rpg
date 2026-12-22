@@ -150,6 +150,14 @@ func _combo() -> Array:
 	return PlayerData.FIST_COMBO if is_fist() else PlayerData.COMBO
 
 
+## The swing that is playing. Clamped, because the style can change under a
+## running combo: the player switches to the sword while a clone (or a co-op
+## partner's copy) is in the fourth punch, and the sword has only three hits.
+func _move() -> Dictionary:
+	var combo := _combo()
+	return combo[mini(_combo_index, combo.size() - 1)]
+
+
 ## Rubber arms: fist reach grows with Faustkampf mastery (+3.5 % per
 ## level, up to x2.5).
 func fist_reach() -> float:
@@ -400,7 +408,7 @@ func _dash_cut() -> void:
 
 
 func _state_attack(delta: float) -> void:
-	var move: Dictionary = _combo()[_combo_index]
+	var move: Dictionary = _move()
 	var spd := attack_speed()
 	_attack_time += delta * spd
 	var t := _attack_time
@@ -894,7 +902,7 @@ func _spawn_afterimage() -> void:
 func _sword_angle() -> float:
 	if state != State.ATTACK:
 		return deg_to_rad(-120.0) if _floor() else deg_to_rad(-60.0)
-	var move: Dictionary = _combo()[_combo_index]
+	var move: Dictionary = _move()
 	var arc: Vector2 = move.arc
 	var t := _attack_time
 	var k: float
@@ -1095,7 +1103,7 @@ func _draw() -> void:
 
 	# Slash trail during active frames
 	if state == State.ATTACK:
-		var move: Dictionary = _combo()[_combo_index]
+		var move: Dictionary = _move()
 		var t := _attack_time
 		if t >= move.startup and t <= move.startup + move.active + 0.06:
 			var arc: Vector2 = move.arc
@@ -1216,7 +1224,7 @@ func _draw_fists(f: float, lean: float, modes: Array) -> void:
 	var front := shoulder + Vector2(16 * f, 4)
 	var back := back_shoulder + Vector2(12 * f, -2)
 	if state == State.ATTACK:
-		var move: Dictionary = _combo()[_combo_index]
+		var move: Dictionary = _move()
 		var t := _attack_time
 		var k := 0.0
 		if t >= move.startup:

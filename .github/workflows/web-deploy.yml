@@ -23,6 +23,33 @@ env:
   GODOT_RELEASE: "stable"
 
 jobs:
+  # Plays through every stage, enemy, boss, skill and menu by script
+  # (tests/smoke.gd) and fails on the first script error.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-${{ env.GODOT_RELEASE }}-editor
+
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          V="${GODOT_VERSION}-${GODOT_RELEASE}"
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${V}/Godot_v${V}_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${V}_linux.x86_64 ~/godot/godot
+          rm /tmp/godot.zip
+
+      - name: Smoke test
+        run: tests/run_smoke.sh ~/godot/godot
+
   build:
     runs-on: ubuntu-latest
     steps:
