@@ -372,8 +372,11 @@ func _on_fx(m: Dictionary) -> void:
 			b.height = float(m.get("h", 60.0))
 			b.color = Color.html(String(m.get("c", "66ccff")))
 			b.core = Color.html(String(m.get("cc", "ffffff")))
+			b.tier = int(m.get("t", 0))
+			b.life = float(m.get("l", BeamFx.LIFE))
 			main.fx.add_child(b)
-			Sfx.play("beam", 1.1)
+			if not bool(m.get("q", false)):
+				Sfx.play("beam", 1.1)
 		"ring":
 			var r := RingFx.new()
 			r.position = pos

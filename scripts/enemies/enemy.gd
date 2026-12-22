@@ -204,16 +204,18 @@ func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 
 ## Damage profile [cut mult, blunt mult, bleeds] (EnemyData.DAMAGE_TYPES).
 func damage_profile() -> Array:
-	return EnemyData.DAMAGE_TYPES.get(type_key, [1.0, 1.0, true])
+	return EnemyData.DAMAGE_TYPES.get(type_key, [1.0, 1.0, true, 1.0])
 
 
-## Multiplier for a "cut" / "blunt" hit ("" = energy, always 1).
+## Multiplier for a "cut" / "blunt" / "energy" hit ("" = untyped, always 1).
 func damage_type_mult(kind: String) -> float:
 	var prof := damage_profile()
 	if kind == "cut":
 		return float(prof[0])
 	if kind == "blunt":
 		return float(prof[1])
+	if kind == "energy":
+		return float(prof[3]) if prof.size() > 3 else 1.0
 	return 1.0
 
 

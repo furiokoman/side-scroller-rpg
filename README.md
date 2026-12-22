@@ -142,9 +142,15 @@ Faustkampf 2, Bankai ab Getsuga 8). Der Baum zeigt nur, was du gerade erwerben k
 - **Kamehameha zielen:** beim Laden (oder Antippen) ↑ halten = senkrecht nach oben, ↑ + links/rechts
   = schräg nach oben, sonst geradeaus. Beim Laden kannst du dich mit links/rechts umdrehen, eine
   Ziellinie zeigt die Richtung. Am Handy erscheint die ↑-Taste beim Laden.
-- **Kamehameha:** antippen = schwach, halten lädt ohne Zeitlimit; der Strahl
-  wird mit der Ladezeit breiter, länger und stärker (`Skills.charge_power`). Ein Treffer bricht
-  die Ladung ab (Energie bleibt). Der Lade-Sound steigt mit der Ladung.
+- **Kamehameha:** antippen = Ki-Blast, halten lädt ohne Zeitlimit, loslassen feuert den Strahl
+  (kurz, 0,45 s). Taste sofort wieder drücken und halten = Dauerstrahl, bis du loslässt oder die
+  Energie leer ist (keine Regeneration dabei). Länger geladen = mehr Schaden pro Sekunde, längerer
+  Strahl (mind. 900 px, ohne Obergrenze) und mehr Verbrauch pro Sekunde. Dicke höchstens so hoch wie
+  die Figur (84 px). Schadenstyp **Energie** (`EnemyData.DAMAGE_TYPES[3]`: Panzer/Golem schwach,
+  Irrlichter/Schamanen/Saiyajin-Boss resistent). Treffer oder Dash beenden Laden und Strahl.
+  Meisterung: +4 %/Stufe schneller laden (unbegrenzt), Energieverbrauch x0,97 pro Stufe, ab Stufe 8
+  **Super-Kamehameha** (x1,5, cyan, Lichtringe), ab 16 **10×-Kamehameha** (x10, blau-violett,
+  Blitze). Formeln: `SkillData.kame_*`.
 - **Sprung & Flug:** jede Sprung gibt Meisterung. +4 % Sprungkraft pro Stufe (bis x2), Stufe 4 und 8
   je ein Extra-Luftsprung, ab Stufe 12 fliegen: ↑/↓ (Pfeiltasten, am Handy eigene Tasten, die erst dann erscheinen), ohne
   Eingabe schwebst du, Landen beendet den Flug. Springen bleibt Springen. Im Spiel bleibt die
@@ -226,7 +232,7 @@ Den Skillbaum kannst du jederzeit öffnen, das Spiel pausiert solange.
 | 3 | 8 | zweiter aktiver Skill oder Technik (Shunpo, Rüstungshaki) |
 | 4 | 15 | Evolution (Bankai, Super-Saiyajin, Sage-Modus, Gear-Modus) |
 
-- **Synergien** (Baum-Stufe 5, passive Kombis) brauchen je 10 Punkte in zwei Bäumen: Ki-Klinge (Schwert +50 % Reichweite, Kamehameha schneidet), Haki-Doppelgänger, Shunpo-Rasengan, Super-Gear.
+- **Synergien** (Baum-Stufe 5, passive Kombis) brauchen je 10 Punkte in zwei Bäumen: Ki-Klinge (Schwert +50 % Reichweite), Haki-Doppelgänger, Shunpo-Rasengan, Super-Gear.
 - Mehrere Evolutionen gelernt? Im Baum wählen, welche U auslöst.
 - XP pro Level steigt quadratisch (`SkillData.xp_for_level`): Stage 1 bringt etwa Level 6,
   der ganze Baum ist in einem durchgehenden Run etwa ab Stage 15 voll.

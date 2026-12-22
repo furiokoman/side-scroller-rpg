@@ -151,32 +151,34 @@ const TYPES := {
 	},
 }
 
-## Cut (sword) vs blunt (fist) damage: [cut mult, blunt mult, bleeds].
-## Cut hits make enemies that bleed lose HP over time; blunt hits break
-## poise and send them flying further. Weak / resistant shows as a popup.
+## Damage types: [cut mult, blunt mult, bleeds, energy mult].
+## Cut (sword) hits make enemies that bleed lose HP over time; blunt (fist)
+## hits break poise and send them flying further; energy (Ki: Kamehameha)
+## burns through armor but fizzles on spirit / ki users. Weak / resistant
+## shows as a popup.
 const DAMAGE_TYPES := {
-	"grunt":    [1.0, 1.0, true],
-	"archer":   [1.25, 0.9, true],    # light cloth: blades go through
-	"brute":    [0.75, 1.3, true],    # thick hide, but fists rattle it
-	"flyer":    [1.3, 0.75, true],    # thin wings; fists just push it away
-	"shield":   [0.6, 1.4, false],    # plate armor: crush it, don't cut it
-	"bomber":   [1.15, 0.9, true],
-	"assassin": [1.25, 0.85, true],   # evasive, unarmored
-	"shaman":   [1.2, 1.0, true],
-	"charger":  [0.85, 1.2, true],
-	"lancer":   [0.9, 1.15, true],    # chain mail
-	"leaper":   [1.3, 0.9, true],
-	"golem":    [0.5, 1.6, false],    # stone: only crushing blows work
-	"wisp":     [1.1, 0.6, false],    # a fist goes through the light
-	"boss":     [1.0, 1.0, true],
+	"grunt":    [1.0, 1.0, true, 1.0],
+	"archer":   [1.25, 0.9, true, 1.0],    # light cloth: blades go through
+	"brute":    [0.75, 1.3, true, 1.0],    # thick hide, but fists rattle it
+	"flyer":    [1.3, 0.75, true, 1.0],    # thin wings; fists just push it away
+	"shield":   [0.6, 1.4, false, 1.25],  # plate armor: crush or burn it, don't cut it
+	"bomber":   [1.15, 0.9, true, 1.0],
+	"assassin": [1.25, 0.85, true, 1.0],   # evasive, unarmored
+	"shaman":   [1.2, 1.0, true, 0.8],    # wards against ki
+	"charger":  [0.85, 1.2, true, 1.0],
+	"lancer":   [0.9, 1.15, true, 1.15],  # chain mail
+	"leaper":   [1.3, 0.9, true, 1.0],
+	"golem":    [0.5, 1.6, false, 1.3],   # stone: crushing blows and ki work
+	"wisp":     [1.1, 0.6, false, 0.6],   # light: fists go through, ki feeds it
+	"boss":     [1.0, 1.0, true, 1.0],
 }
 ## Bosses by kind (look): Vael's hierro skin, Korrag's bulk, ...
 const BOSS_DAMAGE_TYPES := {
-	"arrancar": [0.85, 1.2, true],
-	"admiral":  [1.2, 0.8, true],
-	"saiyan":   [1.0, 1.0, true],
-	"ninja":    [1.2, 0.85, true],
-	"nihil":    [0.9, 0.9, false],
+	"arrancar": [0.85, 1.2, true, 0.9],
+	"admiral":  [1.2, 0.8, true, 1.0],
+	"saiyan":   [1.0, 1.0, true, 0.75],   # knows ki, shrugs it off
+	"ninja":    [1.2, 0.85, true, 1.0],
+	"nihil":    [0.9, 0.9, false, 1.0],
 }
 
 ## Every stage after the first multiplies enemy HP and damage by this.

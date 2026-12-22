@@ -178,6 +178,11 @@ func _on_prof_up(id: String, new_level: int) -> void:
 		var req: Dictionary = u.get("prof", {})
 		if req.get(id, -1) == new_level and GameState.tier_open(u) and GameState.prof_ok(u) and GameState.rank(u.id) == 0:
 			hud.banner("NEUER SKILL", "%s ist jetzt im Skillbaum" % u.name)
+	if id == "kamehameha":
+		if new_level == SkillData.KAME_SUPER_LEVEL:
+			hud.banner("SUPER-KAMEHAMEHA", "Kamehameha-Meisterung %d: x1,5 Schaden, heller und größer" % new_level, 4.0)
+		elif new_level == SkillData.KAME_10X_LEVEL:
+			hud.banner("10×-KAMEHAMEHA", "Kamehameha-Meisterung %d: 10-facher Schaden" % new_level, 4.0)
 	if id == "flight":
 		if new_level == SkillData.FLIGHT_LEVEL:
 			hud.banner("FLIEGEN", "↑ / ↓ zum Fliegen (Pfeiltasten oder neue Tasten links)", 4.0)

@@ -38,8 +38,13 @@ const BASE_STATS := {
 ## Every learned skill has its own button (see SKILL_BUTTONS).
 const SKILLS := {
 	"getsuga":      {"name": "Getsuga Tensho", "cost": 22.0, "cd": 0.8, "damage": 28},
+	# Kamehameha: tap = ki blast; hold = charge (no limit), release = beam.
+	# charge_cost is paid when the beam fires; it then drains
+	# drain_base + drain_per_power * power energy per second while it lasts.
+	# Damage: beam_burst * power on ignition, then beam_dps * power per second.
 	"kamehameha":   {"name": "Kamehameha", "cost": 8.0, "cd": 0.25, "damage": 10,
-					 "charge_cost": 30.0, "charge_time": 1.0, "beam_damage": 75},
+					 "charge_cost": 30.0, "charge_time": 1.0, "beam_burst": 45.0, "beam_dps": 60.0,
+					 "drain_base": 10.0, "drain_per_power": 10.0, "short_beam": 0.45},
 	"rasengan":     {"name": "Rasengan", "cost": 20.0, "cd": 0.9, "damage": 6, "explode_damage": 22},
 	"clones":       {"name": "Schattendoppelgänger", "cost": 30.0, "cd": 6.0, "damage": 7, "duration": 7.0},
 	# Haki-Aura (Aura-Schub + Königshaki in one): grows with its own mastery,
@@ -102,7 +107,7 @@ const UPGRADES := [
 	{"id": "energy_knockback", "tier": 3, "path": "energy", "kind": "passive", "max": 5,
 	 "name": "Wucht", "desc": "+30 % Rückstoß, +5 % Schaden", "stats": {"knockback_mult": 0.3, "damage_mult": 0.05}},
 	{"id": "kamehameha", "tier": 1, "path": "energy", "kind": "active", "skill": "kamehameha", "max": 1,
-	 "name": "Kamehameha", "desc": "Taste 2: Antippen = Ki-Blast, Halten = Strahl, wächst endlos mit der Ladezeit (Treffer brechen ab)"},
+	 "name": "Kamehameha", "desc": "Taste 2: Antippen = Ki-Blast, Halten = aufladen, Loslassen = Strahl. Sofort wieder halten = Dauerstrahl, solange Energie da ist"},
 
 	# ---------------- C. Technik (Naruto) ----------------
 	{"id": "tech_cooldown", "tier": 2, "path": "technique", "kind": "passive", "max": 5,
@@ -135,7 +140,7 @@ const UPGRADES := [
 	# ---------------- Evolutionen (U, ab Pfad-Stufe 3) ----------------
 	{"id": "evo_bankai", "prof": {"getsuga": 8}, "tier": 4, "path": "sword", "kind": "evolution", "mode": "bankai", "max": 1,
 	 "name": "BANKAI", "desc": "U: Jeder Hieb schießt eine Schwertwelle, Dash schneidet ohne Cooldown, +Reichweite"},
-	{"id": "evo_ssj", "prof": {"kamehameha": 8}, "tier": 4, "path": "energy", "kind": "evolution", "mode": "super_saiyan", "max": 1,
+	{"id": "evo_ssj", "tier": 4, "path": "energy", "kind": "evolution", "mode": "super_saiyan", "max": 1,
 	 "name": "SUPER-SAIYAJIN", "desc": "U: Skills kosten keine Energie, jeder 3. Treffer feuert einen Ki-Blast, +50 % Schaden"},
 	{"id": "evo_sage", "prof": {"rasengan": 8}, "tier": 4, "path": "technique", "kind": "evolution", "mode": "sage", "max": 1,
 	 "name": "SAGE-MODUS", "desc": "U: Dauerklon, Naturenergie verlangsamt Gegner in der Nähe, heilt dich, +25 % Krit"},
@@ -146,7 +151,7 @@ const UPGRADES := [
 	# (id kept from the old Getsuga-Kamehameha node so saves keep their point)
 	{"id": "fusion_gk", "tier": 5, "path": "fusion", "kind": "fusion", "flag": "ki_blade", "max": 1,
 	 "requires": {"sword": FUSION_POINTS, "energy": FUSION_POINTS}, "paths": ["sword", "energy"],
-	 "name": "Ki-Klinge", "desc": "Ki fließt in die Klinge: Schwert +50 % Reichweite, Kamehameha schneidet (Blutung)"},
+	 "name": "Ki-Klinge", "desc": "Ki fließt in die Klinge: Schwert +50 % Reichweite"},
 	{"id": "fusion_hd", "tier": 5, "path": "fusion", "kind": "fusion", "flag": "haki_clones", "max": 1,
 	 "requires": {"technique": FUSION_POINTS, "power": FUSION_POINTS}, "paths": ["technique", "power"],
 	 "name": "Haki-Doppelgänger", "desc": "Klone: Treffer betäuben, +50 % Schaden auf Betäubte"},
@@ -263,6 +268,57 @@ static func fist_reach(lvl: int) -> float:
 	return minf(1.0 + 0.035 * lvl, 2.5)
 
 
+# --- Kamehameha: mastery level L (never capped) ---
+## Super-Kamehameha (x1.5 damage) and 10×-Kamehameha (x10) unlock by mastery.
+const KAME_SUPER_LEVEL := 8
+const KAME_10X_LEVEL := 16
+const KAME_TIER_NAMES := ["Kamehameha", "Super-Kamehameha", "10×-Kamehameha"]
+const KAME_TIER_DAMAGE := [1.0, 1.5, 10.0]
+## Shortest beam per tier (px); it grows with the charge from there, no cap.
+const KAME_MIN_LENGTH := [900.0, 1000.0, 1200.0]
+## Beam length gained per point of charge power above 1.
+const KAME_LENGTH_PER_POWER := 300.0
+## Thickest the beam's hitbox gets: the player's height.
+const KAME_MAX_THICKNESS := 84.0
+
+
+static func kame_tier(lvl: int) -> int:
+	if lvl >= KAME_10X_LEVEL:
+		return 2
+	if lvl >= KAME_SUPER_LEVEL:
+		return 1
+	return 0
+
+
+## Charge speed multiplier: +4 % per mastery level, no limit.
+static func kame_charge_rate(lvl: int) -> float:
+	return 1.0 + 0.04 * lvl
+
+
+## Energy cost multiplier: -3 % of the current cost per level (never 0).
+static func kame_cost_mult(lvl: int) -> float:
+	return pow(0.97, lvl)
+
+
+## Beam (color, core) per tier: blue/white, bright cyan/white-hot,
+## deep blue-violet/light lilac.
+static func kame_colors(tier: int) -> Array:
+	match tier:
+		1:
+			return [Color(0.25, 0.95, 1.0), Color(1.0, 1.0, 0.92)]
+		2:
+			return [Color(0.38, 0.28, 1.0), Color(0.88, 0.85, 1.0)]
+	return [Color(0.4, 0.8, 1.0), Color(1, 1, 1)]
+
+
+static func kame_length(tier: int, power: float) -> float:
+	return KAME_MIN_LENGTH[tier] + KAME_LENGTH_PER_POWER * maxf(power - 1.0, 0.0)
+
+
+static func kame_thickness(power: float) -> float:
+	return minf(30.0 + 45.0 * sqrt(power), KAME_MAX_THICKNESS)
+
+
 ## One-line summary of what a discipline's mastery does at level `lvl`.
 static func prof_effect(id: String, lvl: int) -> String:
 	match id:
@@ -286,7 +342,14 @@ static func prof_effect(id: String, lvl: int) -> String:
 				t += " · Stufe %d: %s" % [next, "???" if next == FLIGHT_LEVEL else "+1 Luftsprung"]
 			return t
 		"kamehameha":
-			return "Halten lädt endlos auf: je länger, desto größer und stärker"
+			var t := "Energieschaden · Laden +%d %% schneller · Verbrauch -%d %%" % [int(round((kame_charge_rate(lvl) - 1.0) * 100.0)), int(round((1.0 - kame_cost_mult(lvl)) * 100.0))]
+			var tier := kame_tier(lvl)
+			t += " · " + KAME_TIER_NAMES[tier]
+			if tier == 0:
+				t += " · Stufe %d: Super-Kamehameha" % KAME_SUPER_LEVEL
+			elif tier == 1:
+				t += " · Stufe %d: 10×-Kamehameha" % KAME_10X_LEVEL
+			return t
 	return ""
 
 

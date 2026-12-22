@@ -27,13 +27,31 @@ var mode_duration := 1.0
 ## skill id -> remaining cooldown / full cooldown
 var cooldowns := {}
 var cooldown_max := {}
-var charge_t := -1.0          # >= 0 while charging a beam
+var charge_t := -1.0          # >= 0 while charging a beam (real seconds)
 var charge_skill := ""        # "kamehameha"
+## Charge in "mastery seconds": real time x SkillData.kame_charge_rate.
+var _charge_amount := 0.0
 ## Kamehameha aim (elevation, radians): 0 = forward, PI/4 = diagonally up,
 ## PI/2 = straight up. Up held = straight up, up + left/right = diagonal.
 var aim := 0.0
 var _charge_action := ""
 var _charge_sound := 0.0
+
+## Kamehameha beam after release. Without a new press it lasts
+## SKILLS.kamehameha.short_beam seconds; pressing the key again right away and
+## holding it keeps it on until release or the energy runs out.
+var beam_on := false
+var _beam_held := false
+var _beam_left := 0.0
+var _beam_power := 0.0
+var _beam_tier := 0
+var _beam_mult := 1.0        # mastery x tier damage multiplier
+var _beam_tick := 0.0
+var _beam_net := 0.0
+var _beam_hum := 0.0
+var _beam_held_t := 0.0
+var _beam_fx: Node2D
+const BEAM_TICK := 0.1
 
 var _aura_tick := 0.0
 var _gear_tick := 0.0
@@ -68,9 +86,13 @@ func ready_ratio(skill: String) -> float:
 
 
 func _physics_process(delta: float) -> void:
-	if delta <= 0.0 or not player.is_alive():
+	if not player.is_alive():
 		charge_t = -1.0
+		if beam_on:
+			_end_beam()
 		return
+	if delta <= 0.0:
+		return   # hitstop: frozen, keep charge / beam
 	for k in cooldowns:
 		cooldowns[k] = float(cooldowns[k]) - delta
 	_tick_mode(delta)
@@ -80,7 +102,9 @@ func _physics_process(delta: float) -> void:
 	# Beam charging (Kamehameha): no time limit,
 	# release the button to fire. Getting hit (player.charging cleared,
 	# HURT state) breaks the charge without firing.
-	if charge_t >= 0.0:
+	if beam_on:
+		_tick_beam(delta, can_act)
+	elif charge_t >= 0.0:
 		if not player.charging or player.state == player.State.HURT or player.state == player.State.DEAD:
 			_cancel_charge()
 		elif not Input.is_action_pressed(_charge_action) or not can_act:
@@ -88,6 +112,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			aim = read_aim()
 			charge_t += delta
+			_charge_amount += delta * SkillData.kame_charge_rate(GameState.prof_level(charge_skill))
 			_charge_sound -= delta
 			if _charge_sound <= 0.0 and charge_t >= 0.25:
 				# Rising hum: faster and higher the longer you charge.
@@ -107,7 +132,12 @@ func _physics_process(delta: float) -> void:
 			if float(cooldowns.get(skill, 0.0)) > 0.0:
 				break
 			if skill == "kamehameha":
+				if not _can_afford_beam():
+					# Not enough energy for a beam: tap fires a ki blast right away.
+					_ki_blast()
+					break
 				charge_t = 0.0
+				_charge_amount = 0.0
 				charge_skill = skill
 				_charge_action = action
 				_charge_sound = 0.0
@@ -266,11 +296,32 @@ func _fire(id: String, mult: float) -> void:
 
 
 ## Strength of the current charge: 0.35 at the start, 1.0 after one
-## second, then keeps growing (+0.65 per second, no limit).
+## second, then keeps growing (+0.65 per second, no limit). Mastery makes
+## the seconds count faster (SkillData.kame_charge_rate).
 func charge_power() -> float:
 	if charge_t < 0.0:
 		return 0.0
-	return 0.35 + 0.65 * charge_t
+	return 0.35 + 0.65 * _charge_amount
+
+
+## Kamehameha stage from mastery: 0 normal, 1 Super, 2 10×.
+func kame_tier() -> int:
+	return SkillData.kame_tier(GameState.prof_level("kamehameha"))
+
+
+func _kame_cost(key: String) -> float:
+	return float(SkillData.SKILLS["kamehameha"][key]) * SkillData.kame_cost_mult(GameState.prof_level("kamehameha"))
+
+
+func _can_afford_beam() -> bool:
+	return has_mode("super_saiyan") or player.energy >= _kame_cost("charge_cost")
+
+
+func _ki_blast() -> void:
+	if _pay_amount(_kame_cost("cost")):
+		_fire("kamehameha", GameState.prof_mult("kamehameha"))
+		_set_cooldown("kamehameha", SkillData.SKILLS["kamehameha"].cd)
+		GameState.add_prof("kamehameha", 1)
 
 
 func _cancel_charge() -> void:
@@ -281,41 +332,184 @@ func _cancel_charge() -> void:
 
 
 func _release_charge() -> void:
-	var skill := charge_skill
 	var t := charge_t
 	var power := charge_power()
 	charge_t = -1.0
 	player.charging = false
-	var f: float = player.facing
-	var a := read_aim()
-	var origin: Vector2 = player.global_position + Vector2(0, -48.0) + aim_dir(f, a) * 30.0
-	var pm := GameState.prof_mult(skill)
-	# Beam size: wider and longer with the charge (kept on screen-ish sizes),
-	# damage grows without limit.
-	var height := minf(30.0 + 45.0 * sqrt(power), 420.0)
-	var length := minf(900.0 + 160.0 * (power - 1.0), 2600.0)
-	var s: Dictionary = SkillData.SKILLS["kamehameha"]
-	var can_beam: bool = player.energy >= float(s.charge_cost) or has_mode("super_saiyan")
-	if t < 0.25 or not can_beam:
+	if t < 0.25 or not _can_afford_beam():
 		# Tap: quick ki blast (also when there's no energy for the beam).
-		if _pay(s):
-			_fire("kamehameha", pm)
-			_set_cooldown("kamehameha", s.cd)
-			GameState.add_prof("kamehameha", 1)
+		_ki_blast()
 		return
-	if not _pay(s, "charge_cost"):
+	if not _pay_amount(_kame_cost("charge_cost")):
 		return
+	_start_beam(power)
+
+
+# ---------------------------------------------------------------------------
+# Kamehameha beam (sustained)
+# ---------------------------------------------------------------------------
+
+func _beam_origin(f: float, a: float) -> Vector2:
+	return player.global_position + Vector2(0, -48.0) + aim_dir(f, a) * 30.0
+
+
+func _start_beam(power: float) -> void:
+	var s: Dictionary = SkillData.SKILLS["kamehameha"]
+	beam_on = true
+	_beam_held = false
+	_beam_left = float(s.short_beam)
+	_beam_power = power
+	_beam_tier = kame_tier()
+	_beam_mult = GameState.prof_mult("kamehameha") * float(SkillData.KAME_TIER_DAMAGE[_beam_tier])
+	_beam_tick = BEAM_TICK
+	_beam_net = 0.0
+	_beam_hum = 0.3
+	_beam_held_t = 0.0
+	player.charging = true   # stand still while the beam runs
+	player.state = player.State.NORMAL
+	var f: float = player.facing
+	aim = read_aim()
+	var length := SkillData.kame_length(_beam_tier, power)
+	var height := SkillData.kame_thickness(power)
+	var origin := _beam_origin(f, aim)
 	GameState.add_prof("kamehameha", SkillData.PROF_XP_SKILL + int(power))
-	_beam(origin, f, length, height, float(s.beam_damage) * power * pm, Color(0.4, 0.8, 1.0), Color(1, 1, 1), false, a)
-	_set_cooldown("kamehameha", 1.0)
+	# Ignition: one heavy hit, then damage over time while it lasts.
+	_beam_hits(origin, f, aim, length, height, float(s.beam_burst) * power * _beam_mult, 400.0)
+	var cols: Array = SkillData.kame_colors(_beam_tier)
+	_beam_fx = BeamFx.new()
+	_beam_fx.hold = true
+	_beam_fx.tier = _beam_tier
+	_beam_fx.color = cols[0]
+	_beam_fx.core = cols[1]
+	_update_beam_fx(origin, f, aim, length, height)
+	GameFeel.fx_root.add_child(_beam_fx)
+	_send_beam(origin, f, aim, length, height, false)
 	# Bigger charge = deeper, heavier sound and more shake.
 	Sfx.play("beam", clampf(1.25 - 0.12 * power, 0.45, 1.25))
-	if power >= 2.0:
+	if power >= 2.0 or _beam_tier == 2:
 		Sfx.play("explosion", clampf(1.0 - 0.08 * power, 0.5, 1.0))
-	GameFeel.shake(minf(4.0 + 5.0 * power, 22.0))
+	GameFeel.shake(minf(4.0 + 5.0 * power + 4.0 * _beam_tier, 22.0))
 	if power >= 1.5:
 		GameFeel.hitstop(minf(0.05 + 0.02 * power, 0.14))
-	player.velocity -= aim_dir(f, a) * minf(60.0 * power, 400.0) * Vector2(1.0, 0.5)
+	player.velocity -= aim_dir(f, aim) * minf(60.0 * power, 400.0) * Vector2(1.0, 0.5)
+
+
+func _tick_beam(delta: float, can_act: bool) -> void:
+	if not player.charging or not can_act:
+		_end_beam()   # hit, dash, death, ...
+		return
+	var s: Dictionary = SkillData.SKILLS["kamehameha"]
+	var pressed := Input.is_action_pressed(_charge_action)
+	if not _beam_held and pressed:
+		# Second press (the key was up when the beam fired): keep it on.
+		# Not just_pressed: a press during hitstop would be missed.
+		_beam_held = true
+	if _beam_held:
+		if not pressed:
+			_end_beam()
+			return
+		if not has_mode("super_saiyan"):
+			if player.energy <= 0.0:
+				GameFeel.text_popup(player.global_position + Vector2(0, -110), "Keine Energie!", Color(0.5, 0.7, 1.0))
+				_end_beam()
+				return
+			# Longer charged beams burn energy faster.
+			var drain := (float(s.drain_base) + float(s.drain_per_power) * _beam_power) * SkillData.kame_cost_mult(GameState.prof_level("kamehameha"))
+			player.energy = maxf(player.energy - drain * delta, 0.0)
+		_beam_held_t += delta
+		if _beam_held_t >= 1.0:
+			_beam_held_t -= 1.0
+			GameState.add_prof("kamehameha", 1)
+	else:
+		_beam_left -= delta
+		if _beam_left <= 0.0:
+			_end_beam()
+			return
+	var f: float = player.facing
+	aim = read_aim()
+	var length := SkillData.kame_length(_beam_tier, _beam_power)
+	var height := SkillData.kame_thickness(_beam_power)
+	var origin := _beam_origin(f, aim)
+	_update_beam_fx(origin, f, aim, length, height)
+	_beam_tick -= delta
+	if _beam_tick <= 0.0:
+		_beam_tick += BEAM_TICK
+		_beam_hits(origin, f, aim, length, height, float(s.beam_dps) * _beam_power * BEAM_TICK * _beam_mult, 120.0)
+	_beam_net -= delta
+	if _beam_net <= 0.0:
+		_beam_net = 0.12
+		_send_beam(origin, f, aim, length, height, true)
+	_beam_hum -= delta
+	if _beam_hum <= 0.0:
+		_beam_hum = 0.3
+		Sfx.play("charge", clampf(0.9 - 0.06 * _beam_power, 0.4, 0.9))
+	if _beam_held and Engine.get_physics_frames() % 4 == 0:
+		GameFeel.shake(minf(1.5 + _beam_power * 0.5, 6.0))
+
+
+func _end_beam() -> void:
+	if not beam_on:
+		return
+	beam_on = false
+	_beam_held = false
+	player.charging = false
+	if is_instance_valid(_beam_fx):
+		_beam_fx.release()
+	_beam_fx = null
+	_set_cooldown("kamehameha", 1.0)
+
+
+func _update_beam_fx(origin: Vector2, f: float, a: float, length: float, height: float) -> void:
+	if not is_instance_valid(_beam_fx):
+		return
+	_beam_fx.position = origin
+	_beam_fx.facing = f
+	_beam_fx.rotation = -a * f
+	_beam_fx.length = length
+	_beam_fx.height = height
+
+
+## Partner sees the beam: a short-lived copy, refreshed while it lasts.
+func _send_beam(origin: Vector2, f: float, a: float, length: float, height: float, quiet: bool) -> void:
+	var cols: Array = SkillData.kame_colors(_beam_tier)
+	Net.fx({"k": "beam", "x": roundf(origin.x), "y": roundf(origin.y), "f": f, "len": roundf(length), "h": roundf(height),
+		"c": (cols[0] as Color).to_html(false), "cc": (cols[1] as Color).to_html(false), "a": snappedf(a, 0.01),
+		"t": _beam_tier, "l": 0.2 if quiet else BeamFx.LIFE, "q": quiet})
+
+
+## Damage every enemy inside a beam (energy damage).
+func _beam_hits(origin: Vector2, f: float, angle: float, length: float, height: float, dmg: float, push: float) -> void:
+	var d := aim_dir(f, angle)
+	for e in alive_enemies():
+		# Distance of the enemy's hurtbox from the beam's center line.
+		var hb: Rect2 = e.hurtbox_rect()
+		var rel: Vector2 = hb.get_center() - origin
+		var along := rel.dot(d)
+		var reach := (absf(d.x) * hb.size.x + absf(d.y) * hb.size.y) * 0.5
+		var side := absf(rel.cross(d))
+		var across := (absf(d.y) * hb.size.x + absf(d.x) * hb.size.y) * 0.5
+		if along >= -reach and along <= length + reach and side <= height * 0.5 + across:
+			var kb := d * push + Vector2(0, -push * 0.375 * cos(angle))
+			player.deal_damage(e, dmg, kb, "skill", false, "energy")
+
+
+## Instant beam (fusion cores): one hit, then fades.
+## angle: elevation (0 = straight ahead, PI/2 = straight up).
+func _beam(origin: Vector2, f: float, length: float, height: float, dmg: float, color: Color, core: Color, sound := true, angle := 0.0) -> void:
+	_beam_hits(origin, f, angle, length, height, dmg, 400.0)
+	if sound:
+		Sfx.play("beam")
+	Net.fx({"k": "beam", "x": roundf(origin.x), "y": roundf(origin.y), "f": f, "len": roundf(length), "h": roundf(height),
+		"c": color.to_html(false), "cc": core.to_html(false), "a": snappedf(angle, 0.01)})
+	var fx := BeamFx.new()
+	fx.position = origin
+	fx.rotation = -angle * f
+	fx.facing = f
+	fx.length = length
+	fx.height = height
+	fx.color = color
+	fx.core = core
+	GameFeel.fx_root.add_child(fx)
 
 
 func _projectile(style: String, pos: Vector2, vel: Vector2, dmg: float, pierce: bool, life: float) -> Node2D:
@@ -330,36 +524,6 @@ func _projectile(style: String, pos: Vector2, vel: Vector2, dmg: float, pierce: 
 	GameFeel.fx_root.add_child(p)
 	Net.fx({"k": "proj", "s": style, "x": roundf(pos.x), "y": roundf(pos.y), "vx": roundf(vel.x), "vy": roundf(vel.y), "l": life})
 	return p
-
-
-## Instant long beam in front of the player.
-## angle: elevation (0 = straight ahead, PI/2 = straight up).
-func _beam(origin: Vector2, f: float, length: float, height: float, dmg: float, color: Color, core: Color, sound := true, angle := 0.0) -> void:
-	var d := aim_dir(f, angle)
-	for e in alive_enemies():
-		# Distance of the enemy's hurtbox from the beam's center line.
-		var hb: Rect2 = e.hurtbox_rect()
-		var rel: Vector2 = hb.get_center() - origin
-		var along := rel.dot(d)
-		var reach := (absf(d.x) * hb.size.x + absf(d.y) * hb.size.y) * 0.5
-		var side := absf(rel.cross(d))
-		var across := (absf(d.y) * hb.size.x + absf(d.x) * hb.size.y) * 0.5
-		if along >= -reach and along <= length + reach and side <= height * 0.5 + across:
-			var kb := d * 400.0 + Vector2(0, -150.0 * cos(angle))
-			player.deal_damage(e, dmg, kb, "skill", false, "cut" if GameState.has_flag("ki_blade") else "")
-	if sound:
-		Sfx.play("beam")
-	Net.fx({"k": "beam", "x": roundf(origin.x), "y": roundf(origin.y), "f": f, "len": roundf(length), "h": roundf(height),
-		"c": color.to_html(false), "cc": core.to_html(false), "a": snappedf(angle, 0.01)})
-	var fx := BeamFx.new()
-	fx.position = origin
-	fx.rotation = -angle * f
-	fx.facing = f
-	fx.length = length
-	fx.height = height
-	fx.color = color
-	fx.core = core
-	GameFeel.fx_root.add_child(fx)
 
 
 ## Area damage around `center`, pushing enemies outward. Radius scales with
