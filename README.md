@@ -32,6 +32,22 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 | Ton an/aus | T | im Pausemenü |
 | Neuer Run (Baum bleibt) | R | im Pausemenü |
 
+### Controller
+
+Xbox, PlayStation, Switch und Steam Deck, auch im Browser und am Handy. Das Spiel merkt, welches
+Gerät zuletzt benutzt wurde, und zeigt überall die passenden Tastennamen (hier: Xbox).
+
+| Taste | Im Kampf | In Menüs |
+|---|---|---|
+| Linker Stick | Laufen, fliegen, Skills zielen (auch schräg), ↓ = durch Plattform fallen | Auswählen |
+| A / B / X / Y | Springen / Dash / Kombo / Evolution | OK / Zurück / – / Evolution oder Element einsetzen |
+| RB / RT / LB / LT | Getsuga / Kamehameha (halten) / Rasengan / Haki-Aura | LB, RB = Reiter wechseln |
+| Steuerkreuz ↑ / ← / → / ↓ | Klone / Fusion 1 / Fusion 2 / Klone auflösen | Auswählen |
+| Rechten Stick drücken | Schwert / Faust | |
+| View / Menu | Skillbaum / Pause | Schließen |
+
+Wird der Controller im Kampf getrennt, pausiert das Spiel. Belegung und Namen: `scripts/core/gamepad.gd`.
+
 ## Projektstruktur
 
 ```
@@ -44,7 +60,7 @@ data/boss_data.gd          Die 25 Bosse: Körper, Verhalten, Lebensleisten, Angr
 data/story_data.gd         Alle Story-Texte (Kapitelkarten, Wellenzeilen, Erinnerungssplitter)
 data/map_gen.gd            Map-Generator: baut jede Stage aus ihrer Nummer (siehe docs/MAPS.md)
 scenes/                    main, player
-scripts/core/              Autoloads: GameInput (Tasten), GameFeel (Hitstop, Shake, FX), GameState (Fortschritt, Speichern), Sfx, Music, Net (Koop-Verbindung), Updater
+scripts/core/              Autoloads: GameInput (Tasten), Gamepad (Controller), GameFeel (Hitstop, Shake, FX), GameState (Fortschritt, Speichern), Sfx, Music, Net (Koop-Verbindung), Updater
 scripts/player/            Spielfigur, Skills, Klone, Projektile
   player_body.gd           Was die Figur tut: Bewegung, Sprung, Flug, Dash, Kombo, Schadensformel, Koop
   player.gd                Wie die Figur aussieht (alles per Code gezeichnet)
