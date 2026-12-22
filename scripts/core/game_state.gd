@@ -48,6 +48,8 @@ var ending_seen := false
 ## these counters.
 const NO_STATS := {"time": 0.0, "kills": 0, "deaths": 0, "bosses": 0, "combo": 0, "late": false}
 var stats := NO_STATS.duplicate()
+## Tutorial hints already done (ids from TutorialData.STEPS, saved).
+var tutorial: Array = []
 ## Demo: its last boss is beaten. The full version then starts one stage later.
 var demo_done := false
 
@@ -125,6 +127,7 @@ func reset() -> void:
 	memories = []
 	ending_seen = false
 	stats = NO_STATS.duplicate()
+	tutorial = []
 	kills = 0
 	build_changed.emit()
 	save_progress()
@@ -532,6 +535,7 @@ func save_progress() -> void:
 	cfg.set_value("story", "memories", memories)
 	cfg.set_value("story", "ending_seen", ending_seen)
 	cfg.set_value("stats", "stats", stats)
+	cfg.set_value("meta", "tutorial", tutorial)
 	cfg.set_value("meta", "demo_done", demo_done)
 	# Current stage too, so closing the browser tab doesn't end the run.
 	cfg.set_value("progress", "stage", stage)
@@ -647,6 +651,8 @@ func load_progress() -> void:
 	stats = NO_STATS.duplicate()
 	stats.late = has_progress()   # overwritten by a save that has the counters
 	stats.merge(cfg.get_value("stats", "stats", {}), true)
+	# Whoever played before there was a tutorial doesn't need it.
+	tutorial = cfg.get_value("meta", "tutorial", TutorialData.ids() if has_progress() else [])
 	if from_demo:
 		save_progress()
 
@@ -669,6 +675,26 @@ func find_memory() -> Array:
 ## existed).
 func ending_unlocked() -> bool:
 	return ending_seen or best_stage > EndingData.STAGE
+
+
+# ---------------------------------------------------------------------------
+# Tutorial
+# ---------------------------------------------------------------------------
+
+## Is the introduction still going on?
+func tutorial_running() -> bool:
+	return TutorialData.ids(true).any(func(id: String) -> bool: return not tutorial.has(id))
+
+
+func tutorial_mark(id: String) -> void:
+	if not tutorial.has(id):
+		tutorial.append(id)
+		save_progress()
+
+
+func tutorial_set(done: Array) -> void:
+	tutorial = done.duplicate()
+	save_progress()
 
 
 func has_progress() -> bool:

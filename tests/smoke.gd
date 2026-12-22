@@ -50,7 +50,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _memories, _ending, _demo]
+	var units: Array[Callable] = [_fresh_player, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _memories, _ending, _demo]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -84,6 +84,71 @@ func _fresh_player() -> void:
 	Input.action_release("move_right")
 	await _mash(main, 240)
 	check(is_instance_valid(main.player), "player survives the first seconds")
+
+
+## The tutorial from the first step to the first own skill, played like a new
+## player would; then skipping it, repeating it, and old saves without it.
+func _tutorial() -> void:
+	print("SMOKE tutorial")
+	_gs.reset()
+	var main := await _load_stage(1)
+	_godmode = true
+	var hint := func() -> String: return main.tutorial._step.get("id", "")
+	check(_gs.tutorial_running() and hint.call() == "move", "a new player is told how to walk")
+	Input.action_press("move_right")
+	await _frames(50)
+	Input.action_release("move_right")
+	check(await _until(func() -> bool: return hint.call() == "jump", 90), "then how to jump")
+	await _tap("jump", 6)
+	await _tap("jump", 40)
+	check(await _until(func() -> bool: return hint.call() == "dash", 90), "then how to dash")
+	await _tap("dash", 60)
+	check(hint.call() == "", "then nothing until the enemies come")
+	main.player.global_position.x = float(_stage_data.layout(1).waves[0].at) + 5.0
+	check(await _until(func() -> bool: return hint.call() == "attack", 60), "the first wave explains the combo")
+	for i in 60:
+		if _gs.tutorial.has("attack"):
+			break
+		var foe: Node = _nearest_enemy(main)
+		if foe:
+			Input.action_press("move_right" if foe.global_position.x > main.player.global_position.x else "move_left")
+		await _tap("attack", 12)
+		Input.action_release("move_left")
+		Input.action_release("move_right")
+	check(_gs.tutorial.has("attack"), "three hits complete it")
+	await _frames(60)   # everyone has spawned
+	_kill_all(main.director)
+	check(await _until(func() -> bool: return hint.call() == "style", 240), "after the wave: the two styles")
+	await _tap_until("switch_style", func() -> bool: return _gs.tutorial.has("style"))
+	check(_gs.tutorial.has("style"), "switching the style completes it")
+	_gs.add_xp(_gs.xp_needed())
+	check(await _until(func() -> bool: return hint.call() == "learn", 90), "skill points lead to the tree")
+	main._open_tree()
+	await _frames(20)
+	check(main.tutorial._step.when == "tree" and _skill_data.find(main.tree._selected).kind == "active", "the tree opens on a first skill")
+	main.tree._press("learn")
+	check(await _until(func() -> bool: return hint.call() == "mastery", 120), "learning leads to the masteries")
+	main.tree._press("tab_prof")
+	check(await _until(func() -> bool: return hint.call() == "close", 120), "then back to the fight")
+	main.tree._press("close")
+	check(not _gs.tutorial_running(), "closing the tree ends the introduction")
+	check(await _until(func() -> bool: return hint.call() == "skill", 120), "the new skill is explained")
+	await _tap_until("skill_2", func() -> bool: return _gs.tutorial.has("skill"))
+	check(_gs.tutorial.has("skill"), "using it completes the hint")
+	_gs.load_progress()
+	check(_gs.tutorial.has("skill"), "finished hints are saved")
+	main.tutorial.toggle()
+	check(_gs.tutorial_running(), "the tutorial can be repeated")
+	main.tutorial.toggle()
+	check(not _gs.tutorial_running(), "and skipped")
+	# A save from before the tutorial existed.
+	var cfg := ConfigFile.new()
+	cfg.load(_gs.SAVE_PATH)
+	cfg.erase_section_key("meta", "tutorial")
+	cfg.save(_gs.SAVE_PATH)
+	_gs.load_progress()
+	check(not _gs.tutorial_running(), "old saves are not bothered with it")
+	_godmode = false
 
 
 ## Dying shows the game over screen, picking a stage starts a new run.
@@ -645,6 +710,14 @@ func _tap(action: String, wait: int) -> void:
 	await _frames(3)
 	Input.action_release(action)
 	await _frames(wait)
+
+
+## Taps again if the first tap came to nothing (e.g. in the middle of a hit).
+func _tap_until(action: String, done: Callable) -> void:
+	for i in 5:
+		if done.call():
+			return
+		await _tap(action, 60)
 
 
 ## Plays like someone hammering the buttons: combo, jumps, dashes, skills,

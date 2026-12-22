@@ -284,6 +284,11 @@ func _update_camera_clamp() -> void:
 	camera.clamp_x = Vector2(_arena_center - _arena_half, _arena_center + _arena_half) if inside else Vector2(-INF, INF)
 
 
+## Is a wave or boss going on right now?
+func in_arena() -> bool:
+	return _in_arena
+
+
 func _unlock_arena() -> void:
 	_in_arena = false
 	_unlock_walls()

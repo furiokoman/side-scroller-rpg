@@ -16,6 +16,7 @@ enum GameMode { MENU, PLAYING, SKILL_TREE, BOSS_WARNING, GAME_OVER, VICTORY }
 const XpOrb := preload("res://scripts/fx/xp_orb.gd")
 const Coop := preload("res://scripts/net/coop.gd")
 const Ending := preload("res://scripts/ui/ending.gd")
+const Tutorial := preload("res://scripts/ui/tutorial.gd")
 
 ## Co-op: seconds until a fallen player comes back next to the partner.
 const COOP_WIPE_DELAY := 2.5   # all players down: pause before the stage restarts
@@ -30,6 +31,7 @@ var _tree_closed_at := 0
 var coop: Node   # scripts/net/coop.gd
 var ending: CanvasLayer   # scripts/ui/ending.gd
 var _ending_due := false   # last boss just fell, the ending is about to open
+var tutorial: CanvasLayer   # scripts/ui/tutorial.gd
 var _pick_stage := 1      # game over: stage the next run starts at
 var _game_over_title := "GAME OVER"
 var _coop_down := false   # knocked out in co-op, waiting for the wave to end
@@ -65,6 +67,13 @@ func _ready() -> void:
 	coop.main = self
 	add_child(coop)
 	director.enemy_killed.connect(coop.on_enemy_killed)
+	tutorial = Tutorial.new()
+	tutorial.name = "Tutorial"
+	tutorial.main = self
+	add_child(tutorial)
+	menu.tutorial_pressed.connect(func() -> void:
+		tutorial.toggle()
+		_set_paused(false))
 	ending = Ending.new()
 	ending.name = "Ending"
 	add_child(ending)
