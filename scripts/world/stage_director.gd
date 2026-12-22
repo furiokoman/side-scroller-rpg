@@ -193,7 +193,7 @@ func _scenery_spot(ai: String) -> Vector2:
 	return spots.pick_random() if not spots.is_empty() else none
 
 
-## A boss's double: same look and moves, little HP (boss.gd "split").
+## A boss's double: same look and moves, little HP (boss_core.gd "split").
 func spawn_decoy(src: Enemy, x: float) -> Enemy:
 	var e: Enemy = BossScript.new()
 	e.setup("decoy", GameState.enemy_mult())

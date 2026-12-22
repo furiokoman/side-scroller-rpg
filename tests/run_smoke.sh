@@ -18,7 +18,8 @@ if [ ! -f build_info.gd ]; then
 	printf 'extends RefCounted\nconst SHA := "test"\nconst BUILD := 0\nconst VERSION := "test"\n' > build_info.gd
 	MADE_INFO=1
 fi
-[ -d .godot ] || "$GODOT" --headless --import > /dev/null 2>&1
+# Always: a new class_name is only known after an import.
+"$GODOT" --headless --import > /dev/null 2>&1
 
 for i in $(seq 1 "$PARTS"); do
 	mkdir -p "$TMP/data$i"

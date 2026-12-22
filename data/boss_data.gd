@@ -9,7 +9,7 @@ class_name BossData
 ## Boss keys
 ##   name, title, line   shown in the intro banner (story text)
 ##   win                 optional: replaces the chapter's victory line
-##   body                how it is drawn (boss.gd / boss_art.gd)
+##   body                how it is drawn (boss_art.gd)
 ##   look                colors / parts for the "rig" body
 ##   size, speed, hp     hurtbox, walk speed, total HP factor (all bars)
 ##   fly, hover          floats `hover` px above the ground
@@ -31,8 +31,8 @@ class_name BossData
 ##   label, line   banner when the bar starts (not for the first one)
 ##   speed     tempo of this bar (1 = normal)
 ##   phase     1-3: how many shots / pillars / ... the shared moves use
-##   mods      rules that hold while the bar lasts (boss.gd MODS)
-##   enter     things that happen once when the bar starts (boss.gd)
+##   mods      rules that hold while the bar lasts (explained in boss_core.gd)
+##   enter     things that happen once when the bar starts (boss_core.gd)
 ##   body, size, fly, hover   the boss changes shape for this bar
 
 const BOSSES := [
