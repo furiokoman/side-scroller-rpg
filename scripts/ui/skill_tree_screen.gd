@@ -18,7 +18,7 @@ const FUSION_H := 46.0
 const DETAIL_H := 100.0
 
 var is_open := false
-var _selected := "sword_speed"
+var _selected := "sword_crit"
 var _t := 0.0
 var _canvas: Control
 var _node_rects := {}        # id -> Rect2
@@ -311,7 +311,7 @@ func _on_draw() -> void:
 		for tier: int in [4, 3, 2, 1]:
 			var y0 := top + (4 - tier) * row_h
 			var nodes := _nodes_of(path, tier)
-			var open := spent >= int(SkillData.TIER_POINTS[tier])
+			var open := spent >= SkillData.tier_points(path, tier)
 			var n := nodes.size()
 			var gap := 6.0
 			var w := (col_w - 12.0 - gap * (n - 1)) / n if n > 1 else (col_w - 12.0) * 0.62
@@ -410,7 +410,7 @@ func _draw_node(u: Dictionary, r: Rect2, col: Color) -> void:
 		"element":
 			tag = "im Rasengan" if u.element in GameState.ras_elements else "Element"
 	if not open:
-		tag = ("je %d Pkt." % SkillData.FUSION_POINTS) if u.kind == "fusion" else ("ab %d Pkt." % int(SkillData.TIER_POINTS[int(u.tier)]))
+		tag = "2 Bäume" if u.kind == "fusion" else ("ab %d Pkt." % SkillData.tier_points(u.path, int(u.tier)))
 	if tag != "":
 		_str(Vector2(r.position.x + r.size.x - 4 - font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x, r.position.y + r.size.y - 5), tag, 11, Color(col.lightened(0.4), 0.9 if open else 0.35))
 	# Rank pips (bottom left)
@@ -443,10 +443,10 @@ func _draw_detail(r: Rect2) -> void:
 	elif not GameState.tier_open(u):
 		if u.kind == "fusion":
 			var ps: Array = u.paths
-			status = "Braucht je %d Punkte in %s und %s" % [SkillData.FUSION_POINTS, SkillData.PATHS[ps[0]].short, SkillData.PATHS[ps[1]].short]
+			status = "Braucht %d Punkte in %s und %d in %s" % [int(u.requires[ps[0]]), SkillData.PATHS[ps[0]].short, int(u.requires[ps[1]]), SkillData.PATHS[ps[1]].short]
 		else:
 			var tree_name: String = SkillData.PATHS[u.path].short if SkillData.PATHS.has(u.path) else SkillData.SKILL_TREES[u.path].short
-			status = "Braucht %d Punkte im Baum %s (jetzt %d)" % [int(SkillData.TIER_POINTS[int(u.tier)]), tree_name, GameState.path_level(u.path)]
+			status = "Braucht %d Punkte im Baum %s (jetzt %d)" % [SkillData.tier_points(u.path, int(u.tier)), tree_name, GameState.path_level(u.path)]
 	elif not GameState.prof_ok(u):
 		var parts := []
 		for d: String in u.prof:
@@ -580,6 +580,11 @@ func _next_unlock(id: String, lvl: int) -> String:
 		if req.has(id) and int(req[id]) > lvl and int(req[id]) < best_lvl and GameState.rank(u.id) == 0:
 			best_lvl = int(req[id])
 			best_name = u.name
+	for skill: String in SkillData.SKILLS:
+		var unlock: Dictionary = SkillData.SKILLS[skill].get("unlock", {})
+		if int(unlock.get(id, 0)) > lvl and int(unlock[id]) < best_lvl:
+			best_lvl = int(unlock[id])
+			best_name = SkillData.SKILLS[skill].name
 	if best_name == "":
 		return ""
 	return "Stufe %d: %s" % [best_lvl, best_name]
