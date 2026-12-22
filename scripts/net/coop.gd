@@ -20,6 +20,7 @@ const EnemyScript := preload("res://scripts/enemies/enemy.gd")
 const BossScript := preload("res://scripts/enemies/boss.gd")
 const EnemyProjectile := preload("res://scripts/enemies/enemy_projectile.gd")
 const PlayerProjectile := preload("res://scripts/player/player_projectile.gd")
+const RasenganBall := preload("res://scripts/player/rasengan_ball.gd")
 const BeamFx := preload("res://scripts/fx/beam_fx.gd")
 const RingFx := preload("res://scripts/fx/ring_fx.gd")
 const FusionOrb := preload("res://scripts/player/fusion_orb.gd")
@@ -190,6 +191,16 @@ func _on_message(m: Dictionary) -> void:
 				var e := _host_enemy(int(m.get("id", 0)))
 				if e:
 					e.apply_bleed(float(m.get("d", 0.0)), float(m.get("s", 0.0)))
+		"push":
+			if Net.is_host():
+				var e := _host_enemy(int(m.get("id", 0)))
+				if e:
+					e.rasengan_push(Vector2(float(m.get("vx", 0)), float(m.get("vy", 0))), float(m.get("s", 0.2)))
+		"burn":
+			if Net.is_host():
+				var e := _host_enemy(int(m.get("id", 0)))
+				if e:
+					e.apply_burn(float(m.get("d", 0.0)), float(m.get("s", 0.0)))
 		"eff":
 			if Net.is_host():
 				var e := _host_enemy(int(m.get("id", 0)))
@@ -366,6 +377,19 @@ func _on_fx(m: Dictionary) -> void:
 			p.tier = int(m.get("gt", 0))
 			p.bankai = bool(m.get("bk", false))
 			main.fx.add_child(p)   # player = null: drawn only
+		"ras":
+			var rb := RasenganBall.new()   # player = null: drawn only
+			rb.position = pos
+			rb.dir = Vector2(float(m.get("dx", 1.0)), float(m.get("dy", 0.0)))
+			rb.speed = float(m.get("sp", SkillData.RAS_SPEED))
+			rb.range_px = float(m.get("rg", SkillData.RAS_RANGE))
+			rb.radius = float(m.get("r", SkillData.RAS_RADIUS))
+			rb.tier = int(m.get("tr", 0))
+			for e in m.get("el", []):
+				if SkillData.RAS_ELEMENTS.has(String(e)):
+					rb.elements.append(String(e))
+			main.fx.add_child(rb)
+			Sfx.play("aura", 1.6)
 		"beam":
 			var b := BeamFx.new()
 			b.position = pos

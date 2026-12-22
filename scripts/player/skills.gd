@@ -14,6 +14,7 @@ const Clone := preload("res://scripts/player/clone.gd")
 const RingFx := preload("res://scripts/fx/ring_fx.gd")
 const BeamFx := preload("res://scripts/fx/beam_fx.gd")
 const FusionOrb := preload("res://scripts/player/fusion_orb.gd")
+const RasenganBall := preload("res://scripts/player/rasengan_ball.gd")
 
 var player  # the Player (untyped: we use its script API)
 
@@ -161,14 +162,19 @@ func _pay(skill: Dictionary, cost_key := "cost") -> bool:
 	return _pay_amount(float(skill[cost_key]))
 
 
-func _pay_amount(cost: float) -> bool:
+## Energieniveau makes every cost smaller; spending trains it.
+## reduced = the cost already includes the Energieniveau discount.
+func _pay_amount(cost: float, reduced := false) -> bool:
 	if has_mode("super_saiyan"):
 		return true   # infinite ki
+	if not reduced:
+		cost *= GameState.energy_cost_mult()
 	if player.energy < cost:
 		GameFeel.text_popup(player.global_position + Vector2(0, -110), "Keine Energie!", Color(0.5, 0.7, 1.0))
 		Sfx.play("no", 1.0)
 		return false
 	player.energy -= cost
+	GameState.spend_energy(cost)
 	return true
 
 
@@ -272,10 +278,7 @@ func _fire(id: String, mult: float) -> void:
 		"getsuga":
 			_fire_getsuga(s, mult)
 		"rasengan":
-			Sfx.play("aura", 1.6)
-			var p := _projectile("rasengan", origin, Vector2(f * 420.0, 0), s.damage * mult, true, 0.9)
-			p.explode_damage = s.explode_damage * mult
-			p.tick_rate = 0.09
+			_fire_rasengan(s, mult)
 		"kamehameha":
 			Sfx.play("shot", 1.3)
 			var a := read_aim()
@@ -289,8 +292,6 @@ func _fire(id: String, mult: float) -> void:
 				c.damage = float(s.damage) * mult
 		"haoshoku":
 			_haoshoku(s, mult)
-	if id == "rasengan":
-		player.velocity.x -= f * 80.0  # small recoil
 
 
 ## Getsuga Tenshō: aimable like the Kamehameha (↑ = up, ↑ + direction =
@@ -321,6 +322,51 @@ func _fire_getsuga(s: Dictionary, mult: float) -> void:
 	player.velocity -= dir * 80.0 * Vector2(1.0, 0.5)  # small recoil, away from the shot
 
 
+## Rasengan (rasengan_ball.gd): aimed like Getsuga (↑ = up, ↑ + direction
+## = diagonal). Mastery: faster, further, bigger, end explosion, Ōdama.
+## The Rasengan tree adds damage, faster grinding and the elements.
+func _fire_rasengan(s: Dictionary, mult: float) -> void:
+	var f: float = player.facing
+	var dir := aim_dir(f, read_aim())
+	var lvl := GameState.prof_level("rasengan")
+	var tier := SkillData.ras_tier(lvl)
+	var elements: Array = GameState.ras_elements.duplicate()
+	var size := SkillData.ras_size(lvl) * float(SkillData.RAS_TIER_SIZE[tier])
+	var reach := SkillData.ras_range(lvl)
+	var dmg: float = float(s.damage) * mult * float(SkillData.RAS_TIER_DAMAGE[tier]) * player.stat("rasengan_damage")
+	var tick: float = SkillData.RAS_TICK / (1.0 + player.stat("rasengan_tick"))
+	for e: String in elements:
+		var r := GameState.ras_element_rank(e)
+		var el: Dictionary = SkillData.RAS_ELEMENTS[e]
+		dmg *= 1.0 + SkillData.RAS_ELEMENT_DAMAGE * r + float(el.get("damage", 0.0)) * r
+		size *= 1.0 + float(el.get("size", 0.0)) * r
+		tick /= 1.0 + float(el.get("tick", 0.0)) * r
+		reach *= 1.0 + float(el.get("range", 0.0)) * r
+	if elements.size() >= 2:
+		dmg *= 1.25   # Elementfusion: both elements, a bit stronger
+	var b := RasenganBall.new()
+	b.player = player
+	b.dir = dir
+	b.position = player.global_position + Vector2(0, -48.0) + dir * (30.0 + SkillData.RAS_RADIUS * (size - 1.0) * 0.6)
+	b.speed = SkillData.RAS_SPEED * SkillData.ras_speed(lvl)
+	b.range_px = SkillData.RAS_RANGE * reach
+	b.radius = SkillData.RAS_RADIUS * size
+	b.damage = dmg
+	b.tick = tick
+	b.tier = tier
+	b.elements = elements
+	if lvl >= SkillData.RAS_EXPLODE_LEVEL:
+		var fin: float = 1.0 + player.stat("rasengan_finale")
+		b.explode_damage = float(s.explode_damage) * mult * float(SkillData.RAS_TIER_DAMAGE[tier]) * player.stat("rasengan_damage") * fin
+		b.explode_radius = (70.0 + b.radius) * fin
+	GameFeel.fx_root.add_child(b)
+	Net.fx({"k": "ras", "x": roundf(b.position.x), "y": roundf(b.position.y), "dx": snappedf(dir.x, 0.01), "dy": snappedf(dir.y, 0.01),
+		"sp": roundf(b.speed), "rg": roundf(b.range_px), "r": roundf(b.radius), "el": elements, "tr": tier})
+	Sfx.play("aura", 1.6 - 0.2 * tier)
+	GameFeel.shake(2.0 + 2.0 * tier)
+	player.velocity -= dir * 80.0 * Vector2(1.0, 0.5)  # small recoil
+
+
 ## Strength of the current charge: 0.35 at the start, 1.0 after one
 ## second, then keeps growing (+0.65 per second, no limit). Mastery makes
 ## the seconds count faster (SkillData.kame_charge_rate).
@@ -335,8 +381,10 @@ func kame_tier() -> int:
 	return SkillData.kame_tier(GameState.prof_level("kamehameha"))
 
 
+## Kamehameha costs, already reduced by its mastery and by Energieniveau
+## (so they go to _pay_amount with reduced = true).
 func _kame_cost(key: String) -> float:
-	return float(SkillData.SKILLS["kamehameha"][key]) * SkillData.kame_cost_mult(GameState.prof_level("kamehameha"))
+	return float(SkillData.SKILLS["kamehameha"][key]) * SkillData.kame_cost_mult(GameState.prof_level("kamehameha")) * GameState.energy_cost_mult()
 
 
 func _can_afford_beam() -> bool:
@@ -344,7 +392,7 @@ func _can_afford_beam() -> bool:
 
 
 func _ki_blast() -> void:
-	if _pay_amount(_kame_cost("cost")):
+	if _pay_amount(_kame_cost("cost"), true):
 		_fire("kamehameha", GameState.prof_mult("kamehameha"))
 		_set_cooldown("kamehameha", SkillData.SKILLS["kamehameha"].cd)
 		GameState.add_prof("kamehameha", 1)
@@ -366,7 +414,7 @@ func _release_charge() -> void:
 		# Tap: quick ki blast (also when there's no energy for the beam).
 		_ki_blast()
 		return
-	if not _pay_amount(_kame_cost("charge_cost")):
+	if not _pay_amount(_kame_cost("charge_cost"), true):
 		return
 	_start_beam(power)
 
@@ -440,8 +488,10 @@ func _tick_beam(delta: float, can_act: bool) -> void:
 				_end_beam()
 				return
 			# Longer charged beams burn energy faster.
-			var drain := (float(s.drain_base) + float(s.drain_per_power) * _beam_power) * SkillData.kame_cost_mult(GameState.prof_level("kamehameha"))
-			player.energy = maxf(player.energy - drain * delta, 0.0)
+			var drain := (float(s.drain_base) + float(s.drain_per_power) * _beam_power) * SkillData.kame_cost_mult(GameState.prof_level("kamehameha")) * GameState.energy_cost_mult()
+			var used := minf(drain * delta, player.energy)
+			player.energy -= used
+			GameState.spend_energy(used)
 		_beam_held_t += delta
 		if _beam_held_t >= 1.0:
 			_beam_held_t -= 1.0

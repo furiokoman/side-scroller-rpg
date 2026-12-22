@@ -131,7 +131,32 @@ Schwertkampf, Faustkampf und jeder Skill werden durch Benutzen stärker: jeder T
 jeder Einsatz gibt Meisterungs-XP, jede Stufe +5 % Schaden, ohne Obergrenze
 (`SkillData.PROF_*`). Manche Skills erscheinen erst ab einer Meisterungsstufe im Baum
 (Feld `prof` in `SkillData.UPGRADES`, z. B. Getsuga ab Schwertkampf 2, Rasengan ab
-Faustkampf 2, Bankai ab Getsuga 8). Der Baum zeigt nur, was du gerade erwerben kannst.
+Faustkampf 2, Bankai ab Schwertkampf 10, Klone ab Energieniveau 4, Sage-Modus ab Energieniveau 8).
+Der Baum zeigt nur, was du gerade erwerben kannst.
+
+**Energieniveau** (`energy_mastery`) wächst mit verbrauchter Energie (1 XP pro 10 Energie, nicht
+im Super-Saiyajin-Modus, wo Skills nichts kosten): +5 max. Energie pro Stufe, jeder Energieverbrauch
+x0,98 pro Stufe (`SkillData.energy_*`).
+
+## Rasengan
+
+- **Verhalten** (`scripts/player/rasengan_ball.gd`): die Kugel geht nicht mehr durch Gegner. Der
+  erste Gegner wird zurückgeschoben und dauerhaft gemahlen (Schaden alle 0,1 s), alle dahinter
+  werden mitgeschoben, ohne Schaden. Stirbt der vorderste, trifft es den nächsten. Schwere Gegner
+  bremsen den Schub, Bosse und Arenawände halten die Kugel auf (sie mahlt dann auf der Stelle).
+  Zielen wie Getsuga: ↑ = nach oben, ↑ + Richtung = schräg.
+- **Meisterung:** +4 % Tempo (bis x2,5), +6 % Reichweite (unbegrenzt), +4 % Größe (bis x2,5) pro
+  Stufe, +5 % Schaden. Ab Stufe 6 explodiert die Kugel am Ende, ab Stufe 12 **Ōdama-Rasengan**
+  (x1,5 Größe und Schaden). Formeln: `SkillData.ras_*`.
+- **Eigener Baum** (Tab „Rasengan“ im Skillbaum, Taste 4 dort): Chakra-Dichte (+Schaden),
+  Wirbeltempo (mahlt schneller), Spiralfinale (größere Explosion), Elementfusion (zwei Elemente)
+  und fünf Elemente, die Farbe und Wirkung ändern (`SkillData.RAS_ELEMENTS`):
+  Wind (Schnitt + Blutung, größer, schneller), Feuer (neue Schadensart Feuer, Nachbrennen),
+  Blitz (neue Schadensart Blitz, springt auf alle mitgeschobenen Gegner über, Betäubung am Ende),
+  Wasser (neue Schadensart Wasser, schiebt Schwere voll, weiter, verlangsamt am Ende),
+  Erde (Schlag, bricht Blocks, schiebt sogar Bosse). Schwächen/Resistenzen der Gegner gegen
+  Feuer/Blitz/Wasser: `EnemyData.ELEMENT_TYPES`. Ein Element ist aktiv (im Baum „Ins Rasengan“),
+  mit Elementfusion zwei.
 
 ## Haki-Aura, Aufladen, Fliegen
 
@@ -232,7 +257,7 @@ Den Skillbaum kannst du jederzeit öffnen, das Spiel pausiert solange.
 | 3 | 8 | zweiter aktiver Skill oder Technik (Shunpo, Rüstungshaki) |
 | 4 | 15 | Evolution (Bankai, Super-Saiyajin, Sage-Modus, Gear-Modus) |
 
-- **Synergien** (Baum-Stufe 5, passive Kombis) brauchen je 10 Punkte in zwei Bäumen: Ki-Klinge (Schwert +50 % Reichweite), Haki-Doppelgänger, Shunpo-Rasengan, Super-Gear.
+- **Synergien** (Baum-Stufe 5, passive Kombis) brauchen je 10 Punkte in zwei Bäumen: Ki-Klinge (Schwert +50 % Reichweite), Haki-Doppelgänger, Shunpo-Sprengung (Dash endet mit Explosion), Super-Gear.
 - Mehrere Evolutionen gelernt? Im Baum wählen, welche U auslöst.
 - XP pro Level steigt quadratisch (`SkillData.xp_for_level`): Stage 1 bringt etwa Level 6,
   der ganze Baum ist in einem durchgehenden Run etwa ab Stage 15 voll.

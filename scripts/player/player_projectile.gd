@@ -5,7 +5,6 @@ extends Node2D
 ##   getsuga     : big piercing crescent wave (any direction; grows with
 ##                 mastery, cross / final form by tier, black-red in Bankai)
 ##   bankai_wave : black-red wave launched by sword swings in Bankai
-##   rasengan    : slow spinning ball, hits repeatedly, explodes at the end
 
 var player            # owner, provides deal_damage()
 var style := "shot"
@@ -51,8 +50,6 @@ func _rect() -> Rect2:
 			return Rect2(global_position - Vector2(30, 60), Vector2(60, 120))
 		"bankai_wave":
 			return Rect2(global_position - Vector2(24, 45), Vector2(48, 90))
-		"rasengan":
-			return Rect2(global_position - Vector2(26, 26), Vector2(52, 52))
 	return Rect2(global_position - Vector2(12, 10), Vector2(24, 20))
 
 
@@ -106,8 +103,6 @@ func _color() -> Color:
 			return SkillData.getsuga_colors(tier, bankai)[0]
 		"bankai_wave":
 			return Color(0.8, 0.05, 0.1)
-		"rasengan":
-			return Color(0.5, 0.8, 1.0)
 		"ki":
 			return Color(1.0, 0.85, 0.3)
 	return Color(0.6, 0.85, 1.0)
@@ -130,13 +125,6 @@ func _draw() -> void:
 			draw_arc(center, h, a0, a1, 20, Color(c, 0.35 * fade), 26.0)
 			draw_arc(center, h, a0, a1, 20, Color(c, 0.9 * fade), 12.0)
 			draw_arc(center, h, a0, a1, 20, inner, 4.0)
-		"rasengan":
-			draw_circle(Vector2.ZERO, 26.0, Color(c, 0.25))
-			draw_circle(Vector2.ZERO, 18.0, Color(c, 0.7))
-			for i in 4:
-				var a := _t * 30.0 + i * PI * 0.5
-				draw_arc(Vector2.ZERO, 14.0, a, a + 1.2, 8, Color(1, 1, 1, 0.9), 3.0)
-			draw_circle(Vector2.ZERO, 6.0, Color.WHITE)
 		_:
 			draw_line(Vector2(-d * 30.0, 0), Vector2.ZERO, Color(c, 0.4), 10.0)
 			draw_circle(Vector2.ZERO, 11.0, Color(c, 0.5))

@@ -26,6 +26,10 @@ var style := "sword"
 var skill_fusions: Array = []
 ## Free evolution fusions: ["bankai+gear", ...] (selectable for U).
 var evo_fusions: Array = []
+## Elements put into the Rasengan (Rasengan tree): 1, or 2 with "Elementfusion".
+var ras_elements: Array = []
+## Energy spent since the last Energieniveau XP point (not saved).
+var _energy_spent := 0.0
 ## Shows the title screen once per app start.
 var show_title := true
 ## Run statistics (for the game over screen).
@@ -93,6 +97,7 @@ func reset() -> void:
 	style = "sword"
 	skill_fusions = []
 	evo_fusions = []
+	ras_elements = []
 	kills = 0
 	build_changed.emit()
 	save_progress()
@@ -169,6 +174,8 @@ func tier_open(u: Dictionary) -> bool:
 
 
 func prof_ok(u: Dictionary) -> bool:
+	if u.has("needs_skill") and not has_skill(String(u.needs_skill)):
+		return false
 	var req: Dictionary = u.get("prof", {})
 	for d: String in req:
 		if prof_level(d) < int(req[d]):
@@ -197,6 +204,9 @@ func learn(id: String) -> bool:
 		"evolution":
 			if evolution == "":
 				evolution = u.mode
+		"element":
+			if ras_elements.size() < ras_element_slots() and not ras_elements.has(u.element):
+				ras_elements.append(u.element)
 	# Points left over after finishing the tree become mastery.
 	if tree_complete() and skill_points > 0:
 		mastery += skill_points
@@ -240,6 +250,7 @@ func compute_stats() -> Dictionary:
 			s[key] = s.get(key, 0.0) + float(u.stats[key]) * int(build[id])
 	for key: String in SkillData.MASTERY_STATS:
 		s[key] = s.get(key, 0.0) + float(SkillData.MASTERY_STATS[key]) * mastery
+	s.max_energy += SkillData.energy_max_bonus(prof_level("energy_mastery"))
 	s.dodge = minf(s.dodge, 0.5)
 	return s
 
@@ -283,11 +294,53 @@ func add_prof(id: String, amount: int) -> void:
 
 ## Disciplines the player has (for the proficiency tab).
 func disciplines() -> Array:
-	var out := ["sword", "fist", "flight"]
+	var out := ["sword", "fist", "flight", "energy_mastery"]
 	for b: Array in SkillData.SKILL_BUTTONS:
 		if has_skill(b[1]):
 			out.append(b[1])
 	return out
+
+
+## Energy was spent (skills, beams): trains Energieniveau.
+func spend_energy(amount: float) -> void:
+	_energy_spent += amount
+	if _energy_spent >= SkillData.ENERGY_PER_XP:
+		var n := int(_energy_spent / SkillData.ENERGY_PER_XP)
+		_energy_spent -= n * SkillData.ENERGY_PER_XP
+		add_prof("energy_mastery", n)
+
+
+## Energy cost multiplier from Energieniveau.
+func energy_cost_mult() -> float:
+	return SkillData.energy_cost_mult(prof_level("energy_mastery"))
+
+
+# ---------------------------------------------------------------------------
+# Rasengan elements
+# ---------------------------------------------------------------------------
+
+func ras_element_slots() -> int:
+	return 2 if has_flag("ras_dual") else 1
+
+
+## Rank of an element node (0 = not learned).
+func ras_element_rank(element: String) -> int:
+	return rank("ras_" + element)
+
+
+## Puts a learned element into the Rasengan or takes it out. With one slot
+## the new element replaces the old one; with two the oldest goes.
+func toggle_ras_element(element: String) -> void:
+	if ras_element_rank(element) <= 0:
+		return
+	if ras_elements.has(element):
+		ras_elements.erase(element)
+	else:
+		if ras_elements.size() >= ras_element_slots():
+			ras_elements.pop_front()
+		ras_elements.append(element)
+	build_changed.emit()
+	save_progress()
 
 
 # ---------------------------------------------------------------------------
@@ -418,6 +471,7 @@ func save_progress() -> void:
 	cfg.set_value("progress", "style", style)
 	cfg.set_value("progress", "skill_fusions", skill_fusions)
 	cfg.set_value("progress", "evo_fusions", evo_fusions)
+	cfg.set_value("progress", "ras_elements", ras_elements)
 	var err := cfg.save(SAVE_PATH)
 	if err != OK:
 		push_warning("Speichern fehlgeschlagen: %d" % err)
@@ -488,6 +542,11 @@ func load_progress() -> void:
 	for m in evolution.split("+"):
 		if evolution != "" and not SkillData.MODES.has(m):
 			evolution = ""
+	ras_elements = []
+	for e in cfg.get_value("progress", "ras_elements", []):
+		if SkillData.RAS_ELEMENTS.has(String(e)) and ras_element_rank(String(e)) > 0 \
+				and ras_elements.size() < ras_element_slots():
+			ras_elements.append(String(e))
 
 
 func has_progress() -> bool:

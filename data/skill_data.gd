@@ -32,6 +32,10 @@ const BASE_STATS := {
 	"stun_chance": 0.0,
 	"magnet": 130.0,            # XP orb pickup radius
 	"clone_count": 2,
+	# Rasengan tree (path "rasengan")
+	"rasengan_damage": 1.0,     # damage multiplier of the ball
+	"rasengan_tick": 0.0,       # 0.3 = ticks 30 % faster
+	"rasengan_finale": 0.0,     # end explosion +damage / +radius
 }
 
 ## Active skills. cost = energy, cd = cooldown in seconds.
@@ -45,7 +49,10 @@ const SKILLS := {
 	"kamehameha":   {"name": "Kamehameha", "cost": 8.0, "cd": 0.25, "damage": 10,
 					 "charge_cost": 30.0, "charge_time": 1.0, "beam_burst": 45.0, "beam_dps": 60.0,
 					 "drain_base": 10.0, "drain_per_power": 10.0, "short_beam": 0.45},
-	"rasengan":     {"name": "Rasengan", "cost": 20.0, "cd": 0.9, "damage": 6, "explode_damage": 22},
+	# Rasengan: does not pierce. Pushes the first enemy (and everyone behind
+	# it) and grinds it: `damage` every tick. explode_damage = end explosion,
+	# unlocked by mastery (RAS_EXPLODE_LEVEL). See rasengan_ball.gd.
+	"rasengan":     {"name": "Rasengan", "cost": 20.0, "cd": 0.9, "damage": 6, "explode_damage": 30},
 	"clones":       {"name": "Schattendoppelgänger", "cost": 30.0, "cd": 6.0, "damage": 7, "duration": 7.0},
 	# Haki-Aura (Aura-Schub + Königshaki in one): grows with its own mastery,
 	# see haki_radius / haki_stun / haki_execute below.
@@ -61,6 +68,87 @@ const SKILL_BUTTONS := [
 	["skill_4", "clones", "4", "technique"],
 	["skill_5", "haoshoku", "5", "power"],
 ]
+
+# --- Rasengan: mastery level L (never capped) ---
+## Ball at mastery 0: speed (px/s), range (px), hitbox radius (px), tick (s).
+const RAS_SPEED := 420.0
+const RAS_RANGE := 380.0
+const RAS_RADIUS := 24.0
+const RAS_TICK := 0.1
+## Mastery level that unlocks the explosion at the end of the flight.
+const RAS_EXPLODE_LEVEL := 6
+## Ōdama-Rasengan: bigger and stronger (like the Kamehameha / Getsuga tiers).
+const RAS_ODAMA_LEVEL := 12
+const RAS_TIER_NAMES := ["Rasengan", "Ōdama-Rasengan"]
+const RAS_TIER_DAMAGE := [1.0, 1.5]
+const RAS_TIER_SIZE := [1.0, 1.5]
+const RAS_COLOR := Color(0.45, 0.8, 1.0)
+
+## Own skill tree of the Rasengan (tab "Rasengan").
+const SKILL_TREES := {
+	"rasengan": {"name": "Rasengan", "short": "Rasengan", "skill": "rasengan", "color": Color(0.45, 0.8, 1.0)},
+}
+
+## Elements for the Rasengan tree. kind = damage type of the ball's hits
+## (cut / blunt or one of the element types in EnemyData.ELEMENT_TYPES).
+## Per rank: +RAS_ELEMENT_DAMAGE damage, plus the element's own effect:
+##   wind      : bigger ball (+size per rank), faster ticks, cut -> bleed
+##   fire      : burn after the hit (damage per second, `burn` x tick dmg)
+##   lightning : every tick also hits all pushed enemies (`chain`), stun at the end
+##   water     : pushes heavy enemies at full speed, longer range, slows at the end
+##   earth     : blunt, breaks blocks, pushes bosses (`boss_push`)
+const RAS_ELEMENTS := {
+	"wind":      {"name": "Wind", "kind": "cut", "color": Color(0.75, 1.0, 0.85), "size": 0.12, "tick": 0.1},
+	"fire":      {"name": "Feuer", "kind": "fire", "color": Color(1.0, 0.45, 0.12), "burn": 3.0, "burn_rank": 1.5},
+	"lightning": {"name": "Blitz", "kind": "lightning", "color": Color(1.0, 0.95, 0.35), "chain": 0.3, "chain_rank": 0.1, "stun": 0.5},
+	"water":     {"name": "Wasser", "kind": "water", "color": Color(0.2, 0.5, 1.0), "range": 0.1, "slow": 2.0},
+	"earth":     {"name": "Erde", "kind": "blunt", "color": Color(0.65, 0.45, 0.25), "boss_push": 0.3, "damage": 0.1},
+}
+const RAS_ELEMENT_DAMAGE := 0.08
+
+
+## Flight speed multiplier: +4 % per level, up to x2.5.
+static func ras_speed(lvl: int) -> float:
+	return minf(1.0 + 0.04 * lvl, 2.5)
+
+
+## Range multiplier: +6 % per level, no limit.
+static func ras_range(lvl: int) -> float:
+	return 1.0 + 0.06 * lvl
+
+
+## Size multiplier: +4 % per level, up to x2.5 (times the Ōdama size).
+static func ras_size(lvl: int) -> float:
+	return minf(1.0 + 0.04 * lvl, 2.5)
+
+
+static func ras_tier(lvl: int) -> int:
+	return 1 if lvl >= RAS_ODAMA_LEVEL else 0
+
+
+## Ball color for a set of elements (mixed for two).
+static func ras_color(elements: Array) -> Color:
+	if elements.is_empty():
+		return RAS_COLOR
+	var c := Color(0, 0, 0)
+	for e: String in elements:
+		c += RAS_ELEMENTS[e].color
+	return c / elements.size()
+
+
+# --- Energieniveau: mastery trained by spending energy ---
+## Energy that has to be spent for one point of mastery XP.
+const ENERGY_PER_XP := 10.0
+
+
+## +5 max energy per level (no limit).
+static func energy_max_bonus(lvl: int) -> float:
+	return 5.0 * lvl
+
+
+## Energy cost multiplier: -2 % of the current cost per level (never 0).
+static func energy_cost_mult(lvl: int) -> float:
+	return pow(0.98, lvl)
 
 ## Skill tree nodes. Every level gives skill points; each rank costs 1 point.
 ##   tier : row in the tree (1 = bottom). A tier unlocks once enough points
@@ -118,10 +206,10 @@ const UPGRADES := [
 	 "name": "Tausch-Jutsu", "desc": "+8 % Ausweichchance", "stats": {"dodge": 0.08}},
 	{"id": "tech_multihit", "tier": 3, "path": "technique", "kind": "passive", "max": 5,
 	 "name": "Schattenhiebe", "desc": "+20 % Chance auf Extra-Treffer", "stats": {"multi_hit": 0.20}},
-	{"id": "clones", "prof": {"rasengan": 4}, "tier": 3, "path": "technique", "kind": "active", "skill": "clones", "max": 1,
+	{"id": "clones", "prof": {"energy_mastery": 4}, "tier": 3, "path": "technique", "kind": "active", "skill": "clones", "max": 1,
 	 "name": "Schattendoppelgänger", "desc": "Taste 4: 2 Klone kämpfen kurz mit"},
 	{"id": "rasengan", "prof": {"fist": 2}, "tier": 1, "path": "technique", "kind": "active", "skill": "rasengan", "max": 1,
-	 "name": "Rasengan", "desc": "Taste 3: Wirbelkugel, Multi-Hit + Explosion"},
+	 "name": "Rasengan", "desc": "Taste 3: Wirbelkugel schiebt Gegner vor sich her und mahlt den vordersten. Mit ↑ nach oben/schräg. Eigener Baum (Tab Rasengan)"},
 
 	# ---------------- D. Kraft & Haki (One Piece) ----------------
 	{"id": "power_hp", "tier": 1, "path": "power", "kind": "passive", "max": 5,
@@ -142,7 +230,7 @@ const UPGRADES := [
 	 "name": "BANKAI", "desc": "U: Jeder Hieb schießt eine Schwertwelle, Dash schneidet ohne Cooldown, +Reichweite, Getsuga wird schwarz-rot, stärker und größer"},
 	{"id": "evo_ssj", "tier": 4, "path": "energy", "kind": "evolution", "mode": "super_saiyan", "max": 1,
 	 "name": "SUPER-SAIYAJIN", "desc": "U: Skills kosten keine Energie, jeder 3. Treffer feuert einen Ki-Blast, +50 % Schaden"},
-	{"id": "evo_sage", "prof": {"rasengan": 8}, "tier": 4, "path": "technique", "kind": "evolution", "mode": "sage", "max": 1,
+	{"id": "evo_sage", "prof": {"energy_mastery": 8}, "tier": 4, "path": "technique", "kind": "evolution", "mode": "sage", "max": 1,
 	 "name": "SAGE-MODUS", "desc": "U: Dauerklon, Naturenergie verlangsamt Gegner in der Nähe, heilt dich, +25 % Krit"},
 	{"id": "evo_gear", "prof": {"fist": 10}, "tier": 4, "path": "power", "kind": "evolution", "mode": "gear", "max": 1,
 	 "name": "GEAR-MODUS", "desc": "U: 60 HP-Schild (lädt nach), Kombo-Finisher erzeugen Schockwellen, Dreifachsprung"},
@@ -157,10 +245,33 @@ const UPGRADES := [
 	 "name": "Haki-Doppelgänger", "desc": "Klone: Treffer betäuben, +50 % Schaden auf Betäubte"},
 	{"id": "fusion_sr", "tier": 5, "path": "fusion", "kind": "fusion", "flag": "shunpo_rasengan", "max": 1,
 	 "requires": {"sword": FUSION_POINTS, "technique": FUSION_POINTS}, "paths": ["sword", "technique"],
-	 "name": "Shunpo-Rasengan", "desc": "Dash endet mit einer Explosion"},
+	 "name": "Shunpo-Sprengung", "desc": "Dash endet mit einer Explosion"},
 	{"id": "fusion_sg", "tier": 5, "path": "fusion", "kind": "fusion", "flag": "super_gear", "max": 1,
 	 "requires": {"energy": FUSION_POINTS, "power": FUSION_POINTS}, "paths": ["energy", "power"],
 	 "name": "Super-Gear", "desc": "Dauer-Aura: stößt Gegner weg, regeneriert HP"},
+
+	# ---------------- Rasengan-Baum (eigener Tab, braucht das Rasengan) ----------------
+	# Points here count only for this tree (TIER_POINTS like the others).
+	# kind "element": puts an element into the ball (RAS_ELEMENTS); one is
+	# active at a time, two with "Elementfusion".
+	{"id": "ras_power", "tier": 1, "path": "rasengan", "kind": "passive", "max": 5, "needs_skill": "rasengan",
+	 "name": "Chakra-Dichte", "desc": "+15 % Rasengan-Schaden", "stats": {"rasengan_damage": 0.15}},
+	{"id": "ras_spin", "tier": 1, "path": "rasengan", "kind": "passive", "max": 3, "needs_skill": "rasengan",
+	 "name": "Wirbeltempo", "desc": "Rasengan mahlt 12 % schneller", "stats": {"rasengan_tick": 0.12}},
+	{"id": "ras_wind", "prof": {"rasengan": 2}, "tier": 2, "path": "rasengan", "kind": "element", "element": "wind", "max": 3, "needs_skill": "rasengan",
+	 "name": "Fūton: Wind", "desc": "Wind im Rasengan: Schnittschaden mit Blutung, größer, mahlt schneller"},
+	{"id": "ras_fire", "prof": {"rasengan": 2}, "tier": 2, "path": "rasengan", "kind": "element", "element": "fire", "max": 3, "needs_skill": "rasengan",
+	 "name": "Katon: Feuer", "desc": "Feuer im Rasengan: Feuerschaden, Getroffene brennen nach"},
+	{"id": "ras_lightning", "prof": {"rasengan": 3}, "tier": 2, "path": "rasengan", "kind": "element", "element": "lightning", "max": 3, "needs_skill": "rasengan",
+	 "name": "Raiton: Blitz", "desc": "Blitz im Rasengan: Blitzschaden springt auf alle mitgeschobenen Gegner über, am Ende Betäubung"},
+	{"id": "ras_water", "prof": {"rasengan": 5}, "tier": 3, "path": "rasengan", "kind": "element", "element": "water", "max": 3, "needs_skill": "rasengan",
+	 "name": "Suiton: Wasser", "desc": "Wasser im Rasengan: Wasserschaden, schiebt auch Schwere voll mit, weiter, Getroffene werden langsam"},
+	{"id": "ras_earth", "prof": {"rasengan": 5}, "tier": 3, "path": "rasengan", "kind": "element", "element": "earth", "max": 3, "needs_skill": "rasengan",
+	 "name": "Doton: Erde", "desc": "Erde im Rasengan: Schlagschaden, bricht Blocks, schiebt sogar Bosse"},
+	{"id": "ras_finale", "prof": {"rasengan": RAS_EXPLODE_LEVEL}, "tier": 3, "path": "rasengan", "kind": "passive", "max": 3, "needs_skill": "rasengan",
+	 "name": "Spiralfinale", "desc": "Explosion am Ende: +30 % Schaden und Radius", "stats": {"rasengan_finale": 0.3}},
+	{"id": "ras_dual", "prof": {"rasengan": 10}, "tier": 4, "path": "rasengan", "kind": "modifier", "flag": "ras_dual", "max": 1, "needs_skill": "rasengan",
+	 "name": "Elementfusion", "desc": "Zwei Elemente gleichzeitig im Rasengan (beide Effekte, beide Schadensarten)"},
 ]
 
 ## Evolution modes (U). Values are added to the stats while active. Each mode
@@ -236,6 +347,7 @@ static func haki_execute(lvl: int, boss: bool) -> float:
 ## Discipline that is not a style or a skill.
 const EXTRA_DISCIPLINES := {
 	"flight": {"name": "Sprung & Flug", "color": Color(0.6, 0.9, 1.0)},
+	"energy_mastery": {"name": "Energieniveau", "color": Color(1.0, 0.85, 0.3)},
 }
 const FLIGHT_XP_JUMP := 1
 const FLIGHT_XP_AIR_JUMP := 2
@@ -397,6 +509,19 @@ static func prof_effect(id: String, lvl: int) -> String:
 			elif gt == 1:
 				t += " · Stufe %d: Saigo no Getsuga" % GETSUGA_FINAL_LEVEL
 			return t
+		"rasengan":
+			var t := "Tempo +%d %% · Reichweite +%d %% · Größe +%d %%" % [int(round((ras_speed(lvl) - 1.0) * 100.0)), int(round((ras_range(lvl) - 1.0) * 100.0)), int(round((ras_size(lvl) - 1.0) * 100.0))]
+			if lvl >= RAS_EXPLODE_LEVEL:
+				t += " · Explosion am Ende"
+			else:
+				t += " · Stufe %d: Explosion am Ende" % RAS_EXPLODE_LEVEL
+			if lvl >= RAS_ODAMA_LEVEL:
+				t += " · " + RAS_TIER_NAMES[1]
+			elif lvl >= RAS_EXPLODE_LEVEL:
+				t += " · Stufe %d: %s" % [RAS_ODAMA_LEVEL, RAS_TIER_NAMES[1]]
+			return t
+		"energy_mastery":
+			return "Max. Energie +%d · Verbrauch -%d %% · wächst durch verbrauchte Energie" % [int(energy_max_bonus(lvl)), int(round((1.0 - energy_cost_mult(lvl)) * 100.0))]
 		"kamehameha":
 			var t := "Energieschaden · Laden +%d %% schneller · Verbrauch -%d %%" % [int(round((kame_charge_rate(lvl) - 1.0) * 100.0)), int(round((1.0 - kame_cost_mult(lvl)) * 100.0))]
 			var tier := kame_tier(lvl)
@@ -518,6 +643,13 @@ static func evo_name(evo: String) -> String:
 	for m: String in evo_parts(evo):
 		names.append(MODES[m].name)
 	return " × ".join(names)
+
+
+## Popup words for damage types (weak / resistant).
+const KIND_LABELS := {
+	"cut": "SCHNITT", "blunt": "SCHLAG", "energy": "ENERGIE",
+	"fire": "FEUER", "lightning": "BLITZ", "water": "WASSER",
+}
 
 
 ## Short skill names for the small touch buttons.

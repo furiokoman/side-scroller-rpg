@@ -216,7 +216,69 @@ func damage_type_mult(kind: String) -> float:
 		return float(prof[1])
 	if kind == "energy":
 		return float(prof[3]) if prof.size() > 3 else 1.0
+	if kind in ["fire", "lightning", "water"]:
+		var key: String = String(get("kind")) if type_key == "boss" and "kind" in self else type_key
+		return float(EnemyData.ELEMENT_TYPES.get(key, {}).get(kind, 1.0))
 	return 1.0
+
+
+# ---------------------------------------------------------------------------
+# Rasengan: pushed along, and fire burns
+# ---------------------------------------------------------------------------
+
+var _push_v := Vector2.ZERO
+var _push_t := 0.0
+var _push_sent := 0
+
+## Pushed by a Rasengan for a short moment (called every frame while it
+## lasts). Interrupts attacks; bosses keep their AI state.
+func rasengan_push(v: Vector2, seconds := 0.12) -> void:
+	if ai == AI.DEAD:
+		return
+	if net_puppet:
+		# Guest: tell the host (throttled), it moves the real enemy.
+		var now := Time.get_ticks_msec()
+		if now - _push_sent >= 90:
+			_push_sent = now
+			Net.send({"t": "push", "id": net_id, "vx": roundf(v.x), "vy": roundf(v.y), "s": 0.2})
+		return
+	_push_v = v
+	_push_t = seconds
+	if type_key != "boss" and ai != AI.HURT:
+		_set_ai(AI.HURT)
+
+
+var _burn_t := 0.0
+var _burn_dps := 0.0
+var _burn_acc := 0.0
+
+## Fire (Rasengan element): lose `dps` HP per second for `seconds`.
+## Unlike bleeding every enemy burns.
+func apply_burn(dps: float, seconds: float) -> void:
+	if ai == AI.DEAD:
+		return
+	if net_puppet:
+		Net.send({"t": "burn", "id": net_id, "d": dps, "s": seconds})
+		_burn_t = seconds   # just for the drawn flames
+		return
+	_burn_dps = maxf(_burn_dps if _burn_t > 0.0 else 0.0, dps)
+	_burn_t = seconds
+
+
+func _tick_burn(delta: float) -> void:
+	if _burn_t <= 0.0:
+		return
+	_burn_t -= delta
+	if net_puppet:
+		return
+	_burn_acc += _burn_dps * delta
+	if _burn_acc >= 1.0 and ai != AI.DEAD:
+		var n := int(_burn_acc)
+		_burn_acc -= n
+		hp -= n
+		_hp_bar = 2.5
+		if hp <= 0.0:
+			_die(Vector2.ZERO)
 
 
 ## Cut wounds: lose `dps` HP per second for `seconds` (refreshes, keeps the
@@ -300,6 +362,7 @@ func _physics_process(delta: float) -> void:
 	_hp_bar = maxf(0.0, _hp_bar - delta)
 	_type_popup = maxf(0.0, _type_popup - delta)
 	_tick_bleed(delta)
+	_tick_burn(delta)
 
 	var flies: bool = (_is_flyer() or hovering) and ai != AI.DEAD and stunned <= 0.0
 	if not is_on_floor() and not flies:
@@ -317,7 +380,18 @@ func _physics_process(delta: float) -> void:
 		queue_redraw()
 		return
 
-	if stunned > 0.0:
+	if _push_t > 0.0:
+		# Rasengan push: moves with the ball (gravity still pulls unless
+		# the ball goes up).
+		_push_t -= delta
+		velocity.x = _push_v.x
+		if _push_v.y < 0.0 or flies:
+			velocity.y = _push_v.y
+		if stunned > 0.0:
+			stunned -= delta
+		if ai == AI.HURT:
+			_t = 0.0
+	elif stunned > 0.0:
 		stunned -= delta
 		velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 	elif ai == AI.HURT:
@@ -1095,6 +1169,12 @@ func _draw() -> void:
 		for i in 3:
 			var ph := fmod(_anim * 1.6 + i * 0.33, 1.0)
 			draw_rect(Rect2(Vector2((i - 1) * data.size.x * 0.25, -data.size.y * (0.6 - 0.5 * ph)), Vector2(3, 5)), Color(0.8, 0.05, 0.1, 0.9 * (1.0 - ph)))
+	# Burning (Rasengan fire): small flames licking up.
+	if _burn_t > 0.0 and ai != AI.DEAD:
+		for i in 4:
+			var ph := fmod(_anim * 2.2 + i * 0.27, 1.0)
+			var x: float = (i - 1.5) * data.size.x * 0.22 + sin(_anim * 9.0 + i) * 3.0
+			draw_circle(Vector2(x, -data.size.y * (0.25 + 0.6 * ph)), 5.0 * (1.0 - ph) + 1.5, Color(1.0, 0.5 + 0.3 * ph, 0.1, 0.85 * (1.0 - ph)))
 	# HP bar shortly after a hit
 	if _hp_bar > 0.0 and ai != AI.DEAD:
 		var a := clampf(_hp_bar, 0.0, 1.0)
@@ -1473,6 +1553,7 @@ func _puppet_tick(delta: float) -> void:
 	_spawn_t += delta
 	_type_popup = maxf(0.0, _type_popup - delta)
 	_tick_bleed(delta)
+	_tick_burn(delta)
 	_jump_cd = maxf(0.0, _jump_cd - delta)
 	_dodge_cd = maxf(0.0, _dodge_cd - delta)
 	_flash = maxf(0.0, _flash - delta)
