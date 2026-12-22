@@ -138,11 +138,17 @@ func rank(id: String) -> int:
 
 ## All ranks a tree has.
 func path_ranks(path: String) -> int:
-	var n := 0
-	for u: Dictionary in SkillData.UPGRADES:
-		if u.path == path:
-			n += int(u.max)
-	return maxi(n, 1)
+	if not _path_ranks.has(path):
+		var n := 0
+		for u: Dictionary in SkillData.UPGRADES:
+			if u.path == path:
+				n += int(u.max)
+		_path_ranks[path] = maxi(n, 1)
+	return _path_ranks[path]
+
+
+## Size of each tree. The tree never changes while the game runs.
+var _path_ranks := {}
 
 
 ## Points spent in one tree.
@@ -157,7 +163,12 @@ func path_level(path: String) -> int:
 
 ## The tree with the largest share learned (for visuals). "" if none.
 ## Share, not points: the trees differ in size.
+## Worked out once per frame: the player, every partner and every shadow
+## clone ask for it while they draw.
 func dominant_path() -> String:
+	var frame := Engine.get_process_frames()
+	if frame == _dominant_frame:
+		return _dominant
 	var best := ""
 	var best_n := 0.0
 	for p: String in SkillData.PATHS:
@@ -165,7 +176,13 @@ func dominant_path() -> String:
 		if n > best_n:
 			best = p
 			best_n = n
+	_dominant = best
+	_dominant_frame = frame
 	return best
+
+
+var _dominant := ""
+var _dominant_frame := -1
 
 
 func has_flag(f: String) -> bool:
