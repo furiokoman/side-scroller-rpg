@@ -18,6 +18,7 @@ const DRY_START := 12.0  # no flood in the first seconds of a stage
 
 var _level := 0.0        # 0..1
 var _warned := false
+var _told := false       # the banner only explains the first flood
 var _tick := 0.0
 var _age := 0.0
 
@@ -53,7 +54,8 @@ func _physics_process(delta: float) -> void:
 			_warned = true
 			Sfx.play("warning", 1.4)
 			var main := get_tree().current_scene
-			if main and main.get("hud") and get_tree().get_first_node_in_group("player"):
+			if not _told and main and main.get("hud"):
+				_told = true
 				main.hud.banner("DIE FLUT KOMMT", "Hinauf auf die Decks!", 2.6)
 		l = 0.0
 	else:

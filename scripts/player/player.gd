@@ -380,10 +380,14 @@ func _state_attack(delta: float) -> void:
 ## Set by the map (tide water, quicksand): slowed while it runs.
 const ENV_SLOW := 0.55
 var env_slow_t := 0.0
+## Wind of the map: added to the running speed while env_push_t runs.
+var env_push := 0.0
+var env_push_t := 0.0
 
 
 func _tick_timers(delta: float) -> void:
 	env_slow_t = maxf(0.0, env_slow_t - delta)
+	env_push_t = maxf(0.0, env_push_t - delta)
 	_coyote -= delta
 	_jump_buffer -= delta
 	_dash_cooldown -= delta
@@ -404,6 +408,8 @@ func _apply_horizontal(dir: float, delta: float) -> void:
 	var target: float = dir * M.run_speed * stat("move_speed_mult")
 	if env_slow_t > 0.0 and is_on_floor():
 		target *= ENV_SLOW
+	if env_push_t > 0.0:
+		target += env_push
 	var rate: float
 	if is_on_floor():
 		rate = M.ground_accel if dir != 0.0 else M.ground_friction

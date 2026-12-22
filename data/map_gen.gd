@@ -23,8 +23,11 @@ class_name MapGen
 ##   start       where the players begin
 ##   shards      [Vector2] Leerenkristalle on the sky towers
 ##   movers      [{rect, travel, period, phase}] moving platforms
-##   mechanic    the region's own rule: "crumble" (brittle roofs), "tide", ""
-## A platform of kind "crumble" or "crumble_plank" breaks away under load.
+##   mechanic    the region's own rule: "crumble" (brittle roofs), "tide",
+##               "sun" (quicksand, sun beams), "dark", "wind"
+##   zones       [{kind, x0, x1, y, period?, phase?}] stretches of an arena
+##               with their own rule: "sand", "sun", "dark" (map_zone.gd)
+## A platform whose kind starts with "crumble" breaks away under load.
 ##
 ## Heights: y grows downward, the boss arena is 0, the ground stays within
 ## about +-260 of it.
@@ -61,15 +64,18 @@ const KITS := [
 	# Sonnenfeste: walls, big stairs and terraces.
 	{"trans": {"stairs": 4, "cliff": 4, "walk": 1, "pit": 1},
 	 "templates": {"stairs": 3, "stack": 2, "storey": 1, "open": 1},
-	 "w": [180.0, 240.0], "up_w": [170.0, 220.0], "tower_w": [180.0, 230.0], "tiers": 2},
+	 "w": [180.0, 240.0], "up_w": [170.0, 220.0], "tower_w": [180.0, 230.0], "tiers": 2,
+	 "mechanic": "sun"},
 	# Waldtempel: branches, rope bridges, ravines.
 	{"trans": {"bridge": 4, "cliff": 2, "walk": 2, "pit": 2, "stairs": 1},
 	 "templates": {"scatter": 4, "stairs": 1, "stack": 1},
-	 "w": [130.0, 180.0], "up_w": [120.0, 160.0], "tower_w": [150.0, 190.0], "tiers": 0},
+	 "w": [130.0, 180.0], "up_w": [120.0, 160.0], "tower_w": [150.0, 190.0], "tiers": 0,
+	 "mechanic": "dark"},
 	# Himmelsriss: floating islands over the abyss.
 	{"trans": {"islands": 5, "pit": 2, "bridge": 1, "cliff": 1},
 	 "templates": {"scatter": 3, "stack": 2, "stairs": 2},
-	 "w": [160.0, 240.0], "up_w": [150.0, 220.0], "tower_w": [170.0, 220.0], "tiers": 1},
+	 "w": [160.0, 240.0], "up_w": [150.0, 220.0], "tower_w": [170.0, 220.0], "tiers": 1,
+	 "mechanic": "wind"},
 ]
 
 static var _cache := {}
@@ -136,6 +142,8 @@ class _Builder:
 	var arenas := []
 	var shards := []
 	var movers := []
+	var zones := []
+	var _last_dark := true
 	var mechanic := ""
 	## Never two brittle planks in a row.
 	var _last_plank_sound := true
@@ -183,7 +191,7 @@ class _Builder:
 		return {
 			"length": x, "ground": _merged(), "platforms": platforms, "kinds": kinds, "pieces": pieces,
 			"arenas": arenas, "boss_at": boss_at, "shards": shards, "bottom": bottom,
-			"movers": movers, "mechanic": mechanic,
+			"movers": movers, "mechanic": mechanic, "zones": zones,
 			"start": Vector2(140.0, float(ground[0].y)),
 		}
 
@@ -224,6 +232,11 @@ class _Builder:
 				kind = "crumble_plank"
 			if kind == "plank" or kind == "crumble_plank":
 				_last_plank_sound = kind == "plank"
+		elif mechanic == "wind" and kind == "island":
+			# Rift islands: some give way, never two in a row.
+			if _last_plank_sound and rng.randf() < 0.28:
+				kind = "crumble_island"
+			_last_plank_sound = kind == "island"
 		platforms.append(r)
 		kinds.append(kind)
 
@@ -330,10 +343,17 @@ class _Builder:
 		var x0 := x
 		var px := x + rng.randf_range(70.0, 110.0)
 		var iy := y
+		var lift := false
 		while px < x + w - 120.0:
 			var pw := rng.randf_range(130.0, 200.0)
 			iy = clampf(iy + rng.randf_range(-80.0, 80.0), y - 150.0, y + 60.0)
-			_plat(Rect2(px, iy, pw, 24), "island")
+			if mechanic == "wind" and not lift and px > x + w * 0.3 and rng.randf() < 0.5:
+				# One island of the stretch drifts up and down.
+				lift = true
+				movers.append({"rect": Rect2(px, iy, pw, 24), "travel": Vector2(0.0, -80.0),
+					"period": rng.randf_range(4.0, 6.0), "phase": rng.randf(), "look": "island"})
+			else:
+				_plat(Rect2(px, iy, pw, 24), "island")
 			px += pw + rng.randf_range(90.0, 150.0)
 		x += w
 		pieces.append({"kind": "pit", "x0": x0, "x1": x, "y": y})
@@ -381,6 +401,7 @@ class _Builder:
 		_flat(half * 2.0, "arena")
 		pieces[-1]["template"] = template
 		arenas.append({"x": x0 + half, "y": y})
+		_zones(x0, x0 + half * 2.0, arenas.size())
 		var a := x0 + 150.0
 		var b := x0 + half * 2.0 - 150.0
 		# Act IV: more debris in the air. Act III: the masters keep it tidy.
@@ -396,6 +417,24 @@ class _Builder:
 				_scatter(a, b, 0.6 + extra)
 			_:
 				_scatter(a + 120.0, b - 120.0, 0.3 + extra, 420.0)
+
+	## The region's rule inside arena number n (1 = first of the stage).
+	func _zones(a: float, b: float, n: int) -> void:
+		match mechanic:
+			"sun":
+				if rng.randf() < 0.65:
+					var w := rng.randf_range(260.0, 400.0)
+					var sx := rng.randf_range(a + 180.0, b - 180.0 - w)
+					zones.append({"kind": "sand", "x0": sx, "x1": sx + w, "y": y})
+				if n > 1 and rng.randf() < 0.6:
+					zones.append({"kind": "sun", "x0": a + 60.0, "x1": b - 60.0, "y": y,
+						"period": rng.randf_range(9.0, 12.0), "phase": rng.randf()})
+			"dark":
+				# Never the first arena, never two in a row.
+				var dark := n > 1 and not _last_dark and rng.randf() < 0.7
+				if dark:
+					zones.append({"kind": "dark", "x0": a - 80.0, "x1": b + 80.0, "y": y})
+				_last_dark = dark
 
 	func _up() -> float:
 		return rng.randf_range(MapGen.STEP[0], MapGen.STEP[1])
