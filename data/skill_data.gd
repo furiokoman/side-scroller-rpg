@@ -389,8 +389,6 @@ const KAME_TIER_DAMAGE := [1.0, 1.5, 10.0]
 const KAME_MIN_LENGTH := [900.0, 1000.0, 1200.0]
 ## Beam length gained per point of charge power above 1.
 const KAME_LENGTH_PER_POWER := 300.0
-## Thickest the beam's hitbox gets: the player's height.
-const KAME_MAX_THICKNESS := 84.0
 
 
 static func kame_tier(lvl: int) -> int:
@@ -426,8 +424,15 @@ static func kame_length(tier: int, power: float) -> float:
 	return KAME_MIN_LENGTH[tier] + KAME_LENGTH_PER_POWER * maxf(power - 1.0, 0.0)
 
 
+## Beam thickness (hitbox): grows with the charge, no limit.
 static func kame_thickness(power: float) -> float:
-	return minf(30.0 + 45.0 * sqrt(power), KAME_MAX_THICKNESS)
+	return 30.0 + 45.0 * sqrt(power)
+
+
+## Radius of the charge ball: no limit either, always a bit slimmer than the
+## beam it turns into.
+static func kame_ball_radius(power: float) -> float:
+	return 4.0 + 22.0 * sqrt(power)
 
 
 # --- Getsuga Tenshō: mastery level L (never capped) ---
