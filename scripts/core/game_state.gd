@@ -516,6 +516,13 @@ func save_path() -> String:
 
 
 func save_progress() -> void:
+	var err := SaveFile.save_cfg(to_config(), save_path())
+	if err != OK:
+		push_warning("Speichern fehlgeschlagen: %d" % err)
+
+
+## Everything that is saved.
+func to_config() -> ConfigFile:
 	var cfg := ConfigFile.new()
 	cfg.set_value("meta", "version", SAVE_VERSION)
 	cfg.set_value("meta", "runs", runs)
@@ -535,25 +542,31 @@ func save_progress() -> void:
 	cfg.set_value("progress", "skill_fusions", skill_fusions)
 	cfg.set_value("progress", "evo_fusions", evo_fusions)
 	cfg.set_value("progress", "ras_elements", ras_elements)
-	var err := cfg.save(save_path())
-	if err != OK:
-		push_warning("Speichern fehlgeschlagen: %d" % err)
+	return cfg
 
 
 func load_progress() -> void:
-	var cfg := ConfigFile.new()
-	var from_demo := false
-	if cfg.load(save_path()) != OK:
-		# First start of the full version: go on where the demo ended.
-		if Demo.on() or FileAccess.file_exists(SAVE_PATH) or cfg.load(DEMO_SAVE_PATH) != OK:
-			return
-		from_demo = true
+	var cfg := SaveFile.load_cfg(save_path())
+	if cfg:
+		_apply(cfg)
+		return
+	# First start of the full version: go on where the demo ended.
+	cfg = null if Demo.on() else SaveFile.load_cfg(DEMO_SAVE_PATH)
+	if cfg:
+		_apply(cfg)
+		save_progress()
+
+
+## Takes over a save, also one from an older version.
+func _apply(cfg: ConfigFile) -> void:
 	runs = int(cfg.get_value("meta", "runs", 1))
 	best_stage = int(cfg.get_value("meta", "best_stage", 1))
 	stage = maxi(1, int(cfg.get_value("progress", "stage", 1)))
 	demo_done = bool(cfg.get_value("meta", "demo_done", false))
-	if from_demo and demo_done:
-		stage = Demo.STAGES + 1
+	if demo_done and not Demo.on():
+		# A finished demo came over (its file or its code): on to the next stage.
+		stage = maxi(stage, Demo.STAGES + 1)
+		demo_done = false
 	if Demo.on():
 		stage = mini(stage, Demo.STAGES)
 		best_stage = mini(best_stage, Demo.STAGES)
@@ -630,8 +643,6 @@ func load_progress() -> void:
 			ras_elements.append(String(e))
 	# Whoever played before there was a tutorial doesn't need it.
 	tutorial = cfg.get_value("meta", "tutorial", TutorialData.ids() if has_progress() else [])
-	if from_demo:
-		save_progress()
 
 
 # ---------------------------------------------------------------------------
@@ -656,3 +667,80 @@ func tutorial_set(done: Array) -> void:
 
 func has_progress() -> bool:
 	return level > 1 or runs > 1 or not build.is_empty()
+
+
+# ---------------------------------------------------------------------------
+# Taking the save to another device
+# ---------------------------------------------------------------------------
+
+## The save that was here before a code replaced it (undo_import).
+const BEFORE_IMPORT_PATH := "user://save_before_import.cfg"
+
+
+func save_code() -> String:
+	return SaveFile.to_code(to_config())
+
+
+## Checks a pasted text: {"cfg": ConfigFile} or {"error": text for the player}.
+func check_code(text: String) -> Dictionary:
+	var cfg := SaveFile.from_code(text)
+	if cfg == null:
+		return {"error": "Darin steckt kein vollständiger Spielstand-Code."}
+	if int(cfg.get_value("meta", "version", 1)) > SAVE_VERSION:
+		return {"error": "Der Code kommt aus einer neueren Version. Bitte erst das Spiel aktualisieren."}
+	if not _same_shape(cfg):
+		return {"error": "Mit diesem Code stimmt etwas nicht."}
+	return {"cfg": cfg}
+
+
+## Is every value of the kind this game would have saved?
+func _same_shape(cfg: ConfigFile) -> bool:
+	var ours := to_config()
+	for section in ours.get_sections():
+		for key in ours.get_section_keys(section):
+			if cfg.has_section_key(section, key) and typeof(cfg.get_value(section, key)) != typeof(ours.get_value(section, key)):
+				return false
+	if int(cfg.get_value("progress", "level", 0)) < 1:
+		return false
+	for key: String in ["build", "prof"]:
+		for v in cfg.get_value("progress", key, {}).values():
+			if not v is int:
+				return false
+	for key: String in ["evo_fusions", "ras_elements"]:
+		for v in cfg.get_value("progress", key, []):
+			if not v is String:
+				return false
+	for f in cfg.get_value("progress", "skill_fusions", []):
+		if not f is Array or not f.all(func(v: Variant) -> bool: return v is String):
+			return false
+	return true
+
+
+## Replaces the progress with a save from check_code. The old one is kept.
+func import_save(cfg: ConfigFile) -> bool:
+	if SaveFile.save_cfg(to_config(), BEFORE_IMPORT_PATH) != OK:
+		return false
+	_take_over(cfg)
+	return true
+
+
+func can_undo_import() -> bool:
+	return FileAccess.file_exists(BEFORE_IMPORT_PATH)
+
+
+func undo_import() -> void:
+	var cfg := SaveFile.load_cfg(BEFORE_IMPORT_PATH)
+	if cfg:
+		_take_over(cfg)
+		for end: String in ["", ".bak", ".tmp"]:
+			if FileAccess.file_exists(BEFORE_IMPORT_PATH + end):
+				DirAccess.remove_absolute(BEFORE_IMPORT_PATH + end)
+
+
+func _take_over(cfg: ConfigFile) -> void:
+	_apply(cfg)
+	kills = 0
+	_energy_spent = 0.0
+	_prof_carry = {}
+	build_changed.emit()
+	save_progress()

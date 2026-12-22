@@ -4237,6 +4237,98 @@ msgstr "摇杆：移动  %s：跳跃  %s：冲刺  %s：连击  %s：进化  %s�
 msgid "Bitte Handy quer halten"
 msgstr "请将手机横放"
 
+#: scripts/ui/save_transfer.gd
+msgid "Code kopiert. Auf dem anderen Gerät „Code einfügen“ drücken."
+msgstr "代码已复制。请在另一台设备上按“粘贴代码”。"
+
+#: scripts/ui/save_transfer.gd
+msgid "Im Koop geht das nicht. Bitte erst den Koop verlassen."
+msgstr "联机中无法使用，请先离开联机。"
+
+#: scripts/ui/save_transfer.gd
+msgid "Der alte Stand ließ sich nicht sichern, deshalb wurde nichts geändert."
+msgstr "无法备份旧存档，因此未作任何更改。"
+
+#: scripts/ui/save_transfer.gd
+msgid "Die Zwischenablage ist leer. Erst auf dem anderen Gerät den Code kopieren."
+msgstr "剪贴板为空，请先在另一台设备上复制代码。"
+
+#: scripts/ui/save_transfer.gd
+msgid "Diesen Code auf dem anderen Gerät einfügen:"
+msgstr "在另一台设备上粘贴此代码："
+
+#: scripts/ui/save_transfer.gd
+msgid "Kopieren"
+msgstr "复制"
+
+#: scripts/ui/save_transfer.gd
+msgid "Kopiert"
+msgstr "已复制"
+
+#: scripts/ui/save_transfer.gd
+msgid "Teilen"
+msgstr "分享"
+
+#: scripts/ui/save_transfer.gd
+msgid "Fertig"
+msgstr "完成"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code vom anderen Gerät hier einfügen:"
+msgstr "在此粘贴另一台设备的代码："
+
+#: scripts/ui/save_transfer.gd
+msgid "Abbrechen"
+msgstr "取消"
+
+#: scripts/ui/save_transfer.gd
+msgid "SPIELSTAND"
+msgstr "存档"
+
+#: scripts/ui/save_transfer.gd
+msgid "Diesen Spielstand übernehmen?"
+msgstr "使用这个存档？"
+
+#: scripts/ui/save_transfer.gd
+msgid "Aus dem Code:"
+msgstr "代码中："
+
+#: scripts/ui/save_transfer.gd
+msgid "Hier bisher:"
+msgstr "本机现有："
+
+#: scripts/ui/save_transfer.gd
+msgid "Der bisherige Stand wird ersetzt. Das lässt sich hier rückgängig machen."
+msgstr "现有存档将被替换，可在此处撤销。"
+
+#: scripts/ui/save_transfer.gd
+msgid "Übernehmen"
+msgstr "使用"
+
+#: scripts/ui/save_transfer.gd
+msgid "Am PC und am Handy weiterspielen: hier den Code kopieren,"
+msgstr "在电脑和手机上接着玩：在此复制代码，"
+
+#: scripts/ui/save_transfer.gd
+msgid "dir selbst schicken und auf dem anderen Gerät einfügen."
+msgstr "发给自己，再到另一台设备上粘贴。"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code kopieren"
+msgstr "复制代码"
+
+#: scripts/ui/save_transfer.gd
+msgid "Code einfügen"
+msgstr "粘贴代码"
+
+#: scripts/ui/save_transfer.gd
+msgid "Rückgängig"
+msgstr "撤销"
+
+#: scripts/ui/save_transfer.gd
+msgid "Level %d  ·  Stage %d  ·  Rekord: Stage %d  ·  Run %d"
+msgstr "等级%d  ·  第%d关  ·  最高：第%d关  ·  第%d局"
+
 #: scripts/ui/menu_layer.gd
 msgid "WARDENS OF AUREM"
 msgstr "WARDENS OF AUREM"
@@ -4468,10 +4560,6 @@ msgstr "声音"
 #: scripts/ui/menu_layer.gd
 msgid "An und aus"
 msgstr "开启和关闭"
-
-#: scripts/ui/menu_layer.gd
-msgid "Sofort, ab dem letzten Checkpoint"
-msgstr "立即从上一个检查点开始"
 
 #: scripts/ui/menu_layer.gd
 msgid "STEUERUNG"
@@ -4801,6 +4889,38 @@ msgstr "爬上甲板！"
 msgid "Wachfeuer entzündet"
 msgstr "守望之火已点燃"
 
+#: scripts/core/game_state.gd
+msgid "Darin steckt kein vollständiger Spielstand-Code."
+msgstr "其中没有完整的存档代码。"
+
+#: scripts/core/game_state.gd
+msgid "Der Code kommt aus einer neueren Version. Bitte erst das Spiel aktualisieren."
+msgstr "该代码来自更新的版本，请先更新游戏。"
+
+#: scripts/core/game_state.gd
+msgid "Mit diesem Code stimmt etwas nicht."
+msgstr "该代码有问题。"
+
+#: scripts/ui/menu_layer.gd
+msgid "Der Spielstand war beschädigt. Die letzte Sicherung ist geladen."
+msgstr "存档已损坏，已载入最近的备份。"
+
+#: scripts/ui/menu_layer.gd
+msgid "Spielstand mitnehmen"
+msgstr "转移存档"
+
+#: scripts/ui/menu_layer.gd
+msgid "NEUEN RUN STARTEN?"
+msgstr "开始新的一局？"
+
+#: scripts/ui/menu_layer.gd
+msgid "Stage %d endet hier, los geht es wieder ab Stage %d. Level und Skillbaum bleiben."
+msgstr "第%d关到此结束，将从第%d关重新开始。等级和技能树保留。"
+
+#: scripts/ui/menu_layer.gd
+msgid "Ab dem letzten Checkpoint, fragt vorher nach"
+msgstr "从最近的检查点开始，会先询问"
+
 #: scripts/core/crash_log.gd
 msgid "Spiel abgestürzt"
 msgstr "游戏崩溃"
@@ -4868,10 +4988,6 @@ msgstr "没有错误报告"
 #: scripts/ui/menu_layer.gd
 msgid "Kopiert ✓"
 msgstr "已复制 ✓"
-
-#: scripts/ui/menu_layer.gd
-msgid "Kopieren"
-msgstr "复制"
 
 #: scripts/ui/menu_layer.gd
 msgid "Löschen"

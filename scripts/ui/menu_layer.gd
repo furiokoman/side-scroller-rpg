@@ -4,6 +4,8 @@ extends CanvasLayer
 ##   pause : Esc or the "II" button (top right); buttons for
 ##           resume, restart and sound on/off; shows the current build.
 ##   controls : opened from the pause menu, lists the keys / touch buttons
+##   save : take the save to another device as a code (ui/save_transfer.gd)
+##   confirm_run : the restart key asks before it ends the run
 ##   options : see options_screen.gd, opened from title, pause and controls
 ##   reports : saved error reports (core/crash_log.gd), from title or pause
 ## Controller: main.gd passes menu commands on to pad_command().
@@ -14,19 +16,24 @@ signal restart_pressed
 signal pause_requested
 signal tree_requested
 signal wipe_pressed
+signal quick_restart_pressed
+signal save_replaced
 signal tutorial_pressed
 signal coop_host_pressed
 signal coop_leave_pressed
 signal screen_changed(which: String)
 
 const TouchControls := preload("res://scripts/ui/touch_controls.gd")
+const SaveTransfer := preload("res://scripts/ui/save_transfer.gd")
 const OptionsScreen := preload("res://scripts/ui/options_screen.gd")
 
-var screen := "":          # "", "title", "pause", "controls", "coop", "options", "reports"
+var screen := "":          # "", "title", "pause", "controls", "coop", "save", "confirm_run", "options", "reports"
 	set(value):
 		screen = value
 		screen_changed.emit(value)
 var _coop_from := "title"   # where the coop screen was opened from
+var _save_from := "title"   # where the save screen was opened from
+var _transfer := SaveTransfer.new()
 var options := OptionsScreen.new()
 var _reports_from := "title"
 var _report_i := 0
@@ -55,17 +62,22 @@ func _ready() -> void:
 	_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_canvas.draw.connect(_on_draw)
 	add_child(_canvas)
+	_transfer.menu = self
 
 
 func open(which: String) -> void:
 	if which == "coop" and screen != "coop":
 		_coop_from = screen if screen != "" else "title"
+	if which == "save" and screen != "save":
+		_save_from = screen
+		_transfer.reset()
 	if which == "reports":
 		_reports_from = screen
 		_report_i = 0
 	screen = which
 	_t = 0.0
-	_focus = {"title": "start", "pause": "resume", "controls": "controls_back", "coop": "coop_go", "reports": "reports_back"}.get(which, "")
+	_focus = {"title": "start", "pause": "resume", "controls": "controls_back", "coop": "coop_go",
+		"save": "save_copy", "confirm_run": "confirm_no", "reports": "reports_back"}.get(which, "")
 
 
 ## Options screen; "Zurück" leads to the screen it was opened from.
@@ -85,6 +97,8 @@ func _process(delta: float) -> void:
 	_paste_t = maxf(0.0, _paste_t - delta)
 	_copied_t = maxf(0.0, _copied_t - delta)
 	_t += delta
+	if screen == "save":
+		_transfer.process(delta)
 	options.process(delta)
 	_canvas.queue_redraw()
 
@@ -179,6 +193,24 @@ func _input(event: InputEvent) -> void:
 						get_viewport().set_input_as_handled()
 						_press(id)
 						return
+		"save", "confirm_run":
+			if _t < 0.2:
+				return
+			if event.is_action_pressed("pause"):
+				get_viewport().set_input_as_handled()
+				_press(_back_button())
+				return
+			# Enter and not J or Leertaste: those are being hammered in a fight.
+			if screen == "confirm_run" and event is InputEventKey and event.pressed and event.physical_keycode == KEY_ENTER:
+				get_viewport().set_input_as_handled()
+				_press("confirm_yes")
+				return
+			if tap_pos.x >= 0.0:
+				for id: String in _buttons:
+					if _buttons[id].has_point(tap_pos):
+						get_viewport().set_input_as_handled()
+						_press(id)
+						return
 		"":
 			if tap_pos.x >= 0.0 and not get_tree().paused and not overlay_open and _pause_btn.grow(10).has_point(tap_pos):
 				get_viewport().set_input_as_handled()
@@ -216,8 +248,17 @@ func pad_command(cmd: String) -> void:
 					_press("controls_back")
 				"coop":
 					_press("coop_back")
+				"save", "confirm_run":
+					_press(_back_button())
 				"reports":
 					_press("reports_back")
+
+
+## The button that leaves the save screen or the question on it.
+func _back_button() -> String:
+	if screen == "confirm_run":
+		return "confirm_no"
+	return "save_cancel" if _transfer.pending else "save_back"
 
 
 ## The selected button; falls back to the first one if it is gone (the co-op
@@ -232,6 +273,8 @@ func _press(id: String) -> void:
 	if id == "coop" and Demo.on():
 		return   # co-op is part of the full version
 	Sfx.play("pick", 1.0)
+	if _transfer.press(id):
+		return
 	match id:
 		"start":
 			start_pressed.emit()
@@ -250,6 +293,14 @@ func _press(id: String) -> void:
 			open("controls")
 		"controls_back":
 			open("pause")
+		"save":
+			open("save")
+		"save_back":
+			open(_save_from)
+		"confirm_yes":
+			quick_restart_pressed.emit()
+		"confirm_no":
+			resume_pressed.emit()
 		"options":
 			open_options()
 		"rebind":
@@ -349,6 +400,10 @@ func _on_draw() -> void:
 		_draw_controls(vp)
 	elif screen == "coop":
 		_draw_coop(vp)
+	elif screen == "save":
+		_transfer.draw(vp)
+	elif screen == "confirm_run":
+		_draw_confirm_run(vp)
 	elif screen == "options":
 		options.draw(_canvas, vp)
 	elif screen == "reports":
@@ -407,8 +462,31 @@ func _draw_title(vp: Vector2) -> void:
 	else:
 		_button("coop", Rect2(bx, vp.y * 0.66, cw, 48), Lang.t("Mit Freunden spielen") + ("" if touch or Gamepad.active else " (C)"), Color(0.5, 0.8, 1.0))
 	_button("options", Rect2(bx + cw + 12.0, vp.y * 0.66, ow, 48), Lang.t("Optionen") + ("" if touch or Gamepad.active else " (O)"), Color(0.85, 0.85, 1.0))
+	_save_button(16.0)
+	if SaveFile.restored:
+		_text(Vector2(vp.x * 0.5, 34.0), "Der Spielstand war beschädigt. Die letzte Sicherung ist geladen.", 17, Color(1.0, 0.8, 0.45), 4)
 	if CrashLog.has_unread():
 		_button("reports", Rect2(16, 66, 300, 44), "Neuer Fehlerbericht: ansehen", Color(1.0, 0.6, 0.4))
+
+
+## "Take the save with me", at the bottom of the title and the pause menu.
+func _save_button(x: float) -> void:
+	var r := Rect2(x, _canvas.get_viewport_rect().size.y - 50.0, 214.0, 36.0)
+	_buttons["save"] = r
+	_canvas.draw_rect(r, Color(0.6, 0.8, 1.0, 0.15))
+	_canvas.draw_rect(r, Color(0.6, 0.8, 1.0, 0.6), false, 2.0)
+	_text(Vector2(r.get_center().x, r.position.y + 24.0), "Spielstand mitnehmen", 15, Color(0.88, 0.94, 1.0, 0.9), 3)
+
+
+func _draw_confirm_run(vp: Vector2) -> void:
+	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.01, 0.01, 0.03, 0.85))
+	var y := vp.y * 0.36
+	_text(Vector2(vp.x * 0.5, y), "NEUEN RUN STARTEN?", 44, Color(1, 0.85, 0.4), 10)
+	_text(Vector2(vp.x * 0.5, y + 44.0), Lang.t("Stage %d endet hier, los geht es wieder ab Stage %d. Level und Skillbaum bleiben.") % [GameState.stage, GameState.checkpoint()], 20, Color.WHITE, 4)
+	var keys := not GameInput.touch_ui() and not Gamepad.active
+	var bw := 260.0
+	_button("confirm_no", Rect2(vp.x * 0.5 - bw - 8.0, y + 84.0, bw, 54), Lang.t("Weiterspielen") + ("  (%s)" % "Esc" if keys else ""), Color(0.4, 1.0, 0.6))
+	_button("confirm_yes", Rect2(vp.x * 0.5 + 8.0, y + 84.0, bw, 54), Lang.t("Neuer Run") + ("  (%s)" % "Enter" if keys else ""), Color(1.0, 0.45, 0.4))
 
 
 func _draw_pause(vp: Vector2) -> void:
@@ -468,6 +546,7 @@ func _draw_pause(vp: Vector2) -> void:
 	var ver := Updater.version_text()
 	var vw := ThemeDB.fallback_font.get_string_size(ver, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 	_text(Vector2(16.0 + vw * 0.5, vp.y - 26.0), ver, 15, Color(0.8, 0.85, 1.0, 0.75), 3)
+	_save_button(vp.x - 456.0)
 	if not CrashLog.reports.is_empty():
 		_button("reports", Rect2(16, vp.y - 90, 214, 36), Lang.t("Fehlerberichte (%d)") % CrashLog.reports.size(), Color(1.0, 0.6, 0.4))
 	# Small, out of the way: wipe the saved progress (tap twice).
@@ -529,7 +608,7 @@ func _control_rows(touch: bool) -> Array:
 	add.call(["pause"], "II", "Pause", "Menü öffnen")
 	if not touch and not Gamepad.active:   # controller: both are in the pause menu
 		add.call(["mute"], "", "Ton", "An und aus")
-		add.call(["restart"], "", "Neuer Run", "Sofort, ab dem letzten Checkpoint")
+		add.call(["restart"], "", "Neuer Run", "Ab dem letzten Checkpoint, fragt vorher nach")
 	return rows
 
 

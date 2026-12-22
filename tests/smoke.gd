@@ -52,7 +52,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _demo, _characters, _error_reports, _options]
+	var units: Array[Callable] = [_fresh_player, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _demo, _saves, _characters, _error_reports, _options]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -148,6 +148,7 @@ func _tutorial() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(_gs.SAVE_PATH)
 	cfg.erase_section_key("meta", "tutorial")
+	cfg.erase_section("check")   # such a save has no checksum yet
 	cfg.save(_gs.SAVE_PATH)
 	_gs.load_progress()
 	check(not _gs.tutorial_running(), "old saves are not bothered with it")
@@ -338,7 +339,8 @@ func _demo() -> void:
 	demo._on = false
 	_gs.load_progress()
 	check(_gs.level == 1, "the demo never touches the full save")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(_gs.SAVE_PATH))
+	for end: String in ["", ".bak"]:
+		DirAccess.remove_absolute(_gs.SAVE_PATH + end)
 	_gs.load_progress()
 	check(_gs.level == demo.MAX_LEVEL and _gs.has_skill("kamehameha"), "the full version takes over the demo save")
 	check(_gs.stage == demo.STAGES + 1, "the full version goes on after the demo")
@@ -651,6 +653,108 @@ func _stick(v: Vector2) -> void:
 	_axis(JOY_AXIS_LEFT_X, v.x)
 	_axis(JOY_AXIS_LEFT_Y, v.y)
 	await _frames(3)
+
+
+## Save file: damaged files, the code for another device, and the restart key
+## that has to ask first.
+func _saves() -> void:
+	print("SMOKE saves")
+	var path: String = _gs.SAVE_PATH
+	var read := func() -> String: return FileAccess.get_file_as_string(path)
+	var put := func(file: String, text: String) -> void:
+		var f := FileAccess.open(file, FileAccess.WRITE)
+		f.store_string(text)
+		f.close()
+	_gs.reset()
+	_gs.level = 29
+	_gs.prof = {"sword": 9000, "fist": 500}
+	_gs.build = {"getsuga": 1}
+	_gs.save_progress()
+	_gs.level = 30
+	_gs.save_progress()
+	var whole: String = read.call()
+	# Cut off anywhere, or one digit changed: the backup steps in and the
+	# next save doesn't lose it.
+	var broken: Array[String] = [whole.replace("level=30", "level=31")]
+	for i in 20:
+		broken.append(whole.left(whole.length() * i / 20))
+	var bak: String = FileAccess.get_file_as_string(path + ".bak")
+	for text in broken:
+		put.call(path, text)
+		put.call(path + ".bak", bak)
+		_gs.level = 1
+		_gs.prof = {}
+		_gs.load_progress()
+		_gs.save_progress()
+		_gs.level = 1
+		_gs.load_progress()
+		check(_gs.level == 29 and int(_gs.prof.get("sword", 0)) == 9000, "damaged save (%d characters): backup is loaded" % text.length())
+	# Crash between the two renames: only .tmp and .bak are there.
+	put.call(path + ".tmp", whole)
+	put.call(path + ".bak", bak)
+	DirAccess.remove_absolute(path)
+	_gs.load_progress()
+	check(_gs.level == 30, "interrupted save: the new file counts")
+	# A save from before the checksum.
+	DirAccess.remove_absolute(path + ".tmp")
+	put.call(path, whole.substr(whole.find("[meta]")))
+	_gs.level = 1
+	_gs.load_progress()
+	check(_gs.level == 30, "saves without a checksum are still read")
+
+	# Code for another device.
+	_max_out()
+	_gs.save_progress()
+	var before: String = _gs.to_config().encode_to_text()
+	var code: String = _gs.save_code()
+	_gs.reset()
+	_gs.level = 3
+	var res: Dictionary = _gs.check_code("Mein Stand:\n" + code.insert(40, "\n ") + "\nbis gleich")
+	check(res.has("cfg"), "the code is found in a message")
+	check(_gs.level == 3, "checking a code changes nothing")
+	check(_gs.import_save(res.cfg) and _gs.to_config().encode_to_text() == before, "the code brings back the whole save")
+	_gs.undo_import()
+	check(_gs.level == 3 and not _gs.can_undo_import(), "an import can be undone")
+	for bad: String in ["", "hallo", code.left(-3), code.replace(code[60], "A" if code[60] != "A" else "B")]:
+		check(_gs.check_code(bad).has("error"), "a broken code is refused")
+	var cfg: ConfigFile = _gs.to_config()
+	cfg.set_value("meta", "version", 999)
+	check(_gs.check_code(load("res://scripts/core/save_file.gd").to_code(cfg)).has("error"), "a code from a newer version is refused")
+	cfg = _gs.to_config()
+	cfg.set_value("progress", "prof", {"sword": "viel"})
+	check(_gs.check_code(load("res://scripts/core/save_file.gd").to_code(cfg)).has("error"), "a code with wrong values is refused")
+
+	# Screens and the restart key.
+	_gs.stage = 6
+	_gs.best_stage = 6
+	var main := await _load_stage(6)
+	var runs: int = _gs.runs
+	var key := InputEventAction.new()
+	key.action = "restart"
+	key.pressed = true
+	main._unhandled_input(key)
+	await _frames(20)
+	check(main.menu.screen == "confirm_run" and paused and _gs.stage == 6, "the restart key asks first")
+	main.menu.pad_command("back")
+	await _frames(3)
+	check(not paused and main.menu.screen == "" and _gs.runs == runs, "no: the run goes on")
+	main._unhandled_input(key)
+	await _frames(20)
+	main.menu._press("confirm_yes")
+	await _frames(10)
+	check(_gs.runs == runs + 1 and _gs.stage == 4 and not paused, "yes: new run at the checkpoint")
+	main = current_scene
+	main._set_paused(true)
+	main.menu.open("save")
+	await _frames(20)
+	main.menu._transfer.check(code)
+	await _frames(5)
+	check(main.menu._buttons.has("save_use"), "the save screen asks before it replaces the save")
+	main.menu._press("save_use")
+	await _frames(10)
+	check(_gs.to_config().encode_to_text() == before and not paused, "the save screen takes over the code")
+	_gs.undo_import()
+	_gs.reset()
 
 
 ## One stage from its last wave to the victory screen: a normal wave, the

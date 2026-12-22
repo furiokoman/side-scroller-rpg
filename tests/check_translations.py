@@ -28,6 +28,7 @@ SKIP_LINE = re.compile(r"push_warning|print\(|preload\(|get_environment|has_feat
 ## Placeholders with nothing around them, ids, symbols, single letters.
 NO_WORDS = re.compile(r"%[-+.\d]*[a-z%]|\\.|[^A-Za-zÄÖÜäöüß]")
 NOT_TEXT = set("""
+SAVE1.
 LB
 RB
 LT
