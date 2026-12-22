@@ -52,7 +52,10 @@ func _ready() -> void:
 		_right.append(_make(d, false))
 	for d in LEFT_BUTTONS:
 		_left.append(_make(d, true))
-	visible = DisplayServer.is_touchscreen_available()
+	visible = GameInput.touch_ui()
+	Gamepad.device_changed.connect(func() -> void:
+		release_all()
+		visible = GameInput.touch_ui())
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
@@ -81,7 +84,7 @@ func _layout() -> void:
 		b.position = Vector2(0, vp.y) + off - b.size * 0.5
 
 
-## Hides the buttons behind a menu. `visible` stays "this is a touch device".
+## Hides the buttons behind a menu. `visible` stays "touch is in use".
 func set_shown(on: bool) -> void:
 	_root.visible = on
 

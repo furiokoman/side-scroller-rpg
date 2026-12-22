@@ -2,8 +2,10 @@ extends Node
 ## Autoload "GameInput": registers all input actions in code.
 ##
 ## Keeping the key map here (instead of the editor's Input Map) makes it easy to
-## read, diff and extend. Touch buttons (see ui/touch_button.gd) press the very
-## same actions, so gameplay code never needs to know where input came from.
+## read, diff and extend. Touch buttons (see ui/touch_button.gd) and the
+## controller (see core/gamepad.gd) press the very same actions, so gameplay code never needs to know where input came from.
+
+const GamepadScript := preload("res://scripts/core/gamepad.gd")
 
 ## action name -> list of keys
 const BINDINGS := {
@@ -41,6 +43,27 @@ const KEY_NAMES := {
 }
 
 
+## What the touch buttons are called where it isn't the end of the action name.
+const TOUCH_NAMES := {"ultimate": "U", "skill_tree": "BAUM"}
+
+
+## Is the player using the touch buttons right now? (A phone or Steam Deck
+## with a controller has a touchscreen too, but shows the controller buttons.)
+static func touch_ui() -> bool:
+	return DisplayServer.is_touchscreen_available() and not GamepadScript.active
+
+
+## What the button of an action is called on the device in use: controller
+## button, touch button or key. Use this in every text that names a button.
+static func button_name(action: String) -> String:
+	if GamepadScript.active:
+		return GamepadScript.label(action)
+	if touch_ui():
+		return TOUCH_NAMES.get(action, action.trim_prefix("skill_"))
+	var code: int = BINDINGS[action][0]
+	return KEY_NAMES.get(code, OS.get_keycode_string(code))
+
+
 ## Names of the keys bound to these actions, straight from BINDINGS: first
 ## every action's main key, then the alternatives (A, D, ←, →).
 func key_names(actions: Array) -> Array[String]:
@@ -64,8 +87,11 @@ func _ready() -> void:
 		root.content_scale_size = Vector2i(854, TOUCH_VIEW_HEIGHT)
 
 
-## Short rumble on phones (ignored where unsupported).
+## Short rumble on phones and controllers (ignored where unsupported).
 func vibrate(ms: int) -> void:
+	if GamepadScript.active:
+		Gamepad.vibrate(ms)
+		return
 	if DisplayServer.is_touchscreen_available():
 		Input.vibrate_handheld(ms)
 
