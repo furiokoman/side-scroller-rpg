@@ -650,7 +650,7 @@ static func prof_effect(id: String, lvl: int, can_fly := false) -> String:
 		"flight":
 			var t := "Sprung +%d %% · %d Extra-Sprünge" % [int(round((flight_jump_mult(lvl) - 1.0) * 100.0)), flight_air_jumps(lvl)]
 			if lvl >= FLIGHT_LEVEL:
-				t += " · FLIEGEN (↑ / ↓), %d px/s" % int(flight_speed(lvl))
+				t += " · FLIEGEN, %d px/s" % int(flight_speed(lvl))
 			else:
 				var next := FLIGHT_LEVEL
 				for l: int in FLIGHT_AIR_JUMP_LEVELS:

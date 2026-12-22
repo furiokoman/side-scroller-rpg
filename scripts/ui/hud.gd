@@ -312,7 +312,7 @@ func _on_draw() -> void:
 	# --- Controls help (keyboard only, first seconds) ---
 	if not DisplayServer.is_touchscreen_available() and _time < 12.0:
 		var a := clampf(12.0 - _time, 0.0, 1.0) * 0.75
-		_text(Vector2(20, vp.y - 40), "A/D: Laufen  W: Springen  Shift: Dash  J: Kombo  Q: Schwert/Faust  1-7: Skills  X: Klone weg  U: Evolution  Tab: Skillbaum", 15, Color(1, 1, 1, a), false, 4)
+		_text(Vector2(20, vp.y - 40), "A/D: Laufen  Leertaste: Springen  Shift: Dash  J: Kombo  Q: Schwert/Faust  1-7: Skills  X: Klone weg  U: Evolution  Tab: Skillbaum", 15, Color(1, 1, 1, a), false, 4)
 
 	# --- Portrait phone: ask to rotate ---
 	if vp.y > vp.x:
