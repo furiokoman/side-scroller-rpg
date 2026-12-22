@@ -203,6 +203,29 @@ Boss an, ab Akt III sind es zwei.
 | III | der Pfad des prüfenden Meisters: Vael Klingen und Speere, Korrag Hünen, Bullen und Schilde, Sarukh Flatterer, Irrlichter und Kolosse, Ren Klingen, Springer und Schützen | Farbe der Region |
 | IV | Wesen der Leere: Irrlichter, Rissspringer, Flatterer, Priester. Zufällige Elite ist immer „Explosiv“ oder „Vampir“. | dunkelviolett |
 
+**Eigene Gegner pro Stage.** Stage 1 bis 4 führen die 13 Grundtypen ein. Ab Stage 5 bringt
+jede Stage der Story einen neuen Typ mit (`EnemyData.STAGE_OWN`). Er taucht in den folgenden
+Stages desselben Akts wieder auf und immer dann, wenn die Story in seine Region zurückkehrt.
+
+| Akt | Stage | Neuer Gegner | Was ihn ausmacht |
+|---|---|---|---|
+| I | 5 | Thronwächter | pariert von vorn und kontert sofort |
+| II | 6 | Standartenträger | macht alle in seiner Nähe schneller und zäher |
+| II | 7 | Hakenwerfer | zieht sein Ziel an der Kette heran |
+| II | 8 | Sandläufer | gräbt sich ein, ist dort unverwundbar, bricht unter dem Ziel hervor |
+| II | 9 | Echo-Schüler | der erste Treffer erwischt nur einen Baumstamm, wirft Fächer |
+| II | 10 | Leerenmagier | schwebt, Leerensäule unter dem Ziel, verfolgende Kugel |
+| III | 11 | Klingenpuppe | wirbelt durch die Arena, danach ist sie offen |
+| III | 12 | Ankerträger | Hüne mit Anker, unter der halben Leiste rasend |
+| III | 13 | Sonnenspiegel | steht fest, zielt mit einem Strahl |
+| III | 14 | Erinnerung | verblasst fast unverwundbar, wird zum Zuschlagen fest |
+| III | 15 | Leerenbrut | zerfällt in zwei Brutlinge |
+| IV | 16 | Zerrling | springt ohne Vorwarnung neben sein Ziel |
+| IV | 17 | Flutschlinger | hält sein Ziel fest, bis jemand ihn trifft |
+| IV | 18 | Glasbulle | hinterlässt Scherben und zerspringt |
+| IV | 19 | Erinnerungsdieb | stiehlt Energie und flieht damit |
+| IV | 20 | Leerenritter | Schild, Schwerthieb, Schildsturm und Klingenwelle |
+
 **Level.** Jede Stage hat eine eigene Map aus dem Mapgenerator. Siehe [MAPS.md](MAPS.md).
 
 ## Vorschläge für später (noch nicht gebaut)
@@ -211,9 +234,7 @@ Boss an, ab Akt III sind es zwei.
    Sie könnten kurz ins Bild springen und einen Angriff beisteuern. Das braucht Abgleich im
    Koop.
 2. **Chronik im Menü.** Ein Menüpunkt, der alle gefundenen Erinnerungssplitter sammelt.
-3. **Neue Gegner pro Akt.** Akt II: „Echo-Wächter“, Masken in Ordensrüstung, die Spieler-Skills
-   nachahmen. Akt IV: „Gesichtslose“, die beim Tod zu einer kleinen Leerenpfütze zerfließen.
-4. **Eine sechste Region.** „Die Stille Halle“ im Inneren eines Siegelsteins, als Kapitel
+3. **Eine sechste Region.** „Die Stille Halle“ im Inneren eines Siegelsteins, als Kapitel
    zwischen Waldtempel und Himmelsriss. Dort stehen die Wächter früherer Generationen als
    Statuen. Das würde jeden Akt auf sechs Kapitel verlängern, verschiebt aber alle
    Stage-Nummern und damit gespeicherte Fortschritte.

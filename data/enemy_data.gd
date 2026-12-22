@@ -139,6 +139,177 @@ const TYPES := {
 		"size": Vector2(28, 28),
 		"xp": 3,
 	},
+	# ---- One new type per stage from stage 5 on (STAGE_OWN) ----
+	"duelist": {
+		"name": "Thronwächter",
+		"ai": "melee", "block": true, "block_idle": true, "riposte": true,
+		"hp": 85, "damage": 13, "speed": 180.0,
+		"attack_range": 95.0, "windup": 0.5, "active": 0.14, "recover": 0.6,
+		"lunge": 340.0, "knockback": Vector2(380, -200),
+		"poise": 20, "weight": 1.4,
+		"size": Vector2(42, 92),
+		"xp": 9,
+	},
+	"banner": {
+		"name": "Standartenträger",
+		"ai": "banner",
+		"hp": 70, "damage": 9, "speed": 135.0,
+		"attack_range": 520.0, "keep_distance": 380.0, "windup": 0.5, "active": 0.14, "recover": 0.7,
+		"aura": 300.0, "knockback": Vector2(0, 0),
+		"poise": 10, "weight": 1.3,
+		"size": Vector2(40, 92),
+		"xp": 10,
+	},
+	"hooker": {
+		"name": "Hakenwerfer",
+		"ai": "ranged", "shot": "hook",
+		"hp": 55, "damage": 9, "speed": 140.0,
+		"attack_range": 520.0, "keep_distance": 300.0, "windup": 0.75, "recover": 1.9,
+		"projectile_speed": 620.0, "knockback": Vector2(-560, -240),
+		"poise": 0, "weight": 1.2,
+		"size": Vector2(46, 84),
+		"xp": 8,
+	},
+	"burrower": {
+		"name": "Sandläufer",
+		"ai": "burrower",
+		"hp": 80, "damage": 15, "speed": 260.0,
+		"attack_range": 40.0, "windup": 0.65, "active": 0.3, "recover": 1.5,
+		"knockback": Vector2(220, -520),
+		"poise": 0, "weight": 1.2,
+		"size": Vector2(50, 70),
+		"xp": 9,
+	},
+	"student": {
+		"name": "Echo-Schüler",
+		"ai": "ranged", "fan": 3, "substitute": true,
+		"hp": 50, "damage": 8, "speed": 190.0,
+		"attack_range": 480.0, "keep_distance": 260.0, "windup": 0.5, "recover": 1.2,
+		"projectile_speed": 600.0, "knockback": Vector2(200, -120),
+		"poise": 0, "weight": 0.9,
+		"size": Vector2(34, 78),
+		"xp": 8,
+	},
+	"warlock": {
+		"name": "Leerenmagier",
+		"ai": "warlock",
+		"hp": 60, "damage": 10, "speed": 150.0,
+		"attack_range": 620.0, "keep_distance": 340.0, "windup": 0.8, "recover": 2.0,
+		"projectile_speed": 280.0, "hover": 120.0, "knockback": Vector2(240, -200),
+		"poise": 0, "weight": 0.9,
+		"size": Vector2(40, 84),
+		"xp": 10,
+	},
+	"spinner": {
+		"name": "Klingenpuppe",
+		"ai": "spinner",
+		"hp": 110, "damage": 11, "speed": 150.0,
+		"attack_range": 260.0, "windup": 0.55, "active": 1.7, "recover": 1.5,
+		"knockback": Vector2(340, -220),
+		"poise": 30, "weight": 1.6,
+		"size": Vector2(54, 84),
+		"xp": 10,
+	},
+	"juggernaut": {
+		"name": "Ankerträger",
+		"ai": "golem", "enrage": true,
+		"hp": 300, "damage": 22, "speed": 75.0,
+		"attack_range": 420.0, "windup": 0.95, "active": 0.3, "recover": 1.2,
+		"lunge": 60.0, "knockback": Vector2(480, -380),
+		"poise": 90, "weight": 3.4,
+		"size": Vector2(90, 124),
+		"xp": 16,
+	},
+	"turret": {
+		"name": "Sonnenspiegel",
+		"ai": "turret",
+		"hp": 90, "damage": 14, "speed": 0.0,
+		"attack_range": 900.0, "windup": 1.2, "active": 0.25, "recover": 1.6,
+		"knockback": Vector2(260, -200),
+		"poise": 0, "weight": 30.0,
+		"size": Vector2(50, 96),
+		"xp": 9,
+	},
+	"ghost": {
+		"name": "Erinnerung",
+		"ai": "ghost",
+		"hp": 48, "damage": 9, "speed": 120.0,
+		"attack_range": 40.0, "windup": 0.3, "active": 0.3, "recover": 1.6,
+		"hover": 40.0, "knockback": Vector2(160, -120),
+		"poise": 0, "weight": 0.8,
+		"size": Vector2(40, 84),
+		"xp": 8,
+	},
+	"brood": {
+		"name": "Leerenbrut",
+		"ai": "melee", "split": "broodling",
+		"hp": 70, "damage": 11, "speed": 150.0,
+		"attack_range": 75.0, "windup": 0.5, "active": 0.12, "recover": 0.6,
+		"lunge": 240.0, "knockback": Vector2(280, -180),
+		"poise": 10, "weight": 1.3,
+		"size": Vector2(56, 62),
+		"xp": 6,
+	},
+	"broodling": {
+		"name": "Brutling",
+		"ai": "melee",
+		"hp": 16, "damage": 6, "speed": 250.0,
+		"attack_range": 55.0, "windup": 0.3, "active": 0.1, "recover": 0.5,
+		"lunge": 300.0, "knockback": Vector2(180, -140),
+		"poise": 0, "weight": 0.6,
+		"size": Vector2(30, 32),
+		"xp": 2,
+	},
+	"glitch": {
+		"name": "Zerrling",
+		"ai": "glitch",
+		"hp": 46, "damage": 11, "speed": 200.0,
+		"attack_range": 90.0, "windup": 0.32, "active": 0.14, "recover": 0.7,
+		"lunge": 200.0, "knockback": Vector2(260, -160),
+		"poise": 0, "weight": 0.9,
+		"size": Vector2(38, 82),
+		"xp": 8,
+	},
+	"grabber": {
+		"name": "Flutschlinger",
+		"ai": "grabber",
+		"hp": 120, "damage": 14, "speed": 35.0,
+		"attack_range": 340.0, "windup": 0.7, "active": 1.8, "recover": 1.7,
+		"knockback": Vector2(360, -300),
+		"poise": 40, "weight": 4.0,
+		"size": Vector2(80, 60),
+		"xp": 10,
+	},
+	"glassbull": {
+		"name": "Glasbulle",
+		"ai": "charger", "trail": true, "shatter": 8,
+		"hp": 140, "damage": 19, "speed": 85.0,
+		"attack_range": 600.0, "windup": 0.85, "active": 1.3, "recover": 0.7,
+		"charge_speed": 800.0, "knockback": Vector2(620, -360),
+		"poise": 50, "weight": 2.6,
+		"size": Vector2(86, 96),
+		"xp": 13,
+	},
+	"thief": {
+		"name": "Erinnerungsdieb",
+		"ai": "thief",
+		"hp": 44, "damage": 7, "speed": 280.0,
+		"attack_range": 70.0, "windup": 0.3, "active": 0.12, "recover": 0.4,
+		"lunge": 320.0, "drain": 0.35, "knockback": Vector2(200, -140),
+		"poise": 0, "weight": 0.8,
+		"size": Vector2(36, 74),
+		"xp": 9,
+	},
+	"knight": {
+		"name": "Leerenritter",
+		"ai": "knight", "block": true, "block_idle": true,
+		"hp": 380, "damage": 24, "speed": 110.0,
+		"attack_range": 170.0, "windup": 0.7, "active": 0.2, "recover": 0.9,
+		"lunge": 260.0, "projectile_speed": 640.0, "knockback": Vector2(520, -320),
+		"poise": 120, "weight": 3.0,
+		"size": Vector2(70, 128),
+		"xp": 22,
+	},
 	# Boss helpers: never part of a wave.
 	"sunorb": {
 		"name": "Sonnenkugel",
@@ -202,6 +373,23 @@ const DAMAGE_TYPES := {
 	"leaper":   [1.3, 0.9, true, 1.0],
 	"golem":    [0.5, 1.6, false, 1.3],   # stone: crushing blows and ki work
 	"wisp":     [1.1, 0.6, false, 0.6],   # light: fists go through, ki feeds it
+	"duelist":  [0.7, 1.3, true, 1.1],    # parries blades
+	"banner":   [1.2, 1.0, true, 1.0],
+	"hooker":   [1.15, 1.0, true, 1.0],
+	"burrower": [1.0, 1.25, true, 0.9],   # shell cracks under blows
+	"student":  [1.25, 0.9, true, 1.0],
+	"warlock":  [1.2, 1.0, true, 0.7],    # wards against ki
+	"spinner":  [0.6, 1.4, false, 1.1],   # wood and steel
+	"juggernaut": [0.8, 1.2, true, 1.0],
+	"turret":   [0.7, 1.5, false, 0.6],   # a mirror: ki bounces, fists shatter
+	"ghost":    [0.8, 0.6, false, 1.5],   # only ki really touches a memory
+	"brood":    [1.2, 0.9, false, 1.1],
+	"broodling": [1.2, 1.0, false, 1.1],
+	"glitch":   [1.2, 0.9, false, 1.0],
+	"grabber":  [1.3, 0.7, false, 1.1],   # soft: cut it, don't punch it
+	"glassbull": [0.7, 1.6, false, 0.9],  # glass
+	"thief":    [1.2, 1.0, false, 1.0],
+	"knight":   [0.6, 1.3, false, 1.2],   # void plate
 	"sunorb":   [1.0, 1.0, false, 0.5],   # pure ki
 	"shard":    [0.8, 1.4, false, 1.0],   # brittle bone
 }
@@ -220,6 +408,20 @@ const ELEMENT_TYPES := {
 	"lancer":   {"lightning": 1.3},
 	"golem":    {"water": 1.4, "lightning": 0.6, "fire": 0.7},
 	"wisp":     {"water": 1.4, "fire": 0.5, "lightning": 0.8},
+	"duelist":  {"lightning": 1.3},
+	"banner":   {"fire": 1.3},
+	"hooker":   {"water": 0.8, "lightning": 1.2},
+	"burrower": {"water": 1.4, "fire": 0.8},
+	"student":  {"fire": 1.2},
+	"warlock":  {"lightning": 1.2},
+	"spinner":  {"fire": 1.4, "lightning": 1.2},
+	"juggernaut": {"lightning": 1.3, "water": 0.8},
+	"turret":   {"lightning": 0.7, "water": 1.2},
+	"ghost":    {"fire": 1.2, "water": 0.8},
+	"glitch":   {"lightning": 1.3},
+	"grabber":  {"lightning": 1.4, "water": 0.5, "fire": 1.2},
+	"glassbull": {"fire": 0.5, "water": 1.4},
+	"knight":   {"lightning": 1.3, "fire": 0.8},
 	"sunorb":   {"water": 1.5, "fire": 0.4},
 }
 
@@ -311,20 +513,79 @@ static func victory_line(stage: int) -> String:
 	return StoryData.victory_line(stage)
 
 
-## Enemy types that can appear from a stage on (new ones every stage).
+## The first four stages bring in the basic types, a few per stage.
 const UNLOCKS := {
 	1: ["grunt", "archer", "brute", "flyer", "shield"],
 	2: ["bomber", "lancer"],
 	3: ["assassin", "golem", "leaper"],
 	4: ["shaman", "charger", "wisp"],
 }
+## From stage 5 on every story stage has a type of its own that shows up
+## there for the first time. It belongs to its act (the later stages of the
+## act keep meeting it) and to its region (it comes back whenever the story
+## returns there).
+##   Akt I    the emperor's guard
+##   Akt II   the Order's echoes: formations, tricks of the trade
+##   Akt III  what the masters' tests and Lihin's memories bring up
+##   Akt IV   creatures of the void itself
+const STAGE_OWN := {
+	5: "duelist",
+	6: "banner", 7: "hooker", 8: "burrower", 9: "student", 10: "warlock",
+	11: "spinner", 12: "juggernaut", 13: "turret", 14: "ghost", 15: "brood",
+	16: "glitch", 17: "grabber", 18: "glassbull", 19: "thief", 20: "knight",
+}
+const LAST_STORY_STAGE := 20
 
 
+## The type that is new in this stage ("" for stages 1-4 and the endless
+## epilogue, which has no new ones).
+static func own_type(stage: int) -> String:
+	return STAGE_OWN.get(stage, "")
+
+
+## Own types of earlier stages that this stage meets again: the ones of
+## its region, and the ones of its act so far.
+static func returning_types(stage: int) -> Array:
+	var out := []
+	for s: int in STAGE_OWN:
+		if s >= stage and stage <= LAST_STORY_STAGE:
+			continue
+		var same_region := region(s) == region(stage)
+		var same_act := cycle(s) == cycle(stage) and stage <= LAST_STORY_STAGE
+		if same_region or same_act:
+			out.append(STAGE_OWN[s])
+	if stage > LAST_STORY_STAGE:
+		# The endless watch also borrows two types from elsewhere, others
+		# every round.
+		var rest := []
+		for s: int in STAGE_OWN:
+			if not out.has(STAGE_OWN[s]):
+				rest.append(STAGE_OWN[s])
+		for i in 2:
+			out.append(rest[(stage * 7 + i * 5) % rest.size()])
+	return out
+
+
+## Who can show up in a stage. Stages 1-4: everything unlocked so far.
+## Later: the region's own cast, the stage's new type and the returning
+## ones, so every stage has its own mix instead of "a bit of everything".
 static func enemy_pool(stage: int) -> Array:
 	var pool := []
-	for s: int in UNLOCKS:
-		if stage >= s:
-			pool += UNLOCKS[s]
+	if stage <= 4:
+		for s: int in UNLOCKS:
+			if stage >= s:
+				pool += UNLOCKS[s]
+		return pool
+	pool = ["grunt"]
+	for key: String in theme(stage).favored + StoryData.act_favored(stage):
+		if not pool.has(key):
+			pool.append(key)
+	for key: String in returning_types(stage):
+		if not pool.has(key):
+			pool.append(key)
+	var own := own_type(stage)
+	if own != "":
+		pool.append(own)
 	return pool
 
 
@@ -365,13 +626,18 @@ static func enemy_tint(stage: int) -> Color:
 ## this, waves like "5 bombers" or "3 shields + 2 chargers" came up.
 const MAX_SAME_TYPE := 2
 const MAX_HEAVY := 2
-const HEAVY := ["brute", "charger", "golem"]
+const HEAVY := ["brute", "charger", "golem", "juggernaut", "glassbull", "knight"]
+## Types with their own limit per wave (support and stationary ones).
+const WAVE_CAPS := {"banner": 1, "turret": 2, "grabber": 2, "warlock": 2, "knight": 1, "shaman": 2}
 
 
-static func _fits_wave(enemies: Array, key: String, wave_index: int) -> bool:
+static func _fits_wave(enemies: Array, key: String, wave_index: int, favored: Array = []) -> bool:
 	key = key.trim_suffix("!")
 	if key == "grunt":
 		return true
+	# The region's own cast may come in threes, so a wave looks like its
+	# region; everything else stays at two.
+	var cap: int = WAVE_CAPS.get(key, 3 if key in favored and not key in HEAVY else MAX_SAME_TYPE)
 	var heavy := key in HEAVY
 	if heavy and wave_index == 0:
 		return false
@@ -383,7 +649,7 @@ static func _fits_wave(enemies: Array, key: String, wave_index: int) -> bool:
 			same += 1
 		if e in HEAVY:
 			heavies += 1
-	return same < MAX_SAME_TYPE and not (heavy and heavies >= MAX_HEAVY)
+	return same < cap and not (heavy and heavies >= MAX_HEAVY)
 
 
 static func theme(stage: int) -> Dictionary:
@@ -416,7 +682,17 @@ static func layout(stage: int) -> Dictionary:
 static func _waves(stage: int, wave_count: int, rng: RandomNumberGenerator) -> Array:
 	var waves := []
 	var pool := enemy_pool(stage)
+	var own := own_type(stage)
 	var favored: Array = theme(stage).favored + StoryData.act_favored(stage)
+	# What the picker reaches for more often: the region's cast, the
+	# stage's new type (twice) and the types that return here.
+	var likes: Array = favored.duplicate()
+	likes.append_array(returning_types(stage))
+	if own != "":
+		likes.append_array([own, own])
+	likes = likes.filter(func(k: String) -> bool: return pool.has(k))
+	if likes.is_empty():
+		likes = pool
 	for i in wave_count:
 		var n := mini(3 + i + stage / 2, 16)
 		var enemies := []
@@ -424,22 +700,27 @@ static func _waves(stage: int, wave_count: int, rng: RandomNumberGenerator) -> A
 		# The cast once as written (elites included), then again without
 		# elites until it makes up about half of the wave.
 		for key: String in cast:
-			if enemies.size() < n and _fits_wave(enemies, key, i):
+			if enemies.size() < n and _fits_wave(enemies, key, i, favored):
 				enemies.append(key)
+		# The stage's new type: from the second wave on, more toward the end.
+		if own != "" and i >= 1:
+			for k in (2 if i >= wave_count / 2 else 1):
+				if enemies.size() < n and _fits_wave(enemies, own, i, favored):
+					enemies.append(own)
 		var guard := 0
 		while enemies.size() < n / 2 and guard < 12:
 			var key := String(cast[guard % cast.size()]).trim_suffix("!")
-			if _fits_wave(enemies, key, i):
+			if _fits_wave(enemies, key, i, favored):
 				enemies.append(key)
 			guard += 1
 		while enemies.size() < n:
 			var key := "grunt"
 			# A few tries to find a type that doesn't break the wave caps.
-			for attempt in 4:
+			for attempt in 10:
 				var pick: String = pool[rng.randi() % pool.size()]
-				if rng.randf() < 0.4:
-					pick = favored[rng.randi() % favored.size()]
-				if _fits_wave(enemies, pick, i):
+				if rng.randf() < 0.45:
+					pick = likes[rng.randi() % likes.size()]
+				if _fits_wave(enemies, pick, i, favored):
 					key = pick
 					break
 			enemies.append(key)

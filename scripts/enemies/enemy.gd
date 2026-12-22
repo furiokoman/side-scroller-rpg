@@ -17,6 +17,7 @@ const GRAVITY := 2000.0
 const FRICTION := 1600.0
 const EnemyProjectile := preload("res://scripts/enemies/enemy_projectile.gd")
 const RingFx := preload("res://scripts/fx/ring_fx.gd")
+const EnemyArt := preload("res://scripts/enemies/enemy_art.gd")
 
 var type_key := "grunt"
 var data: Dictionary
@@ -84,6 +85,18 @@ var _side := 0.0             # flank side we hold next to the target (-1 / 1)
 var _side_t := 0.0
 var _spawn_t := 0.0          # rises out of a rift for the first moments
 var _net_floor := true
+# --- state of the special types (stage 5+) ---
+var _buffed := 0.0           # inside a Standartenträger's aura
+var _sub_used := false       # Echo-Schüler: the swap trick is spent
+var _log_t := 0.0            # ... and the log it left behind
+var _log_pos := Vector2.ZERO
+var _aim_ang := 0.0          # Sonnenspiegel: where the mirror points
+var _carry := 0.0            # Erinnerungsdieb: stolen share of the energy
+var _robbed: Node = null     # ... and whose it was
+var _grab: Node = null       # Flutschlinger: who it holds
+var _tick := 0.0             # repeating timer of the current move
+var _pull_t := 0.0           # ... and when it tugs again
+var _move := 0               # Leerenritter: which move
 ## Highest point anything may reach (sky towers go up to ~-1000).
 const SKY_LIMIT := -1200.0       # puppet: on the ground on the host
 const SPAWN_TIME := 0.55
@@ -121,7 +134,21 @@ func spd() -> float:
 		v *= 0.55
 	if affix == "schnell":
 		v *= 1.35
+	if _buffed > 0.0:
+		v *= 1.25
+	if enraged():
+		v *= 1.7
 	return v
+
+
+## Ankerträger: below half HP it stops holding back.
+func enraged() -> bool:
+	return data.get("enrage", false) and hp < max_hp * 0.5 and ai != AI.DEAD
+
+
+## Sandläufer: under the sand nothing can reach it. A stun digs it out.
+func is_buried() -> bool:
+	return data.ai == "burrower" and ai in [AI.CHASE, AI.WINDUP] and stunned <= 0.0 and _spawn_t > SPAWN_TIME
 
 
 func _ready() -> void:
@@ -151,6 +178,8 @@ func _ready() -> void:
 ## Rectangle used by player attacks and skills.
 func hurtbox_rect() -> Rect2:
 	var sz: Vector2 = data.size
+	if is_buried():
+		return Rect2(global_position + Vector2(0, 100000), Vector2.ONE)
 	return Rect2(global_position + Vector2(-sz.x * 0.5, -sz.y), sz)
 
 
@@ -163,7 +192,7 @@ func damage() -> int:
 # ---------------------------------------------------------------------------
 
 func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
-	if ai == AI.DEAD:
+	if ai == AI.DEAD or is_buried():
 		return
 	if net_puppet:
 		# Guest: the host owns this enemy. Send the hit, show it right away.
@@ -173,8 +202,22 @@ func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 		_hp_bar = 2.5
 		GameFeel.damage_number(global_position + Vector2(randf_range(-12, 12), -data.size.y - 20), amount, crit)
 		return
+	# Echo-Schüler: the first hit only finds a log.
+	if data.get("substitute", false) and not _sub_used and stunned <= 0.0 and is_instance_valid(player):
+		_sub_used = true
+		_substitute()
+		return
+	# Erinnerung: faded, a hit passes almost through.
+	if data.ai == "ghost" and ai == AI.CHASE and stunned <= 0.0:
+		amount = maxi(1, int(round(amount * 0.25)))
+		if randf() < 0.4:
+			GameFeel.text_popup(global_position + Vector2(0, -data.size.y - 24), "VERBLASST", Color(0.7, 0.8, 1.0))
+	if _buffed > 0.0:
+		amount = maxi(1, int(round(amount * 0.65)))
 	# Shield: blocks hits from the front (finishers / heavy hits break it).
-	if data.get("block", false) and ai != AI.HURT and stunned <= 0.0 and guard_broken <= 0.0 and is_instance_valid(player):
+	# "block_idle" types only guard while they are not attacking themselves.
+	if data.get("block", false) and ai != AI.HURT and stunned <= 0.0 and guard_broken <= 0.0 and is_instance_valid(player) \
+			and (ai == AI.CHASE or not data.get("block_idle", false)):
 		var from_front: bool = signf(player.global_position.x - global_position.x) == facing
 		# Heavy hits (sword finisher, uppercut launcher) go through the guard.
 		var heavy: bool = absf(knockback.x) >= 450.0 or knockback.y <= -500.0
@@ -183,6 +226,10 @@ func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 			if randf() < 0.5:
 				GameFeel.text_popup(global_position + Vector2(0, -data.size.y - 24), "BLOCK", Color(0.7, 0.8, 1.0))
 			knockback *= 0.2
+			# Thronwächter: a blocked hit is answered at once.
+			if data.get("riposte", false) and ai == AI.CHASE and absf(player.global_position.x - global_position.x) < 170.0:
+				_set_ai(AI.WINDUP)
+				_t = float(data.windup) * 0.5
 	if affix == "gepanzert":
 		amount = maxi(1, int(round(amount * 0.7)))
 	hp -= amount
@@ -192,6 +239,10 @@ func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 	if hp <= 0.0:
 		_die(knockback)
 		return
+	# Flutschlinger: any hit makes it let go.
+	if _grab != null:
+		_grab = null
+		_set_ai(AI.RECOVER)
 	# Poise: armored enemies only flinch after enough damage.
 	_poise_left -= amount
 	if _poise_left <= 0.0 or data.poise == 0:
@@ -318,8 +369,11 @@ func _tick_bleed(delta: float) -> void:
 
 func _die(knockback: Vector2) -> void:
 	_set_ai(AI.DEAD)
+	_grab = null
 	if affix == "explosiv":
 		_explode_later()
+	if not net_puppet:
+		_death_special()
 	velocity = knockback * 1.3 / data.weight + Vector2(0, -200)
 	collision_layer = 0
 	GameFeel.shake(3.0)
@@ -361,6 +415,8 @@ func _physics_process(delta: float) -> void:
 	_flash = maxf(0.0, _flash - delta)
 	_hp_bar = maxf(0.0, _hp_bar - delta)
 	_type_popup = maxf(0.0, _type_popup - delta)
+	_buffed = maxf(0.0, _buffed - delta)
+	_log_t = maxf(0.0, _log_t - delta)
 	_tick_bleed(delta)
 	_tick_burn(delta)
 
@@ -452,6 +508,26 @@ func _think(delta: float) -> void:
 			_think_golem(delta, dx, dist)
 		"wisp":
 			_think_wisp(delta, dx, dist)
+		"banner":
+			_think_banner(delta, dx, dist)
+		"burrower":
+			_think_burrower(delta, dx, dist)
+		"warlock":
+			_think_warlock(delta, dx, dist)
+		"spinner":
+			_think_spinner(delta, dx, dist)
+		"turret":
+			_think_turret(delta, dx, dist)
+		"ghost":
+			_think_ghost(delta, dx, dist)
+		"glitch":
+			_think_glitch(delta, dx, dist)
+		"grabber":
+			_think_grabber(delta, dx, dist)
+		"thief":
+			_think_thief(delta, dx, dist)
+		"knight":
+			_think_knight(delta, dx, dist)
 		"orb":
 			# Boss helper that just hangs in the air (Sonnenkugel).
 			velocity = velocity.move_toward(Vector2(0, sin(_anim * 2.0) * 12.0), 600.0 * delta)
@@ -520,7 +596,7 @@ func _smart_roll(base: float) -> bool:
 
 
 func _is_flyer() -> bool:
-	return data.ai in ["flyer", "wisp", "orb"]
+	return data.ai in ["flyer", "wisp", "orb", "warlock", "ghost"]
 
 
 func _jump(height: float, vx: float) -> void:
@@ -540,6 +616,16 @@ func _follow_vertically(dx: float) -> void:
 		_jump(my - py + 50.0, clampf(dx * 1.6, -spd() * 1.4, spd() * 1.4))
 	elif py > my + 80.0 and is_on_floor() and my < MapGen.floor_at(global_position.x) - 10.0 and absf(dx) < 260.0:
 		global_position.y += 6.0   # drop through the platform
+
+
+## Heavy and rooted types don't jump after anyone, but they don't stay
+## stuck on a platform above the target either. `always`: down to the real
+## ground no matter where the target is (diggers).
+func _drop_down(always := false) -> void:
+	if not is_on_floor() or global_position.y > MapGen.floor_at(global_position.x) - 10.0:
+		return
+	if always or player.global_position.y > global_position.y + 80.0:
+		global_position.y += 6.0
 
 
 ## Which side of the target this enemy holds. Spreads the group out:
@@ -615,7 +701,15 @@ func _think_ranged(delta: float, dx: float, dist: float) -> void:
 		AI.WINDUP:
 			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 			if _t >= data.windup:
-				_shoot(_aim_at_player(float(data.projectile_speed), -48.0), data.projectile_speed, -48.0)
+				var style := String(data.get("shot", "kunai"))
+				var aim := _aim_at_player(float(data.projectile_speed), -48.0)
+				var p = _shoot(aim, data.projectile_speed, -48.0, style)
+				if style == "hook":
+					# Flies as far as the chain reaches; a hit drags the target in.
+					p.lifetime = float(data.attack_range) / float(data.projectile_speed) + 0.1
+				# Echo-Schüler: a fan of three.
+				for i in int(data.get("fan", 1)) - 1:
+					_shoot(aim.rotated(0.2 if i == 0 else -0.2), data.projectile_speed, -48.0, style)
 				Sfx.play("shot", 0.7)
 				_set_ai(AI.RECOVER)
 		AI.RECOVER:
@@ -630,6 +724,11 @@ func _think_ranged(delta: float, dx: float, dist: float) -> void:
 func _hit_player(amount: int, kb_scale := 1.0) -> bool:
 	var kb: Vector2 = data.knockback
 	var hit: bool = player.take_hit(amount, Vector2(kb.x * facing, kb.y) * kb_scale)
+	if hit and data.has("drain") and _carry <= 0.0 and player.is_alive():
+		_carry = float(data.drain)
+		_robbed = player
+		_tick = 3.5
+		_affect(player, "drain", _carry)
 	if hit and affix == "vampir":
 		hp = minf(max_hp, hp + amount * 1.5)
 		GameFeel.text_popup(global_position + Vector2(0, -data.size.y - 20), "+%d" % int(amount * 1.5), Color(0.9, 0.2, 0.3))
@@ -842,6 +941,12 @@ func _think_charger(delta: float, dx: float, dist: float) -> void:
 				_set_ai(AI.ATTACK)
 		AI.ATTACK:
 			velocity.x = facing * float(data.charge_speed) * (0.55 if slowed > 0.0 else 1.0)
+			# Glasbulle: splinters stay lying where it ran.
+			if data.get("trail", false):
+				_tick -= delta
+				if _tick <= 0.0 and is_on_floor():
+					_tick = 0.14
+					_ground_patch("glass", 2.6)
 			if not _attack_hit and hurtbox_rect().grow(6).intersects(player.hurtbox()):
 				_attack_hit = true
 				_hit_player(damage())
@@ -916,6 +1021,7 @@ func _think_golem(delta: float, dx: float, dist: float) -> void:
 		AI.CHASE:
 			facing = signf(dx) if dx != 0.0 else facing
 			velocity.x = move_toward(velocity.x, facing * spd(), 600.0 * delta)
+			_drop_down()
 			if dist < 130.0 and _attack_slot_free():
 				_golem_slam = false
 				_set_ai(AI.WINDUP)
@@ -924,7 +1030,7 @@ func _think_golem(delta: float, dx: float, dist: float) -> void:
 				_set_ai(AI.WINDUP)
 		AI.WINDUP:
 			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
-			if _t >= data.windup * (1.0 if _golem_slam else 0.75):
+			if _t >= data.windup * (1.0 if _golem_slam else 0.75) * (0.65 if enraged() else 1.0):
 				_set_ai(AI.ATTACK)
 				GameFeel.shake(6.0 if _golem_slam else 3.0)
 				Sfx.play("explosion", 0.5)
@@ -1014,6 +1120,520 @@ func _explode_later() -> void:
 			pl.take_hit(int(round(float(data.damage) * level_mult)), Vector2(signf(pl.global_position.x - pos.x) * 400.0, -300.0))
 
 
+# ---------------------------------------------------------------------------
+# The special types: one new one per stage from stage 5 on
+# ---------------------------------------------------------------------------
+
+## Side effect of an attack on a player: "slow" (seconds), "pull" (speed),
+## "drain" / "refund" (share of max energy). The partner's own game applies
+## it when the target is only their puppet here.
+func _affect(target: Node, what: String, v: float) -> void:
+	if target.get("puppet"):
+		if not target.is_clone:
+			Net.send({"t": "est", "an": target.net_owner, "w": what, "v": v})
+	else:
+		apply_effect(target, what, v)
+
+
+static func apply_effect(p: Node, what: String, v: float) -> void:
+	if not is_instance_valid(p) or not p.is_alive():
+		return
+	match what:
+		"slow":
+			p.env_slow_t = maxf(p.env_slow_t, v)
+		"pull":
+			p.env_push = v
+			p.env_push_t = 0.25
+			p.env_slow_t = maxf(p.env_slow_t, 0.25)
+		"drain":
+			p.add_energy(-float(p.stats.max_energy) * v)
+			GameFeel.text_popup(p.global_position + Vector2(0, -120), "ENERGIE GESTOHLEN", Color(1.0, 0.85, 0.3))
+		"refund":
+			p.add_energy(float(p.stats.max_energy) * v)
+			GameFeel.text_popup(p.global_position + Vector2(0, -120), "ENERGIE ZURÜCK", Color(1.0, 0.85, 0.3))
+
+
+## A hazard lying on the ground for a while (glass splinters).
+func _ground_patch(style: String, seconds: float) -> void:
+	var p := EnemyProjectile.new()
+	p.style = style
+	p.persistent = true
+	p.hit_every = 0.5
+	p.damage = maxi(1, damage() / 3)
+	p.knockback = Vector2(0, -220)
+	p.lifetime = seconds
+	p.position = Vector2(global_position.x, MapGen.floor_at(global_position.x))
+	get_parent().add_child(p)
+
+
+## What a type leaves behind when it dies (host / solo only).
+func _death_special() -> void:
+	var parent := get_parent()
+	# Leerenbrut bursts into two Brutlinge.
+	if data.has("split") and parent and parent.has_method("spawn_minion"):
+		for dir in [-1.0, 1.0]:
+			var m: Enemy = parent.spawn_minion(String(data.split), global_position.x + dir * 24.0)
+			m.level_mult = level_mult
+			m.global_position.y = global_position.y - 20.0
+			m.velocity = Vector2(dir * 260.0, -420.0)
+			m.stunned = 0.3
+			m._spawn_t = SPAWN_TIME
+	# Glasbulle shatters into flying splinters.
+	for i in int(data.get("shatter", 0)):
+		var p := EnemyProjectile.new()
+		var ang := -PI * (0.12 + 0.76 * float(i) / maxf(float(data.shatter) - 1.0, 1.0))
+		p.style = "splinter"
+		p.velocity = Vector2(cos(ang), sin(ang)) * 460.0
+		p.gravity = 900.0
+		p.damage = maxi(1, damage() / 2)
+		p.knockback = Vector2(signf(cos(ang)) * 200.0, -160.0)
+		p.lifetime = 1.3
+		p.position = global_position + Vector2(0, -data.size.y * 0.5)
+		parent.add_child(p)
+	# Erinnerungsdieb drops what it stole.
+	if _carry > 0.0:
+		if is_instance_valid(_robbed):
+			_affect(_robbed, "refund", _carry)
+		_carry = 0.0
+
+
+## Echo-Schüler: gone in a puff, a log takes the hit, it reappears behind
+## the attacker.
+func _substitute() -> void:
+	_log_pos = global_position
+	_log_t = 0.8
+	GameFeel.hit_spark(global_position + Vector2(0, -40), facing, Color(0.85, 0.85, 0.9), 1.6)
+	GameFeel.text_popup(global_position + Vector2(0, -data.size.y - 24), "TAUSCH!", Color(0.8, 0.85, 1.0))
+	var margin: float = data.size.x * 0.5 + 6.0
+	var x: float = player.global_position.x - player.facing * 230.0
+	if x < arena.x + margin or x > arena.y - margin:
+		x = player.global_position.x + player.facing * 230.0
+	global_position.x = clampf(x, arena.x + margin, arena.y - margin)
+	facing = signf(player.global_position.x - global_position.x)
+	velocity = Vector2.ZERO
+	Sfx.play("dash", 1.7)
+	_set_ai(AI.RECOVER)
+	_t = float(data.recover) * 0.5
+
+
+## Plain strike in front, as the walkers do it (shared by a few types).
+func _strike(reach: float) -> void:
+	if _attack_hit:
+		return
+	var box := Rect2(global_position + Vector2(-reach if facing < 0 else 0.0, -data.size.y), Vector2(reach, data.size.y))
+	if box.intersects(player.hurtbox()):
+		_attack_hit = true
+		_hit_player(damage())
+
+
+# --- Standartenträger: keeps back, everyone near the banner is faster and
+#     tougher. Alone, it fights with the pole. ---
+func _think_banner(delta: float, dx: float, dist: float) -> void:
+	facing = signf(dx) if dx != 0.0 else facing
+	var allies := 0
+	_tick -= delta
+	var pulse := _tick <= 0.0
+	if pulse:
+		_tick = 0.3
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e == self or not e is Enemy or e.ai == AI.DEAD or e.type_key == "banner":
+			continue
+		allies += 1
+		if pulse and absf(e.global_position.x - global_position.x) < float(data.aura):
+			e._buffed = 0.6
+	match ai:
+		AI.CHASE:
+			var want := 0.0
+			if allies > 0:
+				if dist < data.keep_distance:
+					want = -facing
+				elif dist > data.attack_range:
+					want = facing
+			else:
+				want = facing
+				if dist < 95.0 and _t > 0.5:
+					_set_ai(AI.WINDUP)
+			velocity.x = move_toward(velocity.x, want * spd(), 1000.0 * delta)
+			if allies == 0:
+				_follow_vertically(dx)
+			if allies > 0 and dist < 130.0 and _smart_roll(0.04):
+				_jump(150.0, -facing * spd() * 1.8)
+		AI.WINDUP:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t >= data.windup:
+				velocity.x = facing * 220.0
+				_set_ai(AI.ATTACK)
+		AI.ATTACK:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			_strike(120.0)
+			if _t >= data.active:
+				_set_ai(AI.RECOVER)
+		AI.RECOVER:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t >= data.recover:
+				_set_ai(AI.CHASE)
+		_:
+			_set_ai(AI.CHASE)
+
+
+# --- Sandläufer: travels under the ground (untouchable), bursts out under
+#     the target, then lies in the open for a moment. ---
+func _think_burrower(delta: float, dx: float, dist: float) -> void:
+	match ai:
+		AI.CHASE:
+			facing = signf(dx) if dx != 0.0 else facing
+			var lead: float = player.velocity.x * 0.35 * smart()
+			var to: float = player.global_position.x + lead - global_position.x
+			velocity.x = move_toward(velocity.x, signf(to) * spd() if absf(to) > 14.0 else 0.0, 1600.0 * delta)
+			_drop_down(true)
+			if absf(to) < 30.0 and _t > 1.0:
+				_set_ai(AI.WINDUP)
+		AI.WINDUP:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t >= data.windup:
+				Sfx.play("explosion", 1.3)
+				GameFeel.shake(3.0)
+				_set_ai(AI.ATTACK)
+		AI.ATTACK:
+			velocity.x = 0.0
+			if not _attack_hit:
+				var box := Rect2(global_position + Vector2(-46, -150), Vector2(92, 150))
+				if box.intersects(player.hurtbox()):
+					_attack_hit = true
+					_hit_player(damage())
+			if _t >= data.active:
+				_set_ai(AI.RECOVER)
+		AI.RECOVER:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t >= data.recover:
+				_set_ai(AI.CHASE)
+		_:
+			_set_ai(AI.CHASE)
+
+
+# --- Leerenmagier: floats out of reach. In turn: a void pillar under the
+#     target, then a slow ball that follows it. ---
+func _think_warlock(delta: float, dx: float, dist: float) -> void:
+	facing = signf(dx) if dx != 0.0 else facing
+	var hover_y: float = MapGen.floor_at(global_position.x) - float(data.hover) + sin(_anim * 2.0) * 10.0
+	match ai:
+		AI.CHASE, AI.IDLE:
+			var want := 0.0
+			if dist > data.attack_range:
+				want = facing
+			elif dist < data.keep_distance:
+				want = -facing
+			velocity.x = move_toward(velocity.x, want * spd(), 800.0 * delta)
+			velocity.y = move_toward(velocity.y, (hover_y - global_position.y) * 3.0, 900.0 * delta)
+			if _t > 1.3 and dist <= data.attack_range:
+				_set_ai(AI.WINDUP)
+		AI.WINDUP:
+			velocity = velocity.move_toward(Vector2.ZERO, 1200.0 * delta)
+			if _t >= data.windup:
+				_cuts += 1
+				if _cuts % 2 == 1:
+					var p := EnemyProjectile.new()
+					var x: float = player.global_position.x + player.velocity.x * 0.4 * smart()
+					p.style = "pillar"
+					p.arm = 0.75
+					p.lifetime = 1.15
+					p.persistent = true
+					p.hit_every = 1.0
+					p.scale_k = 0.8
+					p.damage = damage()
+					p.knockback = Vector2(160, -560)
+					p.position = Vector2(clampf(x, arena.x + 30.0, arena.y - 30.0), MapGen.floor_at(x))
+					get_parent().add_child(p)
+					Sfx.play("aura", 0.7)
+				else:
+					var p = _shoot(Vector2(facing, -0.1), data.projectile_speed, -50.0, "orb")
+					p.homing = 1.8
+					p.lifetime = 4.0
+					Sfx.play("shot", 0.5)
+				_set_ai(AI.RECOVER)
+		AI.RECOVER:
+			velocity.x = move_toward(velocity.x, 0.0, 800.0 * delta)
+			velocity.y = move_toward(velocity.y, (hover_y - global_position.y) * 3.0, 900.0 * delta)
+			if _t >= data.recover:
+				_set_ai(AI.CHASE)
+		_:
+			_set_ai(AI.CHASE)
+
+
+# --- Klingenpuppe: winds itself up, then whirls after the target and cuts
+#     again and again. Dizzy afterwards. ---
+func _think_spinner(delta: float, dx: float, dist: float) -> void:
+	match ai:
+		AI.CHASE:
+			facing = signf(dx) if dx != 0.0 else facing
+			velocity.x = move_toward(velocity.x, facing * spd(), 900.0 * delta)
+			_follow_vertically(dx)
+			if dist < data.attack_range and _t > 0.8 and absf(player.global_position.y - global_position.y) < 90.0:
+				_set_ai(AI.WINDUP)
+		AI.WINDUP:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t >= data.windup:
+				_tick = 0.0
+				Sfx.play("swing", 0.8)
+				_set_ai(AI.ATTACK)
+		AI.ATTACK:
+			facing = signf(dx) if dx != 0.0 else facing
+			velocity.x = move_toward(velocity.x, facing * spd() * 2.3, 700.0 * delta)
+			_tick -= delta
+			if _tick <= 0.0 and hurtbox_rect().grow(30).intersects(player.hurtbox()):
+				_tick = 0.45
+				_hit_player(damage())
+				Sfx.play("swing", 1.3)
+			if _t >= data.active:
+				_set_ai(AI.RECOVER)
+		AI.RECOVER:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * 0.5 * delta)
+			if _t >= data.recover:
+				_set_ai(AI.CHASE)
+		_:
+			_set_ai(AI.CHASE)
+
+
+# --- Sonnenspiegel: stands still, turns after the target, locks its aim
+#     and then burns a ray along that line. ---
+const RAY_LENGTH := 900.0
+func _ray_from() -> Vector2:
+	return global_position + Vector2(0, -data.size.y * 0.78)
+
+
+func _think_turret(delta: float, dx: float, dist: float) -> void:
+	velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+	facing = signf(dx) if dx != 0.0 else facing
+	var want: float = (player.hurtbox().get_center() - _ray_from()).angle()
+	match ai:
+		AI.CHASE:
+			_aim_ang = lerp_angle(_aim_ang, want, clampf(5.0 * delta, 0.0, 1.0))
+			if _t > 1.0 and dist < data.attack_range:
+				_set_ai(AI.WINDUP)
+		AI.WINDUP:
+			# The last third of the charge the mirror no longer follows.
+			if _t < float(data.windup) * 0.65:
+				_aim_ang = lerp_angle(_aim_ang, want, clampf(9.0 * delta, 0.0, 1.0))
+			if _t >= data.windup:
+				var a := _ray_from()
+				var b := a + Vector2.from_angle(_aim_ang) * RAY_LENGTH
+				for pl in get_tree().get_nodes_in_group("targets"):
+					if not pl.is_alive():
+						continue
+					var c: Vector2 = pl.hurtbox().get_center()
+					if Geometry2D.get_closest_point_to_segment(c, a, b).distance_to(c) < 38.0:
+						pl.take_hit(damage(), Vector2(signf(cos(_aim_ang)) * float(data.knockback.x), data.knockback.y))
+				Sfx.play("shot", 0.4)
+				GameFeel.shake(2.0)
+				_set_ai(AI.ATTACK)
+		AI.ATTACK:
+			if _t >= data.active:
+				_set_ai(AI.RECOVER)
+		AI.RECOVER:
+			if _t >= data.recover:
+				_set_ai(AI.CHASE)
+		_:
+			_set_ai(AI.CHASE)
+
+
+# --- Erinnerung: faded, it drifts behind the target and is hard to hurt.
+#     To strike it has to become solid, and stays so for a while. ---
+func _think_ghost(delta: float, dx: float, dist: float) -> void:
+	match ai:
+		AI.CHASE, AI.IDLE:
+			facing = signf(dx) if dx != 0.0 else facing
+			if is_on_floor() and player.global_position.y > global_position.y + 20.0:
+				global_position.y += 3.0   # sinks through platforms
+			var goal: Vector2 = player.global_position + Vector2(-player.facing * 80.0, 0.0)
+			goal.x = clampf(goal.x, arena.x + 30.0, arena.y - 30.0)
+			velocity = velocity.move_toward((goal - global_position).limit_length(spd() * 2.4), 1400.0 * delta)
+			if (_t > 1.5 and global_position.distance_to(goal) < 70.0) or _t > 3.5:
+				_set_ai(AI.WINDUP)
+		AI.WINDUP:
+			facing = signf(dx) if dx != 0.0 else facing
+			velocity = velocity.move_toward(Vector2.ZERO, 1600.0 * delta)
+			if _t >= data.windup:
+				Sfx.play("swing", 0.6)
+				_set_ai(AI.ATTACK)
+		AI.ATTACK:
+			if not _attack_hit:
+				var box := Rect2(global_position + Vector2(-100.0 if facing < 0 else 0.0, -data.size.y), Vector2(100, data.size.y))
+				if box.intersects(player.hurtbox()):
+					_attack_hit = true
+					if _hit_player(damage()):
+						_affect(player, "slow", 1.2)   # the cold of it
+			if _t >= data.active:
+				_set_ai(AI.RECOVER)
+		AI.RECOVER:
+			facing = signf(dx) if dx != 0.0 else facing
+			velocity = velocity.move_toward(Vector2(facing * spd() * 0.5, (player.global_position.y - global_position.y) * 2.0), 600.0 * delta)
+			if _t >= data.recover:
+				_set_ai(AI.CHASE)
+		_:
+			_set_ai(AI.CHASE)
+
+
+# --- Zerrling: walks, then is suddenly somewhere else, right next to the
+#     target, and strikes. ---
+func _think_glitch(delta: float, dx: float, dist: float) -> void:
+	match ai:
+		AI.CHASE:
+			facing = signf(dx) if dx != 0.0 else facing
+			velocity.x = move_toward(velocity.x, facing * spd() if dist > 60.0 else 0.0, 1400.0 * delta)
+			if _t > 0.9 + fmod(float(net_id) * 0.31, 0.6) and dist < 620.0:
+				GameFeel.hit_spark(global_position + Vector2(0, -40), facing, Color(0.3, 1.0, 0.9), 1.3)
+				var margin: float = data.size.x * 0.5 + 6.0
+				var side: float = [-1.0, 1.0].pick_random()
+				var x: float = player.global_position.x + side * randf_range(75.0, 110.0)
+				if x < arena.x + margin or x > arena.y - margin:
+					x = player.global_position.x - side * 90.0
+				global_position.x = clampf(x, arena.x + margin, arena.y - margin)
+				if player.is_on_floor():
+					global_position.y = player.global_position.y
+				facing = signf(player.global_position.x - global_position.x)
+				velocity = Vector2.ZERO
+				Sfx.play("dash", 2.0)
+				_set_ai(AI.WINDUP)
+		AI.WINDUP:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t >= data.windup:
+				velocity.x = facing * float(data.lunge)
+				_set_ai(AI.ATTACK)
+		AI.ATTACK:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * 0.8 * delta)
+			_strike(float(data.attack_range) + 20.0)
+			if _t >= data.active:
+				_set_ai(AI.RECOVER)
+		AI.RECOVER:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t >= data.recover:
+				_set_ai(AI.CHASE)
+		_:
+			_set_ai(AI.CHASE)
+
+
+# --- Flutschlinger: barely moves. Its arm catches the target, holds it and
+#     drags it in until someone hits the Schlinger. ---
+func _think_grabber(delta: float, dx: float, dist: float) -> void:
+	facing = signf(dx) if dx != 0.0 else facing
+	var dy: float = absf(player.global_position.y - global_position.y)
+	match ai:
+		AI.CHASE:
+			velocity.x = move_toward(velocity.x, facing * spd() if dist > 120.0 else 0.0, 400.0 * delta)
+			_drop_down()
+			if dist < data.attack_range and dy < 150.0 and _t > 1.2:
+				_set_ai(AI.WINDUP)
+		AI.WINDUP:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t >= data.windup:
+				_grab = null
+				if dist < float(data.attack_range) + 30.0 and dy < 170.0 and _hit_player(maxi(1, damage() / 2), 0.0):
+					_grab = player
+					_tick = 0.6
+				Sfx.play("swing", 0.5)
+				_set_ai(AI.ATTACK)
+		AI.ATTACK:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			var held: bool = is_instance_valid(_grab) and _grab.is_alive() and _t < float(data.active) \
+				and _grab.global_position.distance_to(global_position) < float(data.attack_range) + 140.0
+			if held:
+				var gd: float = global_position.x - _grab.global_position.x
+				_pull_t -= delta
+				if _pull_t <= 0.0:
+					_pull_t = 0.12
+					_affect(_grab, "pull", signf(gd) * 420.0 if absf(gd) > 70.0 else 0.0)
+				_tick -= delta
+				if _tick <= 0.0:
+					_tick = 0.6
+					_grab.take_hit(maxi(1, int(damage() * 0.4)), Vector2.ZERO)
+			elif _grab != null or _t >= 0.35:
+				_grab = null
+				_set_ai(AI.RECOVER)
+		AI.RECOVER:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t >= data.recover:
+				_set_ai(AI.CHASE)
+		_:
+			_set_ai(AI.CHASE)
+
+
+# --- Erinnerungsdieb: a quick stab steals energy, then it runs with it.
+#     Caught in time, it drops the loot. ---
+func _think_thief(delta: float, dx: float, dist: float) -> void:
+	if _carry <= 0.0:
+		_think_melee(delta, dx, dist)
+		return
+	if ai != AI.CHASE:
+		_set_ai(AI.CHASE)
+	facing = -signf(dx) if dx != 0.0 else facing
+	velocity.x = move_toward(velocity.x, facing * spd(), 1800.0 * delta)
+	# Cornered at the wall: over the pursuer and away the other way.
+	var margin: float = data.size.x * 0.5 + 30.0
+	var cornered: bool = global_position.x < arena.x + margin or global_position.x > arena.y - margin
+	if cornered and dist < 220.0 and is_on_floor() and _jump_cd <= 0.0:
+		_jump(190.0, signf(dx) * spd() * 1.6)
+	_tick -= delta
+	if _tick <= 0.0:
+		# Got away with it: the memory feeds it.
+		_carry = 0.0
+		hp = minf(max_hp, hp + max_hp * 0.3)
+		_hp_bar = 2.0
+		GameFeel.text_popup(global_position + Vector2(0, -data.size.y - 20), "+HP", Color(0.4, 1.0, 0.5))
+
+
+# --- Leerenritter: guards while it walks. Close: heavy cut. Mid range:
+#     shield rush. Far: a blade wave. Open after each of them. ---
+func _think_knight(delta: float, dx: float, dist: float) -> void:
+	match ai:
+		AI.CHASE:
+			facing = signf(dx) if dx != 0.0 else facing
+			velocity.x = move_toward(velocity.x, facing * spd() if dist > 110.0 else 0.0, 700.0 * delta)
+			_follow_vertically(dx)
+			var level: bool = absf(player.global_position.y - global_position.y) < 100.0
+			if _t > 0.7 and (level or _t > 3.0):
+				if dist < 150.0 and level:
+					_move = 0
+					_set_ai(AI.WINDUP)
+				elif dist < 430.0 and _t > 1.4 and level:
+					_move = 1
+					_set_ai(AI.WINDUP)
+				elif _t > 2.2:
+					_move = 2
+					_set_ai(AI.WINDUP)
+		AI.WINDUP:
+			velocity.x = move_toward(velocity.x, 0.0 if _move != 1 else -facing * 50.0, FRICTION * delta)
+			if _t >= data.windup:
+				match _move:
+					0:
+						velocity.x = facing * float(data.lunge)
+						Sfx.play("swing", 0.5)
+					1:
+						Sfx.play("dash", 0.6)
+					2:
+						var p = _shoot(_aim_at_player(float(data.projectile_speed), -60.0), data.projectile_speed, -60.0, "crescent")
+						p.lifetime = 1.6
+						Sfx.play("swing", 0.7)
+				_set_ai(AI.ATTACK)
+		AI.ATTACK:
+			match _move:
+				0:
+					velocity.x = move_toward(velocity.x, 0.0, FRICTION * 0.8 * delta)
+					_strike(float(data.attack_range) + 20.0)
+				1:
+					velocity.x = facing * 760.0 * (0.55 if slowed > 0.0 else 1.0)
+					if not _attack_hit and hurtbox_rect().grow(8).intersects(player.hurtbox()):
+						_attack_hit = true
+						_hit_player(damage())
+			if _t >= [0.2, 0.42, 0.15][_move]:
+				_set_ai(AI.RECOVER)
+		AI.RECOVER:
+			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
+			if _t >= data.recover:
+				_set_ai(AI.CHASE)
+		_:
+			_set_ai(AI.CHASE)
+
+
 ## Keeps enemies from stacking into one blob.
 func _separate_from_others(delta: float) -> void:
 	for other in get_tree().get_nodes_in_group("enemies"):
@@ -1069,6 +1689,38 @@ func _base_palette() -> Dictionary:
 			return {"body": Color(0.45, 0.36, 0.25), "accent": Color(1.0, 0.6, 0.2), "mask": Color(0.9, 0.85, 0.7)}
 		"wisp":
 			return {"body": Color(0.35, 0.2, 0.6), "accent": Color(0.7, 0.5, 1.0), "mask": Color(0.97, 0.95, 1.0)}
+		"duelist":
+			return {"body": Color(0.42, 0.12, 0.16), "accent": Color(0.95, 0.75, 0.35), "mask": Color(0.96, 0.92, 0.82)}
+		"banner":
+			return {"body": Color(0.16, 0.26, 0.42), "accent": Color(1.0, 0.8, 0.3), "mask": Color(0.94, 0.92, 0.86)}
+		"hooker":
+			return {"body": Color(0.18, 0.32, 0.36), "accent": Color(0.72, 0.76, 0.82), "mask": Color(0.86, 0.82, 0.7)}
+		"burrower":
+			return {"body": Color(0.62, 0.44, 0.22), "accent": Color(1.0, 0.75, 0.35), "mask": Color(0.92, 0.84, 0.66)}
+		"student":
+			return {"body": Color(0.18, 0.4, 0.3), "accent": Color(0.75, 1.0, 0.85), "mask": Color(0.95, 0.88, 0.76)}
+		"warlock":
+			return {"body": Color(0.2, 0.1, 0.36), "accent": Color(0.8, 0.45, 1.0), "mask": Color(0.92, 0.88, 1.0)}
+		"spinner":
+			return {"body": Color(0.5, 0.34, 0.22), "accent": Color(0.85, 0.9, 0.95), "mask": Color(0.96, 0.9, 0.8)}
+		"juggernaut":
+			return {"body": Color(0.2, 0.27, 0.36), "accent": Color(0.6, 0.66, 0.72), "mask": Color(0.85, 0.7, 0.55)}
+		"turret":
+			return {"body": Color(0.6, 0.44, 0.18), "accent": Color(1.0, 0.85, 0.35), "mask": Color(0.85, 0.95, 1.0)}
+		"ghost":
+			return {"body": Color(0.5, 0.62, 0.82), "accent": Color(0.75, 0.95, 1.0), "mask": Color(0.96, 0.98, 1.0)}
+		"brood", "broodling":
+			return {"body": Color(0.24, 0.08, 0.3), "accent": Color(1.0, 0.35, 0.75), "mask": Color(0.9, 0.8, 0.95)}
+		"glitch":
+			return {"body": Color(0.12, 0.14, 0.2), "accent": Color(0.3, 1.0, 0.9), "mask": Color(0.95, 0.95, 1.0)}
+		"grabber":
+			return {"body": Color(0.08, 0.2, 0.28), "accent": Color(0.35, 0.9, 0.95), "mask": Color(0.8, 0.95, 0.95)}
+		"glassbull":
+			return {"body": Color(0.55, 0.75, 0.85), "accent": Color(1.0, 0.7, 0.35), "mask": Color(0.92, 0.98, 1.0)}
+		"thief":
+			return {"body": Color(0.22, 0.24, 0.2), "accent": Color(1.0, 0.85, 0.35), "mask": Color(0.93, 0.93, 0.88)}
+		"knight":
+			return {"body": Color(0.1, 0.08, 0.16), "accent": Color(0.7, 0.3, 1.0), "mask": Color(0.75, 0.75, 0.85)}
 		"sunorb":
 			return {"body": Color(1.0, 0.75, 0.25), "accent": Color(1.0, 0.9, 0.5), "mask": Color(1.0, 1.0, 0.9)}
 		"shard":
@@ -1108,7 +1760,7 @@ func _draw() -> void:
 	if slowed > 0.0 and ai != AI.DEAD:
 		draw_arc(Vector2(0, -data.size.y * 0.5), data.size.y * 0.6, _anim * 3.0, _anim * 3.0 + 4.0, 16, Color(1.0, 0.55, 0.15, 0.6), 3.0)
 	# Ground shadow (shrinks while airborne)
-	if ai != AI.DEAD and not _is_flyer():
+	if ai != AI.DEAD and not _is_flyer() and not is_buried():
 		var sk := 1.0 if _floor() else 0.6
 		draw_set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.25))
 		draw_circle(Vector2.ZERO, data.size.x * 0.6 * sk, Color(0, 0, 0, 0.28 * alpha))
@@ -1164,7 +1816,8 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([c + d0, c - d0.orthogonal() * 0.45, c - d0 * 0.7]), mask.darkened(0.15))
 			_eye(c, accent, 3.0)
 		_:
-			_draw_grunt(f, bob, lean, body, accent, mask)
+			if not EnemyArt.draw(self, bob, lean, body, accent, mask):
+				_draw_grunt(f, bob, lean, body, accent, mask)
 	draw_set_transform(Vector2.ZERO)
 	if elite and ai != AI.DEAD:
 		var label: String = EnemyData.ELITE_AFFIXES.get(affix, "Elite")
@@ -1173,6 +1826,12 @@ func _draw() -> void:
 		draw_string_outline(font, Vector2(-w * 0.5, -data.size.y - 30), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color(0, 0, 0, 0.7))
 		draw_string(font, Vector2(-w * 0.5, -data.size.y - 30), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.85, 0.3))
 
+	# Inside a Standartenträger's aura: small golden arrows rising.
+	if _buffed > 0.0 and ai != AI.DEAD:
+		for i in 3:
+			var ph := fmod(_anim * 1.1 + i * 0.33, 1.0)
+			var ap := Vector2((i - 1) * data.size.x * 0.45, -data.size.y * (0.1 + 0.9 * ph))
+			draw_polyline(PackedVector2Array([ap + Vector2(-5, 5), ap, ap + Vector2(5, 5)]), Color(1.0, 0.8, 0.3, 0.9 * (1.0 - ph)), 2.5)
 	# Stunned: little stars circling the head
 	if stunned > 0.0 and ai != AI.DEAD:
 		for i in 3:
@@ -1526,6 +2185,8 @@ func net_state() -> Dictionary:
 		"tt": snappedf(_t, 0.01), "hp": roundf(hp), "mhp": roundf(max_hp), "su": snappedf(stunned, 0.1),
 		"sl": snappedf(slowed, 0.1), "gb": snappedf(guard_broken, 0.1), "hv": hovering,
 		"e": affix, "lm": snappedf(level_mult, 0.001), "og": is_on_floor(),
+		"an": snappedf(_aim_ang, 0.01), "bf": _buffed > 0.0, "cr": _carry > 0.0, "mv": _move,
+		"lt": snappedf(_log_t, 0.1), "lx": roundf(_log_pos.x), "ly": roundf(_log_pos.y),
 	}
 
 
@@ -1552,6 +2213,12 @@ func net_apply(d: Dictionary) -> void:
 	guard_broken = float(d.get("gb", 0.0))
 	hovering = bool(d.get("hv", false))
 	_net_floor = bool(d.get("og", true))
+	_aim_ang = float(d.get("an", 0.0))
+	_buffed = 0.5 if bool(d.get("bf", false)) else 0.0
+	_carry = 1.0 if bool(d.get("cr", false)) else 0.0
+	_move = int(d.get("mv", 0))
+	_log_t = float(d.get("lt", 0.0))
+	_log_pos = Vector2(float(d.get("lx", 0)), float(d.get("ly", 0)))
 	_net_applying = false
 
 

@@ -6,7 +6,9 @@ extends Node2D
 ## from the ground after a warning), "beam" (horizontal arena beam after a
 ## warning, jump over it), "tide" (big ground wave, use scale_k),
 ## "crescent" (sword wave), "phantom" (afterimage rushing along the ground
-## after a warning), "snare" (marked ground that slows and hurts).
+## after a warning), "snare" (marked ground that slows and hurts),
+## "hook" (chain hook: its knockback drags the target to the thrower),
+## "glass" (splinters lying on the ground), "splinter" (flying glass).
 
 var velocity := Vector2.ZERO
 var damage := 5
@@ -186,7 +188,7 @@ func net_apply(d: Dictionary) -> void:
 
 ## Sends the projectile back at enemies (used by deflect skills).
 func reflect() -> void:
-	if reflected or style in ["pillar", "beam", "tide", "fire", "phantom", "snare"]:
+	if reflected or style in ["pillar", "beam", "tide", "fire", "phantom", "snare", "glass"]:
 		return
 	if net_puppet:
 		Net.send({"t": "refl", "id": net_id})
@@ -211,7 +213,7 @@ func _rect() -> Rect2:
 	if style in ["shuriken", "anchor", "big_bang"]:
 		var r := 34.0 * scale_k
 		return Rect2(global_position - Vector2(r, r), Vector2(r, r) * 2.0)
-	if style == "fire":
+	if style == "fire" or style == "glass":
 		return Rect2(global_position + Vector2(-40, -36), Vector2(80, 36))
 	if style == "crescent":
 		return Rect2(global_position + Vector2(-20, -44) * scale_k, Vector2(40, 88) * scale_k)
@@ -306,6 +308,24 @@ func _draw() -> void:
 					var hx := -60.0 + i * 30.0
 					var hh := 26.0 + sin(_t * 9.0 + i * 1.9) * 12.0
 					draw_line(Vector2(hx, 0), Vector2(hx + sin(_t * 5.0 + i) * 6.0, -hh), Color(0.15, 0.02, 0.3, 0.9 * fade3), 6.0)
+		"hook":
+			var c := Color(0.6, 0.62, 0.68) * tint
+			var back := _origin - global_position
+			var n := int(back.length() / 16.0)
+			for i in n:
+				draw_circle(back * (float(i) / maxf(n, 1.0)), 2.5, Color(c, 0.8))
+			draw_arc(Vector2(d * 4.0, 0), 10.0, -PI * 0.5 if d > 0.0 else PI * 0.5, (PI * 0.6) if d > 0.0 else PI * 1.6, 8, c, 4.0)
+			draw_line(Vector2(-d * 8.0, 0), Vector2(d * 4.0, 0), c, 4.0)
+		"glass":
+			var fade4 := clampf(lifetime - _t, 0.0, 1.0)
+			for i in 6:
+				var x := -36.0 + i * 14.0
+				var h := 10.0 + fmod(float(i) * 7.3 + position.x * 0.13, 12.0)
+				draw_colored_polygon(PackedVector2Array([Vector2(x - 5, 0), Vector2(x + 5, 0), Vector2(x + (i % 3 - 1) * 4.0, -h)]), Color(0.75, 0.92, 1.0, 0.8 * fade4))
+			draw_line(Vector2(-40, -1), Vector2(40, -1), Color(1, 1, 1, 0.35 * fade4), 2.0)
+		"splinter":
+			var sd := velocity.normalized() if velocity != Vector2.ZERO else Vector2(d, 0)
+			draw_colored_polygon(PackedVector2Array([sd * 14.0, sd.orthogonal() * 4.0 - sd * 6.0, -sd.orthogonal() * 4.0 - sd * 6.0]), Color(0.8, 0.95, 1.0) * tint)
 		"spirit":
 			var c := Color(0.4, 1.0, 0.55) * tint
 			draw_circle(Vector2.ZERO, 14.0, Color(c, 0.25))
