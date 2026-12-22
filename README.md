@@ -16,7 +16,9 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 | Aktion | Tastatur | Touch |
 |---|---|---|
 | Laufen | A / D oder Pfeiltasten | ◀ ▶ |
-| Springen (Doppelsprung; mit Meisterung höher, mehr Luftsprünge, ab Stufe 12 halten = fliegen) | W / ↑ / Leertaste | JUMP |
+| Springen (Doppelsprung; mit Meisterung höher, mehr Luftsprünge, mehr dazu unten) | Leertaste | JUMP |
+| Von einer Plattform herunterfallen | S / ↓ | ↓ (erscheint auf Plattformen) |
+| Fliegen (ab Sprung-Stufe 12) | W / S oder ↑ / ↓ | ↑ ↓ |
 | Dash (mit i-Frames) | Shift | DASH |
 | Kombo (Schwert 3 Hiebe, Faust 4 Schläge) | J | ATK |
 | Kampfstil wechseln: Schwert / Faust | Q | STIL oben rechts |
@@ -182,7 +184,7 @@ x0,98 pro Stufe (`SkillData.energy_*`).
   **Super-Kamehameha** (x1,5, cyan, Lichtringe), ab 16 **10×-Kamehameha** (x10, blau-violett,
   Blitze). Formeln: `SkillData.kame_*`.
 - **Sprung & Flug:** jede Sprung gibt Meisterung. +4 % Sprungkraft pro Stufe (bis x2), Stufe 4 und 8
-  je ein Extra-Luftsprung, ab Stufe 12 fliegen: ↑/↓ (Pfeiltasten, am Handy eigene Tasten, die erst dann erscheinen), ohne
+  je ein Extra-Luftsprung, ab Stufe 12 fliegen: W / S oder ↑/↓ (am Handy eigene Tasten, die erst dann erscheinen), ohne
   Eingabe schwebst du, Landen beendet den Flug. Springen bleibt Springen. Im Spiel bleibt die
   Stufe-12-Belohnung bis dahin geheim, die Meisterung heißt so lange nur „Sprung“ (`SkillData.flight_*`).
 - **Schnitt und Schlag:** Schwert (und Getsuga) macht Schnittschaden, die Faust Schlagschaden.

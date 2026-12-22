@@ -198,7 +198,7 @@ func _on_prof_up(id: String, new_level: int) -> void:
 			hud.banner("ŌDAMA-RASENGAN", "Rasengan-Meisterung %d: x1,5 größer und stärker" % new_level, 4.0)
 	if id == "flight":
 		if new_level == SkillData.FLIGHT_LEVEL:
-			hud.banner("FLIEGEN", "↑ / ↓ zum Fliegen (Pfeiltasten oder neue Tasten links)", 4.0)
+			hud.banner("FLIEGEN", "Neue Tasten links: ↑ / ↓" if DisplayServer.is_touchscreen_available() else "W = hoch, S = runter", 4.0)
 		elif new_level in SkillData.FLIGHT_AIR_JUMP_LEVELS:
 			hud.banner("+1 LUFTSPRUNG", "%s Meisterung %d" % [SkillData.discipline_name(id, new_level), new_level])
 

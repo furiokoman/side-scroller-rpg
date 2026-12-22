@@ -31,7 +31,8 @@ const RIGHT_BUTTONS := [
 const LEFT_BUTTONS := [
 	["move_left", "<", 54.0, Color.WHITE, Vector2(76, -80)],
 	["move_right", ">", 54.0, Color.WHITE, Vector2(200, -80)],
-	# Flying, only once unlocked (Sprung & Flug mastery).
+	# Flying, only once unlocked (Sprung & Flug mastery). ↓ also shows up on
+	# platforms (drop through).
 	["fly_up", "↑", 38.0, Color(0.6, 0.9, 1.0), Vector2(92, -198)],
 	["fly_down", "↓", 38.0, Color(0.6, 0.9, 1.0), Vector2(184, -198)],
 ]
@@ -98,8 +99,9 @@ func _process(_delta: float) -> void:
 	for b in _left:
 		if b.action == "fly_up":
 			b.visible = can_fly or aiming   # ↑ also aims the Kamehameha
-		elif b.action.begins_with("fly_"):
-			b.visible = can_fly
+		elif b.action == "fly_down":
+			# Also drops through the platform you stand on.
+			b.visible = can_fly or player.can_drop()
 	for b in _right:
 		var a: String = b.action
 		if a == "ultimate":

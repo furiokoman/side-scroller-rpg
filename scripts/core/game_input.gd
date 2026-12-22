@@ -9,10 +9,10 @@ extends Node
 const BINDINGS := {
 	"move_left":  [KEY_A, KEY_LEFT],
 	"move_right": [KEY_D, KEY_RIGHT],
-	"jump":       [KEY_W, KEY_SPACE],
-	# Flying (once unlocked): up / down. Jump stays jump.
-	"fly_up":     [KEY_UP, KEY_I],
-	"fly_down":   [KEY_DOWN, KEY_S],
+	"jump":       [KEY_SPACE],
+	# Up / down: flying (once unlocked), up also aims skills.
+	"fly_up":     [KEY_W, KEY_UP, KEY_I],
+	"fly_down":   [KEY_S, KEY_DOWN],   # on a platform: drop through it
 	"dash":       [KEY_SHIFT],
 	"attack":     [KEY_J],
 	# One key per skill (see SkillData.SKILL_BUTTONS)
@@ -45,7 +45,7 @@ const KEY_NAMES := {
 ## every action's main key, then the alternatives (A, D, ←, →).
 func key_names(actions: Array) -> Array[String]:
 	var out: Array[String] = []
-	for i in 2:
+	for i in 3:
 		for a: String in actions:
 			if i < BINDINGS[a].size():
 				var code: int = BINDINGS[a][i]

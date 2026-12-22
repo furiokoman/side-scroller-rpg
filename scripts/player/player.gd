@@ -338,6 +338,8 @@ func _state_normal(delta: float) -> void:
 	_apply_horizontal(dir, delta)
 	_apply_gravity(delta, 0.3 if charging else 1.0)
 	if not charging:
+		if not is_clone and inp.is_action_just_pressed("fly_down"):
+			_drop_through()
 		_handle_jump()
 		_handle_flight(delta)
 
@@ -451,6 +453,10 @@ func _tick_timers(delta: float) -> void:
 		add_energy(stats.energy_regen * stat("energy_regen_mult") * delta)
 	if inp.is_action_just_pressed("jump"):
 		_jump_buffer = M.jump_buffer
+	if not _dropping.is_empty():
+		_drop_t -= delta
+		if _drop_t <= 0.0:
+			_end_drop()
 	if is_on_floor():
 		_coyote = M.coyote_time
 		_air_jumps_left = M.air_jumps + (1 if skills and skills.has_mode("gear") else 0) \
@@ -496,6 +502,59 @@ func _handle_jump() -> void:
 	# Releasing jump early = shorter jump.
 	if inp.is_action_just_released("jump") and velocity.y < 0.0:
 		velocity.y *= M.jump_cut
+
+
+## One-way platforms the player stands on; empty on solid ground.
+func _platforms_below() -> Array[Node]:
+	var found: Array[Node] = []
+	if not is_on_floor():
+		return found
+	for i in 4:   # may stand on the seam of several
+		var hit := move_and_collide(Vector2(0, 4), true)
+		if hit == null:
+			break
+		var shape := hit.get_collider_shape() as CollisionShape2D
+		var body := hit.get_collider() as PhysicsBody2D
+		if shape == null or body == null or not shape.one_way_collision:
+			for b in found:
+				remove_collision_exception_with(b)
+			return []
+		add_collision_exception_with(body)   # look past it for the next one
+		found.append(body)
+	for b in found:
+		remove_collision_exception_with(b)
+	return found
+
+
+## For the touch ↓ button, which shows up on platforms.
+func can_drop() -> bool:
+	return state == State.NORMAL and not _platforms_below().is_empty()
+
+
+## S / ↓ on a one-way platform: fall through it.
+const DROP_TIME := 0.25
+var _dropping: Array[Node] = []
+var _drop_t := 0.0
+
+
+func _drop_through() -> void:
+	var below := _platforms_below()
+	if below.is_empty():
+		return
+	_end_drop()
+	_dropping = below
+	_drop_t = DROP_TIME
+	for b in _dropping:
+		add_collision_exception_with(b)
+	_coyote = 0.0
+	velocity.y = maxf(velocity.y, 120.0)
+
+
+func _end_drop() -> void:
+	for b in _dropping:
+		if is_instance_valid(b):
+			remove_collision_exception_with(b)
+	_dropping.clear()
 
 
 ## Flight (Sprung & Flug mastery >= FLIGHT_LEVEL): up / down (fly_up,
