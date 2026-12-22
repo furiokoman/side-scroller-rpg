@@ -104,6 +104,7 @@ scripts/world/             Stage-Geometrie, Wellen-Director (Arena-Lock), Parall
 assets/music/              Soundtrack als OGG-Loops (erzeugt von tools/music/generate_music.py)
 assets/fonts/              Symbol-Schrift (Pfeile, Haken) und chinesische Schrift, weil die Web-Version keine Systemschriften hat (chinesisch: tools/fonts/make_chinese_font.py)
 locale/                    Übersetzungen: Englisch, Spanisch, Portugiesisch (Brasilien), Chinesisch (vereinfacht)
+tools/trailer/             Filmt die Szenen des Steam-Trailers im Spiel und schneidet ihn (make_trailer.py)
 tests/                     Automatischer Test, der das ganze Spiel einmal durchspielt
 .github/workflows/         Test, Web-Export + Deploy auf GitHub Pages, Android-APK
 ```
