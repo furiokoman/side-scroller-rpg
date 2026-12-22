@@ -1,5 +1,5 @@
 extends Node2D
-## Runs the stage from EnemyData.STAGE: when the player walks past a wave
+## Runs the stage from StageData.layout: when the player walks past a wave
 ## point, the arena locks (walls + camera), enemies spawn from the sides,
 ## and the arena opens again once all of them are dead. After the last wave
 ## the boss arena starts with a warning.
@@ -35,7 +35,7 @@ var _layout: Dictionary
 
 
 func _ready() -> void:
-	_layout = EnemyData.layout(GameState.stage)
+	_layout = StageData.layout(GameState.stage)
 
 
 func _physics_process(delta: float) -> void:

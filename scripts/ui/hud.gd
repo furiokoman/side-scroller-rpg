@@ -208,7 +208,7 @@ func _on_draw() -> void:
 				_text(pp + Vector2(0, -136), "x%.1f" % sk.charge_power(), 16, col, true, 4)
 
 	# --- Stage label (top center) ---
-	_text(Vector2(vp.x * 0.5, 28), "STAGE %d  ·  %s" % [GameState.stage, EnemyData.stage_title(GameState.stage)], 18, Color(1, 1, 1, 0.7), true, 4)
+	_text(Vector2(vp.x * 0.5, 28), "STAGE %d  ·  %s" % [GameState.stage, StageData.stage_title(GameState.stage)], 18, Color(1, 1, 1, 0.7), true, 4)
 	if Net.in_room():
 		var col := Color(0.5, 1.0, 0.6, 0.8) if Net.is_coop() else Color(1.0, 0.85, 0.4, 0.8)
 		_text(Vector2(vp.x * 0.5, 92 if is_instance_valid(boss) else 50), Net.status_text(), 14, col, true, 3)

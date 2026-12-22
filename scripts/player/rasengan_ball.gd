@@ -38,7 +38,7 @@ var _ever: Array = []       # everyone it pushed (for the end effects)
 var _done := false
 var _next_element := 0      # whose damage type the next tick uses
 var _grind := 0.0           # > 0 while grinding a target (draw)
-var _color := SkillData.RAS_COLOR
+var _color := MasteryData.RAS_COLOR
 
 
 func _ready() -> void:

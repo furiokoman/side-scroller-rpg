@@ -36,7 +36,7 @@ var cooldowns := {}
 var cooldown_max := {}
 var charge_t := -1.0          # >= 0 while charging a beam (real seconds)
 var charge_skill := ""        # "kamehameha"
-## Charge in "mastery seconds": real time x SkillData.kame_charge_rate.
+## Charge in "mastery seconds": real time x MasteryData.kame_charge_rate.
 var charge_amount := 0.0
 ## Kamehameha aim (elevation, radians): 0 = forward, PI/4 = diagonally up,
 ## PI/2 = straight up, negative = the same downwards. Up / down held =
@@ -102,7 +102,7 @@ func mode_bonus(key: String) -> float:
 func ssj_bonus(key: String) -> float:
 	if ssj_stage <= 0 or not has_mode("super_saiyan"):
 		return 0.0
-	return float(SkillData.SSJ_STAGES[ssj_stage - 1].stats.get(key, 0.0))
+	return float(MasteryData.SSJ_STAGES[ssj_stage - 1].stats.get(key, 0.0))
 
 
 func powering_up() -> bool:

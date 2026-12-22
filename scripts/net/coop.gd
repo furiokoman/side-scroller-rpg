@@ -462,9 +462,9 @@ func _on_fx(m: Dictionary) -> void:
 			var rb := RasenganBall.new()   # player = null: drawn only
 			rb.position = pos
 			rb.dir = Vector2(float(m.get("dx", 1.0)), float(m.get("dy", 0.0)))
-			rb.speed = float(m.get("sp", SkillData.RAS_SPEED))
-			rb.range_px = float(m.get("rg", SkillData.RAS_RANGE))
-			rb.radius = float(m.get("r", SkillData.RAS_RADIUS))
+			rb.speed = float(m.get("sp", MasteryData.RAS_SPEED))
+			rb.range_px = float(m.get("rg", MasteryData.RAS_RANGE))
+			rb.radius = float(m.get("r", MasteryData.RAS_RADIUS))
 			rb.tier = int(m.get("tr", 0))
 			for e in m.get("el", []):
 				if SkillData.RAS_ELEMENTS.has(String(e)):

@@ -164,14 +164,14 @@ func _move() -> Dictionary:
 func fist_reach() -> float:
 	if puppet:
 		return puppet_fist_reach
-	return SkillData.fist_reach(GameState.prof_level("fist"))
+	return MasteryData.fist_reach(GameState.prof_level("fist"))
 
 
 ## Swing speed: build and mode, plus Schwertkampf mastery for the sword.
 func attack_speed() -> float:
 	if puppet:
 		return puppet_attack_speed
-	var bonus := 0.0 if is_fist() else SkillData.sword_speed_bonus(GameState.prof_level("sword"))
+	var bonus := 0.0 if is_fist() else MasteryData.sword_speed_bonus(GameState.prof_level("sword"))
 	if is_fist() and GameState.has_perk("fist", "gatling"):
 		bonus += 0.3
 	return stat("attack_speed") + bonus
@@ -490,7 +490,7 @@ func _tick_timers(delta: float) -> void:
 	if is_on_floor():
 		_coyote = M.coyote_time
 		_air_jumps_left = M.air_jumps + (1 if skills and skills.has_mode("gear") else 0) \
-			+ SkillData.flight_air_jumps(GameState.prof_level("flight"))
+			+ MasteryData.flight_air_jumps(GameState.prof_level("flight"))
 		_air_dashes = 0
 
 
@@ -526,11 +526,11 @@ func _handle_jump() -> void:
 	if _jump_buffer > 0.0:
 		if _coyote > 0.0:
 			_do_jump(1.0)
-			train("flight", SkillData.FLIGHT_XP_JUMP)
+			train("flight", MasteryData.FLIGHT_XP_JUMP)
 		elif _air_jumps_left > 0:
 			_air_jumps_left -= 1
 			_do_jump(0.9)
-			train("flight", SkillData.FLIGHT_XP_AIR_JUMP)
+			train("flight", MasteryData.FLIGHT_XP_AIR_JUMP)
 	# Releasing jump early = shorter jump.
 	if inp.is_action_just_released("jump") and velocity.y < 0.0:
 		velocity.y *= M.jump_cut
@@ -620,7 +620,7 @@ var _flight_xp := 0.0
 
 func _handle_flight(delta: float) -> void:
 	var lvl := GameState.prof_level("flight")
-	if lvl < SkillData.FLIGHT_LEVEL:
+	if lvl < MasteryData.FLIGHT_LEVEL:
 		flying = false
 		return
 	var v_axis: float = inp.get_axis("fly_up", "fly_down")
@@ -632,7 +632,7 @@ func _handle_flight(delta: float) -> void:
 		flying = false
 	if not flying:
 		return
-	var speed := SkillData.flight_speed(lvl) * (1.5 if GameState.has_perk("flight", "master") else 1.0)
+	var speed := MasteryData.flight_speed(lvl) * (1.5 if GameState.has_perk("flight", "master") else 1.0)
 	velocity.y = move_toward(velocity.y, v_axis * speed * (1.4 if v_axis > 0.0 else 1.0), 2600.0 * delta)
 	if global_position.y <= FLIGHT_CEILING and velocity.y < 0.0:
 		global_position.y = FLIGHT_CEILING
@@ -646,7 +646,7 @@ func _handle_flight(delta: float) -> void:
 
 func _do_jump(strength: float) -> void:
 	flying = false
-	velocity.y = M.jump_velocity * strength * SkillData.flight_jump_mult(GameState.prof_level("flight"))
+	velocity.y = M.jump_velocity * strength * MasteryData.flight_jump_mult(GameState.prof_level("flight"))
 	_jump_buffer = 0.0
 	_coyote = 0.0
 	_squash = Vector2(0.75, 1.3)
@@ -778,7 +778,7 @@ func _check_hits(move: Dictionary) -> void:
 		var dmg: int = deal_damage(target, base_dmg, Vector2(kb.x * push_dir, kb.y), "melee", finisher, "blunt" if is_fist() else "cut")
 		if dmg <= 0:
 			continue
-		train(GameState.style, SkillData.PROF_XP_HIT)
+		train(GameState.style, MasteryData.PROF_XP_HIT)
 		skills.on_melee_hit(target, finisher, dmg, _hit_this_swing.size() == 1)
 		# Game feel: freeze, shake, spark.
 		GameFeel.hitstop(float(move.hitstop))
@@ -803,7 +803,7 @@ func deal_damage(target: Node, base: float, knockback: Vector2, source := "melee
 	# The squad shares one hit's worth of XP, so eight clones don't train
 	# eight times as fast as one.
 	if n > 0 and is_instance_valid(clone_owner) and randf() < 1.0 / maxf(1.0, clone_owner.clones.size()):
-		GameState.add_prof("clones", SkillData.CLONE_XP_HIT)
+		GameState.add_prof("clones", MasteryData.CLONE_XP_HIT)
 	return n
 
 

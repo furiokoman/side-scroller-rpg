@@ -40,7 +40,7 @@ func _ready() -> void:
 	hud.player = player
 	director.player = player
 	director.camera = camera
-	var lay: Dictionary = EnemyData.layout(GameState.stage)
+	var lay: Dictionary = StageData.layout(GameState.stage)
 	MapGen.current = lay
 	camera.limit_right = int(lay.length) + 40
 	# Players start on the map's first piece of ground, at its height.
@@ -132,7 +132,7 @@ func _on_start_pressed() -> void:
 
 ## Chapter card at the start of a stage (same for everyone in co-op).
 func _story_intro() -> void:
-	hud.story(EnemyData.chapter_title(GameState.stage), EnemyData.story_intro(GameState.stage) + ["Lauf nach rechts →"], 9.0)
+	hud.story(StageData.chapter_title(GameState.stage), StageData.story_intro(GameState.stage) + ["Lauf nach rechts →"], 9.0)
 
 
 ## Erinnerungssplitter from a Leerenkristall: [source, line]. Only the
@@ -177,7 +177,7 @@ func _set_mode(m: GameMode) -> void:
 func _on_prof_up(id: String, new_level: int) -> void:
 	if not is_instance_valid(player):
 		return
-	GameFeel.text_popup(player.global_position + Vector2(0, -135), "%s  Meisterung %d" % [SkillData.discipline_name(id, new_level), new_level], Color(0.6, 0.9, 1.0))
+	GameFeel.text_popup(player.global_position + Vector2(0, -135), "%s  Meisterung %d" % [MasteryData.discipline_name(id, new_level), new_level], Color(0.6, 0.9, 1.0))
 	Sfx.play("pick", 1.6)
 	for u: Dictionary in SkillData.UPGRADES:
 		var req: Dictionary = u.get("prof", {})
@@ -190,18 +190,18 @@ func _on_prof_up(id: String, new_level: int) -> void:
 		var skill: Dictionary = SkillData.SKILLS[b[1]]
 		if skill.get("unlock", {}).get(id, -1) == new_level and GameState.has_skill(b[1]):
 			var how := "neue Taste rechts" if DisplayServer.is_touchscreen_available() else "Taste %s" % SkillData.key_label(b[0])
-			hud.banner(String(skill.name).to_upper(), "%s Stufe %d: freigeschaltet, %s" % [SkillData.discipline_name(id, new_level), new_level, how], 4.0)
+			hud.banner(String(skill.name).to_upper(), "%s Stufe %d: freigeschaltet, %s" % [MasteryData.discipline_name(id, new_level), new_level, how], 4.0)
 	# Abilities and forms of the mastery itself.
 	var unlocks: Array = MasteryData.PERKS.get(id, []).duplicate()
 	if id == "clones":
-		unlocks = MasteryData.unlocks(id, GameState.prof_level("flight") >= SkillData.FLIGHT_LEVEL)
+		unlocks = MasteryData.unlocks(id, GameState.prof_level("flight") >= MasteryData.FLIGHT_LEVEL)
 	for m: Dictionary in unlocks:
 		if int(m.lvl) != new_level:
 			continue
 		var text: String = m.desc
-		if id == "flight" and new_level == SkillData.FLIGHT_LEVEL:
+		if id == "flight" and new_level == MasteryData.FLIGHT_LEVEL:
 			text = "Neue Tasten links: ↑ / ↓" if DisplayServer.is_touchscreen_available() else "W = hoch, S = runter"
-		hud.banner(String(m.name).to_upper(), "%s Stufe %d: %s" % [SkillData.discipline_name(id, new_level), new_level, text], 4.0)
+		hud.banner(String(m.name).to_upper(), "%s Stufe %d: %s" % [MasteryData.discipline_name(id, new_level), new_level, text], 4.0)
 
 
 func _on_hit_landed(_target: Node, damage: int, crit: bool) -> void:
@@ -220,7 +220,7 @@ func _on_enemy_killed(e: Enemy) -> void:
 
 
 func _on_wave_started(index: int, total: int) -> void:
-	var line := EnemyData.wave_line(GameState.stage, index - 1, total)
+	var line := StageData.wave_line(GameState.stage, index - 1, total)
 	hud.banner("WELLE %d / %d" % [index, total], line, 3.0)
 	coop.host_event({"t": "banner", "a": "WELLE %d / %d" % [index, total], "b": line})
 
@@ -248,7 +248,7 @@ func _on_boss_warning() -> void:
 func _on_boss_spawned(boss: Enemy) -> void:
 	_set_mode(GameMode.PLAYING)
 	hud.boss = boss
-	hud.banner(boss.display_name.to_upper(), boss.title + "  ·  " + EnemyData.boss_line(GameState.stage), 4.0)
+	hud.banner(boss.display_name.to_upper(), boss.title + "  ·  " + StageData.boss_line(GameState.stage), 4.0)
 	hud.boss_hint(String(boss.bars[0].get("hint", "")))
 	boss.bar_changed.connect(func(i: int) -> void:
 		var bar: Dictionary = boss.bars[i]
@@ -270,7 +270,7 @@ func _on_boss_defeated() -> void:
 	Engine.time_scale = 1.0
 	Sfx.play("victory", 1.0)
 	get_tree().call_group("watchfire", "light")
-	var story := EnemyData.victory_line(GameState.stage)
+	var story := StageData.victory_line(GameState.stage)
 	var sub := story + "  ·  Level %d  ·  %d Gegner besiegt" % [GameState.level, GameState.kills]
 	if Net.is_guest():
 		# One line, no wrapping: the story line and the hint have to fit.
@@ -302,7 +302,7 @@ func _show_game_over() -> void:
 		buttons.append(["pick_next", "▶" + _key("D"), Color(0.6, 0.8, 1.0), 90.0])
 	else:
 		buttons.append(["pick_go", "Neuer Run" + _key("J"), Color(0.4, 1.0, 0.6)])
-	hud.overlay(_game_over_title, "Stage %d erreicht  ·  Level %d und Skillbaum bleiben  ·  Start: %s" % [GameState.best_stage, GameState.level, EnemyData.stage_title(_pick_stage)], buttons)
+	hud.overlay(_game_over_title, "Stage %d erreicht  ·  Level %d und Skillbaum bleiben  ·  Start: %s" % [GameState.best_stage, GameState.level, StageData.stage_title(_pick_stage)], buttons)
 
 
 func _pick(delta_stage: int) -> void:

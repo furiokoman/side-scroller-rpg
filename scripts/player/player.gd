@@ -162,7 +162,7 @@ func _draw() -> void:
 	# Head + spiky hair
 	var head := Vector2(lean, -76)
 	draw_circle(head, 11.0, skin)
-	var spike: float = SkillData.SSJ_STAGES[ssj - 1].spike if ssj > 0 else 1.0
+	var spike: float = MasteryData.SSJ_STAGES[ssj - 1].spike if ssj > 0 else 1.0
 	var hair_pts := PackedVector2Array()
 	for p: Vector2 in [Vector2(-13, 2), Vector2(-16, -12), Vector2(-6, -12), Vector2(-2, -22),
 			Vector2(4, -13), Vector2(13, -16), Vector2(12, -4), Vector2(0, -7)]:
@@ -239,7 +239,7 @@ func _draw() -> void:
 ## transforming it flares into a pillar of light.
 func _draw_ssj_aura(stage: int, lvl: int, powering: bool) -> void:
 	var gold := Color(1.0, 0.85, 0.2) if stage < 4 else Color(0.25, 0.65, 1.0)
-	var aura := SkillData.ssj_aura_scale(lvl) * float(SkillData.SSJ_STAGES[maxi(stage, 1) - 1].aura)
+	var aura := MasteryData.ssj_aura_scale(lvl) * float(MasteryData.SSJ_STAGES[maxi(stage, 1) - 1].aura)
 	if powering:
 		aura *= 1.25 + 0.15 * sin(_anim * 30.0)
 		# Light pillar
@@ -265,11 +265,11 @@ func _draw_ssj_aura(stage: int, lvl: int, powering: bool) -> void:
 ## Blue-white lightning around the body: from SSJ2 on always, and more
 ## and bigger sparks with mastery.
 func _draw_ssj_sparks(stage: int, lvl: int) -> void:
-	var rate := SkillData.ssj_spark_rate(lvl) * (1.0 + 0.8 * (stage - 1))
-	var size := SkillData.ssj_spark_size(lvl) * (1.0 + 0.2 * (stage - 1))
+	var rate := MasteryData.ssj_spark_rate(lvl) * (1.0 + 0.8 * (stage - 1))
+	var size := MasteryData.ssj_spark_size(lvl) * (1.0 + 0.2 * (stage - 1))
 	# Expected sparks this frame (redrawn every physics frame, ~60/s).
 	var n := int(rate / 20.0) + (1 if randf() < fmod(rate / 20.0, 1.0) else 0)
-	var spread := 30.0 * SkillData.ssj_aura_scale(lvl)
+	var spread := 30.0 * MasteryData.ssj_aura_scale(lvl)
 	for i in n:
 		var a := Vector2(randf_range(-spread, spread), randf_range(-100, -10))
 		var pts := PackedVector2Array([a])
@@ -286,7 +286,7 @@ func _draw_charge(f: float) -> void:
 	if skills == null or skills.charge_t < 0.0:
 		return
 	var pw: float = skills.charge_power()
-	var r := SkillData.kame_ball_radius(pw)
+	var r := MasteryData.kame_ball_radius(pw)
 	var elev: float = puppet_aim if puppet else skills.aim
 	var dirv: Vector2 = skills.aim_dir(f, elev)
 	# The ball touches the hands and grows away from the player.
@@ -298,7 +298,7 @@ func _draw_charge(f: float) -> void:
 			draw_line(p0, p0 + dirv * 22.0, Color(0.6, 0.9, 1.0, 0.5 - i * 0.07), 3.0)
 	# Super / 10× Kamehameha: own colors and a bigger halo.
 	var tier: int = puppet_kame_tier if puppet else skills.kame_tier()
-	var cols: Array = SkillData.kame_colors(tier)
+	var cols: Array = MasteryData.kame_colors(tier)
 	var col: Color = cols[0]
 	var flick := 1.0 + 0.08 * sin(_anim * 40.0)
 	draw_circle(pos, r * (1.6 + 0.5 * tier) * flick, Color(col, 0.18))

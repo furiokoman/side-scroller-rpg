@@ -4,7 +4,7 @@ extends "res://scripts/player/skills_evolution.gd"
 
 ## Strength of the current charge: 0.35 at the start, 1.0 after one
 ## second, then keeps growing (+0.65 per second, no limit). Mastery makes
-## the seconds count faster (SkillData.kame_charge_rate).
+## the seconds count faster (MasteryData.kame_charge_rate).
 func charge_power() -> float:
 	if charge_t < 0.0:
 		return 0.0
@@ -13,13 +13,13 @@ func charge_power() -> float:
 
 ## Kamehameha stage from mastery: 0 normal, 1 Super, 2 10×, 3 divine.
 func kame_tier() -> int:
-	return SkillData.kame_tier(GameState.prof_level("kamehameha"))
+	return MasteryData.kame_tier(GameState.prof_level("kamehameha"))
 
 
 ## Kamehameha costs, already reduced by its mastery and by Energieniveau
 ## (so they go to _pay_amount with reduced = true).
 func _kame_cost(key: String) -> float:
-	return float(SkillData.SKILLS["kamehameha"][key]) * SkillData.kame_cost_mult(GameState.prof_level("kamehameha")) * GameState.energy_cost_mult()
+	return float(SkillData.SKILLS["kamehameha"][key]) * MasteryData.kame_cost_mult(GameState.prof_level("kamehameha")) * GameState.energy_cost_mult()
 
 
 func _can_afford_beam() -> bool:
@@ -65,7 +65,7 @@ func _start_beam(power: float) -> void:
 	_beam_left = float(s.short_beam)
 	_beam_power = power
 	_beam_tier = kame_tier()
-	_beam_mult = GameState.prof_mult("kamehameha") * float(SkillData.KAME_TIER_DAMAGE[_beam_tier])
+	_beam_mult = GameState.prof_mult("kamehameha") * float(MasteryData.KAME_TIER_DAMAGE[_beam_tier])
 	_beam_tick = BEAM_TICK
 	_beam_net = 0.0
 	_beam_hum = 0.3
@@ -74,10 +74,10 @@ func _start_beam(power: float) -> void:
 	player.state = player.State.NORMAL
 	var f: float = player.facing
 	aim = read_aim()
-	var length := SkillData.kame_length(_beam_tier, power)
-	var height := SkillData.kame_thickness(power)
+	var length := MasteryData.kame_length(_beam_tier, power)
+	var height := MasteryData.kame_thickness(power)
 	var origin := _beam_origin(f, aim)
-	player.train("kamehameha", SkillData.PROF_XP_SKILL + int(power))
+	player.train("kamehameha", MasteryData.PROF_XP_SKILL + int(power))
 	# Ignition: one heavy hit, then damage over time while it lasts.
 	var burst := float(s.beam_burst) * power * _beam_mult
 	_beam_hits(origin, f, aim, length, height, burst, 400.0)
@@ -92,7 +92,7 @@ func _start_beam(power: float) -> void:
 		_update_beam_fx(_beam_fx_back, back, -f, -aim, length, height)
 		_send_beam(back, -f, -aim, length, height, true)
 	if GameState.has_perk("kamehameha", "blast"):
-		explode(player.global_position + Vector2(0, -44), 170.0, 15.0 * GameState.prof_mult("kamehameha"), SkillData.kame_colors(_beam_tier)[0], 800.0, true)
+		explode(player.global_position + Vector2(0, -44), 170.0, 15.0 * GameState.prof_mult("kamehameha"), MasteryData.kame_colors(_beam_tier)[0], 800.0, true)
 	# Bigger charge = deeper, heavier sound and more shake.
 	Sfx.play("beam", clampf(1.25 - 0.12 * power, 0.45, 1.25))
 	if power >= 2.0 or _beam_tier >= 2:
@@ -123,7 +123,7 @@ func _tick_beam(delta: float, can_act: bool) -> void:
 				_end_beam()
 				return
 			# Longer charged beams burn energy faster.
-			var drain := (float(s.drain_base) + float(s.drain_per_power) * _beam_power) * SkillData.kame_cost_mult(GameState.prof_level("kamehameha")) * GameState.energy_cost_mult()
+			var drain := (float(s.drain_base) + float(s.drain_per_power) * _beam_power) * MasteryData.kame_cost_mult(GameState.prof_level("kamehameha")) * GameState.energy_cost_mult()
 			var used := minf(drain * delta, player.energy)
 			player.energy -= used
 			if not player.is_clone:
@@ -139,8 +139,8 @@ func _tick_beam(delta: float, can_act: bool) -> void:
 			return
 	var f: float = player.facing
 	aim = read_aim()
-	var length := SkillData.kame_length(_beam_tier, _beam_power)
-	var height := SkillData.kame_thickness(_beam_power)
+	var length := MasteryData.kame_length(_beam_tier, _beam_power)
+	var height := MasteryData.kame_thickness(_beam_power)
 	var origin := _beam_origin(f, aim)
 	_update_beam_fx(_beam_fx, origin, f, aim, length, height)
 	var twin := is_instance_valid(_beam_fx_back)
@@ -193,7 +193,7 @@ func _end_beam() -> void:
 
 
 func _new_beam_fx() -> Node2D:
-	var cols: Array = SkillData.kame_colors(_beam_tier)
+	var cols: Array = MasteryData.kame_colors(_beam_tier)
 	var fx := BeamFx.new()
 	fx.hold = true
 	fx.set_meta("shooter", player.get_instance_id())
@@ -216,7 +216,7 @@ func _update_beam_fx(fx: Node2D, origin: Vector2, f: float, a: float, length: fl
 
 ## Partner sees the beam: a short-lived copy, refreshed while it lasts.
 func _send_beam(origin: Vector2, f: float, a: float, length: float, height: float, quiet: bool) -> void:
-	var cols: Array = SkillData.kame_colors(_beam_tier)
+	var cols: Array = MasteryData.kame_colors(_beam_tier)
 	_send_fx({"k": "beam", "x": roundf(origin.x), "y": roundf(origin.y), "f": f, "len": roundf(length), "h": roundf(height),
 		"c": (cols[0] as Color).to_html(false), "cc": (cols[1] as Color).to_html(false), "a": snappedf(a, 0.01),
 		"t": _beam_tier, "l": 0.2 if quiet else BeamFx.LIFE, "q": quiet})

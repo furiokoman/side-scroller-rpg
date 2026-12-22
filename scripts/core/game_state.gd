@@ -255,8 +255,8 @@ func compute_stats() -> Dictionary:
 			s[key] = s.get(key, 0.0) + float(u.stats[key]) * int(build[id])
 	for key: String in SkillData.MASTERY_STATS:
 		s[key] = s.get(key, 0.0) + float(SkillData.MASTERY_STATS[key]) * mastery
-	s.max_energy += SkillData.energy_max_bonus(prof_level("energy_mastery"))
-	s.energy_regen_mult += SkillData.energy_regen_bonus(prof_level("energy_mastery"))
+	s.max_energy += MasteryData.energy_max_bonus(prof_level("energy_mastery"))
+	s.energy_regen_mult += MasteryData.energy_regen_bonus(prof_level("energy_mastery"))
 	s.dodge = minf(s.dodge, 0.5)
 	return s
 
@@ -265,16 +265,16 @@ func compute_stats() -> Dictionary:
 # Proficiency
 # ---------------------------------------------------------------------------
 
-## Level from the stored XP (curve: SkillData.prof_xp_for).
+## Level from the stored XP (curve: MasteryData.prof_xp_for).
 func prof_level(id: String) -> int:
-	return SkillData.prof_level_at(int(prof.get(id, 0)))
+	return MasteryData.prof_level_at(int(prof.get(id, 0)))
 
 
 ## 0..1 progress to the next level.
 func prof_progress(id: String) -> float:
 	var x := int(prof.get(id, 0))
-	var lvl := SkillData.prof_level_at(x)
-	return float(x - SkillData.prof_xp_total(lvl)) / float(SkillData.prof_xp_for(lvl))
+	var lvl := MasteryData.prof_level_at(x)
+	return float(x - MasteryData.prof_xp_total(lvl)) / float(MasteryData.prof_xp_for(lvl))
 
 
 ## Has the mastery of `id` unlocked this ability (MasteryData.PERKS)?
@@ -284,12 +284,12 @@ func has_perk(id: String, key: String) -> bool:
 
 
 func prof_mult(id: String) -> float:
-	return 1.0 + SkillData.PROF_DAMAGE_PER_LEVEL * prof_level(id)
+	return 1.0 + MasteryData.PROF_DAMAGE_PER_LEVEL * prof_level(id)
 
 
 func add_prof(id: String, amount: int) -> void:
 	var before := prof_level(id)
-	var gain := amount * SkillData.PROF_XP_GAIN + float(_prof_carry.get(id, 0.0))
+	var gain := amount * MasteryData.PROF_XP_GAIN + float(_prof_carry.get(id, 0.0))
 	_prof_carry[id] = gain - floorf(gain)
 	prof[id] = int(prof.get(id, 0)) + int(gain)
 	var after := prof_level(id)
@@ -314,15 +314,15 @@ func disciplines() -> Array:
 ## Energy was spent (skills, beams): trains Energieniveau.
 func spend_energy(amount: float) -> void:
 	_energy_spent += amount
-	if _energy_spent >= SkillData.ENERGY_PER_XP:
-		var n := int(_energy_spent / SkillData.ENERGY_PER_XP)
-		_energy_spent -= n * SkillData.ENERGY_PER_XP
+	if _energy_spent >= MasteryData.ENERGY_PER_XP:
+		var n := int(_energy_spent / MasteryData.ENERGY_PER_XP)
+		_energy_spent -= n * MasteryData.ENERGY_PER_XP
 		add_prof("energy_mastery", n)
 
 
 ## Energy cost multiplier from Energieniveau.
 func energy_cost_mult() -> float:
-	return SkillData.energy_cost_mult(prof_level("energy_mastery"))
+	return MasteryData.energy_cost_mult(prof_level("energy_mastery"))
 
 
 # ---------------------------------------------------------------------------
@@ -524,13 +524,13 @@ func load_progress() -> void:
 		prof.erase("aura_burst")
 	if int(cfg.get_value("meta", "version", 1)) < 2:
 		for id: String in prof:
-			prof[id] = SkillData.prof_xp_from_v1(int(prof[id]))
+			prof[id] = MasteryData.prof_xp_from_v1(int(prof[id]))
 	# Update: clones left the tree and come with the Energieniveau. Whoever had
 	# learned them keeps them: lift the mastery to the unlock level if needed.
 	if int(saved.get("clones", 0)) > 0:
 		var clone_req: Dictionary = SkillData.SKILLS["clones"].unlock
 		for d: String in clone_req:
-			prof[d] = maxi(int(prof.get(d, 0)), SkillData.prof_xp_total(int(clone_req[d])))
+			prof[d] = maxi(int(prof.get(d, 0)), MasteryData.prof_xp_total(int(clone_req[d])))
 	style = String(cfg.get_value("progress", "style", "sword"))
 	if not SkillData.STYLES.has(style):
 		style = "sword"
