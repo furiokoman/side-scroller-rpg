@@ -4720,3 +4720,79 @@ msgstr "挑战"
 #: scripts/ui/menu_layer.gd
 msgid "  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d"
 msgstr "  ·  等级%d  ·  第%d局  ·  最高：第%d关"
+
+#: scripts/core/crash_log.gd
+msgid "Spiel abgestürzt"
+msgstr "游戏崩溃"
+
+#: scripts/core/crash_log.gd
+msgid "Fehler im Spiel"
+msgstr "游戏错误"
+
+#: scripts/core/crash_log.gd
+msgid " · %d-mal"
+msgstr " · %d 次"
+
+#: scripts/core/crash_log.gd
+msgid "Stelle"
+msgstr "位置"
+
+#: scripts/core/crash_log.gd
+msgid "Spielstand"
+msgstr "游戏状态"
+
+#: scripts/core/crash_log.gd
+msgid "Gerät"
+msgstr "设备"
+
+#: scripts/core/crash_log.gd
+msgid "Davor:"
+msgstr "此前："
+
+#: scripts/core/crash_log.gd
+msgid "Ein Fehler wurde gespeichert (Pause, dann Fehlerberichte)"
+msgstr "已保存一个错误（暂停后查看错误报告）"
+
+#: scripts/core/crash_log.gd
+msgid "Das Spiel ist abgestürzt. Dein zuletzt gespeicherter Fortschritt bleibt erhalten."
+msgstr "游戏已崩溃。你上次保存的进度不会丢失。"
+
+#: scripts/core/crash_log.gd
+msgid "Neu laden"
+msgstr "重新加载"
+
+#: scripts/core/crash_log.gd
+msgid "Das Spiel wurde beim letzten Mal unerwartet beendet."
+msgstr "上次游戏意外结束。"
+
+#: scripts/ui/menu_layer.gd
+msgid "Neuer Fehlerbericht: ansehen"
+msgstr "新的错误报告：查看"
+
+#: scripts/ui/menu_layer.gd
+msgid "Fehlerberichte (%d)"
+msgstr "错误报告 (%d)"
+
+#: scripts/ui/menu_layer.gd
+msgid "FEHLERBERICHTE"
+msgstr "错误报告"
+
+#: scripts/ui/menu_layer.gd
+msgid "Nur auf diesem Gerät gespeichert. Es wird nichts verschickt."
+msgstr "仅保存在此设备上，不会发送任何内容。"
+
+#: scripts/ui/menu_layer.gd
+msgid "Keine Fehlerberichte"
+msgstr "没有错误报告"
+
+#: scripts/ui/menu_layer.gd
+msgid "Kopiert ✓"
+msgstr "已复制 ✓"
+
+#: scripts/ui/menu_layer.gd
+msgid "Kopieren"
+msgstr "复制"
+
+#: scripts/ui/menu_layer.gd
+msgid "Löschen"
+msgstr "删除"

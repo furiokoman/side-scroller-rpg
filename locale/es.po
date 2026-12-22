@@ -4720,3 +4720,79 @@ msgstr "Desafíos"
 #: scripts/ui/menu_layer.gd
 msgid "  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d"
 msgstr "  ·  Nivel %d  ·  Partida %d  ·  Récord: Etapa %d"
+
+#: scripts/core/crash_log.gd
+msgid "Spiel abgestürzt"
+msgstr "El juego se cerró"
+
+#: scripts/core/crash_log.gd
+msgid "Fehler im Spiel"
+msgstr "Error en el juego"
+
+#: scripts/core/crash_log.gd
+msgid " · %d-mal"
+msgstr " · %d veces"
+
+#: scripts/core/crash_log.gd
+msgid "Stelle"
+msgstr "Lugar"
+
+#: scripts/core/crash_log.gd
+msgid "Spielstand"
+msgstr "Estado del juego"
+
+#: scripts/core/crash_log.gd
+msgid "Gerät"
+msgstr "Dispositivo"
+
+#: scripts/core/crash_log.gd
+msgid "Davor:"
+msgstr "Antes:"
+
+#: scripts/core/crash_log.gd
+msgid "Ein Fehler wurde gespeichert (Pause, dann Fehlerberichte)"
+msgstr "Se guardó un error (Pausa, luego Informes de error)"
+
+#: scripts/core/crash_log.gd
+msgid "Das Spiel ist abgestürzt. Dein zuletzt gespeicherter Fortschritt bleibt erhalten."
+msgstr "El juego se ha cerrado por un error. Tu último progreso guardado se conserva."
+
+#: scripts/core/crash_log.gd
+msgid "Neu laden"
+msgstr "Recargar"
+
+#: scripts/core/crash_log.gd
+msgid "Das Spiel wurde beim letzten Mal unerwartet beendet."
+msgstr "El juego se cerró inesperadamente la última vez."
+
+#: scripts/ui/menu_layer.gd
+msgid "Neuer Fehlerbericht: ansehen"
+msgstr "Nuevo informe de error: ver"
+
+#: scripts/ui/menu_layer.gd
+msgid "Fehlerberichte (%d)"
+msgstr "Informes de error (%d)"
+
+#: scripts/ui/menu_layer.gd
+msgid "FEHLERBERICHTE"
+msgstr "INFORMES DE ERROR"
+
+#: scripts/ui/menu_layer.gd
+msgid "Nur auf diesem Gerät gespeichert. Es wird nichts verschickt."
+msgstr "Guardado solo en este dispositivo. No se envía nada."
+
+#: scripts/ui/menu_layer.gd
+msgid "Keine Fehlerberichte"
+msgstr "No hay informes de error"
+
+#: scripts/ui/menu_layer.gd
+msgid "Kopiert ✓"
+msgstr "Copiado ✓"
+
+#: scripts/ui/menu_layer.gd
+msgid "Kopieren"
+msgstr "Copiar"
+
+#: scripts/ui/menu_layer.gd
+msgid "Löschen"
+msgstr "Borrar"

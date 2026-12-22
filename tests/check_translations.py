@@ -81,6 +81,14 @@ SSJ
 SSJ2
 SSJ3
 BLUE
+Meldung: 
+GenericDevice
+Stage %d
+Level %d
+Menü 
+Welle %d
+Boss 
+Evolution 
 """.strip("\n").split("\n"))
 
 
