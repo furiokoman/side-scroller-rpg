@@ -4,6 +4,7 @@ extends CanvasLayer
 ##   pause : Esc or the "II" button (top right); buttons for
 ##           resume, restart and sound on/off; shows the current build.
 ##   controls : opened from the pause menu, lists the keys / touch buttons
+## Controller: main.gd passes menu commands on to pad_command().
 
 signal start_pressed
 signal resume_pressed
@@ -30,6 +31,7 @@ var _t := 0.0
 var _canvas: Control
 var _wipe_armed := 0.0       # >0: next tap on "wipe" really deletes
 var _buttons := {}          # id -> Rect2 (rebuilt every draw)
+var _focus := ""             # button the controller has selected
 var _pause_btn := Rect2()
 ## Set by main while the skill tree is open. In co-op the tree doesn't pause
 ## the game, so this (not get_tree().paused) hides the pause button.
@@ -51,6 +53,7 @@ func open(which: String) -> void:
 		_coop_from = screen if screen != "" else "title"
 	screen = which
 	_t = 0.0
+	_focus = {"title": "start", "pause": "resume", "controls": "controls_back", "coop": "coop_go"}.get(which, "")
 
 
 func close() -> void:
@@ -135,11 +138,51 @@ func _input(event: InputEvent) -> void:
 				pause_requested.emit()
 
 
+## Menu command from the controller (see core/gamepad.gd).
+func pad_command(cmd: String) -> void:
+	if _t < 0.2:
+		return
+	match cmd:
+		"up", "down", "left", "right":
+			var next := Gamepad.neighbor(_buttons, _pad_focus(), cmd)
+			if next != _focus:
+				_focus = next
+				Sfx.play("orb", 1.4)
+		"ok":
+			var id := _pad_focus()
+			if id != "":
+				_press(id)
+		"alt":
+			if Updater.visible:
+				Updater.start_update()
+		"back", "start":
+			match screen:
+				"title":
+					if cmd == "start":
+						_press("start")
+				"pause":
+					_press("resume")
+				"controls":
+					_press("controls_back")
+				"coop":
+					_press("coop_back")
+
+
+## The selected button; falls back to the first one if it is gone (the co-op
+## screen changes its buttons with the connection).
+func _pad_focus() -> String:
+	if _buttons.has(_focus) or _buttons.is_empty():
+		return _focus
+	return "coop_back" if _buttons.has("coop_back") else String(_buttons.keys()[0])
+
+
 func _press(id: String) -> void:
 	if id == "coop" and Demo.on():
 		return   # co-op is part of the full version
 	Sfx.play("pick", 1.0)
 	match id:
+		"start":
+			start_pressed.emit()
 		"resume":
 			resume_pressed.emit()
 		"restart":
@@ -224,6 +267,8 @@ func _on_draw() -> void:
 		_draw_controls(vp)
 	elif screen == "coop":
 		_draw_coop(vp)
+	if Gamepad.active and _buttons.has(_pad_focus()):
+		Gamepad.draw_focus(_canvas, _buttons[_pad_focus()])
 
 
 func _draw_title(vp: Vector2) -> void:
@@ -245,8 +290,12 @@ func _draw_title(vp: Vector2) -> void:
 	if GameState.has_progress():
 		_text(Vector2(vp.x * 0.5, cy + 84), "Run %d  ·  Level %d  ·  Rekord: Stage %d" % [GameState.runs, GameState.level, GameState.best_stage], 20, Color(0.6, 1.0, 0.7), 4)
 	var a := 0.55 + 0.45 * sin(_t * 4.0)
-	var touch := DisplayServer.is_touchscreen_available()
-	_text(Vector2(vp.x * 0.5, vp.y * 0.62), "Tippen zum Starten (Vollbild)" if touch else "J / Leertaste / Klick zum Starten", 30, Color(1, 1, 1, a), 6)
+	var touch := GameInput.touch_ui()
+	var start_text := "Tippen zum Starten (Vollbild)" if touch else "J / Leertaste / Klick zum Starten"
+	if Gamepad.active:
+		start_text = "%s zum Starten" % Gamepad.command_label("ok")
+	_buttons["start"] = Rect2(vp.x * 0.5 - 260.0, vp.y * 0.62 - 34.0, 520.0, 46.0)   # selected by the controller
+	_text(Vector2(vp.x * 0.5, vp.y * 0.62), start_text, 30, Color(1, 1, 1, a), 6)
 
 	var lines := [
 		"Laufen A/D  ·  Springen Leertaste  ·  Dash Shift  ·  Kombo J",
@@ -255,12 +304,17 @@ func _draw_title(vp: Vector2) -> void:
 		"Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U",
 		"BAUM oben rechts = Skillbaum  ·  II = Pause",
 	]
+	if Gamepad.active:
+		lines = [
+			"Laufen Stick  ·  Springen %s  ·  Dash %s  ·  Kombo %s" % ["jump", "dash", "attack"].map(SkillData.key_label),
+			"Evolution %s  ·  Skillbaum %s  ·  Pause %s  ·  alle Tasten: Pause, dann Steuerung" % ["ultimate", "skill_tree", "pause"].map(SkillData.key_label),
+		]
 	for k in lines.size():
 		_text(Vector2(vp.x * 0.5, vp.y * 0.81 + k * 26), lines[k], 18, Color(0.85, 0.85, 0.95, 0.85), 4)
 	# Online co-op
 	var cw := 300.0
 	if not Demo.on():
-		_button("coop", Rect2(vp.x * 0.5 - cw * 0.5, vp.y * 0.66, cw, 48), "Mit Freunden spielen" + ("" if touch else " (C)"), Color(0.5, 0.8, 1.0))
+		_button("coop", Rect2(vp.x * 0.5 - cw * 0.5, vp.y * 0.66, cw, 48), "Mit Freunden spielen" + ("" if touch or Gamepad.active else " (C)"), Color(0.5, 0.8, 1.0))
 
 
 func _draw_pause(vp: Vector2) -> void:
@@ -335,6 +389,8 @@ func _control_rows(touch: bool) -> Array:
 	var rows := []
 	var add := func(actions: Array, touch_label: String, title: String, desc: String) -> void:
 		var caps: Array = [touch_label] if touch else GameInput.key_names(actions).slice(0, 4)   # room for 4 keys
+		if Gamepad.active:
+			caps = ["Stick"] if actions[0] == "move_left" else ["Stick ↑↓"] if actions.size() > 1 else [Gamepad.label(actions[0])]
 		rows.append([caps, title, desc])
 	var can_fly := GameState.prof_level("flight") >= MasteryData.FLIGHT_LEVEL
 	add.call(["move_left", "move_right"], "<  >", "Laufen", "Links und rechts")
@@ -361,7 +417,7 @@ func _control_rows(touch: bool) -> Array:
 		add.call([action], SkillData.key_label(action), SkillData.fusion_name(GameState.skill_fusions[i]), "Fusionskern")
 	if TouchControls.can_aim_skill():
 		add.call(["fly_up", "fly_down"], "↑  ↓", "Zielen",
-			"Zum Skill halten, Daumen seitlich = schräg" if touch else "Zum Skill halten, mit A / D schräg")
+			"Zum Skill halten, Daumen seitlich = schräg" if touch else "Zum Skill halten, auch schräg" if Gamepad.active else "Zum Skill halten, mit A / D schräg")
 	if GameState.has_skill("clones"):
 		add.call(["clones_dismiss"], "AUF", "Klone auflösen", "Alle Klone verschwinden")
 	if GameState.evolution != "":
@@ -374,7 +430,7 @@ func _control_rows(touch: bool) -> Array:
 
 	add.call(["skill_tree"], "BAUM", "Skillbaum", "Punkte ausgeben")
 	add.call(["pause"], "II", "Pause", "Menü öffnen")
-	if not touch:
+	if not touch and not Gamepad.active:   # controller: both are in the pause menu
 		add.call(["mute"], "", "Ton", "An und aus")
 		add.call(["restart"], "", "Neuer Run", "Sofort, ab dem letzten Checkpoint")
 	return rows
@@ -384,7 +440,7 @@ func _control_rows(touch: bool) -> Array:
 func _draw_controls(vp: Vector2) -> void:
 	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.02, 0.02, 0.06, 0.9))
 	_text(Vector2(vp.x * 0.5, 48), "STEUERUNG", 36, Color(1, 0.85, 0.4), 8)
-	var rows := _control_rows(DisplayServer.is_touchscreen_available())
+	var rows := _control_rows(GameInput.touch_ui())
 	var per_col := ceili(rows.size() / 2.0)
 	var top := 66.0
 	var bottom := vp.y - 92.0
@@ -400,7 +456,7 @@ func _draw_controls(vp: Vector2) -> void:
 
 func _draw_control_row(pos: Vector2, width: float, height: float, row: Array) -> void:
 	# Touch rows have one short label, keyboard rows up to four keys.
-	var caps_w := 84.0 if DisplayServer.is_touchscreen_available() else 146.0
+	var caps_w := 94.0 if Gamepad.active else 84.0 if GameInput.touch_ui() else 146.0
 	var font := ThemeDB.fallback_font
 	var cap_h := minf(height - 6.0, 30.0)
 	var cy := pos.y + height * 0.5

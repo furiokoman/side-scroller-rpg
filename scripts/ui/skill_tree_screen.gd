@@ -10,6 +10,8 @@ extends CanvasLayer
 ## Keyboard: arrows move, Enter / J / Space learn, E = evolution for U /
 ## element into the Rasengan,
 ## Tab / Esc close.
+## Controller (pad_command): stick / D-pad select, A press, B back, LB / RB
+## tabs, Y = what E does.
 
 signal closed
 
@@ -28,6 +30,7 @@ var _flash := {}             # id -> time of last learn (pop effect)
 var _tab := "tree"           # tree | prof | fusion | rasengan
 var _fuse_pick: Array = []   # selected skills for a skill fusion
 var _evo_pick: Array = []    # selected evolutions for a U fusion
+var _focus := ""             # chip the controller has selected (Meisterung, Fusion)
 var _prof_open := ""         # mastery whose unlock list is shown ("" = overview)
 
 
@@ -121,6 +124,60 @@ func _input(event: InputEvent) -> void:
 			_move_vertical(-1)
 		KEY_DOWN, KEY_S:
 			_move_vertical(1)
+
+
+## Menu command from the controller (see core/gamepad.gd).
+func pad_command(cmd: String) -> void:
+	if _t < 0.15:
+		return
+	match cmd:
+		"prev", "next":
+			var tabs: Array = _buttons.keys().filter(func(id: String) -> bool: return id.begins_with("tab_"))
+			if not tabs.is_empty():
+				_press(tabs[posmod(tabs.find("tab_" + _tab) + (1 if cmd == "next" else -1), tabs.size())])
+		"tree", "start":
+			_press("close")
+		"back":
+			_press("prof_back" if _tab == "prof" and _prof_open != "" else "close")
+		"alt":
+			if _on_nodes():
+				_press("equip")
+		"ok":
+			if _on_nodes():
+				_press("learn")
+			elif _chips().has(_pad_focus()):
+				_press(_pad_focus())
+		"up", "down", "left", "right":
+			var from := _selected if _on_nodes() else _pad_focus()
+			var to := Gamepad.neighbor(_node_rects if _on_nodes() else _chips(), from, cmd)
+			if to == from:
+				return
+			Sfx.play("orb", 1.4)
+			if _on_nodes():
+				_selected = to
+			else:
+				_focus = to
+
+
+## Tabs with skill nodes; the others only have chips.
+func _on_nodes() -> bool:
+	return _tab in ["tree", "rasengan"]
+
+
+## Everything on this tab the controller can select, id -> Rect2.
+func _chips() -> Dictionary:
+	var out := {}
+	for id: String in _buttons:
+		if not id.begins_with("tab_") and id != "close":
+			out[id] = _buttons[id]
+	return out
+
+
+func _pad_focus() -> String:
+	var chips := _chips()
+	if chips.has(_focus) or chips.is_empty():
+		return _focus
+	return String(chips.keys()[0])
 
 
 func _move(idx: int, step: int) -> void:
@@ -247,6 +304,12 @@ func _nodes_of(path: String, tier: int) -> Array[Dictionary]:
 
 
 func _on_draw() -> void:
+	_draw_screen()
+	if Gamepad.active and not _on_nodes() and _buttons.has(_pad_focus()):
+		Gamepad.draw_focus(_canvas, _buttons[_pad_focus()])
+
+
+func _draw_screen() -> void:
 	var vp := _canvas.get_viewport_rect().size
 	_node_rects.clear()
 	_buttons.clear()
@@ -276,11 +339,13 @@ func _on_draw() -> void:
 		info += " (Höchstlevel der Demo)"
 	if GameState.mastery > 0:
 		info += "  ·  Meisterschaft %d" % GameState.mastery
-	_str(Vector2(tx + 10, 29), info, 16, pts_col)
+	if Gamepad.active:
+		info += "  ·  %s / %s: Reiter" % [Gamepad.command_label("prev"), Gamepad.command_label("next")]
+	_str_fit(Vector2(tx + 10, 29), info, 16, pts_col, vp.x - 62.0 - tx - 10.0)
 	var close_r := Rect2(vp.x - 52, 4, 44, 36)
 	_buttons["close"] = close_r
 	_canvas.draw_rect(close_r, Color(1, 1, 1, 0.12))
-	_str(Vector2(close_r.position.x, close_r.position.y + 26), "X", 22, Color.WHITE, close_r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+	_str(Vector2(close_r.position.x, close_r.position.y + 26), Gamepad.command_label("back") if Gamepad.active else "X", 22, Color.WHITE, close_r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 	if _tab == "prof":
 		_draw_prof(Rect2(10, HEADER_H + 4, vp.x - 20, vp.y - HEADER_H - 12))
 		return
@@ -411,7 +476,7 @@ func _draw_node(u: Dictionary, r: Rect2, col: Color) -> void:
 				if b[1] == u.skill:
 					tag = "[" + SkillData.key_label(b[0]) + "]"
 		"evolution":
-			tag = "[U]" if GameState.evolution != u.mode or rk == 0 else "[U] aktiv"
+			tag = "[%s]" % SkillData.key_label("ultimate") + ("" if GameState.evolution != u.mode or rk == 0 else " aktiv")
 		"modifier":
 			tag = "Mod"
 		"element":
@@ -425,6 +490,10 @@ func _draw_node(u: Dictionary, r: Rect2, col: Color) -> void:
 	for k in mx:
 		var pr := Rect2(r.position + Vector2(5 + k * (pip_w + 2), r.size.y - 9), Vector2(pip_w, 5))
 		_canvas.draw_rect(pr, col if k < rk else Color(1, 1, 1, 0.15 if tier_open else 0.06))
+
+
+func _equip_key() -> String:
+	return "  (%s)" % (Gamepad.command_label("alt") if Gamepad.active else "E")
 
 
 func _draw_detail(r: Rect2) -> void:
@@ -443,6 +512,8 @@ func _draw_detail(r: Rect2) -> void:
 	var title := "%s   (%d / %d)" % [u.name, rk, mx]
 	_str(r.position + Vector2(10, 22), title, 18, col.lightened(0.3))
 	var desc: String = u.desc
+	if u.kind == "evolution":
+		desc = SkillData.with_u_label(desc)
 	if u.kind == "active":
 		for b: Array in SkillData.SKILL_BUTTONS:
 			if b[1] == u.skill:
@@ -475,14 +546,14 @@ func _draw_detail(r: Rect2) -> void:
 	_buttons["learn"] = learn_r
 	_canvas.draw_rect(learn_r, Color(0.3, 0.9, 0.5, 0.3 if can else 0.08))
 	_canvas.draw_rect(learn_r, Color(0.4, 1.0, 0.6, 0.9 if can else 0.25), false, 2.0)
-	_str(Vector2(learn_r.position.x, learn_r.position.y + 25), "Lernen (1 Punkt)" if rk < mx else "Gemeistert", 16, Color(1, 1, 1, 1.0 if can else 0.4), bw, HORIZONTAL_ALIGNMENT_CENTER)
+	_str(Vector2(learn_r.position.x, learn_r.position.y + 25), ("Lernen (1 Punkt)" + ("  (%s)" % Gamepad.command_label("ok") if Gamepad.active else "")) if rk < mx else "Gemeistert", 16, Color(1, 1, 1, 1.0 if can else 0.4), bw, HORIZONTAL_ALIGNMENT_CENTER)
 	if u.kind == "evolution" and rk > 0:
 		var eq_r := Rect2(learn_r.position.x, learn_r.position.y + 44, bw, 34)
 		_buttons["equip"] = eq_r
 		var active: bool = GameState.evolution == u.mode
 		_canvas.draw_rect(eq_r, Color(1.0, 0.8, 0.3, 0.3 if not active else 0.12))
 		_canvas.draw_rect(eq_r, Color(1.0, 0.8, 0.3, 0.9), false, 2.0)
-		_str(Vector2(eq_r.position.x, eq_r.position.y + 23), "Auf U aktiv" if active else "Für U wählen (E)", 15, Color.WHITE, bw, HORIZONTAL_ALIGNMENT_CENTER)
+		_str(Vector2(eq_r.position.x, eq_r.position.y + 23), SkillData.with_u_label("Auf U aktiv" if active else "Für U wählen") + ("" if active else _equip_key()), 15, Color.WHITE, bw, HORIZONTAL_ALIGNMENT_CENTER)
 	if u.kind == "element" and rk > 0:
 		var el_r := Rect2(learn_r.position.x, learn_r.position.y + 44, bw, 34)
 		_buttons["equip"] = el_r
@@ -490,7 +561,7 @@ func _draw_detail(r: Rect2) -> void:
 		var ec: Color = SkillData.RAS_ELEMENTS[u.element].color
 		_canvas.draw_rect(el_r, Color(ec, 0.12 if inside else 0.3))
 		_canvas.draw_rect(el_r, Color(ec, 0.9), false, 2.0)
-		_str(Vector2(el_r.position.x, el_r.position.y + 23), "Herausnehmen (E)" if inside else "Ins Rasengan (E)", 15, Color.WHITE, bw, HORIZONTAL_ALIGNMENT_CENTER)
+		_str(Vector2(el_r.position.x, el_r.position.y + 23), ("Herausnehmen" if inside else "Ins Rasengan") + _equip_key(), 15, Color.WHITE, bw, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 # ---------------------------------------------------------------------------
@@ -568,7 +639,7 @@ func _draw_prof(area: Rect2) -> void:
 	if _prof_open != "" and _prof_open in GameState.disciplines():
 		_draw_prof_detail(area, _prof_open)
 		return
-	_str_fit(area.position + Vector2(4, 20), "Meisterung wächst durch Benutzen. Bis Stufe 100 gibt es immer wieder Neues, danach geht es endlos weiter. Antippen zeigt alles Freigeschaltete.", 15, Color(0.85, 0.85, 0.95), area.size.x - 8.0)
+	_str_fit(area.position + Vector2(4, 20), "Meisterung wächst durch Benutzen. Bis Stufe 100 gibt es immer wieder Neues, danach geht es endlos weiter. Auswählen zeigt alles Freigeschaltete.", 15, Color(0.85, 0.85, 0.95), area.size.x - 8.0)
 	var list: Array = GameState.disciplines()
 	var cols := 2
 	var gap := 10.0
@@ -744,7 +815,7 @@ func _draw_fusion(area: Rect2) -> void:
 	# --- Evolution fusion + U choice ---
 	x = right.position.x + 8.0
 	y = right.position.y + 22.0
-	_str(Vector2(x, y), "U-Fusion", 17, Color(1.0, 0.85, 0.4))
+	_str(Vector2(x, y), SkillData.with_u_label("U-Fusion"), 17, Color(1.0, 0.85, 0.4))
 	_str_fit(Vector2(x, y + 20), "Zwei oder mehr Evolutionen gleichzeitig, mit allen Effekten. Preis: %d Punkte je weitere Evolution." % SkillData.EVO_FUSION_PRICE, 12, Color(0.85, 0.85, 0.9), right.size.x - 16.0)
 	var evos: Array = GameState.learned_evolutions()
 	var ew := (right.size.x - 16.0 - 6.0) / 2.0
@@ -761,12 +832,12 @@ func _draw_fusion(area: Rect2) -> void:
 		var price := SkillData.evo_fusion_price(_evo_pick.size())
 		elabel = "%s verschmelzen (%d P.)" % [SkillData.evo_name(GameState.evo_key(_evo_pick)), price]
 		if GameState.evo_fusions.has(GameState.evo_key(_evo_pick)):
-			elabel = "Diese U-Fusion hast du schon"
+			elabel = SkillData.with_u_label("Diese U-Fusion hast du schon")
 		elif GameState.skill_points < price:
 			elabel = "Braucht %d Punkte (du hast %d)" % [price, GameState.skill_points]
 	_chip("fuse_e", Rect2(x, eby, right.size.x - 16.0, 36), elabel, Color(1.0, 0.8, 0.3), can_e, can_e)
 	var uy := eby + 50.0
-	_str(Vector2(x, uy), "Auf U liegt:", 14, Color(0.85, 0.85, 0.9))
+	_str(Vector2(x, uy), SkillData.with_u_label("Auf U liegt:"), 14, Color(0.85, 0.85, 0.9))
 	var choices: Array = GameState.evolution_choices()
 	if choices.is_empty():
 		_str(Vector2(x + 100, uy), "noch keine Evolution", 14, Color(1, 1, 1, 0.6))

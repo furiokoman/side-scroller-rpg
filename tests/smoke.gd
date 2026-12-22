@@ -50,7 +50,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _death_and_new_run, _all_enemies, _all_skills, _menus, _demo]
+	var units: Array[Callable] = [_fresh_player, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _demo]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -235,7 +235,9 @@ func _demo() -> void:
 	await _frames(20)
 	main.menu._press("coop")
 	check(main.menu.screen == "title", "demo: no co-op")
-	main._on_start_pressed()
+	await _pad(JOY_BUTTON_DPAD_DOWN)
+	await _pad(JOY_BUTTON_A)
+	check(main.menu.screen == "", "demo: the controller starts the game")
 	main._set_paused(true)
 	await _frames(5)
 	main._set_paused(false)
@@ -272,6 +274,164 @@ func _demo() -> void:
 	check(_gs.stage == demo.STAGES + 1, "the full version goes on after the demo")
 	check(FileAccess.file_exists(_gs.SAVE_PATH), "the taken over save is stored")
 	_gs.reset()
+
+
+## Controller: plays with stick, buttons and triggers, then walks through every
+## menu without touching a key.
+func _controller() -> void:
+	print("SMOKE controller")
+	var pad: Node = root.get_node("Gamepad")
+	_max_out()
+	_gs.show_title = true
+	_gs.best_stage = 4
+	var main := await _load_stage(1, false)
+	await _frames(20)
+	await _pad(JOY_BUTTON_DPAD_DOWN)
+	check(main.menu._focus == "coop", "D-pad selects the co-op button on the title")
+	await _pad(JOY_BUTTON_DPAD_UP)
+	await _pad(JOY_BUTTON_A)
+	check(main.menu.screen == "" and pad.active, "A starts the game")
+	check(not Input.is_action_pressed("jump"), "confirming a menu doesn't jump")
+	# Playing.
+	_godmode = true
+	await _frames(30)
+	var x: float = main.player.global_position.x
+	await _stick(Vector2(0.9, 0.3))
+	await _frames(30)
+	check(main.player.global_position.x > x + 50.0, "stick runs")
+	check(not Input.is_action_pressed("fly_down"), "a sloppy stick doesn't press down")
+	await _stick(Vector2(0.7, -0.7))
+	check(Input.is_action_pressed("move_right") and Input.is_action_pressed("fly_up"), "stick aims diagonally")
+	await _stick(Vector2.ZERO)
+	check(not Input.is_action_pressed("move_right"), "stick lets go")
+	_pad_event(JOY_BUTTON_A, true)
+	await _frames(4)
+	check(main.player.velocity.y < 0.0, "A jumps")
+	_pad_event(JOY_BUTTON_A, false)
+	await _frames(60)
+	_axis(JOY_AXIS_TRIGGER_RIGHT, 1.0)
+	await _frames(20)
+	check(main.player.skills.charge_t > 0.0, "right trigger charges")
+	_axis(JOY_AXIS_TRIGGER_RIGHT, 0.0)
+	await _frames(60)
+	for b: int in [JOY_BUTTON_X, JOY_BUTTON_B, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_LEFT_SHOULDER,
+			JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN,
+			JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_Y]:
+		await _pad(b, 30)
+	# Pause menu -> controls -> back -> resume, with the stick held.
+	await _pad(JOY_BUTTON_START, 20)
+	check(main.menu.screen == "pause" and paused, "Start pauses")
+	await _pad(JOY_BUTTON_DPAD_DOWN)
+	check(main.menu._focus == "controls", "down reaches the controls button")
+	await _pad(JOY_BUTTON_A, 20)
+	check(main.menu.screen == "controls", "A opens the controls screen")
+	await _pad(JOY_BUTTON_B, 20)
+	check(main.menu.screen == "pause", "B goes back")
+	await _stick(Vector2(1, 0))
+	check(not Input.is_action_pressed("move_right"), "the stick doesn't run in a menu")
+	await _pad(JOY_BUTTON_B, 10)
+	check(not paused and Input.is_action_pressed("move_right"), "B resumes, the held stick runs on")
+	await _stick(Vector2.ZERO)
+	# Skill tree: every tab, every direction.
+	await _pad(JOY_BUTTON_BACK, 20)
+	check(main.tree.is_open, "View opens the skill tree")
+	for tab: String in ["prof", "fusion", "rasengan", "tree"]:
+		await _pad(JOY_BUTTON_RIGHT_SHOULDER)
+		check(main.tree._tab == tab, "RB reaches the tab " + tab)
+		for b: int in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT]:
+			await _pad(b)
+		await _pad(JOY_BUTTON_A)
+		if main.tree._prof_open != "":
+			await _pad(JOY_BUTTON_B)
+			check(main.tree.is_open and main.tree._prof_open == "", "B leaves the mastery list first")
+	await _pad(JOY_BUTTON_B, 20)
+	check(not main.tree.is_open and not paused, "B closes the skill tree")
+	# Everything the controller can select is reachable.
+	for tab: String in ["tree", "prof", "fusion", "rasengan"]:
+		main._open_tree()
+		main.tree._tab = tab
+		await _frames(3)
+		_check_reach(pad, main.tree._node_rects if main.tree._on_nodes() else main.tree._chips(), tab)
+		main.tree.close()
+		await _frames(3)
+	main._set_paused(true)
+	await _frames(3)
+	_check_reach(pad, main.menu._buttons, "pause")
+	# Unplugged while playing: the game pauses.
+	main._set_paused(false)
+	await _frames(3)
+	await _stick(Vector2.ZERO)
+	await _pad(JOY_BUTTON_X, 20)
+	pad._on_connection_changed(0, false)
+	await _frames(3)
+	check(main.menu.screen == "pause" and not pad.active, "losing the controller pauses")
+	main._set_paused(false)
+	_godmode = false
+	# Game over: pick a stage and go.
+	# (Hit until it lands: with everything learned a hit can be dodged.)
+	if not await _until(func() -> bool:
+			if main.player.is_alive():
+				main.player.take_hit(999999, Vector2.ZERO)
+			return main.mode == main.GameMode.GAME_OVER, 400):
+		check(false, "the player dies")
+	await _frames(120)
+	await _pad(JOY_BUTTON_DPAD_RIGHT)
+	check(main._pick_stage == 2, "D-pad picks the stage")
+	await _pad(JOY_BUTTON_A, 20)
+	check(_gs.stage == 2 and current_scene.mode == current_scene.GameMode.PLAYING, "A starts the new run")
+	# Names of the buttons.
+	check(pad.family_of("Sony DualSense") == "playstation" and pad.family_of("Xbox Series Controller") == "xbox", "controller names are recognized")
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_F12
+	key.pressed = true
+	Input.parse_input_event(key)
+	await _frames(2)
+	check(not pad.active, "a key switches back to the keyboard")
+
+
+## Can the controller get from the first rectangle to every other one?
+func _check_reach(pad: Node, rects: Dictionary, what: String) -> void:
+	if rects.is_empty():
+		check(false, "%s has something to select" % what)
+		return
+	var seen := [rects.keys()[0]]
+	var i := 0
+	while i < seen.size():
+		for dir: String in ["up", "down", "left", "right"]:
+			var to: String = pad.neighbor(rects, seen[i], dir)
+			if to not in seen:
+				seen.append(to)
+		i += 1
+	var missing := rects.keys().filter(func(id: String) -> bool: return id not in seen)
+	check(missing.is_empty(), "controller reaches everything in %s, missing: %s" % [what, missing])
+
+
+func _pad(button: int, wait := 6) -> void:
+	_pad_event(button, true)
+	await _frames(3)
+	_pad_event(button, false)
+	await _frames(wait)
+
+
+func _pad_event(button: int, down: bool) -> void:
+	var e := InputEventJoypadButton.new()
+	e.button_index = button as JoyButton
+	e.pressed = down
+	e.pressure = 1.0 if down else 0.0
+	Input.parse_input_event(e)
+
+
+func _axis(axis: int, value: float) -> void:
+	var e := InputEventJoypadMotion.new()
+	e.axis = axis as JoyAxis
+	e.axis_value = value
+	Input.parse_input_event(e)
+
+
+func _stick(v: Vector2) -> void:
+	_axis(JOY_AXIS_LEFT_X, v.x)
+	_axis(JOY_AXIS_LEFT_Y, v.y)
+	await _frames(3)
 
 
 ## One stage from its last wave to the victory screen: a normal wave, the

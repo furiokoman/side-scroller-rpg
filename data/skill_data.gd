@@ -75,11 +75,14 @@ const SKILL_BUTTONS := [
 ]
 
 ## What the button of a skill action ("skill_1") is called on this device:
-## the key, or the number on the touch button.
+## the key, the controller button, or the number on the touch button.
 static func key_label(action: String) -> String:
-	if DisplayServer.is_touchscreen_available():
-		return action.trim_prefix("skill_")
-	return OS.get_keycode_string(GameInputScript.BINDINGS[action][0])
+	return GameInputScript.button_name(action)
+
+
+## Evolution texts below call the button "U"; this puts in its real name.
+static func with_u_label(text: String) -> String:
+	return RegEx.create_from_string("\\bU\\b").sub(text, key_label("ultimate"), true)
 
 
 ## Buttons of the skills that can be aimed up / down and diagonally.
