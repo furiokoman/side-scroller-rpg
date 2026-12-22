@@ -1,0 +1,442 @@
+class_name MapGen
+## Map generator: every stage gets its own map, built from pieces.
+##
+## A map is a chain of ARENAS (flat ground where a wave is fought, filled
+## with the region's structures) joined by TRANSITIONS (stairs, cliffs,
+## pits, bridges, island hops, sky towers) that change the height of the
+## ground. The stage number is the seed: stage 7 is always the same map,
+## and a different one than stage 2. The host and the guests of a co-op
+## game build the same map from the same number.
+##
+## The result (build) is plain data; stage.gd turns it into collision and
+## art, stage_director.gd places the waves on it:
+##   length      total width
+##   ground      [{x0, x1, y}] solid ground from left to right. A gap between
+##               two entries is a pit.
+##   platforms   [Rect2] one-way platforms (jump up through, stand on)
+##   kinds       [String] one per platform, for the art: "plat" (part of an
+##               arena structure), "ledge", "stone", "plank", "island", "tower"
+##   pieces      [{kind, x0, x1}] what was built where (art and debugging)
+##   arenas      [{x, y}] center and ground height of every wave arena
+##   boss_at     center of the boss arena (its ground is always at y = 0, so
+##               the boss code can keep thinking in absolute heights)
+##   start       where the players begin
+##   shards      [Vector2] Leerenkristalle on the sky towers
+##
+## Heights: y grows downward, the boss arena is 0, the ground stays within
+## about +-260 of it.
+
+## Half width of the flat ground of a wave arena / the boss arena.
+const ARENA_HALF := 700.0
+const BOSS_HALF := 950.0
+## Ground never leaves this band (relative to the boss arena).
+const Y_MIN := -260.0
+const Y_MAX := 260.0
+## How far below the lowest ground a pit goes (the fall ends there).
+const PIT_DEPTH := 700.0
+## A step up must stay well below the single-jump height (~150 px).
+const STEP := [112.0, 126.0]
+const TOWER_STEP := 128.0
+const TOWER_TOP_LIMIT := -1000.0
+
+## What each region builds with (index = region, see EnemyData.THEMES).
+##   trans     : transitions and how often they come up
+##   templates : arena structures and how often they come up
+##   w / up_w  : width of a structure's base / of the levels above it
+##   tower_w   : width of sky tower tiers, tiers: extra tiers
+const KITS := [
+	# Ascheheim: village streets, house roofs in two floors, collapsed bridges.
+	{"trans": {"walk": 2, "stairs": 3, "bridge": 3, "pit": 1, "cliff": 1},
+	 "templates": {"storey": 3, "scatter": 2, "stack": 1, "open": 1},
+	 "w": [220.0, 320.0], "up_w": [150.0, 220.0], "tower_w": [170.0, 220.0], "tiers": 0},
+	# Nebelhafen: ships with water between them, gangways, masts.
+	{"trans": {"pit": 4, "bridge": 3, "walk": 1, "stairs": 1},
+	 "templates": {"storey": 3, "stack": 2, "open": 2, "scatter": 1},
+	 "w": [320.0, 440.0], "up_w": [110.0, 160.0], "tower_w": [130.0, 170.0], "tiers": 1},
+	# Sonnenfeste: walls, big stairs and terraces.
+	{"trans": {"stairs": 4, "cliff": 4, "walk": 1, "pit": 1},
+	 "templates": {"stairs": 3, "stack": 2, "storey": 1, "open": 1},
+	 "w": [180.0, 240.0], "up_w": [170.0, 220.0], "tower_w": [180.0, 230.0], "tiers": 2},
+	# Waldtempel: branches, rope bridges, ravines.
+	{"trans": {"bridge": 4, "cliff": 2, "walk": 2, "pit": 2, "stairs": 1},
+	 "templates": {"scatter": 4, "stairs": 1, "stack": 1},
+	 "w": [130.0, 180.0], "up_w": [120.0, 160.0], "tower_w": [150.0, 190.0], "tiers": 0},
+	# Himmelsriss: floating islands over the abyss.
+	{"trans": {"islands": 5, "pit": 2, "bridge": 1, "cliff": 1},
+	 "templates": {"scatter": 3, "stack": 2, "stairs": 2},
+	 "w": [160.0, 240.0], "up_w": [150.0, 220.0], "tower_w": [170.0, 220.0], "tiers": 1},
+]
+
+static var _cache := {}
+## Map of the stage that is running (stage.gd sets it). ground_at / floor_at
+## answer for this map.
+static var current := {}
+
+
+static func region(stage: int) -> int:
+	return (maxi(stage, 1) - 1) % KITS.size()
+
+
+static func wave_count(stage: int) -> int:
+	return 4 + mini((maxi(stage, 1) - 1) / 2, 5)
+
+
+static func build(stage: int) -> Dictionary:
+	if _cache.has(stage):
+		return _cache[stage]
+	var m := _Builder.new().run(stage)
+	_cache[stage] = m
+	return m
+
+
+## Top of the solid ground at x in the running map; INF over a pit.
+static func ground_at(x: float) -> float:
+	for g: Dictionary in current.get("ground", []):
+		if x >= g.x0 and x < g.x1:
+			return g.y
+	return INF
+
+
+## Like ground_at, but over a pit (or outside the map) the height of the
+## nearest ground. For everything that needs "the ground around here".
+static func floor_at(x: float) -> float:
+	var best := 0.0
+	var best_d := INF
+	for g: Dictionary in current.get("ground", []):
+		if x >= g.x0 and x < g.x1:
+			return g.y
+		var d := minf(absf(x - g.x0), absf(x - g.x1))
+		if d < best_d:
+			best_d = d
+			best = g.y
+	return best
+
+
+## Height below which a fall has ended (the player is put back on the map).
+static func fall_limit() -> float:
+	return float(current.get("bottom", PIT_DEPTH)) - 120.0
+
+
+## The builder keeps the cursor (x, y) and the lists while one map is made.
+class _Builder:
+	var rng := RandomNumberGenerator.new()
+	var kit: Dictionary
+	var stage := 1
+	var x := 0.0
+	var y := 0.0
+	var ground := []
+	var platforms := []
+	var kinds := []
+	var pieces := []
+	var arenas := []
+	var shards := []
+	var warped := false
+	var act := 1
+
+	func run(st: int) -> Dictionary:
+		stage = st
+		rng.seed = st * 7919 + 13
+		kit = MapGen.KITS[MapGen.region(st)]
+		act = StoryData.act(st)
+		warped = StoryData.is_warped(st)
+		var waves := MapGen.wave_count(st)
+		# Start a little off the boss level, so the way there goes somewhere.
+		y = 0.0 if st <= 1 else [-128.0, 0.0, 128.0, 192.0, -192.0][rng.randi() % 5]
+		_flat(620.0, "start")
+		var last_t := ""
+		var last_a := ""
+		var towers_left := 1 + (waves - 1) / 3
+		for i in waves:
+			var left := waves - i
+			var t := _pick(kit.trans, last_t)
+			if st <= 1:
+				t = ["walk", "stairs", "walk", "bridge"][i % 4]
+			# Sky towers (with a Leerenkristall) spread over the map.
+			var tower := towers_left > 0 and (left <= towers_left or rng.randf() < 0.3) and i > 0
+			if tower:
+				towers_left -= 1
+				_tower_piece()
+			_transition(t)
+			last_t = t
+			var a := "open" if (st <= 1 and i == 0) else _pick(kit.templates, last_a)
+			last_a = a
+			_arena(a)
+		# The way to the boss ends at height 0, whatever came before.
+		_level_out()
+		_flat(260.0, "walk")
+		var boss_x0 := x
+		_flat(MapGen.BOSS_HALF * 2.0, "boss")
+		var boss_at := boss_x0 + MapGen.BOSS_HALF
+		var bottom := MapGen.PIT_DEPTH
+		for g: Dictionary in ground:
+			bottom = maxf(bottom, float(g.y) + MapGen.PIT_DEPTH)
+		return {
+			"length": x, "ground": _merged(), "platforms": platforms, "kinds": kinds, "pieces": pieces,
+			"arenas": arenas, "boss_at": boss_at, "shards": shards, "bottom": bottom,
+			"start": Vector2(140.0, float(ground[0].y)),
+		}
+
+	# -- helpers -----------------------------------------------------------
+
+	## Weighted pick from {name: weight}, never the same twice in a row.
+	func _pick(table: Dictionary, last: String) -> String:
+		var total := 0
+		for k: String in table:
+			if k != last:
+				total += int(table[k])
+		var roll := rng.randi() % maxi(total, 1)
+		for k: String in table:
+			if k == last:
+				continue
+			roll -= int(table[k])
+			if roll < 0:
+				return k
+		return String(table.keys()[0])
+
+	func _flat(w: float, kind: String) -> void:
+		ground.append({"x0": x, "x1": x + w, "y": y})
+		pieces.append({"kind": kind, "x0": x, "x1": x + w, "y": y})
+		x += w
+
+	func _plat(r: Rect2, kind: String) -> void:
+		# Never two platforms in (almost) the same place.
+		for o: Rect2 in platforms:
+			if o.grow_individual(30.0, 70.0, 30.0, 70.0).intersects(r):
+				return
+		platforms.append(r)
+		kinds.append(kind)
+
+	## Direction for a height change that keeps the ground inside its band:
+	## -1 = up, 1 = down.
+	func _dir(amount: float) -> float:
+		if y - amount < MapGen.Y_MIN:
+			return 1.0
+		if y + amount > MapGen.Y_MAX:
+			return -1.0
+		return -1.0 if rng.randf() < 0.5 else 1.0
+
+	## Neighboring ground of the same height becomes one piece of collision.
+	func _merged() -> Array:
+		var out := []
+		for g: Dictionary in ground:
+			if not out.is_empty() and is_equal_approx(out[-1].x1, g.x0) and is_equal_approx(out[-1].y, g.y):
+				out[-1].x1 = g.x1
+			else:
+				out.append(g.duplicate())
+		return out
+
+	# -- transitions -------------------------------------------------------
+
+	func _transition(kind: String) -> void:
+		match kind:
+			"stairs":
+				_stairs(rng.randi_range(2, 4), _dir(256.0))
+			"cliff":
+				_cliff()
+			"pit":
+				_pit()
+			"bridge":
+				_bridge()
+			"islands":
+				_islands()
+			_:
+				_flat(rng.randf_range(280.0, 440.0), "walk")
+
+	func _stairs(n: int, dir: float) -> void:
+		var x0 := x
+		for i in n:
+			y += dir * 64.0
+			ground.append({"x0": x, "x1": x + 150.0, "y": y})
+			x += 150.0
+		pieces.append({"kind": "stairs", "x0": x0, "x1": x, "y": y})
+
+	## A wall of 170-250 px. Upward there are ledges to climb it; downward
+	## it is a drop.
+	func _cliff() -> void:
+		var h := rng.randf_range(170.0, 250.0)
+		var dir := _dir(h)
+		var x0 := x
+		_flat(240.0, "walk")
+		if dir < 0.0:
+			var steps := 2 if h > 200.0 else 1
+			for i in steps:
+				var ly := y - h * float(i + 1) / float(steps + 1)
+				_plat(Rect2(x - 170.0 - (steps - 1 - i) * 150.0, ly, 140.0, 24), "ledge")
+		y += dir * h
+		ground.append({"x0": x, "x1": x + 220.0, "y": y})
+		if dir > 0.0:
+			# Ledges on the high side's wall, for the way back up.
+			_plat(Rect2(x + 30.0, y - h * 0.5, 140.0, 24), "ledge")
+		x += 220.0
+		pieces.append({"kind": "cliff", "x0": x0, "x1": x, "y": y})
+
+	## A gap in the ground. Wide ones have a stepping stone.
+	func _pit() -> void:
+		var w := rng.randf_range(220.0, 380.0)
+		var x0 := x
+		if w > 270.0:
+			_plat(Rect2(x + w * 0.5 - 55.0, y + rng.randf_range(-20.0, 30.0), 110.0, 24), "stone")
+		x += w
+		pieces.append({"kind": "pit", "x0": x0, "x1": x, "y": y})
+		var dy: float = [0.0, 0.0, -64.0, 64.0][rng.randi() % 4]
+		if y + dy >= MapGen.Y_MIN and y + dy <= MapGen.Y_MAX:
+			y += dy
+		_flat(180.0, "walk")
+
+	## A long pit with a broken bridge: planks with gaps between them.
+	func _bridge() -> void:
+		var w := rng.randf_range(520.0, 780.0)
+		var x0 := x
+		var px := x + rng.randf_range(10.0, 50.0)
+		while px < x + w - 60.0:
+			var pw := rng.randf_range(110.0, 170.0)
+			pw = minf(pw, x + w - px)
+			var sag := sin((px + pw * 0.5 - x) / w * PI) * 26.0
+			_plat(Rect2(px, y + sag, pw, 20), "plank")
+			px += pw + rng.randf_range(60.0, 115.0)
+		x += w
+		pieces.append({"kind": "bridge", "x0": x0, "x1": x, "y": y})
+		_flat(160.0, "walk")
+
+	## No ground at all for a long way, only islands at changing heights.
+	func _islands() -> void:
+		var w := rng.randf_range(720.0, 1050.0)
+		var x0 := x
+		var px := x + rng.randf_range(70.0, 110.0)
+		var iy := y
+		while px < x + w - 120.0:
+			var pw := rng.randf_range(130.0, 200.0)
+			iy = clampf(iy + rng.randf_range(-80.0, 80.0), y - 150.0, y + 60.0)
+			_plat(Rect2(px, iy, pw, 24), "island")
+			px += pw + rng.randf_range(90.0, 150.0)
+		x += w
+		pieces.append({"kind": "pit", "x0": x0, "x1": x, "y": y})
+		_flat(180.0, "walk")
+
+	## Stairs back to height 0 for the boss.
+	func _level_out() -> void:
+		if absf(y) < 1.0:
+			return
+		var n := int(ceilf(absf(y) / 64.0))
+		var step := -y / float(n)
+		var x0 := x
+		for i in n:
+			y = 0.0 if i == n - 1 else y + step
+			ground.append({"x0": x, "x1": x + 150.0, "y": y})
+			x += 150.0
+		pieces.append({"kind": "stairs", "x0": x0, "x1": x, "y": y})
+
+	## Sky tower: zigzag stairs of platforms far above the ground, a
+	## Leerenkristall on top.
+	func _tower_piece() -> void:
+		var x0 := x
+		_flat(620.0, "tower")
+		var tiers := 6 + mini(stage / 3, 2) + int(kit.tiers) + (1 if warped else 0)
+		var ty := y - rng.randf_range(130.0, 146.0)
+		var side := 1.0
+		var px := x0 + 200.0
+		for i in tiers:
+			var w := rng.randf_range(kit.tower_w[0], kit.tower_w[1])
+			_plat(Rect2(px, ty, w, 24), "tower")
+			if i == tiers - 1 or ty - MapGen.TOWER_STEP < MapGen.TOWER_TOP_LIMIT:
+				shards.append(Vector2(px + w * 0.5, ty - 40.0))
+				break
+			px += side * rng.randf_range(150.0, 190.0)
+			side = -side
+			ty -= MapGen.TOWER_STEP + rng.randf_range(-8.0, 6.0)
+
+	# -- arenas ------------------------------------------------------------
+
+	## Flat ground for one wave, with the region's structures on it. The
+	## structures are one-way: everyone can jump up through them.
+	func _arena(template: String) -> void:
+		var x0 := x
+		var half := MapGen.ARENA_HALF
+		_flat(half * 2.0, "arena")
+		pieces[-1]["template"] = template
+		arenas.append({"x": x0 + half, "y": y})
+		var a := x0 + 150.0
+		var b := x0 + half * 2.0 - 150.0
+		# Act IV: more debris in the air. Act III: the masters keep it tidy.
+		var extra := 0.25 if warped else (-0.15 if act == 3 else 0.0)
+		match template:
+			"storey":
+				_storey(a, b, extra)
+			"stack":
+				_stack((a + b) * 0.5, a, b)
+			"stairs":
+				_flight(a, b)
+			"scatter":
+				_scatter(a, b, 0.6 + extra)
+			_:
+				_scatter(a + 120.0, b - 120.0, 0.3 + extra, 420.0)
+
+	func _up() -> float:
+		return rng.randf_range(MapGen.STEP[0], MapGen.STEP[1])
+
+	## Structures side by side, some with one or two more levels.
+	func _scatter(a: float, b: float, up: float, gap := 0.0) -> void:
+		var px := a + rng.randf_range(0.0, 80.0)
+		while px < b - 120.0:
+			var w := minf(rng.randf_range(kit.w[0], kit.w[1]), b - px)
+			var py := y - rng.randf_range(132.0, 148.0)
+			_plat(Rect2(px, py, w, 24), "plat")
+			var ux := px
+			var uw := w
+			for k in 2:
+				if rng.randf() >= up * (1.0 if k == 0 else 0.6):
+					break
+				var nw := minf(rng.randf_range(kit.up_w[0], kit.up_w[1]), uw)
+				ux += (uw - nw) * rng.randf()
+				py -= _up()
+				_plat(Rect2(ux, py, nw, 24), "plat")
+				uw = nw
+			px += w + rng.randf_range(110.0, 230.0) + gap
+
+	## An upper floor across the whole arena with gaps to drop through, and
+	## a few pieces of a second floor above it.
+	func _storey(a: float, b: float, extra: float) -> void:
+		var px := a
+		var floor_y := y - rng.randf_range(136.0, 148.0)
+		while px < b - 160.0:
+			var w := minf(rng.randf_range(300.0, 460.0), b - px)
+			_plat(Rect2(px, floor_y, w, 24), "plat")
+			if w > 200.0 and rng.randf() < 0.55 + extra:
+				var nw := rng.randf_range(kit.up_w[0], kit.up_w[1])
+				_plat(Rect2(px + (w - nw) * rng.randf(), floor_y - _up(), nw, 24), "plat")
+			px += w + rng.randf_range(120.0, 180.0)
+
+	## One tall structure in the middle (three levels), small ones beside it.
+	func _stack(c: float, a: float, b: float) -> void:
+		var py := y - rng.randf_range(132.0, 146.0)
+		var w := rng.randf_range(480.0, 580.0)
+		for k in 3:
+			_plat(Rect2(c - w * 0.5, py, w, 24), "plat")
+			py -= _up()
+			w -= rng.randf_range(150.0, 190.0)
+		for side in [-1.0, 1.0]:
+			if rng.randf() < 0.7:
+				var sw := rng.randf_range(kit.up_w[0], kit.up_w[1])
+				var sx: float = c + float(side) * rng.randf_range(400.0, 480.0) - sw * 0.5
+				_plat(Rect2(clampf(sx, a, b - sw), y - rng.randf_range(132.0, 146.0), sw, 24), "plat")
+
+	## A flight of big steps up to a long gallery, from the left or the right.
+	func _flight(a: float, b: float) -> void:
+		var dir := 1.0 if rng.randf() < 0.5 else -1.0
+		var px := a if dir > 0.0 else b
+		var py := y
+		var n := rng.randi_range(3, 4)
+		for k in n:
+			py -= _up()
+			var w := rng.randf_range(kit.w[0], kit.w[1])
+			_plat(Rect2(px if dir > 0.0 else px - w, py, w, 24), "plat")
+			px += dir * (w * 0.8 + rng.randf_range(10.0, 50.0))
+		# Gallery on top, reaching toward the other side.
+		var gw := rng.randf_range(340.0, 460.0)
+		var gx := px if dir > 0.0 else px - gw
+		gx = clampf(gx, a, b - gw)
+		_plat(Rect2(gx, py - _up() * 0.0, gw, 24), "plat")
+		# Something low on the far side, so that side is not empty.
+		var fw := rng.randf_range(kit.w[0], kit.w[1])
+		var fx := (b - fw - 60.0) if dir > 0.0 else (a + 60.0)
+		_plat(Rect2(fx, y - rng.randf_range(132.0, 146.0), fw, 24), "plat")

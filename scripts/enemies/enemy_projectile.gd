@@ -93,11 +93,11 @@ func _physics_process(delta: float) -> void:
 			f.damage = maxi(1, damage / 2)
 			f.knockback = Vector2(signf(velocity.x) * 150.0, -260.0)
 			f.lifetime = 3.5
-			f.position = Vector2(global_position.x, 0.0)
+			f.position = Vector2(global_position.x, MapGen.floor_at(global_position.x))
 			get_parent().add_child(f)
 		queue_free()
 		return
-	if blast_radius > 0.0 and global_position.y >= -6.0 and velocity.y > 0.0:
+	if blast_radius > 0.0 and global_position.y >= MapGen.floor_at(global_position.x) - 6.0 and velocity.y > 0.0:
 		_blast(player)
 		queue_free()
 		return

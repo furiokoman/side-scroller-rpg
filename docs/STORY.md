@@ -203,19 +203,7 @@ Boss an, ab Akt III sind es zwei.
 | III | der Pfad des prüfenden Meisters: Vael Klingen und Speere, Korrag Hünen, Bullen und Schilde, Sarukh Flatterer, Irrlichter und Kolosse, Ren Klingen, Springer und Schützen | Farbe der Region |
 | IV | Wesen der Leere: Irrlichter, Rissspringer, Flatterer, Priester. Zufällige Elite ist immer „Explosiv“ oder „Vampir“. | dunkelviolett |
 
-**Level pro Region.** Bisher unterschied sich nur die Kulisse, die Plattformen waren überall
-gleich gebaut. Jetzt hat jede Region ihren eigenen Aufbau (`EnemyData.REGION_LAYOUTS`):
-
-| Region | Aufbau |
-|---|---|
-| Ascheheim | Dächer in zwei Höhen, dicht beieinander |
-| Nebelhafen | lange Schiffsdecks, darüber kleine Krähennester, schmale hohe Masten als Türme |
-| Sonnenfeste | Zinnentreppen aus drei Stufen, wenige, aber sehr hohe Türme |
-| Waldtempel | viele kleine Äste, dicht gestaffelt |
-| Himmelsriss | Ketten aus schwebenden Inseln, viele Türme |
-
-In Akt III bleibt der Platz vor dem Boss frei (Prüfungsplatz). In Akt IV hängen mehr
-Trümmer in der Luft, die Plattformen stehen enger und die Türme sind eine Etage höher.
+**Level.** Jede Stage hat eine eigene Map aus dem Mapgenerator. Siehe [MAPS.md](MAPS.md).
 
 ## Vorschläge für später (noch nicht gebaut)
 

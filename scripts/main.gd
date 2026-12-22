@@ -40,7 +40,12 @@ func _ready() -> void:
 	hud.player = player
 	director.player = player
 	director.camera = camera
-	camera.limit_right = int(EnemyData.layout(GameState.stage).length) + 40
+	var lay: Dictionary = EnemyData.layout(GameState.stage)
+	MapGen.current = lay
+	camera.limit_right = int(lay.length) + 40
+	# Players start on the map's first piece of ground, at its height.
+	player.global_position = Vector2(lay.start)
+	camera.global_position = player.global_position
 
 	player.hit_landed.connect(_on_hit_landed)
 	player.died.connect(_on_player_died)

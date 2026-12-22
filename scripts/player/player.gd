@@ -497,7 +497,36 @@ func _try_dash(dir: float) -> void:
 	_dash_hit.clear()
 
 
+## Fell into a pit: back to the last solid ground, for a bit of HP. Never
+## deadly, a fall is a slip, not a defeat.
+const FALL_DAMAGE := 0.08
+var _safe_pos := Vector2.ZERO
+var _has_safe := false
+
+
+func _check_fall() -> void:
+	if is_on_floor() and state != State.DEAD:
+		# Only real ground counts (not a plank over the pit), a step back
+		# from the edge.
+		var gy := MapGen.ground_at(global_position.x)
+		if is_finite(gy) and absf(gy - global_position.y) < 6.0 \
+				and is_finite(MapGen.ground_at(global_position.x - 50.0)) and is_finite(MapGen.ground_at(global_position.x + 50.0)):
+			_safe_pos = global_position
+			_has_safe = true
+	if global_position.y < MapGen.fall_limit():
+		return
+	var back := _safe_pos if _has_safe else Vector2(global_position.x, MapGen.floor_at(global_position.x))
+	global_position = back + Vector2(0, -4)
+	velocity = Vector2.ZERO
+	if state != State.DEAD:
+		hp = maxf(1.0, hp - stats.max_hp * FALL_DAMAGE)
+		_iframes = 1.2
+		GameFeel.text_popup(global_position + Vector2(0, -110), "Abgestürzt", Color(1.0, 0.6, 0.5))
+		Sfx.play("hurt")
+
+
 func _after_move() -> void:
+	_check_fall()
 	var on_floor := is_on_floor()
 	if on_floor and not _was_on_floor:
 		_squash = Vector2(1.3, 0.75)  # landing squash
