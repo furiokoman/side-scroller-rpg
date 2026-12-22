@@ -362,6 +362,9 @@ func _on_fx(m: Dictionary) -> void:
 			p.velocity = Vector2(float(m.get("vx", 0)), float(m.get("vy", 0)))
 			p.lifetime = float(m.get("l", 1.0))
 			p.pierce = true
+			p.size_scale = float(m.get("sc", 1.0))
+			p.tier = int(m.get("gt", 0))
+			p.bankai = bool(m.get("bk", false))
 			main.fx.add_child(p)   # player = null: drawn only
 		"beam":
 			var b := BeamFx.new()

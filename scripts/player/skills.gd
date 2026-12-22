@@ -270,9 +270,7 @@ func _fire(id: String, mult: float) -> void:
 	var center: Vector2 = player.global_position + Vector2(0, -44)
 	match id:
 		"getsuga":
-			Sfx.play("wave")
-			_projectile("getsuga", origin, Vector2(f * 820.0, 0), s.damage * mult, true, 1.1)
-			GameFeel.shake(4.0)
+			_fire_getsuga(s, mult)
 		"rasengan":
 			Sfx.play("aura", 1.6)
 			var p := _projectile("rasengan", origin, Vector2(f * 420.0, 0), s.damage * mult, true, 0.9)
@@ -291,8 +289,36 @@ func _fire(id: String, mult: float) -> void:
 				c.damage = float(s.damage) * mult
 		"haoshoku":
 			_haoshoku(s, mult)
-	if id in ["getsuga", "rasengan"]:
+	if id == "rasengan":
 		player.velocity.x -= f * 80.0  # small recoil
+
+
+## Getsuga Tenshō: aimable like the Kamehameha (↑ = up, ↑ + direction =
+## diagonal). Mastery makes the crescent bigger and fly further and unlocks
+## stronger forms (SkillData.getsuga_*); Bankai turns it black-red.
+func _fire_getsuga(s: Dictionary, mult: float) -> void:
+	var f: float = player.facing
+	var a := read_aim()
+	var dir := aim_dir(f, a)
+	var lvl := GameState.prof_level("getsuga")
+	var tier := SkillData.getsuga_tier(lvl)
+	var bankai := has_mode("bankai")
+	var size := SkillData.getsuga_size(lvl) * float(SkillData.GETSUGA_TIER_SIZE[tier])
+	var reach := SkillData.getsuga_range(lvl)
+	var dmg := float(s.damage) * mult * float(SkillData.GETSUGA_TIER_DAMAGE[tier])
+	if bankai:
+		size *= float(SkillData.GETSUGA_BANKAI.size)
+		reach *= float(SkillData.GETSUGA_BANKAI.range)
+		dmg *= float(SkillData.GETSUGA_BANKAI.damage)
+	var origin: Vector2 = player.global_position + Vector2(0, -48.0) + dir * 30.0
+	var p := _projectile("getsuga", origin, dir * SkillData.GETSUGA_SPEED, dmg, true,
+			SkillData.GETSUGA_BASE_LIFE * reach, {"sc": snappedf(size, 0.01), "gt": tier, "bk": bankai})
+	p.size_scale = size
+	p.tier = tier
+	p.bankai = bankai
+	Sfx.play("wave", 1.0 - 0.08 * tier - (0.12 if bankai else 0.0))
+	GameFeel.shake(4.0 + 2.0 * tier + (2.0 if bankai else 0.0))
+	player.velocity -= dir * 80.0 * Vector2(1.0, 0.5)  # small recoil, away from the shot
 
 
 ## Strength of the current charge: 0.35 at the start, 1.0 after one
@@ -512,7 +538,7 @@ func _beam(origin: Vector2, f: float, length: float, height: float, dmg: float, 
 	GameFeel.fx_root.add_child(fx)
 
 
-func _projectile(style: String, pos: Vector2, vel: Vector2, dmg: float, pierce: bool, life: float) -> Node2D:
+func _projectile(style: String, pos: Vector2, vel: Vector2, dmg: float, pierce: bool, life: float, net_extra := {}) -> Node2D:
 	var p := PlayerProjectile.new()
 	p.style = style
 	p.position = pos
@@ -522,7 +548,9 @@ func _projectile(style: String, pos: Vector2, vel: Vector2, dmg: float, pierce: 
 	p.lifetime = life
 	p.player = player
 	GameFeel.fx_root.add_child(p)
-	Net.fx({"k": "proj", "s": style, "x": roundf(pos.x), "y": roundf(pos.y), "vx": roundf(vel.x), "vy": roundf(vel.y), "l": life})
+	var m := {"k": "proj", "s": style, "x": roundf(pos.x), "y": roundf(pos.y), "vx": roundf(vel.x), "vy": roundf(vel.y), "l": life}
+	m.merge(net_extra)
+	Net.fx(m)
 	return p
 
 
