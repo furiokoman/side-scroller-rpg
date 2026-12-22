@@ -1,0 +1,75 @@
+# Steam: Windows, Steam Deck, Cloud
+
+Was für Steam im Spiel steckt und was später in Steamworks eingetragen wird.
+
+## Builds
+
+`.github/workflows/pc-release.yml` baut bei jedem Push auf `main`:
+
+| Build | Datei | Für |
+|---|---|---|
+| Windows (64 Bit) | `wardens-of-aurem.exe` | Windows 10 und 11 |
+| Linux (64 Bit) | `wardens-of-aurem.x86_64` | Linux und Steam Deck |
+
+Beide liegen im Release `pc-latest`. Der Workflow startet jeden Build einmal
+(Windows auf einem echten Windows) und prüft dabei den Speicherordner.
+
+In Steamworks bekommt jedes System ein eigenes Depot und eine Startoption:
+Windows mit `wardens-of-aurem.exe`, Linux + SteamOS mit
+`wardens-of-aurem.x86_64`. Das Steam Deck nimmt dann von selbst den
+Linux-Build und braucht kein Proton.
+
+## Speicherstände in der Steam Cloud (Auto-Cloud)
+
+Das Spiel speichert auf dem PC in einem festen Ordner (`project.godot`,
+`custom_user_dir_name`). Steam gleicht die Dateien vor dem Start und nach dem
+Beenden selbst ab, dafür ist kein eigener Server und kein Code nötig.
+**Der Ordnername darf sich nach dem Release nie mehr ändern.**
+
+- Windows: `%APPDATA%\Wardens of Aurem\`
+- Linux, Steam Deck: `~/.local/share/Wardens of Aurem/`
+
+Einzutragen unter Steamworks, Anwendung, Steam Cloud:
+
+| Feld | Wert |
+|---|---|
+| Byte-Kontingent pro Nutzer | 1048576 (1 MB) |
+| Anzahl Dateien pro Nutzer | 10 |
+| Root | `WinAppDataRoaming`, alle Betriebssysteme |
+| Unterordner | `Wardens of Aurem` |
+| Muster | je ein Eintrag: `save.cfg`, `save.cfg.bak`, `achievements.cfg`, `achievements.cfg.bak` |
+| Root-Override | Linux + SteamOS: `LinuxXdgDataHome`, gleicher Unterordner |
+
+Nicht in die Cloud gehören Einstellungen des Geräts (Auflösung, Vollbild),
+Logs und `shader_cache`.
+
+`scripts/core/save_file.gd` schreibt jeden Spielstand erst daneben und
+behält den vorigen als `save.cfg.bak`. Ist die Datei einmal kaputt, lädt das
+Spiel die Kopie.
+
+## Errungenschaften
+
+Alle stehen in `data/achievement_data.gd`, dort steht auch, wie man eine
+hinzufügt. Sie funktionieren überall: Das Spiel zeigt sie beim Freischalten
+oben am Bildschirm und im Pausenmenü unter „Errungenschaften“. Läuft das Spiel
+über Steam, gehen sie zusätzlich dorthin, und Steam zeigt seine eigene Meldung.
+In der Demo gibt es keine, sie kommen mit dem Spielstand in der Vollversion.
+„Fortschritt löschen“ lässt sie stehen.
+
+Für Steamworks (Statistiken und Erfolge) gibt
+`tools/steam/export_achievements.gd` die Liste mit API-Namen, Namen und Texten
+aus und zeichnet auf Wunsch die Symbole.
+
+## Verbindung zu Steam
+
+`scripts/core/steam_bridge.gd` ist die einzige Stelle, die mit Steam spricht.
+Sie nutzt das Add-on GodotSteam und bleibt aus, solange `APP_ID` 0 ist. Das
+Steam-Overlay pausiert das Spiel.
+
+Sobald es die App-ID gibt:
+
+1. `APP_ID` in `scripts/core/steam_bridge.gd` eintragen.
+2. Errungenschaften und Steam Cloud in Steamworks anlegen (siehe oben).
+3. Depots für Windows und Linux anlegen und die Builds hochladen.
+4. Mit einem Steam-Konto testen: Errungenschaft, Overlay, Spielstand vom PC
+   auf das Steam Deck und zurück.

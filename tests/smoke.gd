@@ -54,7 +54,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _characters, _error_reports, _options]
+	var units: Array[Callable] = [_fresh_player, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _characters, _error_reports, _options, _achievements]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -277,7 +277,7 @@ func _menus() -> void:
 	await _frames(5)
 	check(not main.tree.is_open and not paused, "skill tree closes and the game goes on")
 	main._set_paused(true)
-	for screen: String in ["pause", "controls", "coop", "title"]:
+	for screen: String in ["pause", "controls", "achievements", "coop", "title"]:
 		main.menu.open(screen)
 		await _frames(8)
 	main.menu.open("pause")
@@ -493,7 +493,8 @@ func _controller() -> void:
 	await _pad(JOY_BUTTON_START, 20)
 	check(main.menu.screen == "pause" and paused, "Start pauses")
 	await _pad(JOY_BUTTON_DPAD_DOWN)
-	check(main.menu._focus == "controls", "down reaches the controls button")
+	await _pad(JOY_BUTTON_DPAD_LEFT)
+	check(main.menu._focus == "controls", "down and left reach the controls button")
 	await _pad(JOY_BUTTON_A, 20)
 	check(main.menu.screen == "controls", "A opens the controls screen")
 	await _pad(JOY_BUTTON_B, 20)
@@ -1016,6 +1017,76 @@ func _saves() -> void:
 	check(_gs.to_config().encode_to_text() == before and not paused, "the save screen takes over the code")
 	_gs.undo_import()
 	_gs.reset()
+
+
+## Stands in for the GodotSteam add-on.
+class FakeSteam extends Object:
+	signal overlay_toggled(active: bool, user_initiated: bool, app_id: int)
+	var there := {"KILLS_1000": true}
+	var stored := 0
+	func steamInitEx(_app_id := 0, _embed := false) -> Dictionary:
+		return {"status": 0, "verbal": "ok"}
+	func run_callbacks() -> void:
+		pass
+	func getAchievement(id: String) -> Dictionary:
+		return {"ret": true, "achieved": there.has(id)}
+	func setAchievement(id: String) -> bool:
+		there[id] = true
+		return true
+	func storeStats() -> bool:
+		stored += 1
+		return true
+
+
+## Conditions, counters, saving, and the exchange with Steam.
+func _achievements() -> void:
+	print("SMOKE achievements")
+	var ach: Node = root.get_node("Achievements")
+	var steam: Node = root.get_node("SteamBridge")
+	var data: GDScript = load("res://data/achievement_data.gd")
+	_gs.reset()
+	ach.done = {}
+	ach.stats = {}
+	var ids := {}
+	for a: Dictionary in data.LIST:
+		check(not ids.has(a.id), "achievement id %s exists once" % a.id)
+		ids[a.id] = true
+		var p: Vector2i = ach.progress(a)
+		check(p.y > 0 and p.x < p.y, "%s is locked on a fresh save" % a.id)
+	var main := await _load_stage(1)
+	ach.add("kills", 100)
+	await _frames(60)
+	check(ach.is_done("KILLS_100") and ach.done.size() == 1, "100 kills unlock exactly one achievement")
+	# Wiping the progress keeps them, reloading finds them.
+	_gs.reset()
+	ach.done = {}
+	ach._load()
+	check(ach.is_done("KILLS_100") and int(ach.stats.kills) == 100, "achievements survive a wipe and a restart")
+	# Steam: off without an app id, both sides meet once it is there.
+	check(not steam.on, "Steam is off without an app id")
+	var fake := FakeSteam.new()
+	Engine.register_singleton("Steam", fake)
+	steam._app_id = 480
+	steam.start()
+	await _frames(5)
+	check(steam.on and fake.there.has("KILLS_100") and fake.stored == 1, "Steam gets what was reached before")
+	check(ach.is_done("KILLS_1000"), "what Steam knows counts here")
+	fake.overlay_toggled.emit(true, true, 480)
+	check(main.menu.screen == "pause", "the Steam overlay pauses the game")
+	main._set_paused(false)
+	_max_out()
+	_gs.best_stage = 60
+	_gs.runs = 2
+	_gs.memories = range(load("res://data/story_data.gd").memory_total())
+	for s: Array in [["kills", 10000], ["bosses", 50], ["combo", 200], ["waves", 1], ["coop_bosses", 1]]:
+		ach.best(s[0], s[1])
+	await _frames(60)
+	for a: Dictionary in data.LIST:
+		check(ach.is_done(a.id) and fake.there.has(a.id), "%s unlocks here and on Steam" % a.id)
+	steam.on = false
+	steam.set_process(false)
+	Engine.unregister_singleton("Steam")
+	fake.free()
 
 
 ## One stage from its last wave to the victory screen: a normal wave, the

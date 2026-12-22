@@ -5440,3 +5440,347 @@ msgstr "Copied ✓"
 #: scripts/ui/menu_layer.gd
 msgid "Löschen"
 msgstr "Delete"
+
+#: data/achievement_data.gd
+msgid "Erste Wacht"
+msgstr "First Watch"
+
+#: data/achievement_data.gd
+msgid "Schaffe deine erste Welle"
+msgstr "Clear your first wave"
+
+#: data/achievement_data.gd
+msgid "Asche und Glut"
+msgstr "Ash and Embers"
+
+#: data/achievement_data.gd
+msgid "Schaffe Stage 1"
+msgstr "Clear stage 1"
+
+#: data/achievement_data.gd
+msgid "Hinter dem Riss"
+msgstr "Beyond the Rift"
+
+#: data/achievement_data.gd
+msgid "Beende den ersten Akt"
+msgstr "Finish the first act"
+
+#: data/achievement_data.gd
+msgid "Echos verstummen"
+msgstr "Echoes Fall Silent"
+
+#: data/achievement_data.gd
+msgid "Beende den zweiten Akt"
+msgstr "Finish the second act"
+
+#: data/achievement_data.gd
+msgid "Das Erbe der Wächterin"
+msgstr "The Warden's Legacy"
+
+#: data/achievement_data.gd
+msgid "Beende den dritten Akt"
+msgstr "Finish the third act"
+
+#: data/achievement_data.gd
+msgid "Beim Namen genannt"
+msgstr "Called by Name"
+
+#: data/achievement_data.gd
+msgid "Beende den vierten Akt"
+msgstr "Finish the fourth act"
+
+#: data/achievement_data.gd
+msgid "Schaffe Stage 25"
+msgstr "Clear stage 25"
+
+#: data/achievement_data.gd
+msgid "Ohne Ablösung"
+msgstr "No Relief"
+
+#: data/achievement_data.gd
+msgid "Schaffe Stage 50"
+msgstr "Clear stage 50"
+
+#: data/achievement_data.gd
+msgid "Leere vertreiben"
+msgstr "Banish the Void"
+
+#: data/achievement_data.gd
+msgid "Besiege 100 Gegner"
+msgstr "Defeat 100 enemies"
+
+#: data/achievement_data.gd
+msgid "Tausend Schatten"
+msgstr "A Thousand Shadows"
+
+#: data/achievement_data.gd
+msgid "Besiege 1000 Gegner"
+msgstr "Defeat 1000 enemies"
+
+#: data/achievement_data.gd
+msgid "Niemand kommt vorbei"
+msgstr "None Shall Pass"
+
+#: data/achievement_data.gd
+msgid "Besiege 10000 Gegner"
+msgstr "Defeat 10000 enemies"
+
+#: data/achievement_data.gd
+msgid "Maskenbrecher"
+msgstr "Mask Breaker"
+
+#: data/achievement_data.gd
+msgid "Besiege 10 Bosse"
+msgstr "Defeat 10 bosses"
+
+#: data/achievement_data.gd
+msgid "Schrecken der Masken"
+msgstr "Terror of the Masks"
+
+#: data/achievement_data.gd
+msgid "Besiege 50 Bosse"
+msgstr "Defeat 50 bosses"
+
+#: data/achievement_data.gd
+msgid "Im Fluss"
+msgstr "In the Flow"
+
+#: data/achievement_data.gd
+msgid "Lande 50 Treffer in Folge"
+msgstr "Land 50 hits in a row"
+
+#: data/achievement_data.gd
+msgid "Unaufhaltsam"
+msgstr "Unstoppable"
+
+#: data/achievement_data.gd
+msgid "Lande 200 Treffer in Folge"
+msgstr "Land 200 hits in a row"
+
+#: data/achievement_data.gd
+msgid "Wieder aufgestanden"
+msgstr "Back on Your Feet"
+
+#: data/achievement_data.gd
+msgid "Beginne einen neuen Run"
+msgstr "Start a new run"
+
+#: data/achievement_data.gd
+msgid "Gemeinsam auf Wacht"
+msgstr "Watch Together"
+
+#: data/achievement_data.gd
+msgid "Besiege im Koop einen Boss"
+msgstr "Defeat a boss in co-op"
+
+#: data/achievement_data.gd
+msgid "Lehrling der Wacht"
+msgstr "Apprentice of the Watch"
+
+#: data/achievement_data.gd
+msgid "Erreiche Level 10"
+msgstr "Reach level 10"
+
+#: data/achievement_data.gd
+msgid "Hüter der Wacht"
+msgstr "Keeper of the Watch"
+
+#: data/achievement_data.gd
+msgid "Erreiche Level 50"
+msgstr "Reach level 50"
+
+#: data/achievement_data.gd
+msgid "Legende von Aurem"
+msgstr "Legend of Aurem"
+
+#: data/achievement_data.gd
+msgid "Erreiche Level 100"
+msgstr "Reach level 100"
+
+#: data/achievement_data.gd
+msgid "Alle Pfade gegangen"
+msgstr "Every Path Walked"
+
+#: data/achievement_data.gd
+msgid "Lerne den ganzen Skillbaum"
+msgstr "Learn the whole skill tree"
+
+#: data/achievement_data.gd
+msgid "Riss in der Luft"
+msgstr "A Tear in the Air"
+
+#: data/achievement_data.gd
+msgid "Lerne den Leerenschnitt"
+msgstr "Learn Void Slash"
+
+#: data/achievement_data.gd
+msgid "Licht am Horizont"
+msgstr "Light on the Horizon"
+
+#: data/achievement_data.gd
+msgid "Lerne die Sonnenlanze"
+msgstr "Learn Sun Lance"
+
+#: data/achievement_data.gd
+msgid "Im Auge des Sturms"
+msgstr "In the Eye of the Storm"
+
+#: data/achievement_data.gd
+msgid "Lerne den Mahlstrom"
+msgstr "Learn Maelstrom"
+
+#: data/achievement_data.gd
+msgid "Nie mehr allein"
+msgstr "Never Alone Again"
+
+#: data/achievement_data.gd
+msgid "Schalte die Schattenwacht frei"
+msgstr "Unlock Shadow Watch"
+
+#: data/achievement_data.gd
+msgid "Eiserner Blick"
+msgstr "Iron Gaze"
+
+#: data/achievement_data.gd
+msgid "Lerne den Willen der Wacht"
+msgstr "Learn Will of the Watch"
+
+#: data/achievement_data.gd
+msgid "Fünf Elemente"
+msgstr "Five Elements"
+
+#: data/achievement_data.gd
+msgid "Lerne alle Elemente des Mahlstroms"
+msgstr "Learn every Maelstrom element"
+
+#: data/achievement_data.gd
+msgid "Kernschmelze"
+msgstr "Meltdown"
+
+#: data/achievement_data.gd
+msgid "Fusioniere Skills zu einem Fusionskern"
+msgstr "Fuse skills into a fusion core"
+
+#: data/achievement_data.gd
+msgid "Schwarze Glut"
+msgstr "Black Embers"
+
+#: data/achievement_data.gd
+msgid "Lerne die Schwarzglut"
+msgstr "Learn Black Ember"
+
+#: data/achievement_data.gd
+msgid "Lerne die Sonnenform"
+msgstr "Learn Sun Form"
+
+#: data/achievement_data.gd
+msgid "Tief verwurzelt"
+msgstr "Deeply Rooted"
+
+#: data/achievement_data.gd
+msgid "Lerne die Wurzelwacht"
+msgstr "Learn Root Warden"
+
+#: data/achievement_data.gd
+msgid "Steigende Flut"
+msgstr "Rising Tide"
+
+#: data/achievement_data.gd
+msgid "Lerne die Flutform"
+msgstr "Learn Tide Form"
+
+#: data/achievement_data.gd
+msgid "Zwei Formen, ein Wille"
+msgstr "Two Forms, One Will"
+
+#: data/achievement_data.gd
+msgid "Fusioniere zwei Evolutionen"
+msgstr "Fuse two evolutions"
+
+#: data/achievement_data.gd
+msgid "Kein Boden mehr"
+msgstr "Off the Ground"
+
+#: data/achievement_data.gd
+msgid "Lerne zu fliegen"
+msgstr "Learn to fly"
+
+#: data/achievement_data.gd
+msgid "Klingenmeister"
+msgstr "Blade Master"
+
+#: data/achievement_data.gd
+msgid "Schwertkampf auf Meisterung 50"
+msgstr "Swordplay at mastery 50"
+
+#: data/achievement_data.gd
+msgid "Eisenfaust"
+msgstr "Iron Fist"
+
+#: data/achievement_data.gd
+msgid "Faustkampf auf Meisterung 50"
+msgstr "Fistfighting at mastery 50"
+
+#: data/achievement_data.gd
+msgid "Vollendung"
+msgstr "Perfection"
+
+#: data/achievement_data.gd
+msgid "Bringe eine Meisterung auf 100"
+msgstr "Raise one mastery to 100"
+
+#: data/achievement_data.gd
+msgid "Wächter der vier Pfade"
+msgstr "Warden of the Four Paths"
+
+#: data/achievement_data.gd
+msgid "Bringe fünf Meisterungen auf 100"
+msgstr "Raise five masteries to 100"
+
+#: scripts/core/achievements.gd
+msgid "%d Errungenschaften nachgetragen"
+msgstr "%d achievements added"
+
+#: scripts/core/achievements.gd
+msgid "Pausenmenü: Errungenschaften"
+msgstr "Pause menu: Achievements"
+
+#: scripts/ui/achievement_toast.gd
+msgid "+%d weitere Errungenschaften"
+msgstr "+%d more achievements"
+
+#: scripts/ui/achievement_toast.gd
+msgid "Errungenschaft"
+msgstr "Achievement"
+
+#: scripts/ui/menu_layer.gd
+msgid "Errungenschaften"
+msgstr "Achievements"
+
+#: scripts/ui/menu_layer.gd
+msgid "ERRUNGENSCHAFTEN"
+msgstr "ACHIEVEMENTS"
+
+#: scripts/ui/menu_layer.gd
+msgid "Beenden"
+msgstr "Quit"
+
+#: scripts/ui/menu_layer.gd
+msgid "%d von %d"
+msgstr "%d of %d"
+
+#: scripts/ui/menu_layer.gd
+msgid "Seite %d / %d"
+msgstr "Page %d / %d"
+
+#: scripts/ui/menu_layer.gd
+msgid "Noch geheim"
+msgstr "Still secret"
+
+#: data/achievement_data.gd
+msgid "Nichts vergessen"
+msgstr "Nothing Forgotten"
+
+#: data/achievement_data.gd
+msgid "Finde alle Erinnerungssplitter"
+msgstr "Find every memory shard"

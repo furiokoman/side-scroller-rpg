@@ -11,6 +11,10 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
   bzw. unter *Settings → Pages*). Handy quer halten.
 - **Lokal:** Projekt in Godot 4.8 öffnen (`project.godot`) und F5 drücken.
 
+**PC und Steam Deck:** Der neueste Build liegt im Release
+[pc-latest](https://github.com/furiokoman/side-scroller-rpg/releases/tag/pc-latest) (Windows und Linux). Es startet im
+Vollbild, F11 oder Alt+Enter wechselt zum Fenster. Alles für Steam steht in [docs/STEAM.md](docs/STEAM.md).
+
 ## Steuerung
 
 | Aktion | Tastatur | Touch |
@@ -107,7 +111,7 @@ assets/fonts/              Symbol-Schrift (Pfeile, Haken) und chinesische Schrif
 locale/                    Übersetzungen: Englisch, Spanisch, Portugiesisch (Brasilien), Chinesisch (vereinfacht)
 tools/trailer/             Filmt die Szenen des Steam-Trailers im Spiel und schneidet ihn (make_trailer.py)
 tests/                     Automatischer Test, der das ganze Spiel einmal durchspielt
-.github/workflows/         Test, Web-Export + Deploy auf GitHub Pages, Android-APK
+.github/workflows/         Test, Web-Export + Deploy auf GitHub Pages, Android-APK, PC-Builds (Windows, Linux)
 ```
 
 ## Sprachen
@@ -244,6 +248,11 @@ Bildschirm „Herausforderungen“ im Titel (H) und im Pausenmenü. Beides nur a
 
 Texte, Regeln und Zahlen: `data/challenge_data.gd`. Zählen und Speichern:
 `scripts/core/challenges.gd`. Eine Sonderregel wirkt über `StageData.mod(...)`.
+
+## Errungenschaften
+
+39 Errungenschaften für Story, Kampf, Skills, Meisterungen und Koop, in jeder Version des Spiels. Übersicht im
+Pausenmenü, neue kommen als Eintrag in `data/achievement_data.gd` dazu.
 
 ## Meisterung (Proficiency)
 

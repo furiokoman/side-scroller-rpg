@@ -64,6 +64,8 @@ var _render_lowered := false
 
 ## Runs before GameInput enters the tree, which then registers the saved keys.
 func _enter_tree() -> void:
+	# The PC version starts in fullscreen; runs from the editor stay a window.
+	fullscreen = has_window() and OS.has_feature("template")
 	for section: String in SAVED:
 		for key: String in SAVED[section]:
 			_defaults[key] = get(key)

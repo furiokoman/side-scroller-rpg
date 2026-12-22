@@ -5440,3 +5440,347 @@ msgstr "已复制 ✓"
 #: scripts/ui/menu_layer.gd
 msgid "Löschen"
 msgstr "删除"
+
+#: data/achievement_data.gd
+msgid "Erste Wacht"
+msgstr "初次守望"
+
+#: data/achievement_data.gd
+msgid "Schaffe deine erste Welle"
+msgstr "完成第一波战斗"
+
+#: data/achievement_data.gd
+msgid "Asche und Glut"
+msgstr "灰与烬"
+
+#: data/achievement_data.gd
+msgid "Schaffe Stage 1"
+msgstr "通过第1关"
+
+#: data/achievement_data.gd
+msgid "Hinter dem Riss"
+msgstr "裂隙彼端"
+
+#: data/achievement_data.gd
+msgid "Beende den ersten Akt"
+msgstr "完成第一幕"
+
+#: data/achievement_data.gd
+msgid "Echos verstummen"
+msgstr "回响沉寂"
+
+#: data/achievement_data.gd
+msgid "Beende den zweiten Akt"
+msgstr "完成第二幕"
+
+#: data/achievement_data.gd
+msgid "Das Erbe der Wächterin"
+msgstr "守望者的遗产"
+
+#: data/achievement_data.gd
+msgid "Beende den dritten Akt"
+msgstr "完成第三幕"
+
+#: data/achievement_data.gd
+msgid "Beim Namen genannt"
+msgstr "直呼其名"
+
+#: data/achievement_data.gd
+msgid "Beende den vierten Akt"
+msgstr "完成第四幕"
+
+#: data/achievement_data.gd
+msgid "Schaffe Stage 25"
+msgstr "通过第25关"
+
+#: data/achievement_data.gd
+msgid "Ohne Ablösung"
+msgstr "无人换岗"
+
+#: data/achievement_data.gd
+msgid "Schaffe Stage 50"
+msgstr "通过第50关"
+
+#: data/achievement_data.gd
+msgid "Leere vertreiben"
+msgstr "驱散虚空"
+
+#: data/achievement_data.gd
+msgid "Besiege 100 Gegner"
+msgstr "击败100名敌人"
+
+#: data/achievement_data.gd
+msgid "Tausend Schatten"
+msgstr "千影"
+
+#: data/achievement_data.gd
+msgid "Besiege 1000 Gegner"
+msgstr "击败1000名敌人"
+
+#: data/achievement_data.gd
+msgid "Niemand kommt vorbei"
+msgstr "无人可过"
+
+#: data/achievement_data.gd
+msgid "Besiege 10000 Gegner"
+msgstr "击败10000名敌人"
+
+#: data/achievement_data.gd
+msgid "Maskenbrecher"
+msgstr "碎面者"
+
+#: data/achievement_data.gd
+msgid "Besiege 10 Bosse"
+msgstr "击败10个首领"
+
+#: data/achievement_data.gd
+msgid "Schrecken der Masken"
+msgstr "面具的克星"
+
+#: data/achievement_data.gd
+msgid "Besiege 50 Bosse"
+msgstr "击败50个首领"
+
+#: data/achievement_data.gd
+msgid "Im Fluss"
+msgstr "行云流水"
+
+#: data/achievement_data.gd
+msgid "Lande 50 Treffer in Folge"
+msgstr "连续命中50次"
+
+#: data/achievement_data.gd
+msgid "Unaufhaltsam"
+msgstr "势不可挡"
+
+#: data/achievement_data.gd
+msgid "Lande 200 Treffer in Folge"
+msgstr "连续命中200次"
+
+#: data/achievement_data.gd
+msgid "Wieder aufgestanden"
+msgstr "再次站起"
+
+#: data/achievement_data.gd
+msgid "Beginne einen neuen Run"
+msgstr "开始新的一局"
+
+#: data/achievement_data.gd
+msgid "Gemeinsam auf Wacht"
+msgstr "并肩守望"
+
+#: data/achievement_data.gd
+msgid "Besiege im Koop einen Boss"
+msgstr "联机击败一个首领"
+
+#: data/achievement_data.gd
+msgid "Lehrling der Wacht"
+msgstr "守望学徒"
+
+#: data/achievement_data.gd
+msgid "Erreiche Level 10"
+msgstr "达到10级"
+
+#: data/achievement_data.gd
+msgid "Hüter der Wacht"
+msgstr "守望卫士"
+
+#: data/achievement_data.gd
+msgid "Erreiche Level 50"
+msgstr "达到50级"
+
+#: data/achievement_data.gd
+msgid "Legende von Aurem"
+msgstr "奥雷姆传说"
+
+#: data/achievement_data.gd
+msgid "Erreiche Level 100"
+msgstr "达到100级"
+
+#: data/achievement_data.gd
+msgid "Alle Pfade gegangen"
+msgstr "走遍诸道"
+
+#: data/achievement_data.gd
+msgid "Lerne den ganzen Skillbaum"
+msgstr "学会整棵技能树"
+
+#: data/achievement_data.gd
+msgid "Riss in der Luft"
+msgstr "撕裂长空"
+
+#: data/achievement_data.gd
+msgid "Lerne den Leerenschnitt"
+msgstr "学会虚空斩"
+
+#: data/achievement_data.gd
+msgid "Licht am Horizont"
+msgstr "地平线之光"
+
+#: data/achievement_data.gd
+msgid "Lerne die Sonnenlanze"
+msgstr "学会太阳之枪"
+
+#: data/achievement_data.gd
+msgid "Im Auge des Sturms"
+msgstr "身处风眼"
+
+#: data/achievement_data.gd
+msgid "Lerne den Mahlstrom"
+msgstr "学会漩流"
+
+#: data/achievement_data.gd
+msgid "Nie mehr allein"
+msgstr "不再孤单"
+
+#: data/achievement_data.gd
+msgid "Schalte die Schattenwacht frei"
+msgstr "解锁暗影守望"
+
+#: data/achievement_data.gd
+msgid "Eiserner Blick"
+msgstr "铁之凝视"
+
+#: data/achievement_data.gd
+msgid "Lerne den Willen der Wacht"
+msgstr "学会守望意志"
+
+#: data/achievement_data.gd
+msgid "Fünf Elemente"
+msgstr "五大元素"
+
+#: data/achievement_data.gd
+msgid "Lerne alle Elemente des Mahlstroms"
+msgstr "学会漩流的全部元素"
+
+#: data/achievement_data.gd
+msgid "Kernschmelze"
+msgstr "核心熔融"
+
+#: data/achievement_data.gd
+msgid "Fusioniere Skills zu einem Fusionskern"
+msgstr "将技能融合为融合核心"
+
+#: data/achievement_data.gd
+msgid "Schwarze Glut"
+msgstr "漆黑余火"
+
+#: data/achievement_data.gd
+msgid "Lerne die Schwarzglut"
+msgstr "学会黑色余烬"
+
+#: data/achievement_data.gd
+msgid "Lerne die Sonnenform"
+msgstr "学会太阳形态"
+
+#: data/achievement_data.gd
+msgid "Tief verwurzelt"
+msgstr "根深蒂固"
+
+#: data/achievement_data.gd
+msgid "Lerne die Wurzelwacht"
+msgstr "学会根须守望"
+
+#: data/achievement_data.gd
+msgid "Steigende Flut"
+msgstr "潮水上涨"
+
+#: data/achievement_data.gd
+msgid "Lerne die Flutform"
+msgstr "学会潮汐形态"
+
+#: data/achievement_data.gd
+msgid "Zwei Formen, ein Wille"
+msgstr "双形一心"
+
+#: data/achievement_data.gd
+msgid "Fusioniere zwei Evolutionen"
+msgstr "融合两种进化"
+
+#: data/achievement_data.gd
+msgid "Kein Boden mehr"
+msgstr "离地而起"
+
+#: data/achievement_data.gd
+msgid "Lerne zu fliegen"
+msgstr "学会飞行"
+
+#: data/achievement_data.gd
+msgid "Klingenmeister"
+msgstr "剑刃大师"
+
+#: data/achievement_data.gd
+msgid "Schwertkampf auf Meisterung 50"
+msgstr "剑术熟练度达到50"
+
+#: data/achievement_data.gd
+msgid "Eisenfaust"
+msgstr "铁拳"
+
+#: data/achievement_data.gd
+msgid "Faustkampf auf Meisterung 50"
+msgstr "拳术熟练度达到50"
+
+#: data/achievement_data.gd
+msgid "Vollendung"
+msgstr "臻于完美"
+
+#: data/achievement_data.gd
+msgid "Bringe eine Meisterung auf 100"
+msgstr "将一项熟练度提升到100"
+
+#: data/achievement_data.gd
+msgid "Wächter der vier Pfade"
+msgstr "四道守望者"
+
+#: data/achievement_data.gd
+msgid "Bringe fünf Meisterungen auf 100"
+msgstr "将五项熟练度提升到100"
+
+#: scripts/core/achievements.gd
+msgid "%d Errungenschaften nachgetragen"
+msgstr "已补记%d项成就"
+
+#: scripts/core/achievements.gd
+msgid "Pausenmenü: Errungenschaften"
+msgstr "暂停菜单：成就"
+
+#: scripts/ui/achievement_toast.gd
+msgid "+%d weitere Errungenschaften"
+msgstr "另有%d项成就"
+
+#: scripts/ui/achievement_toast.gd
+msgid "Errungenschaft"
+msgstr "成就"
+
+#: scripts/ui/menu_layer.gd
+msgid "Errungenschaften"
+msgstr "成就"
+
+#: scripts/ui/menu_layer.gd
+msgid "ERRUNGENSCHAFTEN"
+msgstr "成就"
+
+#: scripts/ui/menu_layer.gd
+msgid "Beenden"
+msgstr "退出"
+
+#: scripts/ui/menu_layer.gd
+msgid "%d von %d"
+msgstr "%d / %d"
+
+#: scripts/ui/menu_layer.gd
+msgid "Seite %d / %d"
+msgstr "第%d / %d页"
+
+#: scripts/ui/menu_layer.gd
+msgid "Noch geheim"
+msgstr "尚未揭晓"
+
+#: data/achievement_data.gd
+msgid "Nichts vergessen"
+msgstr "未曾遗忘"
+
+#: data/achievement_data.gd
+msgid "Finde alle Erinnerungssplitter"
+msgstr "找到全部记忆碎片"

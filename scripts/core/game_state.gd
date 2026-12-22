@@ -7,6 +7,8 @@ signal leveled_up(new_level: int)
 signal build_changed
 ## A discipline (style or skill) reached a new proficiency level.
 signal prof_up(id: String, new_level: int)
+## The progress was written to the save file.
+signal saved
 
 var stage := 1
 var level := 1
@@ -546,6 +548,7 @@ func save_progress() -> void:
 	var err := SaveFile.save_cfg(to_config(), save_path())
 	if err != OK:
 		push_warning("Speichern fehlgeschlagen: %d" % err)
+	saved.emit()
 
 
 ## Everything that is saved.

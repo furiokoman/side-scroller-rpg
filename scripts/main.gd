@@ -199,7 +199,7 @@ func _set_paused(on: bool) -> void:
 		menu.open("pause")
 		Sfx.play("pick", 1.0)
 	else:
-		if menu.screen not in ["pause", "controls", "coop", "challenges", "chronicle", "save", "confirm_run", "options"]:
+		if menu.screen not in ["pause", "controls", "achievements", "coop", "challenges", "chronicle", "save", "confirm_run", "options"]:
 			return
 		menu.close()
 		_freeze_world(false)
@@ -254,11 +254,13 @@ func _on_prof_up(id: String, new_level: int) -> void:
 func _on_hit_landed(_target: Node, damage: int, crit: bool) -> void:
 	hud.register_hit(damage, crit)
 	GameState.stats.combo = maxi(GameState.stats.combo, hud.hits())
+	Achievements.best("combo", hud.hits())
 
 
 func _on_enemy_killed(e: Enemy) -> void:
 	GameState.kills += 1
 	GameState.stats.kills += 1
+	Achievements.add("kills")
 	Sfx.play("enemy_die")
 	player.add_overdrive(player.stats.overdrive_per_kill)
 	player.skills.on_kill()
@@ -280,6 +282,7 @@ func show_wave(index: int, total: int) -> void:
 
 
 func _on_wave_cleared(_index: int) -> void:
+	Achievements.add("waves")
 	coop.host_event({"t": "wclear"})
 	_coop_revive()
 	_vacuum_orbs()
@@ -315,6 +318,11 @@ func _on_boss_defeated() -> void:
 	_coop_revive()
 	var daily := Challenges.finish_daily() if Challenges.daily_running() else {}
 	var results := Challenges.finish_stage()
+	Achievements.add("bosses")
+	if daily.is_empty():
+		Achievements.best("beaten", GameState.stage)
+	if Net.is_coop():
+		Achievements.add("coop_bosses")
 	_set_mode(GameMode.VICTORY)
 	GameState.stats.bosses += 1
 	GameState.save_progress()
@@ -592,6 +600,7 @@ func on_boss_warning_remote() -> void:
 
 
 func on_wave_cleared_remote() -> void:
+	Achievements.add("waves")
 	_coop_revive()
 	_vacuum_orbs()
 	player.heal(WAVE_CLEAR_HEAL)
