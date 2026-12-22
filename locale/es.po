@@ -5,6 +5,326 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: options
+msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skillbaum"
+msgstr "%s/%s: Correr  %s: Saltar  %s: Dash  %s: Combo  %s: Espada/Puño  %s %s %s %s %s %s %s: Habilidades  %s: Retirar clones  %s: Evolución  %s: Árbol"
+
+#: options
+msgid "%s / %s / Klick zum Starten"
+msgstr "%s / %s / clic para empezar"
+
+#: options
+msgid "Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
+msgstr "Correr %s/%s  ·  Saltar %s  ·  Dash %s  ·  Combo %s"
+
+#: options
+msgid "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skillbaum %s  ·  Pause Esc"
+msgstr "Habilidades %s %s %s %s %s  ·  Evolución %s  ·  Árbol %s  ·  Pausa Esc"
+
+#: options
+msgid "Optionen"
+msgstr "Opciones"
+
+#: options
+msgid "OPTIONEN"
+msgstr "OPCIONES"
+
+#: options
+msgid "Zum Skill halten, mit %s / %s schräg"
+msgstr "Mantén junto a una habilidad, con %s / %s en diagonal"
+
+#: options
+msgid "Knöpfe ändern"
+msgstr "Cambiar botones"
+
+#: options
+msgid "Tasten ändern"
+msgstr "Cambiar teclas"
+
+#: options
+msgid "Nach links"
+msgstr "Izquierda"
+
+#: options
+msgid "Nach rechts"
+msgstr "Derecha"
+
+#: options
+msgid "Nach oben / zielen"
+msgstr "Arriba / apuntar"
+
+#: options
+msgid "Nach unten / fallen"
+msgstr "Abajo / caer"
+
+#: options
+msgid "Fusion 1"
+msgstr "Fusión 1"
+
+#: options
+msgid "Fusion 2"
+msgstr "Fusión 2"
+
+#: options
+msgid "Ton an / aus"
+msgstr "Sonido sí / no"
+
+#: options
+msgid "Allgemein"
+msgstr "General"
+
+#: options
+msgid "Knöpfe"
+msgstr "Botones"
+
+#: options
+msgid "Tasten"
+msgstr "Teclas"
+
+#: options
+msgid "Barrierefreiheit"
+msgstr "Accesibilidad"
+
+#: options
+msgid "Aus"
+msgstr "No"
+
+#: options
+msgid "An"
+msgstr "Sí"
+
+#: options
+msgid "Vollbild"
+msgstr "Pantalla completa"
+
+#: options
+msgid "Auch mit F11 oder Alt + Enter"
+msgstr "También con F11 o Alt + Enter"
+
+#: options
+msgid "Browser: Esc beendet das Vollbild"
+msgstr "Navegador: Esc sale de pantalla completa"
+
+#: options
+msgid "Automatisch"
+msgstr "Automática"
+
+#: options
+msgid "Auflösung"
+msgstr "Resolución"
+
+#: options
+msgid "Niedriger = schneller auf schwachen PCs"
+msgstr "Más baja = más rápido en PC modestos"
+
+#: options
+msgid "Größe des Fensters"
+msgstr "Tamaño de la ventana"
+
+#: options
+msgid "VSync"
+msgstr "VSync"
+
+#: options
+msgid "Verhindert Risse im Bild"
+msgstr "Evita cortes en la imagen"
+
+#: options
+msgid "Gesamt"
+msgstr "General"
+
+#: options
+msgid "Lautstärke von allem"
+msgstr "Volumen de todo"
+
+#: options
+msgid "Musik"
+msgstr "Música"
+
+#: options
+msgid "Effekte"
+msgstr "Efectos"
+
+#: options
+msgid "Schläge, Skills, Menüs"
+msgstr "Golpes, habilidades, menús"
+
+#: options
+msgid "Stumm"
+msgstr "Silenciar"
+
+#: options
+msgid "Alles aus"
+msgstr "Todo apagado"
+
+#: options
+msgid "Größe"
+msgstr "Tamaño"
+
+#: options
+msgid "Wie groß die Knöpfe sind"
+msgstr "Tamaño de los botones"
+
+#: options
+msgid "Klein"
+msgstr "Pequeño"
+
+#: options
+msgid "Normal"
+msgstr "Normal"
+
+#: options
+msgid "Groß"
+msgstr "Grande"
+
+#: options
+msgid "Sehr groß"
+msgstr "Muy grande"
+
+#: options
+msgid "Sichtbarkeit"
+msgstr "Visibilidad"
+
+#: options
+msgid "Wie deutlich die Knöpfe zu sehen sind"
+msgstr "Cuánto se ven los botones"
+
+#: options
+msgid "Seiten tauschen"
+msgstr "Cambiar lados"
+
+#: options
+msgid "Laufen rechts, angreifen links"
+msgstr "Correr a la derecha, atacar a la izquierda"
+
+#: options
+msgid "Farbenblind-Modus"
+msgstr "Modo para daltónicos"
+
+#: options
+msgid "Verschiebt Farben, die schwer zu unterscheiden sind"
+msgstr "Cambia colores difíciles de distinguir"
+
+#: options
+msgid "Rotschwäche"
+msgstr "Rojo débil"
+
+#: options
+msgid "Grünschwäche"
+msgstr "Verde débil"
+
+#: options
+msgid "Blauschwäche"
+msgstr "Azul débil"
+
+#: options
+msgid "Schriftgröße"
+msgstr "Tamaño del texto"
+
+#: options
+msgid "Texte, Menüs und Anzeigen"
+msgstr "Textos, menús y barras"
+
+#: options
+msgid "Bildschirm-Wackeln"
+msgstr "Temblor de pantalla"
+
+#: options
+msgid "Bei harten Treffern und Explosionen"
+msgstr "Con golpes fuertes y explosiones"
+
+#: options
+msgid "Wenig"
+msgstr "Poco"
+
+#: options
+msgid "Weniger Blitzen"
+msgstr "Menos destellos"
+
+#: options
+msgid "Kein Aufblitzen und Flackern bei Treffern"
+msgstr "Sin destellos ni parpadeo al golpear"
+
+#: options
+msgid "Dunkler Hintergrund"
+msgstr "Fondo oscuro"
+
+#: options
+msgid "Figuren und Schüsse heben sich besser ab"
+msgstr "Personajes y disparos resaltan más"
+
+#: options
+msgid "Kombo durch Halten"
+msgstr "Combo al mantener"
+
+#: options
+msgid "Angriff halten statt immer wieder drücken"
+msgstr "Mantén el ataque en vez de pulsar"
+
+#: options
+msgid "Texte länger zeigen"
+msgstr "Textos más tiempo"
+
+#: options
+msgid "Story und Hinweise bleiben fast doppelt so lang"
+msgstr "Historia y avisos duran casi el doble"
+
+#: options
+msgid "Vibration"
+msgstr "Vibración"
+
+#: options
+msgid "Handy und Controller"
+msgstr "Móvil y mando"
+
+#: options
+msgid "Noch unbekannt"
+msgstr "Aún desconocido"
+
+#: options
+msgid "Skill %s"
+msgstr "Habilidad %s"
+
+#: options
+msgid "Standard wiederhergestellt"
+msgstr "Valores restablecidos"
+
+#: options
+msgid "Diese Taste geht nicht, nimm eine andere"
+msgstr "Esta tecla no sirve, elige otra"
+
+#: options
+msgid "%s liegt jetzt auf %s"
+msgstr "%s está ahora en %s"
+
+#: options
+msgid ", %s auf %s"
+msgstr ", %s en %s"
+
+#: options
+msgid "Knopf wählen und den neuen drücken. %s und %s bleiben fest."
+msgstr "Elige uno y pulsa el nuevo botón. %s y %s no cambian."
+
+#: options
+msgid "Taste anklicken und die neue drücken. Esc bleibt Pause."
+msgstr "Haz clic y pulsa la nueva tecla. Esc sigue siendo pausa."
+
+#: options
+msgid "Standard"
+msgstr "Restablecer"
+
+#: options
+msgid "Drück den neuen Knopf"
+msgstr "Pulsa el nuevo botón"
+
+#: options
+msgid "Drück die neue Taste"
+msgstr "Pulsa la nueva tecla"
+
+#: options
+msgid "%s = abbrechen"
+msgstr "%s = cancelar"
+
 #: data/boss_data.gd
 msgid "Vael"
 msgstr "Vael"
@@ -4481,242 +4801,78 @@ msgstr "¡Arriba, a las cubiertas!"
 msgid "Wachfeuer entzündet"
 msgstr "Hoguera encendida"
 
-msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skillbaum"
-msgstr "%s/%s: Correr  %s: Saltar  %s: Dash  %s: Combo  %s: Espada/Puño  %s %s %s %s %s %s %s: Habilidades  %s: Retirar clones  %s: Evolución  %s: Árbol"
-
-msgid "%s / %s / Klick zum Starten"
-msgstr "%s / %s / clic para empezar"
-
-msgid "Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
-msgstr "Correr %s/%s  ·  Saltar %s  ·  Dash %s  ·  Combo %s"
-
-msgid "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skillbaum %s  ·  Pause Esc"
-msgstr "Habilidades %s %s %s %s %s  ·  Evolución %s  ·  Árbol %s  ·  Pausa Esc"
-
-msgid "Optionen"
-msgstr "Opciones"
-
-msgid "OPTIONEN"
-msgstr "OPCIONES"
-
-msgid "Zum Skill halten, mit %s / %s schräg"
-msgstr "Mantén junto a una habilidad, con %s / %s en diagonal"
-
-msgid "Knöpfe ändern"
-msgstr "Cambiar botones"
-
-msgid "Tasten ändern"
-msgstr "Cambiar teclas"
-
-msgid "Nach links"
-msgstr "Izquierda"
-
-msgid "Nach rechts"
-msgstr "Derecha"
-
-msgid "Nach oben / zielen"
-msgstr "Arriba / apuntar"
-
-msgid "Nach unten / fallen"
-msgstr "Abajo / caer"
-
-msgid "Fusion 1"
-msgstr "Fusión 1"
-
-msgid "Fusion 2"
-msgstr "Fusión 2"
-
-msgid "Ton an / aus"
-msgstr "Sonido sí / no"
-
-msgid "Allgemein"
-msgstr "General"
-
-msgid "Knöpfe"
-msgstr "Botones"
-
-msgid "Tasten"
-msgstr "Teclas"
-
-msgid "Barrierefreiheit"
-msgstr "Accesibilidad"
-
-msgid "Aus"
-msgstr "No"
-
-msgid "An"
-msgstr "Sí"
-
-msgid "Vollbild"
-msgstr "Pantalla completa"
-
-msgid "Auch mit F11 oder Alt + Enter"
-msgstr "También con F11 o Alt + Enter"
-
-msgid "Browser: Esc beendet das Vollbild"
-msgstr "Navegador: Esc sale de pantalla completa"
-
-msgid "Automatisch"
-msgstr "Automática"
-
-msgid "Auflösung"
-msgstr "Resolución"
-
-msgid "Niedriger = schneller auf schwachen PCs"
-msgstr "Más baja = más rápido en PC modestos"
-
-msgid "Größe des Fensters"
-msgstr "Tamaño de la ventana"
-
-msgid "VSync"
-msgstr "VSync"
-
-msgid "Verhindert Risse im Bild"
-msgstr "Evita cortes en la imagen"
-
-msgid "Gesamt"
-msgstr "General"
-
-msgid "Lautstärke von allem"
-msgstr "Volumen de todo"
-
-msgid "Musik"
-msgstr "Música"
-
-msgid "Effekte"
-msgstr "Efectos"
-
-msgid "Schläge, Skills, Menüs"
-msgstr "Golpes, habilidades, menús"
-
-msgid "Stumm"
-msgstr "Silenciar"
-
-msgid "Alles aus"
-msgstr "Todo apagado"
-
-msgid "Größe"
-msgstr "Tamaño"
-
-msgid "Wie groß die Knöpfe sind"
-msgstr "Tamaño de los botones"
-
-msgid "Klein"
-msgstr "Pequeño"
-
-msgid "Normal"
-msgstr "Normal"
-
-msgid "Groß"
-msgstr "Grande"
-
-msgid "Sehr groß"
-msgstr "Muy grande"
-
-msgid "Sichtbarkeit"
-msgstr "Visibilidad"
-
-msgid "Wie deutlich die Knöpfe zu sehen sind"
-msgstr "Cuánto se ven los botones"
-
-msgid "Seiten tauschen"
-msgstr "Cambiar lados"
-
-msgid "Laufen rechts, angreifen links"
-msgstr "Correr a la derecha, atacar a la izquierda"
-
-msgid "Farbenblind-Modus"
-msgstr "Modo para daltónicos"
-
-msgid "Verschiebt Farben, die schwer zu unterscheiden sind"
-msgstr "Cambia colores difíciles de distinguir"
-
-msgid "Rotschwäche"
-msgstr "Rojo débil"
-
-msgid "Grünschwäche"
-msgstr "Verde débil"
-
-msgid "Blauschwäche"
-msgstr "Azul débil"
-
-msgid "Schriftgröße"
-msgstr "Tamaño del texto"
-
-msgid "Texte, Menüs und Anzeigen"
-msgstr "Textos, menús y barras"
-
-msgid "Bildschirm-Wackeln"
-msgstr "Temblor de pantalla"
-
-msgid "Bei harten Treffern und Explosionen"
-msgstr "Con golpes fuertes y explosiones"
-
-msgid "Wenig"
-msgstr "Poco"
-
-msgid "Weniger Blitzen"
-msgstr "Menos destellos"
-
-msgid "Kein Aufblitzen und Flackern bei Treffern"
-msgstr "Sin destellos ni parpadeo al golpear"
-
-msgid "Dunkler Hintergrund"
-msgstr "Fondo oscuro"
-
-msgid "Figuren und Schüsse heben sich besser ab"
-msgstr "Personajes y disparos resaltan más"
-
-msgid "Kombo durch Halten"
-msgstr "Combo al mantener"
-
-msgid "Angriff halten statt immer wieder drücken"
-msgstr "Mantén el ataque en vez de pulsar"
-
-msgid "Texte länger zeigen"
-msgstr "Textos más tiempo"
-
-msgid "Story und Hinweise bleiben fast doppelt so lang"
-msgstr "Historia y avisos duran casi el doble"
-
-msgid "Vibration"
-msgstr "Vibración"
-
-msgid "Handy und Controller"
-msgstr "Móvil y mando"
-
-msgid "Noch unbekannt"
-msgstr "Aún desconocido"
-
-msgid "Skill %s"
-msgstr "Habilidad %s"
-
-msgid "Standard wiederhergestellt"
-msgstr "Valores restablecidos"
-
-msgid "Diese Taste geht nicht, nimm eine andere"
-msgstr "Esta tecla no sirve, elige otra"
-
-msgid "%s liegt jetzt auf %s"
-msgstr "%s está ahora en %s"
-
-msgid ", %s auf %s"
-msgstr ", %s en %s"
-
-msgid "Knopf wählen und den neuen drücken. %s und %s bleiben fest."
-msgstr "Elige uno y pulsa el nuevo botón. %s y %s no cambian."
-
-msgid "Taste anklicken und die neue drücken. Esc bleibt Pause."
-msgstr "Haz clic y pulsa la nueva tecla. Esc sigue siendo pausa."
-
-msgid "Standard"
-msgstr "Restablecer"
-
-msgid "Drück den neuen Knopf"
-msgstr "Pulsa el nuevo botón"
-
-msgid "Drück die neue Taste"
-msgstr "Pulsa la nueva tecla"
-
-msgid "%s = abbrechen"
-msgstr "%s = cancelar"
+#: scripts/core/crash_log.gd
+msgid "Spiel abgestürzt"
+msgstr "El juego se cerró"
+
+#: scripts/core/crash_log.gd
+msgid "Fehler im Spiel"
+msgstr "Error en el juego"
+
+#: scripts/core/crash_log.gd
+msgid " · %d-mal"
+msgstr " · %d veces"
+
+#: scripts/core/crash_log.gd
+msgid "Stelle"
+msgstr "Lugar"
+
+#: scripts/core/crash_log.gd
+msgid "Spielstand"
+msgstr "Estado del juego"
+
+#: scripts/core/crash_log.gd
+msgid "Gerät"
+msgstr "Dispositivo"
+
+#: scripts/core/crash_log.gd
+msgid "Davor:"
+msgstr "Antes:"
+
+#: scripts/core/crash_log.gd
+msgid "Ein Fehler wurde gespeichert (Pause, dann Fehlerberichte)"
+msgstr "Se guardó un error (Pausa, luego Informes de error)"
+
+#: scripts/core/crash_log.gd
+msgid "Das Spiel ist abgestürzt. Dein zuletzt gespeicherter Fortschritt bleibt erhalten."
+msgstr "El juego se ha cerrado por un error. Tu último progreso guardado se conserva."
+
+#: scripts/core/crash_log.gd
+msgid "Neu laden"
+msgstr "Recargar"
+
+#: scripts/core/crash_log.gd
+msgid "Das Spiel wurde beim letzten Mal unerwartet beendet."
+msgstr "El juego se cerró inesperadamente la última vez."
+
+#: scripts/ui/menu_layer.gd
+msgid "Neuer Fehlerbericht: ansehen"
+msgstr "Nuevo informe de error: ver"
+
+#: scripts/ui/menu_layer.gd
+msgid "Fehlerberichte (%d)"
+msgstr "Informes de error (%d)"
+
+#: scripts/ui/menu_layer.gd
+msgid "FEHLERBERICHTE"
+msgstr "INFORMES DE ERROR"
+
+#: scripts/ui/menu_layer.gd
+msgid "Nur auf diesem Gerät gespeichert. Es wird nichts verschickt."
+msgstr "Guardado solo en este dispositivo. No se envía nada."
+
+#: scripts/ui/menu_layer.gd
+msgid "Keine Fehlerberichte"
+msgstr "No hay informes de error"
+
+#: scripts/ui/menu_layer.gd
+msgid "Kopiert ✓"
+msgstr "Copiado ✓"
+
+#: scripts/ui/menu_layer.gd
+msgid "Kopieren"
+msgstr "Copiar"
+
+#: scripts/ui/menu_layer.gd
+msgid "Löschen"
+msgstr "Borrar"

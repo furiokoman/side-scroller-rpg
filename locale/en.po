@@ -5,6 +5,326 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: options
+msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skillbaum"
+msgstr "%s/%s: Run  %s: Jump  %s: Dash  %s: Combo  %s: Sword/Fist  %s %s %s %s %s %s %s: Skills  %s: Dismiss clones  %s: Evolution  %s: Skill tree"
+
+#: options
+msgid "%s / %s / Klick zum Starten"
+msgstr "%s / %s / click to start"
+
+#: options
+msgid "Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
+msgstr "Run %s/%s  ·  Jump %s  ·  Dash %s  ·  Combo %s"
+
+#: options
+msgid "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skillbaum %s  ·  Pause Esc"
+msgstr "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skill tree %s  ·  Pause Esc"
+
+#: options
+msgid "Optionen"
+msgstr "Options"
+
+#: options
+msgid "OPTIONEN"
+msgstr "OPTIONS"
+
+#: options
+msgid "Zum Skill halten, mit %s / %s schräg"
+msgstr "Hold with a skill, add %s / %s = diagonal"
+
+#: options
+msgid "Knöpfe ändern"
+msgstr "Change buttons"
+
+#: options
+msgid "Tasten ändern"
+msgstr "Change keys"
+
+#: options
+msgid "Nach links"
+msgstr "Move left"
+
+#: options
+msgid "Nach rechts"
+msgstr "Move right"
+
+#: options
+msgid "Nach oben / zielen"
+msgstr "Up / aim"
+
+#: options
+msgid "Nach unten / fallen"
+msgstr "Down / drop"
+
+#: options
+msgid "Fusion 1"
+msgstr "Fusion 1"
+
+#: options
+msgid "Fusion 2"
+msgstr "Fusion 2"
+
+#: options
+msgid "Ton an / aus"
+msgstr "Sound on / off"
+
+#: options
+msgid "Allgemein"
+msgstr "General"
+
+#: options
+msgid "Knöpfe"
+msgstr "Buttons"
+
+#: options
+msgid "Tasten"
+msgstr "Keys"
+
+#: options
+msgid "Barrierefreiheit"
+msgstr "Accessibility"
+
+#: options
+msgid "Aus"
+msgstr "Off"
+
+#: options
+msgid "An"
+msgstr "On"
+
+#: options
+msgid "Vollbild"
+msgstr "Fullscreen"
+
+#: options
+msgid "Auch mit F11 oder Alt + Enter"
+msgstr "Also with F11 or Alt + Enter"
+
+#: options
+msgid "Browser: Esc beendet das Vollbild"
+msgstr "Browser: Esc leaves fullscreen"
+
+#: options
+msgid "Automatisch"
+msgstr "Automatic"
+
+#: options
+msgid "Auflösung"
+msgstr "Resolution"
+
+#: options
+msgid "Niedriger = schneller auf schwachen PCs"
+msgstr "Lower = faster on weak PCs"
+
+#: options
+msgid "Größe des Fensters"
+msgstr "Size of the window"
+
+#: options
+msgid "VSync"
+msgstr "VSync"
+
+#: options
+msgid "Verhindert Risse im Bild"
+msgstr "Prevents screen tearing"
+
+#: options
+msgid "Gesamt"
+msgstr "Overall"
+
+#: options
+msgid "Lautstärke von allem"
+msgstr "Volume of everything"
+
+#: options
+msgid "Musik"
+msgstr "Music"
+
+#: options
+msgid "Effekte"
+msgstr "Effects"
+
+#: options
+msgid "Schläge, Skills, Menüs"
+msgstr "Hits, skills, menus"
+
+#: options
+msgid "Stumm"
+msgstr "Mute"
+
+#: options
+msgid "Alles aus"
+msgstr "Everything off"
+
+#: options
+msgid "Größe"
+msgstr "Size"
+
+#: options
+msgid "Wie groß die Knöpfe sind"
+msgstr "How big the buttons are"
+
+#: options
+msgid "Klein"
+msgstr "Small"
+
+#: options
+msgid "Normal"
+msgstr "Normal"
+
+#: options
+msgid "Groß"
+msgstr "Large"
+
+#: options
+msgid "Sehr groß"
+msgstr "Very large"
+
+#: options
+msgid "Sichtbarkeit"
+msgstr "Visibility"
+
+#: options
+msgid "Wie deutlich die Knöpfe zu sehen sind"
+msgstr "How clearly the buttons show"
+
+#: options
+msgid "Seiten tauschen"
+msgstr "Swap sides"
+
+#: options
+msgid "Laufen rechts, angreifen links"
+msgstr "Run on the right, attack on the left"
+
+#: options
+msgid "Farbenblind-Modus"
+msgstr "Color blind mode"
+
+#: options
+msgid "Verschiebt Farben, die schwer zu unterscheiden sind"
+msgstr "Shifts colors that are hard to tell apart"
+
+#: options
+msgid "Rotschwäche"
+msgstr "Red weakness"
+
+#: options
+msgid "Grünschwäche"
+msgstr "Green weakness"
+
+#: options
+msgid "Blauschwäche"
+msgstr "Blue weakness"
+
+#: options
+msgid "Schriftgröße"
+msgstr "Text size"
+
+#: options
+msgid "Texte, Menüs und Anzeigen"
+msgstr "Texts, menus and bars"
+
+#: options
+msgid "Bildschirm-Wackeln"
+msgstr "Screen shake"
+
+#: options
+msgid "Bei harten Treffern und Explosionen"
+msgstr "On hard hits and explosions"
+
+#: options
+msgid "Wenig"
+msgstr "A little"
+
+#: options
+msgid "Weniger Blitzen"
+msgstr "Less flashing"
+
+#: options
+msgid "Kein Aufblitzen und Flackern bei Treffern"
+msgstr "No flashing and flickering on hits"
+
+#: options
+msgid "Dunkler Hintergrund"
+msgstr "Dark background"
+
+#: options
+msgid "Figuren und Schüsse heben sich besser ab"
+msgstr "Characters and shots stand out more"
+
+#: options
+msgid "Kombo durch Halten"
+msgstr "Hold for combo"
+
+#: options
+msgid "Angriff halten statt immer wieder drücken"
+msgstr "Hold attack instead of tapping it"
+
+#: options
+msgid "Texte länger zeigen"
+msgstr "Show texts longer"
+
+#: options
+msgid "Story und Hinweise bleiben fast doppelt so lang"
+msgstr "Story and hints stay almost twice as long"
+
+#: options
+msgid "Vibration"
+msgstr "Vibration"
+
+#: options
+msgid "Handy und Controller"
+msgstr "Phone and controller"
+
+#: options
+msgid "Noch unbekannt"
+msgstr "Still unknown"
+
+#: options
+msgid "Skill %s"
+msgstr "Skill %s"
+
+#: options
+msgid "Standard wiederhergestellt"
+msgstr "Defaults restored"
+
+#: options
+msgid "Diese Taste geht nicht, nimm eine andere"
+msgstr "This key doesn't work, pick another one"
+
+#: options
+msgid "%s liegt jetzt auf %s"
+msgstr "%s is now on %s"
+
+#: options
+msgid ", %s auf %s"
+msgstr ", %s on %s"
+
+#: options
+msgid "Knopf wählen und den neuen drücken. %s und %s bleiben fest."
+msgstr "Select one and press the new button. %s and %s stay fixed."
+
+#: options
+msgid "Taste anklicken und die neue drücken. Esc bleibt Pause."
+msgstr "Click a key and press the new one. Esc stays pause."
+
+#: options
+msgid "Standard"
+msgstr "Defaults"
+
+#: options
+msgid "Drück den neuen Knopf"
+msgstr "Press the new button"
+
+#: options
+msgid "Drück die neue Taste"
+msgstr "Press the new key"
+
+#: options
+msgid "%s = abbrechen"
+msgstr "%s = cancel"
+
 #: data/boss_data.gd
 msgid "Vael"
 msgstr "Vael"
@@ -4481,242 +4801,78 @@ msgstr "Up onto the decks!"
 msgid "Wachfeuer entzündet"
 msgstr "Watchfire lit"
 
-msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skillbaum"
-msgstr "%s/%s: Run  %s: Jump  %s: Dash  %s: Combo  %s: Sword/Fist  %s %s %s %s %s %s %s: Skills  %s: Dismiss clones  %s: Evolution  %s: Skill tree"
-
-msgid "%s / %s / Klick zum Starten"
-msgstr "%s / %s / click to start"
-
-msgid "Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
-msgstr "Run %s/%s  ·  Jump %s  ·  Dash %s  ·  Combo %s"
-
-msgid "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skillbaum %s  ·  Pause Esc"
-msgstr "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skill tree %s  ·  Pause Esc"
-
-msgid "Optionen"
-msgstr "Options"
-
-msgid "OPTIONEN"
-msgstr "OPTIONS"
-
-msgid "Zum Skill halten, mit %s / %s schräg"
-msgstr "Hold with a skill, add %s / %s = diagonal"
-
-msgid "Knöpfe ändern"
-msgstr "Change buttons"
-
-msgid "Tasten ändern"
-msgstr "Change keys"
-
-msgid "Nach links"
-msgstr "Move left"
-
-msgid "Nach rechts"
-msgstr "Move right"
-
-msgid "Nach oben / zielen"
-msgstr "Up / aim"
-
-msgid "Nach unten / fallen"
-msgstr "Down / drop"
-
-msgid "Fusion 1"
-msgstr "Fusion 1"
-
-msgid "Fusion 2"
-msgstr "Fusion 2"
-
-msgid "Ton an / aus"
-msgstr "Sound on / off"
-
-msgid "Allgemein"
-msgstr "General"
-
-msgid "Knöpfe"
-msgstr "Buttons"
-
-msgid "Tasten"
-msgstr "Keys"
-
-msgid "Barrierefreiheit"
-msgstr "Accessibility"
-
-msgid "Aus"
-msgstr "Off"
-
-msgid "An"
-msgstr "On"
-
-msgid "Vollbild"
-msgstr "Fullscreen"
-
-msgid "Auch mit F11 oder Alt + Enter"
-msgstr "Also with F11 or Alt + Enter"
-
-msgid "Browser: Esc beendet das Vollbild"
-msgstr "Browser: Esc leaves fullscreen"
-
-msgid "Automatisch"
-msgstr "Automatic"
-
-msgid "Auflösung"
-msgstr "Resolution"
-
-msgid "Niedriger = schneller auf schwachen PCs"
-msgstr "Lower = faster on weak PCs"
-
-msgid "Größe des Fensters"
-msgstr "Size of the window"
-
-msgid "VSync"
-msgstr "VSync"
-
-msgid "Verhindert Risse im Bild"
-msgstr "Prevents screen tearing"
-
-msgid "Gesamt"
-msgstr "Overall"
-
-msgid "Lautstärke von allem"
-msgstr "Volume of everything"
-
-msgid "Musik"
-msgstr "Music"
-
-msgid "Effekte"
-msgstr "Effects"
-
-msgid "Schläge, Skills, Menüs"
-msgstr "Hits, skills, menus"
-
-msgid "Stumm"
-msgstr "Mute"
-
-msgid "Alles aus"
-msgstr "Everything off"
-
-msgid "Größe"
-msgstr "Size"
-
-msgid "Wie groß die Knöpfe sind"
-msgstr "How big the buttons are"
-
-msgid "Klein"
-msgstr "Small"
-
-msgid "Normal"
-msgstr "Normal"
-
-msgid "Groß"
-msgstr "Large"
-
-msgid "Sehr groß"
-msgstr "Very large"
-
-msgid "Sichtbarkeit"
-msgstr "Visibility"
-
-msgid "Wie deutlich die Knöpfe zu sehen sind"
-msgstr "How clearly the buttons show"
-
-msgid "Seiten tauschen"
-msgstr "Swap sides"
-
-msgid "Laufen rechts, angreifen links"
-msgstr "Run on the right, attack on the left"
-
-msgid "Farbenblind-Modus"
-msgstr "Color blind mode"
-
-msgid "Verschiebt Farben, die schwer zu unterscheiden sind"
-msgstr "Shifts colors that are hard to tell apart"
-
-msgid "Rotschwäche"
-msgstr "Red weakness"
-
-msgid "Grünschwäche"
-msgstr "Green weakness"
-
-msgid "Blauschwäche"
-msgstr "Blue weakness"
-
-msgid "Schriftgröße"
-msgstr "Text size"
-
-msgid "Texte, Menüs und Anzeigen"
-msgstr "Texts, menus and bars"
-
-msgid "Bildschirm-Wackeln"
-msgstr "Screen shake"
-
-msgid "Bei harten Treffern und Explosionen"
-msgstr "On hard hits and explosions"
-
-msgid "Wenig"
-msgstr "A little"
-
-msgid "Weniger Blitzen"
-msgstr "Less flashing"
-
-msgid "Kein Aufblitzen und Flackern bei Treffern"
-msgstr "No flashing and flickering on hits"
-
-msgid "Dunkler Hintergrund"
-msgstr "Dark background"
-
-msgid "Figuren und Schüsse heben sich besser ab"
-msgstr "Characters and shots stand out more"
-
-msgid "Kombo durch Halten"
-msgstr "Hold for combo"
-
-msgid "Angriff halten statt immer wieder drücken"
-msgstr "Hold attack instead of tapping it"
-
-msgid "Texte länger zeigen"
-msgstr "Show texts longer"
-
-msgid "Story und Hinweise bleiben fast doppelt so lang"
-msgstr "Story and hints stay almost twice as long"
-
-msgid "Vibration"
-msgstr "Vibration"
-
-msgid "Handy und Controller"
-msgstr "Phone and controller"
-
-msgid "Noch unbekannt"
-msgstr "Still unknown"
-
-msgid "Skill %s"
-msgstr "Skill %s"
-
-msgid "Standard wiederhergestellt"
-msgstr "Defaults restored"
-
-msgid "Diese Taste geht nicht, nimm eine andere"
-msgstr "This key doesn't work, pick another one"
-
-msgid "%s liegt jetzt auf %s"
-msgstr "%s is now on %s"
-
-msgid ", %s auf %s"
-msgstr ", %s on %s"
-
-msgid "Knopf wählen und den neuen drücken. %s und %s bleiben fest."
-msgstr "Select one and press the new button. %s and %s stay fixed."
-
-msgid "Taste anklicken und die neue drücken. Esc bleibt Pause."
-msgstr "Click a key and press the new one. Esc stays pause."
-
-msgid "Standard"
-msgstr "Defaults"
-
-msgid "Drück den neuen Knopf"
-msgstr "Press the new button"
-
-msgid "Drück die neue Taste"
-msgstr "Press the new key"
-
-msgid "%s = abbrechen"
-msgstr "%s = cancel"
+#: scripts/core/crash_log.gd
+msgid "Spiel abgestürzt"
+msgstr "Game crashed"
+
+#: scripts/core/crash_log.gd
+msgid "Fehler im Spiel"
+msgstr "Error in the game"
+
+#: scripts/core/crash_log.gd
+msgid " · %d-mal"
+msgstr " · %d times"
+
+#: scripts/core/crash_log.gd
+msgid "Stelle"
+msgstr "Place"
+
+#: scripts/core/crash_log.gd
+msgid "Spielstand"
+msgstr "Game state"
+
+#: scripts/core/crash_log.gd
+msgid "Gerät"
+msgstr "Device"
+
+#: scripts/core/crash_log.gd
+msgid "Davor:"
+msgstr "Before that:"
+
+#: scripts/core/crash_log.gd
+msgid "Ein Fehler wurde gespeichert (Pause, dann Fehlerberichte)"
+msgstr "An error was saved (Pause, then Error reports)"
+
+#: scripts/core/crash_log.gd
+msgid "Das Spiel ist abgestürzt. Dein zuletzt gespeicherter Fortschritt bleibt erhalten."
+msgstr "The game has crashed. Your last saved progress is kept."
+
+#: scripts/core/crash_log.gd
+msgid "Neu laden"
+msgstr "Reload"
+
+#: scripts/core/crash_log.gd
+msgid "Das Spiel wurde beim letzten Mal unerwartet beendet."
+msgstr "The game ended unexpectedly last time."
+
+#: scripts/ui/menu_layer.gd
+msgid "Neuer Fehlerbericht: ansehen"
+msgstr "New error report: view"
+
+#: scripts/ui/menu_layer.gd
+msgid "Fehlerberichte (%d)"
+msgstr "Error reports (%d)"
+
+#: scripts/ui/menu_layer.gd
+msgid "FEHLERBERICHTE"
+msgstr "ERROR REPORTS"
+
+#: scripts/ui/menu_layer.gd
+msgid "Nur auf diesem Gerät gespeichert. Es wird nichts verschickt."
+msgstr "Saved on this device only. Nothing is sent."
+
+#: scripts/ui/menu_layer.gd
+msgid "Keine Fehlerberichte"
+msgstr "No error reports"
+
+#: scripts/ui/menu_layer.gd
+msgid "Kopiert ✓"
+msgstr "Copied ✓"
+
+#: scripts/ui/menu_layer.gd
+msgid "Kopieren"
+msgstr "Copy"
+
+#: scripts/ui/menu_layer.gd
+msgid "Löschen"
+msgstr "Delete"

@@ -80,7 +80,7 @@ data/boss_data.gd          Die 25 Bosse: Körper, Verhalten, Lebensleisten, Angr
 data/story_data.gd         Alle Story-Texte (Kapitelkarten, Wellenzeilen, Erinnerungssplitter)
 data/map_gen.gd            Map-Generator: baut jede Stage aus ihrer Nummer (siehe docs/MAPS.md)
 scenes/                    main, player
-scripts/core/              Autoloads: Settings (Optionen), GameInput (Tasten), Gamepad (Controller), GameFeel (Hitstop, Shake, FX), GameState (Fortschritt, Speichern), Sfx, Music, Net (Koop-Verbindung), Updater
+scripts/core/              Autoloads: Settings (Optionen), GameInput (Tasten), Gamepad (Controller), GameFeel (Hitstop, Shake, FX), GameState (Fortschritt, Speichern), Sfx, Music, Net (Koop-Verbindung), Updater, CrashLog (Fehlerberichte)
 scripts/player/            Spielfigur, Skills, Klone, Projektile
   player_body.gd           Was die Figur tut: Bewegung, Sprung, Flug, Dash, Kombo, Schadensformel, Koop
   player.gd                Wie die Figur aussieht (alles per Code gezeichnet)
@@ -126,6 +126,15 @@ etwa zwei Minuten. Der echte Spielstand wird dabei nicht angefasst.
 
 `tests/bench.gd` misst, wie viel Rechenzeit ein Bild in einem großen Kampf kostet (Aufruf und
 Schalter stehen oben in der Datei). Vor und nach einer Änderung laufen lassen und vergleichen.
+
+## Fehlerberichte
+
+Tritt im Spiel ein Fehler auf oder stürzt es ab, speichert `scripts/core/crash_log.gd` einen Bericht:
+was passiert ist, an welcher Stelle, in welcher Stage und Version, auf welchem Gerät. Die Berichte
+bleiben auf dem Gerät, verschickt wird nichts. Ansehen, kopieren und löschen: Pausenmenü →
+„Fehlerberichte“ (der Knopf erscheint erst, wenn es einen gibt), nach einem Absturz auch auf dem
+Titelbildschirm. Die veröffentlichten Versionen melden nur Abstürze des ganzen Spiels. Einzelne
+Skriptfehler bemerkt nur ein Export mit `--export-debug`: gut zum Testen, aber langsamer.
 
 ## Story und Stages
 

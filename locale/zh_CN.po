@@ -5,6 +5,326 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: options
+msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skillbaum"
+msgstr "%s/%s：移动  %s：跳跃  %s：冲刺  %s：连击  %s：剑/拳  %s %s %s %s %s %s %s：技能  %s：解散分身  %s：进化  %s：技能树"
+
+#: options
+msgid "%s / %s / Klick zum Starten"
+msgstr "按 %s / %s / 点击开始"
+
+#: options
+msgid "Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
+msgstr "移动 %s/%s  ·  跳跃 %s  ·  冲刺 %s  ·  连击 %s"
+
+#: options
+msgid "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skillbaum %s  ·  Pause Esc"
+msgstr "技能 %s %s %s %s %s  ·  进化 %s  ·  技能树 %s  ·  暂停 Esc"
+
+#: options
+msgid "Optionen"
+msgstr "选项"
+
+#: options
+msgid "OPTIONEN"
+msgstr "选项"
+
+#: options
+msgid "Zum Skill halten, mit %s / %s schräg"
+msgstr "使用技能时按住，加 %s / %s 为斜向"
+
+#: options
+msgid "Knöpfe ändern"
+msgstr "更改按键"
+
+#: options
+msgid "Tasten ändern"
+msgstr "更改键位"
+
+#: options
+msgid "Nach links"
+msgstr "向左"
+
+#: options
+msgid "Nach rechts"
+msgstr "向右"
+
+#: options
+msgid "Nach oben / zielen"
+msgstr "向上 / 瞄准"
+
+#: options
+msgid "Nach unten / fallen"
+msgstr "向下 / 落下"
+
+#: options
+msgid "Fusion 1"
+msgstr "融合 1"
+
+#: options
+msgid "Fusion 2"
+msgstr "融合 2"
+
+#: options
+msgid "Ton an / aus"
+msgstr "声音开关"
+
+#: options
+msgid "Allgemein"
+msgstr "常规"
+
+#: options
+msgid "Knöpfe"
+msgstr "按钮"
+
+#: options
+msgid "Tasten"
+msgstr "键位"
+
+#: options
+msgid "Barrierefreiheit"
+msgstr "辅助功能"
+
+#: options
+msgid "Aus"
+msgstr "关"
+
+#: options
+msgid "An"
+msgstr "开"
+
+#: options
+msgid "Vollbild"
+msgstr "全屏"
+
+#: options
+msgid "Auch mit F11 oder Alt + Enter"
+msgstr "也可按 F11 或 Alt + Enter"
+
+#: options
+msgid "Browser: Esc beendet das Vollbild"
+msgstr "网页版：按 Esc 退出全屏"
+
+#: options
+msgid "Automatisch"
+msgstr "自动"
+
+#: options
+msgid "Auflösung"
+msgstr "分辨率"
+
+#: options
+msgid "Niedriger = schneller auf schwachen PCs"
+msgstr "越低，在低配电脑上越流畅"
+
+#: options
+msgid "Größe des Fensters"
+msgstr "窗口大小"
+
+#: options
+msgid "VSync"
+msgstr "垂直同步"
+
+#: options
+msgid "Verhindert Risse im Bild"
+msgstr "防止画面撕裂"
+
+#: options
+msgid "Gesamt"
+msgstr "总音量"
+
+#: options
+msgid "Lautstärke von allem"
+msgstr "所有声音的音量"
+
+#: options
+msgid "Musik"
+msgstr "音乐"
+
+#: options
+msgid "Effekte"
+msgstr "音效"
+
+#: options
+msgid "Schläge, Skills, Menüs"
+msgstr "攻击、技能、菜单"
+
+#: options
+msgid "Stumm"
+msgstr "静音"
+
+#: options
+msgid "Alles aus"
+msgstr "关闭所有声音"
+
+#: options
+msgid "Größe"
+msgstr "大小"
+
+#: options
+msgid "Wie groß die Knöpfe sind"
+msgstr "按钮的大小"
+
+#: options
+msgid "Klein"
+msgstr "小"
+
+#: options
+msgid "Normal"
+msgstr "普通"
+
+#: options
+msgid "Groß"
+msgstr "大"
+
+#: options
+msgid "Sehr groß"
+msgstr "特大"
+
+#: options
+msgid "Sichtbarkeit"
+msgstr "可见度"
+
+#: options
+msgid "Wie deutlich die Knöpfe zu sehen sind"
+msgstr "按钮显示的清晰程度"
+
+#: options
+msgid "Seiten tauschen"
+msgstr "左右互换"
+
+#: options
+msgid "Laufen rechts, angreifen links"
+msgstr "右侧移动，左侧攻击"
+
+#: options
+msgid "Farbenblind-Modus"
+msgstr "色盲模式"
+
+#: options
+msgid "Verschiebt Farben, die schwer zu unterscheiden sind"
+msgstr "调整难以区分的颜色"
+
+#: options
+msgid "Rotschwäche"
+msgstr "红色弱"
+
+#: options
+msgid "Grünschwäche"
+msgstr "绿色弱"
+
+#: options
+msgid "Blauschwäche"
+msgstr "蓝色弱"
+
+#: options
+msgid "Schriftgröße"
+msgstr "文字大小"
+
+#: options
+msgid "Texte, Menüs und Anzeigen"
+msgstr "文字、菜单和状态栏"
+
+#: options
+msgid "Bildschirm-Wackeln"
+msgstr "屏幕震动"
+
+#: options
+msgid "Bei harten Treffern und Explosionen"
+msgstr "受到重击和爆炸时"
+
+#: options
+msgid "Wenig"
+msgstr "轻微"
+
+#: options
+msgid "Weniger Blitzen"
+msgstr "减少闪光"
+
+#: options
+msgid "Kein Aufblitzen und Flackern bei Treffern"
+msgstr "命中时不再闪烁"
+
+#: options
+msgid "Dunkler Hintergrund"
+msgstr "深色背景"
+
+#: options
+msgid "Figuren und Schüsse heben sich besser ab"
+msgstr "角色和弹幕更醒目"
+
+#: options
+msgid "Kombo durch Halten"
+msgstr "按住连击"
+
+#: options
+msgid "Angriff halten statt immer wieder drücken"
+msgstr "按住攻击，无需反复点按"
+
+#: options
+msgid "Texte länger zeigen"
+msgstr "延长文字显示"
+
+#: options
+msgid "Story und Hinweise bleiben fast doppelt so lang"
+msgstr "剧情和提示停留近两倍时间"
+
+#: options
+msgid "Vibration"
+msgstr "振动"
+
+#: options
+msgid "Handy und Controller"
+msgstr "手机和手柄"
+
+#: options
+msgid "Noch unbekannt"
+msgstr "尚未知晓"
+
+#: options
+msgid "Skill %s"
+msgstr "技能 %s"
+
+#: options
+msgid "Standard wiederhergestellt"
+msgstr "已恢复默认设置"
+
+#: options
+msgid "Diese Taste geht nicht, nimm eine andere"
+msgstr "此键不可用，请换一个"
+
+#: options
+msgid "%s liegt jetzt auf %s"
+msgstr "%s 现在是 %s"
+
+#: options
+msgid ", %s auf %s"
+msgstr "，%s 是 %s"
+
+#: options
+msgid "Knopf wählen und den neuen drücken. %s und %s bleiben fest."
+msgstr "选择后按下新按键。%s 和 %s 固定不变。"
+
+#: options
+msgid "Taste anklicken und die neue drücken. Esc bleibt Pause."
+msgstr "点击后按下新键。Esc 始终为暂停。"
+
+#: options
+msgid "Standard"
+msgstr "默认"
+
+#: options
+msgid "Drück den neuen Knopf"
+msgstr "请按下新按键"
+
+#: options
+msgid "Drück die neue Taste"
+msgstr "请按下新键"
+
+#: options
+msgid "%s = abbrechen"
+msgstr "%s = 取消"
+
 #: data/boss_data.gd
 msgid "Vael"
 msgstr "维尔"
@@ -4481,242 +4801,78 @@ msgstr "爬上甲板！"
 msgid "Wachfeuer entzündet"
 msgstr "守望之火已点燃"
 
-msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skillbaum"
-msgstr "%s/%s：移动  %s：跳跃  %s：冲刺  %s：连击  %s：剑/拳  %s %s %s %s %s %s %s：技能  %s：解散分身  %s：进化  %s：技能树"
-
-msgid "%s / %s / Klick zum Starten"
-msgstr "按 %s / %s / 点击开始"
-
-msgid "Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
-msgstr "移动 %s/%s  ·  跳跃 %s  ·  冲刺 %s  ·  连击 %s"
-
-msgid "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skillbaum %s  ·  Pause Esc"
-msgstr "技能 %s %s %s %s %s  ·  进化 %s  ·  技能树 %s  ·  暂停 Esc"
-
-msgid "Optionen"
-msgstr "选项"
-
-msgid "OPTIONEN"
-msgstr "选项"
-
-msgid "Zum Skill halten, mit %s / %s schräg"
-msgstr "使用技能时按住，加 %s / %s 为斜向"
-
-msgid "Knöpfe ändern"
-msgstr "更改按键"
-
-msgid "Tasten ändern"
-msgstr "更改键位"
-
-msgid "Nach links"
-msgstr "向左"
-
-msgid "Nach rechts"
-msgstr "向右"
-
-msgid "Nach oben / zielen"
-msgstr "向上 / 瞄准"
-
-msgid "Nach unten / fallen"
-msgstr "向下 / 落下"
-
-msgid "Fusion 1"
-msgstr "融合 1"
-
-msgid "Fusion 2"
-msgstr "融合 2"
-
-msgid "Ton an / aus"
-msgstr "声音开关"
-
-msgid "Allgemein"
-msgstr "常规"
-
-msgid "Knöpfe"
-msgstr "按钮"
-
-msgid "Tasten"
-msgstr "键位"
-
-msgid "Barrierefreiheit"
-msgstr "辅助功能"
-
-msgid "Aus"
-msgstr "关"
-
-msgid "An"
-msgstr "开"
-
-msgid "Vollbild"
-msgstr "全屏"
-
-msgid "Auch mit F11 oder Alt + Enter"
-msgstr "也可按 F11 或 Alt + Enter"
-
-msgid "Browser: Esc beendet das Vollbild"
-msgstr "网页版：按 Esc 退出全屏"
-
-msgid "Automatisch"
-msgstr "自动"
-
-msgid "Auflösung"
-msgstr "分辨率"
-
-msgid "Niedriger = schneller auf schwachen PCs"
-msgstr "越低，在低配电脑上越流畅"
-
-msgid "Größe des Fensters"
-msgstr "窗口大小"
-
-msgid "VSync"
-msgstr "垂直同步"
-
-msgid "Verhindert Risse im Bild"
-msgstr "防止画面撕裂"
-
-msgid "Gesamt"
-msgstr "总音量"
-
-msgid "Lautstärke von allem"
-msgstr "所有声音的音量"
-
-msgid "Musik"
-msgstr "音乐"
-
-msgid "Effekte"
-msgstr "音效"
-
-msgid "Schläge, Skills, Menüs"
-msgstr "攻击、技能、菜单"
-
-msgid "Stumm"
-msgstr "静音"
-
-msgid "Alles aus"
-msgstr "关闭所有声音"
-
-msgid "Größe"
-msgstr "大小"
-
-msgid "Wie groß die Knöpfe sind"
-msgstr "按钮的大小"
-
-msgid "Klein"
-msgstr "小"
-
-msgid "Normal"
-msgstr "普通"
-
-msgid "Groß"
-msgstr "大"
-
-msgid "Sehr groß"
-msgstr "特大"
-
-msgid "Sichtbarkeit"
-msgstr "可见度"
-
-msgid "Wie deutlich die Knöpfe zu sehen sind"
-msgstr "按钮显示的清晰程度"
-
-msgid "Seiten tauschen"
-msgstr "左右互换"
-
-msgid "Laufen rechts, angreifen links"
-msgstr "右侧移动，左侧攻击"
-
-msgid "Farbenblind-Modus"
-msgstr "色盲模式"
-
-msgid "Verschiebt Farben, die schwer zu unterscheiden sind"
-msgstr "调整难以区分的颜色"
-
-msgid "Rotschwäche"
-msgstr "红色弱"
-
-msgid "Grünschwäche"
-msgstr "绿色弱"
-
-msgid "Blauschwäche"
-msgstr "蓝色弱"
-
-msgid "Schriftgröße"
-msgstr "文字大小"
-
-msgid "Texte, Menüs und Anzeigen"
-msgstr "文字、菜单和状态栏"
-
-msgid "Bildschirm-Wackeln"
-msgstr "屏幕震动"
-
-msgid "Bei harten Treffern und Explosionen"
-msgstr "受到重击和爆炸时"
-
-msgid "Wenig"
-msgstr "轻微"
-
-msgid "Weniger Blitzen"
-msgstr "减少闪光"
-
-msgid "Kein Aufblitzen und Flackern bei Treffern"
-msgstr "命中时不再闪烁"
-
-msgid "Dunkler Hintergrund"
-msgstr "深色背景"
-
-msgid "Figuren und Schüsse heben sich besser ab"
-msgstr "角色和弹幕更醒目"
-
-msgid "Kombo durch Halten"
-msgstr "按住连击"
-
-msgid "Angriff halten statt immer wieder drücken"
-msgstr "按住攻击，无需反复点按"
-
-msgid "Texte länger zeigen"
-msgstr "延长文字显示"
-
-msgid "Story und Hinweise bleiben fast doppelt so lang"
-msgstr "剧情和提示停留近两倍时间"
-
-msgid "Vibration"
-msgstr "振动"
-
-msgid "Handy und Controller"
-msgstr "手机和手柄"
-
-msgid "Noch unbekannt"
-msgstr "尚未知晓"
-
-msgid "Skill %s"
-msgstr "技能 %s"
-
-msgid "Standard wiederhergestellt"
-msgstr "已恢复默认设置"
-
-msgid "Diese Taste geht nicht, nimm eine andere"
-msgstr "此键不可用，请换一个"
-
-msgid "%s liegt jetzt auf %s"
-msgstr "%s 现在是 %s"
-
-msgid ", %s auf %s"
-msgstr "，%s 是 %s"
-
-msgid "Knopf wählen und den neuen drücken. %s und %s bleiben fest."
-msgstr "选择后按下新按键。%s 和 %s 固定不变。"
-
-msgid "Taste anklicken und die neue drücken. Esc bleibt Pause."
-msgstr "点击后按下新键。Esc 始终为暂停。"
-
-msgid "Standard"
-msgstr "默认"
-
-msgid "Drück den neuen Knopf"
-msgstr "请按下新按键"
-
-msgid "Drück die neue Taste"
-msgstr "请按下新键"
-
-msgid "%s = abbrechen"
-msgstr "%s = 取消"
+#: scripts/core/crash_log.gd
+msgid "Spiel abgestürzt"
+msgstr "游戏崩溃"
+
+#: scripts/core/crash_log.gd
+msgid "Fehler im Spiel"
+msgstr "游戏错误"
+
+#: scripts/core/crash_log.gd
+msgid " · %d-mal"
+msgstr " · %d 次"
+
+#: scripts/core/crash_log.gd
+msgid "Stelle"
+msgstr "位置"
+
+#: scripts/core/crash_log.gd
+msgid "Spielstand"
+msgstr "游戏状态"
+
+#: scripts/core/crash_log.gd
+msgid "Gerät"
+msgstr "设备"
+
+#: scripts/core/crash_log.gd
+msgid "Davor:"
+msgstr "此前："
+
+#: scripts/core/crash_log.gd
+msgid "Ein Fehler wurde gespeichert (Pause, dann Fehlerberichte)"
+msgstr "已保存一个错误（暂停后查看错误报告）"
+
+#: scripts/core/crash_log.gd
+msgid "Das Spiel ist abgestürzt. Dein zuletzt gespeicherter Fortschritt bleibt erhalten."
+msgstr "游戏已崩溃。你上次保存的进度不会丢失。"
+
+#: scripts/core/crash_log.gd
+msgid "Neu laden"
+msgstr "重新加载"
+
+#: scripts/core/crash_log.gd
+msgid "Das Spiel wurde beim letzten Mal unerwartet beendet."
+msgstr "上次游戏意外结束。"
+
+#: scripts/ui/menu_layer.gd
+msgid "Neuer Fehlerbericht: ansehen"
+msgstr "新的错误报告：查看"
+
+#: scripts/ui/menu_layer.gd
+msgid "Fehlerberichte (%d)"
+msgstr "错误报告 (%d)"
+
+#: scripts/ui/menu_layer.gd
+msgid "FEHLERBERICHTE"
+msgstr "错误报告"
+
+#: scripts/ui/menu_layer.gd
+msgid "Nur auf diesem Gerät gespeichert. Es wird nichts verschickt."
+msgstr "仅保存在此设备上，不会发送任何内容。"
+
+#: scripts/ui/menu_layer.gd
+msgid "Keine Fehlerberichte"
+msgstr "没有错误报告"
+
+#: scripts/ui/menu_layer.gd
+msgid "Kopiert ✓"
+msgstr "已复制 ✓"
+
+#: scripts/ui/menu_layer.gd
+msgid "Kopieren"
+msgstr "复制"
+
+#: scripts/ui/menu_layer.gd
+msgid "Löschen"
+msgstr "删除"
