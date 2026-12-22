@@ -84,7 +84,12 @@ Steam-Overlay pausiert das Spiel.
 Sobald es die App-ID gibt:
 
 1. `APP_ID` in `scripts/core/steam_bridge.gd` eintragen.
-2. Errungenschaften und Steam Cloud in Steamworks anlegen (siehe oben).
-3. Depots für Windows und Linux anlegen und die Builds hochladen.
-4. Mit einem Steam-Konto testen: Errungenschaft, Overlay, Spielstand vom PC
+2. Das Add-on GodotSteam (GDExtension, für Godot 4.8) in die PC-Builds
+   aufnehmen, es ist noch nicht drin. Nur in `pc-release.yml` vor dem Export
+   nach `addons/` entpacken, nicht ins Repo legen: Web und Android haben
+   keine passenden Dateien dafür. Feste Version mit Prüfsumme nehmen und
+   `steamInitEx`, `getAchievement` und `overlay_toggled` gegen sie prüfen.
+3. Errungenschaften und Steam Cloud in Steamworks anlegen (siehe oben).
+4. Depots für Windows und Linux anlegen und die Builds hochladen.
+5. Mit einem Steam-Konto testen: Errungenschaft, Overlay, Spielstand vom PC
    auf das Steam Deck und zurück.
