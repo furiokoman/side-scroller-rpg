@@ -11,8 +11,10 @@ const MIX_RATE := 22050
 const POOL_SIZE := 12
 
 ## name -> list of voices
-##   wave: "sine" | "square" | "saw" | "noise"
+##   wave: "sine" | "square" | "saw" | "noise" | "voice"
 ##   f0 -> f1: frequency sweep (Hz), t: start offset, d: duration, v: volume
+##   voice: buzzy saw with vibrato through vowel formants (fm: [Hz, ...]),
+##          held at full volume (a shout) instead of decaying
 const SOUNDS := {
 	"swing":     [{"wave": "noise", "f0": 1800, "f1": 600, "d": 0.09, "v": 0.35}],
 	"hit":       [{"wave": "noise", "f0": 900, "f1": 200, "d": 0.08, "v": 0.6},
@@ -59,6 +61,10 @@ const SOUNDS := {
 				  {"wave": "square", "f0": 330, "f1": 311, "t": 0.25, "d": 0.25, "v": 0.2},
 				  {"wave": "square", "f0": 262, "f1": 196, "t": 0.5, "d": 0.6, "v": 0.22}],
 	"no":        [{"wave": "square", "f0": 160, "f1": 140, "d": 0.12, "v": 0.2}],
+	# Transformation scream ("AAAH!"), replayed while powering up.
+	"scream":    [{"wave": "voice", "f0": 190, "f1": 230, "d": 0.5, "v": 0.5, "fm": [750, 1200, 2600]},
+				  {"wave": "voice", "f0": 95, "f1": 115, "d": 0.5, "v": 0.25, "fm": [700, 1100]},
+				  {"wave": "noise", "f0": 3000, "f1": 3500, "d": 0.5, "v": 0.06}],
 }
 
 var muted := false
@@ -115,9 +121,17 @@ func _render(voices: Array) -> AudioStreamWAV:
 		var phase := 0.0
 		var noise_val := 0.0
 		var noise_t := 0.0
+		# Formant resonators for "voice": [b0, a1, a2, y1, y2] per formant.
+		var res := []
+		for fm in v.get("fm", []):
+			var r := 0.94
+			var w := TAU * float(fm) / MIX_RATE
+			res.append([1.0 - r, 2.0 * r * cos(w), -r * r, 0.0, 0.0])
 		for i in count:
 			var k := float(i) / count
 			var freq := lerpf(float(v.f0), float(v.f1), k)
+			if v.wave == "voice":
+				freq *= 1.0 + 0.03 * sin(TAU * 6.0 * i / MIX_RATE) + randf_range(-0.01, 0.01)
 			phase += freq / MIX_RATE
 			var s := 0.0
 			match v.wave:
@@ -127,6 +141,15 @@ func _render(voices: Array) -> AudioStreamWAV:
 					s = 1.0 if fmod(phase, 1.0) < 0.5 else -1.0
 				"saw":
 					s = fmod(phase, 1.0) * 2.0 - 1.0
+				"voice":
+					var src := fmod(phase, 1.0) * 2.0 - 1.0 + randf_range(-0.15, 0.15)
+					var out := 0.0
+					for f: Array in res:
+						var y: float = f[0] * src + f[1] * f[3] + f[2] * f[4]
+						f[4] = f[3]
+						f[3] = y
+						out += y
+					s = clampf(out * 0.4, -1.0, 1.0)
 				"noise":
 					# Sample-and-hold noise: freq controls the "color"
 					noise_t += freq / MIX_RATE
@@ -136,6 +159,9 @@ func _render(voices: Array) -> AudioStreamWAV:
 					s = noise_val
 			# Envelope: 5 ms attack, exponential-ish decay
 			var env := minf(1.0, i / (0.005 * MIX_RATE)) * pow(1.0 - k, 1.6)
+			if v.wave == "voice":
+				# Held shout: soft attack, full body, short release.
+				env = minf(1.0, i / (0.04 * MIX_RATE)) * minf(1.0, (count - i) / (0.08 * MIX_RATE))
 			var idx := start + i
 			if idx < n:
 				buf[idx] += s * env * float(v.v)

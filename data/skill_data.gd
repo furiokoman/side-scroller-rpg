@@ -228,8 +228,8 @@ const UPGRADES := [
 	# ---------------- Evolutionen (U, ab Pfad-Stufe 3) ----------------
 	{"id": "evo_bankai", "prof": {"sword": 10}, "tier": 4, "path": "sword", "kind": "evolution", "mode": "bankai", "max": 1,
 	 "name": "BANKAI", "desc": "U: Jeder Hieb schießt eine Schwertwelle, Dash schneidet ohne Cooldown, +Reichweite, Getsuga wird schwarz-rot, stärker und größer"},
-	{"id": "evo_ssj", "tier": 4, "path": "energy", "kind": "evolution", "mode": "super_saiyan", "max": 1,
-	 "name": "SUPER-SAIYAJIN", "desc": "U: Skills kosten keine Energie, jeder 3. Treffer feuert einen Ki-Blast, +50 % Schaden"},
+	{"id": "evo_ssj", "prof": {"energy_mastery": SSJ_UNLOCK_LEVEL}, "tier": 4, "path": "energy", "kind": "evolution", "mode": "super_saiyan", "max": 1,
+	 "name": "SUPER-SAIYAJIN", "desc": "U: Skills kosten keine Energie, +50 % Schaden. Eigene Meisterung: länger verwandelt, SSJ2 und SSJ3. U halten = Stufe wählen, im Modus U = nächste Stufe, U halten = abschalten"},
 	{"id": "evo_sage", "prof": {"energy_mastery": 8}, "tier": 4, "path": "technique", "kind": "evolution", "mode": "sage", "max": 1,
 	 "name": "SAGE-MODUS", "desc": "U: Naturenergie verlangsamt Gegner in der Nähe, heilt dich, +25 % Krit"},
 	{"id": "evo_gear", "prof": {"fist": 10}, "tier": 4, "path": "power", "kind": "evolution", "mode": "gear", "max": 1,
@@ -274,17 +274,17 @@ const UPGRADES := [
 ## Evolution modes (U). Values are added to the stats while active. Each mode
 ## also has its own gameplay effect (skills.gd: _tick_mode / on_* hooks):
 ##   bankai       : every swing fires a sword wave, dash has no cooldown and cuts
-##   super_saiyan : skills cost no energy, every 3rd hit fires a ki blast
+##   super_saiyan : skills cost no energy; stages SSJ / SSJ2 / SSJ3 (SSJ_STAGES)
+##                  from its own mastery, which also makes it last longer
 ##   sage         : enemies nearby are slowed, HP regeneration
 ##   gear         : rechargeable shield, combo finishers send shockwaves, +1 air jump
-## Two evolutions can be fused (FUSION tab): both effects at once.
+## Any 2 or more evolutions can be fused (FUSION tab): all effects at once.
+## super_saiyan's stats come from its current stage (SSJ_STAGES), not here.
 const MODES := {
-	"overdrive":    {"name": "OVERDRIVE", "duration": 8.0, "color": Color(1, 1, 1),
-					 "stats": {"damage_mult": 0.25}},
 	"bankai":       {"name": "BANKAI", "duration": 12.0, "color": Color(0.7, 0.05, 0.1),
 					 "stats": {"reach_mult": 0.4, "attack_speed": 0.3, "move_speed_mult": 0.2, "damage_mult": 0.2}},
 	"super_saiyan": {"name": "SUPER-SAIYAJIN", "duration": 12.0, "color": Color(1.0, 0.85, 0.2),
-					 "stats": {"damage_mult": 0.5, "energy_regen_mult": 2.0}},
+					 "stats": {}},
 	"sage":         {"name": "SAGE-MODUS", "duration": 12.0, "color": Color(1.0, 0.5, 0.1),
 					 "stats": {"crit_chance": 0.25, "attack_speed": 0.3, "move_speed_mult": 0.3}},
 	"gear":         {"name": "GEAR-MODUS", "duration": 12.0, "color": Color(1.0, 0.45, 0.55),
@@ -345,6 +345,7 @@ static func haki_execute(lvl: int, boss: bool) -> float:
 const EXTRA_DISCIPLINES := {
 	"flight": {"name": "Sprung & Flug", "color": Color(0.6, 0.9, 1.0)},
 	"energy_mastery": {"name": "Energieniveau", "color": Color(1.0, 0.85, 0.3)},
+	"super_saiyan": {"name": "Super-Saiyajin", "color": Color(1.0, 0.9, 0.35)},
 }
 const FLIGHT_XP_JUMP := 1
 const FLIGHT_XP_AIR_JUMP := 2
@@ -475,6 +476,60 @@ static func getsuga_colors(tier: int, bankai: bool) -> Array:
 	return [Color(0.6, 0.85, 1.0), Color(1, 1, 1)]
 
 
+# --- Super-Saiyajin: own mastery level L (never capped), trained in the mode ---
+## Energieniveau needed to learn the evolution.
+const SSJ_UNLOCK_LEVEL := 10
+## Mastery levels that unlock SSJ2 and SSJ3.
+const SSJ_STAGE_LEVELS := [0, 8, 16]
+## Per stage: name, stat bonus while active, how fast the timer runs down
+## (SSJ3 burns out fast), hair spikes and aura size.
+const SSJ_STAGES := [
+	{"name": "SUPER-SAIYAJIN", "short": "SSJ", "stats": {"damage_mult": 0.5}, "drain": 1.0, "spike": 1.35, "aura": 1.0},
+	{"name": "SUPER-SAIYAJIN 2", "short": "SSJ2", "stats": {"damage_mult": 1.0, "move_speed_mult": 0.1, "attack_speed": 0.15},
+	 "drain": 1.5, "spike": 1.55, "aura": 1.15},
+	{"name": "SUPER-SAIYAJIN 3", "short": "SSJ3", "stats": {"damage_mult": 1.8, "move_speed_mult": 0.2, "attack_speed": 0.3},
+	 "drain": 2.5, "spike": 1.6, "aura": 1.3},
+]
+## Base time in the mode (s) and seconds added per mastery level (no cap).
+const SSJ_BASE_DURATION := 12.0
+const SSJ_DURATION_PER_LEVEL := 1.0
+## Mastery XP: per transformation, and per second in the mode x stage.
+const SSJ_XP_TRANSFORM := 2
+const SSJ_XP_PER_SEC := 1.0
+## Holding U while untransformed charges up: one stage per this many seconds.
+const SSJ_CHARGE_PER_STAGE := 0.8
+## Transformation (scream) time: from normal and per stage step.
+const SSJ_POWERUP_TIME := 0.9
+const SSJ_STEP_TIME := 0.55
+
+
+## Highest stage (1-3) unlocked at mastery `lvl`.
+static func ssj_max_stage(lvl: int) -> int:
+	var n := 0
+	for l: int in SSJ_STAGE_LEVELS:
+		if lvl >= l:
+			n += 1
+	return n
+
+
+static func ssj_duration(lvl: int) -> float:
+	return SSJ_BASE_DURATION + SSJ_DURATION_PER_LEVEL * lvl
+
+
+## Aura size from mastery: +4 % per level, capped so it stays readable.
+static func ssj_aura_scale(lvl: int) -> float:
+	return minf(1.0 + 0.04 * lvl, 1.6)
+
+
+## Lightning sparks: how many per second-ish and how big, from mastery.
+static func ssj_spark_rate(lvl: int) -> float:
+	return minf(3.0 + 0.5 * lvl, 14.0)
+
+
+static func ssj_spark_size(lvl: int) -> float:
+	return minf(1.0 + 0.05 * lvl, 2.2)
+
+
 ## One-line summary of what a discipline's mastery does at level `lvl`.
 # --- Schattendoppelgänger: everything grows with the clone mastery L ---
 ## Clones are real copies of the player (player.tscn driven by clone_brain.gd)
@@ -595,6 +650,13 @@ static func prof_effect(id: String, lvl: int) -> String:
 			elif lvl >= RAS_EXPLODE_LEVEL:
 				t += " · Stufe %d: %s" % [RAS_ODAMA_LEVEL, RAS_TIER_NAMES[1]]
 			return t
+		"super_saiyan":
+			var t := "Dauer %d s · Aura +%d %%" % [int(ssj_duration(lvl)), int(round((ssj_aura_scale(lvl) - 1.0) * 100.0))]
+			var st := ssj_max_stage(lvl)
+			t += " · bis " + SSJ_STAGES[st - 1].short
+			if st < SSJ_STAGE_LEVELS.size():
+				t += " · Stufe %d: %s" % [SSJ_STAGE_LEVELS[st], SSJ_STAGES[st].short]
+			return t
 		"energy_mastery":
 			return "Max. Energie +%d · Verbrauch -%d %% · wächst durch verbrauchte Energie" % [int(energy_max_bonus(lvl)), int(round((1.0 - energy_cost_mult(lvl)) * 100.0))]
 		"kamehameha":
@@ -630,8 +692,13 @@ static func discipline_name(id: String) -> String:
 ## tiers in FUSION_TIERS). Fusion slots use keys 6 / 7 (touch: own buttons).
 const SKILL_FUSION_SLOTS := 2
 const FUSION_BUTTONS := [["skill_6", "6"], ["skill_7", "7"]]
-## Two learned evolutions can be fused into one U mode (both effects).
+## Two or more learned evolutions can be fused into one U mode (all
+## effects). Price per extra evolution: 2 = 10, 3 = 20, 4 = 30 points.
 const EVO_FUSION_PRICE := 10
+
+
+static func evo_fusion_price(n: int) -> int:
+	return EVO_FUSION_PRICE * maxi(1, n - 1)
 
 ## What each part adds to a fusion core. dmg = its share of the core's damage.
 const FUSION_TRAITS := {
@@ -709,7 +776,7 @@ static func fusion_color(parts: Array) -> Color:
 ## Mode ids of an evolution value ("bankai" or "bankai+gear").
 static func evo_parts(evo: String) -> Array:
 	if evo == "":
-		return ["overdrive"]
+		return []
 	return Array(evo.split("+"))
 
 

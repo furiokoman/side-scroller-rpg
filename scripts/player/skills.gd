@@ -2,7 +2,7 @@ extends Node
 ## SkillRunner: lives under the Player and handles the learned skills
 ## (one button each, see SkillData.SKILL_BUTTONS), free skill fusions
 ## (keys 7 / 8), U = ultimate (evolution mode(s) when the Overdrive bar is
-## full, two at once if fused), plus passive effects that tick on their own
+## full, several at once if fused), plus passive effects that tick on their own
 ## (Reiatsu pressure, Super-Gear). Numbers: SkillData.SKILLS.
 ## Every skill use trains its proficiency, which raises its damage.
 
@@ -61,7 +61,21 @@ var _gear_tick := 0.0
 var _next_clone_id := 0
 var _sage_tick := 0.0
 var _shield_tick := 0.0
-var _ssj_hits := 0
+
+## Super-Saiyajin: current stage (0 = not transformed, 1-3 = SSJ..SSJ3).
+var ssj_stage := 0
+## Transformation in progress (scream): >= 0 while powering up. While
+## `powerup_charging` the player holds U from normal form and the target
+## stage climbs; otherwise it runs out after `_powerup_len` and transforms.
+var powerup_t := -1.0
+var powerup_target := 0
+var powerup_charging := false
+var _powerup_len := 0.0
+var _powerup_scream := 0.0
+## U button: held since (s), and whether this press is still "open".
+var _u_held := 0.0
+var _u_open := false
+var _ssj_xp := 0.0
 
 
 func _ready() -> void:
@@ -73,7 +87,19 @@ func mode_bonus(key: String) -> float:
 	var v := 0.0
 	for m: String in modes:
 		v += float(SkillData.MODES[m].stats.get(key, 0.0))
+	v += ssj_bonus(key)
 	return v
+
+
+## Stat bonus of the current Super-Saiyajin stage (0 when not transformed).
+func ssj_bonus(key: String) -> float:
+	if ssj_stage <= 0 or not has_mode("super_saiyan"):
+		return 0.0
+	return float(SkillData.SSJ_STAGES[ssj_stage - 1].stats.get(key, 0.0))
+
+
+func powering_up() -> bool:
+	return powerup_t >= 0.0
 
 
 func has_mode(m: String) -> bool:
@@ -114,7 +140,8 @@ func _tick(delta: float) -> void:
 	_tick_mode(delta)
 	_tick_passives(delta)
 
-	var can_act: bool = player.state == player.State.NORMAL or player.state == player.State.ATTACK
+	var can_act: bool = (player.state == player.State.NORMAL or player.state == player.State.ATTACK) \
+		and not powering_up()
 	# Beam charging (Kamehameha): no time limit,
 	# release the button to fire. Getting hit (player.charging cleared,
 	# HURT state) breaks the charge without firing.
@@ -172,8 +199,7 @@ func _tick(delta: float) -> void:
 		for i in SkillData.FUSION_BUTTONS.size():
 			if player.inp.is_action_just_pressed(SkillData.FUSION_BUTTONS[i][0]):
 				_use_fusion(i)
-	if player.inp.is_action_just_pressed("ultimate") and can_act:
-		_try_ultimate()
+	_tick_ultimate(delta, can_act)
 
 
 # ---------------------------------------------------------------------------
@@ -759,11 +785,153 @@ func dismiss_clones() -> void:
 # U: evolution / overdrive
 # ---------------------------------------------------------------------------
 
-func _try_ultimate() -> void:
-	if mode != "":
+## U: tap = transform (Super-Saiyajin: SSJ), hold from normal form =
+## charge up through the unlocked stages and release on the one you want.
+## While transformed: tap = next SSJ stage, hold = power down.
+const U_HOLD := 0.3
+const U_POWER_DOWN := 0.6
+
+
+func _tick_ultimate(delta: float, can_act: bool) -> void:
+	if player.is_clone:
+		# Clones: U = their evolution right away (never Super-Saiyajin,
+		# so no scream / stages).
+		if player.inp.is_action_just_pressed("ultimate") and can_act:
+			_try_ultimate()
 		return
+	if powering_up():
+		_tick_powerup(delta)
+		return
+	if player.inp.is_action_just_pressed("ultimate"):
+		_u_open = true
+		_u_held = 0.0
+		if mode == "" and not "super_saiyan" in SkillData.evo_parts(GameState.evolution):
+			# Other evolutions: transform right away.
+			_u_open = false
+			if can_act:
+				_try_ultimate()
+			return
+	if not _u_open:
+		return
+	if player.inp.is_action_pressed("ultimate"):
+		_u_held += delta
+		if mode == "" and _u_held >= U_HOLD and can_act and _can_transform(true):
+			# Charge up from normal form: the target stage climbs.
+			_u_open = false
+			_begin_powerup(1, true)
+		elif mode != "" and _u_held >= U_POWER_DOWN:
+			_u_open = false
+			power_down()
+		return
+	# Released before the hold threshold: a tap.
+	_u_open = false
+	if not can_act:
+		return
+	if mode == "":
+		if _can_transform(false):
+			_begin_powerup(1, false)
+	elif has_mode("super_saiyan"):
+		if ssj_stage < _ssj_max():
+			_begin_powerup(ssj_stage + 1, false)
+		else:
+			var msg := "Höchste Stufe" if _ssj_max() >= SkillData.SSJ_STAGES.size() else \
+				"%s ab Meisterung %d" % [SkillData.SSJ_STAGES[ssj_stage].short, SkillData.SSJ_STAGE_LEVELS[ssj_stage]]
+			GameFeel.text_popup(player.global_position + Vector2(0, -120), msg, Color(1.0, 0.9, 0.4))
+
+
+func _ssj_max() -> int:
+	return SkillData.ssj_max_stage(GameState.prof_level("super_saiyan"))
+
+
+func _can_transform(quiet: bool) -> bool:
+	if GameState.evolution == "":
+		if not quiet:
+			GameFeel.text_popup(player.global_position + Vector2(0, -110), "Noch keine Evolution", Color(1.0, 0.8, 0.4))
+			Sfx.play("no", 1.0)
+		return false
 	if player.overdrive < 100.0:
-		GameFeel.text_popup(player.global_position + Vector2(0, -110), "Overdrive nicht voll", Color(1.0, 0.8, 0.4))
+		if not quiet:
+			GameFeel.text_popup(player.global_position + Vector2(0, -110), "Overdrive nicht voll", Color(1.0, 0.8, 0.4))
+		return false
+	return charge_t < 0.0 and not beam_on
+
+
+## Super-Saiyajin transformation: the player stands, screams and the aura
+## flares; at the end the stage changes with a burst.
+func _begin_powerup(target: int, charging: bool) -> void:
+	powerup_t = 0.0
+	powerup_target = target
+	powerup_charging = charging
+	_powerup_len = SkillData.SSJ_STEP_TIME if mode != "" else SkillData.SSJ_POWERUP_TIME
+	_powerup_scream = 0.0
+	player.charging = true
+	player.invulnerable = true
+	player.velocity.x = 0.0
+	GameFeel.shake(4.0)
+
+
+func _tick_powerup(delta: float) -> void:
+	powerup_t += delta
+	_powerup_scream -= delta
+	if _powerup_scream <= 0.0:
+		_powerup_scream = 0.42
+		Sfx.play("scream", 0.9 + 0.12 * powerup_target)
+	GameFeel.shake(2.0 + 2.0 * powerup_target)
+	if int(powerup_t * 30.0) % 3 == 0:
+		# Dust and rocks pulled up around the feet.
+		var p: Vector2 = player.global_position + Vector2(randf_range(-70, 70), -4)
+		GameFeel.hit_spark(p, 0.6, Color(1.0, 0.9, 0.5, 0.8), 1.0)
+	if powerup_charging:
+		var reached := 1 + int(powerup_t / SkillData.SSJ_CHARGE_PER_STAGE)
+		var top := mini(reached, _ssj_max())
+		if top > powerup_target:
+			powerup_target = top
+			GameFeel.text_popup(player.global_position + Vector2(0, -130), SkillData.SSJ_STAGES[top - 1].short, Color(1.0, 0.9, 0.3))
+			GameFeel.shake(10.0)
+			GameInput.vibrate(60)
+		if not player.inp.is_action_pressed("ultimate") and powerup_t >= 0.25:
+			_finish_powerup()
+		return
+	if powerup_t >= _powerup_len:
+		_finish_powerup()
+
+
+func _finish_powerup() -> void:
+	powerup_t = -1.0
+	powerup_charging = false
+	player.charging = false
+	player.invulnerable = false
+	if mode == "":
+		_try_ultimate(powerup_target)
+	else:
+		_set_ssj_stage(powerup_target)
+
+
+func _set_ssj_stage(stage: int) -> void:
+	ssj_stage = clampi(stage, 1, SkillData.SSJ_STAGES.size())
+	var col: Color = SkillData.MODES.super_saiyan.color
+	explode(player.global_position + Vector2(0, -44), 160.0 + 40.0 * ssj_stage, 14.0 * ssj_stage, col, 650.0)
+	GameFeel.shake(10.0 + 4.0 * ssj_stage)
+	GameFeel.hitstop(0.1)
+	Sfx.play("aura", 0.9 + 0.1 * ssj_stage)
+	GameInput.vibrate(120)
+	player.refresh_stats()
+	mode_started.emit(mode_name())
+
+
+## Banner name of the active mode, with the SSJ stage.
+func mode_name() -> String:
+	var names := []
+	for m: String in modes:
+		if m == "super_saiyan" and ssj_stage > 0:
+			names.append(SkillData.SSJ_STAGES[ssj_stage - 1].name)
+		else:
+			names.append(SkillData.MODES[m].name)
+	return " × ".join(names)
+
+
+func _try_ultimate(ssj := 1) -> void:
+	if mode != "" or not _can_transform(false):
 		return
 	modes = SkillData.evo_parts(GameState.evolution)
 	if player.is_clone:
@@ -771,15 +939,19 @@ func _try_ultimate() -> void:
 		if modes.is_empty():
 			return
 	mode = modes[0]
+	ssj_stage = clampi(ssj, 1, _ssj_max()) if has_mode("super_saiyan") else 0
 	var dur := 0.0
 	var col := Color(0, 0, 0)
 	for m: String in modes:
-		dur = maxf(dur, float(SkillData.MODES[m].duration))
+		var d := float(SkillData.MODES[m].duration)
+		if m == "super_saiyan":
+			d = SkillData.ssj_duration(GameState.prof_level("super_saiyan"))
+		dur = maxf(dur, d)
 		col += SkillData.MODES[m].color / modes.size()
 	mode_duration = dur
 	mode_time = mode_duration
-	# Activation burst (bigger for fused evolutions)
-	explode(player.global_position + Vector2(0, -44), 200.0 * (1.0 + 0.3 * (modes.size() - 1)), 20.0 * modes.size(), col, 700.0)
+	# Activation burst (bigger for fused evolutions and higher SSJ stages)
+	explode(player.global_position + Vector2(0, -44), 200.0 * (1.0 + 0.3 * (modes.size() - 1) + 0.2 * maxi(0, ssj_stage - 1)), 20.0 * modes.size(), col, 700.0)
 	GameFeel.shake(14.0)
 	GameFeel.hitstop(0.12)
 	for m: String in modes:
@@ -788,20 +960,49 @@ func _try_ultimate() -> void:
 				player.shield = 60.0
 			"super_saiyan":
 				player.energy = player.stats.max_energy
-			"overdrive":
-				player.heal(20.0)
-	_ssj_hits = 0
+				player.train("super_saiyan", SkillData.SSJ_XP_TRANSFORM)
 	player.refresh_stats()
 	Sfx.play("aura", 1.0)
 	if not player.is_clone:
 		GameInput.vibrate(150)
-	mode_started.emit(SkillData.evo_name(GameState.evolution))
+	mode_started.emit(mode_name())
+
+
+## Ends the mode early (U held). What is left of the bar stays.
+func power_down() -> void:
+	if mode == "":
+		return
+	var left: float = player.overdrive
+	_end_mode()
+	player.overdrive = left
+	GameFeel.text_popup(player.global_position + Vector2(0, -110), "Verwandlung beendet", Color(1.0, 0.9, 0.6))
+	Sfx.play("dash", 0.7)
+
+
+func _end_mode() -> void:
+	mode = ""
+	modes = []
+	ssj_stage = 0
+	player.overdrive = 0.0
+	player.shield = 0.0
+	player.refresh_stats()
+	mode_ended.emit()
 
 
 func _tick_mode(delta: float) -> void:
 	if mode == "":
 		return
-	mode_time -= delta
+	# Higher SSJ stages burn through the time faster.
+	var drain := 1.0
+	if has_mode("super_saiyan") and ssj_stage > 0:
+		drain = float(SkillData.SSJ_STAGES[ssj_stage - 1].drain)
+		# Mastery grows with every second spent transformed (more in higher stages).
+		_ssj_xp += delta * SkillData.SSJ_XP_PER_SEC * ssj_stage
+		if _ssj_xp >= 1.0:
+			var n := int(_ssj_xp)
+			_ssj_xp -= n
+			player.train("super_saiyan", n)
+	mode_time -= delta * drain
 	player.overdrive = 100.0 * clampf(mode_time / mode_duration, 0.0, 1.0)
 	# Sage: nature energy slows nearby enemies and heals you.
 	if has_mode("sage"):
@@ -819,11 +1020,7 @@ func _tick_mode(delta: float) -> void:
 			_shield_tick = 3.0
 			player.shield = maxf(player.shield, 40.0)
 	if mode_time <= 0.0:
-		mode = ""
-		modes = []
-		player.overdrive = 0.0
-		player.shield = 0.0
-		mode_ended.emit()
+		_end_mode()
 
 
 ## Called by the player at the start of every combo swing.
@@ -837,12 +1034,6 @@ func on_swing(index: int) -> void:
 
 ## Called by the player for every melee hit that lands.
 func on_melee_hit(target: Node, finisher: bool) -> void:
-	if has_mode("super_saiyan"):
-		_ssj_hits += 1
-		if _ssj_hits % 3 == 0:
-			var f: float = player.facing
-			_projectile("ki", player.global_position + Vector2(f * 30.0, -48.0), Vector2(f * 1000.0, 0), 12.0 * GameState.prof_mult("kamehameha"), false, 0.7)
-			Sfx.play("shot", 1.5)
 	if has_mode("gear") and finisher and is_instance_valid(target):
 		# Gear: the finisher sends a shockwave through the crowd.
 		explode(target.global_position + Vector2(0, -40), 130.0, 18.0 * GameState.prof_mult(GameState.style), Color(1.0, 0.45, 0.55), 600.0)

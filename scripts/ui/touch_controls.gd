@@ -103,7 +103,11 @@ func _process(_delta: float) -> void:
 	for b in _right:
 		var a: String = b.action
 		if a == "ultimate":
-			b.set_state(SkillData.evo_name(GameState.evolution), player.overdrive / 100.0, player.overdrive >= 100.0 and sk.mode == "")
+			b.visible = GameState.evolution != ""
+			var label := SkillData.evo_name(GameState.evolution)
+			if sk.ssj_stage > 0:
+				label = SkillData.SSJ_STAGES[sk.ssj_stage - 1].short
+			b.set_state(label, player.overdrive / 100.0, player.overdrive >= 100.0 and sk.mode == "")
 		elif a == "clones_dismiss":
 			b.visible = not player.clones.is_empty()
 			if b.visible:

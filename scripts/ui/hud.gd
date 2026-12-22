@@ -137,9 +137,12 @@ func _on_draw() -> void:
 		_text(Vector2(x + 6, y + 15), "HP %d" % int(ceil(player.hp)), 14, Color.WHITE, false, 4)
 		_bar(Rect2(x, y + 26, 240, 12), player.energy / player.stats.max_energy, Color(0.3, 0.6, 1.0))
 		_text(Vector2(x + 248, y + 38), "ENERGY", 12, Color(0.7, 0.85, 1.0), false, 3)
-		var od_full: bool = player.overdrive >= 100.0
+		var od_full: bool = player.overdrive >= 100.0 and GameState.evolution != ""
 		_bar(Rect2(x, y + 44, 240, 10), player.overdrive / 100.0, Color(1.0, 0.75, 0.2), -1.0, od_full)
-		_text(Vector2(x + 248, y + 55), "OVERDRIVE" + ("  [U] BEREIT!" if od_full else ""), 12, Color(1.0, 0.85, 0.4), false, 3)
+		var od_label := "OVERDRIVE" + ("  [U] BEREIT!" if od_full else "")
+		if player.skills and player.skills.mode != "":
+			od_label = player.skills.mode_name() + "  (U halten = beenden)"
+		_text(Vector2(x + 248, y + 55), od_label, 12, Color(1.0, 0.85, 0.4), false, 3)
 
 	# --- Level / XP + skill slots ---
 	if is_instance_valid(player):
@@ -158,7 +161,8 @@ func _on_draw() -> void:
 			for i in GameState.skill_fusions.size():
 				var fu: Array = GameState.skill_fusions[i]
 				slots.append([SkillData.FUSION_BUTTONS[i][1], SkillData.fusion_name(fu), sk.ready_ratio("fusion_%d" % i) if sk else 1.0, SkillData.fusion_color(fu).lightened(0.4)])
-			slots.append(["U", SkillData.evo_name(GameState.evolution), player.overdrive / 100.0, Color(1.0, 0.75, 0.2)])
+			if GameState.evolution != "":
+				slots.append(["U", sk.mode_name() if sk and sk.mode != "" else SkillData.evo_name(GameState.evolution), player.overdrive / 100.0, Color(1.0, 0.75, 0.2)])
 			slots.append(["Q", "%s (Meisterung %d)" % [SkillData.STYLES[GameState.style].name, GameState.prof_level(GameState.style)], 1.0, SkillData.STYLES[GameState.style].color])
 		for i in slots.size():
 			var sy := y2 + 22.0 + i * 19.0

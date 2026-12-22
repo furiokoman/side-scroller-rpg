@@ -161,6 +161,7 @@ func fist_reach() -> float:
 var puppet_fist_reach := 1.0
 var puppet_aim := 0.0
 var puppet_kame_tier := 0
+var puppet_ssj_lvl := 0
 
 
 func is_fist() -> bool:
@@ -333,7 +334,7 @@ func _state_normal(delta: float) -> void:
 
 	if inp.is_action_just_pressed("switch_style") and not charging:
 		switch_style()
-	if inp.is_action_just_pressed("dash"):
+	if inp.is_action_just_pressed("dash") and not skills.powering_up():
 		charging = false
 		_try_dash(inp.get_axis("move_left", "move_right"))
 	elif inp.is_action_just_pressed("attack") and not charging:
@@ -670,7 +671,11 @@ func _deal_damage(target: Node, base: float, knockback: Vector2, source := "mele
 	if "ai" in target and target.ai == target.AI.DEAD:
 		return 0
 	var crit: bool = randf() < stat("crit_chance")
-	var dmg: float = base * stat("damage_mult")
+	var mult: float = stat("damage_mult")
+	if source == "clone" and skills:
+		# Clones are not powered up by the Super-Saiyajin.
+		mult -= skills.ssj_bonus("damage_mult")
+	var dmg: float = base * mult
 	if crit:
 		dmg *= stat("crit_multiplier")
 	# Rüstungshaki: the combo finisher hits twice as hard and breaks armor.
@@ -810,9 +815,19 @@ func _draw() -> void:
 	var path := puppet_path if puppet else GameState.dominant_path()
 	var mode: String = skills.mode if skills else ""
 
+	# --- Super-Saiyajin: stage shown (flickers while transforming) ---
+	var modes: Array = skills.modes if skills else []
+	var powering: bool = skills != null and skills.powering_up()
+	var ssj: int = skills.ssj_stage if (skills and "super_saiyan" in modes) else 0
+	if powering and int(_anim * 14.0) % 2 == 0:
+		ssj = skills.powerup_target
+	var ssj_lvl := puppet_ssj_lvl if puppet else GameState.prof_level("super_saiyan")
+
 	# --- Aura (behind the body) ---
 	var aura := _aura()
-	if aura.a > 0.0:
+	if ssj > 0 or powering:
+		_draw_ssj_aura(ssj, ssj_lvl, powering)
+	elif aura.a > 0.0:
 		var strength := 0.25 if mode != "" else clampf((puppet_path_lvl if puppet else GameState.path_level(path)) * 0.04, 0.0, 0.18)
 		for i in 3:
 			var r := 46.0 + i * 12.0 + sin(_anim * 9.0 + i * 1.7) * 5.0
@@ -823,11 +838,8 @@ func _draw() -> void:
 				var x := sin(_anim * 5.0 + i * 2.3) * 26.0
 				var h := 60.0 + fmod(_anim * 160.0 + i * 37.0, 50.0)
 				draw_line(Vector2(x, -10), Vector2(x * 0.6, -h - 30.0), Color(aura, 0.35), 5.0)
-	var modes: Array = skills.modes if skills else []
-	if "super_saiyan" in modes and int(_anim * 12.0) % 4 == 0:
-		# Lightning sparks
-		var a := Vector2(randf_range(-30, 30), randf_range(-90, -20))
-		draw_polyline(PackedVector2Array([a, a + Vector2(8, 12), a + Vector2(-4, 18), a + Vector2(6, 30)]), Color(0.7, 0.9, 1.0), 2.0)
+	if ssj > 0:
+		_draw_ssj_sparks(ssj, ssj_lvl)
 	if "gear" in modes:
 		for i in 4:
 			var y := -fmod(_anim * 90.0 + i * 25.0, 100.0)
@@ -857,8 +869,8 @@ func _draw() -> void:
 		scarf = Color(1.0, 0.5, 0.1)
 	elif path == "power":
 		scarf = Color(0.3, 0.5, 0.95)
-	if "super_saiyan" in modes:
-		hair = Color(1.0, 0.9, 0.3)
+	if ssj > 0:
+		hair = Color(1.0, 0.9, 0.3) if ssj < 2 else Color(1.0, 0.93, 0.45)
 	if "bankai" in modes:
 		coat = Color(0.05, 0.03, 0.05)
 		scarf = Color(0.6, 0.05, 0.08)
@@ -874,6 +886,15 @@ func _draw() -> void:
 	var air := not _floor()
 	var leg_l := Vector2(-6 + swing, 0) if not air else Vector2(-10, -8)
 	var leg_r := Vector2(6 - swing, 0) if not air else Vector2(8, -14)
+	if ssj >= 3:
+		# SSJ3: long mane down the back (behind the body).
+		var back := -f
+		var sway := sin(_anim * 6.0) * 3.0
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(-10 * back, -88), Vector2(14 * back, -84),
+			Vector2(22 * back + sway, -50), Vector2(18 * back + sway, -24),
+			Vector2(8 * back + sway, -30), Vector2(2 * back, -60),
+		]), hair)
 	draw_line(Vector2(-5, -30), leg_l, coat, 8.0)
 	draw_line(Vector2(5, -30), leg_r, coat, 8.0)
 
@@ -895,7 +916,7 @@ func _draw() -> void:
 	# Head + spiky hair
 	var head := Vector2(lean, -76)
 	draw_circle(head, 11.0, skin)
-	var spike := 1.35 if "super_saiyan" in modes else 1.0
+	var spike: float = SkillData.SSJ_STAGES[ssj - 1].spike if ssj > 0 else 1.0
 	var hair_pts := PackedVector2Array()
 	for p: Vector2 in [Vector2(-13, 2), Vector2(-16, -12), Vector2(-6, -12), Vector2(-2, -22),
 			Vector2(4, -13), Vector2(13, -16), Vector2(12, -4), Vector2(0, -7)]:
@@ -908,6 +929,15 @@ func _draw() -> void:
 	if "sage" in modes:
 		draw_line(head + Vector2(3 * f, -1), head + Vector2(9 * f, -1), Color(1.0, 0.4, 0.1), 3.0)
 	draw_circle(head + Vector2(5 * f, -1), 2.0, Color(0.1, 0.1, 0.15) if not "bankai" in modes else Color(0.9, 0.1, 0.1))
+	if powering:
+		# Scream: open mouth and shout lines.
+		var mouth := head + Vector2(6 * f, 5)
+		draw_circle(mouth, 3.0 + sin(_anim * 40.0) * 0.8, Color(0.25, 0.05, 0.05))
+		for i in 3:
+			var ang := deg_to_rad(-35.0 + i * 30.0)
+			var d := Vector2(cos(ang) * f, sin(ang))
+			var r0 := 16.0 + fmod(_anim * 120.0 + i * 7.0, 14.0)
+			draw_line(mouth + d * r0, mouth + d * (r0 + 9.0), Color(1, 1, 1, 0.8), 2.0)
 	if is_fist():
 		_draw_fists(f, lean, modes)
 		draw_set_transform(Vector2.ZERO)
@@ -957,6 +987,51 @@ func _draw() -> void:
 
 	draw_set_transform(Vector2.ZERO)
 	_draw_charge(f)
+
+
+## Super-Saiyajin aura: grows with the stage and the SSJ mastery; while
+## transforming it flares into a pillar of light.
+func _draw_ssj_aura(stage: int, lvl: int, powering: bool) -> void:
+	var gold := Color(1.0, 0.85, 0.2)
+	var scale := SkillData.ssj_aura_scale(lvl) * float(SkillData.SSJ_STAGES[maxi(stage, 1) - 1].aura)
+	if powering:
+		scale *= 1.25 + 0.15 * sin(_anim * 30.0)
+		# Light pillar
+		var w := 34.0 * scale
+		draw_rect(Rect2(-w * 0.5, -260, w, 266), Color(1.0, 0.95, 0.6, 0.18))
+		draw_rect(Rect2(-w * 0.2, -260, w * 0.4, 266), Color(1, 1, 1, 0.22))
+		# Ground ring
+		var rr := fmod(_anim * 220.0, 90.0) * scale
+		draw_arc(Vector2(0, 0), 20.0 + rr, PI, TAU, 20, Color(gold, 0.5 * (1.0 - rr / (90.0 * scale))), 3.0)
+	# Bigger aura = thinner, so the fight stays readable.
+	var strength := (0.28 if stage < 3 else 0.32) / sqrt(scale)
+	for i in 3:
+		var r := (46.0 + i * 12.0 + sin(_anim * 9.0 + i * 1.7) * 5.0) * scale
+		draw_circle(Vector2(0, -44), r, Color(gold, strength / (i + 1)))
+	# Flame tongues rising from the aura: more and taller with stage / mastery.
+	var tongues := 5 + 2 * maxi(stage, 1)
+	for i in tongues:
+		var x := sin(_anim * 5.0 + i * 2.3) * 26.0 * scale
+		var h := (60.0 + fmod(_anim * 160.0 + i * 37.0, 50.0)) * scale
+		draw_line(Vector2(x, -10), Vector2(x * 0.6, -h - 30.0), Color(gold.lightened(0.2), 0.3), 4.0 + scale)
+
+
+## Blue-white lightning around the body: from SSJ2 on always, and more
+## and bigger sparks with mastery.
+func _draw_ssj_sparks(stage: int, lvl: int) -> void:
+	var rate := SkillData.ssj_spark_rate(lvl) * (1.0 + 0.8 * (stage - 1))
+	var size := SkillData.ssj_spark_size(lvl) * (1.0 + 0.2 * (stage - 1))
+	# Expected sparks this frame (redrawn every physics frame, ~60/s).
+	var n := int(rate / 20.0) + (1 if randf() < fmod(rate / 20.0, 1.0) else 0)
+	var spread := 30.0 * SkillData.ssj_aura_scale(lvl)
+	for i in n:
+		var a := Vector2(randf_range(-spread, spread), randf_range(-100, -10))
+		var pts := PackedVector2Array([a])
+		for k in 3:
+			a += Vector2(randf_range(-7, 7), randf_range(6, 12)) * size
+			pts.append(a)
+		draw_polyline(pts, Color(0.7, 0.9, 1.0), 2.0 * size)
+		draw_polyline(pts, Color(1, 1, 1, 0.7), 0.8 * size)
 
 
 ## Energy ball in front of the hands while charging a beam; grows with the
@@ -1067,6 +1142,8 @@ func _net_state() -> Dictionary:
 		"fl": flying, "og": is_on_floor(), "hp": roundf(hp), "mhp": roundf(stats.max_hp),
 		"sh": roundf(shield), "iv": invulnerable, "rm": snappedf(stat("reach_mult"), 0.01),
 		"lv": GameState.level, "fr": snappedf(fist_reach(), 0.01), "ka": snappedf(skills.aim, 0.01), "kt": skills.kame_tier(),
+		"ss": skills.ssj_stage, "pu": skills.powerup_target if skills.powering_up() else 0,
+		"sj": GameState.prof_level("super_saiyan"),
 	}
 
 
@@ -1103,6 +1180,14 @@ func net_apply(d: Dictionary) -> void:
 	skills.modes = modes
 	skills.mode = String(modes[0]) if not modes.is_empty() else ""
 	skills.charge_t = float(d.get("ct", -1.0))
+	skills.ssj_stage = int(d.get("ss", 0))
+	var pu := int(d.get("pu", 0))
+	if pu > 0 and not skills.powering_up():
+		skills.powerup_t = 0.0
+	elif pu == 0:
+		skills.powerup_t = -1.0
+	skills.powerup_target = pu
+	puppet_ssj_lvl = int(d.get("sj", 0))
 	skills.charge_skill = String(d.get("cs", ""))
 	puppet_name = "Lv %d" % int(d.get("lv", 1))
 
