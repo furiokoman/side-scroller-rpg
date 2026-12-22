@@ -32,6 +32,12 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 | Ton an/aus | T | im Pausemenü |
 | Neuer Run (Baum bleibt) | R | im Pausemenü |
 
+### Tutorial
+
+Neue Spieler bekommen die Steuerung, den Skillbaum und die Meisterungen beim Spielen erklärt. Jeder
+Hinweis verschwindet, sobald man es gemacht hat. Überspringen oder wiederholen: Pause, dann Steuerung.
+Die Texte stehen in `data/tutorial_data.gd`, die Anzeige in `scripts/ui/tutorial.gd`.
+
 ### Controller
 
 Xbox, PlayStation, Switch und Steam Deck, auch im Browser und am Handy. Das Spiel merkt, welches
@@ -89,7 +95,7 @@ tests/                     Automatischer Test, der das ganze Spiel einmal durchs
 
 ## Test
 
-`tests/run_smoke.sh <Pfad zu Godot>` spielt das Spiel per Skript durch: neuer Spielstand, Tod und
+`tests/run_smoke.sh <Pfad zu Godot>` spielt das Spiel per Skript durch: neuer Spielstand, Tutorial, Tod und
 neuer Run, alle Gegnertypen (normal und als Elite), alle Skills mit allen Evolutionen und Fusionskernen,
 alle Menüs, alle 25 Bosse durch alle Lebensleisten und ein paar endlose Stages. Der Test schlägt beim
 ersten Skriptfehler fehl. Er läuft bei jedem Push und jedem Pull Request automatisch und dauert

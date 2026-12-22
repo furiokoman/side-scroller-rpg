@@ -12,6 +12,7 @@ signal restart_pressed
 signal pause_requested
 signal tree_requested
 signal wipe_pressed
+signal tutorial_pressed
 signal coop_host_pressed
 signal coop_leave_pressed
 signal screen_changed(which: String)
@@ -112,9 +113,12 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				_press("controls_back")
 				return
-			if tap_pos.x >= 0.0 and _t >= 0.2 and _buttons.has("controls_back") and _buttons["controls_back"].has_point(tap_pos):
-				get_viewport().set_input_as_handled()
-				_press("controls_back")
+			if tap_pos.x >= 0.0 and _t >= 0.2:
+				for id: String in _buttons:
+					if _buttons[id].has_point(tap_pos):
+						get_viewport().set_input_as_handled()
+						_press(id)
+						return
 		"coop":
 			if _t < 0.2:
 				return
@@ -195,6 +199,8 @@ func _press(id: String) -> void:
 			open("controls")
 		"controls_back":
 			open("pause")
+		"tutorial":
+			tutorial_pressed.emit()
 		"coop":
 			if not Net.in_room() and Net.state != Net.State.CONNECTING:
 				coop_host_pressed.emit()
@@ -451,7 +457,9 @@ func _draw_controls(vp: Vector2) -> void:
 		var pos := Vector2(x0 + col_w * (i / per_col) + 8.0, top + row_h * (i % per_col))
 		_draw_control_row(pos, col_w - 16.0, row_h, rows[i])
 	_text(Vector2(vp.x * 0.5, vp.y - 72), "Neue Fähigkeiten stehen hier, sobald du sie kannst.", 14, Color(0.8, 0.85, 1.0, 0.75), 3)
-	_button("controls_back", Rect2(vp.x * 0.5 - 100.0, vp.y - 60.0, 200, 46), "Zurück", Color(0.6, 0.8, 1.0))
+	_button("controls_back", Rect2(vp.x * 0.5 - 246.0, vp.y - 60.0, 240, 46), "Zurück", Color(0.6, 0.8, 1.0))
+	var tut := "Tutorial überspringen" if GameState.tutorial_running() else "Tutorial wiederholen"
+	_button("tutorial", Rect2(vp.x * 0.5 + 6.0, vp.y - 60.0, 240, 46), tut, Color(0.5, 1.0, 0.7))
 
 
 func _draw_control_row(pos: Vector2, width: float, height: float, row: Array) -> void:

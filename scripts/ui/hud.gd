@@ -36,6 +36,11 @@ var _boss_bar := 0
 const BOSS_BAR_COLORS := [Color(0.8, 0.15, 0.3), Color(0.9, 0.5, 0.15), Color(0.85, 0.8, 0.25), Color(0.35, 0.75, 0.4), Color(0.3, 0.6, 0.9)]
 
 
+## Also used by the tutorial, which points at them.
+const ENERGY_BAR := Rect2(20, 44, 240, 12)
+const OVERDRIVE_BAR := Rect2(20, 62, 240, 10)
+
+
 func _ready() -> void:
 	layer = 5
 	_canvas = Control.new()
@@ -115,6 +120,23 @@ func _process(delta: float) -> void:
 	_canvas.queue_redraw()
 
 
+func banner_shown() -> bool:
+	return _banner_t > 0.0
+
+
+## Lower edge of the texts in the upper middle (story card, banner, warning).
+func info_bottom() -> float:
+	var vp := _canvas.get_viewport_rect().size
+	var y := 102.0   # below the player bars
+	if _story_t > 0.0:
+		y = maxf(y, vp.y * 0.13 + 42.0 + 24.0 * _story_lines.size())
+	if _banner_t > 0.0:
+		y = (y + 54.0) if _story_t > 0.0 else maxf(y, vp.y * 0.2 + 44.0)
+	if _warning_t > 0.0:
+		y = maxf(y, vp.y * 0.2 + 58.0)
+	return y
+
+
 # ---------------------------------------------------------------------------
 # Drawing
 # ---------------------------------------------------------------------------
@@ -152,10 +174,10 @@ func _on_draw() -> void:
 		var y := 18.0
 		_bar(Rect2(x, y, 300, 18), player.hp / player.stats.max_hp, Color(0.9, 0.25, 0.3), _hp_trail)
 		_text(Vector2(x + 6, y + 15), "HP %d" % int(ceil(player.hp)), 14, Color.WHITE, false, 4)
-		_bar(Rect2(x, y + 26, 240, 12), player.energy / player.stats.max_energy, Color(0.3, 0.6, 1.0))
+		_bar(ENERGY_BAR, player.energy / player.stats.max_energy, Color(0.3, 0.6, 1.0))
 		_text(Vector2(x + 248, y + 38), "ENERGY", 12, Color(0.7, 0.85, 1.0), false, 3)
 		var od_full: bool = player.overdrive >= 100.0 and GameState.evolution != ""
-		_bar(Rect2(x, y + 44, 240, 10), player.overdrive / 100.0, Color(1.0, 0.75, 0.2), -1.0, od_full)
+		_bar(OVERDRIVE_BAR, player.overdrive / 100.0, Color(1.0, 0.75, 0.2), -1.0, od_full)
 		var od_label := "OVERDRIVE" + ("  [%s] BEREIT!" % SkillData.key_label("ultimate") if od_full else "")
 		if player.skills and player.skills.mode != "":
 			od_label = player.skills.mode_name() + "  (%s halten = beenden)" % SkillData.key_label("ultimate")
@@ -316,7 +338,7 @@ func _on_draw() -> void:
 			_text(Vector2(r.get_center().x, r.position.y + 35), b[1], 22, Color.WHITE, true, 4)
 
 	# --- Controls help (keyboard / controller, first seconds) ---
-	if not GameInput.touch_ui() and _time < 12.0:
+	if not GameInput.touch_ui() and _time < 12.0 and not GameState.tutorial_running():
 		var a := clampf(12.0 - _time, 0.0, 1.0) * 0.75
 		if Gamepad.active:
 			_text(Vector2(20, vp.y - 40), "Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skillbaum  %s: Pause, alle Tasten unter Steuerung" % ["jump", "dash", "attack", "ultimate", "skill_tree", "pause"].map(SkillData.key_label), 15, Color(1, 1, 1, a), false, 4)

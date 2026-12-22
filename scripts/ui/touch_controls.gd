@@ -84,6 +84,14 @@ func _layout() -> void:
 		b.position = Vector2(0, vp.y) + off - b.size * 0.5
 
 
+## The button of an action (null = there is none).
+func button(action: String) -> Control:
+	for b in _right + _left:
+		if b.action == action:
+			return b
+	return null
+
+
 ## Hides the buttons behind a menu. `visible` stays "touch is in use".
 func set_shown(on: bool) -> void:
 	_root.visible = on
