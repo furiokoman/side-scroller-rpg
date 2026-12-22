@@ -87,6 +87,11 @@ Requisiten (Laternen, Kisten und Fässer, Urnen und Banner, Steinlaternen und Ba
 Säulenreste und Leerenkristalle), Gras am Boden, Wurzeln, Ketten oder Kristalle unter
 schwebenden Plattformen und eigene Partikel (Glut, Nieselregen, Staub, Blätter, Leerenfunken).
 
+## Soundeffekte
+
+Fast alle Effekte entstehen per Code (`scripts/core/sfx.gd`). Der Verwandlungsschrei des
+Super-Saiyajin ist eine echte Aufnahme (CC0), Quelle und Lizenz stehen in `assets/sfx/CREDITS.md`.
+
 ## Musik
 
 Jede Kulisse hat einen eigenen Stage-Track und eine Boss-Version, dazu ein
