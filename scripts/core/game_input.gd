@@ -35,7 +35,7 @@ const BINDINGS := {
 }
 
 
-## German key names for the controls screen. Letters and digits need none.
+## Key names for the controls screen. Letters and digits need none.
 const KEY_NAMES := {
 	KEY_LEFT: "←", KEY_RIGHT: "→", KEY_UP: "↑", KEY_DOWN: "↓",
 	KEY_SPACE: "Leertaste", KEY_SHIFT: "Shift", KEY_TAB: "Tab",
@@ -72,7 +72,7 @@ func key_names(actions: Array) -> Array[String]:
 		for a: String in actions:
 			if i < BINDINGS[a].size():
 				var code: int = BINDINGS[a][i]
-				out.append(KEY_NAMES.get(code, OS.get_keycode_string(code)))
+				out.append(Lang.t(KEY_NAMES.get(code, OS.get_keycode_string(code))))
 	return out
 
 

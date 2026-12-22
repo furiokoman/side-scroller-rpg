@@ -268,24 +268,24 @@ static func _chapter(stage: int) -> Dictionary:
 ## "Akt II · Die Echos" / "Die Ewige Wacht · 3. Wacht".
 static func act_title(stage: int) -> String:
 	if is_eternal(stage):
-		return "%s · %d. Wacht" % [ETERNAL_NAME, watch(stage)]
+		return Lang.t("%s · %d. Wacht") % [Lang.t(ETERNAL_NAME), watch(stage)]
 	var a := act(stage)
-	return "Akt %s · %s" % [ROMAN[a - 1], ACTS[a - 1].name]
+	return Lang.t("Akt %s · %s") % [ROMAN[a - 1], Lang.t(ACTS[a - 1].name)]
 
 
 ## Short form for the HUD: "Akt II" / "3. Wacht".
 static func act_short(stage: int) -> String:
 	if is_eternal(stage):
-		return "%d. Wacht" % watch(stage)
-	return "Akt %s" % ROMAN[act(stage) - 1]
+		return Lang.t("%d. Wacht") % watch(stage)
+	return Lang.t("Akt %s") % ROMAN[act(stage) - 1]
 
 
 static func intro(stage: int) -> Array:
 	var c := _chapter(stage)
 	if is_eternal(stage):
 		var sets: Array = c.intros
-		return sets[(watch(stage) - 1) % sets.size()].duplicate()
-	return c.intro.duplicate()
+		return sets[(watch(stage) - 1) % sets.size()].map(Lang.t)
+	return c.intro.map(Lang.t)
 
 
 ## Which of a chapter's `lines` wave lines wave `index` (from 0) of `total`
@@ -302,7 +302,7 @@ static func wave_slot(index: int, total: int, lines: int) -> int:
 
 static func wave_line(stage: int, index: int, total := 0) -> String:
 	var w: Array = _chapter(stage).waves
-	return w[wave_slot(index, total, w.size())]
+	return Lang.t(w[wave_slot(index, total, w.size())])
 
 
 ## ---- Who fights in which wave ---------------------------------------------
@@ -384,12 +384,12 @@ static func boss_title(stage: int) -> String:
 
 
 static func boss_line(stage: int) -> String:
-	return BossData.for_stage(stage).line
+	return Lang.t(BossData.for_stage(stage).line)
 
 
 ## Line under "STAGE N GESCHAFFT" (a boss may bring its own).
 static func victory_line(stage: int) -> String:
-	return BossData.for_stage(stage).get("win", _chapter(stage).win)
+	return Lang.t(BossData.for_stage(stage).get("win", _chapter(stage).win))
 
 
 ## ---- Erinnerungssplitter -------------------------------------------------
@@ -455,7 +455,7 @@ static func memory_act_name(act_no: int) -> String:
 
 
 static func memory_act_short(act_no: int) -> String:
-	return "Akt %s" % ROMAN[act_no - 1] if act_no <= ACTS.size() else ETERNAL_NAME
+	return Lang.t("Akt %s") % ROMAN[act_no - 1] if act_no <= ACTS.size() else Lang.t(ETERNAL_NAME)
 
 
 ## Id of a memory in the save file. New memories only go to the end of a

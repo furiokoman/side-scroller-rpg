@@ -187,6 +187,7 @@ func pad_command(cmd: String) -> void:
 # ---------------------------------------------------------------------------
 
 func _text(pos: Vector2, text: String, size: int, color: Color, outline := 5) -> void:
+	text = Lang.t(text)
 	var font := ThemeDB.fallback_font
 	var p := pos - Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x * 0.5, 0)
 	if outline > 0:
@@ -205,7 +206,7 @@ func _on_draw() -> void:
 		"stats":
 			_draw_stats(vp)
 	if page in ["scenes", "credits"]:
-		var label := "Überspringen"
+		var label := Lang.t("Überspringen")
 		if Gamepad.active:
 			label += "  (%s)" % Gamepad.command_label("back")
 		elif not GameInput.touch_ui():
@@ -469,7 +470,7 @@ func _stat_rows() -> Array:
 
 static func time_text(seconds: float) -> String:
 	var m := int(seconds / 60.0)
-	return "%d Std. %d Min." % [m / 60, m % 60] if m >= 60 else "%d Min." % m
+	return Lang.t("%d Std. %d Min.") % [m / 60, m % 60] if m >= 60 else Lang.t("%d Min.") % m
 
 
 func _draw_stats(vp: Vector2) -> void:
@@ -484,7 +485,7 @@ func _draw_stats(vp: Vector2) -> void:
 	for i in rows.size():
 		var y := 146.0 + i * 43.0
 		_canvas.draw_rect(Rect2(x, y, w, 38), Color(0.55, 0.65, 1.0, 0.11))
-		_canvas.draw_string(font, Vector2(x + 18.0, y + 27.0), rows[i][0], HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color(0.82, 0.86, 1.0))
+		_canvas.draw_string(font, Vector2(x + 18.0, y + 27.0), Lang.t(rows[i][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, Color(0.82, 0.86, 1.0))
 		var vw := font.get_string_size(rows[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 		_canvas.draw_string(font, Vector2(x + w - 18.0 - vw, y + 27.0), rows[i][1], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
 	var y2 := 146.0 + rows.size() * 43.0 + 20.0

@@ -112,7 +112,7 @@ func _draw() -> void:
 	EnemyArt.draw(self, bob, lean, body, accent, mask, alpha)
 	draw_set_transform(Vector2.ZERO)
 	if elite and ai != AI.DEAD:
-		var label := "%s · LV %d" % [EnemyData.ELITE_AFFIXES.get(affix, "Elite"), level()]
+		var label := "%s · LV %d" % [Lang.t(EnemyData.ELITE_AFFIXES.get(affix, "Elite")), level()]
 		var font := ThemeDB.fallback_font
 		var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
 		draw_string_outline(font, Vector2(-w * 0.5, -data.size.y - 30), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color(0, 0, 0, 0.7))
@@ -156,7 +156,7 @@ func _draw() -> void:
 		draw_rect(Rect2(-w / 2 - 2, y - 2, w + 4, 8), Color(0, 0, 0, 0.7 * a))
 		draw_rect(Rect2(-w / 2, y, w * clampf(hp / max_hp, 0.0, 1.0), 4), Color(0.95, 0.3, 0.3, a))
 		if not elite:   # elites carry it in their name tag
-			var lv := "LV %d" % level()
+			var lv := Lang.t("LV %d") % level()
 			var lw := ThemeDB.fallback_font.get_string_size(lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 			draw_string_outline(ThemeDB.fallback_font, Vector2(-lw * 0.5, y - 5), lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3, Color(0, 0, 0, 0.7 * a))
 			draw_string(ThemeDB.fallback_font, Vector2(-lw * 0.5, y - 5), lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, a))

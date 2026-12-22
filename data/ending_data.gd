@@ -40,6 +40,6 @@ const CREDITS := [
 	["Programm, Grafik, Musik und Texte", ["Entwickelt mit Claude"]],
 	["Engine", ["Godot Engine, MIT-Lizenz", "© 2014 Godot Engine contributors", "© 2007–2014 Juan Linietsky, Ariel Manzur"]],
 	["Aufgenommene Stimme", ["WelvynZPorterSamples, freesound.org (CC0)"]],
-	["Symbolschrift", ["DejaVu Fonts"]],
+	["Schriften", ["DejaVu Fonts", "Noto Sans SC, SIL Open Font License 1.1"]],
 	["", ["Niemand geht allein.", "Danke fürs Spielen!"]],
 ]
