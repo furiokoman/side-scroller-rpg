@@ -341,9 +341,10 @@ static func haki_execute(lvl: int, boss: bool) -> float:
 
 
 # --- Sprung & Flug: mastered by jumping ---
-## Discipline that is not a style or a skill.
+## Discipline that is not a style or a skill. Flying stays a secret until it
+## is unlocked: `secret_name` is shown until then (Marcel: no spoilers).
 const EXTRA_DISCIPLINES := {
-	"flight": {"name": "Sprung & Flug", "color": Color(0.6, 0.9, 1.0)},
+	"flight": {"name": "Sprung & Flug", "secret_name": "Sprung", "color": Color(0.6, 0.9, 1.0)},
 	"energy_mastery": {"name": "Energieniveau", "color": Color(1.0, 0.85, 0.3)},
 	"super_saiyan": {"name": "Super-Saiyajin", "color": Color(1.0, 0.9, 0.35)},
 }
@@ -552,7 +553,7 @@ const CLONE_ABILITIES := [
 	[10, "skill2", "2 Skills"],
 	[12, "skill3", "3 Skills"],
 	[14, "skills", "alle Skills"],
-	[16, "fusion", "Fusionskerne, Fliegen"],
+	[16, "fusion", "Fusionskerne"],   # and flying, see _clone_ability_text
 	[20, "evolution", "Evolution (U): exakte Kopie"],
 ]
 
@@ -588,30 +589,37 @@ static func clone_skill_slots(lvl: int) -> int:
 	return 0
 
 
-static func _clone_ability_now(lvl: int) -> String:
+## Menu text of a clone ability. Clones also learn to fly with the fusion
+## cores, but that is only mentioned once the player can fly.
+static func _clone_ability_text(a: Array, can_fly: bool) -> String:
+	return a[2] + (", Fliegen" if can_fly and a[1] == "fusion" else "")
+
+
+static func _clone_ability_now(lvl: int, can_fly: bool) -> String:
 	var txt := ""
 	for a: Array in CLONE_ABILITIES:
 		if lvl >= int(a[0]):
-			txt = a[2]
+			txt = _clone_ability_text(a, can_fly)
 	return txt
 
 
-static func _clone_next(lvl: int) -> String:
+static func _clone_next(lvl: int, can_fly: bool) -> String:
 	for a: Array in CLONE_ABILITIES:
 		if lvl < int(a[0]):
-			return "Stufe %d: %s" % [int(a[0]), a[2]]
+			return "Stufe %d: %s" % [int(a[0]), _clone_ability_text(a, can_fly)]
 	return ""
 
 
-static func prof_effect(id: String, lvl: int) -> String:
+## `can_fly`: the player has unlocked flying (else the text keeps it secret).
+static func prof_effect(id: String, lvl: int, can_fly := false) -> String:
 	match id:
 		"fist":
 			return "Schlagschaden · Reichweite +%d %%" % int(round((fist_reach(lvl) - 1.0) * 100.0))
 		"sword":
 			return "Schnittschaden (Blutung)"
 		"clones":
-			var t := "%d Klon%s · %d %% Leben/Schaden · %s" % [clone_count(lvl), "" if clone_count(lvl) == 1 else "e", int(round(clone_power(lvl) * 100.0)), _clone_ability_now(lvl)]
-			var nxt := _clone_next(lvl)
+			var t := "%d Klon%s · %d %% Leben/Schaden · %s" % [clone_count(lvl), "" if clone_count(lvl) == 1 else "e", int(round(clone_power(lvl) * 100.0)), _clone_ability_now(lvl, can_fly)]
+			var nxt := _clone_next(lvl, can_fly)
 			if nxt != "":
 				t += " · " + nxt
 			return t
@@ -671,11 +679,15 @@ static func prof_effect(id: String, lvl: int) -> String:
 	return ""
 
 
-static func discipline_name(id: String) -> String:
+## `lvl`: current mastery level, for names that would spoil a later unlock.
+static func discipline_name(id: String, lvl := 0) -> String:
 	if STYLES.has(id):
 		return STYLES[id].name
 	if EXTRA_DISCIPLINES.has(id):
-		return EXTRA_DISCIPLINES[id].name
+		var d: Dictionary = EXTRA_DISCIPLINES[id]
+		if id == "flight" and lvl < FLIGHT_LEVEL:
+			return d.secret_name
+		return d.name
 	if SKILLS.has(id):
 		return SKILLS[id].name
 	return id

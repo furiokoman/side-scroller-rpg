@@ -172,7 +172,7 @@ func _set_mode(m: GameMode) -> void:
 func _on_prof_up(id: String, new_level: int) -> void:
 	if not is_instance_valid(player):
 		return
-	GameFeel.text_popup(player.global_position + Vector2(0, -135), "%s  Meisterung %d" % [SkillData.discipline_name(id), new_level], Color(0.6, 0.9, 1.0))
+	GameFeel.text_popup(player.global_position + Vector2(0, -135), "%s  Meisterung %d" % [SkillData.discipline_name(id, new_level), new_level], Color(0.6, 0.9, 1.0))
 	Sfx.play("pick", 1.6)
 	for u: Dictionary in SkillData.UPGRADES:
 		var req: Dictionary = u.get("prof", {})
@@ -194,7 +194,7 @@ func _on_prof_up(id: String, new_level: int) -> void:
 		if new_level == SkillData.FLIGHT_LEVEL:
 			hud.banner("FLIEGEN", "↑ / ↓ zum Fliegen (Pfeiltasten oder neue Tasten links)", 4.0)
 		elif new_level in SkillData.FLIGHT_AIR_JUMP_LEVELS:
-			hud.banner("+1 LUFTSPRUNG", "Sprung & Flug Meisterung %d" % new_level)
+			hud.banner("+1 LUFTSPRUNG", "%s Meisterung %d" % [SkillData.discipline_name(id, new_level), new_level])
 
 
 func _on_hit_landed(_target: Node, damage: int, crit: bool) -> void:

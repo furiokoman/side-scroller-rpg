@@ -552,7 +552,7 @@ func _draw_prof(area: Rect2) -> void:
 		_canvas.draw_rect(r, Color(col, 0.1 if not active_style else 0.2))
 		_canvas.draw_rect(r, Color(col, 0.5), false, 1.5)
 		var lvl := GameState.prof_level(id)
-		_str(r.position + Vector2(8, 22), SkillData.discipline_name(id) + ("  (aktiver Stil)" if active_style else ""), 16, Color.WHITE)
+		_str(r.position + Vector2(8, 22), SkillData.discipline_name(id, lvl) + ("  (aktiver Stil)" if active_style else ""), 16, Color.WHITE)
 		var lv_w := ThemeDB.fallback_font.get_string_size("Stufe %d" % lvl, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 		_str(r.position + Vector2(r.size.x - 8 - lv_w, 22), "Stufe %d" % lvl, 16, col.lightened(0.3))
 		var bar := Rect2(r.position + Vector2(8, 30), Vector2(r.size.x - 16, 6))
@@ -562,7 +562,7 @@ func _draw_prof(area: Rect2) -> void:
 		var line := "+%d %% Schaden" % int(round((GameState.prof_mult(id) - 1.0) * 100.0))
 		if id in ["flight", "energy_mastery", "super_saiyan"]:
 			line = ""
-		var effect := SkillData.prof_effect(id, lvl)
+		var effect := SkillData.prof_effect(id, lvl, GameState.prof_level("flight") >= SkillData.FLIGHT_LEVEL)
 		if effect != "":
 			line = effect if line == "" else line + "  ·  " + effect
 		if next != "":
