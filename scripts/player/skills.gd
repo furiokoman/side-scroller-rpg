@@ -294,6 +294,7 @@ func _use_fusion(i: int) -> void:
 func _fusion_orb(parts: Array, pos: Vector2, vel: Vector2, dmg: float, split: bool) -> void:
 	var o := FusionOrb.new()
 	o.player = player
+	o.set_meta("shooter", player.get_instance_id())
 	o.parts = parts
 	o.position = pos
 	o.velocity = vel
@@ -301,7 +302,7 @@ func _fusion_orb(parts: Array, pos: Vector2, vel: Vector2, dmg: float, split: bo
 	o.split = split
 	o.lifetime = 1.2 if parts.has("getsuga") else 1.5
 	GameFeel.fx_root.add_child(o)
-	Net.fx({"k": "orb", "parts": parts, "x": roundf(pos.x), "y": roundf(pos.y), "vx": roundf(vel.x), "sp": split, "l": o.lifetime})
+	_send_fx({"k": "orb", "parts": parts, "x": roundf(pos.x), "y": roundf(pos.y), "vx": roundf(vel.x), "sp": split, "l": o.lifetime})
 
 
 ## Beam from any point (used by fusion cores).
@@ -437,6 +438,7 @@ func _rasengan_ball(s: Dictionary, pos: Vector2, dir: Vector2, mult: float, shar
 	var tier := SkillData.ras_tier(lvl)
 	var b := RasenganBall.new()
 	b.player = player
+	b.set_meta("shooter", player.get_instance_id())
 	b.dir = dir
 	b.position = pos
 	b.speed = SkillData.RAS_SPEED * SkillData.ras_speed(lvl)
@@ -453,7 +455,7 @@ func _rasengan_ball(s: Dictionary, pos: Vector2, dir: Vector2, mult: float, shar
 		b.explode_damage = float(s.explode_damage) * mult * share * float(SkillData.RAS_TIER_DAMAGE[tier]) * player.stat("rasengan_damage") * fin
 		b.explode_radius = (70.0 + b.radius) * fin
 	GameFeel.fx_root.add_child(b)
-	Net.fx({"k": "ras", "x": roundf(b.position.x), "y": roundf(b.position.y), "dx": snappedf(dir.x, 0.01), "dy": snappedf(dir.y, 0.01),
+	_send_fx({"k": "ras", "x": roundf(b.position.x), "y": roundf(b.position.y), "dx": snappedf(dir.x, 0.01), "dy": snappedf(dir.y, 0.01),
 		"sp": roundf(b.speed), "rg": roundf(b.range_px), "r": roundf(b.radius), "el": elements, "tr": tier})
 
 
@@ -629,6 +631,22 @@ func _tick_beam(delta: float, can_act: bool) -> void:
 		GameFeel.shake(minf(1.5 + _beam_power * 0.5, 6.0))
 
 
+## Skill visual for the partners. A clone's carry its id, so they go away
+## with the clone there too.
+func _send_fx(d: Dictionary) -> void:
+	if player.is_clone:
+		d["cl"] = player.clone_id
+	Net.fx(d)
+
+
+## A held beam lives in fx_root and only ends when told to. Whoever holds it
+## leaves (a clone dies or is dismissed): let it go, or it stays forever.
+func _exit_tree() -> void:
+	for fx in [_beam_fx, _beam_fx_back]:
+		if is_instance_valid(fx):
+			fx.release()
+
+
 func _end_beam() -> void:
 	if not beam_on:
 		return
@@ -647,6 +665,7 @@ func _new_beam_fx() -> Node2D:
 	var cols: Array = SkillData.kame_colors(_beam_tier)
 	var fx := BeamFx.new()
 	fx.hold = true
+	fx.set_meta("shooter", player.get_instance_id())
 	fx.tier = _beam_tier
 	fx.color = cols[0]
 	fx.core = cols[1]
@@ -667,7 +686,7 @@ func _update_beam_fx(fx: Node2D, origin: Vector2, f: float, a: float, length: fl
 ## Partner sees the beam: a short-lived copy, refreshed while it lasts.
 func _send_beam(origin: Vector2, f: float, a: float, length: float, height: float, quiet: bool) -> void:
 	var cols: Array = SkillData.kame_colors(_beam_tier)
-	Net.fx({"k": "beam", "x": roundf(origin.x), "y": roundf(origin.y), "f": f, "len": roundf(length), "h": roundf(height),
+	_send_fx({"k": "beam", "x": roundf(origin.x), "y": roundf(origin.y), "f": f, "len": roundf(length), "h": roundf(height),
 		"c": (cols[0] as Color).to_html(false), "cc": (cols[1] as Color).to_html(false), "a": snappedf(a, 0.01),
 		"t": _beam_tier, "l": 0.2 if quiet else BeamFx.LIFE, "q": quiet})
 
@@ -697,9 +716,10 @@ func _beam(origin: Vector2, f: float, length: float, height: float, dmg: float, 
 	_beam_hits(origin, f, angle, length, height, dmg, 400.0)
 	if sound:
 		Sfx.play("beam")
-	Net.fx({"k": "beam", "x": roundf(origin.x), "y": roundf(origin.y), "f": f, "len": roundf(length), "h": roundf(height),
+	_send_fx({"k": "beam", "x": roundf(origin.x), "y": roundf(origin.y), "f": f, "len": roundf(length), "h": roundf(height),
 		"c": color.to_html(false), "cc": core.to_html(false), "a": snappedf(angle, 0.01)})
 	var fx := BeamFx.new()
+	fx.set_meta("shooter", player.get_instance_id())
 	fx.position = origin
 	fx.rotation = -angle * f
 	fx.facing = f
@@ -719,10 +739,11 @@ func _projectile(style: String, pos: Vector2, vel: Vector2, dmg: float, pierce: 
 	p.pierce = pierce
 	p.lifetime = life
 	p.player = player
+	p.set_meta("shooter", player.get_instance_id())
 	GameFeel.fx_root.add_child(p)
 	var m := {"k": "proj", "s": style, "x": roundf(pos.x), "y": roundf(pos.y), "vx": roundf(vel.x), "vy": roundf(vel.y), "l": life}
 	m.merge(net_extra)
-	Net.fx(m)
+	_send_fx(m)
 	return p
 
 
@@ -745,7 +766,7 @@ func explode(center: Vector2, radius: float, dmg: float, color: Color, push := 4
 	ring.color = color
 	GameFeel.fx_root.add_child(ring)
 	GameFeel.shake(1.5 if soft else 5.0)
-	Net.fx({"k": "ring", "x": roundf(center.x), "y": roundf(center.y), "r": roundf(r), "c": color.to_html(false)})
+	_send_fx({"k": "ring", "x": roundf(center.x), "y": roundf(center.y), "r": roundf(r), "c": color.to_html(false)})
 	if player.is_clone:
 		GameFeel.quiet -= 1
 
@@ -813,7 +834,7 @@ func _haoshoku(s: Dictionary, mult := 1.0, echo := false) -> void:
 	ring.color = Color(0.5, 0.1, 0.7)
 	ring.thick = true
 	GameFeel.fx_root.add_child(ring)
-	Net.fx({"k": "ring", "x": roundf(center.x), "y": roundf(center.y), "r": roundf(radius), "c": "801ab3", "th": true})
+	_send_fx({"k": "ring", "x": roundf(center.x), "y": roundf(center.y), "r": roundf(radius), "c": "801ab3", "th": true})
 	var inner := RingFx.new()
 	inner.position = center
 	inner.radius = radius * 0.45

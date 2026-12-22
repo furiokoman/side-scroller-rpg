@@ -432,6 +432,12 @@ func send_fx(d: Dictionary) -> void:
 
 
 func _on_fx(m: Dictionary) -> void:
+	# A partner's clone fired it: mark it, so it vanishes with the clone.
+	var shooter := 0
+	if m.has("cl"):
+		var rc = remote_clones.get("%d:%d" % [int(m.get("von", 0)), int(m.get("cl", 0))])
+		if is_instance_valid(rc):
+			shooter = rc.get_instance_id()
 	var pos := Vector2(float(m.get("x", 0)), float(m.get("y", 0)))
 	match String(m.get("k", "")):
 		"proj":
@@ -444,6 +450,7 @@ func _on_fx(m: Dictionary) -> void:
 			p.size_scale = float(m.get("sc", 1.0))
 			p.tier = int(m.get("gt", 0))
 			p.bankai = bool(m.get("bk", false))
+			p.set_meta("shooter", shooter)
 			p.returns = bool(m.get("rt", false))
 			main.fx.add_child(p)   # player = null: drawn only
 		"ras":
@@ -457,6 +464,7 @@ func _on_fx(m: Dictionary) -> void:
 			for e in m.get("el", []):
 				if SkillData.RAS_ELEMENTS.has(String(e)):
 					rb.elements.append(String(e))
+			rb.set_meta("shooter", shooter)
 			main.fx.add_child(rb)
 			Sfx.play("aura", 1.6)
 		"beam":
@@ -470,6 +478,7 @@ func _on_fx(m: Dictionary) -> void:
 			b.core = Color.html(String(m.get("cc", "ffffff")))
 			b.tier = int(m.get("t", 0))
 			b.life = float(m.get("l", BeamFx.LIFE))
+			b.set_meta("shooter", shooter)
 			main.fx.add_child(b)
 			if not bool(m.get("q", false)):
 				Sfx.play("beam", 1.1)
@@ -487,4 +496,5 @@ func _on_fx(m: Dictionary) -> void:
 			o.velocity = Vector2(float(m.get("vx", 0)), 0)
 			o.split = bool(m.get("sp", false))
 			o.lifetime = float(m.get("l", 1.3))
+			o.set_meta("shooter", shooter)
 			main.fx.add_child(o)   # player = null: drawn only
