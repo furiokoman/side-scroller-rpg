@@ -47,6 +47,9 @@ jobs:
           mv ~/godot/Godot_v${V}_linux.x86_64 ~/godot/godot
           rm /tmp/godot.zip
 
+      - name: Translations complete
+        run: python3 tests/check_translations.py
+
       - name: Smoke test
         run: tests/run_smoke.sh ~/godot/godot
 

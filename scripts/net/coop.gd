@@ -12,7 +12,7 @@ extends Node
 ##     who applies it with their own dodge / armor.
 ##   * kills -> "kill": the guest plays the death and gets the XP itself.
 ##   * skill visuals of the partner -> "fx" (drawn only, no damage).
-##   * arena walls / banners / boss warning -> "arena", "banner", "bwarn".
+##   * arena walls / banners / boss warning -> "arena", "wave", "bwarn".
 ## Each player keeps their own progress (level, tree, mastery).
 
 const PlayerScene := preload("res://scenes/player.tscn")
@@ -84,7 +84,7 @@ func _hello() -> void:
 
 func _on_partner_changed(present: bool) -> void:
 	if present:
-		main.hud.banner("MITSPIELER DA", "Koop läuft  ·  Raum %s" % Net.code)
+		main.hud.banner("MITSPIELER DA", Lang.t("Koop läuft  ·  Raum %s") % Net.code)
 		Sfx.play("levelup", 1.2)
 		if not _welcomed:
 			_hello()
@@ -110,7 +110,7 @@ func _on_peer_left(id: int) -> void:
 		r.queue_free()
 	remotes.erase(id)
 	if Net.partner:
-		main.hud.banner("SPIELER %d IST WEG" % id, "")
+		main.hud.banner(Lang.t("SPIELER %d IST WEG") % id, "")
 	main.check_coop_wipe()
 
 
@@ -260,9 +260,9 @@ func _on_message(m: Dictionary) -> void:
 		"arena":
 			if Net.is_guest():
 				main.director.net_set_arena(m.get("c", []))
-		"banner":
+		"wave":
 			if Net.is_guest():
-				main.hud.banner(String(m.get("a", "")), String(m.get("b", "")))
+				main.show_wave(int(m.get("i", 1)), int(m.get("n", 1)))
 		"bwarn":
 			if Net.is_guest():
 				main.on_boss_warning_remote()

@@ -213,19 +213,19 @@ func copy(i: int) -> void:
 
 
 func title_of(r: Dictionary) -> String:
-	return "Spiel abgestürzt" if r.kind == "crash" else "Fehler im Spiel"
+	return Lang.t("Spiel abgestürzt") if r.kind == "crash" else Lang.t("Fehler im Spiel")
 
 
 func as_text(r: Dictionary) -> String:
 	var n := int(r.count)
-	var lines: Array[String] = ["%s · %s%s" % [title_of(r), r.time, " · %d-mal" % n if n > 1 else ""], String(r.text)]
+	var lines: Array[String] = ["%s · %s%s" % [title_of(r), r.time, Lang.t(" · %d-mal") % n if n > 1 else ""], Lang.t(String(r.text))]
 	for field: Array in [["where", "Stelle"], ["state", "Spielstand"], ["version", ""], ["system", "Gerät"]]:
 		if String(r[field[0]]) != "":
-			lines.append((field[1] + ": " if field[1] != "" else "") + String(r[field[0]]))
+			lines.append((Lang.t(field[1]) + ": " if field[1] != "" else "") + String(r[field[0]]))
 	if String(r.stack) != "":
 		lines.append(String(r.stack).strip_edges())
 	if not (r.trail as Array).is_empty():
-		lines.append("Davor:")
+		lines.append(Lang.t("Davor:"))
 		for t: String in r.trail:
 			lines.append("  " + t)
 	return "\n".join(lines)
@@ -264,7 +264,7 @@ func _on_script_error(e: Dictionary) -> void:
 	_open[e.key] = [r, 1]
 	_remember("Fehler: " + String(e.text).left(160))
 	if _note_t <= 0.0:
-		_note = "Ein Fehler wurde gespeichert (Pause, dann Fehlerberichte)"
+		_note = Lang.t("Ein Fehler wurde gespeichert (Pause, dann Fehlerberichte)")
 		_note_t = NOTE_TIME
 
 
@@ -321,6 +321,7 @@ func _remember(text: String) -> void:
 		_trail.pop_front()
 
 
+## Not translated: this part is for whoever fixes the error.
 ## E.g. "Stage 3 · PLAYING · Welle 2". Read-only and careful: the error may
 ## have left the scene half built.
 func _describe() -> String:
@@ -373,8 +374,8 @@ func _check_last_run() -> void:
 	if OS.has_feature("web"):
 		var left := str(JavaScriptBridge.eval(LAST_RUN_JS, true))
 		JavaScriptBridge.eval(LAST_WORDS_JS % [
-			JSON.stringify("Das Spiel ist abgestürzt. Dein zuletzt gespeicherter Fortschritt bleibt erhalten."),
-			JSON.stringify("Neu laden")], true)
+			JSON.stringify(Lang.t("Das Spiel ist abgestürzt. Dein zuletzt gespeicherter Fortschritt bleibt erhalten.")),
+			JSON.stringify(Lang.t("Neu laden"))], true)
 		var data: Variant = _parse(left)
 		if data is Dictionary:
 			on_crash_found(str(data.get("mark", "")), str(data.get("text", "")), str(data.get("stack", "")))

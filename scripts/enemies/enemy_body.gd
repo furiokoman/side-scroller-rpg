@@ -129,7 +129,7 @@ func make_elite(a: String) -> void:
 	if a == "gepanzert":
 		d.poise = float(d.poise) + 60.0
 	data = d
-	display_name = "%s (%s)" % [display_name, EnemyData.ELITE_AFFIXES[a]]
+	display_name = "%s (%s)" % [Lang.t(display_name), Lang.t(EnemyData.ELITE_AFFIXES[a])]
 
 
 ## Movement speed with slow / elite affix.

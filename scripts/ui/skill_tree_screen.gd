@@ -291,6 +291,7 @@ func _toggle(pick: Array, id: String, limit := 2) -> void:
 # ---------------------------------------------------------------------------
 
 func _str(pos: Vector2, text: String, size: int, color: Color, width := -1.0, align := HORIZONTAL_ALIGNMENT_LEFT, outline := 0) -> void:
+	text = Lang.t(text)
 	var font := ThemeDB.fallback_font
 	if outline > 0:
 		_canvas.draw_string_outline(font, pos, text, align, width, size, outline, Color(0, 0, 0, 0.8))
@@ -299,6 +300,7 @@ func _str(pos: Vector2, text: String, size: int, color: Color, width := -1.0, al
 
 ## Like _str, but shrinks the font until the text fits `width`.
 func _str_fit(pos: Vector2, text: String, size: int, color: Color, width: float) -> void:
+	text = Lang.t(text)
 	var font := ThemeDB.fallback_font
 	var fs := size
 	while fs > 8 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > width:
@@ -345,13 +347,13 @@ func _draw_screen() -> void:
 		tx += w + 6.0
 	var pts := GameState.skill_points
 	var pts_col := Color(0.5, 1.0, 0.6) if pts > 0 else Color(0.7, 0.7, 0.75)
-	var info := "Punkte: %d  ·  Lv %d" % [pts, GameState.level]
+	var info := Lang.t("Punkte: %d  ·  Lv %d") % [pts, GameState.level]
 	if GameState.level_capped():
-		info += " (Höchstlevel der Demo)"
+		info += Lang.t(" (Höchstlevel der Demo)")
 	if GameState.mastery > 0:
-		info += "  ·  Meisterschaft %d" % GameState.mastery
+		info += Lang.t("  ·  Meisterschaft %d") % GameState.mastery
 	if Gamepad.active:
-		info += "  ·  %s / %s: Reiter" % [Gamepad.command_label("prev"), Gamepad.command_label("next")]
+		info += Lang.t("  ·  %s / %s: Reiter") % [Gamepad.command_label("prev"), Gamepad.command_label("next")]
 	_str_fit(Vector2(tx + 10, 29), info, 16, pts_col, vp.x - 62.0 - tx - 10.0)
 	var close_r := Rect2(vp.x - 52, 4, 44, 36)
 	_buttons["close"] = close_r
@@ -389,9 +391,9 @@ func _draw_screen() -> void:
 		for u: Dictionary in SkillData.UPGRADES:
 			if u.path == path and not GameState.node_visible(u):
 				hidden += 1
-		_str(Vector2(x0 + 8, top + 16), "%s  %d" % [info_p.short, spent], 13, col.lightened(0.2))
+		_str(Vector2(x0 + 8, top + 16), "%s  %d" % [Lang.t(info_p.short), spent], 13, col.lightened(0.2))
 		if hidden > 0:
-			_str(Vector2(x0 + 8, top + 30), "+%d verborgen" % hidden, 10, Color(1, 1, 1, 0.35))
+			_str(Vector2(x0 + 8, top + 30), Lang.t("+%d verborgen") % hidden, 10, Color(1, 1, 1, 0.35))
 		for tier: int in [4, 3, 2, 1]:
 			var y0 := top + (4 - tier) * row_h
 			var nodes := _nodes_of(path, tier)
@@ -473,12 +475,13 @@ func _draw_node(u: Dictionary, r: Rect2, col: Color) -> void:
 	var font := ThemeDB.fallback_font
 	var fs := 12 if r.size.x < 120 else 14
 	# Shrink long single words (e.g. "Schattenwacht") to fit.
+	var node_name := Lang.t(u.name)
 	var longest := 0.0
-	for word: String in String(u.name).split(" "):
+	for word: String in node_name.split(" "):
 		longest = maxf(longest, font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
 	if longest > r.size.x - 10.0:
 		fs = maxi(9, int(fs * (r.size.x - 10.0) / longest))
-	_canvas.draw_multiline_string(font, r.position + Vector2(5, fs + 3), u.name, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 10, fs, 2, name_col)
+	_canvas.draw_multiline_string(font, r.position + Vector2(5, fs + 3), node_name, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 10, fs, 2, name_col)
 	# Kind marker (top right)
 	var tag := ""
 	match u.kind:
@@ -487,14 +490,15 @@ func _draw_node(u: Dictionary, r: Rect2, col: Color) -> void:
 				if b[1] == u.skill:
 					tag = "[" + SkillData.key_label(b[0]) + "]"
 		"evolution":
-			tag = "[%s]" % SkillData.key_label("ultimate") + ("" if GameState.evolution != u.mode or rk == 0 else " aktiv")
+			tag = "[%s]" % SkillData.key_label("ultimate") + ("" if GameState.evolution != u.mode or rk == 0 else Lang.t(" aktiv"))
 		"modifier":
 			tag = "Mod"
 		"element":
 			tag = "im Mahlstrom" if u.element in GameState.ras_elements else "Element"
 	if not tier_open:
-		tag = "2 Bäume" if u.kind == "fusion" else ("ab %d Pkt." % SkillData.tier_points(u.path, int(u.tier)))
+		tag = "2 Bäume" if u.kind == "fusion" else (Lang.t("ab %d Pkt.") % SkillData.tier_points(u.path, int(u.tier)))
 	if tag != "":
+		tag = Lang.t(tag)
 		_str(Vector2(r.position.x + r.size.x - 4 - font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x, r.position.y + r.size.y - 5), tag, 11, Color(col.lightened(0.4), 0.9 if tier_open else 0.35))
 	# Rank pips (bottom left)
 	var pip_w := minf(10.0, (r.size.x - 40.0) / mx - 2.0) if mx > 1 else 10.0
@@ -520,16 +524,16 @@ func _draw_detail(r: Rect2) -> void:
 	elif SkillData.SKILL_TREES.has(u.path):
 		col = SkillData.SKILL_TREES[u.path].color
 	var font := ThemeDB.fallback_font
-	var title := "%s   (%d / %d)" % [u.name, rk, mx]
+	var title := "%s   (%d / %d)" % [Lang.t(u.name), rk, mx]
 	_str(r.position + Vector2(10, 22), title, 18, col.lightened(0.3))
-	var desc: String = u.desc
+	var desc := Lang.t(u.desc)
 	if u.kind == "evolution":
 		desc = SkillData.with_u_label(desc)
 	if u.kind == "active":
 		for b: Array in SkillData.SKILL_BUTTONS:
 			if b[1] == u.skill:
-				desc = "Taste %s: %s" % [SkillData.key_label(b[0]), desc]
-	_canvas.draw_multiline_string(font, r.position + Vector2(10, 44), desc + ("  ·  pro Rang" if u.kind == "passive" and mx > 1 else ""), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 230, 14, 2, Color(0.88, 0.88, 0.92))
+				desc = Lang.t("Taste %s: %s") % [SkillData.key_label(b[0]), desc]
+	_canvas.draw_multiline_string(font, r.position + Vector2(10, 44), desc + (Lang.t("  ·  pro Rang") if u.kind == "passive" and mx > 1 else ""), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 230, 14, 2, Color(0.88, 0.88, 0.92))
 	# Requirement / status line
 	var status := ""
 	if rk >= mx:
@@ -537,15 +541,15 @@ func _draw_detail(r: Rect2) -> void:
 	elif not GameState.tier_open(u):
 		if u.kind == "fusion":
 			var ps: Array = u.paths
-			status = "Braucht %d Punkte in %s und %d in %s" % [int(u.requires[ps[0]]), SkillData.PATHS[ps[0]].short, int(u.requires[ps[1]]), SkillData.PATHS[ps[1]].short]
+			status = Lang.t("Braucht %d Punkte in %s und %d in %s") % [int(u.requires[ps[0]]), Lang.t(SkillData.PATHS[ps[0]].short), int(u.requires[ps[1]]), Lang.t(SkillData.PATHS[ps[1]].short)]
 		else:
 			var tree_name: String = SkillData.PATHS[u.path].short if SkillData.PATHS.has(u.path) else SkillData.SKILL_TREES[u.path].short
-			status = "Braucht %d Punkte im Baum %s (jetzt %d)" % [SkillData.tier_points(u.path, int(u.tier)), tree_name, GameState.path_level(u.path)]
+			status = Lang.t("Braucht %d Punkte im Baum %s (jetzt %d)") % [SkillData.tier_points(u.path, int(u.tier)), Lang.t(tree_name), GameState.path_level(u.path)]
 	elif not GameState.prof_ok(u):
 		var parts := []
 		for d: String in u.prof:
 			parts.append("%s %d" % [MasteryData.discipline_name(d), int(u.prof[d])])
-		status = "Braucht Meisterung: " + ", ".join(parts)
+		status = Lang.t("Braucht Meisterung: ") + ", ".join(parts)
 	elif GameState.skill_points <= 0:
 		status = "Keine Skillpunkte: Gegner besiegen und leveln"
 	_str(r.position + Vector2(10, r.size.y - 10), status, 13, Color(1, 0.8, 0.5))
@@ -557,7 +561,7 @@ func _draw_detail(r: Rect2) -> void:
 	_buttons["learn"] = learn_r
 	_canvas.draw_rect(learn_r, Color(0.3, 0.9, 0.5, 0.3 if can else 0.08))
 	_canvas.draw_rect(learn_r, Color(0.4, 1.0, 0.6, 0.9 if can else 0.25), false, 2.0)
-	_str(Vector2(learn_r.position.x, learn_r.position.y + 25), ("Lernen (1 Punkt)" + ("  (%s)" % Gamepad.command_label("ok") if Gamepad.active else "")) if rk < mx else "Gemeistert", 16, Color(1, 1, 1, 1.0 if can else 0.4), bw, HORIZONTAL_ALIGNMENT_CENTER)
+	_str(Vector2(learn_r.position.x, learn_r.position.y + 25), (Lang.t("Lernen (1 Punkt)") + ("  (%s)" % Gamepad.command_label("ok") if Gamepad.active else "")) if rk < mx else "Gemeistert", 16, Color(1, 1, 1, 1.0 if can else 0.4), bw, HORIZONTAL_ALIGNMENT_CENTER)
 	if u.kind == "evolution" and rk > 0:
 		var eq_r := Rect2(learn_r.position.x, learn_r.position.y + 44, bw, 34)
 		_buttons["equip"] = eq_r
@@ -572,7 +576,7 @@ func _draw_detail(r: Rect2) -> void:
 		var ec: Color = SkillData.RAS_ELEMENTS[u.element].color
 		_canvas.draw_rect(el_r, Color(ec, 0.12 if inside else 0.3))
 		_canvas.draw_rect(el_r, Color(ec, 0.9), false, 2.0)
-		_str(Vector2(el_r.position.x, el_r.position.y + 23), ("Herausnehmen" if inside else "In den Mahlstrom") + _equip_key(), 15, Color.WHITE, bw, HORIZONTAL_ALIGNMENT_CENTER)
+		_str(Vector2(el_r.position.x, el_r.position.y + 23), Lang.t("Herausnehmen" if inside else "In den Mahlstrom") + _equip_key(), 15, Color.WHITE, bw, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 # ---------------------------------------------------------------------------
@@ -586,9 +590,9 @@ func _draw_skill_tree(tree_id: String, area: Rect2) -> void:
 	# Header line: points and the elements in the ball now.
 	var els := []
 	for e: String in GameState.ras_elements:
-		els.append(SkillData.RAS_ELEMENTS[e].name)
-	var line := "%s-Baum  ·  %d Punkte  ·  Elemente im Mahlstrom: %s" % [info.name, spent,
-		", ".join(els) if not els.is_empty() else "keins"]
+		els.append(Lang.t(SkillData.RAS_ELEMENTS[e].name))
+	var line := Lang.t("%s-Baum  ·  %d Punkte  ·  Elemente im Mahlstrom: %s") % [Lang.t(info.name), spent,
+		", ".join(els) if not els.is_empty() else Lang.t("keins")]
 	var bc := SkillData.ras_color(GameState.ras_elements)
 	_canvas.draw_circle(area.position + Vector2(14, 16), 9.0, Color(bc, 0.9))
 	_canvas.draw_circle(area.position + Vector2(14, 16), 4.0, Color.WHITE)
@@ -643,7 +647,7 @@ func _prof_line(id: String, lvl: int) -> String:
 	var effect := MasteryData.prof_effect(id, lvl, _can_fly())
 	if id in ["flight", "energy_mastery", "super_saiyan"]:
 		return effect
-	return "+%d %% Schaden  ·  %s" % [int(round((GameState.prof_mult(id) - 1.0) * 100.0)), effect]
+	return Lang.t("+%d %% Schaden  ·  %s") % [int(round((GameState.prof_mult(id) - 1.0) * 100.0)), effect]
 
 
 func _draw_prof(area: Rect2) -> void:
@@ -665,9 +669,9 @@ func _draw_prof(area: Rect2) -> void:
 		_canvas.draw_rect(r, Color(col, 0.1 if not active_style else 0.2))
 		_canvas.draw_rect(r, Color(col, 0.5), false, 1.5)
 		var lvl := GameState.prof_level(id)
-		_str(r.position + Vector2(8, 20), MasteryData.discipline_name(id, lvl) + ("  (aktiver Stil)" if active_style else ""), 16, Color.WHITE)
-		var lv_w := ThemeDB.fallback_font.get_string_size("Stufe %d" % lvl, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-		_str(r.position + Vector2(r.size.x - 8 - lv_w, 20), "Stufe %d" % lvl, 16, col.lightened(0.3))
+		_str(r.position + Vector2(8, 20), MasteryData.discipline_name(id, lvl) + (Lang.t("  (aktiver Stil)") if active_style else ""), 16, Color.WHITE)
+		var lv_w := ThemeDB.fallback_font.get_string_size(Lang.t("Stufe %d") % lvl, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+		_str(r.position + Vector2(r.size.x - 8 - lv_w, 20), Lang.t("Stufe %d") % lvl, 16, col.lightened(0.3))
 		var bar := Rect2(r.position + Vector2(8, 27), Vector2(r.size.x - 16, 5))
 		_canvas.draw_rect(bar, Color(1, 1, 1, 0.1))
 		_canvas.draw_rect(Rect2(bar.position, Vector2(bar.size.x * GameState.prof_progress(id), bar.size.y)), col)
@@ -686,14 +690,14 @@ func _next_unlock(id: String, lvl: int) -> String:
 		return "Höchste Stufe der Demo. In der Vollversion geht es weiter"
 	for u: Dictionary in MasteryData.unlocks(id, _can_fly()):
 		if int(u.lvl) > lvl:
-			return "Nächstes: Stufe %d, %s" % [u.lvl, _unlock_name(id, u)]
+			return Lang.t("Nächstes: Stufe %d, %s") % [u.lvl, _unlock_name(id, u)]
 	return "Alles freigeschaltet, wird endlos stärker"
 
 
 func _unlock_name(id: String, u: Dictionary) -> String:
 	if id == "flight" and int(u.lvl) == MasteryData.FLIGHT_LEVEL and not _can_fly():
 		return "???"
-	return "%s: %s" % [u.name, u.desc] if id == "clones" and u.name == "Klone können" else String(u.name)
+	return "%s: %s" % [Lang.t(u.name), Lang.t(u.desc)] if id == "clones" and u.name == "Klone können" else Lang.t(u.name)
 
 
 ## Unlock list of one mastery: what you have, what comes next; the rest
@@ -703,7 +707,7 @@ func _draw_prof_detail(area: Rect2, id: String) -> void:
 	var col := _prof_color(id)
 	var back := Rect2(area.position, Vector2(110, 32))
 	_chip("prof_back", back, "Zurück", Color(1.0, 0.85, 0.35), false)
-	_str(area.position + Vector2(124, 23), "%s  ·  Stufe %d" % [MasteryData.discipline_name(id, lvl), lvl], 19, col.lightened(0.4))
+	_str(area.position + Vector2(124, 23), Lang.t("%s  ·  Stufe %d") % [MasteryData.discipline_name(id, lvl), lvl], 19, col.lightened(0.4))
 	_str_fit(area.position + Vector2(4, 52), _prof_line(id, lvl), 14, Color(0.85, 0.85, 0.95), area.size.x - 8.0)
 	var list: Array = MasteryData.unlocks(id, _can_fly())
 	var cols := 2
@@ -734,7 +738,7 @@ func _draw_prof_detail(area: Rect2, id: String) -> void:
 			_str_fit(r.position + Vector2(52, h * 0.5 - 3.0), title, 15, tint, r.size.x - 60.0)
 			_str_fit(r.position + Vector2(52, h * 0.5 + 14.0), desc, 12, Color(tint, tint.a * 0.8), r.size.x - 60.0)
 		else:
-			_str_fit(r.position + Vector2(52, h * 0.5 + 5.0), "%s: %s" % [title, desc], 14, tint, r.size.x - 60.0)
+			_str_fit(r.position + Vector2(52, h * 0.5 + 5.0), "%s: %s" % [Lang.t(title), Lang.t(desc)], 14, tint, r.size.x - 60.0)
 
 
 # ---------------------------------------------------------------------------
@@ -742,6 +746,7 @@ func _draw_prof_detail(area: Rect2, id: String) -> void:
 # ---------------------------------------------------------------------------
 
 func _chip(id: String, r: Rect2, label: String, col: Color, on: bool, enabled := true) -> void:
+	label = Lang.t(label)
 	_buttons[id] = r
 	_canvas.draw_rect(r, Color(col, (0.4 if on else 0.12) * (1.0 if enabled else 0.4)))
 	_canvas.draw_rect(r, Color(col, 0.95 if on else 0.4), false, 3.0 if on else 1.5)
@@ -762,11 +767,11 @@ func _draw_fusion(area: Rect2) -> void:
 	# --- Skill fusion: 2..6 skills become one fusion core ---
 	var x := left.position.x + 8.0
 	var y := left.position.y + 22.0
-	_str(Vector2(x, y), "Fusionskern  (Tasten %s / %s)" % SkillData.FUSION_BUTTONS.map(SkillData.key_label), 17, Color(0.6, 0.85, 1.0))
+	_str(Vector2(x, y), Lang.t("Fusionskern  (Tasten %s / %s)") % SkillData.FUSION_BUTTONS.map(SkillData.key_label), 17, Color(0.6, 0.85, 1.0))
 	var n := _fuse_pick.size()
 	var info := "Wähle 2 bis 5 Skills: ein neuer Angriff, jeder Teil bringt einen Effekt. Mehr Teile = teurer, aber stärker."
 	if n >= 2:
-		info = "%d Teile:  Schaden %d (x%.1f)  ·  %d Energie  ·  Preis %d Punkte" % [n, int(SkillData.fusion_damage(_fuse_pick)), SkillData.fusion_power(n), int(SkillData.fusion_energy(_fuse_pick)), SkillData.fusion_price(n)]
+		info = Lang.t("%d Teile:  Schaden %d (x%.1f)  ·  %d Energie  ·  Preis %d Punkte") % [n, int(SkillData.fusion_damage(_fuse_pick)), SkillData.fusion_power(n), int(SkillData.fusion_energy(_fuse_pick)), SkillData.fusion_price(n)]
 	_str_fit(Vector2(x, y + 20), info, 12, Color(0.85, 0.85, 0.9), left.size.x - 16.0)
 	var actives: Array = []
 	for id: String in GameState.learned_actives():
@@ -787,13 +792,13 @@ func _draw_fusion(area: Rect2) -> void:
 	var can := GameState.can_fuse_skills(_fuse_pick)
 	var label := "Mindestens zwei Skills wählen"
 	if n >= 2:
-		label = "%s verschmelzen  (%d Punkte)" % [SkillData.FUSION_TITLES.get(n, "Kern"), SkillData.fusion_price(n)]
+		label = Lang.t("%s verschmelzen  (%d Punkte)") % [Lang.t(SkillData.FUSION_TITLES.get(n, "Kern")), SkillData.fusion_price(n)]
 		if GameState.has_skill_fusion(_fuse_pick):
 			label = "Diese Fusion hast du schon"
 		elif GameState.skill_fusions.size() >= SkillData.SKILL_FUSION_SLOTS:
 			label = "Beide Plätze belegt: erst eine auflösen"
 		elif GameState.skill_points < SkillData.fusion_price(n):
-			label = "Braucht %d Punkte (du hast %d)" % [SkillData.fusion_price(n), GameState.skill_points]
+			label = Lang.t("Braucht %d Punkte (du hast %d)") % [SkillData.fusion_price(n), GameState.skill_points]
 	_chip("fuse_s", Rect2(x, by, left.size.x - 16.0, 36), label, Color(0.4, 1.0, 0.6), can, can)
 	var sy := by + 46.0
 	for i in SkillData.SKILL_FUSION_SLOTS:
@@ -803,10 +808,10 @@ func _draw_fusion(area: Rect2) -> void:
 			var f: Array = GameState.skill_fusions[i]
 			_canvas.draw_rect(r, Color(SkillData.fusion_color(f), 0.2))
 			_str_fit(Vector2(r.position.x + 8, r.position.y + 23), "[%s]  %s" % [key, SkillData.fusion_name(f)], 14, Color.WHITE, r.size.x - 12.0)
-			_chip("unfuse_%d" % i, Rect2(r.end.x + 6.0, r.position.y, 90, 34), "Auflösen (+%d)" % (SkillData.fusion_price(f.size()) / 2), Color(1.0, 0.45, 0.4), false)
+			_chip("unfuse_%d" % i, Rect2(r.end.x + 6.0, r.position.y, 90, 34), Lang.t("Auflösen (+%d)") % (SkillData.fusion_price(f.size()) / 2), Color(1.0, 0.45, 0.4), false)
 		else:
 			_canvas.draw_rect(r, Color(1, 1, 1, 0.04))
-			_str(Vector2(r.position.x + 8, r.position.y + 23), "[%s]  frei" % key, 15, Color(1, 1, 1, 0.4))
+			_str(Vector2(r.position.x + 8, r.position.y + 23), Lang.t("[%s]  frei") % key, 15, Color(1, 1, 1, 0.4))
 	# Effects of the current selection: one line per part + bonus tiers.
 	var ly := sy + 2 * 40.0 + 14.0
 	var lines := []
@@ -816,18 +821,18 @@ func _draw_fusion(area: Rect2) -> void:
 		if n >= k:
 			lines.append([SkillData.FUSION_TIERS[k], Color(1.0, 0.85, 0.4)])
 	if n >= 2 and n < 5:
-		lines.append(["Nächster Bonus mit %d Teilen: %s" % [maxi(3, n + 1), SkillData.FUSION_TIERS[maxi(3, n + 1)]], Color(1, 1, 1, 0.45)])
+		lines.append([Lang.t("Nächster Bonus mit %d Teilen: %s") % [maxi(3, n + 1), Lang.t(SkillData.FUSION_TIERS[maxi(3, n + 1)])], Color(1, 1, 1, 0.45)])
 	for line: Array in lines:
 		if ly > area.end.y - 4.0:
 			break
-		_str_fit(Vector2(x, ly), "• " + String(line[0]), 12, line[1], left.size.x - 16.0)
+		_str_fit(Vector2(x, ly), "• " + Lang.t(line[0]), 12, line[1], left.size.x - 16.0)
 		ly += 15.0
 
 	# --- Evolution fusion + U choice ---
 	x = right.position.x + 8.0
 	y = right.position.y + 22.0
 	_str(Vector2(x, y), SkillData.with_u_label("U-Fusion"), 17, Color(1.0, 0.85, 0.4))
-	_str_fit(Vector2(x, y + 20), "Zwei oder mehr Evolutionen gleichzeitig, mit allen Effekten. Preis: %d Punkte je weitere Evolution." % SkillData.EVO_FUSION_PRICE, 12, Color(0.85, 0.85, 0.9), right.size.x - 16.0)
+	_str_fit(Vector2(x, y + 20), Lang.t("Zwei oder mehr Evolutionen gleichzeitig, mit allen Effekten. Preis: %d Punkte je weitere Evolution.") % SkillData.EVO_FUSION_PRICE, 12, Color(0.85, 0.85, 0.9), right.size.x - 16.0)
 	var evos: Array = GameState.learned_evolutions()
 	var ew := (right.size.x - 16.0 - 6.0) / 2.0
 	for i in evos.size():
@@ -841,11 +846,11 @@ func _draw_fusion(area: Rect2) -> void:
 	var elabel := "Mindestens zwei Evolutionen wählen"
 	if _evo_pick.size() >= 2:
 		var price := SkillData.evo_fusion_price(_evo_pick.size())
-		elabel = "%s verschmelzen (%d P.)" % [SkillData.evo_name(GameState.evo_key(_evo_pick)), price]
+		elabel = Lang.t("%s verschmelzen (%d P.)") % [SkillData.evo_name(GameState.evo_key(_evo_pick)), price]
 		if GameState.evo_fusions.has(GameState.evo_key(_evo_pick)):
 			elabel = SkillData.with_u_label("Diese U-Fusion hast du schon")
 		elif GameState.skill_points < price:
-			elabel = "Braucht %d Punkte (du hast %d)" % [price, GameState.skill_points]
+			elabel = Lang.t("Braucht %d Punkte (du hast %d)") % [price, GameState.skill_points]
 	_chip("fuse_e", Rect2(x, eby, right.size.x - 16.0, 36), elabel, Color(1.0, 0.8, 0.3), can_e, can_e)
 	var uy := eby + 50.0
 	_str(Vector2(x, uy), SkillData.with_u_label("Auf U liegt:"), 14, Color(0.85, 0.85, 0.9))
@@ -864,5 +869,5 @@ func _draw_fusion(area: Rect2) -> void:
 		var col: Color = SkillData.MODES[SkillData.evo_parts(c)[0]].color
 		var evo_label := SkillData.evo_name(c)
 		if SkillData.evo_parts(c).size() > 2:
-			evo_label = evo_label.replace("SONNENFORM", "SONNE")
+			evo_label = evo_label.replace(Lang.t("SONNENFORM"), Lang.t("SONNE"))
 		_chip("evo_" + c, r, evo_label, col, GameState.evolution == c)

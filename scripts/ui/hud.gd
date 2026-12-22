@@ -142,9 +142,14 @@ func info_bottom() -> float:
 # ---------------------------------------------------------------------------
 
 func _text(pos: Vector2, text: String, size: int, color: Color, center := false, outline := 6) -> void:
+	text = Lang.t(text)
 	var font := ThemeDB.fallback_font
 	var p := pos
 	if center:
+		# Translations can be longer than the German text: never wider than the screen.
+		var room := _canvas.get_viewport_rect().size.x - 24.0
+		while size > 10 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > room:
+			size -= 1
 		p.x -= font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x * 0.5
 	if outline > 0:
 		_canvas.draw_string_outline(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, outline, Color(0, 0, 0, color.a * 0.8))
@@ -178,15 +183,15 @@ func _on_draw() -> void:
 		_text(Vector2(x + 248, y + 38), "ENERGY", 12, Color(0.7, 0.85, 1.0), false, 3)
 		var od_full: bool = player.overdrive >= 100.0 and GameState.evolution != ""
 		_bar(OVERDRIVE_BAR, player.overdrive / 100.0, Color(1.0, 0.75, 0.2), -1.0, od_full)
-		var od_label := "OVERDRIVE" + ("  [%s] BEREIT!" % SkillData.key_label("ultimate") if od_full else "")
+		var od_label := "OVERDRIVE" + (Lang.t("  [%s] BEREIT!") % SkillData.key_label("ultimate") if od_full else "")
 		if player.skills and player.skills.mode != "":
-			od_label = player.skills.mode_name() + "  (%s halten = beenden)" % SkillData.key_label("ultimate")
+			od_label = Lang.t(player.skills.mode_name()) + Lang.t("  (%s halten = beenden)") % SkillData.key_label("ultimate")
 		_text(Vector2(x + 248, y + 55), od_label, 12, Color(1.0, 0.85, 0.4), false, 3)
 
 	# --- Level / XP + skill slots ---
 	if is_instance_valid(player):
 		var y2 := 92.0
-		_text(Vector2(20, y2), "LV %d" % GameState.level, 16, Color(0.6, 1.0, 0.75), false, 4)
+		_text(Vector2(20, y2), Lang.t("LV %d") % GameState.level, 16, Color(0.6, 1.0, 0.75), false, 4)
 		_bar(Rect2(64, y2 - 10, 176, 8), 1.0 if GameState.level_capped() else float(GameState.xp) / float(GameState.xp_needed()), Color(0.4, 1.0, 0.65))
 		var sk = player.skills
 		var slots := []
@@ -202,7 +207,7 @@ func _on_draw() -> void:
 				slots.append([SkillData.key_label(SkillData.FUSION_BUTTONS[i]), SkillData.fusion_name(fu), sk.ready_ratio("fusion_%d" % i) if sk else 1.0, SkillData.fusion_color(fu).lightened(0.4)])
 			if GameState.evolution != "":
 				slots.append([SkillData.key_label("ultimate"), sk.mode_name() if sk and sk.mode != "" else SkillData.evo_name(GameState.evolution), player.overdrive / 100.0, Color(1.0, 0.75, 0.2)])
-			slots.append([SkillData.key_label("switch_style"), "%s (Meisterung %d)" % [SkillData.STYLES[GameState.style].name, GameState.prof_level(GameState.style)], 1.0, SkillData.STYLES[GameState.style].color])
+			slots.append([SkillData.key_label("switch_style"), Lang.t("%s (Meisterung %d)") % [Lang.t(SkillData.STYLES[GameState.style].name), GameState.prof_level(GameState.style)], 1.0, SkillData.STYLES[GameState.style].color])
 		# Controller buttons ("RB") need wider boxes than single keys.
 		var box_w := 30.0 if Gamepad.active else 18.0
 		for i in slots.size():
@@ -217,9 +222,9 @@ func _on_draw() -> void:
 		var pts := GameState.skill_points
 		if pts > 0:
 			var blink := 0.65 + 0.35 * sin(_time * 5.0)
-			_text(Vector2(250, y2), "+%d Skillpunkt%s%s" % [pts, "e" if pts > 1 else "", "" if GameInput.touch_ui() else "  [%s]" % SkillData.key_label("skill_tree")], 15, Color(0.5, 1.0, 0.6, blink), false, 4)
+			_text(Vector2(250, y2), (Lang.t("+%d Skillpunkte") if pts > 1 else Lang.t("+%d Skillpunkt")) % pts + ("" if GameInput.touch_ui() else "  [%s]" % SkillData.key_label("skill_tree")), 15, Color(0.5, 1.0, 0.6, blink), false, 4)
 		elif GameState.mastery > 0:
-			_text(Vector2(250, y2), "Meisterschaft %d" % GameState.mastery, 14, Color(1.0, 0.85, 0.4), false, 4)
+			_text(Vector2(250, y2), Lang.t("Meisterschaft %d") % GameState.mastery, 14, Color(1.0, 0.85, 0.4), false, 4)
 		var mode_y := y2 + 22.0 + slots.size() * 19.0 - 8.0
 		if sk and sk.mode != "":
 			_bar(Rect2(20, mode_y, 220, 6), sk.mode_time / sk.mode_duration, SkillData.MODES[sk.mode].color, -1.0, true)
@@ -236,7 +241,7 @@ func _on_draw() -> void:
 				_text(pp + Vector2(0, -136), "x%.1f" % sk.charge_power(), 16, col, true, 4)
 
 	# --- Stage label (top center) ---
-	_text(Vector2(vp.x * 0.5, 28), "STAGE %d  ·  %s" % [GameState.stage, StageData.stage_title(GameState.stage)], 18, Color(1, 1, 1, 0.7), true, 4)
+	_text(Vector2(vp.x * 0.5, 28), Lang.t("STAGE %d  ·  %s") % [GameState.stage, StageData.stage_title(GameState.stage)], 18, Color(1, 1, 1, 0.7), true, 4)
 	if Net.in_room():
 		var col := Color(0.5, 1.0, 0.6, 0.8) if Net.is_coop() else Color(1.0, 0.85, 0.4, 0.8)
 		_text(Vector2(vp.x * 0.5, 92 if is_instance_valid(boss) else 50), Net.status_text(), 14, col, true, 3)
@@ -255,7 +260,7 @@ func _on_draw() -> void:
 		if left > 0:
 			_canvas.draw_rect(r, BOSS_BAR_COLORS[clampi(left - 1, 0, BOSS_BAR_COLORS.size() - 1)].darkened(0.45))
 		_bar(r, boss.hp / boss.max_hp, col, _boss_trail, false, left > 0)
-		_text(Vector2(bx + w * 0.5, 46), "%s  ·  LV %d" % [boss.display_name, boss.level()], 14, Color(1.0, 0.8, 0.85), true, 3)
+		_text(Vector2(bx + w * 0.5, 46), "%s  ·  LV %d" % [Lang.t(boss.display_name), boss.level()], 14, Color(1.0, 0.8, 0.85), true, 3)
 		for i in total - 1:
 			var c := Vector2(bx + w - 8.0 - 14.0 * i, 40)
 			var on := i < left
@@ -341,7 +346,7 @@ func _on_draw() -> void:
 	if not GameInput.touch_ui() and _time < 12.0 and not GameState.tutorial_running():
 		var a := clampf(12.0 - _time, 0.0, 1.0) * 0.75
 		if Gamepad.active:
-			_text(Vector2(20, vp.y - 40), "Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skillbaum  %s: Pause, alle Tasten unter Steuerung" % ["jump", "dash", "attack", "ultimate", "skill_tree", "pause"].map(SkillData.key_label), 15, Color(1, 1, 1, a), false, 4)
+			_text(Vector2(20, vp.y - 40), Lang.t("Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skillbaum  %s: Pause, alle Tasten unter Steuerung") % ["jump", "dash", "attack", "ultimate", "skill_tree", "pause"].map(SkillData.key_label), 15, Color(1, 1, 1, a), false, 4)
 		else:
 			_text(Vector2(20, vp.y - 40), "A/D: Laufen  Leertaste: Springen  Shift: Dash  J: Kombo  Q: Schwert/Faust  K L I O P N M: Skills  X: Klone weg  U: Evolution  Tab: Skillbaum", 15, Color(1, 1, 1, a), false, 4)
 

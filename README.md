@@ -88,10 +88,19 @@ scripts/fx/                Schadenszahlen, Treffer-Funken, Afterimages, Kamera-S
 scripts/ui/                HUD, Skillbaum, Menüs, Touch-Steuerung
 scripts/world/             Stage-Geometrie, Wellen-Director (Arena-Lock), Parallax-Hintergrund, Besonderheiten der Regionen
 assets/music/              Soundtrack als OGG-Loops (erzeugt von tools/music/generate_music.py)
-assets/fonts/              Kleine Symbol-Schrift (Pfeile, Haken), weil die Web-Version keine Systemschriften hat
+assets/fonts/              Symbol-Schrift (Pfeile, Haken) und chinesische Schrift, weil die Web-Version keine Systemschriften hat (chinesisch: tools/fonts/make_chinese_font.py)
+locale/                    Übersetzungen: Englisch, Spanisch, Portugiesisch (Brasilien), Chinesisch (vereinfacht)
 tests/                     Automatischer Test, der das ganze Spiel einmal durchspielt
 .github/workflows/         Test, Web-Export + Deploy auf GitHub Pages, Android-APK
 ```
+
+## Sprachen
+
+Alle Texte stehen auf Deutsch im Code und in `data/`; der deutsche Text ist zugleich der Schlüssel in
+`locale/<sprache>.po`. Umgeschaltet wird im Titel und im Pausenmenü, beim ersten Start gilt die Sprache
+des Geräts (sonst Englisch). Wie neue Texte geschrieben werden, steht oben in `scripts/core/lang.gd`.
+`python3 tests/check_translations.py` findet fehlende und veraltete Übersetzungen und läuft bei jedem
+Push mit; `--missing` druckt die fehlenden Einträge zum Ausfüllen.
 
 ## Test
 

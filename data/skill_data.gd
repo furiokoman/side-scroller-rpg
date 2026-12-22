@@ -77,12 +77,13 @@ const SKILL_BUTTONS := [
 ## What the button of a skill action ("skill_1") is called on this device:
 ## the key, the controller button, or the number on the touch button.
 static func key_label(action: String) -> String:
-	return GameInputScript.button_name(action)
+	return Lang.t(GameInputScript.button_name(action))
 
 
-## Evolution texts below call the button "U"; this puts in its real name.
+## The text in the chosen language, with the real name of the evolution button:
+## the texts call it "U" (as a word of its own, in every language).
 static func with_u_label(text: String) -> String:
-	return RegEx.create_from_string("\\bU\\b").sub(text, key_label("ultimate"), true)
+	return RegEx.create_from_string("\\bU\\b").sub(Lang.t(text), key_label("ultimate"), true)
 
 
 ## Buttons of the skills that can be aimed up / down and diagonally.
@@ -358,7 +359,7 @@ static func fusion_name(parts: Array) -> String:
 	var names := []
 	for p: String in parts:
 		names.append(short_name(p))
-	return "%s (%s)" % [FUSION_TITLES.get(parts.size(), "Kern"), "·".join(names)]
+	return "%s (%s)" % [Lang.t(FUSION_TITLES.get(parts.size(), "Kern")), "·".join(names)]
 
 
 static func fusion_color(parts: Array) -> Color:
@@ -378,7 +379,7 @@ static func evo_parts(evo: String) -> Array:
 static func evo_name(evo: String) -> String:
 	var names := []
 	for m: String in evo_parts(evo):
-		names.append(MODES[m].name)
+		names.append(Lang.t(MODES[m].name))
 	return " × ".join(names)
 
 
@@ -397,7 +398,7 @@ const SHORT_NAMES := {
 
 
 static func short_name(id: String) -> String:
-	return SHORT_NAMES.get(id, SKILLS[id].name if SKILLS.has(id) else id)
+	return Lang.t(SHORT_NAMES.get(id, SKILLS[id].name if SKILLS.has(id) else id))
 
 
 ## Points needed in tree `path` before `tier` opens.
