@@ -64,6 +64,8 @@ const SAVE_VERSION := 2
 
 
 func _ready() -> void:
+	if Demo.on():
+		print("Demo version")   # tests/run_export.sh looks for this line
 	load_progress()
 
 

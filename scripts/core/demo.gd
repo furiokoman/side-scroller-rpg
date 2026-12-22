@@ -15,7 +15,7 @@ const STAGES := 3
 ## Highest player level. A clean run through the demo ends around level 13.
 const MAX_LEVEL := 15
 ## Highest level of every mastery: all five skills and the first new form of
-## Getsuga and Kamehameha fit in, the evolutions (45 and up) don't.
+## the first two fit in, the evolutions (30 and up) don't.
 const MAX_MASTERY := 20
 ## Store page of the full game. Empty = no button on the end screen.
 const STORE_URL := ""
