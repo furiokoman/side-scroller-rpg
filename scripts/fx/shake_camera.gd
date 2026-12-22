@@ -17,6 +17,11 @@ var _look := 0.0
 
 ## Vertical framing. On touch devices the ground sits higher on screen so
 ## the on-screen buttons sit on the ground band instead of over the fight.
+const INT_UNSET := -99999999
+## limit_bottom as set in the scene / for touch: distance below the ground.
+var _base_bottom := INT_UNSET
+## Smoothed ground height under the target.
+var _ground := 0.0
 var _frame_y := -80.0
 
 ## World zoom (smaller = more world on screen). Touch layouts render at a
@@ -70,10 +75,18 @@ func _process(delta: float) -> void:
 		# High jumps / flying: follow only half the height, so the ground
 		# (and the enemies on it) stays on screen. Higher up (sky towers)
 		# the camera blends over to following fully.
-		var ty: float = target.global_position.y
+		# Heights count from the ground around the player (maps go up and down).
+		_ground = lerpf(_ground, MapGen.floor_at(target.global_position.x), 1.0 - exp(-4.0 * delta))
+		# The lower limit (how much is shown below the ground) moves with it.
+		if _base_bottom == INT_UNSET:
+			_base_bottom = limit_bottom
+		limit_bottom = int(_ground) + _base_bottom
+		var ty: float = target.global_position.y - _ground
 		if ty < 0.0:
 			var k := clampf((-ty - 200.0) / 400.0, 0.0, 1.0)
-			goal.y = lerpf(ty * 0.5 + _frame_y, ty + 20.0, k)
+			goal.y = _ground + lerpf(ty * 0.5 + _frame_y, ty + 20.0, k)
+		else:
+			goal.y = _ground + minf(ty, 260.0) + _frame_y
 		var half_w := get_viewport_rect().size.x / zoom.x * 0.5
 		if clamp_x.y - clamp_x.x <= half_w * 2.0:
 			goal.x = (clamp_x.x + clamp_x.y) * 0.5

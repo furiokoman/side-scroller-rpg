@@ -38,8 +38,9 @@ func _physics_process(delta: float) -> void:
 	if not _pulled:
 		velocity.y += 1400.0 * delta
 		velocity.x = move_toward(velocity.x, 0.0, 200.0 * delta)
-		if position.y > -10.0 and velocity.y > 0.0:
-			position.y = -10.0
+		var gy := MapGen.floor_at(position.x) - 10.0
+		if position.y > gy and velocity.y > 0.0:
+			position.y = gy
 			velocity.y = -velocity.y * 0.3
 	position += velocity * delta
 	queue_redraw()

@@ -459,7 +459,7 @@ func _follow_vertically(dx: float) -> void:
 	_above_t = _above_t + get_physics_process_delta_time() if py < my - 70.0 else 0.0
 	if _above_t > 0.35 and absf(dx) < 340.0:
 		_jump(my - py + 50.0, clampf(dx * 1.6, -spd() * 1.4, spd() * 1.4))
-	elif py > my + 80.0 and is_on_floor() and my < -10.0 and absf(dx) < 260.0:
+	elif py > my + 80.0 and is_on_floor() and my < MapGen.floor_at(global_position.x) - 10.0 and absf(dx) < 260.0:
 		global_position.y += 6.0   # drop through the platform
 
 
@@ -586,7 +586,7 @@ func _aim_at_player(speed: float, height: float) -> Vector2:
 # --- Flyer: hovers above the ground, dives at the player, climbs back ---
 func _think_flyer(delta: float, dx: float, dist: float) -> void:
 	# Follow targets that climbed a sky tower: stay above them.
-	var base_h: float = minf(-float(data.hover), player.global_position.y - float(data.hover) * 0.6)
+	var base_h: float = minf(MapGen.floor_at(global_position.x) - float(data.hover), player.global_position.y - float(data.hover) * 0.6)
 	var hover_y: float = base_h + sin(_anim * 2.5) * 18.0
 	match ai:
 		AI.CHASE, AI.IDLE:
@@ -1480,8 +1480,9 @@ func _puppet_tick(delta: float) -> void:
 		_death_t += delta
 		velocity.y = minf(velocity.y + GRAVITY * delta, 1200.0)
 		position += velocity * delta
-		if position.y > 0.0:
-			position.y = 0.0
+		var gy := MapGen.floor_at(position.x)
+		if position.y > gy:
+			position.y = gy
 			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 		if _death_t > 0.6:
 			_death_burst()

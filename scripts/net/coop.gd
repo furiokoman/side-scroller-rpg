@@ -175,7 +175,7 @@ func _on_message(m: Dictionary) -> void:
 					return
 				var hx := float(m.get("x", 0.0))
 				if absf(hx - main.player.global_position.x) > 900.0:
-					main.player.global_position = Vector2(hx - 80.0, -40.0)
+					main.player.global_position = Vector2(hx - 80.0, MapGen.floor_at(hx - 80.0) - 40.0)
 				main.director.net_set_arena(m.get("arena", []))
 		"snap":
 			if Net.is_guest():

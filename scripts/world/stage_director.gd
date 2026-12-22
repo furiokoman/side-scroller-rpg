@@ -28,6 +28,8 @@ var _arena_half := 0.0
 var _walls: Array[Node] = []
 var _in_arena := false
 var _boss_started := false
+## Ground height of the locked arena.
+var _arena_y := 0.0
 var _boss_warning_t := -1.0
 var _layout: Dictionary
 
@@ -147,7 +149,7 @@ func _spawn(key: String, side: String) -> void:
 	# Spawn INSIDE the arena near its edge, dropping in from above, so no
 	# enemy is ever outside the walls (the player can't leave either).
 	var inset: float = float(e.data.size.x) * 0.5 + 20.0
-	e.position = Vector2(_arena_center + dir * (_arena_half - inset), -260.0)
+	e.position = Vector2(_arena_center + dir * (_arena_half - inset), _arena_y - 260.0)
 	e.facing = -dir
 	e.arena = Vector2(_arena_center - _arena_half, _arena_center + _arena_half)
 	e.died.connect(_on_enemy_died)
@@ -172,7 +174,7 @@ func spawn_minion(key: String, x: float, hp_mult := 1.0) -> Enemy:
 	e.setup(key, GameState.enemy_mult() * hp_mult)
 	e.theme_tint = EnemyData.enemy_tint(GameState.stage)
 	var margin: float = float(e.data.size.x) * 0.5 + 10.0
-	e.position = Vector2(clampf(x, _arena_center - _arena_half + margin, _arena_center + _arena_half - margin), -300.0)
+	e.position = Vector2(clampf(x, _arena_center - _arena_half + margin, _arena_center + _arena_half - margin), _arena_y - 300.0)
 	e.arena = Vector2(_arena_center - _arena_half, _arena_center + _arena_half)
 	e.died.connect(_on_enemy_died)
 	add_child(e)
@@ -206,7 +208,10 @@ func _lock_arena(center: float, half := -1.0) -> void:
 	if camera:
 		view_half = get_viewport_rect().size.x / camera.zoom.x * 0.5
 	# The whole arena fits on screen, so you always see every enemy.
-	_arena_half = view_half - 30.0 if half <= 0.0 else half
+	# ... and it stays on the flat ground the map built for it.
+	var flat := MapGen.BOSS_HALF if _boss_started else MapGen.ARENA_HALF
+	_arena_half = minf(view_half - 30.0, flat) if half <= 0.0 else half
+	_arena_y = MapGen.floor_at(center)
 	if Net.is_host() and Net.coop:
 		Net.coop.host_event({"t": "arena", "c": [_arena_center, _arena_half]})
 	# One-way walls: they only block from the inside. In co-op, players who
@@ -224,7 +229,7 @@ func _lock_arena(center: float, half := -1.0) -> void:
 		shape.one_way_collision_margin = 24.0
 		# Solid side (local up) faces the arena center.
 		shape.rotation = PI * 0.5 if x < center else -PI * 0.5
-		wall.position = Vector2(x + (20.0 if x > center else -20.0), -1500)
+		wall.position = Vector2(x + (20.0 if x > center else -20.0), _arena_y - 1500)
 		wall.add_child(shape)
 		add_child(wall)
 		_walls.append(wall)
@@ -288,5 +293,5 @@ func _draw() -> void:
 		return
 	# Glowing barrier lines at the arena edges.
 	for x in [_arena_center - _arena_half, _arena_center + _arena_half]:
-		draw_rect(Rect2(x - 3, -800, 6, 800), Color(0.6, 0.3, 1.0, 0.35))
-		draw_rect(Rect2(x - 1, -800, 2, 800), Color(0.9, 0.8, 1.0, 0.6))
+		draw_rect(Rect2(x - 3, _arena_y - 900, 6, 900), Color(0.6, 0.3, 1.0, 0.35))
+		draw_rect(Rect2(x - 1, _arena_y - 900, 2, 900), Color(0.9, 0.8, 1.0, 0.6))
