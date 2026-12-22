@@ -181,6 +181,27 @@ const BOSS_DAMAGE_TYPES := {
 	"nihil":    [0.9, 0.9, false, 1.0],
 }
 
+## Element damage (Rasengan elements): multiplier per enemy type / boss
+## kind for "fire", "lightning", "water" (missing = 1.0).
+## Fire burns cloth and wood, lightning loves metal and wings, water
+## soaks stone and puts out fire spirits.
+const ELEMENT_TYPES := {
+	"archer":   {"fire": 1.25},
+	"brute":    {"fire": 1.15, "water": 0.85},
+	"flyer":    {"lightning": 1.35, "water": 1.1},
+	"shield":   {"lightning": 1.4, "fire": 0.8},
+	"bomber":   {"fire": 0.7, "water": 1.3},     # gunpowder: water ruins it
+	"shaman":   {"lightning": 1.15, "fire": 1.1},
+	"lancer":   {"lightning": 1.3},
+	"golem":    {"water": 1.4, "lightning": 0.6, "fire": 0.7},
+	"wisp":     {"water": 1.4, "fire": 0.5, "lightning": 0.8},
+	"arrancar": {"fire": 0.9},
+	"admiral":  {"lightning": 1.25, "water": 0.7},  # a sailor: water is home
+	"saiyan":   {"water": 1.1},
+	"ninja":    {"fire": 0.85, "lightning": 1.15},
+	"nihil":    {},
+}
+
 ## Every stage after the first multiplies enemy HP and damage by this.
 const STAGE_SCALING := 0.35
 

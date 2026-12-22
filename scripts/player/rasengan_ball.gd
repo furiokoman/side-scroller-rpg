@@ -1,0 +1,305 @@
+extends Node2D
+## Rasengan: a spinning ball that does NOT go through enemies.
+##
+## The first enemy it touches is pushed back and ground down: it takes
+## `damage` every `tick`. Enemies standing behind it are pushed along
+## (no damage). If the front one dies, the next one takes the damage, and
+## so on. Heavy enemies slow the push down; bosses (and arena walls) stop
+## the ball, which then keeps grinding on the spot until its flight is over.
+## The flight ends after `range_px` of travel (or a time limit when stuck).
+## explode_damage > 0 (mastery): explosion at the end.
+##
+## Elements (Rasengan tree, SkillData.RAS_ELEMENTS) change color, damage
+## type and add effects. player == null: drawn only (partner's screen).
+
+var player                  # owner (deal_damage, skills.explode); null = visual only
+var dir := Vector2.RIGHT
+var speed := 420.0
+var range_px := 380.0
+var radius := 24.0
+var damage := 6.0           # per tick, on the front enemy
+var tick := 0.1
+var explode_damage := 0.0
+var explode_radius := 95.0
+var elements: Array = []
+var tier := 0
+
+var _t := 0.0
+var _travel := 0.0
+var _tick_t := 0.0
+var _caught: Array = []     # enemies pushed this frame (front first)
+var _ever: Array = []       # everyone it pushed (for the end effects)
+var _done := false
+var _grind := 0.0           # > 0 while grinding a target (draw)
+var _color := SkillData.RAS_COLOR
+
+
+func _ready() -> void:
+	z_index = 30
+	_color = SkillData.ras_color(elements)
+
+
+func has_element(e: String) -> bool:
+	return e in elements
+
+
+func _rank(e: String) -> int:
+	return GameState.ras_element_rank(e) if player else 1
+
+
+## Longest the ball may live: its range at full speed, plus grinding time
+## when something blocks it.
+func _max_time() -> float:
+	return range_px / maxf(speed, 1.0) + 1.2
+
+
+func _physics_process(delta: float) -> void:
+	if delta <= 0.0 or _done:
+		return
+	_t += delta
+	_grind = maxf(0.0, _grind - delta)
+	var factor := _push_factor()
+	var step := speed * factor * delta
+	position += dir * step
+	_travel += step
+	_collect()
+	_clamp_to_front()
+	_push(factor)
+	if player:
+		_tick_t -= delta
+		if _tick_t <= 0.0 and not _caught.is_empty():
+			_tick_t = tick
+			_hit_front()
+	if _travel >= range_px or _t >= _max_time():
+		_finish()
+		return
+	queue_redraw()
+
+
+## Speed factor of the push: heavy enemies slow it, bosses stop it
+## (earth still moves them a little, water ignores weight).
+func _push_factor() -> float:
+	if _caught.is_empty():
+		return 1.0
+	var e = _caught[0]
+	if not is_instance_valid(e):
+		return 1.0
+	if _is_boss(e):
+		if has_element("earth"):
+			return minf(float(SkillData.RAS_ELEMENTS.earth.boss_push) + 0.1 * _rank("earth"), 0.8)
+		return 0.0
+	if has_element("water"):
+		return 1.0
+	return clampf(1.4 / float(e.data.get("weight", 1.0)), 0.35, 1.0)
+
+
+static func _is_boss(e) -> bool:
+	return String(e.data.get("ai", "")) == "boss"
+
+
+func _alive(e) -> bool:
+	return is_instance_valid(e) and e.has_method("hurtbox_rect") and e.ai != e.AI.DEAD
+
+
+func _touches_ball(r: Rect2) -> bool:
+	var c := global_position
+	var q := Vector2(clampf(c.x, r.position.x, r.end.x), clampf(c.y, r.position.y, r.end.y))
+	return q.distance_to(c) <= radius
+
+
+## Who is pushed this frame: everything touching the ball, plus everything
+## touching those (a whole line of enemies moves together). Sorted from the
+## ball outwards, so _caught[0] is the one that takes the damage.
+func _collect() -> void:
+	_caught.clear()
+	var all := get_tree().get_nodes_in_group("enemies")
+	var rest: Array = []
+	for e in all:
+		if not _alive(e):
+			continue
+		var r: Rect2 = e.hurtbox_rect()
+		# Only what lies ahead of the ball's center (or right on it).
+		if (r.get_center() - global_position).dot(dir) < -radius:
+			continue
+		if _touches_ball(r):
+			_caught.append(e)
+		else:
+			rest.append(e)
+	var i := 0
+	while i < _caught.size() and not rest.is_empty():
+		var box: Rect2 = _caught[i].hurtbox_rect().grow(8.0)
+		for j in range(rest.size() - 1, -1, -1):
+			if box.intersects(rest[j].hurtbox_rect()):
+				_caught.append(rest[j])
+				rest.remove_at(j)
+		i += 1
+	_caught.sort_custom(func(a, b) -> bool: return _near_edge(a) < _near_edge(b))
+	for e in _caught:
+		if not e in _ever:
+			_ever.append(e)
+
+
+## Distance (along the flight direction) of the enemy's nearest edge.
+func _near_edge(e) -> float:
+	var r: Rect2 = e.hurtbox_rect()
+	var best := INF
+	for p: Vector2 in [r.position, Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), r.end]:
+		best = minf(best, (p - global_position).dot(dir))
+	return best
+
+
+## The ball can't pass the front enemy: it sits a little inside it. When
+## that enemy is blocked (boss, arena wall, terrain) the ball grinds on the
+## spot. On the guest's screen enemies lag behind the host, so there the
+## ball is only held back by bosses.
+func _clamp_to_front() -> void:
+	if _caught.is_empty():
+		return
+	var e = _caught[0]
+	if e.net_puppet and not _is_boss(e):
+		return
+	# Sunk in by 65 % of its radius at most.
+	var over := radius * 0.35 - _near_edge(e)
+	if over > 0.0:
+		position -= dir * over
+		_travel = maxf(0.0, _travel - over * 0.5)   # blocked: range runs out slower
+
+
+func _push(factor: float) -> void:
+	if player == null or factor <= 0.0:
+		return
+	var v := dir * speed * factor
+	for e in _caught:
+		if _is_boss(e) and not has_element("earth"):
+			continue
+		e.rasengan_push(v)
+
+
+func _kind() -> String:
+	if elements.is_empty():
+		return ""
+	return String(SkillData.RAS_ELEMENTS[elements[0]].kind)
+
+
+## One grinding tick on the front enemy (+ element effects).
+func _hit_front() -> void:
+	var front = _caught[0]
+	if not _alive(front):
+		return
+	_grind = 0.15
+	var kb := dir * 40.0
+	if elements.is_empty():
+		player.deal_damage(front, damage, kb, "skill")
+	else:
+		# Two elements: each deals its share with its own damage type.
+		var share := damage / elements.size()
+		for el: String in elements:
+			var kind := String(SkillData.RAS_ELEMENTS[el].kind)
+			if kind == "cut" and not _alive(front):
+				break
+			player.deal_damage(front, share, kb, "skill", false, kind)
+	if not _alive(front):
+		return
+	if has_element("fire") and front.has_method("apply_burn"):
+		var fire: Dictionary = SkillData.RAS_ELEMENTS.fire
+		var dps: float = damage * (float(fire.burn) + float(fire.burn_rank) * (_rank("fire") - 1)) * front.damage_type_mult("fire")
+		front.apply_burn(dps * player.stat("damage_mult"), 3.0)
+	if has_element("earth") and "guard_broken" in front:
+		front.guard_broken = maxf(front.guard_broken, 0.5)
+	if has_element("lightning"):
+		var li: Dictionary = SkillData.RAS_ELEMENTS.lightning
+		var part := damage * (float(li.chain) + float(li.chain_rank) * (_rank("lightning") - 1))
+		for i in range(1, _caught.size()):
+			if _alive(_caught[i]):
+				player.deal_damage(_caught[i], part, dir * 20.0, "skill", false, "lightning")
+
+
+func _finish() -> void:
+	if _done:
+		return
+	_done = true
+	if player:
+		for e in _ever:
+			if not _alive(e):
+				continue
+			if has_element("lightning"):
+				e.stunned = maxf(e.stunned, float(SkillData.RAS_ELEMENTS.lightning.stun) + 0.25 * (_rank("lightning") - 1))
+			if has_element("water"):
+				e.slowed = maxf(e.slowed, float(SkillData.RAS_ELEMENTS.water.slow) + 1.0 * (_rank("water") - 1))
+		if explode_damage > 0.0:
+			player.skills.explode(global_position, explode_radius, explode_damage, _color)
+		else:
+			GameFeel.hit_spark(global_position, signf(dir.x), _color, 1.0)
+	queue_free()
+
+
+# ---------------------------------------------------------------------------
+# Drawing
+# ---------------------------------------------------------------------------
+
+func _draw() -> void:
+	var r := radius
+	var c := _color
+	var spin := _t * (30.0 if _grind <= 0.0 else 42.0)
+	var fade := clampf((_max_time() - _t) / 0.15, 0.0, 1.0)
+	# Outer glow and body
+	draw_circle(Vector2.ZERO, r * 1.25, Color(c, 0.18 * fade))
+	draw_circle(Vector2.ZERO, r, Color(c, 0.3 * fade))
+	draw_circle(Vector2.ZERO, r * 0.72, Color(c, 0.7 * fade))
+	# Spiral streaks
+	for i in 5:
+		var a := spin + i * TAU / 5.0
+		draw_arc(Vector2.ZERO, r * 0.55, a, a + 1.3, 10, Color(1, 1, 1, 0.85 * fade), maxf(2.0, r * 0.1))
+		draw_arc(Vector2.ZERO, r * 0.85, -a * 0.8, -a * 0.8 + 0.9, 10, Color(c.lightened(0.5), 0.7 * fade), maxf(1.5, r * 0.07))
+	draw_circle(Vector2.ZERO, r * 0.25, Color(1, 1, 1, fade))
+	for el: String in elements:
+		_draw_element(el, r, spin, fade)
+	# Grinding: sparks flying off the front
+	if _grind > 0.0:
+		for i in 4:
+			var a := atan2(dir.y, dir.x) + PI + randf_range(-1.2, 1.2)
+			var p := dir * r * 0.9
+			draw_line(p, p + Vector2(cos(a), sin(a)) * randf_range(r * 0.4, r * 1.0), Color(c.lightened(0.6), 0.9), 2.0)
+
+
+func _draw_element(el: String, r: float, spin: float, fade: float) -> void:
+	var ec: Color = SkillData.RAS_ELEMENTS[el].color
+	match el:
+		"wind":
+			# Four curved blades around the ball (a little shuriken).
+			for i in 4:
+				var a := spin * 1.4 + i * TAU / 4.0
+				var p0 := Vector2(cos(a), sin(a)) * r * 1.05
+				var p1 := Vector2(cos(a + 0.5), sin(a + 0.5)) * r * 1.6
+				var p2 := Vector2(cos(a + 0.25), sin(a + 0.25)) * r * 1.1
+				draw_colored_polygon(PackedVector2Array([p0, p1, p2]), Color(ec, 0.75 * fade))
+		"fire":
+			# Flickering flame tongues trailing behind.
+			for i in 6:
+				var a := atan2(-dir.y, -dir.x) + (i - 2.5) * 0.35
+				var l := r * (0.9 + 0.5 * absf(sin(_t * 18.0 + i * 1.7)))
+				draw_line(Vector2(cos(a), sin(a)) * r * 0.6, Vector2(cos(a), sin(a)) * (r + l), Color(ec, 0.65 * fade), maxf(3.0, r * 0.22))
+			draw_circle(Vector2.ZERO, r * 0.5, Color(1.0, 0.8, 0.3, 0.5 * fade))
+		"lightning":
+			# Zigzag arcs jumping off the surface.
+			for i in 3:
+				var a := randf() * TAU
+				var p := Vector2(cos(a), sin(a)) * r * 0.8
+				var pts := PackedVector2Array([p])
+				for k in 3:
+					p += Vector2(cos(a), sin(a)) * r * 0.25 + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * r * 0.2
+					pts.append(p)
+				draw_polyline(pts, Color(ec, 0.95 * fade), 2.0)
+		"water":
+			# Ring of water and orbiting drops.
+			draw_arc(Vector2.ZERO, r * 1.15, 0.0, TAU, 24, Color(ec, 0.5 * fade), maxf(2.0, r * 0.12))
+			for i in 5:
+				var a := -spin * 0.6 + i * TAU / 5.0
+				draw_circle(Vector2(cos(a), sin(a)) * r * 1.3, maxf(2.5, r * 0.12), Color(ec.lightened(0.3), 0.8 * fade))
+		"earth":
+			# Rock chunks orbiting the ball.
+			for i in 4:
+				var a := spin * 0.5 + i * TAU / 4.0
+				var p := Vector2(cos(a), sin(a)) * r * 1.2
+				var s := maxf(4.0, r * 0.22)
+				draw_colored_polygon(PackedVector2Array([p + Vector2(-s, -s * 0.6), p + Vector2(s * 0.8, -s), p + Vector2(s, s * 0.7), p + Vector2(-s * 0.7, s)]), Color(ec, 0.9 * fade))

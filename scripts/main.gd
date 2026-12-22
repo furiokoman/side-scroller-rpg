@@ -183,6 +183,13 @@ func _on_prof_up(id: String, new_level: int) -> void:
 			hud.banner("SUPER-KAMEHAMEHA", "Kamehameha-Meisterung %d: x1,5 Schaden, heller und größer" % new_level, 4.0)
 		elif new_level == SkillData.KAME_10X_LEVEL:
 			hud.banner("10×-KAMEHAMEHA", "Kamehameha-Meisterung %d: 10-facher Schaden" % new_level, 4.0)
+	if id == "energy_mastery":
+		player.refresh_stats()   # more max energy
+	if id == "rasengan":
+		if new_level == SkillData.RAS_EXPLODE_LEVEL:
+			hud.banner("RASENGAN-EXPLOSION", "Rasengan-Meisterung %d: explodiert am Ende" % new_level, 4.0)
+		elif new_level == SkillData.RAS_ODAMA_LEVEL:
+			hud.banner("ŌDAMA-RASENGAN", "Rasengan-Meisterung %d: x1,5 größer und stärker" % new_level, 4.0)
 	if id == "flight":
 		if new_level == SkillData.FLIGHT_LEVEL:
 			hud.banner("FLIEGEN", "↑ / ↓ zum Fliegen (Pfeiltasten oder neue Tasten links)", 4.0)

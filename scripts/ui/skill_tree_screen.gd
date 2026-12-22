@@ -6,7 +6,9 @@ extends CanvasLayer
 ##                open + proficiency reached) or already own are shown.
 ##   Meisterung : proficiency of sword, fist and every skill (grows by use)
 ##   Fusion     : fuse 2-5 skills (keys 6 / 7) or two evolutions (U)
-## Keyboard: arrows move, Enter / J / Space learn, E = evolution for U,
+##   Rasengan   : own tree of the Rasengan (once learned), elements (key 4)
+## Keyboard: arrows move, Enter / J / Space learn, E = evolution for U /
+## element into the Rasengan,
 ## Tab / B / Esc close.
 
 signal closed
@@ -23,7 +25,7 @@ var _node_rects := {}        # id -> Rect2
 var _buttons := {}           # id -> Rect2
 var _order: Array[String] = []  # node ids in reading order (keyboard)
 var _flash := {}             # id -> time of last learn (pop effect)
-var _tab := "tree"           # tree | prof | fusion
+var _tab := "tree"           # tree | prof | fusion | rasengan
 var _fuse_pick: Array = []   # selected skills for a skill fusion
 var _evo_pick: Array = []    # selected evolutions for a U fusion
 
@@ -102,6 +104,9 @@ func _input(event: InputEvent) -> void:
 			_press("tab_prof")
 		KEY_3:
 			_press("tab_fusion")
+		KEY_4:
+			if GameState.has_skill("rasengan"):
+				_press("tab_rasengan")
 		KEY_ENTER, KEY_SPACE, KEY_J:
 			_press("learn")
 		KEY_E:
@@ -191,6 +196,9 @@ func _press(id: String) -> void:
 			if u.get("kind", "") == "evolution" and GameState.rank(u.id) > 0:
 				GameState.set_evolution(u.mode)
 				Sfx.play("pick", 1.2)
+			elif u.get("kind", "") == "element" and GameState.rank(u.id) > 0:
+				GameState.toggle_ras_element(u.element)
+				Sfx.play("pick", 1.3)
 
 
 func _toggle(pick: Array, id: String, limit := 2) -> void:
@@ -241,6 +249,10 @@ func _on_draw() -> void:
 
 	# --- Header: tabs, points, close ---
 	var tabs := [["tree", "Baum"], ["prof", "Meisterung"], ["fusion", "Fusion"]]
+	if GameState.has_skill("rasengan"):
+		tabs.append(["rasengan", "Rasengan"])
+	elif _tab == "rasengan":
+		_tab = "tree"
 	var tx := 10.0
 	for t: Array in tabs:
 		var w := 128.0
@@ -267,8 +279,16 @@ func _on_draw() -> void:
 	if _tab == "fusion":
 		_draw_fusion(Rect2(10, HEADER_H + 4, vp.x - 20, vp.y - HEADER_H - 12))
 		return
+	if _tab == "rasengan":
+		_draw_skill_tree("rasengan", Rect2(10, HEADER_H, vp.x - 20, vp.y - HEADER_H - DETAIL_H))
+		if not _order.has(_selected) and not _order.is_empty():
+			_selected = _order[0]
+		_draw_detail(Rect2(10, vp.y - DETAIL_H + 2, vp.x - 20, DETAIL_H - 8))
+		return
 
 	# --- Trees ---
+	if SkillData.SKILL_TREES.has(SkillData.find(_selected).get("path", "")):
+		_selected = ""   # came from the Rasengan tab
 	var paths: Array = SkillData.PATHS.keys()
 	var col_w := (vp.x - 20.0) / paths.size()
 	var top := HEADER_H
@@ -387,6 +407,8 @@ func _draw_node(u: Dictionary, r: Rect2, col: Color) -> void:
 			tag = "[U]" if GameState.evolution != u.mode or rk == 0 else "[U] aktiv"
 		"modifier":
 			tag = "Mod"
+		"element":
+			tag = "im Rasengan" if u.element in GameState.ras_elements else "Element"
 	if not open:
 		tag = ("je %d Pkt." % SkillData.FUSION_POINTS) if u.kind == "fusion" else ("ab %d Pkt." % int(SkillData.TIER_POINTS[int(u.tier)]))
 	if tag != "":
@@ -408,6 +430,8 @@ func _draw_detail(r: Rect2) -> void:
 	var col := Color(0.8, 0.8, 0.9)
 	if SkillData.PATHS.has(u.path):
 		col = SkillData.PATHS[u.path].color
+	elif SkillData.SKILL_TREES.has(u.path):
+		col = SkillData.SKILL_TREES[u.path].color
 	var font := ThemeDB.fallback_font
 	var title := "%s   (%d / %d)" % [u.name, rk, mx]
 	_str(r.position + Vector2(10, 22), title, 18, col.lightened(0.3))
@@ -421,7 +445,8 @@ func _draw_detail(r: Rect2) -> void:
 			var ps: Array = u.paths
 			status = "Braucht je %d Punkte in %s und %s" % [SkillData.FUSION_POINTS, SkillData.PATHS[ps[0]].short, SkillData.PATHS[ps[1]].short]
 		else:
-			status = "Braucht %d Punkte im Baum %s (jetzt %d)" % [int(SkillData.TIER_POINTS[int(u.tier)]), SkillData.PATHS[u.path].short, GameState.path_level(u.path)]
+			var tree_name: String = SkillData.PATHS[u.path].short if SkillData.PATHS.has(u.path) else SkillData.SKILL_TREES[u.path].short
+			status = "Braucht %d Punkte im Baum %s (jetzt %d)" % [int(SkillData.TIER_POINTS[int(u.tier)]), tree_name, GameState.path_level(u.path)]
 	elif not GameState.prof_ok(u):
 		var parts := []
 		for d: String in u.prof:
@@ -446,6 +471,57 @@ func _draw_detail(r: Rect2) -> void:
 		_canvas.draw_rect(eq_r, Color(1.0, 0.8, 0.3, 0.3 if not active else 0.12))
 		_canvas.draw_rect(eq_r, Color(1.0, 0.8, 0.3, 0.9), false, 2.0)
 		_str(Vector2(eq_r.position.x, eq_r.position.y + 23), "Auf U aktiv" if active else "Für U wählen (E)", 15, Color.WHITE, bw, HORIZONTAL_ALIGNMENT_CENTER)
+	if u.kind == "element" and rk > 0:
+		var el_r := Rect2(learn_r.position.x, learn_r.position.y + 44, bw, 34)
+		_buttons["equip"] = el_r
+		var inside: bool = u.element in GameState.ras_elements
+		var ec: Color = SkillData.RAS_ELEMENTS[u.element].color
+		_canvas.draw_rect(el_r, Color(ec, 0.12 if inside else 0.3))
+		_canvas.draw_rect(el_r, Color(ec, 0.9), false, 2.0)
+		_str(Vector2(el_r.position.x, el_r.position.y + 23), "Herausnehmen (E)" if inside else "Ins Rasengan (E)", 15, Color.WHITE, bw, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+# ---------------------------------------------------------------------------
+# Tab: own tree of one skill (Rasengan)
+# ---------------------------------------------------------------------------
+
+func _draw_skill_tree(tree_id: String, area: Rect2) -> void:
+	var info: Dictionary = SkillData.SKILL_TREES[tree_id]
+	var col: Color = info.color
+	var spent := GameState.path_level(tree_id)
+	# Header line: points and the elements in the ball now.
+	var els := []
+	for e: String in GameState.ras_elements:
+		els.append(SkillData.RAS_ELEMENTS[e].name)
+	var line := "%s-Baum  ·  %d Punkte  ·  Elemente im Rasengan: %s  (%d Platz%s)" % [info.name, spent,
+		", ".join(els) if not els.is_empty() else "keins", GameState.ras_element_slots(), "" if GameState.ras_element_slots() == 1 else "e"]
+	var bc := SkillData.ras_color(GameState.ras_elements)
+	_canvas.draw_circle(area.position + Vector2(14, 16), 9.0, Color(bc, 0.9))
+	_canvas.draw_circle(area.position + Vector2(14, 16), 4.0, Color.WHITE)
+	_str_fit(area.position + Vector2(30, 22), line, 14, col.lightened(0.3), area.size.x - 40.0)
+	var top := area.position.y + 32.0
+	var row_h := (area.size.y - 36.0) / 4.0
+	_canvas.draw_rect(Rect2(area.position.x, top, area.size.x, row_h * 4.0), Color(col, 0.05))
+	for tier: int in [4, 3, 2, 1]:
+		var y0 := top + (4 - tier) * row_h
+		var nodes := _nodes_of(tree_id, tier)
+		var n := nodes.size()
+		if n == 0:
+			continue
+		var gap := 8.0
+		var w := minf((area.size.x - 12.0 - gap * (n - 1)) / n, 260.0)
+		var total := w * n + gap * (n - 1)
+		var x0 := area.position.x + (area.size.x - total) * 0.5
+		for i in n:
+			var r := Rect2(x0 + i * (w + gap), y0 + 5.0, w, row_h - 10.0)
+			var u: Dictionary = nodes[i]
+			if GameState.node_visible(u):
+				var nc: Color = SkillData.RAS_ELEMENTS[u.element].color if u.kind == "element" else col
+				_draw_node(u, r, nc)
+				_order.append(u.id)
+			else:
+				_canvas.draw_rect(r, Color(1, 1, 1, 0.025))
+				_str(Vector2(r.position.x, r.position.y + r.size.y * 0.5 + 5), "?", 16, Color(1, 1, 1, 0.2), r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 
@@ -484,7 +560,7 @@ func _draw_prof(area: Rect2) -> void:
 		_canvas.draw_rect(Rect2(bar.position, Vector2(bar.size.x * GameState.prof_progress(id), bar.size.y)), col)
 		var next := _next_unlock(id, lvl)
 		var line := "+%d %% Schaden" % int(round((GameState.prof_mult(id) - 1.0) * 100.0))
-		if id == "flight":
+		if id in ["flight", "energy_mastery"]:
 			line = ""
 		var effect := SkillData.prof_effect(id, lvl)
 		if effect != "":
