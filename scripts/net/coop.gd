@@ -258,6 +258,9 @@ func _on_message(m: Dictionary) -> void:
 		"bwarn":
 			if Net.is_guest():
 				main.on_boss_warning_remote()
+		"bgift":
+			if Net.is_guest():
+				BossScript._apply_gift(main.player, String(m.get("w", "")), float(m.get("v", 0.0)))
 		"next":
 			if Net.is_guest():
 				main.next_stage_remote()
@@ -379,13 +382,14 @@ func _spawn_puppet(d: Dictionary) -> Enemy:
 	if not EnemyData.TYPES.has(key):
 		return null
 	var e: Enemy
-	if key == "boss":
-		var th := EnemyData.theme(GameState.stage)
+	if key in ["boss", "decoy"]:
 		e = BossScript.new()
-		e.setup("boss", float(d.get("lm", 1.0)))
-		e.display_name = EnemyData.boss_name(GameState.stage)
-		e.kind = String(d.get("bk", th.get("kind", "arrancar")))
-		e.title = EnemyData.boss_title(GameState.stage)
+		e.setup(key, float(d.get("lm", 1.0)))
+		e.def = BossData.for_stage(GameState.stage)
+		e.decoy = key == "decoy"
+		e.bar_i = int(d.get("bi", 0))
+		e.display_name = e.def.name
+		e.title = e.def.title
 	else:
 		e = EnemyScript.new()
 		e.setup(key, float(d.get("lm", 1.0)))

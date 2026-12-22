@@ -205,7 +205,8 @@ func _on_enemy_killed(e: Enemy) -> void:
 	GameState.kills += 1
 	Sfx.play("enemy_die")
 	player.add_overdrive(player.stats.overdrive_per_kill)
-	_drop_xp(e.global_position + Vector2(0, -40), int(e.data.xp))
+	if int(e.data.xp) > 0:
+		_drop_xp(e.global_position + Vector2(0, -40), int(e.data.xp))
 	if e.type_key == "boss":
 		_on_boss_defeated()
 
@@ -240,18 +241,18 @@ func _on_boss_spawned(boss: Enemy) -> void:
 	_set_mode(GameMode.PLAYING)
 	hud.boss = boss
 	hud.banner(boss.display_name.to_upper(), boss.title + "  ·  " + EnemyData.boss_line(GameState.stage), 4.0)
-	boss.phase_changed.connect(func(p: int) -> void:
-		var sub := EnemyData.boss_phase_line(GameState.stage, p)
-		if p >= 3:
-			hud.banner("LEERENFORM", sub, 3.0)
-		else:
-			hud.banner("PHASE 2", sub))
+	hud.boss_hint(String(boss.bars[0].get("hint", "")))
+	boss.bar_changed.connect(func(i: int) -> void:
+		var bar: Dictionary = boss.bars[i]
+		hud.banner(String(bar.get("label", "NÄCHSTE LEBENSLEISTE")), String(bar.get("line", "")), 3.2)
+		hud.boss_hint(String(bar.get("hint", ""))))
 
 
 func _on_boss_defeated() -> void:
 	_coop_revive()
 	_set_mode(GameMode.VICTORY)
 	hud.boss = null
+	hud.boss_hint("")
 	_vacuum_orbs()
 	Music.stop(0.8)
 	GameFeel.shake(16.0)

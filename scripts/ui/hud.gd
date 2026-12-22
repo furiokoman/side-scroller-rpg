@@ -30,6 +30,10 @@ var _button_rects := {}        # id -> Rect2 (screen space)
 # Smoothly trailing values for the "damage chunk" effect on bars.
 var _hp_trail := 1.0
 var _boss_trail := 1.0
+var _boss_hint := ""
+var _boss_bar := 0
+## Color of the boss bar by how many bars wait behind it (0 = the last).
+const BOSS_BAR_COLORS := [Color(0.8, 0.15, 0.3), Color(0.9, 0.5, 0.15), Color(0.85, 0.8, 0.25), Color(0.35, 0.75, 0.4), Color(0.3, 0.6, 0.9)]
 
 
 func _ready() -> void:
@@ -46,6 +50,11 @@ func register_hit(_damage: int, _crit: bool) -> void:
 	_hits += 1
 	_hit_timer = 1.6
 	_pop = 1.0
+
+
+## Short rule of the current boss bar, shown under the bar ("" = none).
+func boss_hint(text: String) -> void:
+	_boss_hint = text
 
 
 func banner(title: String, sub: String, seconds := 2.2) -> void:
@@ -95,6 +104,9 @@ func _process(delta: float) -> void:
 	if is_instance_valid(player):
 		_hp_trail = move_toward(_hp_trail, player.hp / player.stats.max_hp, dt * 0.5)
 	if is_instance_valid(boss):
+		if boss.bar_i != _boss_bar:
+			_boss_bar = boss.bar_i
+			_boss_trail = 1.0
 		_boss_trail = move_toward(_boss_trail, boss.hp / boss.max_hp, dt * 0.4)
 	_canvas.queue_redraw()
 
@@ -113,9 +125,10 @@ func _text(pos: Vector2, text: String, size: int, color: Color, center := false,
 	_canvas.draw_string(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 
 
-func _bar(rect: Rect2, ratio: float, color: Color, trail := -1.0, glow := false) -> void:
-	_canvas.draw_rect(rect.grow(3), Color(0, 0, 0, 0.6))
-	_canvas.draw_rect(rect, Color(0.15, 0.12, 0.18, 0.9))
+func _bar(rect: Rect2, ratio: float, color: Color, trail := -1.0, glow := false, keep_back := false) -> void:
+	if not keep_back:
+		_canvas.draw_rect(rect.grow(3), Color(0, 0, 0, 0.6))
+		_canvas.draw_rect(rect, Color(0.15, 0.12, 0.18, 0.9))
 	if trail > ratio:
 		_canvas.draw_rect(Rect2(rect.position, Vector2(rect.size.x * trail, rect.size.y)), Color(1, 1, 1, 0.6))
 	var fill := Rect2(rect.position, Vector2(rect.size.x * clampf(ratio, 0.0, 1.0), rect.size.y))
@@ -198,7 +211,7 @@ func _on_draw() -> void:
 	_text(Vector2(vp.x * 0.5, 28), "STAGE %d  ·  %s" % [GameState.stage, EnemyData.stage_title(GameState.stage)], 18, Color(1, 1, 1, 0.7), true, 4)
 	if Net.in_room():
 		var col := Color(0.5, 1.0, 0.6, 0.8) if Net.is_coop() else Color(1.0, 0.85, 0.4, 0.8)
-		_text(Vector2(vp.x * 0.5, 74 if is_instance_valid(boss) else 50), Net.status_text(), 14, col, true, 3)
+		_text(Vector2(vp.x * 0.5, 92 if is_instance_valid(boss) else 50), Net.status_text(), 14, col, true, 3)
 
 	# --- Boss bar: slim, right under the stage title (out of the fight) ---
 	if is_instance_valid(boss) and boss.hp > 0.0:
@@ -206,8 +219,24 @@ func _on_draw() -> void:
 		var w := minf(460.0, vp.x - 260.0 - 110.0)
 		var bx := maxf((vp.x - w) * 0.5, 260.0)
 		var r := Rect2(bx, 50, w, 8)
-		_bar(r, boss.hp / boss.max_hp, Color(0.75, 0.15, 0.35), _boss_trail)
+		# One life bar at a time; the color tells which one, the diamonds
+		# next to the name how many are still waiting behind it.
+		var total: int = boss.bars.size()
+		var left: int = total - 1 - boss.bar_i
+		var col: Color = BOSS_BAR_COLORS[clampi(left, 0, BOSS_BAR_COLORS.size() - 1)]
+		if left > 0:
+			_canvas.draw_rect(r, BOSS_BAR_COLORS[clampi(left - 1, 0, BOSS_BAR_COLORS.size() - 1)].darkened(0.45))
+		_bar(r, boss.hp / boss.max_hp, col, _boss_trail, false, left > 0)
 		_text(Vector2(bx + w * 0.5, 46), boss.display_name, 14, Color(1.0, 0.8, 0.85), true, 3)
+		for i in total - 1:
+			var c := Vector2(bx + w - 8.0 - 14.0 * i, 40)
+			var on := i < left
+			_canvas.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -6), c + Vector2(6, 0), c + Vector2(0, 6), c + Vector2(-6, 0)]),
+				Color(0, 0, 0, 0.7))
+			_canvas.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -4), c + Vector2(4, 0), c + Vector2(0, 4), c + Vector2(-4, 0)]),
+				BOSS_BAR_COLORS[clampi(i, 0, BOSS_BAR_COLORS.size() - 1)] if on else Color(0.3, 0.28, 0.33))
+		if _boss_hint != "":
+			_text(Vector2(bx + w * 0.5, 74), _boss_hint, 12, Color(1.0, 0.9, 0.6, 0.85), true, 3)
 
 	# --- Combo counter (right side) ---
 	if _hits >= 2:

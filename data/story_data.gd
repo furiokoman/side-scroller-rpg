@@ -14,9 +14,9 @@ class_name StoryData
 const REGIONS := 5
 
 ## Chapter keys: intro (lines on the chapter card), waves (in order, the
-## last entry is always shown for the last wave before the boss), boss
-## (name), title, line (boss quote), p2 / p3 (banner when the boss reaches
-## phase 2 / 3), win (line under "STAGE N GESCHAFFT").
+## last entry is always shown for the last wave before the boss), win (line
+## under "STAGE N GESCHAFFT"). The bosses and what they say are in
+## data/boss_data.gd.
 const ACTS := [
 	{"name": "Der Riss der Leere", "chapters": [
 		{"intro": ["Neumond über Aurem. Der Himmel reißt auf, und Leere regnet auf Ascheheim.",
@@ -25,9 +25,6 @@ const ACTS := [
 		 "waves": ["Masken brechen aus den Hütten!", "Schützen auf den Dächern!",
 			"Ein Panzerhüne bricht durch die Scheune!", "Das Dorf brennt. Die Wacht hält!",
 			"Hinter diesen Masken waren einmal Nachbarn.", "Die letzte Welle vor Vael!"],
-		 "boss": "Vael", "title": "Die Klinge der Leere",
-		 "line": "„Jeder Wächter trägt am Ende eine Maske.“",
-		 "p2": "Vaels Klinge beginnt zu singen!", "p3": "Die Leere übernimmt Vael!",
 		 "win": "Siegelstein 1/4 zurückerobert. Vaels Maske zerfällt."},
 		{"intro": ["Im Nebel liegt eine Flotte ohne Gesichter vor Anker.",
 			"Admiral Korrag, die Faust des Ordens, segelt jetzt für die Leere.",
@@ -35,9 +32,6 @@ const ACTS := [
 		 "waves": ["Entermannschaft an Land!", "Bomben aus dem Nebel!",
 			"Die Schildwall-Garde rückt vor!", "Der Hafen bebt unter schweren Stiefeln.",
 			"Die Hafenglocken läuten von allein.", "Korrags Leibgarde!"],
-		 "boss": "Korrag", "title": "Admiral der Flut",
-		 "line": "„Die Flut nimmt alles. Auch die Tapferen.“",
-		 "p2": "Korrag ruft die Flut!", "p3": "Die Leere übernimmt Korrag!",
 		 "win": "Siegelstein 2/4 zurückerobert. Der Nebel lichtet sich."},
 		{"intro": ["Die Wüstenfestung glüht, doch der Himmel über ihr ist dunkel.",
 			"Sarukh, Meister der Energie, trinkt das Licht der Sonne.",
@@ -45,9 +39,6 @@ const ACTS := [
 		 "waves": ["Flatterer aus der Sonne!", "Die Mauern spucken Masken!",
 			"Bullen stürmen durch das Tor!", "Hitze und Staub. Weiter!",
 			"Der Sand unter den Füßen wird zu Glas.", "Sarukhs Wüstengarde!"],
-		 "boss": "Sarukh", "title": "Der Sonnenbrecher",
-		 "line": "„Ich habe die Sonne zerbrochen. Was ist dagegen eine Wacht?“",
-		 "p2": "Sarukh entfesselt das gestohlene Licht!", "p3": "Die Leere übernimmt Sarukh!",
 		 "win": "Siegelstein 3/4 zurückerobert. Die Sonne geht wieder auf."},
 		{"intro": ["Im alten Tempel des Ordens bewegen sich die Schatten von selbst.",
 			"Ren, Meister der Technik, hat seinen Schatten an die Leere verkauft.",
@@ -55,70 +46,49 @@ const ACTS := [
 		 "waves": ["Klingen aus dem Unterholz!", "Pfeile zwischen den Kiefern!",
 			"Die Schatten werden mehr!", "Der Tempel erinnert sich an die Wacht.",
 			"Irrlichter tanzen über den Übungsplatz.", "Rens Schattenzirkel!"],
-		 "boss": "Ren", "title": "Herr der roten Schatten",
-		 "line": "„Niemand sieht mich. Man sieht nur meine Schatten.“",
-		 "p2": "Ren teilt sich in viele Schatten!", "p3": "Die Leere übernimmt Ren!",
 		 "win": "Siegelstein 4/4 zurückerobert. Der Weg in den Riss ist frei."},
 		{"intro": ["Alle vier Siegelsteine leuchten. Ihr Licht trägt die Wacht in den Riss hinauf.",
 			"Zwischen schwebenden Ruinen wartet Nihil, der Leere Kaiser."],
 		 "waves": ["Die Leere formt neue Masken!", "Ruinen stürzen, Feinde fallen mit!",
 			"Schatten der vier Herolde!", "Der Riss schreit.",
 			"Unter den Ruinen liegt ein Thron.", "Nihils Ehrengarde!"],
-		 "boss": "Nihil", "title": "Der Leere Kaiser",
-		 "line": "„Ich bin das Ende jeder Geschichte.“",
-		 "p2": "Nihil erhebt sich vom Thron!", "p3": "Nihil zeigt seine wahre Gestalt!",
 		 "win": "Nihil ist zurückgeworfen. Doch der Riss schließt sich nicht."},
 	]},
 	{"name": "Die Echos", "chapters": [
 		{"intro": ["Die Siegelsteine haben Sprünge. Der Riss steht wieder offen, weiter als zuvor.",
-			"In Ascheheim steht Vael erneut auf. Doch seine Maske hat einen Riss,",
-			"und durch ihn spricht eine Stimme, die die Wacht kennt: die ihres Lehrers."],
+			"Über Ascheheim schwebt Vaels Maske, riesig und gesprungen, ohne Träger.",
+			"Durch den Sprung spricht eine Stimme, die die Wacht kennt: die ihres Lehrers."],
 		 "waves": ["Masken steigen aus der kalten Asche!", "Sie kämpfen klüger als beim ersten Mal.",
 			"In den Trümmern liegt ein Übungsschwert des Ordens.", "Die Echos kennen jeden Schritt der Wacht.",
-			"Vaels Stimme ruft durch den Rauch.", "Das Echo wartet auf dem Dorfplatz!"],
-		 "boss": "Echo von Vael", "title": "Die gesprungene Klinge",
-		 "line": "„Diese Klinge gehorcht mir nicht mehr!“",
-		 "p2": "Das Echo erinnert sich an jede Lektion!", "p3": "Die Leere zerrt an Vaels Maske!",
+			"Vaels Stimme ruft durch den Rauch.", "Die Maske senkt sich auf den Dorfplatz!"],
 		 "win": "Vael: „Ich ging, damit es keinen meiner Schüler trifft.“"},
 		{"intro": ["Vael ging freiwillig in den Riss. Aber wovor wollte er seine Schüler bewahren?",
 			"Korrags Flotte ist zurück. Ihre Glocken läuten wie zu einem Begräbnis.",
 			"Im Logbuch des Admirals fehlt eine Seite: die über das Siegel."],
 		 "waves": ["Die toten Decks spucken Masken aus!", "Bomben aus dem Nebel, näher als zuvor!",
 			"Die Garde hält die Kaimauer!", "Im Wasser treiben Seiten eines Logbuchs.",
-			"Die Flut steigt bis an die Dächer.", "Korrags Echo betritt den Kai!"],
-		 "boss": "Echo von Korrag", "title": "Der ertrunkene Admiral",
-		 "line": "„Ich habe geschworen zu schweigen. Die Flut vergisst nichts.“",
-		 "p2": "Das Echo reißt die Anker los!", "p3": "Die Leere zerrt an Korrags Maske!",
+			"Die Flut steigt bis an die Dächer.", "Der Glöckner der Flotte steigt aus dem Wasser!"],
 		 "win": "Korrag: „Das Siegel hält nicht von selbst. Es wird gefüttert.“"},
 		{"intro": ["Das Siegel wird gefüttert. Womit, das steht in der Chronik des Ordens.",
-			"Sie liegt in der Sonnenfeste, und Sarukhs Echo bewacht sie.",
+			"Sie liegt in der Sonnenfeste. Ein Koloss aus Namenstafeln bewacht sie.",
 			"Über der Wüste flackert die Sonne wie eine Kerze im Wind."],
 		 "waves": ["Die Tore der Feste stehen offen. Eine Falle!", "Flatterer verdunkeln die Sonne!",
 			"Kolosse aus Sand und Leere!", "An den Wänden stehen Namen. Einer pro Generation.",
-			"Die Hitze flüstert die Namen nach.", "Sarukhs Echo steigt vom Turm!"],
-		 "boss": "Echo von Sarukh", "title": "Der erloschene Stern",
-		 "line": "„Wie viele Lichter hat der Orden gelöscht, um eines zu hüten?“",
-		 "p2": "Das Echo brennt heller als die Sonne!", "p3": "Die Leere zerrt an Sarukhs Maske!",
+			"Die Hitze flüstert die Namen nach.", "Die Wand mit den Namen steht auf!"],
 		 "win": "Sarukh: „Jede Generation ging ein Wächter in den Stein.“"},
 		{"intro": ["Jede Generation ein Wächter, für immer im Stein. So hielt das Siegel tausend Jahre.",
 			"Im Waldtempel hat die Wacht alles gelernt, nur das nicht.",
-			"Rens Echo hütet die letzte Tafel: wer als Nächstes gehen sollte."],
+			"Rens verkaufter Schatten hütet die letzte Tafel: wer als Nächstes gehen sollte."],
 		 "waves": ["Schatten fallen von den Übungspfählen!", "Pfeile aus dem alten Schlafsaal!",
 			"Die Schatten tragen vertraute Umrisse.", "Auf der Tafel steht frische Tinte.",
-			"Der Tempel hält den Atem an.", "Rens Echo tritt aus dem eigenen Schatten!"],
-		 "boss": "Echo von Ren", "title": "Der Schatten ohne Herr",
-		 "line": "„Auf der Tafel stand kein fremder Name.“",
-		 "p2": "Das Echo verschwindet zwischen den Kiefern!", "p3": "Die Leere zerrt an Rens Maske!",
+			"Der Tempel hält den Atem an.", "Ein Schatten ohne Herr löst sich vom Boden!"],
 		 "win": "Ren: „Als Nächstes stand die junge Wacht auf der Tafel.“"},
 		{"intro": ["Vier Meister gingen in den Riss, um ihre Schüler vor dem Stein zu retten.",
 			"Alle vier fielen und wurden zu Masken. Sie wollten Nihil töten.",
 			"Keiner von ihnen hat gefragt, wer Nihil eigentlich ist."],
 		 "waves": ["Die Leere wirft alles nach vorn!", "Ruinen stürzen, Masken fallen mit!",
 			"Echos aller vier Meister!", "Der Riss flüstert einen Namen. Rückwärts.",
-			"Die Ehrengarde schließt die Reihen.", "Der Kaiser erhebt sich vom Thron!"],
-		 "boss": "Nihil", "title": "Der Leere Kaiser",
-		 "line": "„Tausend Jahre. Und noch immer schickt der Orden Kinder.“",
-		 "p2": "Nihils Stimme klingt plötzlich doppelt!", "p3": "Nihils Maske bekommt Risse!",
+			"Die Ehrengarde schließt die Reihen.", "Der Kaiser bleibt sitzen. Sein Thron kämpft!"],
 		 "win": "Nihils Maske springt. Darunter flüstert ein Gesicht: „Endlich.“"},
 	]},
 	{"name": "Die Erste Wächterin", "chapters": [
@@ -128,9 +98,6 @@ const ACTS := [
 		 "waves": ["Die Leere spürt, was die Wacht vorhat!", "Masken stürzen sich auf den Siegelstein!",
 			"Vael sieht zu und zählt die Fehler.", "Die Asche formt alte Übungsgegner.",
 			"Im Stein schlägt etwas gegen die Wand.", "Vael zieht blank. Die Prüfung beginnt!"],
-		 "boss": "Großmeister Vael", "title": "Meister des Schwertes",
-		 "line": "„Keine Maske mehr. Diesmal schlage ich mit Absicht zu.“",
-		 "p2": "Vael hält nichts mehr zurück!", "p3": "Die Leere greift ein letztes Mal nach Vael!",
 		 "win": "Prüfung des Schwertes bestanden. Lihins Wille ist frei (1/4)."},
 		{"intro": ["Der erste Stein hielt Lihins Willen. Der zweite hält ihr Herz.",
 			"Korrag hat ihn tausend Faden tief versenkt, damit ihn niemand je öffnet.",
@@ -138,9 +105,6 @@ const ACTS := [
 		 "waves": ["Die Leere will den Stein zuerst erreichen!", "Bomben aus dem Nebel!",
 			"Masken entern das Flaggschiff!", "Das Herz im Stein schlägt hörbar.",
 			"Der ganze Kai zittert im Takt.", "Korrag krempelt die Ärmel hoch!"],
-		 "boss": "Großmeister Korrag", "title": "Meister der Kraft",
-		 "line": "„Kraft heißt: stehen bleiben, wenn die Flut kommt.“",
-		 "p2": "Korrag lacht und legt richtig los!", "p3": "Die Leere greift ein letztes Mal nach Korrag!",
 		 "win": "Prüfung der Kraft bestanden. Lihins Herz ist frei (2/4)."},
 		{"intro": ["Der dritte Stein hält Lihins Licht. Darum wurde es in Aurem jedes Jahr dunkler.",
 			"Sarukh wollte dieses Licht einst für sich allein.",
@@ -148,9 +112,6 @@ const ACTS := [
 		 "waves": ["Masken stürmen die Treppen der Feste!", "Flatterer stürzen aus dem Gegenlicht!",
 			"Kolosse versperren den Turm!", "Der Stein leuchtet durch die Mauern.",
 			"Die Wüste hält den Atem an.", "Sarukh sammelt die Sonne in den Händen!"],
-		 "boss": "Großmeister Sarukh", "title": "Meister der Energie",
-		 "line": "„Energie leiht man sich nur. Mal sehen, was zurückkommt.“",
-		 "p2": "Sarukh strahlt wie der Mittag!", "p3": "Die Leere greift ein letztes Mal nach Sarukh!",
 		 "win": "Prüfung der Energie bestanden. Lihins Licht ist frei (3/4)."},
 		{"intro": ["Der letzte Stein hält Lihins Schatten: alles, woran sie sich erinnert.",
 			"Ren kennt tausend Verstecke. Die Wahrheit liegt im letzten.",
@@ -158,9 +119,6 @@ const ACTS := [
 		 "waves": ["Diese Schatten sind Erinnerungen!", "Klingen aus dem Unterholz!",
 			"Ein Schatten zeigt Lihin als junge Wächterin.", "Ein Schatten zeigt den ersten Riss.",
 			"Ein Schatten zeigt vier Schüler, die ein Siegel bauen.", "Ren löscht alle Lichter!"],
-		 "boss": "Großmeister Ren", "title": "Meister der Technik",
-		 "line": "„Technik ist, was bleibt, wenn die Kraft nicht reicht.“",
-		 "p2": "Ren ist überall zugleich!", "p3": "Die Leere greift ein letztes Mal nach Ren!",
 		 "win": "Prüfung der Technik bestanden. Lihins Schatten ist frei (4/4)."},
 		{"intro": ["Wille, Herz, Licht und Schatten sind frei. Nichts hält Lihin mehr im Siegel.",
 			"Jetzt muss die Wacht sie von der Leere trennen, die tausend Jahre an ihr genagt hat.",
@@ -168,9 +126,6 @@ const ACTS := [
 		 "waves": ["Die Leere klammert sich an ihre Maske!", "Ruinen stürzen wie Zähne!",
 			"Die Meister halten die Flanken!", "Der Riss schreit mit zwei Stimmen.",
 			"Eine der Stimmen bittet: „Nicht nachlassen.“", "Die Maske des Kaisers dreht sich zur Wacht!"],
-		 "boss": "Nihil", "title": "Die Maske der Ersten Wächterin",
-		 "line": "„Sie gehört mir. Ich habe tausend Jahre an ihr genagt.“",
-		 "p2": "Lihin wehrt sich von innen!", "p3": "Die Leere will ihre Maske nicht hergeben!",
 		 "win": "Die Maske fällt. Lihin ist frei, die Leere gesichtslos."},
 	]},
 	{"name": "Das Namenlose", "chapters": [
@@ -179,50 +134,35 @@ const ACTS := [
 			"Vier Wachfeuer sollen es tragen. Das erste muss in Ascheheim brennen."],
 		 "waves": ["Die Leere baut Ascheheim falsch nach!", "Masken ohne Umriss, nur noch Hunger!",
 			"Hütten stehen kopf, Dächer schießen zurück!", "Die Leere probiert Gesichter an.",
-			"Sie hat Vaels Haltung gefunden.", "Ein Zerrbild zieht eine Klinge aus dem Nichts!"],
-		 "boss": "Zerrbild von Vael", "title": "Die Leere übt das Schwert",
-		 "line": "„… Wächter … Maske … tragen …“",
-		 "p2": "Das Zerrbild lernt dazu!", "p3": "Das Zerrbild zerfließt zu reiner Leere!",
+			"Sie hat Vaels Haltung gefunden.", "Tausend Klingen, und niemand, der sie hält!"],
 		 "win": "Wachfeuer 1/4 entzündet. Vael hält es am Brennen."},
 		{"intro": ["Die Leere hat den Hafen leergetrunken. Die Schiffe hängen im Nichts.",
 			"Das zweite Wachfeuer braucht jemanden, der nicht weicht.",
 			"Korrag meldet sich, bevor jemand fragt."],
 		 "waves": ["Die Flut ist schwarz und fließt aufwärts!", "Bomben, die rückwärts fallen!",
 			"Ein Schildwall aus Nebel und Hunger!", "Die Leere probiert eine Admiralsstimme.",
-			"Der Kai löst sich auf. Weiter!", "Ein Zerrbild wirft einen Anker aus dem Nichts!"],
-		 "boss": "Zerrbild von Korrag", "title": "Die Leere übt die Kraft",
-		 "line": "„… Flut … nimmt … alles …“",
-		 "p2": "Das Zerrbild lernt dazu!", "p3": "Das Zerrbild zerfließt zu reiner Leere!",
+			"Der Kai löst sich auf. Weiter!", "Die schwarze Flut richtet sich auf!"],
 		 "win": "Wachfeuer 2/4 entzündet. Korrag hält die Stellung."},
 		{"intro": ["Über der Sonnenfeste steht eine schwarze Sonne. Sie wirft Schatten aus Licht.",
 			"Sarukh will das dritte Wachfeuer mit dem anzünden, was er einst gestohlen hat.",
 			"Lihin lächelt zum ersten Mal seit tausend Jahren."],
 		 "waves": ["Die schwarze Sonne spuckt Flatterer!", "Bullen aus glühendem Glas!",
 			"Die Mauern schmelzen nach oben!", "Die Leere probiert ein Lachen. Es misslingt.",
-			"Lihins Licht hält die Wacht aufrecht.", "Ein Zerrbild greift nach der Sonne!"],
-		 "boss": "Zerrbild von Sarukh", "title": "Die Leere übt die Energie",
-		 "line": "„… Sonne … zerbrochen … was bist …“",
-		 "p2": "Das Zerrbild lernt dazu!", "p3": "Das Zerrbild zerfließt zu reiner Leere!",
+			"Lihins Licht hält die Wacht aufrecht.", "Die schwarze Sonne sieht herab!"],
 		 "win": "Wachfeuer 3/4 entzündet. Die echte Sonne kehrt zurück."},
 		{"intro": ["Im Waldtempel vergisst die Welt sich selbst. Bäume wissen nicht mehr, wie man steht.",
 			"Das letzte Wachfeuer braucht eine Erinnerung als Zunder.",
 			"Ren gibt seine liebste: den Tag, an dem die junge Wacht zum Orden kam."],
 		 "waves": ["Schatten ohne Körper, Körper ohne Schatten!", "Der Wald wächst seitwärts!",
 			"Irrlichter tragen gestohlene Erinnerungen.", "Die Leere probiert Rens Schritte.",
-			"Die Tafel im Tempel ist leer. Gut so.", "Ein Zerrbild tritt aus allen Schatten zugleich!"],
-		 "boss": "Zerrbild von Ren", "title": "Die Leere übt die Technik",
-		 "line": "„… siehst … nur … Schatten …“",
-		 "p2": "Das Zerrbild lernt dazu!", "p3": "Das Zerrbild zerfließt zu reiner Leere!",
+			"Die Tafel im Tempel ist leer. Gut so.", "Etwas tritt aus allen Schatten zugleich!"],
 		 "win": "Wachfeuer 4/4 entzündet. Das neue Siegel ist bereit."},
 		{"intro": ["Vier Wachfeuer brennen. Das neue Siegel ist fertig, nur der Riss steht noch offen.",
 			"Dort wartet die Leere selbst: ohne Maske, ohne Namen, ohne Ende.",
 			"Lihin geht voran. Diesmal geht niemand allein in den Riss."],
 		 "waves": ["Das Namenlose wirft seine letzten Masken!", "Der Thron des Kaisers zerbricht!",
 			"Zerrbilder aller vier Meister!", "Lihin: „Tausend Jahre hielt ich. Jetzt hält die Wacht.“",
-			"Die vier Feuer leuchten bis in den Riss.", "Die Leere nimmt die Gestalt des Kaisers an!"],
-		 "boss": "Das Namenlose", "title": "Die Leere selbst",
-		 "line": "„Ich brauche kein Gesicht. Ich nehme mir alle.“",
-		 "p2": "Das Namenlose verschlingt die Ruinen!", "p3": "Unter jeder Maske war immer nur: nichts!",
+			"Die vier Feuer leuchten bis in den Riss.", "Die Leere selbst stellt sich der Wacht!"],
 		 "win": "Das neue Siegel schließt sich. Über Aurem stehen wieder Sterne."},
 	]},
 ]
@@ -234,7 +174,7 @@ const ETERNAL := [
 	{"keeper": "Vael",
 	 "intros": [
 		["Die Leere drückt gegen das neue Siegel, und Vaels Wachfeuer flackert.",
-			"Aus der Glut steigt ein Echo. Es muss fallen, bevor das Feuer erlischt."],
+			"Aus der Glut steigt ein Echo aus Feuer. Es muss fallen, bevor die Glut erlischt."],
 		["In Ascheheim wird wieder gebaut. Die Leere mag keine neuen Dächer.",
 			"Vael hält das Feuer. Den Rest hält die Wacht."],
 		["Die Kinder von Ascheheim spielen „Wächter und Maske“. Heute wird es ernst.",
@@ -242,9 +182,7 @@ const ETERNAL := [
 	 ],
 	 "waves": ["Masken sickern durch einen Spalt im Siegel!", "Schützen auf den neuen Dächern!",
 		"Die Leere schickt, was sie noch hat.", "Vaels Feuer wirft lange Schatten.",
-		"Das Dorf steht hinter der Wacht.", "Ein Echo tritt aus der Glut!"],
-	 "boss": "Echo von Vael", "title": "Schatten am Wachfeuer",
-	 "line": "„Jeder Wächter trägt am Ende …“ Das Echo stockt.",
+		"Das Dorf steht hinter der Wacht.", "Das Glutecho tritt aus dem Feuer!"],
 	 "win": "Vaels Wachfeuer brennt weiter."},
 	{"keeper": "Korrag",
 	 "intros": [
@@ -257,9 +195,7 @@ const ETERNAL := [
 	 ],
 	 "waves": ["Masken klettern über die Kaimauer!", "Bomben aus dem Nebel!",
 		"Der Schildwall rückt gegen den Leuchtturm vor!", "Die Glocken warnen die Stadt.",
-		"Korrags Feuer schneidet durch den Nebel.", "Ein Echo steigt aus der Flut!"],
-	 "boss": "Echo von Korrag", "title": "Schatten am Wachfeuer",
-	 "line": "„Die Flut nimmt …“ Das Echo sucht nach dem Rest.",
+		"Korrags Feuer schneidet durch den Nebel.", "Etwas Riesiges steigt aus der Flut!"],
 	 "win": "Korrags Wachfeuer brennt weiter."},
 	{"keeper": "Sarukh",
 	 "intros": [
@@ -272,9 +208,7 @@ const ETERNAL := [
 	 ],
 	 "waves": ["Flatterer aus dem dunklen Fleck!", "Bullen brechen durch das Tor!",
 		"Kolosse wälzen sich die Dünen herab!", "Der Sand wird wieder zu Glas.",
-		"Sarukhs Feuer steht wie eine zweite Sonne.", "Ein Echo fällt aus der Sonne!"],
-	 "boss": "Echo von Sarukh", "title": "Schatten am Wachfeuer",
-	 "line": "„Ich habe die Sonne …“ Das Echo blinzelt ins Licht.",
+		"Sarukhs Feuer steht wie eine zweite Sonne.", "Der Fleck löst sich aus der Sonne!"],
 	 "win": "Sarukhs Wachfeuer brennt weiter."},
 	{"keeper": "Ren",
 	 "intros": [
@@ -287,9 +221,7 @@ const ETERNAL := [
 	 ],
 	 "waves": ["Klingen aus dem Unterholz!", "Schatten fallen von den Übungspfählen!",
 		"Die Schüler sehen von den Dächern zu.", "Irrlichter umkreisen das Wachfeuer.",
-		"Lihin nickt der Wacht zu.", "Ein Echo tritt aus dem Schatten des Feuers!"],
-	 "boss": "Echo von Ren", "title": "Schatten am Wachfeuer",
-	 "line": "„Niemand sieht …“ Das Echo sieht die Wacht an.",
+		"Lihin nickt der Wacht zu.", "Ein Spiegelbild der Wacht tritt ans Feuer!"],
 	 "win": "Rens Wachfeuer brennt weiter."},
 	{"keeper": "",
 	 "intros": [
@@ -303,8 +235,6 @@ const ETERNAL := [
 	 "waves": ["Die Leere presst Masken durch das Siegel!", "Ruinen stürzen, Feinde fallen mit!",
 		"Echos aller vier Meister!", "Das Siegel knirscht, aber es hält.",
 		"Unten brennen vier Feuer.", "Die Leere setzt sich eine Krone auf!"],
-	 "boss": "Echo des Kaisers", "title": "Die Leere erinnert sich",
-	 "line": "„Ich bin das Ende jeder …“ „Nein“, sagt die Wacht.",
 	 "win": "Das Siegel hält. Die Leere kommt wieder. Die Wacht auch."},
 ]
 
@@ -446,28 +376,20 @@ static func act_favored(stage: int) -> Array:
 
 
 static func boss_name(stage: int) -> String:
-	return _chapter(stage).boss
+	return BossData.for_stage(stage).name
 
 
 static func boss_title(stage: int) -> String:
-	return _chapter(stage).title
+	return BossData.for_stage(stage).title
 
 
 static func boss_line(stage: int) -> String:
-	return _chapter(stage).line
+	return BossData.for_stage(stage).line
 
 
-## Banner text when the boss reaches phase 2 or 3.
-static func boss_phase_line(stage: int, phase: int) -> String:
-	var c := _chapter(stage)
-	if phase >= 3:
-		return c.get("p3", "Die Leere bäumt sich im Echo auf!")
-	return c.get("p2", "Das Echo wird stärker!")
-
-
-## Line under "STAGE N GESCHAFFT".
+## Line under "STAGE N GESCHAFFT" (a boss may bring its own).
 static func victory_line(stage: int) -> String:
-	return _chapter(stage).win
+	return BossData.for_stage(stage).get("win", _chapter(stage).win)
 
 
 ## ---- Erinnerungssplitter -------------------------------------------------
@@ -541,19 +463,3 @@ static func watchfire(stage: int) -> String:
 
 static func keeper(stage: int) -> String:
 	return ETERNAL[_region(stage)].keeper
-
-
-## How the boss looks beyond its archetype:
-## "cracked" (Nihil's mask breaks in the last phase), "lihin" (her face and
-## light show through), "namenlos" (the void itself, own body), "zerrbild"
-## (the void's bad copy of a master), "" = as always.
-static func boss_form(stage: int) -> String:
-	var last := _region(stage) == REGIONS - 1
-	match act(stage):
-		2:
-			return "cracked" if last else ""
-		3:
-			return "lihin" if last else ""
-		4:
-			return "namenlos" if last else "zerrbild"
-	return ""

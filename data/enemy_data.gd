@@ -139,6 +139,38 @@ const TYPES := {
 		"size": Vector2(28, 28),
 		"xp": 3,
 	},
+	# Boss helpers: never part of a wave.
+	"sunorb": {
+		"name": "Sonnenkugel",
+		"ai": "orb",
+		"hp": 55, "damage": 6, "speed": 0.0,
+		"attack_range": 0.0, "windup": 0.5, "recover": 0.5,
+		"knockback": Vector2(200, -160),
+		"poise": 0, "weight": 30.0,
+		"size": Vector2(46, 46),
+		"xp": 2,
+	},
+	"shard": {
+		"name": "Maskensplitter",
+		"ai": "flyer",
+		"hp": 26, "damage": 8, "speed": 240.0,
+		"attack_range": 320.0, "windup": 0.45, "active": 0.6, "recover": 0.7,
+		"dive_speed": 720.0, "hover": 170.0, "knockback": Vector2(240, -200),
+		"poise": 0, "weight": 0.7,
+		"size": Vector2(40, 40),
+		"xp": 3,
+	},
+	# A boss's double ("split"): looks like it, dies fast (boss.gd).
+	"decoy": {
+		"name": "Trugbild",
+		"ai": "boss",
+		"hp": 1100, "damage": 14, "speed": 210.0,
+		"attack_range": 120.0, "windup": 0.55, "recover": 0.7,
+		"projectile_speed": 600.0, "knockback": Vector2(480, -260),
+		"poise": 140, "weight": 3.0,
+		"size": Vector2(70, 150),
+		"xp": 0,
+	},
 	"boss": {
 		"name": "Herold der Leere",
 		"ai": "boss",
@@ -170,19 +202,12 @@ const DAMAGE_TYPES := {
 	"leaper":   [1.3, 0.9, true, 1.0],
 	"golem":    [0.5, 1.6, false, 1.3],   # stone: crushing blows and ki work
 	"wisp":     [1.1, 0.6, false, 0.6],   # light: fists go through, ki feeds it
-	"boss":     [1.0, 1.0, true, 1.0],
+	"sunorb":   [1.0, 1.0, false, 0.5],   # pure ki
+	"shard":    [0.8, 1.4, false, 1.0],   # brittle bone
 }
-## Bosses by kind (look): Vael's hierro skin, Korrag's bulk, ...
-const BOSS_DAMAGE_TYPES := {
-	"arrancar": [0.85, 1.2, true, 0.9],
-	"admiral":  [1.2, 0.8, true, 1.0],
-	"saiyan":   [1.0, 1.0, true, 0.75],   # knows ki, shrugs it off
-	"ninja":    [1.2, 0.85, true, 1.0],
-	"nihil":    [0.9, 0.9, false, 1.0],
-}
+## Bosses bring their own profile and elements (BossData).
 
-## Element damage (Rasengan elements): multiplier per enemy type / boss
-## kind for "fire", "lightning", "water" (missing = 1.0).
+## Element damage (Rasengan elements): multiplier per enemy type for "fire", "lightning", "water" (missing = 1.0).
 ## Fire burns cloth and wood, lightning loves metal and wings, water
 ## soaks stone and puts out fire spirits.
 const ELEMENT_TYPES := {
@@ -195,11 +220,7 @@ const ELEMENT_TYPES := {
 	"lancer":   {"lightning": 1.3},
 	"golem":    {"water": 1.4, "lightning": 0.6, "fire": 0.7},
 	"wisp":     {"water": 1.4, "fire": 0.5, "lightning": 0.8},
-	"arrancar": {"fire": 0.9},
-	"admiral":  {"lightning": 1.25, "water": 0.7},  # a sailor: water is home
-	"saiyan":   {"water": 1.1},
-	"ninja":    {"fire": 0.85, "lightning": 1.15},
-	"nihil":    {},
+	"sunorb":   {"water": 1.5, "fire": 0.4},
 }
 
 ## Every stage after the first multiplies enemy HP and damage by this.
@@ -220,36 +241,24 @@ const STAGE := {
 
 
 ## Story regions (docs/STORY.md), one per stage, cycling every 5 stages.
-## Look, boss and boss move set per region. The story text of each chapter
-## (intro, wave lines, boss name / title / quote) is in data/story_data.gd.
-## Boss attacks (boss.gd): listing an attack twice makes it more likely.
-## attacks2 join the move set in phase 2 (listing one already known doubles it).
+## Look and favorite enemies per region. The story text of each chapter is
+## in data/story_data.gd, the bosses are in data/boss_data.gd.
 ## Palette index matches parallax_background.gd PALETTES.
 const THEMES := [
-	{"name": "Ascheheim", "boss": "Vael", "skyline": "roofs", "kind": "arrancar",
-	 "title": "Die Klinge der Leere", "enemy_tint": Color(0.5, 0.2, 0.3), "favored": ["grunt", "archer", "shaman"],
-	 "attacks": ["dash", "volley", "slam", "cero"],
-	 "attacks2": ["triple_dash", "beam"],
+	{"name": "Ascheheim", "skyline": "roofs",
+	 "enemy_tint": Color(0.5, 0.2, 0.3), "favored": ["grunt", "archer", "shaman"],
 	 "ground": Color(0.16, 0.12, 0.14), "edge": Color(0.45, 0.32, 0.3), "boss_tint": Color(1, 1, 1),},
-	{"name": "Nebelhafen", "boss": "Korrag", "skyline": "masts", "kind": "admiral",
-	 "title": "Admiral der Flut", "enemy_tint": Color(0.3, 0.45, 0.7), "favored": ["brute", "bomber", "shield", "lancer"],
-	 "attacks": ["anchor", "cannon", "slam", "summon", "tide"],
-	 "attacks2": ["fan", "tide"],
+	{"name": "Nebelhafen", "skyline": "masts",
+	 "enemy_tint": Color(0.3, 0.45, 0.7), "favored": ["brute", "bomber", "shield", "lancer"],
 	 "ground": Color(0.1, 0.13, 0.17), "edge": Color(0.35, 0.45, 0.5), "boss_tint": Color(0.6, 0.85, 1.0),},
-	{"name": "Sonnenfeste", "boss": "Sarukh", "skyline": "towers", "kind": "saiyan",
-	 "title": "Der Sonnenbrecher", "enemy_tint": Color(0.7, 0.5, 0.25), "favored": ["charger", "golem", "flyer", "shield"],
-	 "attacks": ["barrage", "rush", "big_bang", "skyfall"],
-	 "attacks2": ["beam", "triple_dash"],
+	{"name": "Sonnenfeste", "skyline": "towers",
+	 "enemy_tint": Color(0.7, 0.5, 0.25), "favored": ["charger", "golem", "flyer", "shield"],
 	 "ground": Color(0.3, 0.2, 0.12), "edge": Color(0.75, 0.55, 0.3), "boss_tint": Color(1.0, 0.8, 0.45),},
-	{"name": "Waldtempel", "boss": "Ren", "skyline": "pines", "kind": "ninja",
-	 "title": "Herr der roten Schatten", "enemy_tint": Color(0.25, 0.45, 0.3), "favored": ["assassin", "leaper", "wisp", "archer"],
-	 "attacks": ["blink", "shadow_clones", "fireball", "shuriken", "fan"],
-	 "attacks2": ["pillars", "triple_dash"],
+	{"name": "Waldtempel", "skyline": "pines",
+	 "enemy_tint": Color(0.25, 0.45, 0.3), "favored": ["assassin", "leaper", "wisp", "archer"],
 	 "ground": Color(0.1, 0.14, 0.1), "edge": Color(0.35, 0.5, 0.3), "boss_tint": Color(0.6, 1.0, 0.6),},
-	{"name": "Himmelsriss", "boss": "Nihil", "skyline": "ruins", "kind": "nihil",
-	 "title": "Der Leere Kaiser", "enemy_tint": Color(0.45, 0.3, 0.75), "favored": ["leaper", "wisp", "shaman", "golem", "assassin"],
-	 "attacks": ["blink", "pillars", "beam", "big_bang", "summon", "volley"],
-	 "attacks2": ["skyfall", "tide", "fan", "triple_dash", "pillars"],
+	{"name": "Himmelsriss", "skyline": "ruins",
+	 "enemy_tint": Color(0.45, 0.3, 0.75), "favored": ["leaper", "wisp", "shaman", "golem", "assassin"],
 	 "ground": Color(0.1, 0.08, 0.16), "edge": Color(0.55, 0.4, 0.85), "boss_tint": Color(0.8, 0.6, 1.0),},
 ]
 
@@ -286,10 +295,6 @@ static func boss_title(stage: int) -> String:
 
 static func boss_line(stage: int) -> String:
 	return StoryData.boss_line(stage)
-
-
-static func boss_phase_line(stage: int, phase: int) -> String:
-	return StoryData.boss_phase_line(stage, phase)
 
 
 ## Lines of the chapter card.
