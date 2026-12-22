@@ -93,7 +93,7 @@ const UPGRADES := [
 	{"id": "sword_pressure", "tier": 3, "path": "sword", "kind": "passive", "max": 5,
 	 "name": "Reiatsu-Druck", "desc": "Nahe Gegner nehmen 5 Schaden/Sek.", "stats": {"aura_damage": 5.0}},
 	{"id": "getsuga", "prof": {"sword": 2}, "tier": 1, "path": "sword", "kind": "active", "skill": "getsuga", "max": 1,
-	 "name": "Getsuga Tensho", "desc": "Taste 1: Sichelwelle, durchschlägt Gegner"},
+	 "name": "Getsuga Tensho", "desc": "Taste 1: Sichelwelle, durchschlägt Gegner. Mit ↑ nach oben/schräg. Wächst mit der Meisterung"},
 	{"id": "shunpo", "prof": {"sword": 6}, "tier": 3, "path": "sword", "kind": "modifier", "flag": "shunpo", "max": 1,
 	 "name": "Shunpo", "desc": "Dash: weiter, kürzerer Cooldown, schneidet durch Gegner"},
 
@@ -138,8 +138,8 @@ const UPGRADES := [
 	 "name": "Haki-Aura", "desc": "Taste 5: Druckwelle betäubt, stößt weg, wirft Geschosse zurück. Eigene Meisterung: Radius, Betäubung und Ausschalten Schwacher wachsen endlos"},
 
 	# ---------------- Evolutionen (U, ab Pfad-Stufe 3) ----------------
-	{"id": "evo_bankai", "prof": {"getsuga": 8}, "tier": 4, "path": "sword", "kind": "evolution", "mode": "bankai", "max": 1,
-	 "name": "BANKAI", "desc": "U: Jeder Hieb schießt eine Schwertwelle, Dash schneidet ohne Cooldown, +Reichweite"},
+	{"id": "evo_bankai", "prof": {"sword": 10}, "tier": 4, "path": "sword", "kind": "evolution", "mode": "bankai", "max": 1,
+	 "name": "BANKAI", "desc": "U: Jeder Hieb schießt eine Schwertwelle, Dash schneidet ohne Cooldown, +Reichweite, Getsuga wird schwarz-rot, stärker und größer"},
 	{"id": "evo_ssj", "tier": 4, "path": "energy", "kind": "evolution", "mode": "super_saiyan", "max": 1,
 	 "name": "SUPER-SAIYAJIN", "desc": "U: Skills kosten keine Energie, jeder 3. Treffer feuert einen Ki-Blast, +50 % Schaden"},
 	{"id": "evo_sage", "prof": {"rasengan": 8}, "tier": 4, "path": "technique", "kind": "evolution", "mode": "sage", "max": 1,
@@ -319,6 +319,53 @@ static func kame_thickness(power: float) -> float:
 	return minf(30.0 + 45.0 * sqrt(power), KAME_MAX_THICKNESS)
 
 
+# --- Getsuga Tenshō: mastery level L (never capped) ---
+## The crescent grows with mastery (size up to GETSUGA_MAX_SIZE, range
+## without limit). Stronger forms unlock like the Kamehameha's.
+const GETSUGA_CROSS_LEVEL := 8
+const GETSUGA_FINAL_LEVEL := 16
+const GETSUGA_TIER_NAMES := ["Getsuga Tenshō", "Getsuga Jūjishō", "Saigo no Getsuga"]
+const GETSUGA_TIER_DAMAGE := [1.0, 1.5, 3.0]
+const GETSUGA_TIER_SIZE := [1.0, 1.15, 1.35]
+## Crescent height (px, half) and flight time at mastery 0.
+const GETSUGA_BASE_HALF_HEIGHT := 60.0
+const GETSUGA_BASE_LIFE := 1.1
+const GETSUGA_SPEED := 820.0
+const GETSUGA_MAX_SIZE := 3.0
+## Bankai: the crescent turns black-red and is stronger, bigger, longer.
+const GETSUGA_BANKAI := {"damage": 1.6, "size": 1.4, "range": 1.5}
+
+
+static func getsuga_tier(lvl: int) -> int:
+	if lvl >= GETSUGA_FINAL_LEVEL:
+		return 2
+	if lvl >= GETSUGA_CROSS_LEVEL:
+		return 1
+	return 0
+
+
+## Size multiplier from mastery: +4 % per level (capped so it stays readable).
+static func getsuga_size(lvl: int) -> float:
+	return minf(1.0 + 0.04 * lvl, GETSUGA_MAX_SIZE)
+
+
+## Range multiplier from mastery: +5 % per level, no limit.
+static func getsuga_range(lvl: int) -> float:
+	return 1.0 + 0.05 * lvl
+
+
+## Crescent (glow, edge) colors per tier, and the Bankai black-red.
+static func getsuga_colors(tier: int, bankai: bool) -> Array:
+	if bankai:
+		return [Color(0.85, 0.05, 0.1), Color(0.05, 0.0, 0.03)]
+	match tier:
+		1:
+			return [Color(0.35, 0.95, 1.0), Color(1.0, 1.0, 0.95)]
+		2:
+			return [Color(0.75, 0.8, 1.0), Color(1.0, 1.0, 1.0)]
+	return [Color(0.6, 0.85, 1.0), Color(1, 1, 1)]
+
+
 ## One-line summary of what a discipline's mastery does at level `lvl`.
 static func prof_effect(id: String, lvl: int) -> String:
 	match id:
@@ -340,6 +387,15 @@ static func prof_effect(id: String, lvl: int) -> String:
 						break
 				# The flying unlock stays a surprise (Marcel: no spoilers).
 				t += " · Stufe %d: %s" % [next, "???" if next == FLIGHT_LEVEL else "+1 Luftsprung"]
+			return t
+		"getsuga":
+			var t := "Schnittschaden · Sichel +%d %% · Reichweite +%d %%" % [int(round((getsuga_size(lvl) - 1.0) * 100.0)), int(round((getsuga_range(lvl) - 1.0) * 100.0))]
+			var gt := getsuga_tier(lvl)
+			t += " · " + GETSUGA_TIER_NAMES[gt]
+			if gt == 0:
+				t += " · Stufe %d: Getsuga Jūjishō" % GETSUGA_CROSS_LEVEL
+			elif gt == 1:
+				t += " · Stufe %d: Saigo no Getsuga" % GETSUGA_FINAL_LEVEL
 			return t
 		"kamehameha":
 			var t := "Energieschaden · Laden +%d %% schneller · Verbrauch -%d %%" % [int(round((kame_charge_rate(lvl) - 1.0) * 100.0)), int(round((1.0 - kame_cost_mult(lvl)) * 100.0))]
