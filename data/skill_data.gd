@@ -1,10 +1,12 @@
 class_name SkillData
 ## Everything about the level-up system lives here as plain data:
-## paths, active skills (1-5), upgrade cards, evolutions (U) and fusions.
+## paths, active skills, upgrade cards, evolutions (U) and fusions.
 ## To add a new upgrade, append an entry to UPGRADES. No other code needed
 ## for passives; actives and flags are handled in scripts/player/skills.gd.
 
 ## The four affinities. Colors are used for cards, auras and the HUD.
+const GameInputScript := preload("res://scripts/core/game_input.gd")
+
 const PATHS := {
 	"sword":     {"name": "Pfad des Schwertes", "short": "Schwert",  "color": Color(0.85, 0.2, 0.25), "universe": "Bleach"},
 	"energy":    {"name": "Pfad der Energie",   "short": "Energie",  "color": Color(1.0, 0.8, 0.2),  "universe": "Dragon Ball"},
@@ -60,15 +62,23 @@ const SKILLS := {
 	"haoshoku":     {"name": "Haki-Aura", "cost": 25.0, "cd": 4.0, "damage": 14},
 }
 
-## One button per skill: input action, skill id, short label, path.
-## Keyboard: 1-6. Touch: a button appears once the skill is learned.
+## One button per skill: input action, skill id, path.
+## Keyboard: see GameInput.BINDINGS. Touch: a button appears once the skill is learned.
 const SKILL_BUTTONS := [
-	["skill_1", "getsuga", "1", "sword"],
-	["skill_2", "kamehameha", "2", "energy"],
-	["skill_3", "rasengan", "3", "technique"],
-	["skill_4", "clones", "4", "technique"],
-	["skill_5", "haoshoku", "5", "power"],
+	["skill_1", "getsuga", "sword"],
+	["skill_2", "kamehameha", "energy"],
+	["skill_3", "rasengan", "technique"],
+	["skill_4", "clones", "technique"],
+	["skill_5", "haoshoku", "power"],
 ]
+
+## What the button of a skill action ("skill_1") is called on this device:
+## the key, or the number on the touch button.
+static func key_label(action: String) -> String:
+	if DisplayServer.is_touchscreen_available():
+		return action.trim_prefix("skill_")
+	return OS.get_keycode_string(GameInputScript.BINDINGS[action][0])
+
 
 ## Buttons of the skills that can be aimed up / down and diagonally.
 const AIMED_SKILLS := ["skill_1", "skill_2", "skill_3"]
@@ -194,7 +204,7 @@ const UPGRADES := [
 	{"id": "sword_pressure", "tier": 3, "path": "sword", "kind": "passive", "max": 5,
 	 "name": "Reiatsu-Druck", "desc": "Nahe Gegner nehmen 5 Schaden/Sek.", "stats": {"aura_damage": 5.0}},
 	{"id": "getsuga", "prof": {"sword": 2}, "tier": 1, "path": "sword", "kind": "active", "skill": "getsuga", "max": 1,
-	 "name": "Getsuga Tensho", "desc": "Taste 1: Sichelwelle, durchschlägt Gegner. Mit ↑ / ↓ nach oben, unten, schräg. Wächst mit der Meisterung"},
+	 "name": "Getsuga Tensho", "desc": "Sichelwelle, durchschlägt Gegner. Mit ↑ / ↓ nach oben, unten, schräg. Wächst mit der Meisterung"},
 	{"id": "shunpo", "prof": {"sword": 6}, "tier": 3, "path": "sword", "kind": "modifier", "flag": "shunpo", "max": 1,
 	 "name": "Shunpo", "desc": "Dash: weiter, kürzerer Cooldown, schneidet durch Gegner"},
 
@@ -203,7 +213,7 @@ const UPGRADES := [
 	{"id": "energy_knockback", "tier": 2, "path": "energy", "kind": "passive", "max": 5,
 	 "name": "Wucht", "desc": "+30 % Rückstoß, +5 % Schaden", "stats": {"knockback_mult": 0.3, "damage_mult": 0.05}},
 	{"id": "kamehameha", "tier": 1, "path": "energy", "kind": "active", "skill": "kamehameha", "max": 1,
-	 "name": "Kamehameha", "desc": "Taste 2: Antippen = Ki-Blast, Halten = aufladen, Loslassen = Strahl. Sofort wieder halten = Dauerstrahl, solange Energie da ist"},
+	 "name": "Kamehameha", "desc": "Antippen = Ki-Blast, Halten = aufladen, Loslassen = Strahl. Sofort wieder halten = Dauerstrahl, solange Energie da ist"},
 
 	# ---------------- C. Technik (Naruto) ----------------
 	{"id": "tech_cooldown", "tier": 2, "path": "technique", "kind": "passive", "max": 5,
@@ -215,7 +225,7 @@ const UPGRADES := [
 	{"id": "tech_multihit", "tier": 3, "path": "technique", "kind": "passive", "max": 5,
 	 "name": "Schattenhiebe", "desc": "+20 % Chance auf Extra-Treffer", "stats": {"multi_hit": 0.20}},
 	{"id": "rasengan", "prof": {"fist": 2}, "tier": 1, "path": "technique", "kind": "active", "skill": "rasengan", "max": 1,
-	 "name": "Rasengan", "desc": "Taste 3: Wirbelkugel schiebt Gegner vor sich her und mahlt den vordersten. Mit ↑ / ↓ nach oben, unten, schräg. Eigener Baum (Tab Rasengan)"},
+	 "name": "Rasengan", "desc": "Wirbelkugel schiebt Gegner vor sich her und mahlt den vordersten. Mit ↑ / ↓ nach oben, unten, schräg. Eigener Baum (Tab Rasengan)"},
 
 	# ---------------- D. Kraft & Haki (One Piece) ----------------
 	{"id": "power_hp", "tier": 1, "path": "power", "kind": "passive", "max": 5,
@@ -229,7 +239,7 @@ const UPGRADES := [
 	{"id": "armament", "prof": {"fist": 3}, "tier": 1, "path": "power", "kind": "modifier", "flag": "armament", "max": 1,
 	 "name": "Rüstungshaki", "desc": "3. Kombo-Treffer: doppelter Schaden, bricht Panzer"},
 	{"id": "haoshoku", "prof": {"fist": 4}, "tier": 3, "path": "power", "kind": "active", "skill": "haoshoku", "max": 1,
-	 "name": "Haki-Aura", "desc": "Taste 5: Druckwelle betäubt, stößt weg, wirft Geschosse zurück. Eigene Meisterung: Radius, Betäubung und Ausschalten Schwacher wachsen endlos"},
+	 "name": "Haki-Aura", "desc": "Druckwelle betäubt, stößt weg, wirft Geschosse zurück. Eigene Meisterung: Radius, Betäubung und Ausschalten Schwacher wachsen endlos"},
 
 	# ---------------- Evolutionen (U, ab Pfad-Stufe 3) ----------------
 	{"id": "evo_bankai", "prof": {"sword": 10}, "tier": 4, "path": "sword", "kind": "evolution", "mode": "bankai", "max": 1,
@@ -728,7 +738,7 @@ static func discipline_name(id: String, lvl := 0) -> String:
 ## the more expensive (skill points) and the stronger (FUSION_POWER, bonus
 ## tiers in FUSION_TIERS). Fusion slots use keys 6 / 7 (touch: own buttons).
 const SKILL_FUSION_SLOTS := 2
-const FUSION_BUTTONS := [["skill_6", "6"], ["skill_7", "7"]]
+const FUSION_BUTTONS := ["skill_6", "skill_7"]
 ## Two or more learned evolutions can be fused into one U mode (all
 ## effects). Price per extra evolution: 2 = 10, 3 = 20, 4 = 30 points.
 const EVO_FUSION_PRICE := 10

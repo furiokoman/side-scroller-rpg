@@ -11,25 +11,25 @@ const BINDINGS := {
 	"move_right": [KEY_D, KEY_RIGHT],
 	"jump":       [KEY_SPACE],
 	# Up / down: flying (once unlocked), up also aims skills.
-	"fly_up":     [KEY_W, KEY_UP, KEY_I],
+	"fly_up":     [KEY_W, KEY_UP],
 	"fly_down":   [KEY_S, KEY_DOWN],   # on a platform: drop through it
 	"dash":       [KEY_SHIFT],
 	"attack":     [KEY_J],
-	# One key per skill (see SkillData.SKILL_BUTTONS)
-	"skill_1":    [KEY_1],
-	"skill_2":    [KEY_2],
-	"skill_3":    [KEY_3],
-	"skill_4":    [KEY_4],
-	"skill_5":    [KEY_5],
-	"skill_6":    [KEY_6],         # skill fusion slot 1
-	"skill_7":    [KEY_7],         # skill fusion slot 2
+	# One key per skill (shown via SkillData.key_label)
+	"skill_1":    [KEY_K],
+	"skill_2":    [KEY_L],
+	"skill_3":    [KEY_I],
+	"skill_4":    [KEY_O],
+	"skill_5":    [KEY_P],
+	"skill_6":    [KEY_N],         # skill fusion slot 1
+	"skill_7":    [KEY_M],         # skill fusion slot 2
 	"switch_style": [KEY_Q],       # sword <-> fist
 	"clones_dismiss": [KEY_X],     # all shadow clones vanish
 	"ultimate":   [KEY_U],
 	"skill_tree": [KEY_TAB],
 	"restart":    [KEY_R],
 	"pause":      [KEY_ESCAPE],
-	"mute":       [KEY_M],
+	"mute":       [KEY_T],
 }
 
 
@@ -45,7 +45,7 @@ const KEY_NAMES := {
 ## every action's main key, then the alternatives (A, D, ←, →).
 func key_names(actions: Array) -> Array[String]:
 	var out: Array[String] = []
-	for i in 3:
+	for i in 2:
 		for a: String in actions:
 			if i < BINDINGS[a].size():
 				var code: int = BINDINGS[a][i]

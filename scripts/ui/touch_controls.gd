@@ -148,7 +148,7 @@ static func can_aim_skill() -> bool:
 
 func _fusion_index(action: String) -> int:
 	for i in SkillData.FUSION_BUTTONS.size():
-		if SkillData.FUSION_BUTTONS[i][0] == action:
+		if SkillData.FUSION_BUTTONS[i] == action:
 			return i
 	return -1
 
@@ -156,7 +156,7 @@ func _fusion_index(action: String) -> int:
 func _skill_color(action: String) -> Color:
 	for d: Array in SkillData.SKILL_BUTTONS:
 		if d[0] == action:
-			return SkillData.PATHS[d[3]].color
+			return SkillData.PATHS[d[2]].color
 	return Color.WHITE
 
 
