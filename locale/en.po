@@ -1121,6 +1121,226 @@ msgstr "THE CORE"
 msgid "Ein letzter Rest Erinnerung. Er will nicht gehen!"
 msgstr "One last scrap of memory. It doesn't want to go!"
 
+#: data/ending_data.gd
+msgid "Der Riss schließt sich. Zum ersten Mal seit tausend Jahren ist es still."
+msgstr "The rift closes. For the first time in a thousand years, it is quiet."
+
+#: data/ending_data.gd
+msgid "Dann steht über Aurem ein einzelner Stern."
+msgstr "Then a single star stands above Aurem."
+
+#: data/ending_data.gd
+msgid "Und noch einer."
+msgstr "And then another."
+
+#: data/ending_data.gd
+msgid "Aus den alten Siegelsteinen steigen Lichter auf. Eines für jede Generation."
+msgstr "Lights rise from the old seal stones. One for every generation."
+
+#: data/ending_data.gd
+msgid "Imra. Tavin. Und alle, deren Namen an der Wand standen."
+msgstr "Imra. Tavin. And everyone whose name was on the wall."
+
+#: data/ending_data.gd
+msgid "Niemand muss mehr im Stein wachen."
+msgstr "No one has to keep watch in the stone any more."
+
+#: data/ending_data.gd
+msgid "In Aurem brennen vier Feuer: im Dorf, am Hafen, in der Wüste und im Wald."
+msgstr "Four fires burn in Aurem: in the village, the harbor, the desert and the forest."
+
+#: data/ending_data.gd
+msgid "Vael, Korrag, Sarukh und Ren hüten sie."
+msgstr "Vael, Korrag, Sarukh and Ren tend them."
+
+#: data/ending_data.gd
+msgid "Sie tragen keine Masken mehr."
+msgstr "They no longer wear masks."
+
+#: data/ending_data.gd
+msgid "Am Hang vor dem Tempel sitzt Lihin im Gras und zählt die neuen Sterne."
+msgstr "On the slope by the temple, Lihin sits in the grass and counts the new stars."
+
+#: data/ending_data.gd
+msgid "„Morgen beginnt der Unterricht“, sagt sie. „Diesmal mit der ganzen Wahrheit.“"
+msgstr "“Lessons begin tomorrow,” she says. “This time with the whole truth.”"
+
+#: data/ending_data.gd
+msgid "Die Leere ist nicht tot. Hinter dem Siegel wartet sie, hungrig wie immer."
+msgstr "The Void is not dead. It waits behind the seal, hungry as ever."
+
+#: data/ending_data.gd
+msgid "Aber vor dem Siegel steht jetzt jemand."
+msgstr "But now someone stands before the seal."
+
+#: data/ending_data.gd
+msgid "Die Wacht."
+msgstr "The Watch."
+
+#: data/ending_data.gd
+msgid "Die vier Meister"
+msgstr "The Four Masters"
+
+#: data/ending_data.gd
+msgid "Vael  ·  Schwert"
+msgstr "Vael  ·  Sword"
+
+#: data/ending_data.gd
+msgid "Korrag  ·  Kraft"
+msgstr "Korrag  ·  Power"
+
+#: data/ending_data.gd
+msgid "Sarukh  ·  Energie"
+msgstr "Sarukh  ·  Energy"
+
+#: data/ending_data.gd
+msgid "Ren  ·  Technik"
+msgstr "Ren  ·  Technique"
+
+#: data/ending_data.gd
+msgid "Gegen sie"
+msgstr "Against them"
+
+#: data/ending_data.gd
+msgid "Im Gedenken"
+msgstr "In memory of"
+
+#: data/ending_data.gd
+msgid "Imra, Jahr 412"
+msgstr "Imra, year 412"
+
+#: data/ending_data.gd
+msgid "Tavin, Jahr 980"
+msgstr "Tavin, year 980"
+
+#: data/ending_data.gd
+msgid "und alle Namen an der Wand"
+msgstr "and every name on the wall"
+
+#: data/ending_data.gd
+msgid "Idee und Leitung"
+msgstr "Idea and direction"
+
+#: data/ending_data.gd
+msgid "Programm, Grafik, Musik und Texte"
+msgstr "Code, graphics, music and writing"
+
+#: data/ending_data.gd
+msgid "Entwickelt mit Claude"
+msgstr "Developed with Claude"
+
+#: data/ending_data.gd
+msgid "Engine"
+msgstr "Engine"
+
+#: data/ending_data.gd
+msgid "Godot Engine, MIT-Lizenz"
+msgstr "Godot Engine, MIT License"
+
+#: data/ending_data.gd
+msgid "Aufgenommene Stimme"
+msgstr "Recorded voice"
+
+#: data/ending_data.gd
+msgid "Schriften"
+msgstr "Fonts"
+
+#: data/ending_data.gd
+msgid "Niemand geht allein."
+msgstr "No one goes alone."
+
+#: data/ending_data.gd
+msgid "Danke fürs Spielen!"
+msgstr "Thanks for playing!"
+
+#: scripts/main.gd
+msgid "Nachzulesen im Pausenmenü unter Chronik"
+msgstr "Read it again in the pause menu under Chronicle"
+
+#: scripts/ui/chronicle.gd
+msgid "CHRONIK"
+msgstr "CHRONICLE"
+
+#: scripts/ui/menu_layer.gd
+msgid "Chronik"
+msgstr "Chronicle"
+
+#: scripts/ui/chronicle.gd
+msgid "Noch nicht gefunden"
+msgstr "Not found yet"
+
+#: scripts/ui/chronicle.gd
+msgid "Ende ansehen"
+msgstr "Watch the ending"
+
+#: scripts/ui/ending.gd
+msgid "Überspringen"
+msgstr "Skip"
+
+#: scripts/ui/ending.gd
+msgid "Spielzeit"
+msgstr "Play time"
+
+#: scripts/ui/ending.gd
+msgid "Besiegte Gegner"
+msgstr "Enemies defeated"
+
+#: scripts/ui/ending.gd
+msgid "Besiegte Bosse"
+msgstr "Bosses defeated"
+
+#: scripts/ui/ending.gd
+msgid "Niederlagen"
+msgstr "Defeats"
+
+#: scripts/ui/ending.gd
+msgid "Längste Trefferserie"
+msgstr "Longest hit streak"
+
+#: scripts/ui/ending.gd
+msgid "Level"
+msgstr "Level"
+
+#: scripts/ui/ending.gd
+msgid "Runs"
+msgstr "Runs"
+
+#: scripts/ui/ending.gd
+msgid "Höchste Meisterung"
+msgstr "Highest mastery"
+
+#: scripts/ui/ending.gd
+msgid "%d Std. %d Min."
+msgstr "%d h %d min"
+
+#: scripts/ui/ending.gd
+msgid "%d Min."
+msgstr "%d min"
+
+#: scripts/ui/ending.gd
+msgid "DAS SIEGEL HÄLT"
+msgstr "THE SEAL HOLDS"
+
+#: scripts/ui/ending.gd
+msgid "Die Statistik dieser Wacht"
+msgstr "The record of this Watch"
+
+#: scripts/ui/ending.gd
+msgid "Zeit, Gegner, Bosse, Niederlagen und Serie zählen erst seit dem Update mit dem Ende."
+msgstr "Time, enemies, bosses, defeats and streak only count since the update that added the ending."
+
+#: scripts/ui/ending.gd
+msgid "Die Geschichte ist erzählt. Die Ewige Wacht beginnt."
+msgstr "The story is told. The Eternal Watch begins."
+
+#: scripts/ui/ending.gd
+msgid "Der Gastgeber startet die nächste Stage"
+msgstr "The host starts the next stage"
+
+#: scripts/ui/ending.gd
+msgid "Weiter zur Ewigen Wacht"
+msgstr "On to the Eternal Watch"
+
 #: data/enemy_data.gd
 msgid "Maskenkrieger"
 msgstr "Masked Warrior"

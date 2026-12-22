@@ -1121,6 +1121,226 @@ msgstr "核心"
 msgid "Ein letzter Rest Erinnerung. Er will nicht gehen!"
 msgstr "最后一丝记忆，它不愿离去！"
 
+#: data/ending_data.gd
+msgid "Der Riss schließt sich. Zum ersten Mal seit tausend Jahren ist es still."
+msgstr "裂隙合拢了。千年以来，第一次归于寂静。"
+
+#: data/ending_data.gd
+msgid "Dann steht über Aurem ein einzelner Stern."
+msgstr "随后，奥瑞姆的上空亮起了一颗星。"
+
+#: data/ending_data.gd
+msgid "Und noch einer."
+msgstr "接着，又是一颗。"
+
+#: data/ending_data.gd
+msgid "Aus den alten Siegelsteinen steigen Lichter auf. Eines für jede Generation."
+msgstr "古老的封印石中升起点点光芒，每一代人一盏。"
+
+#: data/ending_data.gd
+msgid "Imra. Tavin. Und alle, deren Namen an der Wand standen."
+msgstr "伊姆拉。塔文。还有墙上留名的每一个人。"
+
+#: data/ending_data.gd
+msgid "Niemand muss mehr im Stein wachen."
+msgstr "再也没有人需要在石中守望。"
+
+#: data/ending_data.gd
+msgid "In Aurem brennen vier Feuer: im Dorf, am Hafen, in der Wüste und im Wald."
+msgstr "奥瑞姆燃着四堆火：在村庄，在港口，在沙漠，在森林。"
+
+#: data/ending_data.gd
+msgid "Vael, Korrag, Sarukh und Ren hüten sie."
+msgstr "维尔、科拉格、萨鲁克和莲守护着它们。"
+
+#: data/ending_data.gd
+msgid "Sie tragen keine Masken mehr."
+msgstr "他们不再戴着面具。"
+
+#: data/ending_data.gd
+msgid "Am Hang vor dem Tempel sitzt Lihin im Gras und zählt die neuen Sterne."
+msgstr "神庙前的山坡上，莉欣坐在草地里，数着新生的星星。"
+
+#: data/ending_data.gd
+msgid "„Morgen beginnt der Unterricht“, sagt sie. „Diesmal mit der ganzen Wahrheit.“"
+msgstr "“明天开始上课。”她说，“这一次，讲全部的真相。”"
+
+#: data/ending_data.gd
+msgid "Die Leere ist nicht tot. Hinter dem Siegel wartet sie, hungrig wie immer."
+msgstr "虚空没有死去。它在封印之后等待，一如既往地饥饿。"
+
+#: data/ending_data.gd
+msgid "Aber vor dem Siegel steht jetzt jemand."
+msgstr "但如今，封印之前站着守护它的人。"
+
+#: data/ending_data.gd
+msgid "Die Wacht."
+msgstr "守望军。"
+
+#: data/ending_data.gd
+msgid "Die vier Meister"
+msgstr "四位大师"
+
+#: data/ending_data.gd
+msgid "Vael  ·  Schwert"
+msgstr "维尔  ·  剑"
+
+#: data/ending_data.gd
+msgid "Korrag  ·  Kraft"
+msgstr "科拉格  ·  力量"
+
+#: data/ending_data.gd
+msgid "Sarukh  ·  Energie"
+msgstr "萨鲁克  ·  能量"
+
+#: data/ending_data.gd
+msgid "Ren  ·  Technik"
+msgstr "莲  ·  技艺"
+
+#: data/ending_data.gd
+msgid "Gegen sie"
+msgstr "他们的敌人"
+
+#: data/ending_data.gd
+msgid "Im Gedenken"
+msgstr "纪念"
+
+#: data/ending_data.gd
+msgid "Imra, Jahr 412"
+msgstr "伊姆拉，412年"
+
+#: data/ending_data.gd
+msgid "Tavin, Jahr 980"
+msgstr "塔文，980年"
+
+#: data/ending_data.gd
+msgid "und alle Namen an der Wand"
+msgstr "以及墙上的每一个名字"
+
+#: data/ending_data.gd
+msgid "Idee und Leitung"
+msgstr "创意与指导"
+
+#: data/ending_data.gd
+msgid "Programm, Grafik, Musik und Texte"
+msgstr "程序、画面、音乐与文本"
+
+#: data/ending_data.gd
+msgid "Entwickelt mit Claude"
+msgstr "与 Claude 共同开发"
+
+#: data/ending_data.gd
+msgid "Engine"
+msgstr "引擎"
+
+#: data/ending_data.gd
+msgid "Godot Engine, MIT-Lizenz"
+msgstr "Godot Engine，MIT 许可证"
+
+#: data/ending_data.gd
+msgid "Aufgenommene Stimme"
+msgstr "录制人声"
+
+#: data/ending_data.gd
+msgid "Schriften"
+msgstr "字体"
+
+#: data/ending_data.gd
+msgid "Niemand geht allein."
+msgstr "没有人独自前行。"
+
+#: data/ending_data.gd
+msgid "Danke fürs Spielen!"
+msgstr "感谢游玩！"
+
+#: scripts/main.gd
+msgid "Nachzulesen im Pausenmenü unter Chronik"
+msgstr "可在暂停菜单的编年史中重读"
+
+#: scripts/ui/chronicle.gd
+msgid "CHRONIK"
+msgstr "编年史"
+
+#: scripts/ui/menu_layer.gd
+msgid "Chronik"
+msgstr "编年史"
+
+#: scripts/ui/chronicle.gd
+msgid "Noch nicht gefunden"
+msgstr "尚未找到"
+
+#: scripts/ui/chronicle.gd
+msgid "Ende ansehen"
+msgstr "观看结局"
+
+#: scripts/ui/ending.gd
+msgid "Überspringen"
+msgstr "跳过"
+
+#: scripts/ui/ending.gd
+msgid "Spielzeit"
+msgstr "游戏时间"
+
+#: scripts/ui/ending.gd
+msgid "Besiegte Gegner"
+msgstr "击败敌人"
+
+#: scripts/ui/ending.gd
+msgid "Besiegte Bosse"
+msgstr "击败首领"
+
+#: scripts/ui/ending.gd
+msgid "Niederlagen"
+msgstr "战败次数"
+
+#: scripts/ui/ending.gd
+msgid "Längste Trefferserie"
+msgstr "最长连击"
+
+#: scripts/ui/ending.gd
+msgid "Level"
+msgstr "等级"
+
+#: scripts/ui/ending.gd
+msgid "Runs"
+msgstr "局数"
+
+#: scripts/ui/ending.gd
+msgid "Höchste Meisterung"
+msgstr "最高熟练度"
+
+#: scripts/ui/ending.gd
+msgid "%d Std. %d Min."
+msgstr "%d小时%d分"
+
+#: scripts/ui/ending.gd
+msgid "%d Min."
+msgstr "%d分钟"
+
+#: scripts/ui/ending.gd
+msgid "DAS SIEGEL HÄLT"
+msgstr "封印稳固"
+
+#: scripts/ui/ending.gd
+msgid "Die Statistik dieser Wacht"
+msgstr "本次守望的统计"
+
+#: scripts/ui/ending.gd
+msgid "Zeit, Gegner, Bosse, Niederlagen und Serie zählen erst seit dem Update mit dem Ende."
+msgstr "时间、敌人、首领、战败和连击从加入结局的更新起计算。"
+
+#: scripts/ui/ending.gd
+msgid "Die Geschichte ist erzählt. Die Ewige Wacht beginnt."
+msgstr "故事已经讲完，永恒守望就此开始。"
+
+#: scripts/ui/ending.gd
+msgid "Der Gastgeber startet die nächste Stage"
+msgstr "由房主开始下一关"
+
+#: scripts/ui/ending.gd
+msgid "Weiter zur Ewigen Wacht"
+msgstr "前往永恒守望"
+
 #: data/enemy_data.gd
 msgid "Maskenkrieger"
 msgstr "面具战士"

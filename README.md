@@ -78,6 +78,7 @@ data/enemy_data.gd         Gegnerwerte, welche Gegner in welcher Stage auftreten
 data/stage_data.gd         Regionen, Titel und Aufbau einer Stage (Map plus Wellen)
 data/boss_data.gd          Die 25 Bosse: Körper, Verhalten, Lebensleisten, Angriffe
 data/story_data.gd         Alle Story-Texte (Kapitelkarten, Wellenzeilen, Erinnerungssplitter)
+data/ending_data.gd        Schlussszenen und Abspann
 data/map_gen.gd            Map-Generator: baut jede Stage aus ihrer Nummer (siehe docs/MAPS.md)
 scenes/                    main, player
 scripts/core/              Autoloads: Settings (Optionen), GameInput (Tasten), Gamepad (Controller), GameFeel (Hitstop, Shake, FX), GameState (Fortschritt, Speichern), Sfx, Music, Net (Koop-Verbindung), Updater, CrashLog (Fehlerberichte)
@@ -104,6 +105,7 @@ scripts/world/             Stage-Geometrie, Wellen-Director (Arena-Lock), Parall
 assets/music/              Soundtrack als OGG-Loops (erzeugt von tools/music/generate_music.py)
 assets/fonts/              Symbol-Schrift (Pfeile, Haken) und chinesische Schrift, weil die Web-Version keine Systemschriften hat (chinesisch: tools/fonts/make_chinese_font.py)
 locale/                    Übersetzungen: Englisch, Spanisch, Portugiesisch (Brasilien), Chinesisch (vereinfacht)
+tools/trailer/             Filmt die Szenen des Steam-Trailers im Spiel und schneidet ihn (make_trailer.py)
 tests/                     Automatischer Test, der das ganze Spiel einmal durchspielt
 .github/workflows/         Test, Web-Export + Deploy auf GitHub Pages, Android-APK
 ```

@@ -93,12 +93,9 @@ func _ready() -> void:
 		_theme = _theme.duplicate()
 		_theme.ground = Color(_theme.ground).darkened(0.45).lerp(Color(0.1, 0.02, 0.16), 0.5)
 		_theme.edge = Color(_theme.edge).lerp(Color(0.75, 0.3, 1.0), 0.65)
-	var shard_i := 0
 	for v: Vector2 in lay.get("shards", []):
 		var shard := SkyShard.new()
 		shard.position = v
-		shard.index = shard_i
-		shard_i += 1
 		add_child(shard)
 	var fire := StoryData.watchfire(GameState.stage)
 	if fire != "":

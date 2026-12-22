@@ -15,6 +15,7 @@ enum GameMode { MENU, PLAYING, SKILL_TREE, BOSS_WARNING, GAME_OVER, VICTORY }
 
 const XpOrb := preload("res://scripts/fx/xp_orb.gd")
 const Coop := preload("res://scripts/net/coop.gd")
+const Ending := preload("res://scripts/ui/ending.gd")
 const Tutorial := preload("res://scripts/ui/tutorial.gd")
 
 ## Co-op: seconds until a fallen player comes back next to the partner.
@@ -28,6 +29,8 @@ var _mode_time := 0.0
 var _mode_before_tree := GameMode.PLAYING
 var _tree_closed_at := 0
 var coop: Node   # scripts/net/coop.gd
+var ending: CanvasLayer   # scripts/ui/ending.gd
+var _ending_due := false   # last boss just fell, the ending is about to open
 var tutorial: CanvasLayer   # scripts/ui/tutorial.gd
 var _pick_stage := 1      # game over: stage the next run starts at
 var _game_over_title := "GAME OVER"
@@ -73,6 +76,11 @@ func _ready() -> void:
 	menu.tutorial_pressed.connect(func() -> void:
 		tutorial.toggle()
 		_set_paused(false))
+	ending = Ending.new()
+	ending.name = "Ending"
+	add_child(ending)
+	ending.finished.connect(_on_ending_finished)
+	menu.ending_requested.connect(func() -> void: ending.open(true))
 	menu.coop_host_pressed.connect(func() -> void: Net.host())
 	menu.coop_leave_pressed.connect(func() -> void:
 		Net.leave()
@@ -136,6 +144,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_mode_time += delta
+	if mode in [GameMode.PLAYING, GameMode.BOSS_WARNING]:
+		GameState.stats.time += delta
 	# Polled (not an event) so the touch "BAUM" button works too. Short guard
 	# so the key that closed the tree doesn't reopen it in the same frame.
 	if Input.is_action_just_pressed("skill_tree") and Time.get_ticks_msec() - _tree_closed_at > 300:
@@ -164,10 +174,17 @@ func _story_intro() -> void:
 	hud.story(StageData.chapter_title(GameState.stage), StageData.story_intro(GameState.stage) + [Lang.t("Lauf nach rechts →")], 9.0)
 
 
-## Erinnerungssplitter from a Leerenkristall: [source, line]. Only the
-## player who took the crystal sees it (crystals are per player).
-func show_memory(m: Array) -> void:
-	hud.story(Lang.t("Erinnerungssplitter") + " · " + Lang.t(m[0]), [Lang.t(m[1])], 7.0)
+## Erinnerungssplitter from a Leerenkristall. Only the player who took the
+## crystal sees it (crystals are per player). Nothing if all are found.
+func show_memory() -> void:
+	var m := GameState.find_memory()
+	if m.is_empty():
+		return
+	var list := StoryData.memory_list(m[0])
+	var lines := [String(list[m[1]][1])]
+	if GameState.memories.size() == 1:
+		lines.append("Nachzulesen im Pausenmenü unter Chronik")
+	hud.story("%s %d / %d  ·  %s" % [Lang.t("Erinnerungssplitter"), m[1] + 1, list.size(), Lang.t(list[m[1]][0])], lines, 7.0)
 
 
 ## Pause menu (Esc / II button). Only while actually playing.
@@ -182,7 +199,7 @@ func _set_paused(on: bool) -> void:
 		menu.open("pause")
 		Sfx.play("pick", 1.0)
 	else:
-		if menu.screen not in ["pause", "controls", "coop", "challenges", "save", "confirm_run", "options"]:
+		if menu.screen not in ["pause", "controls", "coop", "challenges", "chronicle", "save", "confirm_run", "options"]:
 			return
 		menu.close()
 		_freeze_world(false)
@@ -236,10 +253,12 @@ func _on_prof_up(id: String, new_level: int) -> void:
 
 func _on_hit_landed(_target: Node, damage: int, crit: bool) -> void:
 	hud.register_hit(damage, crit)
+	GameState.stats.combo = maxi(GameState.stats.combo, hud.hits())
 
 
 func _on_enemy_killed(e: Enemy) -> void:
 	GameState.kills += 1
+	GameState.stats.kills += 1
 	Sfx.play("enemy_die")
 	player.add_overdrive(player.stats.overdrive_per_kill)
 	player.skills.on_kill()
@@ -297,6 +316,8 @@ func _on_boss_defeated() -> void:
 	var daily := Challenges.finish_daily() if Challenges.daily_running() else {}
 	var results := Challenges.finish_stage()
 	_set_mode(GameMode.VICTORY)
+	GameState.stats.bosses += 1
+	GameState.save_progress()
 	hud.boss = null
 	hud.boss_hint("")
 	_vacuum_orbs()
@@ -312,6 +333,9 @@ func _on_boss_defeated() -> void:
 		_show_daily_won(daily)
 		return
 	_show_challenges(results)
+	if GameState.stage == EndingData.STAGE and not GameState.ending_seen:
+		_start_ending()
+		return
 	var story := StageData.victory_line(GameState.stage)
 	if Demo.is_last_stage(GameState.stage):
 		GameState.finish_demo()
@@ -387,6 +411,33 @@ func _reload() -> void:
 	get_tree().reload_current_scene()
 
 
+## Stage 20 beaten for the first time: a moment to see the boss fall, then
+## the ending instead of the usual "geschafft" screen.
+func _start_ending() -> void:
+	_ending_due = true
+	hud.banner(Lang.t("STAGE %d GESCHAFFT!") % GameState.stage, StageData.victory_line(GameState.stage), 3.0)
+	await get_tree().create_timer(3.0).timeout
+	GameState.ending_seen = true
+	GameState.save_progress()
+	touch.release_all()
+	_release_actions()
+	_freeze_world(true)
+	ending.open()
+	_ending_due = false
+
+
+func _on_ending_finished(replay: bool) -> void:
+	if not replay:
+		_end_choice("next")
+		return
+	ending.close()
+	menu.open("chronicle")   # again: its tap guard starts over
+	if mode == GameMode.BOSS_WARNING or is_instance_valid(hud.boss):
+		Music.play_boss(GameState.stage)
+	else:
+		Music.play_stage(GameState.stage)
+
+
 ## End of the demo: what the full version adds, and on with the demo stages.
 func _show_demo_end() -> void:
 	var buttons := []
@@ -397,6 +448,7 @@ func _show_demo_end() -> void:
 
 
 func _on_player_died() -> void:
+	GameState.stats.deaths += 1
 	if Net.is_coop():
 		_coop_knockout()
 		return
@@ -658,13 +710,15 @@ func _ask_new_run() -> void:
 
 ## Is a menu open, so the controller moves through it instead of playing?
 func pad_menu_open() -> bool:
-	return tree.is_open or menu.screen != "" or mode == GameMode.GAME_OVER or not _daily_end.is_empty()
+	return ending.is_open() or tree.is_open or menu.screen != "" or mode == GameMode.GAME_OVER or not _daily_end.is_empty()
 
 
 ## Menu command from the controller (core/gamepad.gd). true = used here,
 ## false = the button does its normal job in the fight.
 func pad_command(cmd: String) -> bool:
-	if tree.is_open:
+	if ending.is_open():
+		ending.pad_command(cmd)
+	elif tree.is_open:
 		tree.pad_command(cmd)
 	elif menu.screen != "":
 		menu.pad_command(cmd)
@@ -727,8 +781,8 @@ func _end_choice(choice: String) -> void:
 		"daily_again":
 			_start_daily()
 		"next":
-			if Net.is_guest():
-				return   # the host decides when the next stage starts
+			if Net.is_guest() or _ending_due:
+				return   # guests: the host decides when the next stage starts
 			if Demo.is_last_stage(GameState.stage):
 				# Nothing comes after it: pick one of the demo stages again.
 				_set_mode(GameMode.GAME_OVER)

@@ -85,6 +85,12 @@ SSJ
 SSJ2
 SSJ3
 BLUE
+  (Esc)
+© 2014 Godot Engine contributors
+© 2007–2014 Juan Linietsky, Ariel Manzur
+WelvynZPorterSamples, freesound.org (CC0)
+DejaVu Fonts
+Noto Sans SC, SIL Open Font License 1.1
 Meldung: 
 GenericDevice
 Stage %d

@@ -4,6 +4,7 @@ extends CanvasLayer
 ##   pause : Esc or the "II" button (top right); buttons for
 ##           resume, restart and sound on/off; shows the current build.
 ##   controls : opened from the pause menu, lists the keys / touch buttons
+##   chronicle : opened from the pause menu, memories found (chronicle.gd)
 ##   save : take the save to another device as a code (ui/save_transfer.gd)
 ##   confirm_run : the restart key asks before it ends the run
 ##   options : see options_screen.gd, opened from title, pause and controls
@@ -16,6 +17,7 @@ signal restart_pressed
 signal pause_requested
 signal tree_requested
 signal wipe_pressed
+signal ending_requested
 signal quick_restart_pressed
 signal save_replaced
 signal tutorial_pressed
@@ -28,15 +30,17 @@ signal screen_changed(which: String)
 
 const ChallengeScreen := preload("res://scripts/ui/challenge_screen.gd")
 const TouchControls := preload("res://scripts/ui/touch_controls.gd")
+const Chronicle := preload("res://scripts/ui/chronicle.gd")
 const SaveTransfer := preload("res://scripts/ui/save_transfer.gd")
 const OptionsScreen := preload("res://scripts/ui/options_screen.gd")
 
-var screen := "":          # "", "title", "pause", "controls", "coop", "save", "confirm_run", "options", "reports"
+var screen := "":          # "", "title", "pause", "controls", "coop", "chronicle", "save", "confirm_run", "options", "reports"
 	set(value):
 		screen = value
 		screen_changed.emit(value)
 var _challenges := ChallengeScreen.new(self)
 var _challenges_from := "title"
+var _chronicle := Chronicle.new()
 var _coop_from := "title"   # where the coop screen was opened from
 var _save_from := "title"   # where the save screen was opened from
 var _transfer := SaveTransfer.new()
@@ -86,7 +90,7 @@ func open(which: String) -> void:
 	screen = which
 	_t = 0.0
 	_focus = {"title": "start", "pause": "resume", "controls": "controls_back", "challenges": "ch_daily", "coop": "coop_go",
-		"save": "save_copy", "confirm_run": "confirm_no", "reports": "reports_back"}.get(which, "")
+		"save": "save_copy", "confirm_run": "confirm_no", "chronicle": "chronicle_back", "reports": "reports_back"}.get(which, "")
 
 
 ## Options screen; "Zurück" leads to the screen it was opened from.
@@ -182,6 +186,21 @@ func _input(event: InputEvent) -> void:
 			if id != "":
 				get_viewport().set_input_as_handled()
 				_press(id)
+		"chronicle":
+			if event.is_action_pressed("pause"):
+				get_viewport().set_input_as_handled()
+				_press("chronicle_back")
+				return
+			if event.is_action_pressed("move_left") or event.is_action_pressed("move_right"):
+				_chronicle.turn(-1 if event.is_action_pressed("move_left") else 1)
+				Sfx.play("pick", 1.2)
+				return
+			if tap_pos.x >= 0.0 and _t >= 0.2:
+				for id: String in _buttons:
+					if _buttons[id].has_point(tap_pos):
+						get_viewport().set_input_as_handled()
+						_press(id)
+						return
 		"options":
 			options.input(event, tap_pos)
 		"reports":
@@ -273,6 +292,8 @@ func pad_command(cmd: String) -> void:
 					_press("coop_back")
 				"challenges":
 					_press("ch_back")
+				"chronicle":
+					_press("chronicle_back")
 				"save", "confirm_run":
 					_press(_back_button())
 				"reports":
@@ -321,8 +342,13 @@ func _press(id: String) -> void:
 			tree_requested.emit()
 		"controls":
 			open("controls")
-		"controls_back":
+		"controls_back", "chronicle_back":
 			open("pause")
+		"chronicle":
+			_chronicle.opened()
+			open("chronicle")
+		"ending":
+			ending_requested.emit()
 		"save":
 			open("save")
 		"save_back":
@@ -382,6 +408,9 @@ func _press(id: String) -> void:
 				wipe_pressed.emit()
 			else:
 				_wipe_armed = 3.0
+		_:
+			if id.begins_with("act_"):
+				_chronicle.act = int(id.trim_prefix("act_"))
 
 
 func _text(pos: Vector2, text: String, size: int, color: Color, outline := 6) -> void:
@@ -432,6 +461,8 @@ func _on_draw() -> void:
 		_draw_coop(vp)
 	elif screen == "challenges":
 		_challenges.draw(_canvas, vp)
+	elif screen == "chronicle":
+		_chronicle.draw(self, _canvas, vp)
 	elif screen == "save":
 		_transfer.draw(vp)
 	elif screen == "confirm_run":
@@ -578,9 +609,10 @@ func _draw_pause(vp: Vector2) -> void:
 	_button("sound", Rect2(bx0 + (bw + gap) * 3.0, by, bw, 54), "Ton: aus" if Sfx.muted else "Ton: an", Color(0.6, 0.8, 1.0))
 	if with_coop:
 		_button("coop", Rect2(bx0 + (bw + gap) * 4.0, by, bw, 54), Lang.t("Koop") + (" ✓" if Net.is_coop() else ""), Color(0.5, 0.8, 1.0))
-	_button("controls", Rect2(vp.x * 0.5 - 312.0, by + 66.0, 200, 40), "Steuerung", Color(0.85, 0.85, 1.0))
-	_button("challenges", Rect2(vp.x * 0.5 - 100.0, by + 66.0, 200, 40), "Herausforderungen", Color(1.0, 0.85, 0.35))
-	_button("options", Rect2(vp.x * 0.5 + 112.0, by + 66.0, 200, 40), "Optionen", Color(0.85, 0.85, 1.0))
+	_button("controls", Rect2(vp.x * 0.5 - 418.0, by + 66.0, 200, 40), "Steuerung", Color(0.85, 0.85, 1.0))
+	_button("options", Rect2(vp.x * 0.5 - 206.0, by + 66.0, 200, 40), "Optionen", Color(0.85, 0.85, 1.0))
+	_button("challenges", Rect2(vp.x * 0.5 + 6.0, by + 66.0, 200, 40), "Herausforderungen", Color(1.0, 0.85, 0.35))
+	_button("chronicle", Rect2(vp.x * 0.5 + 218.0, by + 66.0, 200, 40), "Chronik", Color(0.7, 0.85, 1.0))
 	# Version (bottom left) so players can compare builds.
 	var ver := Updater.version_text()
 	var vw := ThemeDB.fallback_font.get_string_size(ver, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x

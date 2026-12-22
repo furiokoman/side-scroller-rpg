@@ -54,7 +54,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _demo, _challenges, _daily_stage, _saves, _characters, _error_reports, _options]
+	var units: Array[Callable] = [_fresh_player, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _characters, _error_reports, _options]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -293,6 +293,100 @@ func _menus() -> void:
 		await _frames(8)
 	main.tree.close()
 	await _frames(5)
+
+
+## Erinnerungssplitter: story order, no repeats, nothing from later acts,
+## kept in the save, shown in the Chronik.
+func _memories() -> void:
+	print("SMOKE memories")
+	var story: GDScript = load("res://data/story_data.gd")
+	_gs.reset()
+	_gs.stage = 1
+	var per_act: int = story.memory_list(1).size()
+	for i in per_act:
+		check(_gs.find_memory() == [1, i], "memory %d of act 1 comes in order" % (i + 1))
+	check(_gs.find_memory().is_empty(), "act 1 gives nothing twice and nothing from act 2")
+	_gs.stage = 60
+	var n := 0
+	while not _gs.find_memory().is_empty() and n < 200:
+		n += 1
+	check(n == story.memory_total() - per_act and _gs.memories.size() == story.memory_total(), "every memory can be found")
+	_gs.memories = [100, 101, 102]
+	_gs.stats.kills = 7
+	_gs.stage = 6
+	_gs.best_stage = 7
+	_gs.save_progress()
+	_gs.memories = []
+	_gs.stats.kills = 0
+	_gs.load_progress()
+	check(_gs.memories == [100, 101, 102] and _gs.stats.kills == 7, "memories and statistics are saved")
+	var main := await _load_stage(6)
+	main.show_memory()
+	check(_gs.memories.size() == 4, "a crystal gives the next memory")
+	await _frames(5)
+	main._set_paused(true)
+	main.menu._press("chronicle")
+	await _frames(5)
+	check(main.menu._chronicle.act == 2 and main.menu._buttons.has("act_2") and not main.menu._buttons.has("act_3"), "the Chronik shows the acts reached")
+	check(not main.menu._buttons.has("ending"), "the Chronik doesn't give the ending away")
+	_check_reach(root.get_node("Gamepad"), main.menu._buttons, "chronicle")
+	main.menu._press("act_1")
+	await _frames(3)
+	_gs.best_stage = 21
+	await _frames(3)
+	main.menu._press("ending")
+	check(main.ending.is_open(), "the Chronik replays the ending")
+	await _frames(20)
+	main.ending.pad_command("back")
+	await _frames(20)
+	main.ending.pad_command("back")
+	await _frames(3)
+	check(not main.ending.is_open() and main.menu.screen == "chronicle", "the replay leads back to the Chronik")
+	main.menu._press("chronicle_back")
+	main._set_paused(false)
+	await _frames(3)
+	check(not paused, "the game goes on after the Chronik")
+
+
+## Beating stage 20: scenes, credits, statistics, then stage 21. Only once.
+func _ending() -> void:
+	print("SMOKE ending")
+	_max_out()
+	var main := await _load_stage(20)
+	main._on_boss_defeated()
+	await _frames(150)
+	main._end_choice("next")
+	check(_gs.stage == 20, "nothing skips the ending by accident")
+	if not await _until(func() -> bool: return main.ending.is_open(), 200):
+		check(false, "stage 20 leads to the ending")
+		return
+	check(_gs.ending_seen and paused, "the ending is remembered and stops the game")
+	# Watch all of it without touching anything.
+	var seen := {}
+	if not await _until(func() -> bool:
+			seen[main.ending.page] = true
+			return main.ending.page == "stats", 60 * 150):
+		check(false, "the ending runs to the statistics by itself")
+	check(seen.has("scenes") and seen.has("credits"), "scenes and credits are shown")
+	await _frames(20)
+	# Every line has to fit on the narrowest screen (nothing wraps).
+	for scene: Dictionary in load("res://data/ending_data.gd").SCENES:
+		for line: String in scene.lines:
+			for locale: String in ["de", "en", "es", "pt_BR", "zh_CN"]:
+				var text := String(TranslationServer.get_translation_object(locale).get_message(line)) if locale != "de" else line
+				check(ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x < 1240.0, "fits: " + text)
+	await _key_tap(KEY_J)
+	await _frames(10)
+	check(_gs.stage == 21 and not paused, "the ending leads to stage 21")
+
+
+func _key_tap(code: Key) -> void:
+	for down: bool in [true, false]:
+		var e := InputEventKey.new()
+		e.physical_keycode = code
+		e.pressed = down
+		Input.parse_input_event(e)
+		await _frames(2)
 
 
 ## The free demo (scripts/core/demo.gd): limits, end screen, own save file,
@@ -918,6 +1012,7 @@ func _saves() -> void:
 	check(main.menu._buttons.has("save_use"), "the save screen asks before it replaces the save")
 	main.menu._press("save_use")
 	await _frames(10)
+	_gs.stats.time = 0.0   # the game is running again, so is the play time
 	check(_gs.to_config().encode_to_text() == before and not paused, "the save screen takes over the code")
 	_gs.undo_import()
 	_gs.reset()
@@ -928,6 +1023,7 @@ func _saves() -> void:
 func _boss(stage: int) -> void:
 	print("SMOKE stage %d" % stage)
 	_max_out()
+	_gs.ending_seen = true   # the ending has its own scenario
 	var main := await _load_stage(stage)
 	_godmode = true
 	var director: Node = main.director

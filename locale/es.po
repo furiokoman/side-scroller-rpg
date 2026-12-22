@@ -1121,6 +1121,226 @@ msgstr "EL NÚCLEO"
 msgid "Ein letzter Rest Erinnerung. Er will nicht gehen!"
 msgstr "Un último resto de recuerdo. ¡No quiere irse!"
 
+#: data/ending_data.gd
+msgid "Der Riss schließt sich. Zum ersten Mal seit tausend Jahren ist es still."
+msgstr "La grieta se cierra. Por primera vez en mil años, hay silencio."
+
+#: data/ending_data.gd
+msgid "Dann steht über Aurem ein einzelner Stern."
+msgstr "Entonces aparece una sola estrella sobre Aurem."
+
+#: data/ending_data.gd
+msgid "Und noch einer."
+msgstr "Y luego otra."
+
+#: data/ending_data.gd
+msgid "Aus den alten Siegelsteinen steigen Lichter auf. Eines für jede Generation."
+msgstr "De las viejas piedras del sello se elevan luces. Una por cada generación."
+
+#: data/ending_data.gd
+msgid "Imra. Tavin. Und alle, deren Namen an der Wand standen."
+msgstr "Imra. Tavin. Y todos aquellos cuyos nombres estaban en la pared."
+
+#: data/ending_data.gd
+msgid "Niemand muss mehr im Stein wachen."
+msgstr "Nadie tiene que velar ya dentro de la piedra."
+
+#: data/ending_data.gd
+msgid "In Aurem brennen vier Feuer: im Dorf, am Hafen, in der Wüste und im Wald."
+msgstr "En Aurem arden cuatro fuegos: en la aldea, el puerto, el desierto y el bosque."
+
+#: data/ending_data.gd
+msgid "Vael, Korrag, Sarukh und Ren hüten sie."
+msgstr "Vael, Korrag, Sarukh y Ren los cuidan."
+
+#: data/ending_data.gd
+msgid "Sie tragen keine Masken mehr."
+msgstr "Ya no llevan máscaras."
+
+#: data/ending_data.gd
+msgid "Am Hang vor dem Tempel sitzt Lihin im Gras und zählt die neuen Sterne."
+msgstr "En la ladera ante el templo, Lihin cuenta las nuevas estrellas sentada en la hierba."
+
+#: data/ending_data.gd
+msgid "„Morgen beginnt der Unterricht“, sagt sie. „Diesmal mit der ganzen Wahrheit.“"
+msgstr "“Mañana empiezan las clases”, dice. “Esta vez, con toda la verdad.”"
+
+#: data/ending_data.gd
+msgid "Die Leere ist nicht tot. Hinter dem Siegel wartet sie, hungrig wie immer."
+msgstr "El Vacío no ha muerto. Espera tras el sello, tan hambriento como siempre."
+
+#: data/ending_data.gd
+msgid "Aber vor dem Siegel steht jetzt jemand."
+msgstr "Pero ahora hay alguien ante el sello."
+
+#: data/ending_data.gd
+msgid "Die Wacht."
+msgstr "La Guardia."
+
+#: data/ending_data.gd
+msgid "Die vier Meister"
+msgstr "Los cuatro maestros"
+
+#: data/ending_data.gd
+msgid "Vael  ·  Schwert"
+msgstr "Vael  ·  Espada"
+
+#: data/ending_data.gd
+msgid "Korrag  ·  Kraft"
+msgstr "Korrag  ·  Fuerza"
+
+#: data/ending_data.gd
+msgid "Sarukh  ·  Energie"
+msgstr "Sarukh  ·  Energía"
+
+#: data/ending_data.gd
+msgid "Ren  ·  Technik"
+msgstr "Ren  ·  Técnica"
+
+#: data/ending_data.gd
+msgid "Gegen sie"
+msgstr "Contra ellos"
+
+#: data/ending_data.gd
+msgid "Im Gedenken"
+msgstr "En memoria de"
+
+#: data/ending_data.gd
+msgid "Imra, Jahr 412"
+msgstr "Imra, año 412"
+
+#: data/ending_data.gd
+msgid "Tavin, Jahr 980"
+msgstr "Tavin, año 980"
+
+#: data/ending_data.gd
+msgid "und alle Namen an der Wand"
+msgstr "y todos los nombres de la pared"
+
+#: data/ending_data.gd
+msgid "Idee und Leitung"
+msgstr "Idea y dirección"
+
+#: data/ending_data.gd
+msgid "Programm, Grafik, Musik und Texte"
+msgstr "Código, gráficos, música y textos"
+
+#: data/ending_data.gd
+msgid "Entwickelt mit Claude"
+msgstr "Desarrollado con Claude"
+
+#: data/ending_data.gd
+msgid "Engine"
+msgstr "Motor"
+
+#: data/ending_data.gd
+msgid "Godot Engine, MIT-Lizenz"
+msgstr "Godot Engine, licencia MIT"
+
+#: data/ending_data.gd
+msgid "Aufgenommene Stimme"
+msgstr "Voz grabada"
+
+#: data/ending_data.gd
+msgid "Schriften"
+msgstr "Fuentes"
+
+#: data/ending_data.gd
+msgid "Niemand geht allein."
+msgstr "Nadie va solo."
+
+#: data/ending_data.gd
+msgid "Danke fürs Spielen!"
+msgstr "¡Gracias por jugar!"
+
+#: scripts/main.gd
+msgid "Nachzulesen im Pausenmenü unter Chronik"
+msgstr "Puedes releerlo en el menú de pausa, en Crónica"
+
+#: scripts/ui/chronicle.gd
+msgid "CHRONIK"
+msgstr "CRÓNICA"
+
+#: scripts/ui/menu_layer.gd
+msgid "Chronik"
+msgstr "Crónica"
+
+#: scripts/ui/chronicle.gd
+msgid "Noch nicht gefunden"
+msgstr "Aún sin encontrar"
+
+#: scripts/ui/chronicle.gd
+msgid "Ende ansehen"
+msgstr "Ver el final"
+
+#: scripts/ui/ending.gd
+msgid "Überspringen"
+msgstr "Saltar"
+
+#: scripts/ui/ending.gd
+msgid "Spielzeit"
+msgstr "Tiempo de juego"
+
+#: scripts/ui/ending.gd
+msgid "Besiegte Gegner"
+msgstr "Enemigos derrotados"
+
+#: scripts/ui/ending.gd
+msgid "Besiegte Bosse"
+msgstr "Jefes derrotados"
+
+#: scripts/ui/ending.gd
+msgid "Niederlagen"
+msgstr "Derrotas"
+
+#: scripts/ui/ending.gd
+msgid "Längste Trefferserie"
+msgstr "Racha de golpes más larga"
+
+#: scripts/ui/ending.gd
+msgid "Level"
+msgstr "Nivel"
+
+#: scripts/ui/ending.gd
+msgid "Runs"
+msgstr "Partidas"
+
+#: scripts/ui/ending.gd
+msgid "Höchste Meisterung"
+msgstr "Maestría más alta"
+
+#: scripts/ui/ending.gd
+msgid "%d Std. %d Min."
+msgstr "%d h %d min"
+
+#: scripts/ui/ending.gd
+msgid "%d Min."
+msgstr "%d min"
+
+#: scripts/ui/ending.gd
+msgid "DAS SIEGEL HÄLT"
+msgstr "EL SELLO AGUANTA"
+
+#: scripts/ui/ending.gd
+msgid "Die Statistik dieser Wacht"
+msgstr "Las estadísticas de esta Guardia"
+
+#: scripts/ui/ending.gd
+msgid "Zeit, Gegner, Bosse, Niederlagen und Serie zählen erst seit dem Update mit dem Ende."
+msgstr "Tiempo, enemigos, jefes, derrotas y racha cuentan desde la actualización del final."
+
+#: scripts/ui/ending.gd
+msgid "Die Geschichte ist erzählt. Die Ewige Wacht beginnt."
+msgstr "La historia está contada. Comienza la Guardia Eterna."
+
+#: scripts/ui/ending.gd
+msgid "Der Gastgeber startet die nächste Stage"
+msgstr "El anfitrión inicia la siguiente etapa"
+
+#: scripts/ui/ending.gd
+msgid "Weiter zur Ewigen Wacht"
+msgstr "A la Guardia Eterna"
+
 #: data/enemy_data.gd
 msgid "Maskenkrieger"
 msgstr "Guerrero enmascarado"

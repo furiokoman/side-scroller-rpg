@@ -2,12 +2,9 @@ extends Node2D
 ## Leerenkristall on top of a sky tower: a splinter of the Himmelssiegel.
 ## Touching it gives essence and heals a quarter of your HP. Every player
 ## has their own crystals (in co-op everyone can climb up and take one).
-## It also shows an "Erinnerungssplitter": one line of backstory.
+## It also shows the next "Erinnerungssplitter" the player hasn't found yet.
 
 const RADIUS := 48.0
-
-## Which crystal of the stage this is (picks its memory, StoryData.memory).
-var index := 0
 
 var _t := randf() * TAU
 var _taken := false
@@ -46,7 +43,7 @@ func _collect(player) -> void:
 		main._on_xp_collected(int(round(12.0 * GameState.enemy_mult())))
 	# The daily stage is no part of the story: its crystals hold no memory.
 	if not Challenges.daily_running() and main and main.has_method("show_memory"):
-		main.show_memory(StoryData.memory(GameState.stage, index))
+		main.show_memory()
 
 
 func _draw() -> void:
