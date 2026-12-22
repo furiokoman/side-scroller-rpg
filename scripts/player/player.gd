@@ -40,6 +40,18 @@ const PLAYER_HAIR := [Color(1.0, 0.55, 0.15), Color(0.35, 0.75, 1.0), Color(0.5,
 var _net_target := Vector2.ZERO
 var _net_vel := Vector2.ZERO
 var invulnerable := false
+
+# --- shadow clones (Schattendoppelgänger) ---
+## Where the controls come from: Input for the player, a VirtualInput fed by
+## clone_brain.gd for a clone. Same API (is_action_pressed, get_axis, ...).
+var inp: Object = Input
+## true: this is a shadow clone, a full copy of the player driven by AI.
+var is_clone := false
+var clone_id := 0             # per owner, for co-op sync
+var clone_power := 1.0        # share of the player's max HP and damage
+var clone_owner: Node         # the player who summoned it
+## Clones of this player (managed by skills.gd).
+var clones: Array = []
 ## Set by skills while charging a beam: no walking / attacking.
 var charging := false
 
@@ -85,9 +97,14 @@ var _hitbox_shape := RectangleShape2D.new()
 
 
 func _ready() -> void:
-	add_to_group("remote_player" if puppet else "player")
-	add_to_group("targets")   # what enemies attack (both players in co-op)
-	z_index = 9 if puppet else 10   # in front of enemies and bosses
+	if is_clone:
+		add_to_group("clone_puppets" if puppet else "clones")
+	else:
+		add_to_group("remote_player" if puppet else "player")
+	add_to_group("targets")   # what enemies attack (players, partners, clones)
+	z_index = 8 if is_clone else (9 if puppet else 10)   # in front of enemies and bosses
+	if is_clone:
+		modulate = Color(0.8, 0.86, 1.0, 0.68)   # ghostly, told apart from the original
 	skills = SkillRunner.new()
 	skills.name = "Skills"
 	add_child(skills)
@@ -100,10 +117,20 @@ func _ready() -> void:
 	energy = stats.max_energy
 
 
+## Mastery XP for an action. Clones don't train the player's masteries;
+## their hits train the clone mastery instead (see deal_damage).
+func train(id: String, amount: int) -> void:
+	if not is_clone:
+		GameState.add_prof(id, amount)
+
+
 ## Re-reads the build from GameState (after a level-up card).
 func refresh_stats() -> void:
 	var old_max: float = stats.get("max_hp", 0.0)
 	stats = GameState.compute_stats()
+	if is_clone:
+		stats.max_hp *= clone_power
+		stats.damage_mult *= clone_power
 	if old_max > 0.0 and stats.max_hp > old_max:
 		hp += stats.max_hp - old_max
 	hp = minf(hp, stats.max_hp)
@@ -169,7 +196,10 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 	if puppet:
 		# Host side: an enemy hit the partner. They apply it on their side
 		# (with their own dodge / armor / shield).
-		Net.send({"t": "hurt", "an": net_owner, "a": damage, "kx": knockback.x, "ky": knockback.y})
+		var msg := {"t": "hurt", "an": net_owner, "a": damage, "kx": knockback.x, "ky": knockback.y}
+		if is_clone:
+			msg["cl"] = clone_id
+		Net.send(msg)
 		_iframes = 0.25
 		return true
 	if randf() < stat("dodge"):
@@ -186,11 +216,12 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 	hp -= final_dmg
 	add_overdrive(final_dmg * stats.overdrive_per_damage_taken)
 	damaged.emit(final_dmg)
-	Sfx.play("hurt")
-	GameInput.vibrate(45)
 	GameFeel.damage_number(global_position + Vector2(0, -100), final_dmg, false, Color(1.0, 0.35, 0.35))
-	GameFeel.shake(6.0)
-	GameFeel.hitstop(0.05)
+	if not is_clone:
+		Sfx.play("hurt")
+		GameInput.vibrate(45)
+		GameFeel.shake(6.0)
+		GameFeel.hitstop(0.05)
 	velocity = knockback
 	_attack_queued = false
 	charging = false
@@ -198,6 +229,8 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 		hp = 0.0
 		state = State.DEAD
 		died.emit()
+		if is_clone:
+			vanish()
 		return true
 	state = State.HURT
 	_hurt_time = stats.hurt_stun
@@ -249,6 +282,15 @@ func _physics_process(delta: float) -> void:
 		return
 	if delta <= 0.0:
 		return  # hitstop
+	if is_clone:
+		GameFeel.quiet += 1
+		_tick_self(delta)
+		GameFeel.quiet -= 1
+		return
+	_tick_self(delta)
+
+
+func _tick_self(delta: float) -> void:
 	if stats.has("max_hp"):
 		_lifesteal_pool = minf(_lifesteal_pool + stats.max_hp * LIFESTEAL_PER_SEC * delta, stats.max_hp * LIFESTEAL_PER_SEC)
 
@@ -277,7 +319,7 @@ func _physics_process(delta: float) -> void:
 # ---------------------------------------------------------------------------
 
 func _state_normal(delta: float) -> void:
-	var dir := Input.get_axis("move_left", "move_right")
+	var dir: float = inp.get_axis("move_left", "move_right")
 	if dir != 0.0:
 		facing = signf(dir)   # also while charging: turn to aim
 	if charging:
@@ -289,12 +331,12 @@ func _state_normal(delta: float) -> void:
 		_handle_jump()
 		_handle_flight(delta)
 
-	if Input.is_action_just_pressed("switch_style") and not charging:
+	if inp.is_action_just_pressed("switch_style") and not charging:
 		switch_style()
-	if Input.is_action_just_pressed("dash"):
+	if inp.is_action_just_pressed("dash"):
 		charging = false
-		_try_dash(Input.get_axis("move_left", "move_right"))
-	elif Input.is_action_just_pressed("attack") and not charging:
+		_try_dash(inp.get_axis("move_left", "move_right"))
+	elif inp.is_action_just_pressed("attack") and not charging:
 		_start_attack(0 if _since_attack > C.combo_reset else _combo_index)
 
 
@@ -348,20 +390,20 @@ func _state_attack(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, M.ground_friction * 1.4 * delta)
 	_apply_gravity(delta, C.air_gravity_scale)
 
-	if Input.is_action_just_pressed("attack"):
+	if inp.is_action_just_pressed("attack"):
 		_attack_queued = true
 
 	if t >= active_start and t <= active_end:
 		_check_hits(move)
 
 	# Dash can cancel the recovery of any swing.
-	if t > active_end and Input.is_action_just_pressed("dash"):
-		_try_dash(Input.get_axis("move_left", "move_right"))
+	if t > active_end and inp.is_action_just_pressed("dash"):
+		_try_dash(inp.get_axis("move_left", "move_right"))
 		return
 
 	# Chain into the next hit as soon as the active part is over.
 	if t > active_end and _attack_queued and _combo_index < _combo().size() - 1:
-		var dir := Input.get_axis("move_left", "move_right")
+		var dir: float = inp.get_axis("move_left", "move_right")
 		if dir != 0.0:
 			facing = signf(dir)
 		_start_attack(_combo_index + 1)
@@ -397,7 +439,7 @@ func _tick_timers(delta: float) -> void:
 	_anim += delta
 	if not (skills and skills.beam_on):   # no regen while the Kamehameha burns
 		add_energy(stats.energy_regen * stat("energy_regen_mult") * delta)
-	if Input.is_action_just_pressed("jump"):
+	if inp.is_action_just_pressed("jump"):
 		_jump_buffer = M.jump_buffer
 	if is_on_floor():
 		_coyote = M.coyote_time
@@ -436,13 +478,13 @@ func _handle_jump() -> void:
 	if _jump_buffer > 0.0:
 		if _coyote > 0.0:
 			_do_jump(1.0)
-			GameState.add_prof("flight", SkillData.FLIGHT_XP_JUMP)
+			train("flight", SkillData.FLIGHT_XP_JUMP)
 		elif _air_jumps_left > 0:
 			_air_jumps_left -= 1
 			_do_jump(0.9)
-			GameState.add_prof("flight", SkillData.FLIGHT_XP_AIR_JUMP)
+			train("flight", SkillData.FLIGHT_XP_AIR_JUMP)
 	# Releasing jump early = shorter jump.
-	if Input.is_action_just_released("jump") and velocity.y < 0.0:
+	if inp.is_action_just_released("jump") and velocity.y < 0.0:
 		velocity.y *= M.jump_cut
 
 
@@ -459,7 +501,7 @@ func _handle_flight(delta: float) -> void:
 	if lvl < SkillData.FLIGHT_LEVEL:
 		flying = false
 		return
-	var v_axis := Input.get_axis("fly_up", "fly_down")
+	var v_axis: float = inp.get_axis("fly_up", "fly_down")
 	# Up starts flying (also from the ground); landing ends it. While flying
 	# without input you hover in place.
 	if v_axis < 0.0:
@@ -477,7 +519,7 @@ func _handle_flight(delta: float) -> void:
 	_flight_xp += delta
 	if _flight_xp >= 1.5:
 		_flight_xp = 0.0
-		GameState.add_prof("flight", 1)
+		train("flight", 1)
 
 
 func _do_jump(strength: float) -> void:
@@ -593,7 +635,7 @@ func _check_hits(move: Dictionary) -> void:
 		var dmg: int = deal_damage(target, base_dmg, Vector2(kb.x * facing, kb.y), "melee", finisher, "blunt" if is_fist() else "cut")
 		if dmg <= 0:
 			continue
-		GameState.add_prof(GameState.style, SkillData.PROF_XP_HIT)
+		train(GameState.style, SkillData.PROF_XP_HIT)
 		skills.on_melee_hit(target, finisher)
 		# Game feel: freeze, shake, spark.
 		GameFeel.hitstop(float(move.hitstop))
@@ -608,6 +650,21 @@ func _check_hits(move: Dictionary) -> void:
 ## elements "fire" / "lightning" / "water", or "" (untyped);
 ## enemies resist or are weak to each type (EnemyData.DAMAGE_TYPES).
 func deal_damage(target: Node, base: float, knockback: Vector2, source := "melee", finisher := false, kind := "") -> int:
+	if not is_clone:
+		return _deal_damage(target, base, knockback, source, finisher, kind)
+	# Clones: quiet (no freeze / shake per hit), and every hit trains the
+	# clone mastery.
+	GameFeel.quiet += 1
+	var n := _deal_damage(target, base, knockback, source, finisher, kind)
+	GameFeel.quiet -= 1
+	# The squad shares one hit's worth of XP, so eight clones don't train
+	# eight times as fast as one.
+	if n > 0 and is_instance_valid(clone_owner) and randf() < 1.0 / maxf(1.0, clone_owner.clones.size()):
+		GameState.add_prof("clones", SkillData.CLONE_XP_HIT)
+	return n
+
+
+func _deal_damage(target: Node, base: float, knockback: Vector2, source := "melee", finisher := false, kind := "") -> int:
 	if not is_instance_valid(target) or not target.has_method("take_hit"):
 		return 0
 	if "ai" in target and target.ai == target.AI.DEAD:
@@ -621,9 +678,6 @@ func deal_damage(target: Node, base: float, knockback: Vector2, source := "melee
 	if finisher and GameState.has_flag("armament"):
 		dmg *= 2.0
 		armor_break = true
-	# Haki clones fusion: bonus damage on stunned enemies.
-	if GameState.has_flag("haki_clones") and "stunned" in target and target.stunned > 0.0:
-		dmg *= 1.5
 	var kb := knockback * stat("knockback_mult") * (1.3 if crit else 1.0)
 	var type_mult := 1.0
 	if kind != "" and target.has_method("damage_type_mult"):
@@ -733,7 +787,12 @@ func _player_hair(id: int) -> Color:
 
 
 func _draw() -> void:
-	if puppet:
+	if is_clone:
+		# Small HP bar over every clone (yours and the partner's).
+		var cw := 32.0 * clampf(hp / maxf(1.0, float(stats.get("max_hp", 100.0))), 0.0, 1.0)
+		draw_rect(Rect2(-16, -104, 32, 3), Color(0, 0, 0, 0.5))
+		draw_rect(Rect2(-16, -104, cw, 3), Color(0.85, 0.9, 1.0))
+	elif puppet:
 		# Name tag over the partner.
 		var font := ThemeDB.fallback_font
 		var tag := "Spieler %d  %s" % [net_owner, puppet_name]
@@ -991,6 +1050,14 @@ func _draw_fists(f: float, lean: float, modes: Array) -> void:
 
 ## Snapshot of this (local) player for the partner.
 func net_state() -> Dictionary:
+	var d := _net_state()
+	if is_clone:
+		d["t"] = "pc"
+		d["cl"] = clone_id
+	return d
+
+
+func _net_state() -> Dictionary:
 	return {
 		"t": "p", "x": roundf(global_position.x), "y": roundf(global_position.y),
 		"vx": roundf(velocity.x), "vy": roundf(velocity.y), "f": facing, "s": int(state),
@@ -1059,3 +1126,21 @@ func _puppet_tick(delta: float) -> void:
 	if state == State.DASH and fmod(_anim, D.afterimage_every * 2.0) < delta:
 		_spawn_afterimage()
 	queue_redraw()
+
+
+# ---------------------------------------------------------------------------
+# Shadow clones
+# ---------------------------------------------------------------------------
+
+## A clone goes up in smoke (killed, dismissed, or its player fell).
+func vanish() -> void:
+	if is_queued_for_deletion():
+		return
+	GameFeel.hit_spark(global_position + Vector2(0, -44), 0.0, Color(1, 1, 1, 0.8), 1.6)
+	if not puppet:
+		Sfx.play("dash", 1.6)
+		if Net.is_coop():
+			Net.send({"t": "pcx", "cl": clone_id})
+		if is_instance_valid(clone_owner):
+			clone_owner.clones.erase(self)
+	queue_free()

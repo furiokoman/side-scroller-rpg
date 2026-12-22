@@ -25,6 +25,8 @@ const RIGHT_BUTTONS := [
 	# Top right, next to the pause button (positive y = from the top).
 	["skill_tree", "BAUM", 26.0, Color(1.0, 0.85, 0.35), Vector2(-104, 36)],
 	["switch_style", "STIL", 26.0, Color(1.0, 0.6, 0.35), Vector2(-166, 36)],
+	# Only while shadow clones are out: all of them vanish.
+	["clones_dismiss", "AUF", 24.0, Color(0.9, 0.9, 1.0), Vector2(-228, 36)],
 ]
 const LEFT_BUTTONS := [
 	["move_left", "<", 54.0, Color.WHITE, Vector2(76, -80)],
@@ -102,6 +104,10 @@ func _process(_delta: float) -> void:
 		var a: String = b.action
 		if a == "ultimate":
 			b.set_state(SkillData.evo_name(GameState.evolution), player.overdrive / 100.0, player.overdrive >= 100.0 and sk.mode == "")
+		elif a == "clones_dismiss":
+			b.visible = not player.clones.is_empty()
+			if b.visible:
+				b.set_state("%d Klone" % player.clones.size(), 1.0, false)
 		elif a == "switch_style":
 			b.set_state("Faust" if GameState.style == "fist" else "Schwert", 1.0, false)
 		elif _fusion_index(a) >= 0:

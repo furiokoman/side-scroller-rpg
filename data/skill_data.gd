@@ -31,7 +31,6 @@ const BASE_STATS := {
 	"lifesteal": 0.0,
 	"stun_chance": 0.0,
 	"magnet": 130.0,            # XP orb pickup radius
-	"clone_count": 2,
 	# Rasengan tree (path "rasengan")
 	"rasengan_damage": 1.0,     # damage multiplier of the ball
 	"rasengan_tick": 0.0,       # 0.3 = ticks 30 % faster
@@ -53,7 +52,8 @@ const SKILLS := {
 	# it) and grinds it: `damage` every tick. explode_damage = end explosion,
 	# unlocked by mastery (RAS_EXPLODE_LEVEL). See rasengan_ball.gd.
 	"rasengan":     {"name": "Rasengan", "cost": 20.0, "cd": 0.9, "damage": 6, "explode_damage": 30},
-	"clones":       {"name": "Schattendoppelgänger", "cost": 30.0, "cd": 6.0, "damage": 7, "duration": 7.0},
+	# Clones are full copies of the player, see the CLONE_* rules below.
+	"clones":       {"name": "Schattendoppelgänger", "cost": 30.0, "cd": 6.0},
 	# Haki-Aura (Aura-Schub + Königshaki in one): grows with its own mastery,
 	# see haki_radius / haki_stun / haki_execute below.
 	"haoshoku":     {"name": "Haki-Aura", "cost": 25.0, "cd": 4.0, "damage": 14},
@@ -207,7 +207,7 @@ const UPGRADES := [
 	{"id": "tech_multihit", "tier": 3, "path": "technique", "kind": "passive", "max": 5,
 	 "name": "Schattenhiebe", "desc": "+20 % Chance auf Extra-Treffer", "stats": {"multi_hit": 0.20}},
 	{"id": "clones", "prof": {"energy_mastery": 4}, "tier": 3, "path": "technique", "kind": "active", "skill": "clones", "max": 1,
-	 "name": "Schattendoppelgänger", "desc": "Taste 4: 2 Klone kämpfen kurz mit"},
+	 "name": "Schattendoppelgänger", "desc": "Taste 4: Klone kämpfen mit, bis sie fallen oder du sie auflöst (X). Eigene Meisterung: mehr Klone, mehr Können, klüger, am Ende exakte Kopien"},
 	{"id": "rasengan", "prof": {"fist": 2}, "tier": 1, "path": "technique", "kind": "active", "skill": "rasengan", "max": 1,
 	 "name": "Rasengan", "desc": "Taste 3: Wirbelkugel schiebt Gegner vor sich her und mahlt den vordersten. Mit ↑ nach oben/schräg. Eigener Baum (Tab Rasengan)"},
 
@@ -231,7 +231,7 @@ const UPGRADES := [
 	{"id": "evo_ssj", "tier": 4, "path": "energy", "kind": "evolution", "mode": "super_saiyan", "max": 1,
 	 "name": "SUPER-SAIYAJIN", "desc": "U: Skills kosten keine Energie, jeder 3. Treffer feuert einen Ki-Blast, +50 % Schaden"},
 	{"id": "evo_sage", "prof": {"energy_mastery": 8}, "tier": 4, "path": "technique", "kind": "evolution", "mode": "sage", "max": 1,
-	 "name": "SAGE-MODUS", "desc": "U: Dauerklon, Naturenergie verlangsamt Gegner in der Nähe, heilt dich, +25 % Krit"},
+	 "name": "SAGE-MODUS", "desc": "U: Naturenergie verlangsamt Gegner in der Nähe, heilt dich, +25 % Krit"},
 	{"id": "evo_gear", "prof": {"fist": 10}, "tier": 4, "path": "power", "kind": "evolution", "mode": "gear", "max": 1,
 	 "name": "GEAR-MODUS", "desc": "U: 60 HP-Schild (lädt nach), Kombo-Finisher erzeugen Schockwellen, Dreifachsprung"},
 
@@ -240,9 +240,6 @@ const UPGRADES := [
 	{"id": "fusion_gk", "tier": 5, "path": "fusion", "kind": "fusion", "flag": "ki_blade", "max": 1,
 	 "requires": {"sword": FUSION_POINTS, "energy": FUSION_POINTS}, "paths": ["sword", "energy"],
 	 "name": "Ki-Klinge", "desc": "Ki fließt in die Klinge: Schwert +50 % Reichweite"},
-	{"id": "fusion_hd", "tier": 5, "path": "fusion", "kind": "fusion", "flag": "haki_clones", "max": 1,
-	 "requires": {"technique": FUSION_POINTS, "power": FUSION_POINTS}, "paths": ["technique", "power"],
-	 "name": "Haki-Doppelgänger", "desc": "Klone: Treffer betäuben, +50 % Schaden auf Betäubte"},
 	{"id": "fusion_sr", "tier": 5, "path": "fusion", "kind": "fusion", "flag": "shunpo_rasengan", "max": 1,
 	 "requires": {"sword": FUSION_POINTS, "technique": FUSION_POINTS}, "paths": ["sword", "technique"],
 	 "name": "Shunpo-Sprengung", "desc": "Dash endet mit einer Explosion"},
@@ -278,7 +275,7 @@ const UPGRADES := [
 ## also has its own gameplay effect (skills.gd: _tick_mode / on_* hooks):
 ##   bankai       : every swing fires a sword wave, dash has no cooldown and cuts
 ##   super_saiyan : skills cost no energy, every 3rd hit fires a ki blast
-##   sage         : permanent clone, enemies nearby are slowed, HP regeneration
+##   sage         : enemies nearby are slowed, HP regeneration
 ##   gear         : rechargeable shield, combo finishers send shockwaves, +1 air jump
 ## Two evolutions can be fused (FUSION tab): both effects at once.
 const MODES := {
@@ -479,12 +476,90 @@ static func getsuga_colors(tier: int, bankai: bool) -> Array:
 
 
 ## One-line summary of what a discipline's mastery does at level `lvl`.
+# --- Schattendoppelgänger: everything grows with the clone mastery L ---
+## Clones are real copies of the player (player.tscn driven by clone_brain.gd)
+## with the player's build and masteries. Mastery decides how many come, how
+## strong they are, what they can do and how clever they fight. At
+## CLONE_COPY_LEVEL they are exact copies (100 % HP and damage, everything).
+const CLONE_COPY_LEVEL := 20
+## Hard cap on clones at once (each one is a full fighter; phones).
+const CLONE_MAX := 8
+## Clone mastery XP per clone hit, shared by the squad (plus PROF_XP_SKILL
+## per summon): the squad trains about as fast as one fighter.
+const CLONE_XP_HIT := 1
+## What clones can do, by mastery level (level, key, text for the menu).
+const CLONE_ABILITIES := [
+	[0, "basic", "laufen, einzelne Hiebe"],
+	[2, "jump", "springen, Doppelsprung"],
+	[4, "combo", "volle Kombo"],
+	[6, "dash", "ausweichen (Dash)"],
+	[8, "skill1", "1 Skill"],
+	[10, "skill2", "2 Skills"],
+	[12, "skill3", "3 Skills"],
+	[14, "skills", "alle Skills"],
+	[16, "fusion", "Fusionskerne, Fliegen"],
+	[20, "evolution", "Evolution (U): exakte Kopie"],
+]
+
+
+## One clone at level 0, one more every two levels.
+static func clone_count(lvl: int) -> int:
+	return mini(1 + lvl / 2, CLONE_MAX)
+
+
+## Share of the player's max HP and damage: 25 % -> 100 % at CLONE_COPY_LEVEL.
+static func clone_power(lvl: int) -> float:
+	return clampf(0.25 + 0.75 * float(lvl) / CLONE_COPY_LEVEL, 0.25, 1.0)
+
+
+## 0 = dumb, 1 = as smart as they get (reaction, dodging, target choice).
+static func clone_smarts(lvl: int) -> float:
+	return clampf(float(lvl) / CLONE_COPY_LEVEL, 0.0, 1.0)
+
+
+static func clone_can(lvl: int, ability: String) -> bool:
+	for a: Array in CLONE_ABILITIES:
+		if a[1] == ability:
+			return lvl >= int(a[0])
+	return false
+
+
+## How many of the player's skills a clone may use (in key order).
+static func clone_skill_slots(lvl: int) -> int:
+	if lvl >= 14:
+		return 99
+	if lvl >= 8:
+		return 1 + (lvl - 8) / 2
+	return 0
+
+
+static func _clone_ability_now(lvl: int) -> String:
+	var txt := ""
+	for a: Array in CLONE_ABILITIES:
+		if lvl >= int(a[0]):
+			txt = a[2]
+	return txt
+
+
+static func _clone_next(lvl: int) -> String:
+	for a: Array in CLONE_ABILITIES:
+		if lvl < int(a[0]):
+			return "Stufe %d: %s" % [int(a[0]), a[2]]
+	return ""
+
+
 static func prof_effect(id: String, lvl: int) -> String:
 	match id:
 		"fist":
 			return "Schlagschaden · Reichweite +%d %%" % int(round((fist_reach(lvl) - 1.0) * 100.0))
 		"sword":
 			return "Schnittschaden (Blutung)"
+		"clones":
+			var t := "%d Klon%s · %d %% Leben/Schaden · %s" % [clone_count(lvl), "" if clone_count(lvl) == 1 else "e", int(round(clone_power(lvl) * 100.0)), _clone_ability_now(lvl)]
+			var nxt := _clone_next(lvl)
+			if nxt != "":
+				t += " · " + nxt
+			return t
 		"haoshoku":
 			return "Radius %d · Betäubung %.1f s · Schwache x%.1f · schaltet aus bis %d %% HP" % [int(haki_radius(lvl)), haki_stun(lvl, false), haki_weak_mult(lvl), int(haki_execute(lvl, false) * 100.0)]
 		"flight":
