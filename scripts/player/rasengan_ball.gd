@@ -1,5 +1,5 @@
 extends Node2D
-## Rasengan: a spinning ball that does NOT go through enemies.
+## Mahlstrom: a spinning whirl with a dark eye that does NOT go through enemies.
 ##
 ## The first enemy it touches is pushed back and ground down: it takes
 ## `damage` every `tick`. Enemies standing behind it are pushed along
@@ -9,7 +9,7 @@ extends Node2D
 ## The flight ends after `range_px` of travel (or a time limit when stuck).
 ## explode_damage > 0 (mastery): explosion at the end.
 ##
-## Elements (Rasengan tree, SkillData.RAS_ELEMENTS) change color, damage
+## Elements (Mahlstrom tree, SkillData.RAS_ELEMENTS) change color, damage
 ## type and add effects. player == null: drawn only (partner's screen).
 
 var player                  # owner (deal_damage, skills.explode); null = visual only
@@ -274,20 +274,23 @@ func _draw() -> void:
 	var c := _color
 	var spin := _t * (30.0 if _grind <= 0.0 else 42.0)
 	var fade := clampf((_max_time() - _t) / 0.15, 0.0, 1.0)
-	# Outer glow and body
-	draw_circle(Vector2.ZERO, r * 1.25, Color(c, 0.18 * fade))
-	draw_circle(Vector2.ZERO, r, Color(c, 0.3 * fade))
-	draw_circle(Vector2.ZERO, r * 0.72, Color(c, 0.7 * fade))
-	# Spiral streaks
-	for i in 5:
-		var a := spin + i * TAU / 5.0
-		draw_arc(Vector2.ZERO, r * 0.55, a, a + 1.3, 10, Color(1, 1, 1, 0.85 * fade), maxf(2.0, r * 0.1))
-		# With several elements every streak shows one element's color.
-		var sc := c.lightened(0.5)
+	# A whirl seen from above: long arms winding out of a dark eye.
+	draw_circle(Vector2.ZERO, r * 1.2, Color(c, 0.14 * fade))
+	draw_circle(Vector2.ZERO, r * 0.95, Color(c.darkened(0.55), 0.75 * fade))
+	const ARMS := 5
+	for i in ARMS:
+		# With several elements every arm shows one element's color.
+		var sc := c.lightened(0.15 if i % 2 == 0 else 0.5)
 		if elements.size() >= 2:
 			sc = SkillData.RAS_ELEMENTS[elements[i % elements.size()]].color
-		draw_arc(Vector2.ZERO, r * 0.85, -a * 0.8, -a * 0.8 + 0.9, 10, Color(sc, 0.8 * fade), maxf(1.5, r * (0.07 if elements.size() < 2 else 0.12)))
-	draw_circle(Vector2.ZERO, r * 0.25, Color(1, 1, 1, fade))
+		var pts := PackedVector2Array()
+		for k in 9:
+			var q := k / 8.0
+			pts.append(Vector2.from_angle(spin * 0.5 + i * TAU / ARMS - q * 2.3) * r * lerpf(0.28, 1.22, q))
+		draw_polyline(pts.slice(4), Color(sc, 0.55 * fade), maxf(2.0, r * 0.1))
+		draw_polyline(pts.slice(0, 6), Color(sc, 0.95 * fade), maxf(3.0, r * 0.2))
+	draw_arc(Vector2.ZERO, r * 0.32, 0, TAU, 20, Color(c.lightened(0.7), fade), maxf(2.0, r * 0.08))
+	draw_circle(Vector2.ZERO, r * 0.28, Color(0.02, 0.07, 0.1, fade))
 	for el: String in elements:
 		_draw_element(el, r, spin, fade)
 	# Grinding: sparks flying off the front
@@ -302,13 +305,10 @@ func _draw_element(el: String, r: float, spin: float, fade: float) -> void:
 	var ec: Color = SkillData.RAS_ELEMENTS[el].color
 	match el:
 		"wind":
-			# Four curved blades around the ball (a little shuriken).
+			# Loose gusts drawn past the ball.
 			for i in 4:
-				var a := spin * 1.4 + i * TAU / 4.0
-				var p0 := Vector2(cos(a), sin(a)) * r * 1.05
-				var p1 := Vector2(cos(a + 0.5), sin(a + 0.5)) * r * 1.6
-				var p2 := Vector2(cos(a + 0.25), sin(a + 0.25)) * r * 1.1
-				draw_colored_polygon(PackedVector2Array([p0, p1, p2]), Color(ec, 0.75 * fade))
+				var a := spin * 0.35 + i * TAU / 4.0
+				draw_arc(Vector2.ZERO, r * (1.3 + 0.12 * i), a, a + 0.9, 8, Color(ec, 0.75 * fade), maxf(2.0, r * 0.07))
 		"fire":
 			# Flickering flame tongues trailing behind.
 			for i in 6:

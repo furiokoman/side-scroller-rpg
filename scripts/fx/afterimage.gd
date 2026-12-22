@@ -1,5 +1,5 @@
 extends Node2D
-## Dash afterimage ("Shunpo shadow"): a fading silhouette of the player.
+## Dash afterimage ("Rissschritt shadow"): a fading silhouette of the player.
 
 const LIFETIME := 0.25
 

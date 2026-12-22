@@ -1,5 +1,5 @@
 extends Node
-## The mind of a shadow clone (Schattendoppelgänger).
+## The mind of a shadow clone (Schattenwacht).
 ##
 ## A clone is a full copy of the player (player.tscn with is_clone = true).
 ## Instead of the keyboard it reads a VirtualInput, and this brain decides
@@ -51,7 +51,7 @@ var _fly := 0.0              # -1 up / 0 / 1 down
 var _aim_v := 0.0            # -1 / 1: hold fly_up / fly_down to aim a skill
 var _taps: Array = []        # actions pressed for one frame
 var _holds := {}             # action -> seconds left to hold it
-var _charge_left := -1.0     # Kamehameha: hold the key this much longer
+var _charge_left := -1.0     # Sonnenlanze: hold the key this much longer
 var _charge_action := ""
 var _stuck_t := 0.0
 var _last_x := 0.0
@@ -158,7 +158,7 @@ func _decide(owner_p) -> void:
 		_aim_v = 0.0
 	if _charge_left >= 0.0:
 		_face(target)
-		return   # busy charging a Kamehameha
+		return   # busy charging a Sonnenlanze
 	if not clone.is_alive():
 		_move = 0.0
 		return

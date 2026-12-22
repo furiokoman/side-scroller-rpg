@@ -5,7 +5,7 @@ extends "res://scripts/player/skills_kamehameha.gd"
 ## SkillData.SKILLS. Every skill use trains its mastery, which raises its
 ## damage.
 ##
-## This file reads the buttons and holds Getsuga, Rasengan, Haki-Aura, the
+## This file reads the buttons and holds Leerenschnitt, Mahlstrom, Wille der Wacht, the
 ## shadow clones and the fusion cores. It is the top of four layers, see
 ## skills_base.gd for the map.
 
@@ -37,7 +37,7 @@ func _tick(delta: float) -> void:
 
 	var can_act: bool = (player.state == player.State.NORMAL or player.state == player.State.ATTACK) \
 		and not powering_up()
-	# Beam charging (Kamehameha): no time limit,
+	# Beam charging (Sonnenlanze): no time limit,
 	# release the button to fire. Getting hit (player.charging cleared,
 	# HURT state) breaks the charge without firing.
 	if beam_on:
@@ -78,7 +78,7 @@ func _tick(delta: float) -> void:
 					break
 			if skill == "kamehameha":
 				if not _can_afford_beam():
-					# Not enough energy for a beam: tap fires a ki blast right away.
+					# Not enough energy for a beam: tap fires a light bolt right away.
 					_ki_blast()
 					break
 				charge_t = 0.0
@@ -177,7 +177,7 @@ func _fire(id: String, mult: float) -> void:
 			var a := read_aim()
 			var o: Vector2 = player.global_position + Vector2(0, -48.0) + aim_dir(f, a) * 30.0
 			var homing := GameState.has_perk("kamehameha", "homing")
-			# Ki-Salve: two weaker blasts fan out beside the main one.
+			# Pfeilsalve: two weaker blasts fan out beside the main one.
 			for spread: float in ([0.0, 0.14, -0.14] if GameState.has_perk("kamehameha", "salvo") else [0.0]):
 				var p := _projectile("ki", o, aim_dir(f, a + spread) * 1000.0, s.damage * mult * (1.0 if spread == 0.0 else 0.5), false, 0.9)
 				p.homing = homing
@@ -187,9 +187,9 @@ func _fire(id: String, mult: float) -> void:
 			_haoshoku()
 
 
-## Getsuga Tenshō: aimable like the Kamehameha (up / down, with a
-## direction = diagonal). Mastery makes the crescent bigger and fly further and unlocks
-## stronger forms (SkillData.getsuga_*); Bankai turns it black-red.
+## Leerenschnitt: aimable like the Sonnenlanze (up / down, with a
+## direction = diagonal). Mastery makes the rift bigger and fly further and unlocks
+## stronger forms (SkillData.getsuga_*); Schwarzglut turns it to embers.
 func _fire_getsuga(s: Dictionary, mult: float) -> void:
 	var f: float = player.facing
 	var a := read_aim()
@@ -225,16 +225,16 @@ func _getsuga_wave(origin: Vector2, dir: Vector2, dmg: float, reach: float, size
 	p.breaks_guard = GameState.has_perk("getsuga", "breaker")
 
 
-## Doppelsichel (mastery): a weaker crescent follows the first one.
+## Doppelschnitt (mastery): a weaker rift follows the first one.
 func _second_getsuga(dir: Vector2, dmg: float, reach: float, size: float, tier: int, bankai: bool) -> void:
 	await get_tree().create_timer(0.16, false).timeout
 	if player.is_alive():
 		_getsuga_wave(player.global_position + Vector2(0, -48.0) + dir * 30.0, dir, dmg, reach, size, tier, bankai)
 
 
-## Rasengan (rasengan_ball.gd): aimed like Getsuga (up / down, with a
-## direction = diagonal). Mastery: faster, further, bigger, end explosion, Ōdama.
-## The Rasengan tree adds damage, faster grinding and the elements.
+## Mahlstrom (rasengan_ball.gd): aimed like Leerenschnitt (up / down, with a
+## direction = diagonal). Mastery: faster, further, bigger, end explosion, Großer Mahlstrom.
+## The Mahlstrom tree adds damage, faster grinding and the elements.
 func _fire_rasengan(s: Dictionary, mult: float) -> void:
 	var f: float = player.facing
 	var dir := aim_dir(f, read_aim())
@@ -257,7 +257,7 @@ func _fire_rasengan(s: Dictionary, mult: float) -> void:
 	var start: Vector2 = player.global_position + Vector2(0, -48.0) + dir * (30.0 + MasteryData.RAS_RADIUS * (size - 1.0) * 0.6)
 	_rasengan_ball(s, start, dir, mult, 1.0, dmg, tick, size, reach, lvl, elements)
 	if GameState.has_perk("rasengan", "twin"):
-		# Rasenrengan: the second ball flies beside the first (above it when
+		# Zwillingsstrom: the second ball flies beside the first (above it when
 		# thrown level).
 		var side := dir.orthogonal()
 		if side.y > 0.0:
@@ -268,7 +268,7 @@ func _fire_rasengan(s: Dictionary, mult: float) -> void:
 	player.velocity -= dir * 80.0 * Vector2(1.0, 0.5)  # small recoil
 
 
-## One ball. `share` scales all its damage (second ball of Rasenrengan).
+## One ball. `share` scales all its damage (second ball of Zwillingsstrom).
 func _rasengan_ball(s: Dictionary, pos: Vector2, dir: Vector2, mult: float, share: float, dmg: float, tick: float,
 		size: float, reach: float, lvl: int, elements: Array) -> void:
 	var tier := MasteryData.ras_tier(lvl)
@@ -295,9 +295,9 @@ func _rasengan_ball(s: Dictionary, pos: Vector2, dir: Vector2, mult: float, shar
 		"sp": roundf(b.speed), "rg": roundf(b.range_px), "r": roundf(b.radius), "el": elements, "tr": tier})
 
 
-## Haki-Aura (Aura-Schub + Königshaki): pressure wave around the player.
+## Wille der Wacht (Aura-Schub + Lihins Wille): pressure wave around the player.
 ## No damage. What it does depends on the enemy's level against the player's
-## level plus the Haki mastery (MasteryData.haki_edge): far weaker enemies are
+## level plus the Wille mastery (MasteryData.haki_edge): far weaker enemies are
 ## knocked out at once, equal ones stunned, far stronger ones don't care,
 ## with a linear transition in between. Bosses are never knocked out.
 ## echo = the weaker second wave (Nachbeben): trains nothing, no third wave.
@@ -335,11 +335,11 @@ func _haoshoku(echo := false) -> void:
 			# Knocked out: enough to get through every damage reduction.
 			knocked += 1
 			e.take_hit(int(ceil(e.hp / 0.4)) + 1, kb, true)
-			GameFeel.text_popup(popup_at, "AUSGESCHALTET", Color(0.85, 0.5, 1.0))
+			GameFeel.text_popup(popup_at, "AUSGESCHALTET", Color(1.0, 0.9, 0.6))
 			continue
 		e.shove(kb * grip)
 		if hits <= 4:
-			GameFeel.text_popup(popup_at, "BETÄUBT", Color(0.8, 0.5, 1.0))
+			GameFeel.text_popup(popup_at, "BETÄUBT", Color(0.6, 0.92, 1.0))
 	# Aura part: reflect enemy projectiles, short invulnerability.
 	for p in get_tree().get_nodes_in_group("enemy_projectiles"):
 		if p.global_position.distance_to(center) < radius + 40.0:
@@ -358,10 +358,10 @@ func _haoshoku(echo := false) -> void:
 	var ring := RingFx.new()
 	ring.position = center
 	ring.radius = radius
-	ring.color = Color(0.5, 0.1, 0.7)
+	ring.color = Color(0.55, 0.9, 0.95)
 	ring.thick = true
 	GameFeel.fx_root.add_child(ring)
-	_send_fx({"k": "ring", "x": roundf(center.x), "y": roundf(center.y), "r": roundf(radius), "c": "801ab3", "th": true})
+	_send_fx({"k": "ring", "x": roundf(center.x), "y": roundf(center.y), "r": roundf(radius), "c": "8ce6f2", "th": true})
 	var inner := RingFx.new()
 	inner.position = center
 	inner.radius = radius * 0.45
@@ -378,7 +378,7 @@ func _haki_echo() -> void:
 
 
 # ---------------------------------------------------------------------------
-# Schattendoppelgänger: clones are full copies of the player (player.tscn),
+# Schattenwacht: clones are full copies of the player (player.tscn),
 # steered by clone_brain.gd. They stay until they die or are dismissed
 # (clones_dismiss). Count, strength, abilities and smarts come from the
 # clone mastery (SkillData.clone_*).
