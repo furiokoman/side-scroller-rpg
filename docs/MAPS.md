@@ -114,7 +114,19 @@ rechnet jedes Gerät für sich.
   Höhen und der Himmelsriss fünf Inseln. Dort ist nichts brüchig, und ein Boss lässt sich von
   oben fallen, wenn sein Ziel unten steht.
 
-## Noch nicht gebaut
+## Akte
 
-Schritt 5 des Plans: zerstörte Varianten in Akt II, Prüfungsgelände in Akt III, verschobene
-Stücke in Akt IV, Balance.
+Dieselbe Region ist in jedem Akt ein anderer Ort (`_Builder._act_variant`):
+
+- **Akt I:** der Baukasten der Region, wie oben beschrieben.
+- **Akt II, Die Echos:** zerstört. Mehr Gruben und Brücken, den Brücken fehlen Planken, mehr
+  verstreute Trümmer in den Arenen, in Ascheheim mehr brüchige Dächer.
+- **Akt III, Die Erste Wächterin:** Prüfungsgelände der Meister. Geordnet, viele Treppen und
+  hohe Bauten, kaum Gruben.
+- **Akt IV, Das Namenlose:** Der Boden ist zerrissen, überall Inselstrecken, mehr Trümmer in
+  der Luft, höhere Himmelstürme.
+- **Ewige Wacht (ab Stage 21):** Jede Karte leiht sich Stücke aus einer zweiten Region.
+
+## Noch offen
+
+Balance der Regeln (Flut, Sonnenstrahl, Wind) nach echtem Spielen, Test am Handy und im Koop.
