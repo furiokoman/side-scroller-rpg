@@ -148,7 +148,7 @@ func _set_paused(on: bool) -> void:
 		menu.open("pause")
 		Sfx.play("pick", 1.0)
 	else:
-		if menu.screen not in ["pause", "coop"]:
+		if menu.screen not in ["pause", "controls", "coop"]:
 			return
 		menu.close()
 		_freeze_world(false)
