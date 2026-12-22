@@ -365,8 +365,8 @@ func _draw_sun_halo(stage: int, f: float) -> void:
 
 ## Glints of light around the body: more and bigger with stage and mastery.
 func _draw_sun_motes(stage: int, lvl: int) -> void:
-	var n := mini(3 + int(MasteryData.ssj_spark_rate(lvl) * (1.0 + 0.8 * (stage - 1)) * 0.5), 14)
-	var size := MasteryData.ssj_spark_size(lvl) * (1.0 + 0.15 * (stage - 1))
+	var n := mini(3 + int(MasteryData.ssj_spark_rate(lvl) * (1.0 + 0.8 * (stage - 1)) * 0.4), 11)
+	var size := minf(MasteryData.ssj_spark_size(lvl) * (0.7 + 0.1 * (stage - 1)), 1.6)
 	var spread := 34.0 * MasteryData.ssj_aura_scale(lvl)
 	for i in n:
 		var k := fmod(_anim * 0.8 + i * 0.37, 1.0)
