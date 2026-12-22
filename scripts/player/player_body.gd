@@ -837,7 +837,7 @@ func _deal_damage(target: Node, base: float, knockback: Vector2, source := "mele
 		if target._type_popup <= 0.0 and absf(type_mult - 1.0) >= 0.15:
 			target._type_popup = 2.0
 			var weak := type_mult > 1.0
-			var label: String = SkillData.KIND_LABELS.get(kind, "TREFFER") + (" WIRKT!" if weak else ": RESISTENT")
+			var label: String = Lang.t(SkillData.KIND_LABELS.get(kind, "TREFFER")) + (Lang.t(" WIRKT!") if weak else Lang.t(": RESISTENT"))
 			GameFeel.text_popup(target.global_position + Vector2(0, -target.data.size.y - 46), label, Color(1.0, 0.6, 0.25) if weak else Color(0.65, 0.68, 0.75))
 	if kind == "blunt":
 		kb *= 1.25   # blunt hits send enemies further

@@ -1,0 +1,4502 @@
+# Key = German text in the code. Rules: scripts/core/lang.gd.
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: data/boss_data.gd
+msgid "Vael"
+msgstr "Vael"
+
+#: data/boss_data.gd
+msgid "Die Klinge der Leere"
+msgstr "The Blade of the Void"
+
+#: data/boss_data.gd
+msgid "„Jeder Wächter trägt am Ende eine Maske.“"
+msgstr "“Every Warden wears a mask in the end.”"
+
+#: data/boss_data.gd
+msgid "DIE KLINGE SINGT"
+msgstr "THE BLADE SINGS"
+
+#: data/boss_data.gd
+msgid "Vaels Klinge beginnt zu singen!"
+msgstr "Vael's blade begins to sing!"
+
+#: data/boss_data.gd
+msgid "Korrag"
+msgstr "Korrag"
+
+#: data/boss_data.gd
+msgid "Admiral der Flut"
+msgstr "Admiral of the Tide"
+
+#: data/boss_data.gd
+msgid "„Die Flut nimmt alles. Auch die Tapferen.“"
+msgstr "“The tide takes everything. Even the brave.”"
+
+#: data/boss_data.gd
+msgid "DIE FLUT KOMMT"
+msgstr "THE TIDE IS COMING"
+
+#: data/boss_data.gd
+msgid "Korrag ruft die Flut. Sie rollt immer wieder herein!"
+msgstr "Korrag calls the tide. It keeps rolling in!"
+
+#: data/boss_data.gd
+msgid "OHNE ANKER"
+msgstr "NO MORE ANCHOR"
+
+#: data/boss_data.gd
+msgid "Der Admiral wirft den Anker weg und ballt die Fäuste!"
+msgstr "The Admiral throws his anchor away and clenches his fists!"
+
+#: data/boss_data.gd
+msgid "Sarukh"
+msgstr "Sarukh"
+
+#: data/boss_data.gd
+msgid "Der Sonnenbrecher"
+msgstr "The Sunbreaker"
+
+#: data/boss_data.gd
+msgid "„Ich habe die Sonne zerbrochen. Was ist dagegen eine Wacht?“"
+msgstr "“I broke the sun. What is a Watch next to that?”"
+
+#: data/boss_data.gd
+msgid "GESTOHLENES LICHT"
+msgstr "STOLEN LIGHT"
+
+#: data/boss_data.gd
+msgid "Sarukh trinkt die Sonne. Treffer unterbrechen ihn!"
+msgstr "Sarukh is drinking the sun. Hits interrupt him!"
+
+#: data/boss_data.gd
+msgid "SONNENBRECHER"
+msgstr "SUNBREAKER"
+
+#: data/boss_data.gd
+msgid "Noch einmal greift er nach dem Licht!"
+msgstr "He reaches for the light once more!"
+
+#: data/boss_data.gd
+msgid "Ren"
+msgstr "Ren"
+
+#: data/boss_data.gd
+msgid "Herr der roten Schatten"
+msgstr "Lord of the Red Shadows"
+
+#: data/boss_data.gd
+msgid "„Niemand sieht mich. Man sieht nur meine Schatten.“"
+msgstr "“No one sees me. They only see my shadows.”"
+
+#: data/boss_data.gd
+msgid "VIELE SCHATTEN"
+msgstr "MANY SHADOWS"
+
+#: data/boss_data.gd
+msgid "Ren teilt sich. Solange Schatten leben, kommen neue!"
+msgstr "Ren splits himself. While shadows live, more will come!"
+
+#: data/boss_data.gd
+msgid "DER LETZTE SCHATTEN"
+msgstr "THE LAST SHADOW"
+
+#: data/boss_data.gd
+msgid "Die Schatten sind fort. Jetzt kämpft Ren selbst!"
+msgstr "The shadows are gone. Now Ren himself fights!"
+
+#: data/boss_data.gd
+msgid "Nihil"
+msgstr "Nihil"
+
+#: data/boss_data.gd
+msgid "Der Leere Kaiser"
+msgstr "The Void Emperor"
+
+#: data/boss_data.gd
+msgid "„Ich bin das Ende jeder Geschichte.“"
+msgstr "“I am the end of every story.”"
+
+#: data/boss_data.gd
+msgid "Die Ehrengarde schützt den Kaiser!"
+msgstr "The honor guard protects the Emperor!"
+
+#: data/boss_data.gd
+msgid "DER KAISER ERHEBT SICH"
+msgstr "THE EMPEROR RISES"
+
+#: data/boss_data.gd
+msgid "Nihil erhebt sich vom Thron!"
+msgstr "Nihil rises from his throne!"
+
+#: data/boss_data.gd
+msgid "ZORN DER LEERE"
+msgstr "WRATH OF THE VOID"
+
+#: data/boss_data.gd
+msgid "Der Riss schreit."
+msgstr "The Rift screams."
+
+#: data/boss_data.gd
+msgid "WAHRE GESTALT"
+msgstr "TRUE FORM"
+
+#: data/boss_data.gd
+msgid "Nihil zeigt seine wahre Gestalt!"
+msgstr "Nihil shows his true form!"
+
+#: data/boss_data.gd
+msgid "Die Gesprungene Maske"
+msgstr "The Cracked Mask"
+
+#: data/boss_data.gd
+msgid "Was von Vael im Riss blieb"
+msgstr "What was left of Vael in the Rift"
+
+#: data/boss_data.gd
+msgid "„Diese Klinge gehorcht mir nicht mehr!“"
+msgstr "“This blade no longer obeys me!”"
+
+#: data/boss_data.gd
+msgid "EIN SPLITTER BRICHT AB"
+msgstr "A SHARD BREAKS OFF"
+
+#: data/boss_data.gd
+msgid "Die Maske wird kleiner. Und schneller."
+msgstr "The mask grows smaller. And faster."
+
+#: data/boss_data.gd
+msgid "NUR NOCH EIN AUGE"
+msgstr "ONLY ONE EYE LEFT"
+
+#: data/boss_data.gd
+msgid "Die Leere zerrt an dem, was von Vael blieb!"
+msgstr "The Void tears at what is left of Vael!"
+
+#: data/boss_data.gd
+msgid "Der Ertrunkene Glöckner"
+msgstr "The Drowned Bell Ringer"
+
+#: data/boss_data.gd
+msgid "Er läutet für Korrags Flotte"
+msgstr "He tolls for Korrag's fleet"
+
+#: data/boss_data.gd
+msgid "„Ich habe geschworen zu schweigen. Die Flut vergisst nichts.“"
+msgstr "“I swore to stay silent. The tide forgets nothing.”"
+
+#: data/boss_data.gd
+msgid "DIE GLOCKE RUFT DIE FLUT"
+msgstr "THE BELL CALLS THE TIDE"
+
+#: data/boss_data.gd
+msgid "Mit jedem Schlag steigt das Wasser!"
+msgstr "The water rises with every toll!"
+
+#: data/boss_data.gd
+msgid "DIE GLOCKE SPRINGT"
+msgstr "THE BELL CRACKS"
+
+#: data/boss_data.gd
+msgid "Ohne Glocke schlägt der Glöckner blind um sich!"
+msgstr "Without his bell, the Ringer lashes out blindly!"
+
+#: data/boss_data.gd
+msgid "Koloss der Namen"
+msgstr "Colossus of Names"
+
+#: data/boss_data.gd
+msgid "Hüter der Chronik"
+msgstr "Keeper of the Chronicle"
+
+#: data/boss_data.gd
+msgid "„Wie viele Lichter hat der Orden gelöscht, um eines zu hüten?“"
+msgstr "“How many lights did the Order put out to guard a single one?”"
+
+#: data/boss_data.gd
+msgid "ERSTE TAFEL BRICHT"
+msgstr "FIRST TABLET BREAKS"
+
+#: data/boss_data.gd
+msgid "Ohne Panzer wird der Koloss schneller!"
+msgstr "Without its armor, the Colossus gets faster!"
+
+#: data/boss_data.gd
+msgid "ZWEITE TAFEL BRICHT"
+msgstr "SECOND TABLET BREAKS"
+
+#: data/boss_data.gd
+msgid "Namen rieseln aus den Rissen."
+msgstr "Names trickle from the cracks."
+
+#: data/boss_data.gd
+msgid "DRITTE TAFEL BRICHT"
+msgstr "THIRD TABLET BREAKS"
+
+#: data/boss_data.gd
+msgid "Jeder Name war ein Wächter."
+msgstr "Every name was a Warden."
+
+#: data/boss_data.gd
+msgid "DER KERN LIEGT FREI"
+msgstr "THE CORE IS EXPOSED"
+
+#: data/boss_data.gd
+msgid "Nur noch Licht und Zorn. Kein Panzer mehr!"
+msgstr "Nothing but light and wrath. No more armor!"
+
+#: data/boss_data.gd
+msgid "Der Schatten ohne Herr"
+msgstr "The Masterless Shadow"
+
+#: data/boss_data.gd
+msgid "Rens verkaufter Schatten"
+msgstr "Ren's sold shadow"
+
+#: data/boss_data.gd
+msgid "„Auf der Tafel stand kein fremder Name.“"
+msgstr "“The name on the tablet was no stranger's.”"
+
+#: data/boss_data.gd
+msgid "Im Boden ist der Schatten unverwundbar!"
+msgstr "In the ground, the shadow can't be hurt!"
+
+#: data/boss_data.gd
+msgid "SCHATTEN ÜBERALL"
+msgstr "SHADOWS EVERYWHERE"
+
+#: data/boss_data.gd
+msgid "Das Licht geht aus. Er taucht nur zum Angriff auf!"
+msgstr "The light goes out. It only surfaces to attack!"
+
+#: data/boss_data.gd
+msgid "Thron der vier Masken"
+msgstr "Throne of the Four Masks"
+
+#: data/boss_data.gd
+msgid "Nihil sieht nur zu"
+msgstr "Nihil merely watches"
+
+#: data/boss_data.gd
+msgid "„Tausend Jahre. Und noch immer schickt der Orden Kinder.“"
+msgstr "“A thousand years. And still the Order sends children.”"
+
+#: data/boss_data.gd
+msgid "Maske des Schwertes"
+msgstr "Mask of the Sword"
+
+#: data/boss_data.gd
+msgid "MASKE DER KRAFT"
+msgstr "MASK OF POWER"
+
+#: data/boss_data.gd
+msgid "Die erste Maske zerspringt. Die zweite öffnet die Augen!"
+msgstr "The first mask shatters. The second opens its eyes!"
+
+#: data/boss_data.gd
+msgid "MASKE DER ENERGIE"
+msgstr "MASK OF ENERGY"
+
+#: data/boss_data.gd
+msgid "Die dritte Maske glüht auf!"
+msgstr "The third mask flares up!"
+
+#: data/boss_data.gd
+msgid "MASKE DER TECHNIK"
+msgstr "MASK OF TECHNIQUE"
+
+#: data/boss_data.gd
+msgid "Die letzte Maske. Dahinter rührt sich der Kaiser."
+msgstr "The last mask. Behind it, the Emperor stirs."
+
+#: data/boss_data.gd
+msgid "Der Thron bricht. Dahinter flüstert ein Gesicht: „Endlich.“"
+msgstr "The throne breaks. Behind it, a face whispers: “At last.”"
+
+#: data/boss_data.gd
+msgid "Großmeister Vael"
+msgstr "Grandmaster Vael"
+
+#: data/boss_data.gd
+msgid "Meister des Schwertes"
+msgstr "Master of the Sword"
+
+#: data/boss_data.gd
+msgid "„Keine Maske mehr. Diesmal schlage ich mit Absicht zu.“"
+msgstr "“No more mask. This time I strike because I want to.”"
+
+#: data/boss_data.gd
+msgid "Erste Lektion"
+msgstr "First lesson"
+
+#: data/boss_data.gd
+msgid "ZWEITE LEKTION"
+msgstr "SECOND LESSON"
+
+#: data/boss_data.gd
+msgid "Vael pariert jeden Hieb von vorn. Lücke nach seinem Angriff!"
+msgstr "Vael parries every cut from the front. Strike after he attacks!"
+
+#: data/boss_data.gd
+msgid "LETZTE LEKTION"
+msgstr "FINAL LESSON"
+
+#: data/boss_data.gd
+msgid "Vael hält nichts mehr zurück!"
+msgstr "Vael holds nothing back!"
+
+#: data/boss_data.gd
+msgid "Großmeister Korrag"
+msgstr "Grandmaster Korrag"
+
+#: data/boss_data.gd
+msgid "Meister der Kraft"
+msgstr "Master of Power"
+
+#: data/boss_data.gd
+msgid "„Kraft heißt: stehen bleiben, wenn die Flut kommt.“"
+msgstr "“Power means standing your ground when the tide comes.”"
+
+#: data/boss_data.gd
+msgid "Der Stein schlägt wie ein Herz. Im Takt springen!"
+msgstr "The stone beats like a heart. Jump to the beat!"
+
+#: data/boss_data.gd
+msgid "ÄRMEL HOCH"
+msgstr "SLEEVES UP"
+
+#: data/boss_data.gd
+msgid "Korrag setzt den Stein ab und legt richtig los!"
+msgstr "Korrag sets the stone down and really gets going!"
+
+#: data/boss_data.gd
+msgid "Großmeister Sarukh"
+msgstr "Grandmaster Sarukh"
+
+#: data/boss_data.gd
+msgid "Meister der Energie"
+msgstr "Master of Energy"
+
+#: data/boss_data.gd
+msgid "„Energie leiht man sich nur. Mal sehen, was zurückkommt.“"
+msgstr "“Energy is only borrowed. Let's see what comes back.”"
+
+#: data/boss_data.gd
+msgid "Sonnenkugeln heilen ihn. Zerschlagen!"
+msgstr "Sun orbs heal him. Smash them!"
+
+#: data/boss_data.gd
+msgid "MITTAG"
+msgstr "NOON"
+
+#: data/boss_data.gd
+msgid "Sarukh leiht der Wacht Energie. Und holt sich mehr zurück!"
+msgstr "Sarukh lends the Watch energy. And takes back more!"
+
+#: data/boss_data.gd
+msgid "ZENIT"
+msgstr "ZENITH"
+
+#: data/boss_data.gd
+msgid "Sarukh strahlt wie der Mittag!"
+msgstr "Sarukh blazes like high noon!"
+
+#: data/boss_data.gd
+msgid "Großmeister Ren"
+msgstr "Grandmaster Ren"
+
+#: data/boss_data.gd
+msgid "Meister der Technik"
+msgstr "Master of Technique"
+
+#: data/boss_data.gd
+msgid "„Technik ist, was bleibt, wenn die Kraft nicht reicht.“"
+msgstr "“Technique is what remains when power is not enough.”"
+
+#: data/boss_data.gd
+msgid "Zu viel Schaden auf einmal, und Ren ist weg!"
+msgstr "Too much damage at once, and Ren is gone!"
+
+#: data/boss_data.gd
+msgid "LICHTER AUS"
+msgstr "LIGHTS OUT"
+
+#: data/boss_data.gd
+msgid "Ren löscht alle Lichter!"
+msgstr "Ren puts out every light!"
+
+#: data/boss_data.gd
+msgid "TAUSEND VERSTECKE"
+msgstr "A THOUSAND HIDEOUTS"
+
+#: data/boss_data.gd
+msgid "Ren ist überall zugleich. Nur einer ist echt!"
+msgstr "Ren is everywhere at once. Only one is real!"
+
+#: data/boss_data.gd
+msgid "Die Kaisermaske"
+msgstr "The Emperor's Mask"
+
+#: data/boss_data.gd
+msgid "Die Maske der Ersten Wächterin"
+msgstr "The mask of the First Warden"
+
+#: data/boss_data.gd
+msgid "„Sie gehört mir. Ich habe tausend Jahre an ihr genagt.“"
+msgstr "“She is mine. I have gnawed at her for a thousand years.”"
+
+#: data/boss_data.gd
+msgid "Lihin hält die Maske immer wieder fest. Dann zuschlagen!"
+msgstr "Lihin keeps holding the mask still. That's when to strike!"
+
+#: data/boss_data.gd
+msgid "LIHIN WEHRT SICH"
+msgstr "LIHIN FIGHTS BACK"
+
+#: data/boss_data.gd
+msgid "Sie hält länger fest. Die Maske schlägt härter zurück!"
+msgstr "She holds on longer. The mask hits back harder!"
+
+#: data/boss_data.gd
+msgid "ZWEI STIMMEN"
+msgstr "TWO VOICES"
+
+#: data/boss_data.gd
+msgid "„Nicht nachlassen“, bittet eine von ihnen."
+msgstr "“Don't let up,” one of them pleads."
+
+#: data/boss_data.gd
+msgid "DIE MASKE LÖST SICH"
+msgstr "THE MASK COMES LOOSE"
+
+#: data/boss_data.gd
+msgid "Lihin ist frei. Die Maske kämpft allein weiter!"
+msgstr "Lihin is free. The mask fights on alone!"
+
+#: data/boss_data.gd
+msgid "Die Tausendklinge"
+msgstr "The Thousandblade"
+
+#: data/boss_data.gd
+msgid "Die Leere übt das Schwert"
+msgstr "The Void practices the sword"
+
+#: data/boss_data.gd
+msgid "„… Wächter … Maske … tragen …“"
+msgstr "“… Warden … mask … wears …”"
+
+#: data/boss_data.gd
+msgid "KLINGEN REGNEN"
+msgstr "RAIN OF BLADES"
+
+#: data/boss_data.gd
+msgid "Das Zerrbild wirft seine Klingen in den Himmel!"
+msgstr "The distortion hurls its blades into the sky!"
+
+#: data/boss_data.gd
+msgid "NUR NOCH SCHNEIDEN"
+msgstr "NOTHING BUT CUTTING"
+
+#: data/boss_data.gd
+msgid "Es hat verstanden, wie man schneidet. Sonst nichts."
+msgstr "It has learned how to cut. Nothing else."
+
+#: data/boss_data.gd
+msgid "Die Schwarze Flut"
+msgstr "The Black Tide"
+
+#: data/boss_data.gd
+msgid "Die Leere übt die Kraft"
+msgstr "The Void practices power"
+
+#: data/boss_data.gd
+msgid "„… Flut … nimmt … alles …“"
+msgstr "“… tide … takes … everything …”"
+
+#: data/boss_data.gd
+msgid "Die Flut heilt, wenn niemand sie trifft!"
+msgstr "The tide heals when no one hits it!"
+
+#: data/boss_data.gd
+msgid "DIE FLUT FLIESST AUFWÄRTS"
+msgstr "THE TIDE FLOWS UPWARD"
+
+#: data/boss_data.gd
+msgid "Was unten war, bricht jetzt aus dem Boden!"
+msgstr "What was below now bursts out of the ground!"
+
+#: data/boss_data.gd
+msgid "SPRINGFLUT"
+msgstr "SPRING TIDE"
+
+#: data/boss_data.gd
+msgid "Die Leere probiert eine Admiralsstimme. Es gurgelt nur."
+msgstr "The Void tries on an admiral's voice. It only gurgles."
+
+#: data/boss_data.gd
+msgid "Die Schwarze Sonne"
+msgstr "The Black Sun"
+
+#: data/boss_data.gd
+msgid "Die Leere übt die Energie"
+msgstr "The Void practices energy"
+
+#: data/boss_data.gd
+msgid "„… Sonne … zerbrochen … was bist …“"
+msgstr "“… sun … broken … what are …”"
+
+#: data/boss_data.gd
+msgid "Nach jedem Angriff sinkt die Sonne erschöpft herab!"
+msgstr "After every attack, the sun sinks down exhausted!"
+
+#: data/boss_data.gd
+msgid "SCHATTEN AUS LICHT"
+msgstr "SHADOWS OF LIGHT"
+
+#: data/boss_data.gd
+msgid "Die schwarze Sonne löscht den Tag!"
+msgstr "The black sun puts out the day!"
+
+#: data/boss_data.gd
+msgid "KOLLAPS"
+msgstr "COLLAPSE"
+
+#: data/boss_data.gd
+msgid "Die Sonne stürzt in sich zusammen und zieht alles an!"
+msgstr "The sun caves in and pulls everything toward it!"
+
+#: data/boss_data.gd
+msgid "Vielschatten"
+msgstr "Manyshadow"
+
+#: data/boss_data.gd
+msgid "Die Leere übt die Technik"
+msgstr "The Void practices technique"
+
+#: data/boss_data.gd
+msgid "„… siehst … nur … Schatten …“"
+msgstr "“… only … see … shadows …”"
+
+#: data/boss_data.gd
+msgid "ZWEI SCHATTEN ZU VIEL"
+msgstr "TWO SHADOWS TOO MANY"
+
+#: data/boss_data.gd
+msgid "Körper ohne Schatten, Schatten ohne Körper!"
+msgstr "Bodies without shadows, shadows without bodies!"
+
+#: data/boss_data.gd
+msgid "AUS ALLEN SCHATTEN ZUGLEICH"
+msgstr "OUT OF EVERY SHADOW AT ONCE"
+
+#: data/boss_data.gd
+msgid "Nur einer blutet. Den muss die Wacht finden!"
+msgstr "Only one of them bleeds. The Watch must find it!"
+
+#: data/boss_data.gd
+msgid "Das Namenlose"
+msgstr "The Nameless"
+
+#: data/boss_data.gd
+msgid "Die Leere selbst"
+msgstr "The Void itself"
+
+#: data/boss_data.gd
+msgid "„Ich brauche kein Gesicht. Ich nehme mir alle.“"
+msgstr "“I need no face. I will take them all.”"
+
+#: data/boss_data.gd
+msgid "Vier geliehene Hände"
+msgstr "Four borrowed hands"
+
+#: data/boss_data.gd
+msgid "ES VERSCHLINGT DIE RUINEN"
+msgstr "IT DEVOURS THE RUINS"
+
+#: data/boss_data.gd
+msgid "Trümmer regnen ohne Pause!"
+msgstr "Rubble rains down without end!"
+
+#: data/boss_data.gd
+msgid "NICHTS"
+msgstr "NOTHING"
+
+#: data/boss_data.gd
+msgid "Unter jeder Maske war immer nur: nichts!"
+msgstr "Beneath every mask there was only ever: nothing!"
+
+#: data/boss_data.gd
+msgid "DAS SIEGEL SCHLIESST SICH"
+msgstr "THE SEAL IS CLOSING"
+
+#: data/boss_data.gd
+msgid "Durchhalten! Die vier Feuer drücken die Leere zurück!"
+msgstr "Hold on! The four fires are pushing the Void back!"
+
+#: data/boss_data.gd
+msgid "Das Glutecho"
+msgstr "The Ember Echo"
+
+#: data/boss_data.gd
+msgid "Aus Vaels Wachfeuer gestiegen"
+msgstr "Risen from Vael's watchfire"
+
+#: data/boss_data.gd
+msgid "„Jeder Wächter trägt am Ende …“ Das Echo stockt."
+msgstr "“Every Warden wears in the end …” The echo falters."
+
+#: data/boss_data.gd
+msgid "DIE GLUT LODERT AUF"
+msgstr "THE EMBERS BLAZE UP"
+
+#: data/boss_data.gd
+msgid "Wo das Echo läuft, bleibt Feuer stehen!"
+msgstr "Fire lingers wherever the Echo walks!"
+
+#: data/boss_data.gd
+msgid "LETZTER FUNKE"
+msgstr "LAST SPARK"
+
+#: data/boss_data.gd
+msgid "Klein, schnell und wütend!"
+msgstr "Small, fast and furious!"
+
+#: data/boss_data.gd
+msgid "Der Nebelkrake"
+msgstr "The Mist Kraken"
+
+#: data/boss_data.gd
+msgid "Was die Flut an Land trägt"
+msgstr "What the tide washes ashore"
+
+#: data/boss_data.gd
+msgid "„Die Flut nimmt …“ Etwas im Nebel sucht nach dem Rest."
+msgstr "“The tide takes …” Something in the mist searches for the rest."
+
+#: data/boss_data.gd
+msgid "Der Krake weicht nicht. Seine Arme sind überall!"
+msgstr "The Kraken won't budge. Its arms are everywhere!"
+
+#: data/boss_data.gd
+msgid "DER KRAKE TAUCHT AB"
+msgstr "THE KRAKEN DIVES"
+
+#: data/boss_data.gd
+msgid "Er kommt auf der anderen Seite wieder hoch!"
+msgstr "It comes back up on the other side!"
+
+#: data/boss_data.gd
+msgid "TINTE"
+msgstr "INK"
+
+#: data/boss_data.gd
+msgid "Schwarze Tinte füllt den Hafen!"
+msgstr "Black ink fills the harbor!"
+
+#: data/boss_data.gd
+msgid "Der Lichtfresser"
+msgstr "The Light Eater"
+
+#: data/boss_data.gd
+msgid "Der Fleck in der Sonne"
+msgstr "The stain on the sun"
+
+#: data/boss_data.gd
+msgid "„Ich habe die Sonne …“ Etwas blinzelt ins Licht."
+msgstr "“I broke the …” Something blinks into the light."
+
+#: data/boss_data.gd
+msgid "Er frisst Licht, um zu heilen. Treffer holen ihn herunter!"
+msgstr "It eats light to heal. Hits bring it down!"
+
+#: data/boss_data.gd
+msgid "ES WIRD DUNKLER"
+msgstr "IT'S GETTING DARKER"
+
+#: data/boss_data.gd
+msgid "Der Fleck in der Sonne wächst!"
+msgstr "The stain on the sun is growing!"
+
+#: data/boss_data.gd
+msgid "HUNGER"
+msgstr "HUNGER"
+
+#: data/boss_data.gd
+msgid "Er frisst jetzt alles, was leuchtet!"
+msgstr "Now it eats anything that glows!"
+
+#: data/boss_data.gd
+msgid "Spiegel der Wacht"
+msgstr "Mirror of the Watch"
+
+#: data/boss_data.gd
+msgid "Das, was keinen Schatten wirft"
+msgstr "The thing that casts no shadow"
+
+#: data/boss_data.gd
+msgid "„Niemand sieht …“ Der Spiegel sieht die Wacht an."
+msgstr "“No one sees …” The mirror looks at the Watch."
+
+#: data/boss_data.gd
+msgid "Er kämpft mit den Künsten der Wacht!"
+msgstr "It fights with the Watch's own arts!"
+
+#: data/boss_data.gd
+msgid "DER SPIEGEL LERNT"
+msgstr "THE MIRROR LEARNS"
+
+#: data/boss_data.gd
+msgid "Jetzt ahmt er auch die Schattenwacht nach!"
+msgstr "Now it even copies the Shadow Watch!"
+
+#: data/boss_data.gd
+msgid "EVOLUTION"
+msgstr "EVOLUTION"
+
+#: data/boss_data.gd
+msgid "Der Spiegel verwandelt sich. Genau wie die Wacht!"
+msgstr "The mirror transforms. Just like the Watch!"
+
+#: data/boss_data.gd
+msgid "Der Trümmerkaiser"
+msgstr "The Rubble Emperor"
+
+#: data/boss_data.gd
+msgid "Die Leere erinnert sich"
+msgstr "The Void remembers"
+
+#: data/boss_data.gd
+msgid "„Ich bin das Ende jeder …“ „Nein“, sagt die Wacht."
+msgstr "“I am the end of every …” “No,” says the Watch."
+
+#: data/boss_data.gd
+msgid "Erst die Garde, dann der Thron!"
+msgstr "First the guard, then the throne!"
+
+#: data/boss_data.gd
+msgid "DER THRON ZERBRICHT"
+msgstr "THE THRONE SHATTERS"
+
+#: data/boss_data.gd
+msgid "Der Kaiser aus Trümmern steht auf!"
+msgstr "The Emperor of rubble gets to his feet!"
+
+#: data/boss_data.gd
+msgid "DER MANTEL FÄLLT"
+msgstr "THE MANTLE FALLS"
+
+#: data/boss_data.gd
+msgid "Unter den Steinen ist nur noch Leere."
+msgstr "Beneath the stones there is only Void."
+
+#: data/boss_data.gd
+msgid "DER KERN"
+msgstr "THE CORE"
+
+#: data/boss_data.gd
+msgid "Ein letzter Rest Erinnerung. Er will nicht gehen!"
+msgstr "One last scrap of memory. It doesn't want to go!"
+
+#: data/enemy_data.gd
+msgid "Maskenkrieger"
+msgstr "Masked Warrior"
+
+#: data/enemy_data.gd
+msgid "Schattenschütze"
+msgstr "Shadow Archer"
+
+#: data/enemy_data.gd
+msgid "Panzerhüne"
+msgstr "Armored Brute"
+
+#: data/enemy_data.gd
+msgid "Leerenflatterer"
+msgstr "Void Flutterer"
+
+#: data/enemy_data.gd
+msgid "Schildwache"
+msgstr "Shield Guard"
+
+#: data/enemy_data.gd
+msgid "Flutpirat"
+msgstr "Tide Pirate"
+
+#: data/enemy_data.gd
+msgid "Schattenklinge"
+msgstr "Shadow Blade"
+
+#: data/enemy_data.gd
+msgid "Leerenpriester"
+msgstr "Void Priest"
+
+#: data/enemy_data.gd
+msgid "Kampfbulle"
+msgstr "War Bull"
+
+#: data/enemy_data.gd
+msgid "Speerträger"
+msgstr "Spearman"
+
+#: data/enemy_data.gd
+msgid "Rissspringer"
+msgstr "Rift Leaper"
+
+#: data/enemy_data.gd
+msgid "Sandkoloss"
+msgstr "Sand Colossus"
+
+#: data/enemy_data.gd
+msgid "Irrlicht"
+msgstr "Will-o'-Wisp"
+
+#: data/enemy_data.gd
+msgid "Thronwächter"
+msgstr "Throne Guard"
+
+#: data/enemy_data.gd
+msgid "Standartenträger"
+msgstr "Standard Bearer"
+
+#: data/enemy_data.gd
+msgid "Hakenwerfer"
+msgstr "Hook Thrower"
+
+#: data/enemy_data.gd
+msgid "Sandläufer"
+msgstr "Sand Burrower"
+
+#: data/enemy_data.gd
+msgid "Echo-Schüler"
+msgstr "Echo Student"
+
+#: data/enemy_data.gd
+msgid "Leerenmagier"
+msgstr "Void Mage"
+
+#: data/enemy_data.gd
+msgid "Klingenpuppe"
+msgstr "Blade Puppet"
+
+#: data/enemy_data.gd
+msgid "Ankerträger"
+msgstr "Anchor Bearer"
+
+#: data/enemy_data.gd
+msgid "Sonnenspiegel"
+msgstr "Sun Mirror"
+
+#: data/enemy_data.gd
+msgid "Erinnerung"
+msgstr "Memory"
+
+#: data/enemy_data.gd
+msgid "Leerenbrut"
+msgstr "Void Brood"
+
+#: data/enemy_data.gd
+msgid "Brutling"
+msgstr "Broodling"
+
+#: data/enemy_data.gd
+msgid "Zerrling"
+msgstr "Warpling"
+
+#: data/enemy_data.gd
+msgid "Flutschlinger"
+msgstr "Tide Grabber"
+
+#: data/enemy_data.gd
+msgid "Glasbulle"
+msgstr "Glass Bull"
+
+#: data/enemy_data.gd
+msgid "Erinnerungsdieb"
+msgstr "Memory Thief"
+
+#: data/enemy_data.gd
+msgid "Leerenritter"
+msgstr "Void Knight"
+
+#: data/enemy_data.gd
+msgid "Sonnenkugel"
+msgstr "Sun Orb"
+
+#: data/enemy_data.gd
+msgid "Maskensplitter"
+msgstr "Mask Shard"
+
+#: data/enemy_data.gd
+msgid "Trugbild"
+msgstr "Mirage"
+
+#: data/enemy_data.gd
+msgid "Herold der Leere"
+msgstr "Herald of the Void"
+
+#: data/enemy_data.gd
+msgid "Schnell"
+msgstr "Swift"
+
+#: data/enemy_data.gd
+msgid "Gepanzert"
+msgstr "Armored"
+
+#: data/enemy_data.gd
+msgid "Explosiv"
+msgstr "Explosive"
+
+#: data/enemy_data.gd
+msgid "Vampir"
+msgstr "Vampire"
+
+#: data/mastery_data.gd
+msgid "Tiefe Schnitte"
+msgstr "Deep Cuts"
+
+#: data/mastery_data.gd
+msgid "Schnitte bluten doppelt so stark"
+msgstr "Cuts bleed twice as hard"
+
+#: data/mastery_data.gd
+msgid "Klingenwelle"
+msgstr "Blade Wave"
+
+#: data/mastery_data.gd
+msgid "Der letzte Hieb der Kombo schießt eine Welle"
+msgstr "The last cut of the combo fires a wave"
+
+#: data/mastery_data.gd
+msgid "Rundumschlag"
+msgstr "Whirl Cut"
+
+#: data/mastery_data.gd
+msgid "Der letzte Hieb trifft auch hinter dir"
+msgstr "The last cut also hits behind you"
+
+#: data/mastery_data.gd
+msgid "Gnadenstoß"
+msgstr "Coup de Grâce"
+
+#: data/mastery_data.gd
+msgid "Hiebe besiegen Gegner unter 15 % HP sofort (keine Bosse)"
+msgstr "Cuts instantly defeat enemies below 15% HP (not bosses)"
+
+#: data/mastery_data.gd
+msgid "Doppelschnitt"
+msgstr "Double Cut"
+
+#: data/mastery_data.gd
+msgid "Jeder Hieb schneidet ein zweites Mal (35 % Schaden)"
+msgstr "Every cut slices a second time (35% damage)"
+
+#: data/mastery_data.gd
+msgid "Klingensturm"
+msgstr "Blade Storm"
+
+#: data/mastery_data.gd
+msgid "Jeder Hieb schießt eine Welle"
+msgstr "Every cut fires a wave"
+
+#: data/mastery_data.gd
+msgid "Schwertheiliger"
+msgstr "Sword Saint"
+
+#: data/mastery_data.gd
+msgid "+50 % Schwertschaden, Wellen fliegen doppelt so weit"
+msgstr "+50% sword damage, waves fly twice as far"
+
+#: data/mastery_data.gd
+msgid "Schockfaust"
+msgstr "Shock Fist"
+
+#: data/mastery_data.gd
+msgid "Der Aufwärtshaken löst eine Schockwelle aus"
+msgstr "The uppercut releases a shockwave"
+
+#: data/mastery_data.gd
+msgid "Betäubungsfaust"
+msgstr "Stun Fist"
+
+#: data/mastery_data.gd
+msgid "Der Aufwärtshaken betäubt"
+msgstr "The uppercut stuns"
+
+#: data/mastery_data.gd
+msgid "Faust-Gatling"
+msgstr "Gatling Fists"
+
+#: data/mastery_data.gd
+msgid "Fäuste schlagen 30 % schneller"
+msgstr "Fists strike 30% faster"
+
+#: data/mastery_data.gd
+msgid "Blockbrecher"
+msgstr "Block Breaker"
+
+#: data/mastery_data.gd
+msgid "Jeder Schlag bricht Blocks"
+msgstr "Every punch breaks blocks"
+
+#: data/mastery_data.gd
+msgid "Luftkanone"
+msgstr "Air Cannon"
+
+#: data/mastery_data.gd
+msgid "Der Aufwärtshaken schießt eine Druckluftkugel nach vorn"
+msgstr "The uppercut fires a ball of compressed air forward"
+
+#: data/mastery_data.gd
+msgid "Faustgott"
+msgstr "Fist God"
+
+#: data/mastery_data.gd
+msgid "Jeder Schlag löst eine Schockwelle aus"
+msgstr "Every punch releases a shockwave"
+
+#: data/mastery_data.gd
+msgid "Luftsprung"
+msgstr "Air Jump"
+
+#: data/mastery_data.gd
+msgid "+1 Sprung in der Luft"
+msgstr "+1 jump in the air"
+
+#: data/mastery_data.gd
+msgid "Leichtfuß"
+msgstr "Light Feet"
+
+#: data/mastery_data.gd
+msgid "+15 % Lauftempo"
+msgstr "+15% running speed"
+
+#: data/mastery_data.gd
+msgid "Zweiter Luftsprung"
+msgstr "Second Air Jump"
+
+#: data/mastery_data.gd
+msgid "Doppel-Dash"
+msgstr "Double Dash"
+
+#: data/mastery_data.gd
+msgid "Zwei Dashes in der Luft"
+msgstr "Two dashes in the air"
+
+#: data/mastery_data.gd
+msgid "Fliegen"
+msgstr "Flying"
+
+#: data/mastery_data.gd
+msgid "Hoch und runter fliegen"
+msgstr "Fly up and down"
+
+#: data/mastery_data.gd
+msgid "Meteorlandung"
+msgstr "Meteor Landing"
+
+#: data/mastery_data.gd
+msgid "Landen aus großer Höhe löst eine Schockwelle aus"
+msgstr "Landing from great height releases a shockwave"
+
+#: data/mastery_data.gd
+msgid "Dritter Luftsprung"
+msgstr "Third Air Jump"
+
+#: data/mastery_data.gd
+msgid "Überschall"
+msgstr "Supersonic"
+
+#: data/mastery_data.gd
+msgid "Dashes in der Luft verletzen alle Gegner im Weg"
+msgstr "Dashes in the air hurt every enemy in the way"
+
+#: data/mastery_data.gd
+msgid "Herr der Lüfte"
+msgstr "Lord of the Skies"
+
+#: data/mastery_data.gd
+msgid "Unbegrenzt Dashes in der Luft, Flugtempo x1,5"
+msgstr "Unlimited dashes in the air, flying speed x1.5"
+
+#: data/mastery_data.gd
+msgid "Energieernte"
+msgstr "Energy Harvest"
+
+#: data/mastery_data.gd
+msgid "Jeder besiegte Gegner gibt 5 Energie"
+msgstr "Every defeated enemy gives 5 energy"
+
+#: data/mastery_data.gd
+msgid "Zweiter Atem"
+msgstr "Second Wind"
+
+#: data/mastery_data.gd
+msgid "Unter 25 % Energie doppelte Regeneration"
+msgstr "Below 25% energy: double regeneration"
+
+#: data/mastery_data.gd
+msgid "Energierüstung"
+msgstr "Energy Armor"
+
+#: data/mastery_data.gd
+msgid "Über 50 % Energie: 10 % weniger Schaden"
+msgstr "Above 50% energy: take 10% less damage"
+
+#: data/mastery_data.gd
+msgid "Innere Kraft"
+msgstr "Inner Strength"
+
+#: data/mastery_data.gd
+msgid "Der Overdrive füllt sich 30 % schneller"
+msgstr "Overdrive fills 30% faster"
+
+#: data/mastery_data.gd
+msgid "Überschuss"
+msgstr "Surplus"
+
+#: data/mastery_data.gd
+msgid "Über 80 % Energie: Skills +20 % Schaden"
+msgstr "Above 80% energy: skills deal +20% damage"
+
+#: data/mastery_data.gd
+msgid "Reine Energie"
+msgstr "Pure Energy"
+
+#: data/mastery_data.gd
+msgid "20 % Chance, dass ein Skill nichts kostet"
+msgstr "20% chance that a skill costs nothing"
+
+#: data/mastery_data.gd
+msgid "Grenzenlos"
+msgstr "Limitless"
+
+#: data/mastery_data.gd
+msgid "Alle Evolutionen halten gut 40 % länger"
+msgstr "All evolutions last over 40% longer"
+
+#: data/mastery_data.gd
+msgid "Pfeilsalve"
+msgstr "Arrow Salvo"
+
+#: data/mastery_data.gd
+msgid "Antippen schießt drei Lichtpfeile"
+msgstr "Tapping fires three light arrows"
+
+#: data/mastery_data.gd
+msgid "Gleißende Lanze"
+msgstr "Gleaming Lance"
+
+#: data/mastery_data.gd
+msgid "x1,5 Schaden, heller und größer"
+msgstr "x1.5 damage, brighter and bigger"
+
+#: data/mastery_data.gd
+msgid "Nachglühen"
+msgstr "Afterglow"
+
+#: data/mastery_data.gd
+msgid "Der Strahl setzt Gegner in Brand"
+msgstr "The beam sets enemies on fire"
+
+#: data/mastery_data.gd
+msgid "Druckwelle"
+msgstr "Pressure Wave"
+
+#: data/mastery_data.gd
+msgid "Beim Abfeuern fliegen nahe Gegner weg"
+msgstr "Firing it blasts nearby enemies away"
+
+#: data/mastery_data.gd
+msgid "Zenitlanze"
+msgstr "Zenith Lance"
+
+#: data/mastery_data.gd
+msgid "10-facher Schaden"
+msgstr "10 times the damage"
+
+#: data/mastery_data.gd
+msgid "Suchende Pfeile"
+msgstr "Seeking Arrows"
+
+#: data/mastery_data.gd
+msgid "Lichtpfeile verfolgen Gegner"
+msgstr "Light arrows chase enemies"
+
+#: data/mastery_data.gd
+msgid "Doppelstrahl"
+msgstr "Double Beam"
+
+#: data/mastery_data.gd
+msgid "Ein zweiter Strahl nach hinten (50 % Schaden)"
+msgstr "A second beam fires backward (50% damage)"
+
+#: data/mastery_data.gd
+msgid "Urlicht"
+msgstr "Primal Light"
+
+#: data/mastery_data.gd
+msgid "20-facher Schaden"
+msgstr "20 times the damage"
+
+#: data/mastery_data.gd
+msgid "Klingenwind"
+msgstr "Blade Wind"
+
+#: data/mastery_data.gd
+msgid "Der Schnitt wirft Geschosse zurück"
+msgstr "The slash knocks projectiles back"
+
+#: data/mastery_data.gd
+msgid "Kreuzschnitt"
+msgstr "Cross Slash"
+
+#: data/mastery_data.gd
+msgid "Zwei gekreuzte Schnitte, x1,5 Schaden"
+msgstr "Two crossed slashes, x1.5 damage"
+
+#: data/mastery_data.gd
+msgid "Ein zweiter Schnitt folgt (40 % Schaden)"
+msgstr "A second slash follows (40% damage)"
+
+#: data/mastery_data.gd
+msgid "Schnellziehen"
+msgstr "Quick Draw"
+
+#: data/mastery_data.gd
+msgid "30 % kürzerer Cooldown"
+msgstr "30% shorter cooldown"
+
+#: data/mastery_data.gd
+msgid "Himmelsschnitt"
+msgstr "Sky Slash"
+
+#: data/mastery_data.gd
+msgid "Riesiger Riss, x3 Schaden"
+msgstr "Huge rift, x3 damage"
+
+#: data/mastery_data.gd
+msgid "Rückkehr"
+msgstr "Return"
+
+#: data/mastery_data.gd
+msgid "Der Schnitt fliegt zurück und trifft noch einmal"
+msgstr "The slash flies back and hits again"
+
+#: data/mastery_data.gd
+msgid "Panzerschnitt"
+msgstr "Armor Cut"
+
+#: data/mastery_data.gd
+msgid "Der Schnitt bricht Blocks"
+msgstr "The slash breaks blocks"
+
+#: data/mastery_data.gd
+msgid "Stille Klinge"
+msgstr "Silent Blade"
+
+#: data/mastery_data.gd
+msgid "Lautloser weißer Riss, x5 Schaden"
+msgstr "Soundless white rift, x5 damage"
+
+#: data/mastery_data.gd
+msgid "Berstender Strom"
+msgstr "Bursting Current"
+
+#: data/mastery_data.gd
+msgid "Die Kugel explodiert am Ende"
+msgstr "The orb explodes at the end"
+
+#: data/mastery_data.gd
+msgid "Großer Mahlstrom"
+msgstr "Great Maelstrom"
+
+#: data/mastery_data.gd
+msgid "x1,5 größer und stärker"
+msgstr "x1.5 bigger and stronger"
+
+#: data/mastery_data.gd
+msgid "Sog"
+msgstr "Suction"
+
+#: data/mastery_data.gd
+msgid "Zieht Gegner vor der Kugel an"
+msgstr "Pulls in enemies in front of the orb"
+
+#: data/mastery_data.gd
+msgid "Kettenexplosion"
+msgstr "Chain Explosion"
+
+#: data/mastery_data.gd
+msgid "Explodiert zweimal, das zweite Mal größer"
+msgstr "Explodes twice, bigger the second time"
+
+#: data/mastery_data.gd
+msgid "Zwillingsstrom"
+msgstr "Twin Current"
+
+#: data/mastery_data.gd
+msgid "Zwei Kugeln auf einmal (die zweite 60 % Schaden)"
+msgstr "Two orbs at once (the second deals 60% damage)"
+
+#: data/mastery_data.gd
+msgid "Auge des Sturms"
+msgstr "Eye of the Storm"
+
+#: data/mastery_data.gd
+msgid "Doppelt so groß, x3 Schaden"
+msgstr "Twice as big, x3 damage"
+
+#: data/mastery_data.gd
+msgid "Einschüchtern"
+msgstr "Intimidate"
+
+#: data/mastery_data.gd
+msgid "Getroffene werden 3 Sekunden langsam"
+msgstr "Enemies hit are slowed for 3 seconds"
+
+#: data/mastery_data.gd
+msgid "Unantastbar"
+msgstr "Untouchable"
+
+#: data/mastery_data.gd
+msgid "Danach 1 Sekunde unverwundbar"
+msgstr "Invulnerable for 1 second afterward"
+
+#: data/mastery_data.gd
+msgid "Willensbrecher"
+msgstr "Willbreaker"
+
+#: data/mastery_data.gd
+msgid "Blocks sind 3 Sekunden gebrochen"
+msgstr "Blocks stay broken for 3 seconds"
+
+#: data/mastery_data.gd
+msgid "Nachbeben"
+msgstr "Aftershock"
+
+#: data/mastery_data.gd
+msgid "Eine zweite Welle folgt (halb so stark)"
+msgstr "A second wave follows (half as strong)"
+
+#: data/mastery_data.gd
+msgid "Kampfgeist"
+msgstr "Fighting Spirit"
+
+#: data/mastery_data.gd
+msgid "Jeder Getroffene gibt Energie und Overdrive"
+msgstr "Every enemy hit gives energy and Overdrive"
+
+#: data/mastery_data.gd
+msgid "Zuversicht"
+msgstr "Confidence"
+
+#: data/mastery_data.gd
+msgid "Jeder Getroffene heilt 1 % HP (bis 10 %)"
+msgstr "Every enemy hit heals 1% HP (up to 10%)"
+
+#: data/mastery_data.gd
+msgid "Lihins Wille"
+msgstr "Lihin's Will"
+
+#: data/mastery_data.gd
+msgid "Schaltet auch Gegner auf deinem Level sofort aus, außer Bossen"
+msgstr "Also takes out enemies of your own level at once, except bosses"
+
+#: data/mastery_data.gd
+msgid "Explosive Klone"
+msgstr "Explosive Clones"
+
+#: data/mastery_data.gd
+msgid "Besiegte Klone explodieren"
+msgstr "Defeated clones explode"
+
+#: data/mastery_data.gd
+msgid "Goldene Haut"
+msgstr "Golden Skin"
+
+#: data/mastery_data.gd
+msgid "Verwandelt 15 % weniger Schaden"
+msgstr "While transformed, take 15% less damage"
+
+#: data/mastery_data.gd
+msgid "Zenit"
+msgstr "Zenith"
+
+#: data/mastery_data.gd
+msgid "+100 % Schaden, schneller"
+msgstr "+100% damage, faster"
+
+#: data/mastery_data.gd
+msgid "Brennende Aura"
+msgstr "Burning Aura"
+
+#: data/mastery_data.gd
+msgid "Die Aura verletzt nahe Gegner"
+msgstr "The aura hurts nearby enemies"
+
+#: data/mastery_data.gd
+msgid "Kampfrausch"
+msgstr "Battle Frenzy"
+
+#: data/mastery_data.gd
+msgid "Jeder besiegte Gegner verlängert die Verwandlung"
+msgstr "Every defeated enemy extends the transformation"
+
+#: data/mastery_data.gd
+msgid "Korona"
+msgstr "Corona"
+
+#: data/mastery_data.gd
+msgid "+180 % Schaden, läuft schneller ab"
+msgstr "+180% damage, runs out faster"
+
+#: data/mastery_data.gd
+msgid "Ruhige Kraft"
+msgstr "Calm Power"
+
+#: data/mastery_data.gd
+msgid "Morgenrot und Zenit halten gut 40 % länger"
+msgstr "Dawn and Zenith last over 40% longer"
+
+#: data/mastery_data.gd
+msgid "Zorn"
+msgstr "Rage"
+
+#: data/mastery_data.gd
+msgid "Verwandelt unter 30 % HP: +50 % Schaden"
+msgstr "Transformed below 30% HP: +50% damage"
+
+#: data/mastery_data.gd
+msgid "Finsternis"
+msgstr "Eclipse"
+
+#: data/mastery_data.gd
+msgid "+260 % Schaden"
+msgstr "+260% damage"
+
+#: data/mastery_data.gd
+msgid "Im Skillbaum lernbar"
+msgstr "Can be learned in the skill tree"
+
+#: data/mastery_data.gd
+msgid "Neuer Skill, sofort einsetzbar"
+msgstr "New skill, ready to use"
+
+#: data/mastery_data.gd
+msgid "Klone können"
+msgstr "Clones can"
+
+#: data/mastery_data.gd
+msgid "Sprung & Flug"
+msgstr "Jump & Flight"
+
+#: data/mastery_data.gd
+msgid "Sprung"
+msgstr "Jump"
+
+#: data/mastery_data.gd
+msgid "Energieniveau"
+msgstr "Energy Level"
+
+#: data/mastery_data.gd
+msgid "Sonnenform"
+msgstr "Sun Form"
+
+#: data/mastery_data.gd
+msgid "Sonnenlanze"
+msgstr "Sun Lance"
+
+#: data/mastery_data.gd
+msgid "Leerenschnitt"
+msgstr "Void Slash"
+
+#: data/mastery_data.gd
+msgid "SONNENFORM: MORGENROT"
+msgstr "SUN FORM: DAWN"
+
+#: data/mastery_data.gd
+msgid "Morgenrot"
+msgstr "Dawn"
+
+#: data/mastery_data.gd
+msgid "SONNENFORM: ZENIT"
+msgstr "SUN FORM: ZENITH"
+
+#: data/mastery_data.gd
+msgid "SONNENFORM: KORONA"
+msgstr "SUN FORM: CORONA"
+
+#: data/mastery_data.gd
+msgid "SONNENFORM: FINSTERNIS"
+msgstr "SUN FORM: ECLIPSE"
+
+#: data/mastery_data.gd
+msgid "laufen, einzelne Hiebe"
+msgstr "run, single cuts"
+
+#: data/mastery_data.gd
+msgid "springen, Doppelsprung"
+msgstr "jump, double jump"
+
+#: data/mastery_data.gd
+msgid "volle Kombo"
+msgstr "full combo"
+
+#: data/mastery_data.gd
+msgid "ausweichen (Dash)"
+msgstr "dodge (dash)"
+
+#: data/mastery_data.gd
+msgid "1 Skill"
+msgstr "1 skill"
+
+#: data/mastery_data.gd
+msgid "2 Skills"
+msgstr "2 skills"
+
+#: data/mastery_data.gd
+msgid "3 Skills"
+msgstr "3 skills"
+
+#: data/mastery_data.gd
+msgid "alle Skills"
+msgstr "all skills"
+
+#: data/mastery_data.gd
+msgid "Fusionskerne"
+msgstr "Fusion cores"
+
+#: data/mastery_data.gd
+msgid "Evolution (U): exakte Kopie"
+msgstr "Evolution (U): exact copy"
+
+#: data/mastery_data.gd
+msgid ", Fliegen"
+msgstr ", flying"
+
+#: data/mastery_data.gd
+msgid "Schlagschaden · Reichweite +%d %%"
+msgstr "Blunt damage · Reach +%d%%"
+
+#: data/mastery_data.gd
+msgid "Schnittschaden (Blutung) · Angriffstempo +%d %%"
+msgstr "Cutting damage (bleeding) · Attack speed +%d%%"
+
+#: data/mastery_data.gd
+msgid "%d Klon · %d %% Leben/Schaden · %s"
+msgstr "%d clone · %d%% HP/damage · %s"
+
+#: data/mastery_data.gd
+msgid "%d Klone · %d %% Leben/Schaden · %s"
+msgstr "%d clones · %d%% HP/damage · %s"
+
+#: data/mastery_data.gd
+msgid "Radius %d · Betäubung %.1f s · Willensstärke: dein Level +%d"
+msgstr "Radius %d · Stun %.1f s · Willpower: your level +%d"
+
+#: data/mastery_data.gd
+msgid "Sprung +%d %% · %d Extra-Sprünge"
+msgstr "Jump +%d%% · %d extra jumps"
+
+#: data/mastery_data.gd
+msgid " · FLIEGEN, %d px/s"
+msgstr " · FLYING, %d px/s"
+
+#: data/mastery_data.gd
+msgid "Schnittschaden · Größe +%d %% · Reichweite +%d %%"
+msgstr "Cutting damage · Size +%d%% · Range +%d%%"
+
+#: data/mastery_data.gd
+msgid "Tempo +%d %% · Reichweite +%d %% · Größe +%d %%"
+msgstr "Speed +%d%% · Range +%d%% · Size +%d%%"
+
+#: data/mastery_data.gd
+msgid " · Explosion am Ende"
+msgstr " · Explosion at the end"
+
+#: data/mastery_data.gd
+msgid "Dauer %d s · Aura +%d %%"
+msgstr "Duration %d s · Aura +%d%%"
+
+#: data/mastery_data.gd
+msgid " · bis "
+msgstr " · up to "
+
+#: data/mastery_data.gd
+msgid "Max. Energie +%d · Regeneration +%d %% · Verbrauch -%d %%"
+msgstr "Max. energy +%d · Regeneration +%d%% · Cost -%d%%"
+
+#: data/mastery_data.gd
+msgid "Energieschaden · Laden +%d %% schneller · Verbrauch -%d %%"
+msgstr "Energy damage · Charges +%d%% faster · Cost -%d%%"
+
+#: data/mastery_data.gd
+msgid "Mahlstrom"
+msgstr "Maelstrom"
+
+#: data/skill_data.gd
+msgid "Pfad des Schwertes"
+msgstr "Path of the Sword"
+
+#: data/skill_data.gd
+msgid "Schwert"
+msgstr "Sword"
+
+#: data/skill_data.gd
+msgid "Pfad der Energie"
+msgstr "Path of Energy"
+
+#: data/skill_data.gd
+msgid "Energie"
+msgstr "Energy"
+
+#: data/skill_data.gd
+msgid "Pfad der Technik"
+msgstr "Path of Technique"
+
+#: data/skill_data.gd
+msgid "Technik"
+msgstr "Technique"
+
+#: data/skill_data.gd
+msgid "Pfad der Kraft"
+msgstr "Path of Power"
+
+#: data/skill_data.gd
+msgid "Kraft"
+msgstr "Power"
+
+#: data/skill_data.gd
+msgid "Schattenwacht"
+msgstr "Shadow Watch"
+
+#: data/skill_data.gd
+msgid "Wille der Wacht"
+msgstr "Will of the Watch"
+
+#: data/skill_data.gd
+msgid "Wind"
+msgstr "Wind"
+
+#: data/skill_data.gd
+msgid "Feuer"
+msgstr "Fire"
+
+#: data/skill_data.gd
+msgid "Blitz"
+msgstr "Lightning"
+
+#: data/skill_data.gd
+msgid "Wasser"
+msgstr "Water"
+
+#: data/skill_data.gd
+msgid "Erde"
+msgstr "Earth"
+
+#: data/skill_data.gd
+msgid "Kritische Klinge"
+msgstr "Critical Blade"
+
+#: data/skill_data.gd
+msgid "+8 % Krit-Chance"
+msgstr "+8% crit chance"
+
+#: data/skill_data.gd
+msgid "Lange Klinge"
+msgstr "Long Blade"
+
+#: data/skill_data.gd
+msgid "+15 % Schwertreichweite"
+msgstr "+15% sword reach"
+
+#: data/skill_data.gd
+msgid "Klingendruck"
+msgstr "Blade Pressure"
+
+#: data/skill_data.gd
+msgid "Nahe Gegner nehmen 5 Schaden/Sek."
+msgstr "Nearby enemies take 5 damage/s"
+
+#: data/skill_data.gd
+msgid "Riss in der Luft, durchschlägt Gegner. Mit ↑ / ↓ nach oben, unten, schräg. Wächst mit der Meisterung"
+msgstr "Rift in the air that cuts through enemies. With ↑ / ↓ aim up, down, diagonally. Grows with its mastery"
+
+#: data/skill_data.gd
+msgid "Rissschritt"
+msgstr "Rift Step"
+
+#: data/skill_data.gd
+msgid "Dash: weiter, kürzerer Cooldown, schneidet durch Gegner"
+msgstr "Dash: farther, shorter cooldown, cuts through enemies"
+
+#: data/skill_data.gd
+msgid "Wucht"
+msgstr "Impact"
+
+#: data/skill_data.gd
+msgid "+30 % Rückstoß, +5 % Schaden"
+msgstr "+30% knockback, +5% damage"
+
+#: data/skill_data.gd
+msgid "Antippen = Lichtpfeil, Halten = aufladen, Loslassen = Strahl. Sofort wieder halten = Dauerstrahl, solange Energie da ist"
+msgstr "Tap = light arrow, hold = charge, release = beam. Hold again at once = continuous beam, as long as you have energy"
+
+#: data/skill_data.gd
+msgid "Fokus"
+msgstr "Focus"
+
+#: data/skill_data.gd
+msgid "-12 % Cooldowns"
+msgstr "-12% cooldowns"
+
+#: data/skill_data.gd
+msgid "+10 % Laufgeschwindigkeit"
+msgstr "+10% running speed"
+
+#: data/skill_data.gd
+msgid "Nebelschritt"
+msgstr "Mist Step"
+
+#: data/skill_data.gd
+msgid "+8 % Ausweichchance"
+msgstr "+8% dodge chance"
+
+#: data/skill_data.gd
+msgid "Schattenhiebe"
+msgstr "Shadow Strikes"
+
+#: data/skill_data.gd
+msgid "+20 % Chance auf Extra-Treffer"
+msgstr "+20% chance of an extra hit"
+
+#: data/skill_data.gd
+msgid "Wirbelkugel schiebt Gegner vor sich her und mahlt den vordersten. Mit ↑ / ↓ nach oben, unten, schräg. Eigener Baum (Tab Mahlstrom)"
+msgstr "Whirling orb pushes enemies along and grinds the one in front. With ↑ / ↓ aim up, down, diagonally. Has its own tree (Maelstrom tab)"
+
+#: data/skill_data.gd
+msgid "Eiserner Körper"
+msgstr "Iron Body"
+
+#: data/skill_data.gd
+msgid "+25 max. HP"
+msgstr "+25 max. HP"
+
+#: data/skill_data.gd
+msgid "Steinhaut"
+msgstr "Stone Skin"
+
+#: data/skill_data.gd
+msgid "+8 % Schadensreduktion"
+msgstr "+8% damage reduction"
+
+#: data/skill_data.gd
+msgid "Lebenshunger"
+msgstr "Thirst for Life"
+
+#: data/skill_data.gd
+msgid "1 % Lebensraub (höchstens 4 % HP pro Sekunde), +40 Essenz-Magnet"
+msgstr "1% life steal (at most 4% HP per second), +40 essence magnet"
+
+#: data/skill_data.gd
+msgid "Betäubungsschlag"
+msgstr "Stunning Blow"
+
+#: data/skill_data.gd
+msgid "+10 % Chance auf Stun"
+msgstr "+10% chance to stun"
+
+#: data/skill_data.gd
+msgid "Eisenwille"
+msgstr "Iron Will"
+
+#: data/skill_data.gd
+msgid "3. Kombo-Treffer: doppelter Schaden, bricht Panzer"
+msgstr "3rd combo hit: double damage, breaks armor"
+
+#: data/skill_data.gd
+msgid "Druckwelle ohne Schaden: schaltet Gegner weit unter deinem Level sofort aus, betäubt Gegner in deinem Bereich, weit stärkere spüren nichts. Wirft Geschosse zurück. Eigene Meisterung: Radius, Betäubung und Willensstärke wachsen endlos"
+msgstr "Shockwave without damage: takes out enemies far below your level at once, stuns enemies in your range, much stronger ones feel nothing. Knocks projectiles back. Own mastery: radius, stun and willpower grow endlessly"
+
+#: data/skill_data.gd
+msgid "SCHWARZGLUT"
+msgstr "BLACK EMBER"
+
+#: data/skill_data.gd
+msgid "U: Jeder Hieb schießt eine Schwertwelle, Dash schneidet ohne Cooldown, +Reichweite, Leerenschnitt glüht, wird stärker und größer"
+msgstr "U: every cut fires a sword wave, dash cuts without cooldown, +reach, Void Slash glows, gets stronger and bigger"
+
+#: data/skill_data.gd
+msgid "SONNENFORM"
+msgstr "SUN FORM"
+
+#: data/skill_data.gd
+msgid "U: Skills kosten keine Energie, +50 % Schaden. Eigene Meisterung: länger verwandelt, Zenit, Korona und mehr. U halten = Stufe wählen, im Modus U = nächste Stufe, U halten = abschalten"
+msgstr "U: skills cost no energy, +50% damage. Own mastery: lasts longer, Zenith, Corona and more. Hold U = choose stage, while transformed U = next stage, hold U = end"
+
+#: data/skill_data.gd
+msgid "WURZELWACHT"
+msgstr "ROOT WARDEN"
+
+#: data/skill_data.gd
+msgid "U: Naturenergie verlangsamt Gegner in der Nähe, heilt dich, +25 % Krit"
+msgstr "U: natural energy slows nearby enemies, heals you, +25% crit"
+
+#: data/skill_data.gd
+msgid "FLUTFORM"
+msgstr "TIDE FORM"
+
+#: data/skill_data.gd
+msgid "U: 60 HP-Schild (lädt nach), Kombo-Finisher erzeugen Schockwellen, Dreifachsprung"
+msgstr "U: 60 HP shield (recharges), combo finishers create shockwaves, triple jump"
+
+#: data/skill_data.gd
+msgid "Lichtklinge"
+msgstr "Light Blade"
+
+#: data/skill_data.gd
+msgid "Licht fließt in die Klinge: Schwert +50 % Reichweite"
+msgstr "Light flows into the blade: sword +50% reach"
+
+#: data/skill_data.gd
+msgid "Rissbruch"
+msgstr "Rift Burst"
+
+#: data/skill_data.gd
+msgid "Dash endet mit einer Explosion"
+msgstr "Dash ends with an explosion"
+
+#: data/skill_data.gd
+msgid "Springflut"
+msgstr "Spring Tide"
+
+#: data/skill_data.gd
+msgid "Dauer-Aura: stößt Gegner weg, regeneriert HP"
+msgstr "Constant aura: pushes enemies away, regenerates HP"
+
+#: data/skill_data.gd
+msgid "Dichter Strom"
+msgstr "Dense Current"
+
+#: data/skill_data.gd
+msgid "+15 % Mahlstrom-Schaden"
+msgstr "+15% Maelstrom damage"
+
+#: data/skill_data.gd
+msgid "Wirbeltempo"
+msgstr "Spin Speed"
+
+#: data/skill_data.gd
+msgid "Mahlstrom mahlt 12 % schneller"
+msgstr "Maelstrom grinds 12% faster"
+
+#: data/skill_data.gd
+msgid "Wind im Mahlstrom: Schnittschaden mit Blutung, größer, mahlt schneller"
+msgstr "Wind in the Maelstrom: cutting damage with bleeding, bigger, grinds faster"
+
+#: data/skill_data.gd
+msgid "Feuer im Mahlstrom: Feuerschaden, Getroffene brennen nach"
+msgstr "Fire in the Maelstrom: fire damage, enemies hit keep burning"
+
+#: data/skill_data.gd
+msgid "Blitz im Mahlstrom: Blitzschaden springt auf alle mitgeschobenen Gegner über, am Ende Betäubung"
+msgstr "Lightning in the Maelstrom: lightning damage jumps to all enemies pushed along, stuns at the end"
+
+#: data/skill_data.gd
+msgid "Wasser im Mahlstrom: Wasserschaden, schiebt auch Schwere voll mit, weiter, Getroffene werden langsam"
+msgstr "Water in the Maelstrom: water damage, pushes heavy enemies at full speed too, goes farther, slows enemies hit"
+
+#: data/skill_data.gd
+msgid "Erde im Mahlstrom: Schlagschaden, bricht Blocks, schiebt sogar Bosse"
+msgstr "Earth in the Maelstrom: blunt damage, breaks blocks, even pushes bosses"
+
+#: data/skill_data.gd
+msgid "Spiralfinale"
+msgstr "Spiral Finale"
+
+#: data/skill_data.gd
+msgid "Explosion am Ende: +30 % Schaden und Radius"
+msgstr "Explosion at the end: +30% damage and radius"
+
+#: data/skill_data.gd
+msgid "Elementfusion"
+msgstr "Element Fusion"
+
+#: data/skill_data.gd
+msgid "Die Elemente verstärken sich: +25 % Mahlstrom-Schaden, sobald mindestens zwei im Mahlstrom sind"
+msgstr "The elements strengthen each other: +25% Maelstrom damage once at least two are in the Maelstrom"
+
+#: data/skill_data.gd
+msgid "Schwertkampf"
+msgstr "Swordplay"
+
+#: data/skill_data.gd
+msgid "Faustkampf"
+msgstr "Fistfighting"
+
+#: data/skill_data.gd
+msgid "Klingen: Kern durchschlägt alles, Risse kreisen mit"
+msgstr "Blades: the core pierces everything, rifts circle with it"
+
+#: data/skill_data.gd
+msgid "Licht: beim Platzen ein Strahl nach vorn UND hinten"
+msgstr "Light: when it bursts, a beam fires forward AND backward"
+
+#: data/skill_data.gd
+msgid "Wirbel: trifft mehrfach, saugt Gegner an"
+msgstr "Vortex: hits several times, pulls enemies in"
+
+#: data/skill_data.gd
+msgid "Doppelgänger: der Kern teilt sich in drei"
+msgstr "Doubles: the core splits into three"
+
+#: data/skill_data.gd
+msgid "Wille der Wacht: Start-Druckwelle wirft Geschosse zurück, Getroffene werden betäubt, Finale +60 % Radius"
+msgstr "Will of the Watch: opening shockwave knocks projectiles back, enemies hit are stunned, finale +60% radius"
+
+#: data/skill_data.gd
+msgid "Resonanz: Finale-Explosion +50 % Radius"
+msgstr "Resonance: final explosion +50% radius"
+
+#: data/skill_data.gd
+msgid "Sog: der Kern zieht alle Gegner in der Nähe zusammen"
+msgstr "Suction: the core pulls all nearby enemies together"
+
+#: data/skill_data.gd
+msgid "Allfusion: das Finale explodiert zweimal und trifft jeden Gegner auf dem Schirm"
+msgstr "Total Fusion: the finale explodes twice and hits every enemy on screen"
+
+#: data/skill_data.gd
+msgid "Duo-Kern"
+msgstr "Duo Core"
+
+#: data/skill_data.gd
+msgid "Trio-Kern"
+msgstr "Trio Core"
+
+#: data/skill_data.gd
+msgid "Quartett-Kern"
+msgstr "Quartet Core"
+
+#: data/skill_data.gd
+msgid "Allkern"
+msgstr "Omni Core"
+
+#: data/skill_data.gd
+msgid "Duo"
+msgstr "Duo"
+
+#: data/skill_data.gd
+msgid "Trio"
+msgstr "Trio"
+
+#: data/skill_data.gd
+msgid "Quart"
+msgstr "Quart"
+
+#: data/skill_data.gd
+msgid "ALL"
+msgstr "ALL"
+
+#: data/skill_data.gd
+msgid "Kern"
+msgstr "Core"
+
+#: data/skill_data.gd
+msgid "SCHNITT"
+msgstr "CUT"
+
+#: data/skill_data.gd
+msgid "SCHLAG"
+msgstr "BLUNT"
+
+#: data/skill_data.gd
+msgid "ENERGIE"
+msgstr "ENERGY"
+
+#: data/skill_data.gd
+msgid "FEUER"
+msgstr "FIRE"
+
+#: data/skill_data.gd
+msgid "BLITZ"
+msgstr "LIGHTNING"
+
+#: data/skill_data.gd
+msgid "WASSER"
+msgstr "WATER"
+
+#: data/skill_data.gd
+msgid "Schnitt"
+msgstr "Slash"
+
+#: data/skill_data.gd
+msgid "Lanze"
+msgstr "Lance"
+
+#: data/skill_data.gd
+msgid "Strom"
+msgstr "Current"
+
+#: data/skill_data.gd
+msgid "Klone"
+msgstr "Clones"
+
+#: data/skill_data.gd
+msgid "Wille"
+msgstr "Will"
+
+#: data/stage_data.gd
+msgid "Ascheheim"
+msgstr "Ashenholm"
+
+#: data/stage_data.gd
+msgid "Nebelhafen"
+msgstr "Mist Harbor"
+
+#: data/stage_data.gd
+msgid "Sonnenfeste"
+msgstr "Sun Keep"
+
+#: data/stage_data.gd
+msgid "Waldtempel"
+msgstr "Forest Temple"
+
+#: data/stage_data.gd
+msgid "Himmelsriss"
+msgstr "Sky Rift"
+
+#: data/story_data.gd
+msgid "Der Riss der Leere"
+msgstr "The Rift of the Void"
+
+#: data/story_data.gd
+msgid "Neumond über Aurem. Der Himmel reißt auf, und Leere regnet auf Ascheheim."
+msgstr "New moon over Aurem. The sky tears open, and Void rains down on Ashenholm."
+
+#: data/story_data.gd
+msgid "Wen sie berührt, der verliert sein Gesicht und wird zur Maske."
+msgstr "Whoever it touches loses their face and becomes a mask."
+
+#: data/story_data.gd
+msgid "Vael, einst Schwertmeister des Ordens, hält hier den ersten Siegelstein."
+msgstr "Vael, once sword master of the Order, holds the first seal stone here."
+
+#: data/story_data.gd
+msgid "Masken brechen aus den Hütten!"
+msgstr "Masks burst out of the huts!"
+
+#: data/story_data.gd
+msgid "Schützen auf den Dächern!"
+msgstr "Archers on the rooftops!"
+
+#: data/story_data.gd
+msgid "Ein Panzerhüne bricht durch die Scheune!"
+msgstr "An armored brute smashes through the barn!"
+
+#: data/story_data.gd
+msgid "Das Dorf brennt. Die Wacht hält!"
+msgstr "The village burns. The Watch holds!"
+
+#: data/story_data.gd
+msgid "Hinter diesen Masken waren einmal Nachbarn."
+msgstr "Behind these masks there once were neighbors."
+
+#: data/story_data.gd
+msgid "Die letzte Welle vor Vael!"
+msgstr "The last wave before Vael!"
+
+#: data/story_data.gd
+msgid "Siegelstein 1/4 zurückerobert. Vaels Maske zerfällt."
+msgstr "Seal stone 1/4 recaptured. Vael's mask crumbles."
+
+#: data/story_data.gd
+msgid "Im Nebel liegt eine Flotte ohne Gesichter vor Anker."
+msgstr "In the mist, a fleet without faces lies at anchor."
+
+#: data/story_data.gd
+msgid "Admiral Korrag, die Faust des Ordens, segelt jetzt für die Leere."
+msgstr "Admiral Korrag, the fist of the Order, now sails for the Void."
+
+#: data/story_data.gd
+msgid "Der zweite Siegelstein liegt im Bauch seines Flaggschiffs."
+msgstr "The second seal stone lies in the belly of his flagship."
+
+#: data/story_data.gd
+msgid "Entermannschaft an Land!"
+msgstr "Boarding party ashore!"
+
+#: data/story_data.gd
+msgid "Bomben aus dem Nebel!"
+msgstr "Bombs out of the mist!"
+
+#: data/story_data.gd
+msgid "Die Schildwall-Garde rückt vor!"
+msgstr "The shield wall advances!"
+
+#: data/story_data.gd
+msgid "Der Hafen bebt unter schweren Stiefeln."
+msgstr "The harbor shakes under heavy boots."
+
+#: data/story_data.gd
+msgid "Die Hafenglocken läuten von allein."
+msgstr "The harbor bells ring on their own."
+
+#: data/story_data.gd
+msgid "Korrags Leibgarde!"
+msgstr "Korrag's bodyguard!"
+
+#: data/story_data.gd
+msgid "Siegelstein 2/4 zurückerobert. Der Nebel lichtet sich."
+msgstr "Seal stone 2/4 recaptured. The mist is lifting."
+
+#: data/story_data.gd
+msgid "Die Wüstenfestung glüht, doch der Himmel über ihr ist dunkel."
+msgstr "The desert fortress glows, yet the sky above it is dark."
+
+#: data/story_data.gd
+msgid "Sarukh, Meister der Energie, trinkt das Licht der Sonne."
+msgstr "Sarukh, Master of Energy, is drinking the light of the sun."
+
+#: data/story_data.gd
+msgid "Der dritte Siegelstein brennt in seiner Faust."
+msgstr "The third seal stone burns in his fist."
+
+#: data/story_data.gd
+msgid "Flatterer aus der Sonne!"
+msgstr "Flutterers out of the sun!"
+
+#: data/story_data.gd
+msgid "Die Mauern spucken Masken!"
+msgstr "The walls spit out masks!"
+
+#: data/story_data.gd
+msgid "Bullen stürmen durch das Tor!"
+msgstr "Bulls charge through the gate!"
+
+#: data/story_data.gd
+msgid "Hitze und Staub. Weiter!"
+msgstr "Heat and dust. Onward!"
+
+#: data/story_data.gd
+msgid "Der Sand unter den Füßen wird zu Glas."
+msgstr "The sand underfoot turns to glass."
+
+#: data/story_data.gd
+msgid "Sarukhs Wüstengarde!"
+msgstr "Sarukh's desert guard!"
+
+#: data/story_data.gd
+msgid "Siegelstein 3/4 zurückerobert. Die Sonne geht wieder auf."
+msgstr "Seal stone 3/4 recaptured. The sun rises again."
+
+#: data/story_data.gd
+msgid "Im alten Tempel des Ordens bewegen sich die Schatten von selbst."
+msgstr "In the Order's old temple, the shadows move by themselves."
+
+#: data/story_data.gd
+msgid "Ren, Meister der Technik, hat seinen Schatten an die Leere verkauft."
+msgstr "Ren, Master of Technique, has sold his shadow to the Void."
+
+#: data/story_data.gd
+msgid "Er hütet den vierten und letzten Siegelstein."
+msgstr "He guards the fourth and last seal stone."
+
+#: data/story_data.gd
+msgid "Klingen aus dem Unterholz!"
+msgstr "Blades from the undergrowth!"
+
+#: data/story_data.gd
+msgid "Pfeile zwischen den Kiefern!"
+msgstr "Arrows between the pines!"
+
+#: data/story_data.gd
+msgid "Die Schatten werden mehr!"
+msgstr "The shadows are multiplying!"
+
+#: data/story_data.gd
+msgid "Der Tempel erinnert sich an die Wacht."
+msgstr "The temple remembers the Watch."
+
+#: data/story_data.gd
+msgid "Irrlichter tanzen über den Übungsplatz."
+msgstr "Will-o'-wisps dance over the training ground."
+
+#: data/story_data.gd
+msgid "Rens Schattenzirkel!"
+msgstr "Ren's shadow circle!"
+
+#: data/story_data.gd
+msgid "Siegelstein 4/4 zurückerobert. Der Weg in den Riss ist frei."
+msgstr "Seal stone 4/4 recaptured. The way into the Rift is open."
+
+#: data/story_data.gd
+msgid "Alle vier Siegelsteine leuchten. Ihr Licht trägt die Wacht in den Riss hinauf."
+msgstr "All four seal stones shine. Their light carries the Watch up into the Rift."
+
+#: data/story_data.gd
+msgid "Zwischen schwebenden Ruinen wartet Nihil, der Leere Kaiser."
+msgstr "Among floating ruins waits Nihil, the Void Emperor."
+
+#: data/story_data.gd
+msgid "Die Leere formt neue Masken!"
+msgstr "The Void shapes new masks!"
+
+#: data/story_data.gd
+msgid "Thronwächter parieren jeden Hieb!"
+msgstr "Throne guards parry every blow!"
+
+#: data/story_data.gd
+msgid "Schatten der vier Herolde!"
+msgstr "Shadows of the four Heralds!"
+
+#: data/story_data.gd
+msgid "Unter den Ruinen liegt ein Thron."
+msgstr "Beneath the ruins lies a throne."
+
+#: data/story_data.gd
+msgid "Nihils Ehrengarde!"
+msgstr "Nihil's honor guard!"
+
+#: data/story_data.gd
+msgid "Nihil ist zurückgeworfen. Doch der Riss schließt sich nicht."
+msgstr "Nihil has been driven back. But the Rift does not close."
+
+#: data/story_data.gd
+msgid "Die Echos"
+msgstr "The Echoes"
+
+#: data/story_data.gd
+msgid "Die Siegelsteine haben Sprünge. Der Riss steht wieder offen, weiter als zuvor."
+msgstr "The seal stones have cracked. The Rift stands open again, wider than before."
+
+#: data/story_data.gd
+msgid "Über Ascheheim schwebt Vaels Maske, riesig und gesprungen, ohne Träger."
+msgstr "Over Ashenholm floats Vael's mask, huge and cracked, with no one behind it."
+
+#: data/story_data.gd
+msgid "Durch den Sprung spricht eine Stimme, die die Wacht kennt: die ihres Lehrers."
+msgstr "Through the crack speaks a voice the Watch knows: that of their teacher."
+
+#: data/story_data.gd
+msgid "Masken steigen aus der kalten Asche!"
+msgstr "Masks rise from the cold ashes!"
+
+#: data/story_data.gd
+msgid "Unter dem Banner kämpfen sie wie ein Orden!"
+msgstr "Under the banner they fight like an Order!"
+
+#: data/story_data.gd
+msgid "In den Trümmern liegt ein Übungsschwert des Ordens."
+msgstr "A training sword of the Order lies in the rubble."
+
+#: data/story_data.gd
+msgid "Die Echos kennen jeden Schritt der Wacht."
+msgstr "The echoes know every step of the Watch."
+
+#: data/story_data.gd
+msgid "Vaels Stimme ruft durch den Rauch."
+msgstr "Vael's voice calls through the smoke."
+
+#: data/story_data.gd
+msgid "Die Maske senkt sich auf den Dorfplatz!"
+msgstr "The mask descends on the village square!"
+
+#: data/story_data.gd
+msgid "Vael: „Ich ging, damit es keinen meiner Schüler trifft.“"
+msgstr "Vael: “I went so that none of my students would have to.”"
+
+#: data/story_data.gd
+msgid "Vael ging freiwillig in den Riss. Aber wovor wollte er seine Schüler bewahren?"
+msgstr "Vael entered the Rift of his own will. But what was he sparing his students?"
+
+#: data/story_data.gd
+msgid "Korrags Flotte ist zurück. Ihre Glocken läuten wie zu einem Begräbnis."
+msgstr "Korrag's fleet is back. Its bells toll as if for a funeral."
+
+#: data/story_data.gd
+msgid "Im Logbuch des Admirals fehlt eine Seite: die über das Siegel."
+msgstr "A page is missing from the Admiral's log: the one about the seal."
+
+#: data/story_data.gd
+msgid "Die toten Decks spucken Masken aus!"
+msgstr "The dead decks spit out masks!"
+
+#: data/story_data.gd
+msgid "Haken und Bomben aus dem Nebel!"
+msgstr "Hooks and bombs out of the mist!"
+
+#: data/story_data.gd
+msgid "Die Garde hält die Kaimauer!"
+msgstr "The guard holds the quay!"
+
+#: data/story_data.gd
+msgid "Im Wasser treiben Seiten eines Logbuchs."
+msgstr "Pages of a logbook drift in the water."
+
+#: data/story_data.gd
+msgid "Die Flut steigt bis an die Dächer."
+msgstr "The tide rises to the rooftops."
+
+#: data/story_data.gd
+msgid "Der Glöckner der Flotte steigt aus dem Wasser!"
+msgstr "The fleet's bell ringer climbs out of the water!"
+
+#: data/story_data.gd
+msgid "Korrag: „Das Siegel hält nicht von selbst. Es wird gefüttert.“"
+msgstr "Korrag: “The seal does not hold by itself. It is fed.”"
+
+#: data/story_data.gd
+msgid "Das Siegel wird gefüttert. Womit, das steht in der Chronik des Ordens."
+msgstr "The seal is fed. With what, the Chronicle of the Order will tell."
+
+#: data/story_data.gd
+msgid "Sie liegt in der Sonnenfeste. Ein Koloss aus Namenstafeln bewacht sie."
+msgstr "It lies in the Sun Keep, guarded by a colossus made of name tablets."
+
+#: data/story_data.gd
+msgid "Über der Wüste flackert die Sonne wie eine Kerze im Wind."
+msgstr "Over the desert, the sun flickers like a candle in the wind."
+
+#: data/story_data.gd
+msgid "Die Tore der Feste stehen offen. Eine Falle!"
+msgstr "The gates of the keep stand open. A trap!"
+
+#: data/story_data.gd
+msgid "Flatterer verdunkeln die Sonne!"
+msgstr "Flutterers darken the sun!"
+
+#: data/story_data.gd
+msgid "Etwas gräbt sich durch den Sand!"
+msgstr "Something is digging through the sand!"
+
+#: data/story_data.gd
+msgid "An den Wänden stehen Namen. Einer pro Generation."
+msgstr "Names are written on the walls. One per generation."
+
+#: data/story_data.gd
+msgid "Die Hitze flüstert die Namen nach."
+msgstr "The heat whispers the names."
+
+#: data/story_data.gd
+msgid "Die Wand mit den Namen steht auf!"
+msgstr "The wall of names stands up!"
+
+#: data/story_data.gd
+msgid "Sarukh: „Jede Generation ging ein Wächter in den Stein.“"
+msgstr "Sarukh: “Every generation, a Warden entered the stone.”"
+
+#: data/story_data.gd
+msgid "Jede Generation ein Wächter, für immer im Stein. So hielt das Siegel tausend Jahre."
+msgstr "One Warden per generation, forever in stone. So the seal held a thousand years."
+
+#: data/story_data.gd
+msgid "Im Waldtempel hat die Wacht alles gelernt, nur das nicht."
+msgstr "In the Forest Temple the Watch learned everything, except this."
+
+#: data/story_data.gd
+msgid "Rens verkaufter Schatten hütet die letzte Tafel: wer als Nächstes gehen sollte."
+msgstr "Ren's sold shadow guards the last tablet: who was meant to go next."
+
+#: data/story_data.gd
+msgid "Schatten fallen von den Übungspfählen!"
+msgstr "Shadows drop from the training posts!"
+
+#: data/story_data.gd
+msgid "Wurfmesser aus dem alten Schlafsaal!"
+msgstr "Throwing knives from the old dormitory!"
+
+#: data/story_data.gd
+msgid "Die Schatten tragen vertraute Umrisse."
+msgstr "The shadows have familiar outlines."
+
+#: data/story_data.gd
+msgid "Auf der Tafel steht frische Tinte."
+msgstr "There is fresh ink on the tablet."
+
+#: data/story_data.gd
+msgid "Der Tempel hält den Atem an."
+msgstr "The temple holds its breath."
+
+#: data/story_data.gd
+msgid "Ein Schatten ohne Herr löst sich vom Boden!"
+msgstr "A masterless shadow peels off the ground!"
+
+#: data/story_data.gd
+msgid "Ren: „Als Nächstes stand die junge Wacht auf der Tafel.“"
+msgstr "Ren: “Next on the tablet was the young Watch.”"
+
+#: data/story_data.gd
+msgid "Vier Meister gingen in den Riss, um ihre Schüler vor dem Stein zu retten."
+msgstr "Four masters went into the Rift to save their students from the stone."
+
+#: data/story_data.gd
+msgid "Alle vier fielen und wurden zu Masken. Sie wollten Nihil töten."
+msgstr "All four fell and became masks. They meant to kill Nihil."
+
+#: data/story_data.gd
+msgid "Keiner von ihnen hat gefragt, wer Nihil eigentlich ist."
+msgstr "None of them ever asked who Nihil really is."
+
+#: data/story_data.gd
+msgid "Die Leere wirft alles nach vorn!"
+msgstr "The Void throws everything forward!"
+
+#: data/story_data.gd
+msgid "Leerenmagier reißen den Boden auf!"
+msgstr "Void mages tear the ground open!"
+
+#: data/story_data.gd
+msgid "Echos aller vier Meister!"
+msgstr "Echoes of all four masters!"
+
+#: data/story_data.gd
+msgid "Der Riss flüstert einen Namen. Rückwärts."
+msgstr "The Rift whispers a name. Backward."
+
+#: data/story_data.gd
+msgid "Die Ehrengarde schließt die Reihen."
+msgstr "The honor guard closes ranks."
+
+#: data/story_data.gd
+msgid "Der Kaiser bleibt sitzen. Sein Thron kämpft!"
+msgstr "The Emperor stays seated. His throne does the fighting!"
+
+#: data/story_data.gd
+msgid "Nihils Maske springt. Darunter flüstert ein Gesicht: „Endlich.“"
+msgstr "Nihil's mask cracks. Beneath it, a face whispers: “At last.”"
+
+#: data/story_data.gd
+msgid "Die Erste Wächterin"
+msgstr "The First Warden"
+
+#: data/story_data.gd
+msgid "Unter Nihils Maske liegt Lihin, die Erste Wächterin, Gründerin der Vier Pfade."
+msgstr "Beneath Nihil's mask is Lihin, the First Warden, founder of the Four Paths."
+
+#: data/story_data.gd
+msgid "Vor tausend Jahren schloss sie die Leere in sich ein. Die Steine halten sie fest."
+msgstr "A thousand years ago she locked the Void inside herself. The stones hold her."
+
+#: data/story_data.gd
+msgid "Wer sie befreien will, muss die Pfade meistern. Vael, ohne Maske, prüft als Erster."
+msgstr "To free her, one must master the Paths. Vael, unmasked, is the first to test."
+
+#: data/story_data.gd
+msgid "Die Leere spürt, was die Wacht vorhat!"
+msgstr "The Void senses what the Watch is planning!"
+
+#: data/story_data.gd
+msgid "Übungspuppen mit echten Klingen!"
+msgstr "Training puppets with real blades!"
+
+#: data/story_data.gd
+msgid "Vael sieht zu und zählt die Fehler."
+msgstr "Vael looks on and counts the mistakes."
+
+#: data/story_data.gd
+msgid "Die Asche formt alte Übungsgegner."
+msgstr "The ashes form old sparring partners."
+
+#: data/story_data.gd
+msgid "Im Stein schlägt etwas gegen die Wand."
+msgstr "Inside the stone, something pounds on the wall."
+
+#: data/story_data.gd
+msgid "Vael zieht blank. Die Prüfung beginnt!"
+msgstr "Vael draws his sword. The trial begins!"
+
+#: data/story_data.gd
+msgid "Prüfung des Schwertes bestanden. Lihins Wille ist frei (1/4)."
+msgstr "Trial of the Sword passed. Lihin's will is free (1/4)."
+
+#: data/story_data.gd
+msgid "Der erste Stein hielt Lihins Willen. Der zweite hält ihr Herz."
+msgstr "The first stone held Lihin's will. The second holds her heart."
+
+#: data/story_data.gd
+msgid "Korrag hat ihn tausend Faden tief versenkt, damit ihn niemand je öffnet."
+msgstr "Korrag sank it a thousand fathoms deep, so no one would ever open it."
+
+#: data/story_data.gd
+msgid "Jetzt holt er ihn selbst herauf. Geschenkt wird er trotzdem nicht."
+msgstr "Now he hauls it up himself. That doesn't mean he'll give it away."
+
+#: data/story_data.gd
+msgid "Die Leere will den Stein zuerst erreichen!"
+msgstr "The Void wants to reach the stone first!"
+
+#: data/story_data.gd
+msgid "Ankerträger stampfen über den Kai!"
+msgstr "Anchor bearers stomp across the quay!"
+
+#: data/story_data.gd
+msgid "Masken entern das Flaggschiff!"
+msgstr "Masks board the flagship!"
+
+#: data/story_data.gd
+msgid "Das Herz im Stein schlägt hörbar."
+msgstr "The heart in the stone beats out loud."
+
+#: data/story_data.gd
+msgid "Der ganze Kai zittert im Takt."
+msgstr "The whole quay trembles to the beat."
+
+#: data/story_data.gd
+msgid "Korrag krempelt die Ärmel hoch!"
+msgstr "Korrag rolls up his sleeves!"
+
+#: data/story_data.gd
+msgid "Prüfung der Kraft bestanden. Lihins Herz ist frei (2/4)."
+msgstr "Trial of Power passed. Lihin's heart is free (2/4)."
+
+#: data/story_data.gd
+msgid "Der dritte Stein hält Lihins Licht. Darum wurde es in Aurem jedes Jahr dunkler."
+msgstr "The third stone holds Lihin's light. That is why Aurem grew darker every year."
+
+#: data/story_data.gd
+msgid "Sarukh wollte dieses Licht einst für sich allein."
+msgstr "Sarukh once wanted this light all for himself."
+
+#: data/story_data.gd
+msgid "Jetzt wartet er auf dem höchsten Turm, um es weiterzugeben."
+msgstr "Now he waits on the highest tower to pass it on."
+
+#: data/story_data.gd
+msgid "Masken stürmen die Treppen der Feste!"
+msgstr "Masks storm the stairs of the keep!"
+
+#: data/story_data.gd
+msgid "Sonnenspiegel drehen sich zur Wacht!"
+msgstr "Sun mirrors turn toward the Watch!"
+
+#: data/story_data.gd
+msgid "Kolosse versperren den Turm!"
+msgstr "Colossi block the tower!"
+
+#: data/story_data.gd
+msgid "Der Stein leuchtet durch die Mauern."
+msgstr "The stone shines through the walls."
+
+#: data/story_data.gd
+msgid "Die Wüste hält den Atem an."
+msgstr "The desert holds its breath."
+
+#: data/story_data.gd
+msgid "Sarukh sammelt die Sonne in den Händen!"
+msgstr "Sarukh gathers the sun in his hands!"
+
+#: data/story_data.gd
+msgid "Prüfung der Energie bestanden. Lihins Licht ist frei (3/4)."
+msgstr "Trial of Energy passed. Lihin's light is free (3/4)."
+
+#: data/story_data.gd
+msgid "Der letzte Stein hält Lihins Schatten: alles, woran sie sich erinnert."
+msgstr "The last stone holds Lihin's shadow: everything she remembers."
+
+#: data/story_data.gd
+msgid "Ren kennt tausend Verstecke. Die Wahrheit liegt im letzten."
+msgstr "Ren knows a thousand hiding places. The truth is in the last one."
+
+#: data/story_data.gd
+msgid "Im Tempel laufen die Erinnerungen der Ersten Wächterin frei herum."
+msgstr "In the temple, the memories of the First Warden roam free."
+
+#: data/story_data.gd
+msgid "Diese Schatten sind Erinnerungen!"
+msgstr "These shadows are memories!"
+
+#: data/story_data.gd
+msgid "Ein Schatten zeigt Lihin als junge Wächterin."
+msgstr "One shadow shows Lihin as a young Warden."
+
+#: data/story_data.gd
+msgid "Ein Schatten zeigt den ersten Riss."
+msgstr "One shadow shows the first Rift."
+
+#: data/story_data.gd
+msgid "Ein Schatten zeigt vier Schüler, die ein Siegel bauen."
+msgstr "One shadow shows four students building a seal."
+
+#: data/story_data.gd
+msgid "Prüfung der Technik bestanden. Lihins Schatten ist frei (4/4)."
+msgstr "Trial of Technique passed. Lihin's shadow is free (4/4)."
+
+#: data/story_data.gd
+msgid "Wille, Herz, Licht und Schatten sind frei. Nichts hält Lihin mehr im Siegel."
+msgstr "Will, heart, light and shadow are free. Nothing holds Lihin in the seal now."
+
+#: data/story_data.gd
+msgid "Jetzt muss die Wacht sie von der Leere trennen, die tausend Jahre an ihr genagt hat."
+msgstr "Now the Watch must part her from the Void that gnawed at her for a thousand years."
+
+#: data/story_data.gd
+msgid "Die vier Meister halten den Rücken frei. Den Rest muss die Wacht selbst tun."
+msgstr "The four masters guard the Watch's back. The rest it must do alone."
+
+#: data/story_data.gd
+msgid "Die Leere klammert sich an ihre Maske!"
+msgstr "The Void clings to its mask!"
+
+#: data/story_data.gd
+msgid "Aus den Rissen kriecht Leerenbrut!"
+msgstr "Void brood crawls out of the cracks!"
+
+#: data/story_data.gd
+msgid "Die Meister halten die Flanken!"
+msgstr "The masters hold the flanks!"
+
+#: data/story_data.gd
+msgid "Der Riss schreit mit zwei Stimmen."
+msgstr "The Rift screams with two voices."
+
+#: data/story_data.gd
+msgid "Eine der Stimmen bittet: „Nicht nachlassen.“"
+msgstr "One of the voices pleads: “Don't let up.”"
+
+#: data/story_data.gd
+msgid "Die Maske des Kaisers dreht sich zur Wacht!"
+msgstr "The Emperor's mask turns toward the Watch!"
+
+#: data/story_data.gd
+msgid "Die Maske fällt. Lihin ist frei, die Leere gesichtslos."
+msgstr "The mask falls. Lihin is free, the Void has no face."
+
+#: data/story_data.gd
+msgid "Ohne Maske kennt die Leere keine Grenze mehr. Der Himmel über Aurem wird schwarz."
+msgstr "Without a mask, the Void knows no bounds. The sky over Aurem turns black."
+
+#: data/story_data.gd
+msgid "Lihin: „Ein Siegel aus Opfern bricht. Eines aus den Vier Pfaden kann halten.“"
+msgstr "Lihin: “A seal of sacrifice breaks. One made of the Four Paths can hold.”"
+
+#: data/story_data.gd
+msgid "Vier Wachfeuer sollen es tragen. Das erste muss in Ascheheim brennen."
+msgstr "Four watchfires shall carry it. The first must burn in Ashenholm."
+
+#: data/story_data.gd
+msgid "Die Leere baut Ascheheim falsch nach!"
+msgstr "The Void rebuilds Ashenholm all wrong!"
+
+#: data/story_data.gd
+msgid "Masken ohne Umriss, nur noch Hunger!"
+msgstr "Masks without outlines, nothing but hunger!"
+
+#: data/story_data.gd
+msgid "Hütten stehen kopf, Dächer schießen zurück!"
+msgstr "Huts stand on their heads, rooftops shoot back!"
+
+#: data/story_data.gd
+msgid "Die Leere probiert Gesichter an."
+msgstr "The Void tries on faces."
+
+#: data/story_data.gd
+msgid "Sie hat Vaels Haltung gefunden."
+msgstr "It has found Vael's stance."
+
+#: data/story_data.gd
+msgid "Tausend Klingen, und niemand, der sie hält!"
+msgstr "A thousand blades, and no one holding them!"
+
+#: data/story_data.gd
+msgid "Wachfeuer 1/4 entzündet. Vael hält es am Brennen."
+msgstr "Watchfire 1/4 lit. Vael keeps it burning."
+
+#: data/story_data.gd
+msgid "Die Leere hat den Hafen leergetrunken. Die Schiffe hängen im Nichts."
+msgstr "The Void has drunk the harbor dry. The ships hang in nothingness."
+
+#: data/story_data.gd
+msgid "Das zweite Wachfeuer braucht jemanden, der nicht weicht."
+msgstr "The second watchfire needs someone who will not give way."
+
+#: data/story_data.gd
+msgid "Korrag meldet sich, bevor jemand fragt."
+msgstr "Korrag volunteers before anyone asks."
+
+#: data/story_data.gd
+msgid "Die Flut ist schwarz und fließt aufwärts!"
+msgstr "The tide is black and flows upward!"
+
+#: data/story_data.gd
+msgid "Arme greifen aus dem schwarzen Wasser!"
+msgstr "Arms reach out of the black water!"
+
+#: data/story_data.gd
+msgid "Ein Schildwall aus Nebel und Hunger!"
+msgstr "A shield wall of mist and hunger!"
+
+#: data/story_data.gd
+msgid "Die Leere probiert eine Admiralsstimme."
+msgstr "The Void tries on an admiral's voice."
+
+#: data/story_data.gd
+msgid "Der Kai löst sich auf. Weiter!"
+msgstr "The quay is dissolving. Keep going!"
+
+#: data/story_data.gd
+msgid "Die schwarze Flut richtet sich auf!"
+msgstr "The black tide rears up!"
+
+#: data/story_data.gd
+msgid "Wachfeuer 2/4 entzündet. Korrag hält die Stellung."
+msgstr "Watchfire 2/4 lit. Korrag holds the line."
+
+#: data/story_data.gd
+msgid "Über der Sonnenfeste steht eine schwarze Sonne. Sie wirft Schatten aus Licht."
+msgstr "Above the Sun Keep hangs a black sun. It casts shadows made of light."
+
+#: data/story_data.gd
+msgid "Sarukh will das dritte Wachfeuer mit dem anzünden, was er einst gestohlen hat."
+msgstr "Sarukh wants to light the third watchfire with what he once stole."
+
+#: data/story_data.gd
+msgid "Lihin lächelt zum ersten Mal seit tausend Jahren."
+msgstr "Lihin smiles for the first time in a thousand years."
+
+#: data/story_data.gd
+msgid "Die schwarze Sonne spuckt Flatterer!"
+msgstr "The black sun spits out flutterers!"
+
+#: data/story_data.gd
+msgid "Bullen aus glühendem Glas!"
+msgstr "Bulls of glowing glass!"
+
+#: data/story_data.gd
+msgid "Die Mauern schmelzen nach oben!"
+msgstr "The walls are melting upward!"
+
+#: data/story_data.gd
+msgid "Die Leere probiert ein Lachen. Es misslingt."
+msgstr "The Void tries on a laugh. It fails."
+
+#: data/story_data.gd
+msgid "Lihins Licht hält die Wacht aufrecht."
+msgstr "Lihin's light keeps the Watch standing."
+
+#: data/story_data.gd
+msgid "Die schwarze Sonne sieht herab!"
+msgstr "The black sun looks down!"
+
+#: data/story_data.gd
+msgid "Wachfeuer 3/4 entzündet. Die echte Sonne kehrt zurück."
+msgstr "Watchfire 3/4 lit. The real sun returns."
+
+#: data/story_data.gd
+msgid "Im Waldtempel vergisst die Welt sich selbst. Bäume wissen nicht mehr, wie man steht."
+msgstr "In the Forest Temple the world forgets itself. Trees no longer know how to stand."
+
+#: data/story_data.gd
+msgid "Das letzte Wachfeuer braucht eine Erinnerung als Zunder."
+msgstr "The last watchfire needs a memory for kindling."
+
+#: data/story_data.gd
+msgid "Ren gibt seine liebste: den Tag, an dem die junge Wacht zum Orden kam."
+msgstr "Ren gives his dearest: the day the young Watch came to the Order."
+
+#: data/story_data.gd
+msgid "Schatten ohne Körper, Körper ohne Schatten!"
+msgstr "Shadows without bodies, bodies without shadows!"
+
+#: data/story_data.gd
+msgid "Diebe stehlen der Wacht die Kraft!"
+msgstr "Thieves steal the Watch's strength!"
+
+#: data/story_data.gd
+msgid "Irrlichter tragen gestohlene Erinnerungen."
+msgstr "Will-o'-wisps carry stolen memories."
+
+#: data/story_data.gd
+msgid "Die Leere probiert Rens Schritte."
+msgstr "The Void tries on Ren's footsteps."
+
+#: data/story_data.gd
+msgid "Die Tafel im Tempel ist leer. Gut so."
+msgstr "The tablet in the temple is empty. Good."
+
+#: data/story_data.gd
+msgid "Etwas tritt aus allen Schatten zugleich!"
+msgstr "Something steps out of every shadow at once!"
+
+#: data/story_data.gd
+msgid "Wachfeuer 4/4 entzündet. Das neue Siegel ist bereit."
+msgstr "Watchfire 4/4 lit. The new seal is ready."
+
+#: data/story_data.gd
+msgid "Vier Wachfeuer brennen. Das neue Siegel ist fertig, nur der Riss steht noch offen."
+msgstr "Four watchfires burn. The new seal is done, only the Rift is still open."
+
+#: data/story_data.gd
+msgid "Dort wartet die Leere selbst: ohne Maske, ohne Namen, ohne Ende."
+msgstr "There waits the Void itself: no mask, no name, no end."
+
+#: data/story_data.gd
+msgid "Lihin geht voran. Diesmal geht niemand allein in den Riss."
+msgstr "Lihin leads the way. This time no one enters the Rift alone."
+
+#: data/story_data.gd
+msgid "Das Namenlose wirft seine letzten Masken!"
+msgstr "The Nameless throws in its last masks!"
+
+#: data/story_data.gd
+msgid "Ritter der Leere treten aus dem Riss!"
+msgstr "Knights of the Void step out of the Rift!"
+
+#: data/story_data.gd
+msgid "Zerrbilder aller vier Meister!"
+msgstr "Distortions of all four masters!"
+
+#: data/story_data.gd
+msgid "Lihin: „Tausend Jahre hielt ich. Jetzt hält die Wacht.“"
+msgstr "Lihin: “A thousand years I held. Now the Watch holds.”"
+
+#: data/story_data.gd
+msgid "Die vier Feuer leuchten bis in den Riss."
+msgstr "The four fires shine all the way into the Rift."
+
+#: data/story_data.gd
+msgid "Die Leere selbst stellt sich der Wacht!"
+msgstr "The Void itself faces the Watch!"
+
+#: data/story_data.gd
+msgid "Das neue Siegel schließt sich. Über Aurem stehen wieder Sterne."
+msgstr "The new seal closes. There are stars over Aurem again."
+
+#: data/story_data.gd
+msgid "Die Ewige Wacht"
+msgstr "The Eternal Watch"
+
+#: data/story_data.gd
+msgid "Die Leere drückt gegen das neue Siegel, und Vaels Wachfeuer flackert."
+msgstr "The Void presses against the new seal, and Vael's watchfire flickers."
+
+#: data/story_data.gd
+msgid "Aus der Glut steigt ein Echo aus Feuer. Es muss fallen, bevor die Glut erlischt."
+msgstr "An echo of fire rises from the embers. It must fall before they die out."
+
+#: data/story_data.gd
+msgid "In Ascheheim wird wieder gebaut. Die Leere mag keine neuen Dächer."
+msgstr "Ashenholm is being rebuilt. The Void does not like new rooftops."
+
+#: data/story_data.gd
+msgid "Vael hält das Feuer. Den Rest hält die Wacht."
+msgstr "Vael holds the fire. The Watch holds the rest."
+
+#: data/story_data.gd
+msgid "Die Kinder von Ascheheim spielen „Wächter und Maske“. Heute wird es ernst."
+msgstr "The children of Ashenholm play “Wardens and Masks”. Today it gets real."
+
+#: data/story_data.gd
+msgid "Am Dorfrand reißt der Himmel einen Spalt weit auf."
+msgstr "At the edge of the village, the sky opens by a crack."
+
+#: data/story_data.gd
+msgid "Masken sickern durch einen Spalt im Siegel!"
+msgstr "Masks seep through a crack in the seal!"
+
+#: data/story_data.gd
+msgid "Schützen auf den neuen Dächern!"
+msgstr "Archers on the new rooftops!"
+
+#: data/story_data.gd
+msgid "Die Leere schickt, was sie noch hat."
+msgstr "The Void sends what it has left."
+
+#: data/story_data.gd
+msgid "Vaels Feuer wirft lange Schatten."
+msgstr "Vael's fire casts long shadows."
+
+#: data/story_data.gd
+msgid "Das Dorf steht hinter der Wacht."
+msgstr "The village stands behind the Watch."
+
+#: data/story_data.gd
+msgid "Das Glutecho tritt aus dem Feuer!"
+msgstr "The Ember Echo steps out of the fire!"
+
+#: data/story_data.gd
+msgid "Vaels Wachfeuer brennt weiter."
+msgstr "Vael's watchfire burns on."
+
+#: data/story_data.gd
+msgid "Nebel zieht in den Hafen, obwohl kein Wind geht."
+msgstr "Mist drifts into the harbor, though there is no wind."
+
+#: data/story_data.gd
+msgid "Korrags Wachfeuer brennt auf dem Leuchtturm. Etwas will es löschen."
+msgstr "Korrag's watchfire burns on the lighthouse. Something wants to put it out."
+
+#: data/story_data.gd
+msgid "Im Nebelhafen laufen wieder Schiffe aus. Eines kommt ohne Mannschaft zurück."
+msgstr "Ships set sail from Mist Harbor again. One comes back without a crew."
+
+#: data/story_data.gd
+msgid "Korrag zählt die Glockenschläge. Es sind zu viele."
+msgstr "Korrag counts the tolls of the bell. There are too many."
+
+#: data/story_data.gd
+msgid "Die Flut bringt Masken an Land wie Treibholz."
+msgstr "The tide washes masks ashore like driftwood."
+
+#: data/story_data.gd
+msgid "Der Admiral steht am Feuer und winkt die Wacht heran."
+msgstr "The Admiral stands by the fire and waves the Watch over."
+
+#: data/story_data.gd
+msgid "Masken klettern über die Kaimauer!"
+msgstr "Masks climb over the quay wall!"
+
+#: data/story_data.gd
+msgid "Der Schildwall rückt gegen den Leuchtturm vor!"
+msgstr "The shield wall advances on the lighthouse!"
+
+#: data/story_data.gd
+msgid "Die Glocken warnen die Stadt."
+msgstr "The bells warn the city."
+
+#: data/story_data.gd
+msgid "Korrags Feuer schneidet durch den Nebel."
+msgstr "Korrag's fire cuts through the mist."
+
+#: data/story_data.gd
+msgid "Etwas Riesiges steigt aus der Flut!"
+msgstr "Something huge rises from the tide!"
+
+#: data/story_data.gd
+msgid "Korrags Wachfeuer brennt weiter."
+msgstr "Korrag's watchfire burns on."
+
+#: data/story_data.gd
+msgid "Über der Wüste hängt ein dunkler Fleck in der Sonne."
+msgstr "Over the desert, a dark stain hangs on the sun."
+
+#: data/story_data.gd
+msgid "Sarukhs Wachfeuer brennt auf dem höchsten Turm. Die Leere klettert."
+msgstr "Sarukh's watchfire burns on the highest tower. The Void is climbing."
+
+#: data/story_data.gd
+msgid "Die Sonnenfeste ist wieder eine Schule. Heute fällt der Unterricht aus."
+msgstr "The Sun Keep is a school again. Today, class is canceled."
+
+#: data/story_data.gd
+msgid "Sarukh zeigt nach oben: Der Fleck in der Sonne wächst."
+msgstr "Sarukh points up: the stain on the sun is growing."
+
+#: data/story_data.gd
+msgid "Die Nächte in der Wüste werden länger, als sie sein dürften."
+msgstr "The desert nights are growing longer than they should be."
+
+#: data/story_data.gd
+msgid "Irgendwo am Siegel frisst die Leere Licht."
+msgstr "Somewhere at the seal, the Void is eating light."
+
+#: data/story_data.gd
+msgid "Flatterer aus dem dunklen Fleck!"
+msgstr "Flutterers out of the dark stain!"
+
+#: data/story_data.gd
+msgid "Bullen brechen durch das Tor!"
+msgstr "Bulls break through the gate!"
+
+#: data/story_data.gd
+msgid "Kolosse wälzen sich die Dünen herab!"
+msgstr "Colossi roll down the dunes!"
+
+#: data/story_data.gd
+msgid "Der Sand wird wieder zu Glas."
+msgstr "The sand turns to glass again."
+
+#: data/story_data.gd
+msgid "Sarukhs Feuer steht wie eine zweite Sonne."
+msgstr "Sarukh's fire stands like a second sun."
+
+#: data/story_data.gd
+msgid "Der Fleck löst sich aus der Sonne!"
+msgstr "The stain peels off the sun!"
+
+#: data/story_data.gd
+msgid "Sarukhs Wachfeuer brennt weiter."
+msgstr "Sarukh's watchfire burns on."
+
+#: data/story_data.gd
+msgid "Im Waldtempel lehrt Lihin die nächsten Wächter. Die ganze Wahrheit, von Anfang an."
+msgstr "In the Forest Temple, Lihin teaches new Wardens. The whole truth, from the start."
+
+#: data/story_data.gd
+msgid "Heute bewegen sich die Schatten wieder von selbst. Der Unterricht wird praktisch."
+msgstr "Today the shadows move by themselves again. Class is about to get practical."
+
+#: data/story_data.gd
+msgid "Rens Wachfeuer brennt im Innenhof, klein und ruhig."
+msgstr "Ren's watchfire burns in the courtyard, small and calm."
+
+#: data/story_data.gd
+msgid "Zwischen den Kiefern steht etwas, das keinen Schatten wirft."
+msgstr "Between the pines stands something that casts no shadow."
+
+#: data/story_data.gd
+msgid "Auf der Tafel im Tempel steht nur noch ein Satz: „Niemand geht allein.“"
+msgstr "Only one sentence is left on the temple's tablet: “No one goes alone.”"
+
+#: data/story_data.gd
+msgid "Die Leere versucht, ihn wegzuwischen."
+msgstr "The Void tries to wipe it away."
+
+#: data/story_data.gd
+msgid "Die Schüler sehen von den Dächern zu."
+msgstr "The students watch from the rooftops."
+
+#: data/story_data.gd
+msgid "Irrlichter umkreisen das Wachfeuer."
+msgstr "Will-o'-wisps circle the watchfire."
+
+#: data/story_data.gd
+msgid "Lihin nickt der Wacht zu."
+msgstr "Lihin nods to the Watch."
+
+#: data/story_data.gd
+msgid "Ein Spiegelbild der Wacht tritt ans Feuer!"
+msgstr "A mirror image of the Watch steps up to the fire!"
+
+#: data/story_data.gd
+msgid "Rens Wachfeuer brennt weiter."
+msgstr "Ren's watchfire burns on."
+
+#: data/story_data.gd
+msgid "Alle vier Feuer brennen. Die Wacht steigt zum Siegel hinauf und sieht nach."
+msgstr "All four fires burn. The Watch climbs up to the seal to take a look."
+
+#: data/story_data.gd
+msgid "Dahinter drückt die Leere. Sie hat sich an die Gestalt des Kaisers erinnert."
+msgstr "Behind it, the Void is pushing. It has remembered the Emperor's shape."
+
+#: data/story_data.gd
+msgid "Das Siegel hält, aber es hält nicht von selbst. Es will gehütet werden."
+msgstr "The seal holds, but not by itself. It needs to be tended."
+
+#: data/story_data.gd
+msgid "Am Riss formt die Leere einen Thron aus Trümmern."
+msgstr "At the Rift, the Void shapes a throne from rubble."
+
+#: data/story_data.gd
+msgid "Von hier oben sieht man ganz Aurem, und vier kleine Lichter darin."
+msgstr "From up here you can see all of Aurem, and four small lights in it."
+
+#: data/story_data.gd
+msgid "Die Leere sieht sie auch."
+msgstr "The Void can see them too."
+
+#: data/story_data.gd
+msgid "Die Leere presst Masken durch das Siegel!"
+msgstr "The Void squeezes masks through the seal!"
+
+#: data/story_data.gd
+msgid "Ruinen stürzen, Feinde fallen mit!"
+msgstr "Ruins fall, and enemies fall with them!"
+
+#: data/story_data.gd
+msgid "Das Siegel knirscht, aber es hält."
+msgstr "The seal creaks, but it holds."
+
+#: data/story_data.gd
+msgid "Unten brennen vier Feuer."
+msgstr "Down below, four fires burn."
+
+#: data/story_data.gd
+msgid "Die Leere setzt sich eine Krone auf!"
+msgstr "The Void puts on a crown!"
+
+#: data/story_data.gd
+msgid "Das Siegel hält. Die Leere kommt wieder. Die Wacht auch."
+msgstr "The seal holds. The Void will be back. So will the Watch."
+
+#: data/story_data.gd
+msgid "II"
+msgstr "II"
+
+#: data/story_data.gd
+msgid "III"
+msgstr "III"
+
+#: data/story_data.gd
+msgid "IV"
+msgstr "IV"
+
+#: data/story_data.gd
+msgid "VI"
+msgstr "VI"
+
+#: data/story_data.gd
+msgid "VII"
+msgstr "VII"
+
+#: data/story_data.gd
+msgid "VIII"
+msgstr "VIII"
+
+#: data/story_data.gd
+msgid "IX"
+msgstr "IX"
+
+#: data/story_data.gd
+msgid "%s · %d. Wacht"
+msgstr "%s · Watch %d"
+
+#: data/story_data.gd
+msgid "Akt %s · %s"
+msgstr "Act %s · %s"
+
+#: data/story_data.gd
+msgid "%d. Wacht"
+msgstr "Watch %d"
+
+#: data/story_data.gd
+msgid "Akt %s"
+msgstr "Act %s"
+
+#: data/story_data.gd
+msgid "Vaels Übungsbuch"
+msgstr "Vael's training book"
+
+#: data/story_data.gd
+msgid "„Erste Lektion: Die Klinge schützt. Wer nur zerschneidet, hat sie nie verstanden.“"
+msgstr "“First lesson: the blade protects. Who only cuts has never understood it.”"
+
+#: data/story_data.gd
+msgid "Kinderreim aus Ascheheim"
+msgstr "Nursery rhyme from Ashenholm"
+
+#: data/story_data.gd
+msgid "„Vier Steine hält der Himmel fest, damit er uns in Ruhe lässt.“"
+msgstr "“Four stones the sky holds in its keep, so it will let us safely sleep.”"
+
+#: data/story_data.gd
+msgid "Korrags Logbuch"
+msgstr "Korrag's log"
+
+#: data/story_data.gd
+msgid "„Nebel seit drei Tagen. Die Mannschaft spricht nicht mehr. Sie sieht mich nur an.“"
+msgstr "“Mist for three days. The crew no longer speaks. They just look at me.”"
+
+#: data/story_data.gd
+msgid "Ordensregel, Tafel 1"
+msgstr "Rule of the Order, tablet 1"
+
+#: data/story_data.gd
+msgid "„Ein Wächter fragt nicht, was hinter dem Siegel liegt.“"
+msgstr "“A Warden does not ask what lies behind the seal.”"
+
+#: data/story_data.gd
+msgid "Sarukhs Notizen"
+msgstr "Sarukh's notes"
+
+#: data/story_data.gd
+msgid "„Die Sonne wird jedes Jahr ein wenig schwächer. Niemand im Orden will es messen.“"
+msgstr "“The sun gets a little weaker every year. No one in the Order wants to measure it.”"
+
+#: data/story_data.gd
+msgid "Rens Zettel im Tempel"
+msgstr "Ren's note in the temple"
+
+#: data/story_data.gd
+msgid "„Wenn du das liest, bin ich Vael gefolgt. Übt weiter. Der Tee steht im Schrank.“"
+msgstr "“If you read this, I have followed Vael. Keep training. The tea is in the cupboard.”"
+
+#: data/story_data.gd
+msgid "Vaels Brief, nie abgeschickt"
+msgstr "Vael's letter, never sent"
+
+#: data/story_data.gd
+msgid "„Ich habe die Tafel gesehen. Ich gehe, bevor sie die Namen laut vorlesen.“"
+msgstr "“I have seen the tablet. I will go before they read the names aloud.”"
+
+#: data/story_data.gd
+msgid "Korrags Logbuch, lose Seite"
+msgstr "Korrag's log, loose page"
+
+#: data/story_data.gd
+msgid "„Das Siegel wird gefüttert. Ich habe geschworen, es nie aufzuschreiben. Hier steht es.“"
+msgstr "“The seal is fed. I swore never to write it down. Here it is.”"
+
+#: data/story_data.gd
+msgid "Chronik des Ordens"
+msgstr "Chronicle of the Order"
+
+#: data/story_data.gd
+msgid "„Jahr 412: Wächterin Imra geht in den Stein. Das Siegel hält wieder.“"
+msgstr "“Year 412: Warden Imra goes into the stone. The seal holds again.”"
+
+#: data/story_data.gd
+msgid "„Jahr 980: Wächter Tavin geht in den Stein. Er war sechzehn.“"
+msgstr "“Year 980: Warden Tavin goes into the stone. He was sixteen.”"
+
+#: data/story_data.gd
+msgid "„Ich könnte das Licht im Stein nehmen und selbst zum Siegel werden. Nur ich. Kein Kind.“"
+msgstr "“I could take the light in the stone and become the seal. Only me. No child.”"
+
+#: data/story_data.gd
+msgid "„Ich habe die Tafel abgewischt. Die Tinte kommt jede Nacht zurück.“"
+msgstr "“I wiped the tablet clean. The ink comes back every night.”"
+
+#: data/story_data.gd
+msgid "Lihins Erinnerung"
+msgstr "Lihin's memory"
+
+#: data/story_data.gd
+msgid "Ein Himmel ohne Riss. Vier Schüler lachen über etwas, das längst vergessen ist."
+msgstr "A sky without a Rift. Four students laugh about something long forgotten."
+
+#: data/story_data.gd
+msgid "„Sie lässt sich nicht töten. Aber sie lässt sich tragen. Dann trage ich sie eben.“"
+msgstr "“It cannot be killed. But it can be carried. Then I will carry it.”"
+
+#: data/story_data.gd
+msgid "Vier Schüler bauen vier Steine. Keiner von ihnen weint, bis sie fertig sind."
+msgstr "Four students build four stones. None of them cries until they are done."
+
+#: data/story_data.gd
+msgid "„Flickt das Siegel nicht. Wenn es bricht, lasst mich gehen.“ Niemand hat es aufgeschrieben."
+msgstr "“Do not mend the seal. If it breaks, let me go.” No one wrote it down."
+
+#: data/story_data.gd
+msgid "Tausend Jahre Dunkel. Jede Generation eine neue Stimme im Stein, die Angst hat."
+msgstr "A thousand years of dark. Every generation, a new frightened voice in the stone."
+
+#: data/story_data.gd
+msgid "Ein Name, immer wieder rückwärts geflüstert, bis er klingt wie ein Kaiser."
+msgstr "A name, whispered backward again and again, until it sounds like an emperor."
+
+#: data/story_data.gd
+msgid "Lihin"
+msgstr "Lihin"
+
+#: data/story_data.gd
+msgid "„Ich hatte vergessen, wie Wind sich anfühlt. Er ist lauter, als ich dachte.“"
+msgstr "“I had forgotten what wind feels like. It is louder than I thought.”"
+
+#: data/story_data.gd
+msgid "Vael, am Wachfeuer"
+msgstr "Vael, by the watchfire"
+
+#: data/story_data.gd
+msgid "„Erste Lektion, neu: Niemand geht allein. Die alte streiche ich.“"
+msgstr "“First lesson, revised: no one goes alone. I'm striking the old one.”"
+
+#: data/story_data.gd
+msgid "Korrag, am Wachfeuer"
+msgstr "Korrag, by the watchfire"
+
+#: data/story_data.gd
+msgid "„Ein Feuer hüten ist wie Wache schieben. Nur wärmer. Ich beschwere mich nicht.“"
+msgstr "“Tending a fire is like standing guard. Only warmer. I'm not complaining.”"
+
+#: data/story_data.gd
+msgid "Sarukh, am Wachfeuer"
+msgstr "Sarukh, by the watchfire"
+
+#: data/story_data.gd
+msgid "„Ich wollte das Licht für mich allein. Geteilt brennt es länger. Ärgerlich.“"
+msgstr "“I wanted the light all to myself. Shared, it burns longer. Annoying.”"
+
+#: data/story_data.gd
+msgid "Ren, am Wachfeuer"
+msgstr "Ren, by the watchfire"
+
+#: data/story_data.gd
+msgid "„Die Tafel bleibt leer. Ich sehe jede Nacht nach.“"
+msgstr "“The tablet stays empty. I check every night.”"
+
+#: data/story_data.gd
+msgid "Stimme aus dem Stein"
+msgstr "Voice from the stone"
+
+#: data/story_data.gd
+msgid "„Danke.“ Dann noch eine. Und noch eine. Tausend Jahre Namen, die endlich gehen dürfen."
+msgstr "“Thank you.” Then another. And another. A thousand years of names, free to go at last."
+
+#: data/story_data.gd
+msgid "Schülerheft im Waldtempel"
+msgstr "Student's notebook in the Forest Temple"
+
+#: data/story_data.gd
+msgid "„Heute gelernt: Was das Siegel ist, wer es gebaut hat, und was es gekostet hat.“"
+msgstr "“Learned today: what the seal is, who built it, and what it cost.”"
+
+#: data/story_data.gd
+msgid "Lihin, im Unterricht"
+msgstr "Lihin, in class"
+
+#: data/story_data.gd
+msgid "„Die Leere ist nicht böse. Sie ist hungrig. Das ist schlimmer, aber man kann es verstehen.“"
+msgstr "“The Void is not evil. It is hungry. That is worse, but it can be understood.”"
+
+#: data/story_data.gd
+msgid "Korrags Logbuch, neue Seite"
+msgstr "Korrag's log, new page"
+
+#: data/story_data.gd
+msgid "„Klare Sicht. Mannschaft vollzählig. Alle haben ein Gesicht.“"
+msgstr "“Clear view. Crew complete. Everyone has a face.”"
+
+#: data/story_data.gd
+msgid "Wandspruch in Ascheheim"
+msgstr "Writing on a wall in Ashenholm"
+
+#: data/story_data.gd
+msgid "„Hier brennt ein Feuer. Lass es nicht ausgehen.“"
+msgstr "“A fire burns here. Do not let it go out.”"
+
+#: data/story_data.gd
+msgid "„Die Sonne wird stärker. Diesmal habe ich es gemessen.“"
+msgstr "“The sun is getting stronger. This time I measured it.”"
+
+#: data/story_data.gd
+msgid "„Der Tee steht immer noch im Schrank. Bedient euch.“"
+msgstr "“The tea is still in the cupboard. Help yourselves.”"
+
+#: data/tutorial_data.gd
+msgid "Du hast Skillpunkte!"
+msgstr "You have skill points!"
+
+#: data/tutorial_data.gd
+msgid "Jedes Level bringt neue. Öffne den Skillbaum und gib sie aus."
+msgstr "Every level brings new ones. Open the skill tree and spend them."
+
+#: data/tutorial_data.gd
+msgid "Lerne deinen ersten Skill"
+msgstr "Learn your first skill"
+
+#: data/tutorial_data.gd
+msgid "Leuchtende Felder kannst du lernen. Unten steht, was sie tun."
+msgstr "You can learn the glowing fields. What they do is shown below."
+
+#: data/tutorial_data.gd
+msgid "Gelernt!"
+msgstr "Learned!"
+
+#: data/tutorial_data.gd
+msgid "Skills werden auch durch Benutzen besser. Schau in den Reiter „Meisterung“."
+msgstr "Skills also get better through use. Look at the “Mastery” tab."
+
+#: data/tutorial_data.gd
+msgid "So wächst dein Baum"
+msgstr "How your tree grows"
+
+#: data/tutorial_data.gd
+msgid "Punkte und Meisterungen öffnen neue Felder. Schließ den Baum und kämpf weiter."
+msgstr "Points and masteries open new fields. Close the tree and fight on."
+
+#: data/tutorial_data.gd
+msgid "Laufen"
+msgstr "Run"
+
+#: data/tutorial_data.gd
+msgid "Geh nach rechts, dort warten die ersten Gegner."
+msgstr "Go right, the first enemies are waiting there."
+
+#: data/tutorial_data.gd
+msgid "Springen"
+msgstr "Jump"
+
+#: data/tutorial_data.gd
+msgid "In der Luft nochmal drücken: Doppelsprung."
+msgstr "Press again in the air: double jump."
+
+#: data/tutorial_data.gd
+msgid "Ausweichen"
+msgstr "Dodge"
+
+#: data/tutorial_data.gd
+msgid "Ein Dash rettet dich aus Angriffen, auch in der Luft."
+msgstr "A dash saves you from attacks, also in the air."
+
+#: data/tutorial_data.gd
+msgid "Kombo"
+msgstr "Combo"
+
+#: data/tutorial_data.gd
+msgid "Dreimal hintereinander drücken: Der letzte Treffer ist der stärkste."
+msgstr "Press three times in a row: the last hit is the strongest."
+
+#: data/tutorial_data.gd
+msgid "Neuer Skill: %s"
+msgstr "New skill: %s"
+
+#: data/tutorial_data.gd
+msgid "Kostet Energie, den blauen Balken. Deine Treffer füllen ihn wieder auf."
+msgstr "Costs energy, the blue bar. Your hits fill it up again."
+
+#: data/tutorial_data.gd
+msgid "Schwert oder Faust"
+msgstr "Sword or fist"
+
+#: data/tutorial_data.gd
+msgid "Wechsle den Kampfstil. Was du benutzt, wird mit der Zeit stärker."
+msgstr "Switch your fighting style. What you use gets stronger over time."
+
+#: data/tutorial_data.gd
+msgid "Bereit: %s"
+msgstr "Ready: %s"
+
+#: data/tutorial_data.gd
+msgid "Der gelbe Balken ist voll. Verwandle dich!"
+msgstr "The yellow bar is full. Transform!"
+
+#: data/tutorial_data.gd
+msgid "Das war’s schon!"
+msgstr "That’s it!"
+
+#: data/tutorial_data.gd
+msgid "Alle Tasten stehen im Pausenmenü unter „Steuerung“."
+msgstr "You find all buttons in the pause menu under “Controls”."
+
+#: scripts/core/game_input.gd
+msgid "Leertaste"
+msgstr "Space"
+
+#: scripts/core/game_input.gd
+msgid "BAUM"
+msgstr "TREE"
+
+#: scripts/core/gamepad.gd
+msgid "Stick ←"
+msgstr "Stick ←"
+
+#: scripts/core/gamepad.gd
+msgid "Stick →"
+msgstr "Stick →"
+
+#: scripts/core/gamepad.gd
+msgid "Stick ↑"
+msgstr "Stick ↑"
+
+#: scripts/core/gamepad.gd
+msgid "Stick ↓"
+msgstr "Stick ↓"
+
+#: scripts/core/lang.gd
+msgid "Sprache"
+msgstr "Language"
+
+#: scripts/core/net.gd
+msgid "Verbindung fehlgeschlagen (%d)"
+msgstr "Connection failed (%d)"
+
+#: scripts/core/net.gd
+msgid "Verbindung getrennt"
+msgstr "Connection lost"
+
+#: scripts/core/net.gd
+msgid "Raum nicht gefunden"
+msgstr "Room not found"
+
+#: scripts/core/net.gd
+msgid "Raum ist schon voll (max. %d)"
+msgstr "Room is already full (max. %d)"
+
+#: scripts/core/net.gd
+msgid "Neue Spielversion: bitte die Seite neu laden"
+msgstr "New game version: please reload the page"
+
+#: scripts/core/net.gd
+msgid "Fehler: "
+msgstr "Error: "
+
+#: scripts/core/net.gd
+msgid "Verbinde mit Koop-Server ..."
+msgstr "Connecting to the co-op server ..."
+
+#: scripts/core/net.gd
+msgid "Koop: %d Spieler (Raum %s, %d ms)"
+msgstr "Co-op: %d players (room %s, %d ms)"
+
+#: scripts/core/net.gd
+msgid "Raum %s: warte auf Mitspieler ..."
+msgstr "Room %s: waiting for players ..."
+
+#: scripts/core/net.gd
+msgid "Koop: "
+msgstr "Co-op: "
+
+#: scripts/core/updater.gd
+msgid "Version: lokaler Build"
+msgstr "Version: local build"
+
+#: scripts/core/updater.gd
+msgid " · Update verfügbar"
+msgstr " · Update available"
+
+#: scripts/enemies/boss.gd
+msgid "UNTERBROCHEN!"
+msgstr "INTERRUPTED!"
+
+#: scripts/enemies/boss_core.gd
+msgid "ENERGIE VOLL"
+msgstr "ENERGY FULL"
+
+#: scripts/enemies/boss_core.gd
+msgid "AUSGEWICHEN"
+msgstr "DODGED"
+
+#: scripts/enemies/boss_core.gd
+msgid "IM BODEN"
+msgstr "UNDERGROUND"
+
+#: scripts/enemies/boss_core.gd
+msgid "KONTER!"
+msgstr "COUNTER!"
+
+#: scripts/enemies/boss_core.gd
+msgid "PARIERT"
+msgstr "PARRIED"
+
+#: scripts/enemies/boss_core.gd
+msgid "GESCHÜTZT"
+msgstr "PROTECTED"
+
+#: scripts/enemies/boss_core.gd
+msgid "LIHIN HÄLT FEST!"
+msgstr "LIHIN HOLDS ON!"
+
+#: scripts/enemies/boss_core.gd
+msgid "TAUSCH!"
+msgstr "SWAP!"
+
+#: scripts/enemies/boss_core.gd
+msgid "BENOMMEN!"
+msgstr "DAZED!"
+
+#: scripts/enemies/boss_core.gd
+msgid "Schattenklon"
+msgstr "Shadow Clone"
+
+#: scripts/enemies/enemy.gd
+msgid "Elite"
+msgstr "Elite"
+
+#: scripts/enemies/enemy.gd
+msgid "LV %d"
+msgstr "LV %d"
+
+#: scripts/enemies/enemy_body.gd
+msgid "VERBLASST"
+msgstr "FADED"
+
+#: scripts/enemies/enemy_body.gd
+msgid "BLOCK"
+msgstr "BLOCK"
+
+#: scripts/enemies/enemy_body.gd
+msgid "ENERGIE GESTOHLEN"
+msgstr "ENERGY STOLEN"
+
+#: scripts/enemies/enemy_body.gd
+msgid "ENERGIE ZURÜCK"
+msgstr "ENERGY RETURNED"
+
+#: scripts/main.gd
+msgid "GAME OVER"
+msgstr "GAME OVER"
+
+#: scripts/main.gd
+msgid "NEUER RUN"
+msgstr "NEW RUN"
+
+#: scripts/main.gd
+msgid "Evolution aktiviert!"
+msgstr "Evolution activated!"
+
+#: scripts/main.gd
+msgid "Lauf nach rechts →"
+msgstr "Run to the right →"
+
+#: scripts/main.gd
+msgid "Erinnerungssplitter"
+msgstr "Memory shard"
+
+#: scripts/main.gd
+msgid "%s  Meisterung %d"
+msgstr "%s  Mastery %d"
+
+#: scripts/main.gd
+msgid "NEUER SKILL"
+msgstr "NEW SKILL"
+
+#: scripts/main.gd
+msgid "%s ist jetzt im Skillbaum"
+msgstr "%s is now in the skill tree"
+
+#: scripts/main.gd
+msgid "neue Taste rechts"
+msgstr "new button on the right"
+
+#: scripts/main.gd
+msgid "Taste %s"
+msgstr "%s key"
+
+#: scripts/main.gd
+msgid "%s Stufe %d: freigeschaltet, %s"
+msgstr "%s level %d: unlocked, %s"
+
+#: scripts/main.gd
+msgid "Neue Tasten links: ↑ / ↓"
+msgstr "New buttons on the left: ↑ / ↓"
+
+#: scripts/main.gd
+msgid "%s = hoch, %s = runter"
+msgstr "%s = up, %s = down"
+
+#: scripts/main.gd
+msgid "%s Stufe %d: %s"
+msgstr "%s level %d: %s"
+
+#: scripts/main.gd
+msgid "WELLE %d / %d"
+msgstr "WAVE %d / %d"
+
+#: scripts/main.gd
+msgid "GESCHAFFT"
+msgstr "CLEARED"
+
+#: scripts/main.gd
+msgid "+%d HP  ·  Weiter nach rechts →"
+msgstr "+%d HP  ·  Keep going right →"
+
+#: scripts/main.gd
+msgid "NÄCHSTE LEBENSLEISTE"
+msgstr "NEXT LIFE BAR"
+
+#: scripts/main.gd
+msgid "  ·  Level %d  ·  %d Gegner besiegt"
+msgstr "  ·  Level %d  ·  %d enemies defeated"
+
+#: scripts/main.gd
+msgid "STAGE %d GESCHAFFT!"
+msgstr "STAGE %d CLEARED!"
+
+#: scripts/main.gd
+msgid "  ·  Der Gastgeber startet die nächste Stage"
+msgstr "  ·  The host starts the next stage"
+
+#: scripts/main.gd
+msgid "Nächste Stage"
+msgstr "Next stage"
+
+#: scripts/main.gd
+msgid "Zur Vollversion"
+msgstr "Get the full version"
+
+#: scripts/main.gd
+msgid "Weiterspielen"
+msgstr "Keep playing"
+
+#: scripts/main.gd
+msgid "DEMO GESCHAFFT!"
+msgstr "DEMO COMPLETE!"
+
+#: scripts/main.gd
+msgid "Die Vollversion: 25 Bosse, vier Verwandlungen und Koop. Dein Fortschritt kommt mit."
+msgstr "The full version: 25 bosses, four transformations and co-op. Your progress comes along."
+
+#: scripts/main.gd
+msgid "Ab Stage %d"
+msgstr "From stage %d"
+
+#: scripts/main.gd
+msgid "Neuer Run"
+msgstr "New run"
+
+#: scripts/main.gd
+msgid "Stage %d erreicht  ·  Level %d und Skillbaum bleiben  ·  Start: %s"
+msgstr "Stage %d reached  ·  You keep level %d and the skill tree  ·  Start: %s"
+
+#: scripts/main.gd
+msgid "Zurück, sobald die Welle geschafft ist"
+msgstr "Back as soon as the wave is cleared"
+
+#: scripts/main.gd
+msgid "ALLE K.O."
+msgstr "EVERYONE K.O."
+
+#: scripts/main.gd
+msgid "Die Stage startet neu"
+msgstr "The stage starts over"
+
+#: scripts/main.gd
+msgid "ZURÜCK!"
+msgstr "BACK!"
+
+#: scripts/main.gd
+msgid "Skillbaum: Taste %s"
+msgstr "Skill tree: %s"
+
+#: scripts/main.gd
+msgid "LEVEL %d"
+msgstr "LEVEL %d"
+
+#: scripts/main.gd
+msgid "Meisterschaft +%d  ·  mehr Schaden und HP"
+msgstr "Prestige +%d  ·  more damage and HP"
+
+#: scripts/main.gd
+msgid "+%d Skillpunkte  ·  %s"
+msgstr "+%d skill points  ·  %s"
+
+#: scripts/main.gd
+msgid "LEVEL UP!"
+msgstr "LEVEL UP!"
+
+#: scripts/net/coop.gd
+msgid "MITSPIELER DA"
+msgstr "PLAYER JOINED"
+
+#: scripts/net/coop.gd
+msgid "Koop läuft  ·  Raum %s"
+msgstr "Co-op is running  ·  Room %s"
+
+#: scripts/net/coop.gd
+msgid "ALLE MITSPIELER WEG"
+msgstr "ALL OTHER PLAYERS LEFT"
+
+#: scripts/net/coop.gd
+msgid "Du spielst allein weiter"
+msgstr "You play on alone"
+
+#: scripts/net/coop.gd
+msgid "NEUER GASTGEBER"
+msgstr "NEW HOST"
+
+#: scripts/net/coop.gd
+msgid "SPIELER %d IST WEG"
+msgstr "PLAYER %d LEFT"
+
+#: scripts/player/player.gd
+msgid "Spieler %d  %s"
+msgstr "Player %d  %s"
+
+#: scripts/player/player_body.gd
+msgid "Ausgewichen!"
+msgstr "Dodged!"
+
+#: scripts/player/player_body.gd
+msgid "Abgestürzt"
+msgstr "Fell down"
+
+#: scripts/player/player_body.gd
+msgid "TREFFER"
+msgstr "HIT"
+
+#: scripts/player/player_body.gd
+msgid " WIRKT!"
+msgstr " IS EFFECTIVE!"
+
+#: scripts/player/player_body.gd
+msgid ": RESISTENT"
+msgstr ": RESISTANT"
+
+#: scripts/player/player_body.gd
+msgid "BLOCK GEBROCHEN"
+msgstr "BLOCK BROKEN"
+
+#: scripts/player/skills.gd
+msgid "Alle Klone sind da"
+msgstr "All clones are already here"
+
+#: scripts/player/skills.gd
+msgid "Keine Fusion auf %s"
+msgstr "No fusion on %s"
+
+#: scripts/player/skills.gd
+msgid "ZU STARK"
+msgstr "TOO STRONG"
+
+#: scripts/player/skills.gd
+msgid "AUSGESCHALTET"
+msgstr "KNOCKED OUT"
+
+#: scripts/player/skills.gd
+msgid "BETÄUBT"
+msgstr "STUNNED"
+
+#: scripts/player/skills.gd
+msgid "Ab %s %d"
+msgstr "Needs %s %d"
+
+#: scripts/player/skills.gd
+msgid "Noch nicht gelernt"
+msgstr "Not learned yet"
+
+#: scripts/player/skills_base.gd
+msgid "Reine Energie!"
+msgstr "Pure energy!"
+
+#: scripts/player/skills_base.gd
+msgid "Keine Energie!"
+msgstr "No energy!"
+
+#: scripts/player/skills_evolution.gd
+msgid "Höchste Stufe"
+msgstr "Highest stage"
+
+#: scripts/player/skills_evolution.gd
+msgid "%s ab Meisterung %d"
+msgstr "%s from mastery %d"
+
+#: scripts/player/skills_evolution.gd
+msgid "Noch keine Evolution"
+msgstr "No evolution yet"
+
+#: scripts/player/skills_evolution.gd
+msgid "Overdrive nicht voll"
+msgstr "Overdrive not full"
+
+#: scripts/player/skills_evolution.gd
+msgid "Verwandlung beendet"
+msgstr "Transformation over"
+
+#: scripts/player/skills_evolution.gd
+msgid "GNADENSTOSS"
+msgstr "COUP DE GRÂCE"
+
+#: scripts/player/skills_kamehameha.gd
+msgid "Aufladen unterbrochen!"
+msgstr "Charging interrupted!"
+
+#: scripts/ui/hud.gd
+msgid "ENERGY"
+msgstr "ENERGY"
+
+#: scripts/ui/hud.gd
+msgid "OVERDRIVE"
+msgstr "OVERDRIVE"
+
+#: scripts/ui/hud.gd
+msgid "  [%s] BEREIT!"
+msgstr "  [%s] READY!"
+
+#: scripts/ui/hud.gd
+msgid "  (%s halten = beenden)"
+msgstr "  (hold %s = end)"
+
+#: scripts/ui/hud.gd
+msgid "%s (Meisterung %d)"
+msgstr "%s (Mastery %d)"
+
+#: scripts/ui/hud.gd
+msgid "+%d Skillpunkte"
+msgstr "+%d skill points"
+
+#: scripts/ui/hud.gd
+msgid "+%d Skillpunkt"
+msgstr "+%d skill point"
+
+#: scripts/ui/hud.gd
+msgid "Meisterschaft %d"
+msgstr "Prestige %d"
+
+#: scripts/ui/hud.gd
+msgid "STAGE %d  ·  %s"
+msgstr "STAGE %d  ·  %s"
+
+#: scripts/ui/hud.gd
+msgid "! WARNING !"
+msgstr "! WARNING !"
+
+#: scripts/ui/hud.gd
+msgid "Ein mächtiger Gegner nähert sich"
+msgstr "A mighty enemy approaches"
+
+#: scripts/ui/hud.gd
+msgid "Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skillbaum  %s: Pause, alle Tasten unter Steuerung"
+msgstr "Stick: Run  %s: Jump  %s: Dash  %s: Combo  %s: Evolution  %s: Skill tree  %s: Pause, all buttons under Controls"
+
+#: scripts/ui/hud.gd
+msgid "A/D: Laufen  Leertaste: Springen  Shift: Dash  J: Kombo  Q: Schwert/Faust  K L I O P N M: Skills  X: Klone weg  U: Evolution  Tab: Skillbaum"
+msgstr "A/D: Run  Space: Jump  Shift: Dash  J: Combo  Q: Sword/Fist  K L I O P N M: Skills  X: Dismiss clones  U: Evolution  Tab: Skill tree"
+
+#: scripts/ui/hud.gd
+msgid "Bitte Handy quer halten"
+msgstr "Please turn your phone sideways"
+
+#: scripts/ui/menu_layer.gd
+msgid "WARDENS OF AUREM"
+msgstr "WARDENS OF AUREM"
+
+#: scripts/ui/menu_layer.gd
+msgid "DEMO"
+msgstr "DEMO"
+
+#: scripts/ui/menu_layer.gd
+msgid "Run %d  ·  Level %d  ·  Rekord: Stage %d"
+msgstr "Run %d  ·  Level %d  ·  Record: Stage %d"
+
+#: scripts/ui/menu_layer.gd
+msgid "Tippen zum Starten (Vollbild)"
+msgstr "Tap to start (full screen)"
+
+#: scripts/ui/menu_layer.gd
+msgid "J / Leertaste / Klick zum Starten"
+msgstr "J / Space / click to start"
+
+#: scripts/ui/menu_layer.gd
+msgid "%s zum Starten"
+msgstr "%s to start"
+
+#: scripts/ui/menu_layer.gd
+msgid "Laufen A/D  ·  Springen Leertaste  ·  Dash Shift  ·  Kombo J"
+msgstr "Run A/D  ·  Jump Space  ·  Dash Shift  ·  Combo J"
+
+#: scripts/ui/menu_layer.gd
+msgid "Skills K L I O P  ·  Evolution U  ·  Skillbaum Tab  ·  Pause Esc"
+msgstr "Skills K L I O P  ·  Evolution U  ·  Skill tree Tab  ·  Pause Esc"
+
+#: scripts/ui/menu_layer.gd
+msgid "Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U"
+msgstr "Left: run  ·  Right: ATK, JUMP, DASH, skills, U"
+
+#: scripts/ui/menu_layer.gd
+msgid "BAUM oben rechts = Skillbaum  ·  II = Pause"
+msgstr "TREE top right = skill tree  ·  II = pause"
+
+#: scripts/ui/menu_layer.gd
+msgid "Laufen Stick  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
+msgstr "Run Stick  ·  Jump %s  ·  Dash %s  ·  Combo %s"
+
+#: scripts/ui/menu_layer.gd
+msgid "Evolution %s  ·  Skillbaum %s  ·  Pause %s  ·  alle Tasten: Pause, dann Steuerung"
+msgstr "Evolution %s  ·  Skill tree %s  ·  Pause %s  ·  all buttons: Pause, then Controls"
+
+#: scripts/ui/menu_layer.gd
+msgid "Mit Freunden spielen"
+msgstr "Play with friends"
+
+#: scripts/ui/menu_layer.gd
+msgid "PAUSE"
+msgstr "PAUSE"
+
+#: scripts/ui/menu_layer.gd
+msgid "Stage %d  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d"
+msgstr "Stage %d  ·  Level %d  ·  Run %d  ·  Record: Stage %d"
+
+#: scripts/ui/menu_layer.gd
+msgid "%d Punkte"
+msgstr "%d points"
+
+#: scripts/ui/menu_layer.gd
+msgid "Noch nichts gelernt"
+msgstr "Nothing learned yet"
+
+#: scripts/ui/menu_layer.gd
+msgid "Skillbaum"
+msgstr "Skill tree"
+
+#: scripts/ui/menu_layer.gd
+msgid "Weiter"
+msgstr "Continue"
+
+#: scripts/ui/menu_layer.gd
+msgid "Ton: aus"
+msgstr "Sound: off"
+
+#: scripts/ui/menu_layer.gd
+msgid "Ton: an"
+msgstr "Sound: on"
+
+#: scripts/ui/menu_layer.gd
+msgid "Koop"
+msgstr "Co-op"
+
+#: scripts/ui/menu_layer.gd
+msgid "Steuerung"
+msgstr "Controls"
+
+#: scripts/ui/menu_layer.gd
+msgid "Wirklich alles löschen?"
+msgstr "Really delete everything?"
+
+#: scripts/ui/menu_layer.gd
+msgid "Fortschritt löschen"
+msgstr "Delete progress"
+
+#: scripts/ui/menu_layer.gd
+msgid "Stick"
+msgstr "Stick"
+
+#: scripts/ui/menu_layer.gd
+msgid "Stick ↑↓"
+msgstr "Stick ↑↓"
+
+#: scripts/ui/menu_layer.gd
+msgid "Links und rechts"
+msgstr "Left and right"
+
+#: scripts/ui/menu_layer.gd
+msgid "JUMP"
+msgstr "JUMP"
+
+#: scripts/ui/menu_layer.gd
+msgid "Länger drücken = höher, in der Luft nochmal"
+msgstr "Hold = higher, press again in the air"
+
+#: scripts/ui/menu_layer.gd
+msgid "Herunterfallen"
+msgstr "Drop down"
+
+#: scripts/ui/menu_layer.gd
+msgid "Auf einer Plattform drücken"
+msgstr "Press while on a platform"
+
+#: scripts/ui/menu_layer.gd
+msgid "Hoch und runter, Landen beendet den Flug"
+msgstr "Up and down, landing ends the flight"
+
+#: scripts/ui/menu_layer.gd
+msgid "DASH"
+msgstr "DASH"
+
+#: scripts/ui/menu_layer.gd
+msgid "Dash"
+msgstr "Dash"
+
+#: scripts/ui/menu_layer.gd
+msgid "Schnell ausweichen, auch in der Luft"
+msgstr "Dodge quickly, in the air too"
+
+#: scripts/ui/menu_layer.gd
+msgid "ATK"
+msgstr "ATK"
+
+#: scripts/ui/menu_layer.gd
+msgid "Mehrmals drücken für die 3er-Kombo"
+msgstr "Press repeatedly for the 3-hit combo"
+
+#: scripts/ui/menu_layer.gd
+msgid "STIL"
+msgstr "STYLE"
+
+#: scripts/ui/menu_layer.gd
+msgid "Stil wechseln"
+msgstr "Switch style"
+
+#: scripts/ui/menu_layer.gd
+msgid "Riss, der durch alle Gegner geht"
+msgstr "Rift that passes through all enemies"
+
+#: scripts/ui/menu_layer.gd
+msgid "Antippen = Lichtpfeil, halten = aufladen"
+msgstr "Tap = light arrow, hold = charge"
+
+#: scripts/ui/menu_layer.gd
+msgid "Kugel schiebt Gegner vor sich her"
+msgstr "Orb pushes enemies along"
+
+#: scripts/ui/menu_layer.gd
+msgid "Klone kämpfen mit"
+msgstr "Clones fight at your side"
+
+#: scripts/ui/menu_layer.gd
+msgid "Schaltet Schwache aus, betäubt Ebenbürtige"
+msgstr "Takes out the weak, stuns your equals"
+
+#: scripts/ui/menu_layer.gd
+msgid "Fusionskern"
+msgstr "Fusion core"
+
+#: scripts/ui/menu_layer.gd
+msgid "Zielen"
+msgstr "Aim"
+
+#: scripts/ui/menu_layer.gd
+msgid "Zum Skill halten, Daumen seitlich = schräg"
+msgstr "Hold with a skill, thumb sideways = diagonal"
+
+#: scripts/ui/menu_layer.gd
+msgid "Zum Skill halten, auch schräg"
+msgstr "Hold with a skill, also diagonally"
+
+#: scripts/ui/menu_layer.gd
+msgid "Zum Skill halten, mit A / D schräg"
+msgstr "Hold with a skill, add A / D = diagonal"
+
+#: scripts/ui/menu_layer.gd
+msgid "AUF"
+msgstr "CLEAR"
+
+#: scripts/ui/menu_layer.gd
+msgid "Klone auflösen"
+msgstr "Dismiss clones"
+
+#: scripts/ui/menu_layer.gd
+msgid "Alle Klone verschwinden"
+msgstr "All clones vanish"
+
+#: scripts/ui/menu_layer.gd
+msgid "Verwandeln, wenn der Balken voll ist"
+msgstr "Transform when the bar is full"
+
+#: scripts/ui/menu_layer.gd
+msgid "Verwandeln, im Modus halten = abschalten"
+msgstr "Transform, hold while transformed = end"
+
+#: scripts/ui/menu_layer.gd
+msgid "Halten = Stufe wählen, im Modus: abschalten"
+msgstr "Hold = choose stage, while transformed: end"
+
+#: scripts/ui/menu_layer.gd
+msgid "Evolution"
+msgstr "Evolution"
+
+#: scripts/ui/menu_layer.gd
+msgid "Punkte ausgeben"
+msgstr "Spend points"
+
+#: scripts/ui/menu_layer.gd
+msgid "Pause"
+msgstr "Pause"
+
+#: scripts/ui/menu_layer.gd
+msgid "Menü öffnen"
+msgstr "Open the menu"
+
+#: scripts/ui/menu_layer.gd
+msgid "Ton"
+msgstr "Sound"
+
+#: scripts/ui/menu_layer.gd
+msgid "An und aus"
+msgstr "On and off"
+
+#: scripts/ui/menu_layer.gd
+msgid "Sofort, ab dem letzten Checkpoint"
+msgstr "At once, from the last checkpoint"
+
+#: scripts/ui/menu_layer.gd
+msgid "STEUERUNG"
+msgstr "CONTROLS"
+
+#: scripts/ui/menu_layer.gd
+msgid "Neue Fähigkeiten stehen hier, sobald du sie kannst."
+msgstr "New abilities appear here once you have them."
+
+#: scripts/ui/menu_layer.gd
+msgid "Zurück"
+msgstr "Back"
+
+#: scripts/ui/menu_layer.gd
+msgid "Tutorial überspringen"
+msgstr "Skip tutorial"
+
+#: scripts/ui/menu_layer.gd
+msgid "Tutorial wiederholen"
+msgstr "Repeat tutorial"
+
+#: scripts/ui/menu_layer.gd
+msgid "KOOP  ·  BIS %d SPIELER"
+msgstr "CO-OP  ·  UP TO %d PLAYERS"
+
+#: scripts/ui/menu_layer.gd
+msgid "Schick deinen Freunden diesen Link (Spieler %d von max. %d):"
+msgstr "Send your friends this link (player %d of max. %d):"
+
+#: scripts/ui/menu_layer.gd
+msgid "Link kopiert / geteilt"
+msgstr "Link copied / shared"
+
+#: scripts/ui/menu_layer.gd
+msgid "Jeder behält seinen eigenen Fortschritt. Wer fällt, steht nach der Welle wieder auf. Alle K.O. = Stage neu."
+msgstr "Everyone keeps their own progress. If you fall, you get up after the wave. Everyone K.O. = stage restarts."
+
+#: scripts/ui/menu_layer.gd
+msgid "Spiel starten"
+msgstr "Start game"
+
+#: scripts/ui/menu_layer.gd
+msgid "Weiter spielen"
+msgstr "Keep playing"
+
+#: scripts/ui/menu_layer.gd
+msgid "Link teilen"
+msgstr "Share link"
+
+#: scripts/ui/menu_layer.gd
+msgid "Koop verlassen"
+msgstr "Leave co-op"
+
+#: scripts/ui/menu_layer.gd
+msgid "Link einfügen"
+msgstr "Paste link"
+
+#: scripts/ui/menu_layer.gd
+msgid "Nochmal"
+msgstr "Try again"
+
+#: scripts/ui/menu_layer.gd
+msgid "Kein Einladungslink in der Zwischenablage. Link kopieren, dann nochmal."
+msgstr "No invite link in the clipboard. Copy the link, then try again."
+
+#: scripts/ui/menu_layer.gd
+msgid "Das ist dein eigener Raum."
+msgstr "That is your own room."
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Baum"
+msgstr "Tree"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Meisterung"
+msgstr "Mastery"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Fusion"
+msgstr "Fusion"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Punkte: %d  ·  Lv %d"
+msgstr "Points: %d  ·  Lv %d"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid " (Höchstlevel der Demo)"
+msgstr " (demo level cap)"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "  ·  Meisterschaft %d"
+msgstr "  ·  Prestige %d"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "  ·  %s / %s: Reiter"
+msgstr "  ·  %s / %s: tabs"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "+%d verborgen"
+msgstr "+%d hidden"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid " aktiv"
+msgstr " active"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Mod"
+msgstr "Mod"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "im Mahlstrom"
+msgstr "in Maelstrom"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Element"
+msgstr "Element"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "2 Bäume"
+msgstr "2 trees"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "ab %d Pkt."
+msgstr "from %d pts"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Taste %s: %s"
+msgstr "%s key: %s"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "  ·  pro Rang"
+msgstr "  ·  per rank"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Maximal"
+msgstr "Maxed out"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Braucht %d Punkte in %s und %d in %s"
+msgstr "Needs %d points in %s and %d in %s"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Braucht %d Punkte im Baum %s (jetzt %d)"
+msgstr "Needs %d points in the %s tree (now %d)"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Braucht Meisterung: "
+msgstr "Needs mastery: "
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Keine Skillpunkte: Gegner besiegen und leveln"
+msgstr "No skill points: defeat enemies and level up"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Lernen (1 Punkt)"
+msgstr "Learn (1 point)"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Gemeistert"
+msgstr "Mastered"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Auf U aktiv"
+msgstr "Active on U"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Für U wählen"
+msgstr "Choose for U"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Herausnehmen"
+msgstr "Take out"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "In den Mahlstrom"
+msgstr "Put into the Maelstrom"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "%s-Baum  ·  %d Punkte  ·  Elemente im Mahlstrom: %s"
+msgstr "%s tree  ·  %d points  ·  Elements in the Maelstrom: %s"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "keins"
+msgstr "none"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "+%d %% Schaden  ·  %s"
+msgstr "+%d%% damage  ·  %s"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Meisterung wächst durch Benutzen. Bis Stufe 100 gibt es immer wieder Neues, danach geht es endlos weiter. Auswählen zeigt alles Freigeschaltete."
+msgstr "Mastery grows through use. There is something new again and again up to level 100, then it goes on endlessly. Select one to see all unlocks."
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "  (aktiver Stil)"
+msgstr "  (active style)"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Stufe %d"
+msgstr "Level %d"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Höchste Stufe der Demo. In der Vollversion geht es weiter"
+msgstr "Highest demo level. It goes on in the full version"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Nächstes: Stufe %d, %s"
+msgstr "Next: level %d, %s"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Alles freigeschaltet, wird endlos stärker"
+msgstr "Everything unlocked, keeps getting stronger"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "%s  ·  Stufe %d"
+msgstr "%s  ·  Level %d"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Fusionskern  (Tasten %s / %s)"
+msgstr "Fusion core  (keys %s / %s)"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Wähle 2 bis 5 Skills: ein neuer Angriff, jeder Teil bringt einen Effekt. Mehr Teile = teurer, aber stärker."
+msgstr "Choose 2 to 5 skills: one new attack, every part adds an effect. More parts = more expensive, but stronger."
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "%d Teile:  Schaden %d (x%.1f)  ·  %d Energie  ·  Preis %d Punkte"
+msgstr "%d parts:  damage %d (x%.1f)  ·  %d energy  ·  price %d points"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Lerne mindestens zwei aktive Skills."
+msgstr "Learn at least two active skills."
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Mindestens zwei Skills wählen"
+msgstr "Choose at least two skills"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "%s verschmelzen  (%d Punkte)"
+msgstr "Fuse %s  (%d points)"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Diese Fusion hast du schon"
+msgstr "You already have this fusion"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Beide Plätze belegt: erst eine auflösen"
+msgstr "Both slots taken: dissolve one first"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Braucht %d Punkte (du hast %d)"
+msgstr "Needs %d points (you have %d)"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Auflösen (+%d)"
+msgstr "Dissolve (+%d)"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "[%s]  frei"
+msgstr "[%s]  empty"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Nächster Bonus mit %d Teilen: %s"
+msgstr "Next bonus with %d parts: %s"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "U-Fusion"
+msgstr "U fusion"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Zwei oder mehr Evolutionen gleichzeitig, mit allen Effekten. Preis: %d Punkte je weitere Evolution."
+msgstr "Two or more evolutions at the same time, with all effects. Price: %d points per additional evolution."
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Lerne mindestens zwei Evolutionen (Stufe 4)."
+msgstr "Learn at least two evolutions (tier 4)."
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Mindestens zwei Evolutionen wählen"
+msgstr "Choose at least two evolutions"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "%s verschmelzen (%d P.)"
+msgstr "Fuse %s (%d pts)"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Diese U-Fusion hast du schon"
+msgstr "You already have this U fusion"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Auf U liegt:"
+msgstr "On U:"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "noch keine Evolution"
+msgstr "no evolution yet"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "SONNE"
+msgstr "SUN"
+
+#: scripts/ui/touch_controls.gd
+msgid "%d Klone"
+msgstr "%d clones"
+
+#: scripts/ui/touch_controls.gd
+msgid "Faust"
+msgstr "Fist"
+
+#: scripts/world/rift_wind.gd
+msgid "RISSWIND"
+msgstr "RIFT WIND"
+
+#: scripts/world/rift_wind.gd
+msgid "Der Wind dreht. Sprünge tragen weiter oder kürzer."
+msgstr "The wind is turning. Jumps carry farther or shorter."
+
+#: scripts/world/sky_shard.gd
+msgid "Leerenkristall"
+msgstr "Void crystal"
+
+#: scripts/world/tide.gd
+msgid "Hinauf auf die Decks!"
+msgstr "Up onto the decks!"
+
+#: scripts/world/watchfire.gd
+msgid "Wachfeuer entzündet"
+msgstr "Watchfire lit"
