@@ -4,7 +4,7 @@ extends CharacterBody2D
 ##
 ## Core tuning: res://data/player_data.gd
 ## Build / upgrades: res://data/skill_data.gd (stats come from GameState)
-## Specials K / L / U: res://scripts/player/skills.gd
+## Specials 1-7 / U: res://scripts/player/skills.gd
 ## Graphics are procedural (see _draw), no image files needed.
 
 signal hit_landed(target: Node, damage: int, crit: bool)

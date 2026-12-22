@@ -46,7 +46,7 @@ const COMBAT := {
 	"air_gravity_scale": 0.35, # hang time while attacking in the air
 }
 
-## The basic 3-hit combo (J / left click / touch "ATK").
+## The basic 3-hit combo (J / touch "ATK").
 ##   startup/active/recovery : seconds per phase of the swing
 ##   hitbox                  : size of the hit rectangle in front of the player
 ##   lunge                   : forward push at swing start (px/s)

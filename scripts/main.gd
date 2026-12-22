@@ -136,7 +136,7 @@ func show_memory(m: Array) -> void:
 	hud.story("Erinnerungssplitter · " + String(m[0]), [String(m[1])], 7.0)
 
 
-## Pause menu (Esc / P / II button). Only while actually playing.
+## Pause menu (Esc / II button). Only while actually playing.
 func _set_paused(on: bool) -> void:
 	if on:
 		if mode not in [GameMode.PLAYING, GameMode.BOSS_WARNING] or get_tree().paused or menu.screen != "":
@@ -448,7 +448,7 @@ func _on_xp_collected(amount: int) -> void:
 	Sfx.play("levelup", 1.0)
 	GameInput.vibrate(60)
 	player.heal(10.0 * gained)
-	var sub := "Skillbaum: Tab / B" if not DisplayServer.is_touchscreen_available() else "Skillbaum: Taste BAUM"
+	var sub := "Skillbaum: Tab" if not DisplayServer.is_touchscreen_available() else "Skillbaum: Taste BAUM"
 	if GameState.tree_complete():
 		hud.banner("LEVEL %d" % GameState.level, "Meisterschaft +%d  ·  mehr Schaden und HP" % gained)
 	else:
@@ -510,7 +510,7 @@ func _key(k: String) -> String:
 	return "" if DisplayServer.is_touchscreen_available() else "  (%s)" % k
 
 
-## Game over / stage clear: tap a button, or J (default) / K (stage 1).
+## Game over / stage clear: tap a button, or J / Leertaste; A / D pick the stage.
 func _end_screen_input(event: InputEvent) -> void:
 	var tap := Vector2(-1, -1)
 	if event is InputEventScreenTouch and event.pressed:

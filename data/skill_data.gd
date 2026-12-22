@@ -1,6 +1,6 @@
 class_name SkillData
 ## Everything about the level-up system lives here as plain data:
-## paths, active skills (K / L), upgrade cards, evolutions (U) and fusions.
+## paths, active skills (1-5), upgrade cards, evolutions (U) and fusions.
 ## To add a new upgrade, append an entry to UPGRADES. No other code needed
 ## for passives; actives and flags are handled in scripts/player/skills.gd.
 

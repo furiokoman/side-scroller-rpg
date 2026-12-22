@@ -18,15 +18,15 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 | Laufen | A / D oder Pfeiltasten | ◀ ▶ |
 | Springen (Doppelsprung; mit Meisterung höher, mehr Luftsprünge, ab Stufe 12 halten = fliegen) | W / ↑ / Leertaste | JUMP |
 | Dash (mit i-Frames) | Shift | DASH |
-| Kombo (Schwert 3 Hiebe, Faust 4 Schläge) | J / Linksklick | ATK |
+| Kombo (Schwert 3 Hiebe, Faust 4 Schläge) | J | ATK |
 | Kampfstil wechseln: Schwert / Faust | Q | STIL oben rechts |
-| Skills (sobald gelernt): 1 Getsuga · 2 Kamehameha (halten = Strahl, lädt endlos) · 3 Rasengan · 4 Klone · 5 Haki-Aura | 1–5 (K = 1, L = 2) | eigener Button pro Skill |
+| Skills (sobald gelernt): 1 Getsuga · 2 Kamehameha (halten = Strahl, lädt endlos) · 3 Rasengan · 4 Klone · 5 Haki-Aura | 1–5 | eigener Button pro Skill |
 | Fusionskerne (im Tab „Fusion“ erstellt) | 6 / 7 | eigene Buttons 6 / 7 |
 | Alle Klone auflösen | X | AUF oben rechts (nur wenn Klone da sind) |
 | Evolution (bei vollem Overdrive). Super-Saiyajin: U halten = Stufe wählen, im Modus U = nächste Stufe, U halten = abschalten | U | U |
-| Skillbaum öffnen / schließen | Tab / B | BAUM oben rechts |
+| Skillbaum öffnen / schließen | Tab | BAUM oben rechts |
 | Im Skillbaum | 1/2/3 = Tabs, Pfeile, Enter/J = lernen, E = Evolution auf U | Tabs und Knoten antippen |
-| Pause | Esc / P | II oben rechts |
+| Pause | Esc | II oben rechts |
 | Ton an/aus | M | im Pausemenü |
 | Neuer Run (Baum bleibt) | R | im Pausemenü |
 

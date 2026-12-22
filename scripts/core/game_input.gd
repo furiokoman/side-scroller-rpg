@@ -5,7 +5,7 @@ extends Node
 ## read, diff and extend. Touch buttons (see ui/touch_button.gd) press the very
 ## same actions, so gameplay code never needs to know where input came from.
 
-## action name -> list of keys / mouse buttons
+## action name -> list of keys
 const BINDINGS := {
 	"move_left":  [KEY_A, KEY_LEFT],
 	"move_right": [KEY_D, KEY_RIGHT],
@@ -14,10 +14,10 @@ const BINDINGS := {
 	"fly_up":     [KEY_UP, KEY_I],
 	"fly_down":   [KEY_DOWN, KEY_S],
 	"dash":       [KEY_SHIFT],
-	"attack":     [KEY_J, MOUSE_BUTTON_LEFT],
+	"attack":     [KEY_J],
 	# One key per skill (see SkillData.SKILL_BUTTONS)
-	"skill_1":    [KEY_1, KEY_K],
-	"skill_2":    [KEY_2, KEY_L],
+	"skill_1":    [KEY_1],
+	"skill_2":    [KEY_2],
 	"skill_3":    [KEY_3],
 	"skill_4":    [KEY_4],
 	"skill_5":    [KEY_5],
@@ -26,9 +26,9 @@ const BINDINGS := {
 	"switch_style": [KEY_Q],       # sword <-> fist
 	"clones_dismiss": [KEY_X],     # all shadow clones vanish
 	"ultimate":   [KEY_U],
-	"skill_tree": [KEY_TAB, KEY_B],
+	"skill_tree": [KEY_TAB],
 	"restart":    [KEY_R],
-	"pause":      [KEY_ESCAPE, KEY_P],
+	"pause":      [KEY_ESCAPE],
 	"mute":       [KEY_M],
 }
 
@@ -37,7 +37,7 @@ const BINDINGS := {
 const KEY_NAMES := {
 	KEY_LEFT: "←", KEY_RIGHT: "→", KEY_UP: "↑", KEY_DOWN: "↓",
 	KEY_SPACE: "Leertaste", KEY_SHIFT: "Shift", KEY_TAB: "Tab",
-	KEY_ESCAPE: "Esc", MOUSE_BUTTON_LEFT: "Klick",
+	KEY_ESCAPE: "Esc",
 }
 
 
@@ -75,13 +75,6 @@ func _enter_tree() -> void:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action, 0.2)
 		for code: int in BINDINGS[action]:
-			var ev: InputEvent
-			if action == "attack" and code == MOUSE_BUTTON_LEFT:
-				var mb := InputEventMouseButton.new()
-				mb.button_index = MOUSE_BUTTON_LEFT
-				ev = mb
-			else:
-				var key := InputEventKey.new()
-				key.physical_keycode = code
-				ev = key
-			InputMap.action_add_event(action, ev)
+			var key := InputEventKey.new()
+			key.physical_keycode = code
+			InputMap.action_add_event(action, key)
