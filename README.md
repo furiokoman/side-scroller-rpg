@@ -133,11 +133,14 @@ Schwertkampf, Faustkampf und jeder Skill werden durch Benutzen stärker: jeder T
 jeder Einsatz gibt Meisterungs-XP, jede Stufe +5 % Schaden, ohne Obergrenze
 (`SkillData.PROF_*`). Manche Skills erscheinen erst ab einer Meisterungsstufe im Baum
 (Feld `prof` in `SkillData.UPGRADES`, z. B. Getsuga ab Schwertkampf 2, Rasengan ab
-Faustkampf 2, Bankai ab Schwertkampf 10, Klone ab Energieniveau 4, Sage-Modus ab Energieniveau 8).
+Faustkampf 2, Bankai ab Schwertkampf 10, Sage-Modus ab Energieniveau 8).
+Schattendoppelgänger stehen nicht im Baum: sie sind ab Energieniveau 4 automatisch da
+(Feld `unlock` in `SkillData.SKILLS`). Schwertkampf macht Schwerthiebe pro Stufe 5 % schneller
+(bis +100 %, `SkillData.sword_speed_bonus`).
 Der Baum zeigt nur, was du gerade erwerben kannst.
 
 **Energieniveau** (`energy_mastery`) wächst mit verbrauchter Energie (1 XP pro 10 Energie, nicht
-im Super-Saiyajin-Modus, wo Skills nichts kosten): +5 max. Energie pro Stufe, jeder Energieverbrauch
+im Super-Saiyajin-Modus, wo Skills nichts kosten): +10 max. Energie und +10 % Regeneration pro Stufe, jeder Energieverbrauch
 x0,98 pro Stufe (`SkillData.energy_*`).
 
 ## Rasengan
@@ -263,12 +266,14 @@ Den Skillbaum kannst du jederzeit öffnen, das Spiel pausiert solange.
 | Stufe | frei ab (Punkte im Baum) | Inhalt |
 |---|---|---|
 | 1 | 0 | erster aktiver Skill + Passiv |
-| 2 | 3 | zwei Passive (bis Rang 5) |
-| 3 | 8 | zweiter aktiver Skill oder Technik (Shunpo, Rüstungshaki) |
+| 2 | 3 | ein bis zwei Passive (bis Rang 5) |
+| 3 | 8 | weiteres Passiv, dazu Shunpo bzw. Haki-Aura |
 | 4 | 15 | Evolution (Bankai, Super-Saiyajin, Sage-Modus, Gear-Modus) |
 
-- **Synergien** (Baum-Stufe 5, passive Kombis) brauchen je 10 Punkte in zwei Bäumen: Ki-Klinge (Schwert +50 % Reichweite), Shunpo-Sprengung (Dash endet mit Explosion), Super-Gear.
-- **Schattendoppelgänger (Taste 4)**: Klone sind echte Kopien der Spielfigur mit deinem Build,
+- Der Energie-Baum ist kleiner (Kamehameha, Wucht, Super-Saiyajin) und öffnet seine Stufen schon ab
+  1 / 3 / 5 Punkten (`SkillData.TIER_POINTS_OF`). Energie und Regeneration kommen vom Energieniveau.
+- **Synergien** (Baum-Stufe 5, passive Kombis) brauchen je 10 Punkte in zwei Bäumen (Energie-Baum nur 5): Ki-Klinge (Schwert +50 % Reichweite), Shunpo-Sprengung (Dash endet mit Explosion), Super-Gear.
+- **Schattendoppelgänger (Taste 4, automatisch ab Energieniveau 4)**: Klone sind echte Kopien der Spielfigur mit deinem Build,
   gesteuert von einer KI (`scripts/player/clone_brain.gd`). Sie bleiben, bis sie sterben oder du
   sie mit X auflöst, und Gegner greifen sie an. Ihre Treffer trainieren die Klon-Meisterung:
   1 Klon, alle 2 Stufen einer mehr (höchstens 8); Leben und Schaden wachsen von 25 % auf 100 %
@@ -279,4 +284,4 @@ Den Skillbaum kannst du jederzeit öffnen, das Spiel pausiert solange.
 - Mehrere Evolutionen gelernt? Im Baum wählen, welche U auslöst.
 - XP pro Level steigt quadratisch (`SkillData.xp_for_level`): Stage 1 bringt etwa Level 6,
   der ganze Baum ist in einem durchgehenden Run etwa ab Stage 15 voll.
-- Alles gelernt (96 Ränge): jedes weitere Level gibt **Meisterschaft** (+2 % Schaden, +4 max HP).
+- Alles gelernt (100 Ränge): jedes weitere Level gibt **Meisterschaft** (+2 % Schaden, +4 max HP).

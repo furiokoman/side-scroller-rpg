@@ -133,6 +133,15 @@ func rank(id: String) -> int:
 	return int(build.get(id, 0))
 
 
+## All ranks a tree has.
+func path_ranks(path: String) -> int:
+	var n := 0
+	for u: Dictionary in SkillData.UPGRADES:
+		if u.path == path:
+			n += int(u.max)
+	return maxi(n, 1)
+
+
 ## Points spent in one tree.
 func path_level(path: String) -> int:
 	var n := 0
@@ -143,12 +152,13 @@ func path_level(path: String) -> int:
 	return n
 
 
-## The tree with the most points (for visuals). "" if none.
+## The tree with the largest share learned (for visuals). "" if none.
+## Share, not points: the trees differ in size.
 func dominant_path() -> String:
 	var best := ""
-	var best_n := 0
+	var best_n := 0.0
 	for p: String in SkillData.PATHS:
-		var n := path_level(p)
+		var n := float(path_level(p)) / path_ranks(p)
 		if n > best_n:
 			best = p
 			best_n = n
@@ -159,8 +169,15 @@ func has_flag(f: String) -> bool:
 	return flags.has(f)
 
 
+## Learned in the tree, or unlocked by a mastery (SKILLS[...].unlock).
 func has_skill(skill: String) -> bool:
-	return rank(skill) > 0
+	var req: Dictionary = SkillData.SKILLS.get(skill, {}).get("unlock", {})
+	if req.is_empty():
+		return rank(skill) > 0
+	for d: String in req:
+		if prof_level(d) < int(req[d]):
+			return false
+	return true
 
 
 ## Is the node's tier open (enough points in its tree / both trees)?
@@ -170,7 +187,7 @@ func tier_open(u: Dictionary) -> bool:
 			if path_level(p) < int(u.requires[p]):
 				return false
 		return true
-	return path_level(u.path) >= int(SkillData.TIER_POINTS.get(int(u.tier), 0))
+	return path_level(u.path) >= SkillData.tier_points(u.path, int(u.tier))
 
 
 func prof_ok(u: Dictionary) -> bool:
@@ -251,6 +268,7 @@ func compute_stats() -> Dictionary:
 	for key: String in SkillData.MASTERY_STATS:
 		s[key] = s.get(key, 0.0) + float(SkillData.MASTERY_STATS[key]) * mastery
 	s.max_energy += SkillData.energy_max_bonus(prof_level("energy_mastery"))
+	s.energy_regen_mult += SkillData.energy_regen_bonus(prof_level("energy_mastery"))
 	s.dodge = minf(s.dodge, 0.5)
 	return s
 
@@ -519,6 +537,12 @@ func load_progress() -> void:
 	if prof.has("aura_burst"):
 		prof["haoshoku"] = int(prof.get("haoshoku", 0)) + int(prof["aura_burst"])
 		prof.erase("aura_burst")
+	# Update: clones left the tree and come with the Energieniveau. Whoever had
+	# learned them keeps them: lift the mastery to the unlock level if needed.
+	if int(saved.get("clones", 0)) > 0:
+		var clone_req: Dictionary = SkillData.SKILLS["clones"].unlock
+		for d: String in clone_req:
+			prof[d] = maxi(int(prof.get(d, 0)), SkillData.prof_xp_total(int(clone_req[d])))
 	style = String(cfg.get_value("progress", "style", "sword"))
 	if not SkillData.STYLES.has(style):
 		style = "sword"

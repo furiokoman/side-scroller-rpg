@@ -169,7 +169,7 @@ func _tick(delta: float) -> void:
 			if not player.inp.is_action_just_pressed(action):
 				continue
 			if not GameState.has_skill(skill):
-				GameFeel.text_popup(player.global_position + Vector2(0, -110), "Noch nicht gelernt", Color(0.8, 0.8, 0.9))
+				GameFeel.text_popup(player.global_position + Vector2(0, -110), _locked_text(skill), Color(0.8, 0.8, 0.9))
 				Sfx.play("no", 1.0)
 				break
 			if float(cooldowns.get(skill, 0.0)) > 0.0:
@@ -650,12 +650,11 @@ func _projectile(style: String, pos: Vector2, vel: Vector2, dmg: float, pierce: 
 	return p
 
 
-## Area damage around `center`, pushing enemies outward. Radius scales with
-## the "explosion_mult" stat.
+## Area damage around `center`, pushing enemies outward.
 func explode(center: Vector2, radius: float, dmg: float, color: Color, push := 450.0) -> void:
 	if player.is_clone:
 		GameFeel.quiet += 1
-	var r: float = radius * player.stat("explosion_mult")
+	var r := radius
 	for e in alive_enemies():
 		var c: Vector2 = e.hurtbox_rect().get_center()
 		if c.distance_to(center) <= r + 20.0:
@@ -743,6 +742,14 @@ func _live_clones() -> int:
 			live.append(c)
 	player.clones = live
 	return live.size()
+
+
+## Why a skill key does nothing yet.
+func _locked_text(skill: String) -> String:
+	var req: Dictionary = SkillData.SKILLS[skill].get("unlock", {})
+	for d: String in req:
+		return "Ab %s %d" % [SkillData.discipline_name(d), int(req[d])]
+	return "Noch nicht gelernt"
 
 
 ## Tops the squad up to the mastery's clone count.
