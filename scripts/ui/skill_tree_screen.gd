@@ -28,6 +28,7 @@ var _flash := {}             # id -> time of last learn (pop effect)
 var _tab := "tree"           # tree | prof | fusion | rasengan
 var _fuse_pick: Array = []   # selected skills for a skill fusion
 var _evo_pick: Array = []    # selected evolutions for a U fusion
+var _prof_open := ""         # mastery whose unlock list is shown ("" = overview)
 
 
 func _ready() -> void:
@@ -42,6 +43,7 @@ func _ready() -> void:
 
 
 func open() -> void:
+	_prof_open = ""
 	is_open = true
 	visible = true
 	_t = 0.0
@@ -150,7 +152,12 @@ func _move_vertical(dir: int) -> void:
 func _press(id: String) -> void:
 	if id.begins_with("tab_"):
 		_tab = id.substr(4)
+		_prof_open = ""
 		Sfx.play("orb", 1.2)
+		return
+	if id.begins_with("prof_"):
+		_prof_open = id.substr(5) if id != "prof_back" else ""
+		Sfx.play("orb", 1.4)
 		return
 	if id.begins_with("chip_s_"):
 		_toggle(_fuse_pick, id.substr(7), SkillData.FUSION_TRAITS.size())
@@ -529,65 +536,116 @@ func _draw_skill_tree(tree_id: String, area: Rect2) -> void:
 # Tab: proficiency
 # ---------------------------------------------------------------------------
 
+func _prof_color(id: String) -> Color:
+	if SkillData.STYLES.has(id):
+		return SkillData.STYLES[id].color
+	if SkillData.EXTRA_DISCIPLINES.has(id):
+		return SkillData.EXTRA_DISCIPLINES[id].color
+	for b: Array in SkillData.SKILL_BUTTONS:
+		if b[1] == id:
+			return SkillData.PATHS[b[3]].color
+	return Color(0.6, 0.8, 1.0)
+
+
+func _can_fly() -> bool:
+	return GameState.prof_level("flight") >= SkillData.FLIGHT_LEVEL
+
+
+## Current numbers of a mastery in one line.
+func _prof_line(id: String, lvl: int) -> String:
+	var effect := SkillData.prof_effect(id, lvl, _can_fly())
+	if id in ["flight", "energy_mastery", "super_saiyan"]:
+		return effect
+	return "+%d %% Schaden  ·  %s" % [int(round((GameState.prof_mult(id) - 1.0) * 100.0)), effect]
+
+
 func _draw_prof(area: Rect2) -> void:
-	_str(area.position + Vector2(4, 20), "Meisterung wächst durch Benutzen und ist unbegrenzt: +%d %% Schaden pro Stufe." % int(SkillData.PROF_DAMAGE_PER_LEVEL * 100), 15, Color(0.85, 0.85, 0.95))
+	if _prof_open != "" and _prof_open in GameState.disciplines():
+		_draw_prof_detail(area, _prof_open)
+		return
+	_str_fit(area.position + Vector2(4, 20), "Meisterung wächst durch Benutzen. Bis Stufe 100 gibt es immer wieder Neues, danach geht es endlos weiter. Antippen zeigt alles Freigeschaltete.", 15, Color(0.85, 0.85, 0.95), area.size.x - 8.0)
 	var list: Array = GameState.disciplines()
 	var cols := 2
 	var gap := 10.0
 	var w := (area.size.x - gap) / cols
-	var h := minf(62.0, (area.size.y - 34.0) / ceilf(list.size() / float(cols)) - 6.0)
+	var h := minf(76.0, (area.size.y - 34.0) / ceilf(list.size() / float(cols)) - 6.0)
 	for i in list.size():
 		var id: String = list[i]
 		var r := Rect2(area.position + Vector2((i % cols) * (w + gap), 32.0 + (i / cols) * (h + 6.0)), Vector2(w, h))
-		var col := Color(0.6, 0.8, 1.0)
-		if SkillData.STYLES.has(id):
-			col = SkillData.STYLES[id].color
-		elif SkillData.EXTRA_DISCIPLINES.has(id):
-			col = SkillData.EXTRA_DISCIPLINES[id].color
-		else:
-			for b: Array in SkillData.SKILL_BUTTONS:
-				if b[1] == id:
-					col = SkillData.PATHS[b[3]].color
+		var col := _prof_color(id)
 		var active_style: bool = id == GameState.style
+		_buttons["prof_" + id] = r
 		_canvas.draw_rect(r, Color(col, 0.1 if not active_style else 0.2))
 		_canvas.draw_rect(r, Color(col, 0.5), false, 1.5)
 		var lvl := GameState.prof_level(id)
-		_str(r.position + Vector2(8, 22), SkillData.discipline_name(id, lvl) + ("  (aktiver Stil)" if active_style else ""), 16, Color.WHITE)
+		_str(r.position + Vector2(8, 20), SkillData.discipline_name(id, lvl) + ("  (aktiver Stil)" if active_style else ""), 16, Color.WHITE)
 		var lv_w := ThemeDB.fallback_font.get_string_size("Stufe %d" % lvl, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-		_str(r.position + Vector2(r.size.x - 8 - lv_w, 22), "Stufe %d" % lvl, 16, col.lightened(0.3))
-		var bar := Rect2(r.position + Vector2(8, 30), Vector2(r.size.x - 16, 6))
+		_str(r.position + Vector2(r.size.x - 8 - lv_w, 20), "Stufe %d" % lvl, 16, col.lightened(0.3))
+		var bar := Rect2(r.position + Vector2(8, 27), Vector2(r.size.x - 16, 5))
 		_canvas.draw_rect(bar, Color(1, 1, 1, 0.1))
 		_canvas.draw_rect(Rect2(bar.position, Vector2(bar.size.x * GameState.prof_progress(id), bar.size.y)), col)
 		var next := _next_unlock(id, lvl)
-		var line := "+%d %% Schaden" % int(round((GameState.prof_mult(id) - 1.0) * 100.0))
-		if id in ["flight", "energy_mastery", "super_saiyan"]:
-			line = ""
-		var effect := SkillData.prof_effect(id, lvl, GameState.prof_level("flight") >= SkillData.FLIGHT_LEVEL)
-		if effect != "":
-			line = effect if line == "" else line + "  ·  " + effect
-		if next != "":
-			line += "  ·  " + next
-		if h > 48.0:
-			_str_fit(r.position + Vector2(8, 52), line, 12, Color(0.85, 0.85, 0.9, 0.85), r.size.x - 16.0)
+		if h > 60.0:
+			_str_fit(r.position + Vector2(8, 47), _prof_line(id, lvl), 12, Color(0.85, 0.85, 0.9, 0.85), r.size.x - 16.0)
+			_str_fit(r.position + Vector2(8, 64), next, 13, col.lightened(0.5), r.size.x - 16.0)
+		elif h > 44.0:
+			_str_fit(r.position + Vector2(8, 46), next, 13, col.lightened(0.5), r.size.x - 16.0)
 
 
-## "Schaltet bei Stufe N frei: X" for the next node needing this discipline.
+## The next unlock of a mastery, by name. Flying stays a surprise (Marcel:
+## no spoilers).
 func _next_unlock(id: String, lvl: int) -> String:
-	var best_lvl := 9999
-	var best_name := ""
-	for u: Dictionary in SkillData.UPGRADES:
-		var req: Dictionary = u.get("prof", {})
-		if req.has(id) and int(req[id]) > lvl and int(req[id]) < best_lvl and GameState.rank(u.id) == 0:
-			best_lvl = int(req[id])
-			best_name = u.name
-	for skill: String in SkillData.SKILLS:
-		var unlock: Dictionary = SkillData.SKILLS[skill].get("unlock", {})
-		if int(unlock.get(id, 0)) > lvl and int(unlock[id]) < best_lvl:
-			best_lvl = int(unlock[id])
-			best_name = SkillData.SKILLS[skill].name
-	if best_name == "":
-		return ""
-	return "Stufe %d: %s" % [best_lvl, best_name]
+	for u: Dictionary in MasteryData.unlocks(id, _can_fly()):
+		if int(u.lvl) > lvl:
+			return "Nächstes: Stufe %d, %s" % [u.lvl, _unlock_name(id, u)]
+	return "Alles freigeschaltet, wird endlos stärker"
+
+
+func _unlock_name(id: String, u: Dictionary) -> String:
+	if id == "flight" and int(u.lvl) == SkillData.FLIGHT_LEVEL and not _can_fly():
+		return "???"
+	return "%s: %s" % [u.name, u.desc] if id == "clones" and u.name == "Klone können" else String(u.name)
+
+
+## Unlock list of one mastery: what you have, what comes next; the rest
+## only shows its level.
+func _draw_prof_detail(area: Rect2, id: String) -> void:
+	var lvl := GameState.prof_level(id)
+	var col := _prof_color(id)
+	var back := Rect2(area.position, Vector2(110, 32))
+	_chip("prof_back", back, "Zurück", Color(1.0, 0.85, 0.35), false)
+	_str(area.position + Vector2(124, 23), "%s  ·  Stufe %d" % [SkillData.discipline_name(id, lvl), lvl], 19, col.lightened(0.4))
+	_str_fit(area.position + Vector2(4, 52), _prof_line(id, lvl), 14, Color(0.85, 0.85, 0.95), area.size.x - 8.0)
+	var list: Array = MasteryData.unlocks(id, _can_fly())
+	var cols := 2
+	var rows := int(ceil(list.size() / float(cols)))
+	var gap := 10.0
+	var w := (area.size.x - gap) / cols
+	var h := minf(52.0, (area.size.y - 62.0) / rows - 5.0)
+	var next_shown := false
+	for i in list.size():
+		var u: Dictionary = list[i]
+		# Reads top to bottom, then the second column.
+		var r := Rect2(area.position + Vector2((i / rows) * (w + gap), 62.0 + (i % rows) * (h + 5.0)), Vector2(w, h))
+		var have := lvl >= int(u.lvl)
+		var is_next := not have and not next_shown
+		next_shown = next_shown or is_next
+		_canvas.draw_rect(r, Color(col, 0.2 if have else 0.05))
+		_canvas.draw_rect(r, Color(col, 0.9 if is_next else (0.5 if have else 0.15)), false, 2.0 if is_next else 1.0)
+		var tint := Color.WHITE if have else Color(1, 1, 1, 0.8 if is_next else 0.35)
+		_str(r.position + Vector2(8, h * 0.5 + 6.0), str(u.lvl), 17, col.lightened(0.4) if have else tint, 34.0, HORIZONTAL_ALIGNMENT_CENTER)
+		var title := "???"
+		var desc := ""
+		if have or (is_next and _unlock_name(id, u) != "???"):
+			title = u.name
+			desc = u.desc
+		if desc == "":
+			_str(r.position + Vector2(52, h * 0.5 + 6.0), title, 15, tint)
+		elif h >= 36.0:
+			_str_fit(r.position + Vector2(52, h * 0.5 - 3.0), title, 15, tint, r.size.x - 60.0)
+			_str_fit(r.position + Vector2(52, h * 0.5 + 14.0), desc, 12, Color(tint, tint.a * 0.8), r.size.x - 60.0)
+		else:
+			_str_fit(r.position + Vector2(52, h * 0.5 + 5.0), "%s: %s" % [title, desc], 14, tint, r.size.x - 60.0)
 
 
 # ---------------------------------------------------------------------------
