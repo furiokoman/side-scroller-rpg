@@ -30,6 +30,7 @@ var _tick_t := 0.0
 var _caught: Array = []     # enemies pushed this frame (front first)
 var _ever: Array = []       # everyone it pushed (for the end effects)
 var _done := false
+var _next_element := 0      # whose damage type the next tick uses
 var _grind := 0.0           # > 0 while grinding a target (draw)
 var _color := SkillData.RAS_COLOR
 
@@ -175,12 +176,6 @@ func _push(factor: float) -> void:
 		e.rasengan_push(v)
 
 
-func _kind() -> String:
-	if elements.is_empty():
-		return ""
-	return String(SkillData.RAS_ELEMENTS[elements[0]].kind)
-
-
 ## One grinding tick on the front enemy (+ element effects).
 func _hit_front() -> void:
 	var front = _caught[0]
@@ -188,16 +183,14 @@ func _hit_front() -> void:
 		return
 	_grind = 0.15
 	var kb := dir * 40.0
-	if elements.is_empty():
-		player.deal_damage(front, damage, kb, "skill")
-	else:
-		# Two elements: each deals its share with its own damage type.
-		var share := damage / elements.size()
-		for el: String in elements:
-			var kind := String(SkillData.RAS_ELEMENTS[el].kind)
-			if kind == "cut" and not _alive(front):
-				break
-			player.deal_damage(front, share, kb, "skill", false, kind)
+	# Several elements take turns: every tick hits with the next one's damage
+	# type. (One hit per tick, so five elements don't mean five times the
+	# damage numbers and sounds.)
+	var kind := ""
+	if not elements.is_empty():
+		kind = String(SkillData.RAS_ELEMENTS[elements[_next_element % elements.size()]].kind)
+		_next_element += 1
+	player.deal_damage(front, damage, kb, "skill", false, kind)
 	if not _alive(front):
 		return
 	if has_element("fire") and front.has_method("apply_burn"):
@@ -250,7 +243,11 @@ func _draw() -> void:
 	for i in 5:
 		var a := spin + i * TAU / 5.0
 		draw_arc(Vector2.ZERO, r * 0.55, a, a + 1.3, 10, Color(1, 1, 1, 0.85 * fade), maxf(2.0, r * 0.1))
-		draw_arc(Vector2.ZERO, r * 0.85, -a * 0.8, -a * 0.8 + 0.9, 10, Color(c.lightened(0.5), 0.7 * fade), maxf(1.5, r * 0.07))
+		# With several elements every streak shows one element's color.
+		var sc := c.lightened(0.5)
+		if elements.size() >= 2:
+			sc = SkillData.RAS_ELEMENTS[elements[i % elements.size()]].color
+		draw_arc(Vector2.ZERO, r * 0.85, -a * 0.8, -a * 0.8 + 0.9, 10, Color(sc, 0.8 * fade), maxf(1.5, r * (0.07 if elements.size() < 2 else 0.12)))
 	draw_circle(Vector2.ZERO, r * 0.25, Color(1, 1, 1, fade))
 	for el: String in elements:
 		_draw_element(el, r, spin, fade)

@@ -26,7 +26,7 @@ var style := "sword"
 var skill_fusions: Array = []
 ## Free evolution fusions: ["bankai+gear", ...] (selectable for U).
 var evo_fusions: Array = []
-## Elements put into the Rasengan (Rasengan tree): 1, or 2 with "Elementfusion".
+## Elements put into the Rasengan (Rasengan tree), any number at once.
 var ras_elements: Array = []
 ## Energy spent since the last Energieniveau XP point (not saved).
 var _energy_spent := 0.0
@@ -205,7 +205,7 @@ func learn(id: String) -> bool:
 			if evolution == "":
 				evolution = u.mode
 		"element":
-			if ras_elements.size() < ras_element_slots() and not ras_elements.has(u.element):
+			if rank(id) == 1 and not ras_elements.has(u.element):
 				ras_elements.append(u.element)
 	# Points left over after finishing the tree become mastery.
 	if tree_complete() and skill_points > 0:
@@ -321,25 +321,18 @@ func energy_cost_mult() -> float:
 # Rasengan elements
 # ---------------------------------------------------------------------------
 
-func ras_element_slots() -> int:
-	return 2 if has_flag("ras_dual") else 1
-
-
 ## Rank of an element node (0 = not learned).
 func ras_element_rank(element: String) -> int:
 	return rank("ras_" + element)
 
 
-## Puts a learned element into the Rasengan or takes it out. With one slot
-## the new element replaces the old one; with two the oldest goes.
+## Puts a learned element into the Rasengan or takes it out.
 func toggle_ras_element(element: String) -> void:
 	if ras_element_rank(element) <= 0:
 		return
 	if ras_elements.has(element):
 		ras_elements.erase(element)
 	else:
-		if ras_elements.size() >= ras_element_slots():
-			ras_elements.pop_front()
 		ras_elements.append(element)
 	build_changed.emit()
 	save_progress()
@@ -554,8 +547,7 @@ func load_progress() -> void:
 			evolution = ""
 	ras_elements = []
 	for e in cfg.get_value("progress", "ras_elements", []):
-		if SkillData.RAS_ELEMENTS.has(String(e)) and ras_element_rank(String(e)) > 0 \
-				and ras_elements.size() < ras_element_slots():
+		if SkillData.RAS_ELEMENTS.has(String(e)) and ras_element_rank(String(e)) > 0:
 			ras_elements.append(String(e))
 
 

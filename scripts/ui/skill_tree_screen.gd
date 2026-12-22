@@ -493,8 +493,8 @@ func _draw_skill_tree(tree_id: String, area: Rect2) -> void:
 	var els := []
 	for e: String in GameState.ras_elements:
 		els.append(SkillData.RAS_ELEMENTS[e].name)
-	var line := "%s-Baum  ·  %d Punkte  ·  Elemente im Rasengan: %s  (%d Platz%s)" % [info.name, spent,
-		", ".join(els) if not els.is_empty() else "keins", GameState.ras_element_slots(), "" if GameState.ras_element_slots() == 1 else "e"]
+	var line := "%s-Baum  ·  %d Punkte  ·  Elemente im Rasengan: %s" % [info.name, spent,
+		", ".join(els) if not els.is_empty() else "keins"]
 	var bc := SkillData.ras_color(GameState.ras_elements)
 	_canvas.draw_circle(area.position + Vector2(14, 16), 9.0, Color(bc, 0.9))
 	_canvas.draw_circle(area.position + Vector2(14, 16), 4.0, Color.WHITE)
