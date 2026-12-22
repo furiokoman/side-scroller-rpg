@@ -8,7 +8,7 @@ extends SceneTree
 ## Run many of them with tests/run_playtest.sh, which also sums them up
 ## (tests/playtest_report.py). Settings come from the environment:
 ##   BOT_BUILD   sword | fist | energy | mixed: where points and buttons go.
-##               solo = sword and Getsuga only, no clones, beams or cores
+##               solo = sword and crescent only, no clones, beams or cores
 ##   BOT_SKILL   0..1    0 = beginner, 1 = very good (reaction, dodging)
 ##   BOT_SEED    number  same seed = same dice
 ##   BOT_FROM / BOT_TO   first and last stage
