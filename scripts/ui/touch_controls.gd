@@ -144,7 +144,7 @@ func _process(_delta: float) -> void:
 		elif a == "clones_dismiss":
 			b.visible = not player.clones.is_empty()
 			if b.visible:
-				b.set_state("%d Klone" % player.clones.size(), 1.0, false)
+				b.set_state(Lang.t("%d Klone") % player.clones.size(), 1.0, false)
 		elif a == "switch_style":
 			b.set_state("Faust" if GameState.style == "fist" else "Schwert", 1.0, false)
 		elif _fusion_index(a) >= 0:

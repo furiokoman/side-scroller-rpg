@@ -47,6 +47,11 @@ window/handheld/orientation=4
 
 pointing/emulate_mouse_from_touch=false
 
+[internationalization]
+
+locale/fallback="de"
+locale/translations=PackedStringArray("res://locale/en.po", "res://locale/es.po", "res://locale/pt_BR.po", "res://locale/zh_CN.po")
+
 [physics]
 
 common/physics_ticks_per_second=60

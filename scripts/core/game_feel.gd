@@ -83,7 +83,7 @@ func text_popup(pos: Vector2, text: String, color := Color.WHITE) -> void:
 	if not fx_root or quiet > 0:
 		return
 	var n := DamageNumber.new()
-	n.setup_text(text, color)
+	n.setup_text(Lang.t(text), color)
 	n.position = pos
 	_add_capped(n, _numbers, MAX_NUMBERS)
 

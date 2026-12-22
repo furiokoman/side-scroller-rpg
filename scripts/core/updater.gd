@@ -75,12 +75,12 @@ func _process(delta: float) -> void:
 ## For the pause menu, e.g. "Version 1.42 (dfed189) · App".
 func version_text() -> String:
 	if sha == "":
-		return "Version: lokaler Build"
+		return Lang.t("Version: lokaler Build")
 	var where := "App" if OS.has_feature("android") else ("Browser" if OS.has_feature("web") else "PC")
 	var v := version if version != "" else "Build %d" % build
 	var t := "Version %s (%s) · %s" % [v, sha.left(7), where]
 	if available:
-		t += " · Update verfügbar"
+		t += Lang.t(" · Update verfügbar")
 	return t
 
 
@@ -107,13 +107,13 @@ func _on_checked(result: int, code: int, _headers: PackedStringArray, body: Pack
 
 func _label() -> String:
 	var text := "Neue Version: neu laden" if OS.has_feature("web") else "Update verfügbar: herunterladen"
-	return text + ("  (%s)" % Gamepad.command_label("alt") if Gamepad.active else "")
+	return Lang.t(text) + ("  (%s)" % Gamepad.command_label("alt") if Gamepad.active else "")
 
 
 func _draw_button() -> void:
 	var vp := _canvas.get_viewport_rect().size
 	var font := ThemeDB.fallback_font
-	var text := _label()
+	var text := Lang.t(_label())
 	var size := 22
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 40.0
 	_rect = Rect2(vp.x - w - 16.0, 16.0, w, 52.0)

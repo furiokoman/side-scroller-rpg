@@ -92,12 +92,13 @@ func _input(event: InputEvent) -> void:
 		"title":
 			if _t < 0.3:
 				return
-			if tap_pos.x >= 0.0 and _buttons.has("coop") and _buttons["coop"].has_point(tap_pos):
-				get_viewport().set_input_as_handled()
-				_press("coop")
-				return
-			if (tap_pos.x >= 0.0 and _buttons.has("options") and _buttons["options"].has_point(tap_pos)) \
-					or (event is InputEventKey and event.pressed and event.physical_keycode == KEY_O):
+			if tap_pos.x >= 0.0:
+				for id: String in _buttons:
+					if _buttons[id].has_point(tap_pos):
+						get_viewport().set_input_as_handled()
+						_press(id)
+						return
+			if event is InputEventKey and event.pressed and event.physical_keycode == KEY_O:
 				get_viewport().set_input_as_handled()
 				_press("options")
 				return
@@ -215,6 +216,9 @@ func _press(id: String) -> void:
 			restart_pressed.emit()
 		"sound":
 			Sfx.toggle_mute()
+		"language":
+			Lang.next()
+			_t = 0.0   # one tap can arrive twice, see _input
 		"tree":
 			tree_requested.emit()
 		"controls":
@@ -260,7 +264,12 @@ func _press(id: String) -> void:
 
 
 func _text(pos: Vector2, text: String, size: int, color: Color, outline := 6) -> void:
+	text = Lang.t(text)
 	var font := ThemeDB.fallback_font
+	# Translations can be longer than the German text: never wider than the screen.
+	var room := _canvas.get_viewport_rect().size.x - 24.0
+	while size > 10 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > room:
+		size -= 1
 	var p := pos - Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x * 0.5, 0)
 	if outline > 0:
 		_canvas.draw_string_outline(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, outline, Color(0, 0, 0, color.a * 0.8))
@@ -268,6 +277,7 @@ func _text(pos: Vector2, text: String, size: int, color: Color, outline := 6) ->
 
 
 func _button(id: String, rect: Rect2, label: String, color: Color) -> void:
+	label = Lang.t(label)
 	_buttons[id] = rect
 	_canvas.draw_rect(rect, Color(color, 0.25))
 	_canvas.draw_rect(rect, Color(color, 0.9), false, 3.0)
@@ -322,44 +332,45 @@ func _draw_title(vp: Vector2) -> void:
 	if Demo.on():
 		_text(Vector2(vp.x * 0.5, cy - 84), "DEMO", 26, Color(0.6, 0.9, 1.0), 6)
 	if GameState.has_progress():
-		_text(Vector2(vp.x * 0.5, cy + 84), "Run %d  ·  Level %d  ·  Rekord: Stage %d" % [GameState.runs, GameState.level, GameState.best_stage], 20, Color(0.6, 1.0, 0.7), 4)
+		_text(Vector2(vp.x * 0.5, cy + 84), Lang.t("Run %d  ·  Level %d  ·  Rekord: Stage %d") % [GameState.runs, GameState.level, GameState.best_stage], 20, Color(0.6, 1.0, 0.7), 4)
 	var a := 0.55 + 0.45 * sin(_t * 4.0)
 	var touch := GameInput.touch_ui()
-	var start_text := "Tippen zum Starten (Vollbild)" if touch else "%s / %s / Klick zum Starten" % [SkillData.key_label("attack"), SkillData.key_label("jump")]
+	var start_text := "Tippen zum Starten (Vollbild)" if touch else Lang.t("%s / %s / Klick zum Starten") % [SkillData.key_label("attack"), SkillData.key_label("jump")]
 	if Gamepad.active:
-		start_text = "%s zum Starten" % Gamepad.command_label("ok")
+		start_text = Lang.t("%s zum Starten") % Gamepad.command_label("ok")
 	_buttons["start"] = Rect2(vp.x * 0.5 - 260.0, vp.y * 0.62 - 34.0, 520.0, 46.0)   # selected by the controller
 	_text(Vector2(vp.x * 0.5, vp.y * 0.62), start_text, 30, Color(1, 1, 1, a), 6)
 
 	var lines := [
-		"Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s" % ["move_left", "move_right", "jump", "dash", "attack"].map(SkillData.key_label),
-		"Skills %s %s %s %s %s  ·  Evolution %s  ·  Skillbaum %s  ·  Pause Esc" % ["skill_1", "skill_2", "skill_3", "skill_4", "skill_5", "ultimate", "skill_tree"].map(SkillData.key_label),
+		Lang.t("Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s") % ["move_left", "move_right", "jump", "dash", "attack"].map(SkillData.key_label),
+		Lang.t("Skills %s %s %s %s %s  ·  Evolution %s  ·  Skillbaum %s  ·  Pause Esc") % ["skill_1", "skill_2", "skill_3", "skill_4", "skill_5", "ultimate", "skill_tree"].map(SkillData.key_label),
 	] if not touch else [
 		"Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U",
 		"BAUM oben rechts = Skillbaum  ·  II = Pause",
 	]
 	if Gamepad.active:
 		lines = [
-			"Laufen Stick  ·  Springen %s  ·  Dash %s  ·  Kombo %s" % ["jump", "dash", "attack"].map(SkillData.key_label),
-			"Evolution %s  ·  Skillbaum %s  ·  Pause %s  ·  alle Tasten: Pause, dann Steuerung" % ["ultimate", "skill_tree", "pause"].map(SkillData.key_label),
+			Lang.t("Laufen Stick  ·  Springen %s  ·  Dash %s  ·  Kombo %s") % ["jump", "dash", "attack"].map(SkillData.key_label),
+			Lang.t("Evolution %s  ·  Skillbaum %s  ·  Pause %s  ·  alle Tasten: Pause, dann Steuerung") % ["ultimate", "skill_tree", "pause"].map(SkillData.key_label),
 		]
 	for k in lines.size():
 		_text(Vector2(vp.x * 0.5, vp.y * 0.81 + k * 26), lines[k], 18, Color(0.85, 0.85, 0.95, 0.85), 4)
 	# Online co-op
 	var cw := 300.0
+	_button("language", Rect2(16, 16, 190, 40), Lang.button_label(), Color(0.85, 0.85, 1.0))
 	var ow := 190.0
 	var bx := vp.x * 0.5 - (cw + 12.0 + ow) * 0.5
 	if Demo.on():   # no co-op: only the options, in the middle
 		bx = vp.x * 0.5 - ow * 0.5 - cw - 12.0
 	else:
-		_button("coop", Rect2(bx, vp.y * 0.66, cw, 48), "Mit Freunden spielen" + ("" if touch or Gamepad.active else " (C)"), Color(0.5, 0.8, 1.0))
-	_button("options", Rect2(bx + cw + 12.0, vp.y * 0.66, ow, 48), "Optionen" + ("" if touch or Gamepad.active else " (O)"), Color(0.85, 0.85, 1.0))
+		_button("coop", Rect2(bx, vp.y * 0.66, cw, 48), Lang.t("Mit Freunden spielen") + ("" if touch or Gamepad.active else " (C)"), Color(0.5, 0.8, 1.0))
+	_button("options", Rect2(bx + cw + 12.0, vp.y * 0.66, ow, 48), Lang.t("Optionen") + ("" if touch or Gamepad.active else " (O)"), Color(0.85, 0.85, 1.0))
 
 
 func _draw_pause(vp: Vector2) -> void:
 	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.01, 0.01, 0.03, 0.85))
 	_text(Vector2(vp.x * 0.5, 56), "PAUSE", 48, Color(1, 0.85, 0.4), 10)
-	_text(Vector2(vp.x * 0.5, 88), "Stage %d  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d" % [GameState.stage, GameState.level, GameState.runs, GameState.best_stage], 20, Color.WHITE, 4)
+	_text(Vector2(vp.x * 0.5, 88), Lang.t("Stage %d  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d") % [GameState.stage, GameState.level, GameState.runs, GameState.best_stage], 20, Color.WHITE, 4)
 
 	# Build overview: path levels
 	var x := vp.x * 0.5 - 300.0
@@ -372,7 +383,7 @@ func _draw_pause(vp: Vector2) -> void:
 		_canvas.draw_rect(Rect2(bx, y, 140, 56), Color(info.color, 0.2))
 		_canvas.draw_rect(Rect2(bx, y, 140, 6), info.color)
 		_text(Vector2(bx + 70, y + 28), info.short, 18, Color.WHITE, 3)
-		_text(Vector2(bx + 70, y + 50), "%d Punkte" % lvl, 16, info.color.lightened(0.3), 3)
+		_text(Vector2(bx + 70, y + 50), Lang.t("%d Punkte") % lvl, 16, info.color.lightened(0.3), 3)
 		i += 1
 
 	var names: Array[String] = []
@@ -381,8 +392,8 @@ func _draw_pause(vp: Vector2) -> void:
 		if not u.is_empty():
 			var n := int(GameState.build[id])
 			# No-break spaces: lines only break between skills.
-			names.append((u.name + ("" if n == 1 else " x%d" % n)).replace(" ", "\u00a0"))
-	var listing := ", ".join(names) if not names.is_empty() else "Noch nichts gelernt"
+			names.append((Lang.t(u.name) + ("" if n == 1 else " x%d" % n)).replace(" ", "\u00a0"))
+	var listing := ", ".join(names) if not names.is_empty() else Lang.t("Noch nichts gelernt")
 	# The whole list has to fit above the buttons: smaller text if needed.
 	var font := ThemeDB.fallback_font
 	var list_w := minf(vp.x - 60.0, 900.0)
@@ -400,13 +411,13 @@ func _draw_pause(vp: Vector2) -> void:
 	var by := clampf(list_top + list_h + 24.0, minf(y + 190.0, vp.y - 130.0), vp.y - 130.0)
 	var bn := 4.0 if Demo.on() else 5.0   # the demo has no co-op button
 	var bx0 := vp.x * 0.5 - (bw * bn + gap * (bn - 1.0)) * 0.5
-	var tree_label := "Skillbaum" + (" (%d)" % GameState.skill_points if GameState.skill_points > 0 else "")
+	var tree_label := Lang.t("Skillbaum") + (" (%d)" % GameState.skill_points if GameState.skill_points > 0 else "")
 	_button("resume", Rect2(bx0, by, bw, 54), "Weiter", Color(0.4, 1.0, 0.6))
 	_button("tree", Rect2(bx0 + (bw + gap), by, bw, 54), tree_label, Color(1.0, 0.85, 0.35))
 	_button("restart", Rect2(bx0 + (bw + gap) * 2.0, by, bw, 54), "Neuer Run", Color(1.0, 0.45, 0.4))
-	_button("sound", Rect2(bx0 + (bw + gap) * 3.0, by, bw, 54), "Ton: " + ("aus" if Sfx.muted else "an"), Color(0.6, 0.8, 1.0))
+	_button("sound", Rect2(bx0 + (bw + gap) * 3.0, by, bw, 54), "Ton: aus" if Sfx.muted else "Ton: an", Color(0.6, 0.8, 1.0))
 	if not Demo.on():
-		_button("coop", Rect2(bx0 + (bw + gap) * 4.0, by, bw, 54), "Koop" + (" ✓" if Net.is_coop() else ""), Color(0.5, 0.8, 1.0))
+		_button("coop", Rect2(bx0 + (bw + gap) * 4.0, by, bw, 54), Lang.t("Koop") + (" ✓" if Net.is_coop() else ""), Color(0.5, 0.8, 1.0))
 	_button("controls", Rect2(vp.x * 0.5 - 206.0, by + 66.0, 200, 40), "Steuerung", Color(0.85, 0.85, 1.0))
 	_button("options", Rect2(vp.x * 0.5 + 6.0, by + 66.0, 200, 40), "Optionen", Color(0.85, 0.85, 1.0))
 	# Version (bottom left) so players can compare builds.
@@ -457,7 +468,7 @@ func _control_rows(touch: bool) -> Array:
 		add.call([action], SkillData.key_label(action), SkillData.fusion_name(GameState.skill_fusions[i]), "Fusionskern")
 	if TouchControls.can_aim_skill():
 		add.call(["fly_up", "fly_down"], "↑  ↓", "Zielen",
-			"Zum Skill halten, Daumen seitlich = schräg" if touch else "Zum Skill halten, auch schräg" if Gamepad.active else "Zum Skill halten, mit %s / %s schräg" % [SkillData.key_label("move_left"), SkillData.key_label("move_right")])
+			"Zum Skill halten, Daumen seitlich = schräg" if touch else "Zum Skill halten, auch schräg" if Gamepad.active else Lang.t("Zum Skill halten, mit %s / %s schräg") % [SkillData.key_label("move_left"), SkillData.key_label("move_right")])
 	if GameState.has_skill("clones"):
 		add.call(["clones_dismiss"], "AUF", "Klone auflösen", "Alle Klone verschwinden")
 	if GameState.evolution != "":
@@ -509,7 +520,7 @@ func _draw_control_row(pos: Vector2, width: float, height: float, row: Array) ->
 	var cap_h := minf(height - 6.0, 30.0)
 	var cy := pos.y + height * 0.5
 	var x := pos.x
-	for cap: String in row[0]:
+	for cap: String in row[0].map(Lang.t):
 		var tw := font.get_string_size(cap, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		var r := Rect2(x, cy - cap_h * 0.5, maxf(tw + 14.0, cap_h), cap_h)
 		_canvas.draw_rect(r, Color(1, 1, 1, 0.12))
@@ -524,6 +535,7 @@ func _draw_control_row(pos: Vector2, width: float, height: float, row: Array) ->
 
 ## Left-aligned text that shrinks until it fits `max_w`.
 func _fit_text(pos: Vector2, text: String, size: int, max_w: float, color: Color) -> void:
+	text = Lang.t(text)
 	var font := ThemeDB.fallback_font
 	while size > 10 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > max_w:
 		size -= 1
@@ -532,6 +544,7 @@ func _fit_text(pos: Vector2, text: String, size: int, max_w: float, color: Color
 
 ## The same, centered on `pos`.
 func _fit_text_centered(pos: Vector2, text: String, size: int, max_w: float, color: Color) -> void:
+	text = Lang.t(text)
 	var font := ThemeDB.fallback_font
 	while size > 9 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > max_w:
 		size -= 1
@@ -541,13 +554,13 @@ func _fit_text_centered(pos: Vector2, text: String, size: int, max_w: float, col
 ## Co-op screen: room code, invite link, share button, connection state.
 func _draw_coop(vp: Vector2) -> void:
 	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.02, 0.03, 0.08, 0.85))
-	_text(Vector2(vp.x * 0.5, 70), "KOOP  ·  BIS %d SPIELER" % Net.MAX_PLAYERS, 46, Color(0.6, 0.85, 1.0), 8)
+	_text(Vector2(vp.x * 0.5, 70), Lang.t("KOOP  ·  BIS %d SPIELER") % Net.MAX_PLAYERS, 46, Color(0.6, 0.85, 1.0), 8)
 	var st := Net.status_text()
 	_text(Vector2(vp.x * 0.5, 108), st, 20, Color(1, 1, 1, 0.9), 4)
 	var bw := 220.0
 	var by := vp.y - 90.0
 	if Net.in_room():
-		_text(Vector2(vp.x * 0.5, 160), "Schick deinen Freunden diesen Link (Spieler %d von max. %d):" % [Net.spieler, Net.MAX_PLAYERS], 20, Color(0.85, 0.85, 0.95), 4)
+		_text(Vector2(vp.x * 0.5, 160), Lang.t("Schick deinen Freunden diesen Link (Spieler %d von max. %d):") % [Net.spieler, Net.MAX_PLAYERS], 20, Color(0.85, 0.85, 0.95), 4)
 		_text(Vector2(vp.x * 0.5, 214), Net.code, 54, Color(1.0, 0.85, 0.35), 8)
 		var link := Net.invite_link()
 		var fs := 18
@@ -583,7 +596,7 @@ func _draw_coop(vp: Vector2) -> void:
 ## So the share runs right away if activation is still active, otherwise on
 ## the finger lifting (the same tap). No share API: copy the link instead.
 const SHARE_JS := """(function(u){
-  var data = {title: 'Wardens of Aurem Koop', text: 'Spiel mit mir Wardens of Aurem!', url: u};
+  var data = {title: %s, text: %s, url: u};
   function copy(){ try { navigator.clipboard && navigator.clipboard.writeText(u); } catch(e){} }
   if (!navigator.share) { copy(); return; }
   var done = false;
@@ -617,7 +630,7 @@ func _join_from_clipboard() -> void:
 func _share() -> void:
 	var link := Net.invite_link()
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval(SHARE_JS % JSON.stringify(link), true)
+		JavaScriptBridge.eval(SHARE_JS % [JSON.stringify(Lang.t("Wardens of Aurem Koop")), JSON.stringify(Lang.t("Spiel mit mir Wardens of Aurem!")), JSON.stringify(link)], true)
 	else:
 		DisplayServer.clipboard_set(link)
 	_shared_t = 3.0

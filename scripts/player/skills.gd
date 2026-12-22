@@ -112,7 +112,7 @@ func _use(id: String, button_skill: String) -> void:
 ## Fusion slot i (keys 7 / 8): launches the fusion core (fusion_orb.gd).
 func _use_fusion(i: int) -> void:
 	if i >= GameState.skill_fusions.size():
-		GameFeel.text_popup(player.global_position + Vector2(0, -110), "Keine Fusion auf %s" % SkillData.key_label(SkillData.FUSION_BUTTONS[i]), Color(0.8, 0.8, 0.9))
+		GameFeel.text_popup(player.global_position + Vector2(0, -110), Lang.t("Keine Fusion auf %s") % SkillData.key_label(SkillData.FUSION_BUTTONS[i]), Color(0.8, 0.8, 0.9))
 		Sfx.play("no", 1.0)
 		return
 	var key := "fusion_%d" % i
@@ -397,7 +397,7 @@ func _live_clones() -> int:
 func _locked_text(skill: String) -> String:
 	var req: Dictionary = SkillData.SKILLS[skill].get("unlock", {})
 	for d: String in req:
-		return "Ab %s %d" % [MasteryData.discipline_name(d), int(req[d])]
+		return Lang.t("Ab %s %d") % [MasteryData.discipline_name(d), int(req[d])]
 	return "Noch nicht gelernt"
 
 

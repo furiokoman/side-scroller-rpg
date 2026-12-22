@@ -43,7 +43,7 @@ static var keys: Dictionary = BINDINGS.duplicate(true)
 static var key_labels := {}
 
 
-## German key names for the controls screen. Letters and digits need none.
+## Key names for the controls screen. Letters and digits need none.
 const KEY_NAMES := {
 	KEY_LEFT: "←", KEY_RIGHT: "→", KEY_UP: "↑", KEY_DOWN: "↓",
 	KEY_SPACE: "Leertaste", KEY_SHIFT: "Shift", KEY_TAB: "Tab",
@@ -73,7 +73,7 @@ static func button_name(action: String) -> String:
 
 static func key_name(code: int) -> String:
 	if KEY_NAMES.has(code):
-		return KEY_NAMES[code]
+		return Lang.t(KEY_NAMES[code])
 	var label: int = key_labels.get(code, KEY_NONE)
 	if label == KEY_NONE and OS.has_feature("pc") and not OS.has_feature("web") and DisplayServer.get_name() != "headless":
 		label = DisplayServer.keyboard_get_label_from_physical(code as Key)   # e.g. a French keyboard

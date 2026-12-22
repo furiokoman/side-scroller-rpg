@@ -30,3 +30,4 @@ build/
 # Written by CI before export (commit of the build, for the update check)
 build_info.gd
 build_info.gd.uid
+__pycache__/

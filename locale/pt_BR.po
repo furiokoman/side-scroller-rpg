@@ -1,0 +1,4722 @@
+# Key = German text in the code. Rules: scripts/core/lang.gd.
+msgid ""
+msgstr ""
+"Language: pt_BR\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: data/boss_data.gd
+msgid "Vael"
+msgstr "Vael"
+
+#: data/boss_data.gd
+msgid "Die Klinge der Leere"
+msgstr "A Lâmina do Vazio"
+
+#: data/boss_data.gd
+msgid "„Jeder Wächter trägt am Ende eine Maske.“"
+msgstr "“No fim, todo Guardião usa uma máscara.”"
+
+#: data/boss_data.gd
+msgid "DIE KLINGE SINGT"
+msgstr "A LÂMINA CANTA"
+
+#: data/boss_data.gd
+msgid "Vaels Klinge beginnt zu singen!"
+msgstr "A lâmina de Vael começa a cantar!"
+
+#: data/boss_data.gd
+msgid "Korrag"
+msgstr "Korrag"
+
+#: data/boss_data.gd
+msgid "Admiral der Flut"
+msgstr "Almirante da Maré"
+
+#: data/boss_data.gd
+msgid "„Die Flut nimmt alles. Auch die Tapferen.“"
+msgstr "“A maré leva tudo. Até os corajosos.”"
+
+#: data/boss_data.gd
+msgid "DIE FLUT KOMMT"
+msgstr "A MARÉ CHEGA"
+
+#: data/boss_data.gd
+msgid "Korrag ruft die Flut. Sie rollt immer wieder herein!"
+msgstr "Korrag chama a maré. Ela volta sem parar!"
+
+#: data/boss_data.gd
+msgid "OHNE ANKER"
+msgstr "SEM ÂNCORA"
+
+#: data/boss_data.gd
+msgid "Der Admiral wirft den Anker weg und ballt die Fäuste!"
+msgstr "O almirante larga a âncora e cerra os punhos!"
+
+#: data/boss_data.gd
+msgid "Sarukh"
+msgstr "Sarukh"
+
+#: data/boss_data.gd
+msgid "Der Sonnenbrecher"
+msgstr "O Quebra-Sol"
+
+#: data/boss_data.gd
+msgid "„Ich habe die Sonne zerbrochen. Was ist dagegen eine Wacht?“"
+msgstr "“Eu quebrei o sol. O que é uma Guarda perto disso?”"
+
+#: data/boss_data.gd
+msgid "GESTOHLENES LICHT"
+msgstr "LUZ ROUBADA"
+
+#: data/boss_data.gd
+msgid "Sarukh trinkt die Sonne. Treffer unterbrechen ihn!"
+msgstr "Sarukh bebe o sol. Golpes o interrompem!"
+
+#: data/boss_data.gd
+msgid "SONNENBRECHER"
+msgstr "QUEBRA-SOL"
+
+#: data/boss_data.gd
+msgid "Noch einmal greift er nach dem Licht!"
+msgstr "Mais uma vez ele tenta alcançar a luz!"
+
+#: data/boss_data.gd
+msgid "Ren"
+msgstr "Ren"
+
+#: data/boss_data.gd
+msgid "Herr der roten Schatten"
+msgstr "Senhor das Sombras Rubras"
+
+#: data/boss_data.gd
+msgid "„Niemand sieht mich. Man sieht nur meine Schatten.“"
+msgstr "“Ninguém me vê. Só veem minhas sombras.”"
+
+#: data/boss_data.gd
+msgid "VIELE SCHATTEN"
+msgstr "MUITAS SOMBRAS"
+
+#: data/boss_data.gd
+msgid "Ren teilt sich. Solange Schatten leben, kommen neue!"
+msgstr "Ren se divide. Enquanto houver sombras, virão outras!"
+
+#: data/boss_data.gd
+msgid "DER LETZTE SCHATTEN"
+msgstr "A ÚLTIMA SOMBRA"
+
+#: data/boss_data.gd
+msgid "Die Schatten sind fort. Jetzt kämpft Ren selbst!"
+msgstr "As sombras se foram. Agora quem luta é Ren!"
+
+#: data/boss_data.gd
+msgid "Nihil"
+msgstr "Nihil"
+
+#: data/boss_data.gd
+msgid "Der Leere Kaiser"
+msgstr "O Imperador do Vazio"
+
+#: data/boss_data.gd
+msgid "„Ich bin das Ende jeder Geschichte.“"
+msgstr "“Eu sou o fim de todas as histórias.”"
+
+#: data/boss_data.gd
+msgid "Die Ehrengarde schützt den Kaiser!"
+msgstr "A guarda de honra protege o Imperador!"
+
+#: data/boss_data.gd
+msgid "DER KAISER ERHEBT SICH"
+msgstr "O IMPERADOR SE ERGUE"
+
+#: data/boss_data.gd
+msgid "Nihil erhebt sich vom Thron!"
+msgstr "Nihil se levanta do trono!"
+
+#: data/boss_data.gd
+msgid "ZORN DER LEERE"
+msgstr "IRA DO VAZIO"
+
+#: data/boss_data.gd
+msgid "Der Riss schreit."
+msgstr "A Fenda grita."
+
+#: data/boss_data.gd
+msgid "WAHRE GESTALT"
+msgstr "FORMA VERDADEIRA"
+
+#: data/boss_data.gd
+msgid "Nihil zeigt seine wahre Gestalt!"
+msgstr "Nihil mostra sua forma verdadeira!"
+
+#: data/boss_data.gd
+msgid "Die Gesprungene Maske"
+msgstr "A Máscara Rachada"
+
+#: data/boss_data.gd
+msgid "Was von Vael im Riss blieb"
+msgstr "O que restou de Vael na Fenda"
+
+#: data/boss_data.gd
+msgid "„Diese Klinge gehorcht mir nicht mehr!“"
+msgstr "“Esta lâmina não me obedece mais!”"
+
+#: data/boss_data.gd
+msgid "EIN SPLITTER BRICHT AB"
+msgstr "UM FRAGMENTO SE SOLTA"
+
+#: data/boss_data.gd
+msgid "Die Maske wird kleiner. Und schneller."
+msgstr "A máscara fica menor. E mais rápida."
+
+#: data/boss_data.gd
+msgid "NUR NOCH EIN AUGE"
+msgstr "SÓ RESTA UM OLHO"
+
+#: data/boss_data.gd
+msgid "Die Leere zerrt an dem, was von Vael blieb!"
+msgstr "O Vazio puxa o que restou de Vael!"
+
+#: data/boss_data.gd
+msgid "Der Ertrunkene Glöckner"
+msgstr "O Sineiro Afogado"
+
+#: data/boss_data.gd
+msgid "Er läutet für Korrags Flotte"
+msgstr "Ele toca pela frota de Korrag"
+
+#: data/boss_data.gd
+msgid "„Ich habe geschworen zu schweigen. Die Flut vergisst nichts.“"
+msgstr "“Jurei guardar silêncio. A maré não esquece nada.”"
+
+#: data/boss_data.gd
+msgid "DIE GLOCKE RUFT DIE FLUT"
+msgstr "O SINO CHAMA A MARÉ"
+
+#: data/boss_data.gd
+msgid "Mit jedem Schlag steigt das Wasser!"
+msgstr "A cada badalada, a água sobe!"
+
+#: data/boss_data.gd
+msgid "DIE GLOCKE SPRINGT"
+msgstr "O SINO SE PARTE"
+
+#: data/boss_data.gd
+msgid "Ohne Glocke schlägt der Glöckner blind um sich!"
+msgstr "Sem o sino, o Sineiro golpeia às cegas!"
+
+#: data/boss_data.gd
+msgid "Koloss der Namen"
+msgstr "Colosso dos Nomes"
+
+#: data/boss_data.gd
+msgid "Hüter der Chronik"
+msgstr "Guardião da Crônica"
+
+#: data/boss_data.gd
+msgid "„Wie viele Lichter hat der Orden gelöscht, um eines zu hüten?“"
+msgstr "“Quantas luzes a Ordem apagou para proteger uma só?”"
+
+#: data/boss_data.gd
+msgid "ERSTE TAFEL BRICHT"
+msgstr "A PRIMEIRA TÁBUA SE PARTE"
+
+#: data/boss_data.gd
+msgid "Ohne Panzer wird der Koloss schneller!"
+msgstr "Sem armadura, o Colosso fica mais rápido!"
+
+#: data/boss_data.gd
+msgid "ZWEITE TAFEL BRICHT"
+msgstr "A SEGUNDA TÁBUA SE PARTE"
+
+#: data/boss_data.gd
+msgid "Namen rieseln aus den Rissen."
+msgstr "Nomes escorrem das rachaduras."
+
+#: data/boss_data.gd
+msgid "DRITTE TAFEL BRICHT"
+msgstr "A TERCEIRA TÁBUA SE PARTE"
+
+#: data/boss_data.gd
+msgid "Jeder Name war ein Wächter."
+msgstr "Cada nome foi um Guardião."
+
+#: data/boss_data.gd
+msgid "DER KERN LIEGT FREI"
+msgstr "O NÚCLEO ESTÁ EXPOSTO"
+
+#: data/boss_data.gd
+msgid "Nur noch Licht und Zorn. Kein Panzer mehr!"
+msgstr "Só luz e ira. Não há mais armadura!"
+
+#: data/boss_data.gd
+msgid "Der Schatten ohne Herr"
+msgstr "A Sombra sem Dono"
+
+#: data/boss_data.gd
+msgid "Rens verkaufter Schatten"
+msgstr "A sombra que Ren vendeu"
+
+#: data/boss_data.gd
+msgid "„Auf der Tafel stand kein fremder Name.“"
+msgstr "“O nome na tábua não era de um estranho.”"
+
+#: data/boss_data.gd
+msgid "Im Boden ist der Schatten unverwundbar!"
+msgstr "Dentro do chão, a sombra é invulnerável!"
+
+#: data/boss_data.gd
+msgid "SCHATTEN ÜBERALL"
+msgstr "SOMBRAS POR TODA PARTE"
+
+#: data/boss_data.gd
+msgid "Das Licht geht aus. Er taucht nur zum Angriff auf!"
+msgstr "A luz se apaga. Ela só surge para atacar!"
+
+#: data/boss_data.gd
+msgid "Thron der vier Masken"
+msgstr "Trono das Quatro Máscaras"
+
+#: data/boss_data.gd
+msgid "Nihil sieht nur zu"
+msgstr "Nihil apenas observa"
+
+#: data/boss_data.gd
+msgid "„Tausend Jahre. Und noch immer schickt der Orden Kinder.“"
+msgstr "“Mil anos. E a Ordem ainda manda crianças.”"
+
+#: data/boss_data.gd
+msgid "Maske des Schwertes"
+msgstr "Máscara da Espada"
+
+#: data/boss_data.gd
+msgid "MASKE DER KRAFT"
+msgstr "MÁSCARA DA FORÇA"
+
+#: data/boss_data.gd
+msgid "Die erste Maske zerspringt. Die zweite öffnet die Augen!"
+msgstr "A primeira máscara estilhaça. A segunda abre os olhos!"
+
+#: data/boss_data.gd
+msgid "MASKE DER ENERGIE"
+msgstr "MÁSCARA DA ENERGIA"
+
+#: data/boss_data.gd
+msgid "Die dritte Maske glüht auf!"
+msgstr "A terceira máscara se acende!"
+
+#: data/boss_data.gd
+msgid "MASKE DER TECHNIK"
+msgstr "MÁSCARA DA TÉCNICA"
+
+#: data/boss_data.gd
+msgid "Die letzte Maske. Dahinter rührt sich der Kaiser."
+msgstr "A última máscara. Atrás dela, o Imperador se move."
+
+#: data/boss_data.gd
+msgid "Der Thron bricht. Dahinter flüstert ein Gesicht: „Endlich.“"
+msgstr "O trono se parte. Atrás dele, um rosto sussurra: “Enfim.”"
+
+#: data/boss_data.gd
+msgid "Großmeister Vael"
+msgstr "Grão-Mestre Vael"
+
+#: data/boss_data.gd
+msgid "Meister des Schwertes"
+msgstr "Mestre da Espada"
+
+#: data/boss_data.gd
+msgid "„Keine Maske mehr. Diesmal schlage ich mit Absicht zu.“"
+msgstr "“Chega de máscara. Desta vez eu golpeio porque quero.”"
+
+#: data/boss_data.gd
+msgid "Erste Lektion"
+msgstr "Primeira lição"
+
+#: data/boss_data.gd
+msgid "ZWEITE LEKTION"
+msgstr "SEGUNDA LIÇÃO"
+
+#: data/boss_data.gd
+msgid "Vael pariert jeden Hieb von vorn. Lücke nach seinem Angriff!"
+msgstr "Vael apara todo golpe de frente. Ataque logo depois dele!"
+
+#: data/boss_data.gd
+msgid "LETZTE LEKTION"
+msgstr "ÚLTIMA LIÇÃO"
+
+#: data/boss_data.gd
+msgid "Vael hält nichts mehr zurück!"
+msgstr "Vael não se segura mais!"
+
+#: data/boss_data.gd
+msgid "Großmeister Korrag"
+msgstr "Grão-Mestre Korrag"
+
+#: data/boss_data.gd
+msgid "Meister der Kraft"
+msgstr "Mestre da Força"
+
+#: data/boss_data.gd
+msgid "„Kraft heißt: stehen bleiben, wenn die Flut kommt.“"
+msgstr "“Força é ficar de pé quando a maré chega.”"
+
+#: data/boss_data.gd
+msgid "Der Stein schlägt wie ein Herz. Im Takt springen!"
+msgstr "A pedra bate como um coração. Pule no ritmo!"
+
+#: data/boss_data.gd
+msgid "ÄRMEL HOCH"
+msgstr "MANGAS ARREGAÇADAS"
+
+#: data/boss_data.gd
+msgid "Korrag setzt den Stein ab und legt richtig los!"
+msgstr "Korrag larga a pedra e começa para valer!"
+
+#: data/boss_data.gd
+msgid "Großmeister Sarukh"
+msgstr "Grão-Mestre Sarukh"
+
+#: data/boss_data.gd
+msgid "Meister der Energie"
+msgstr "Mestre da Energia"
+
+#: data/boss_data.gd
+msgid "„Energie leiht man sich nur. Mal sehen, was zurückkommt.“"
+msgstr "“Energia só se pega emprestada. Vamos ver o que volta.”"
+
+#: data/boss_data.gd
+msgid "Sonnenkugeln heilen ihn. Zerschlagen!"
+msgstr "Esferas solares o curam. Destrua todas!"
+
+#: data/boss_data.gd
+msgid "MITTAG"
+msgstr "MEIO-DIA"
+
+#: data/boss_data.gd
+msgid "Sarukh leiht der Wacht Energie. Und holt sich mehr zurück!"
+msgstr "Sarukh empresta energia à Guarda. E cobra mais de volta!"
+
+#: data/boss_data.gd
+msgid "ZENIT"
+msgstr "ZÊNITE"
+
+#: data/boss_data.gd
+msgid "Sarukh strahlt wie der Mittag!"
+msgstr "Sarukh brilha como o meio-dia!"
+
+#: data/boss_data.gd
+msgid "Großmeister Ren"
+msgstr "Grão-Mestre Ren"
+
+#: data/boss_data.gd
+msgid "Meister der Technik"
+msgstr "Mestre da Técnica"
+
+#: data/boss_data.gd
+msgid "„Technik ist, was bleibt, wenn die Kraft nicht reicht.“"
+msgstr "“Técnica é o que resta quando a força não basta.”"
+
+#: data/boss_data.gd
+msgid "Zu viel Schaden auf einmal, und Ren ist weg!"
+msgstr "Dano demais de uma vez, e Ren some!"
+
+#: data/boss_data.gd
+msgid "LICHTER AUS"
+msgstr "LUZES APAGADAS"
+
+#: data/boss_data.gd
+msgid "Ren löscht alle Lichter!"
+msgstr "Ren apaga todas as luzes!"
+
+#: data/boss_data.gd
+msgid "TAUSEND VERSTECKE"
+msgstr "MIL ESCONDERIJOS"
+
+#: data/boss_data.gd
+msgid "Ren ist überall zugleich. Nur einer ist echt!"
+msgstr "Ren está em toda parte ao mesmo tempo. Só um é real!"
+
+#: data/boss_data.gd
+msgid "Die Kaisermaske"
+msgstr "A Máscara do Imperador"
+
+#: data/boss_data.gd
+msgid "Die Maske der Ersten Wächterin"
+msgstr "A máscara da Primeira Guardiã"
+
+#: data/boss_data.gd
+msgid "„Sie gehört mir. Ich habe tausend Jahre an ihr genagt.“"
+msgstr "“Ela é minha. Há mil anos eu a venho roendo.”"
+
+#: data/boss_data.gd
+msgid "Lihin hält die Maske immer wieder fest. Dann zuschlagen!"
+msgstr "Lihin segura a máscara de tempos em tempos. Ataque nessa hora!"
+
+#: data/boss_data.gd
+msgid "LIHIN WEHRT SICH"
+msgstr "LIHIN RESISTE"
+
+#: data/boss_data.gd
+msgid "Sie hält länger fest. Die Maske schlägt härter zurück!"
+msgstr "Ela segura por mais tempo. A máscara revida com mais força!"
+
+#: data/boss_data.gd
+msgid "ZWEI STIMMEN"
+msgstr "DUAS VOZES"
+
+#: data/boss_data.gd
+msgid "„Nicht nachlassen“, bittet eine von ihnen."
+msgstr "“Não desistam”, pede uma delas."
+
+#: data/boss_data.gd
+msgid "DIE MASKE LÖST SICH"
+msgstr "A MÁSCARA SE SOLTA"
+
+#: data/boss_data.gd
+msgid "Lihin ist frei. Die Maske kämpft allein weiter!"
+msgstr "Lihin está livre. A máscara continua lutando sozinha!"
+
+#: data/boss_data.gd
+msgid "Die Tausendklinge"
+msgstr "A Mil-Lâminas"
+
+#: data/boss_data.gd
+msgid "Die Leere übt das Schwert"
+msgstr "O Vazio treina a espada"
+
+#: data/boss_data.gd
+msgid "„… Wächter … Maske … tragen …“"
+msgstr "“… Guardião … máscara … usa …”"
+
+#: data/boss_data.gd
+msgid "KLINGEN REGNEN"
+msgstr "CHUVA DE LÂMINAS"
+
+#: data/boss_data.gd
+msgid "Das Zerrbild wirft seine Klingen in den Himmel!"
+msgstr "A distorção lança suas lâminas ao céu!"
+
+#: data/boss_data.gd
+msgid "NUR NOCH SCHNEIDEN"
+msgstr "SÓ RESTA CORTAR"
+
+#: data/boss_data.gd
+msgid "Es hat verstanden, wie man schneidet. Sonst nichts."
+msgstr "Ela entendeu como cortar. Nada além disso."
+
+#: data/boss_data.gd
+msgid "Die Schwarze Flut"
+msgstr "A Maré Negra"
+
+#: data/boss_data.gd
+msgid "Die Leere übt die Kraft"
+msgstr "O Vazio treina a força"
+
+#: data/boss_data.gd
+msgid "„… Flut … nimmt … alles …“"
+msgstr "“… maré … leva … tudo …”"
+
+#: data/boss_data.gd
+msgid "Die Flut heilt, wenn niemand sie trifft!"
+msgstr "A maré se cura quando ninguém a atinge!"
+
+#: data/boss_data.gd
+msgid "DIE FLUT FLIESST AUFWÄRTS"
+msgstr "A MARÉ CORRE PARA CIMA"
+
+#: data/boss_data.gd
+msgid "Was unten war, bricht jetzt aus dem Boden!"
+msgstr "O que estava embaixo agora irrompe do chão!"
+
+#: data/boss_data.gd
+msgid "SPRINGFLUT"
+msgstr "RESSACA"
+
+#: data/boss_data.gd
+msgid "Die Leere probiert eine Admiralsstimme. Es gurgelt nur."
+msgstr "O Vazio tenta uma voz de almirante. Só gorgoleja."
+
+#: data/boss_data.gd
+msgid "Die Schwarze Sonne"
+msgstr "O Sol Negro"
+
+#: data/boss_data.gd
+msgid "Die Leere übt die Energie"
+msgstr "O Vazio treina a energia"
+
+#: data/boss_data.gd
+msgid "„… Sonne … zerbrochen … was bist …“"
+msgstr "“… sol … quebrado … o que é você …”"
+
+#: data/boss_data.gd
+msgid "Nach jedem Angriff sinkt die Sonne erschöpft herab!"
+msgstr "Depois de cada ataque, o sol desce exausto!"
+
+#: data/boss_data.gd
+msgid "SCHATTEN AUS LICHT"
+msgstr "SOMBRAS DE LUZ"
+
+#: data/boss_data.gd
+msgid "Die schwarze Sonne löscht den Tag!"
+msgstr "O sol negro apaga o dia!"
+
+#: data/boss_data.gd
+msgid "KOLLAPS"
+msgstr "COLAPSO"
+
+#: data/boss_data.gd
+msgid "Die Sonne stürzt in sich zusammen und zieht alles an!"
+msgstr "O sol desaba sobre si mesmo e puxa tudo!"
+
+#: data/boss_data.gd
+msgid "Vielschatten"
+msgstr "Mil-Sombras"
+
+#: data/boss_data.gd
+msgid "Die Leere übt die Technik"
+msgstr "O Vazio treina a técnica"
+
+#: data/boss_data.gd
+msgid "„… siehst … nur … Schatten …“"
+msgstr "“… só … vê … sombras …”"
+
+#: data/boss_data.gd
+msgid "ZWEI SCHATTEN ZU VIEL"
+msgstr "DUAS SOMBRAS A MAIS"
+
+#: data/boss_data.gd
+msgid "Körper ohne Schatten, Schatten ohne Körper!"
+msgstr "Corpos sem sombra, sombras sem corpo!"
+
+#: data/boss_data.gd
+msgid "AUS ALLEN SCHATTEN ZUGLEICH"
+msgstr "DE TODAS AS SOMBRAS AO MESMO TEMPO"
+
+#: data/boss_data.gd
+msgid "Nur einer blutet. Den muss die Wacht finden!"
+msgstr "Só um sangra. A Guarda precisa encontrá-lo!"
+
+#: data/boss_data.gd
+msgid "Das Namenlose"
+msgstr "O Inominável"
+
+#: data/boss_data.gd
+msgid "Die Leere selbst"
+msgstr "O próprio Vazio"
+
+#: data/boss_data.gd
+msgid "„Ich brauche kein Gesicht. Ich nehme mir alle.“"
+msgstr "“Não preciso de um rosto. Vou ficar com todos.”"
+
+#: data/boss_data.gd
+msgid "Vier geliehene Hände"
+msgstr "Quatro mãos emprestadas"
+
+#: data/boss_data.gd
+msgid "ES VERSCHLINGT DIE RUINEN"
+msgstr "ELE DEVORA AS RUÍNAS"
+
+#: data/boss_data.gd
+msgid "Trümmer regnen ohne Pause!"
+msgstr "Destroços chovem sem parar!"
+
+#: data/boss_data.gd
+msgid "NICHTS"
+msgstr "NADA"
+
+#: data/boss_data.gd
+msgid "Unter jeder Maske war immer nur: nichts!"
+msgstr "Sob cada máscara sempre houve apenas: nada!"
+
+#: data/boss_data.gd
+msgid "DAS SIEGEL SCHLIESST SICH"
+msgstr "O SELO SE FECHA"
+
+#: data/boss_data.gd
+msgid "Durchhalten! Die vier Feuer drücken die Leere zurück!"
+msgstr "Resistam! Os quatro fogos empurram o Vazio de volta!"
+
+#: data/boss_data.gd
+msgid "Das Glutecho"
+msgstr "O Eco das Brasas"
+
+#: data/boss_data.gd
+msgid "Aus Vaels Wachfeuer gestiegen"
+msgstr "Surgido da fogueira de Vael"
+
+#: data/boss_data.gd
+msgid "„Jeder Wächter trägt am Ende …“ Das Echo stockt."
+msgstr "“No fim, todo Guardião usa …” O eco hesita."
+
+#: data/boss_data.gd
+msgid "DIE GLUT LODERT AUF"
+msgstr "AS BRASAS SE INFLAMAM"
+
+#: data/boss_data.gd
+msgid "Wo das Echo läuft, bleibt Feuer stehen!"
+msgstr "Por onde o Eco passa, fica fogo!"
+
+#: data/boss_data.gd
+msgid "LETZTER FUNKE"
+msgstr "ÚLTIMA CENTELHA"
+
+#: data/boss_data.gd
+msgid "Klein, schnell und wütend!"
+msgstr "Pequeno, rápido e furioso!"
+
+#: data/boss_data.gd
+msgid "Der Nebelkrake"
+msgstr "O Kraken da Névoa"
+
+#: data/boss_data.gd
+msgid "Was die Flut an Land trägt"
+msgstr "O que a maré traz à terra"
+
+#: data/boss_data.gd
+msgid "„Die Flut nimmt …“ Etwas im Nebel sucht nach dem Rest."
+msgstr "“A maré leva …” Algo na névoa procura o resto."
+
+#: data/boss_data.gd
+msgid "Der Krake weicht nicht. Seine Arme sind überall!"
+msgstr "O Kraken não recua. Seus braços estão por toda parte!"
+
+#: data/boss_data.gd
+msgid "DER KRAKE TAUCHT AB"
+msgstr "O KRAKEN MERGULHA"
+
+#: data/boss_data.gd
+msgid "Er kommt auf der anderen Seite wieder hoch!"
+msgstr "Ele ressurge do outro lado!"
+
+#: data/boss_data.gd
+msgid "TINTE"
+msgstr "TINTA"
+
+#: data/boss_data.gd
+msgid "Schwarze Tinte füllt den Hafen!"
+msgstr "Tinta negra enche o porto!"
+
+#: data/boss_data.gd
+msgid "Der Lichtfresser"
+msgstr "O Devorador de Luz"
+
+#: data/boss_data.gd
+msgid "Der Fleck in der Sonne"
+msgstr "A mancha no sol"
+
+#: data/boss_data.gd
+msgid "„Ich habe die Sonne …“ Etwas blinzelt ins Licht."
+msgstr "“Eu quebrei o …” Algo pisca diante da luz."
+
+#: data/boss_data.gd
+msgid "Er frisst Licht, um zu heilen. Treffer holen ihn herunter!"
+msgstr "Ele come luz para se curar. Golpes o derrubam!"
+
+#: data/boss_data.gd
+msgid "ES WIRD DUNKLER"
+msgstr "ESCURECE"
+
+#: data/boss_data.gd
+msgid "Der Fleck in der Sonne wächst!"
+msgstr "A mancha no sol cresce!"
+
+#: data/boss_data.gd
+msgid "HUNGER"
+msgstr "FOME"
+
+#: data/boss_data.gd
+msgid "Er frisst jetzt alles, was leuchtet!"
+msgstr "Agora ele devora tudo o que brilha!"
+
+#: data/boss_data.gd
+msgid "Spiegel der Wacht"
+msgstr "Espelho da Guarda"
+
+#: data/boss_data.gd
+msgid "Das, was keinen Schatten wirft"
+msgstr "Aquilo que não projeta sombra"
+
+#: data/boss_data.gd
+msgid "„Niemand sieht …“ Der Spiegel sieht die Wacht an."
+msgstr "“Ninguém vê …” O espelho encara a Guarda."
+
+#: data/boss_data.gd
+msgid "Er kämpft mit den Künsten der Wacht!"
+msgstr "Ele luta com as artes da Guarda!"
+
+#: data/boss_data.gd
+msgid "DER SPIEGEL LERNT"
+msgstr "O ESPELHO APRENDE"
+
+#: data/boss_data.gd
+msgid "Jetzt ahmt er auch die Schattenwacht nach!"
+msgstr "Agora ele também imita a Guarda das sombras!"
+
+#: data/boss_data.gd
+msgid "EVOLUTION"
+msgstr "EVOLUÇÃO"
+
+#: data/boss_data.gd
+msgid "Der Spiegel verwandelt sich. Genau wie die Wacht!"
+msgstr "O espelho se transforma. Igual à Guarda!"
+
+#: data/boss_data.gd
+msgid "Der Trümmerkaiser"
+msgstr "O Imperador de Escombros"
+
+#: data/boss_data.gd
+msgid "Die Leere erinnert sich"
+msgstr "O Vazio se lembra"
+
+#: data/boss_data.gd
+msgid "„Ich bin das Ende jeder …“ „Nein“, sagt die Wacht."
+msgstr "“Eu sou o fim de todas …” “Não”, diz a Guarda."
+
+#: data/boss_data.gd
+msgid "Erst die Garde, dann der Thron!"
+msgstr "Primeiro a guarda de honra, depois o trono!"
+
+#: data/boss_data.gd
+msgid "DER THRON ZERBRICHT"
+msgstr "O TRONO SE DESPEDAÇA"
+
+#: data/boss_data.gd
+msgid "Der Kaiser aus Trümmern steht auf!"
+msgstr "O Imperador de escombros se levanta!"
+
+#: data/boss_data.gd
+msgid "DER MANTEL FÄLLT"
+msgstr "O MANTO CAI"
+
+#: data/boss_data.gd
+msgid "Unter den Steinen ist nur noch Leere."
+msgstr "Sob as pedras só resta Vazio."
+
+#: data/boss_data.gd
+msgid "DER KERN"
+msgstr "O NÚCLEO"
+
+#: data/boss_data.gd
+msgid "Ein letzter Rest Erinnerung. Er will nicht gehen!"
+msgstr "Um último resto de lembrança. Ele não quer partir!"
+
+#: data/enemy_data.gd
+msgid "Maskenkrieger"
+msgstr "Guerreiro mascarado"
+
+#: data/enemy_data.gd
+msgid "Schattenschütze"
+msgstr "Arqueiro sombrio"
+
+#: data/enemy_data.gd
+msgid "Panzerhüne"
+msgstr "Brutamontes blindado"
+
+#: data/enemy_data.gd
+msgid "Leerenflatterer"
+msgstr "Esvoaçante do Vazio"
+
+#: data/enemy_data.gd
+msgid "Schildwache"
+msgstr "Sentinela de escudo"
+
+#: data/enemy_data.gd
+msgid "Flutpirat"
+msgstr "Pirata da maré"
+
+#: data/enemy_data.gd
+msgid "Schattenklinge"
+msgstr "Lâmina sombria"
+
+#: data/enemy_data.gd
+msgid "Leerenpriester"
+msgstr "Sacerdote do Vazio"
+
+#: data/enemy_data.gd
+msgid "Kampfbulle"
+msgstr "Touro de guerra"
+
+#: data/enemy_data.gd
+msgid "Speerträger"
+msgstr "Lanceiro"
+
+#: data/enemy_data.gd
+msgid "Rissspringer"
+msgstr "Salta-fendas"
+
+#: data/enemy_data.gd
+msgid "Sandkoloss"
+msgstr "Colosso de areia"
+
+#: data/enemy_data.gd
+msgid "Irrlicht"
+msgstr "Fogo-fátuo"
+
+#: data/enemy_data.gd
+msgid "Thronwächter"
+msgstr "Guarda do trono"
+
+#: data/enemy_data.gd
+msgid "Standartenträger"
+msgstr "Porta-estandarte"
+
+#: data/enemy_data.gd
+msgid "Hakenwerfer"
+msgstr "Lança-ganchos"
+
+#: data/enemy_data.gd
+msgid "Sandläufer"
+msgstr "Escavador de areia"
+
+#: data/enemy_data.gd
+msgid "Echo-Schüler"
+msgstr "Aluno eco"
+
+#: data/enemy_data.gd
+msgid "Leerenmagier"
+msgstr "Mago do Vazio"
+
+#: data/enemy_data.gd
+msgid "Klingenpuppe"
+msgstr "Boneco de lâminas"
+
+#: data/enemy_data.gd
+msgid "Ankerträger"
+msgstr "Porta-âncora"
+
+#: data/enemy_data.gd
+msgid "Sonnenspiegel"
+msgstr "Espelho solar"
+
+#: data/enemy_data.gd
+msgid "Erinnerung"
+msgstr "Lembrança"
+
+#: data/enemy_data.gd
+msgid "Leerenbrut"
+msgstr "Cria do Vazio"
+
+#: data/enemy_data.gd
+msgid "Brutling"
+msgstr "Filhote"
+
+#: data/enemy_data.gd
+msgid "Zerrling"
+msgstr "Distorção"
+
+#: data/enemy_data.gd
+msgid "Flutschlinger"
+msgstr "Garra da maré"
+
+#: data/enemy_data.gd
+msgid "Glasbulle"
+msgstr "Touro de vidro"
+
+#: data/enemy_data.gd
+msgid "Erinnerungsdieb"
+msgstr "Ladrão de lembranças"
+
+#: data/enemy_data.gd
+msgid "Leerenritter"
+msgstr "Cavaleiro do Vazio"
+
+#: data/enemy_data.gd
+msgid "Sonnenkugel"
+msgstr "Esfera solar"
+
+#: data/enemy_data.gd
+msgid "Maskensplitter"
+msgstr "Fragmento de máscara"
+
+#: data/enemy_data.gd
+msgid "Trugbild"
+msgstr "Miragem"
+
+#: data/enemy_data.gd
+msgid "Herold der Leere"
+msgstr "Arauto do Vazio"
+
+#: data/enemy_data.gd
+msgid "Schnell"
+msgstr "Veloz"
+
+#: data/enemy_data.gd
+msgid "Gepanzert"
+msgstr "Blindado"
+
+#: data/enemy_data.gd
+msgid "Explosiv"
+msgstr "Explosivo"
+
+#: data/enemy_data.gd
+msgid "Vampir"
+msgstr "Vampiro"
+
+#: data/mastery_data.gd
+msgid "Tiefe Schnitte"
+msgstr "Cortes profundos"
+
+#: data/mastery_data.gd
+msgid "Schnitte bluten doppelt so stark"
+msgstr "Os cortes sangram em dobro"
+
+#: data/mastery_data.gd
+msgid "Klingenwelle"
+msgstr "Onda de lâmina"
+
+#: data/mastery_data.gd
+msgid "Der letzte Hieb der Kombo schießt eine Welle"
+msgstr "O último golpe do combo lança uma onda"
+
+#: data/mastery_data.gd
+msgid "Rundumschlag"
+msgstr "Golpe giratório"
+
+#: data/mastery_data.gd
+msgid "Der letzte Hieb trifft auch hinter dir"
+msgstr "O último golpe também acerta atrás de você"
+
+#: data/mastery_data.gd
+msgid "Gnadenstoß"
+msgstr "Golpe de misericórdia"
+
+#: data/mastery_data.gd
+msgid "Hiebe besiegen Gegner unter 15 % HP sofort (keine Bosse)"
+msgstr "Golpes derrotam na hora inimigos abaixo de 15% de HP (menos chefes)"
+
+#: data/mastery_data.gd
+msgid "Doppelschnitt"
+msgstr "Corte duplo"
+
+#: data/mastery_data.gd
+msgid "Jeder Hieb schneidet ein zweites Mal (35 % Schaden)"
+msgstr "Cada golpe corta uma segunda vez (35% de dano)"
+
+#: data/mastery_data.gd
+msgid "Klingensturm"
+msgstr "Tempestade de lâminas"
+
+#: data/mastery_data.gd
+msgid "Jeder Hieb schießt eine Welle"
+msgstr "Cada golpe lança uma onda"
+
+#: data/mastery_data.gd
+msgid "Schwertheiliger"
+msgstr "Santo da espada"
+
+#: data/mastery_data.gd
+msgid "+50 % Schwertschaden, Wellen fliegen doppelt so weit"
+msgstr "+50% de dano de espada, ondas voam o dobro da distância"
+
+#: data/mastery_data.gd
+msgid "Schockfaust"
+msgstr "Punho de choque"
+
+#: data/mastery_data.gd
+msgid "Der Aufwärtshaken löst eine Schockwelle aus"
+msgstr "O gancho libera uma onda de choque"
+
+#: data/mastery_data.gd
+msgid "Betäubungsfaust"
+msgstr "Punho atordoante"
+
+#: data/mastery_data.gd
+msgid "Der Aufwärtshaken betäubt"
+msgstr "O gancho atordoa"
+
+#: data/mastery_data.gd
+msgid "Faust-Gatling"
+msgstr "Punhos metralhadora"
+
+#: data/mastery_data.gd
+msgid "Fäuste schlagen 30 % schneller"
+msgstr "Os punhos batem 30% mais rápido"
+
+#: data/mastery_data.gd
+msgid "Blockbrecher"
+msgstr "Quebra-bloqueio"
+
+#: data/mastery_data.gd
+msgid "Jeder Schlag bricht Blocks"
+msgstr "Cada soco quebra bloqueios"
+
+#: data/mastery_data.gd
+msgid "Luftkanone"
+msgstr "Canhão de ar"
+
+#: data/mastery_data.gd
+msgid "Der Aufwärtshaken schießt eine Druckluftkugel nach vorn"
+msgstr "O gancho dispara uma bola de ar comprimido para a frente"
+
+#: data/mastery_data.gd
+msgid "Faustgott"
+msgstr "Deus do punho"
+
+#: data/mastery_data.gd
+msgid "Jeder Schlag löst eine Schockwelle aus"
+msgstr "Cada soco libera uma onda de choque"
+
+#: data/mastery_data.gd
+msgid "Luftsprung"
+msgstr "Salto aéreo"
+
+#: data/mastery_data.gd
+msgid "+1 Sprung in der Luft"
+msgstr "+1 salto no ar"
+
+#: data/mastery_data.gd
+msgid "Leichtfuß"
+msgstr "Pés leves"
+
+#: data/mastery_data.gd
+msgid "+15 % Lauftempo"
+msgstr "+15% de velocidade de corrida"
+
+#: data/mastery_data.gd
+msgid "Zweiter Luftsprung"
+msgstr "Segundo salto aéreo"
+
+#: data/mastery_data.gd
+msgid "Doppel-Dash"
+msgstr "Dash duplo"
+
+#: data/mastery_data.gd
+msgid "Zwei Dashes in der Luft"
+msgstr "Dois dashes no ar"
+
+#: data/mastery_data.gd
+msgid "Fliegen"
+msgstr "Voar"
+
+#: data/mastery_data.gd
+msgid "Hoch und runter fliegen"
+msgstr "Voe para cima e para baixo"
+
+#: data/mastery_data.gd
+msgid "Meteorlandung"
+msgstr "Pouso de meteoro"
+
+#: data/mastery_data.gd
+msgid "Landen aus großer Höhe löst eine Schockwelle aus"
+msgstr "Pousar de grande altura libera uma onda de choque"
+
+#: data/mastery_data.gd
+msgid "Dritter Luftsprung"
+msgstr "Terceiro salto aéreo"
+
+#: data/mastery_data.gd
+msgid "Überschall"
+msgstr "Supersônico"
+
+#: data/mastery_data.gd
+msgid "Dashes in der Luft verletzen alle Gegner im Weg"
+msgstr "Dashes no ar ferem todos os inimigos no caminho"
+
+#: data/mastery_data.gd
+msgid "Herr der Lüfte"
+msgstr "Senhor dos céus"
+
+#: data/mastery_data.gd
+msgid "Unbegrenzt Dashes in der Luft, Flugtempo x1,5"
+msgstr "Dashes ilimitados no ar, velocidade de voo x1,5"
+
+#: data/mastery_data.gd
+msgid "Energieernte"
+msgstr "Colheita de energia"
+
+#: data/mastery_data.gd
+msgid "Jeder besiegte Gegner gibt 5 Energie"
+msgstr "Cada inimigo derrotado dá 5 de energia"
+
+#: data/mastery_data.gd
+msgid "Zweiter Atem"
+msgstr "Segundo fôlego"
+
+#: data/mastery_data.gd
+msgid "Unter 25 % Energie doppelte Regeneration"
+msgstr "Abaixo de 25% de energia: regeneração em dobro"
+
+#: data/mastery_data.gd
+msgid "Energierüstung"
+msgstr "Armadura de energia"
+
+#: data/mastery_data.gd
+msgid "Über 50 % Energie: 10 % weniger Schaden"
+msgstr "Acima de 50% de energia: 10% menos dano recebido"
+
+#: data/mastery_data.gd
+msgid "Innere Kraft"
+msgstr "Força interior"
+
+#: data/mastery_data.gd
+msgid "Der Overdrive füllt sich 30 % schneller"
+msgstr "O Overdrive enche 30% mais rápido"
+
+#: data/mastery_data.gd
+msgid "Überschuss"
+msgstr "Excedente"
+
+#: data/mastery_data.gd
+msgid "Über 80 % Energie: Skills +20 % Schaden"
+msgstr "Acima de 80% de energia: habilidades +20% de dano"
+
+#: data/mastery_data.gd
+msgid "Reine Energie"
+msgstr "Energia pura"
+
+#: data/mastery_data.gd
+msgid "20 % Chance, dass ein Skill nichts kostet"
+msgstr "20% de chance de uma habilidade não custar nada"
+
+#: data/mastery_data.gd
+msgid "Grenzenlos"
+msgstr "Sem limites"
+
+#: data/mastery_data.gd
+msgid "Alle Evolutionen halten gut 40 % länger"
+msgstr "Todas as evoluções duram mais de 40% a mais"
+
+#: data/mastery_data.gd
+msgid "Pfeilsalve"
+msgstr "Rajada de flechas"
+
+#: data/mastery_data.gd
+msgid "Antippen schießt drei Lichtpfeile"
+msgstr "Tocar dispara três flechas de luz"
+
+#: data/mastery_data.gd
+msgid "Gleißende Lanze"
+msgstr "Lança fulgurante"
+
+#: data/mastery_data.gd
+msgid "x1,5 Schaden, heller und größer"
+msgstr "x1,5 de dano, mais claro e maior"
+
+#: data/mastery_data.gd
+msgid "Nachglühen"
+msgstr "Brilho residual"
+
+#: data/mastery_data.gd
+msgid "Der Strahl setzt Gegner in Brand"
+msgstr "O raio põe fogo nos inimigos"
+
+#: data/mastery_data.gd
+msgid "Druckwelle"
+msgstr "Onda de pressão"
+
+#: data/mastery_data.gd
+msgid "Beim Abfeuern fliegen nahe Gegner weg"
+msgstr "Ao disparar, inimigos próximos são arremessados"
+
+#: data/mastery_data.gd
+msgid "Zenitlanze"
+msgstr "Lança do zênite"
+
+#: data/mastery_data.gd
+msgid "10-facher Schaden"
+msgstr "10 vezes o dano"
+
+#: data/mastery_data.gd
+msgid "Suchende Pfeile"
+msgstr "Flechas perseguidoras"
+
+#: data/mastery_data.gd
+msgid "Lichtpfeile verfolgen Gegner"
+msgstr "As flechas de luz perseguem os inimigos"
+
+#: data/mastery_data.gd
+msgid "Doppelstrahl"
+msgstr "Raio duplo"
+
+#: data/mastery_data.gd
+msgid "Ein zweiter Strahl nach hinten (50 % Schaden)"
+msgstr "Um segundo raio para trás (50% de dano)"
+
+#: data/mastery_data.gd
+msgid "Urlicht"
+msgstr "Luz primordial"
+
+#: data/mastery_data.gd
+msgid "20-facher Schaden"
+msgstr "20 vezes o dano"
+
+#: data/mastery_data.gd
+msgid "Klingenwind"
+msgstr "Vento de lâminas"
+
+#: data/mastery_data.gd
+msgid "Der Schnitt wirft Geschosse zurück"
+msgstr "O corte rebate projéteis"
+
+#: data/mastery_data.gd
+msgid "Kreuzschnitt"
+msgstr "Corte cruzado"
+
+#: data/mastery_data.gd
+msgid "Zwei gekreuzte Schnitte, x1,5 Schaden"
+msgstr "Dois cortes cruzados, x1,5 de dano"
+
+#: data/mastery_data.gd
+msgid "Ein zweiter Schnitt folgt (40 % Schaden)"
+msgstr "Um segundo corte vem em seguida (40% de dano)"
+
+#: data/mastery_data.gd
+msgid "Schnellziehen"
+msgstr "Saque rápido"
+
+#: data/mastery_data.gd
+msgid "30 % kürzerer Cooldown"
+msgstr "Recarga 30% mais curta"
+
+#: data/mastery_data.gd
+msgid "Himmelsschnitt"
+msgstr "Corte celeste"
+
+#: data/mastery_data.gd
+msgid "Riesiger Riss, x3 Schaden"
+msgstr "Fenda enorme, x3 de dano"
+
+#: data/mastery_data.gd
+msgid "Rückkehr"
+msgstr "Retorno"
+
+#: data/mastery_data.gd
+msgid "Der Schnitt fliegt zurück und trifft noch einmal"
+msgstr "O corte volta e acerta de novo"
+
+#: data/mastery_data.gd
+msgid "Panzerschnitt"
+msgstr "Corte de armadura"
+
+#: data/mastery_data.gd
+msgid "Der Schnitt bricht Blocks"
+msgstr "O corte quebra bloqueios"
+
+#: data/mastery_data.gd
+msgid "Stille Klinge"
+msgstr "Lâmina silenciosa"
+
+#: data/mastery_data.gd
+msgid "Lautloser weißer Riss, x5 Schaden"
+msgstr "Fenda branca sem som, x5 de dano"
+
+#: data/mastery_data.gd
+msgid "Berstender Strom"
+msgstr "Corrente explosiva"
+
+#: data/mastery_data.gd
+msgid "Die Kugel explodiert am Ende"
+msgstr "A esfera explode no final"
+
+#: data/mastery_data.gd
+msgid "Großer Mahlstrom"
+msgstr "Grande turbilhão"
+
+#: data/mastery_data.gd
+msgid "x1,5 größer und stärker"
+msgstr "x1,5 maior e mais forte"
+
+#: data/mastery_data.gd
+msgid "Sog"
+msgstr "Sucção"
+
+#: data/mastery_data.gd
+msgid "Zieht Gegner vor der Kugel an"
+msgstr "Puxa os inimigos à frente da esfera"
+
+#: data/mastery_data.gd
+msgid "Kettenexplosion"
+msgstr "Explosão em cadeia"
+
+#: data/mastery_data.gd
+msgid "Explodiert zweimal, das zweite Mal größer"
+msgstr "Explode duas vezes, a segunda é maior"
+
+#: data/mastery_data.gd
+msgid "Zwillingsstrom"
+msgstr "Corrente gêmea"
+
+#: data/mastery_data.gd
+msgid "Zwei Kugeln auf einmal (die zweite 60 % Schaden)"
+msgstr "Duas esferas de uma vez (a segunda causa 60% de dano)"
+
+#: data/mastery_data.gd
+msgid "Auge des Sturms"
+msgstr "Olho da tempestade"
+
+#: data/mastery_data.gd
+msgid "Doppelt so groß, x3 Schaden"
+msgstr "O dobro do tamanho, x3 de dano"
+
+#: data/mastery_data.gd
+msgid "Einschüchtern"
+msgstr "Intimidar"
+
+#: data/mastery_data.gd
+msgid "Getroffene werden 3 Sekunden langsam"
+msgstr "Os atingidos ficam lentos por 3 segundos"
+
+#: data/mastery_data.gd
+msgid "Unantastbar"
+msgstr "Intocável"
+
+#: data/mastery_data.gd
+msgid "Danach 1 Sekunde unverwundbar"
+msgstr "Depois, 1 segundo de invulnerabilidade"
+
+#: data/mastery_data.gd
+msgid "Willensbrecher"
+msgstr "Quebra-vontade"
+
+#: data/mastery_data.gd
+msgid "Blocks sind 3 Sekunden gebrochen"
+msgstr "Bloqueios ficam quebrados por 3 segundos"
+
+#: data/mastery_data.gd
+msgid "Nachbeben"
+msgstr "Réplica"
+
+#: data/mastery_data.gd
+msgid "Eine zweite Welle folgt (halb so stark)"
+msgstr "Uma segunda onda vem em seguida (metade da força)"
+
+#: data/mastery_data.gd
+msgid "Kampfgeist"
+msgstr "Espírito de luta"
+
+#: data/mastery_data.gd
+msgid "Jeder Getroffene gibt Energie und Overdrive"
+msgstr "Cada atingido dá energia e Overdrive"
+
+#: data/mastery_data.gd
+msgid "Zuversicht"
+msgstr "Confiança"
+
+#: data/mastery_data.gd
+msgid "Jeder Getroffene heilt 1 % HP (bis 10 %)"
+msgstr "Cada atingido cura 1% de HP (até 10%)"
+
+#: data/mastery_data.gd
+msgid "Lihins Wille"
+msgstr "Vontade de Lihin"
+
+#: data/mastery_data.gd
+msgid "Schaltet auch Gegner auf deinem Level sofort aus, außer Bossen"
+msgstr "Também elimina na hora inimigos do seu nível, menos chefes"
+
+#: data/mastery_data.gd
+msgid "Explosive Klone"
+msgstr "Clones explosivos"
+
+#: data/mastery_data.gd
+msgid "Besiegte Klone explodieren"
+msgstr "Clones derrotados explodem"
+
+#: data/mastery_data.gd
+msgid "Goldene Haut"
+msgstr "Pele dourada"
+
+#: data/mastery_data.gd
+msgid "Verwandelt 15 % weniger Schaden"
+msgstr "Transformado, você recebe 15% menos dano"
+
+#: data/mastery_data.gd
+msgid "Zenit"
+msgstr "Zênite"
+
+#: data/mastery_data.gd
+msgid "+100 % Schaden, schneller"
+msgstr "+100% de dano, mais rápido"
+
+#: data/mastery_data.gd
+msgid "Brennende Aura"
+msgstr "Aura ardente"
+
+#: data/mastery_data.gd
+msgid "Die Aura verletzt nahe Gegner"
+msgstr "A aura fere inimigos próximos"
+
+#: data/mastery_data.gd
+msgid "Kampfrausch"
+msgstr "Frenesi de batalha"
+
+#: data/mastery_data.gd
+msgid "Jeder besiegte Gegner verlängert die Verwandlung"
+msgstr "Cada inimigo derrotado prolonga a transformação"
+
+#: data/mastery_data.gd
+msgid "Korona"
+msgstr "Coroa"
+
+#: data/mastery_data.gd
+msgid "+180 % Schaden, läuft schneller ab"
+msgstr "+180% de dano, acaba mais rápido"
+
+#: data/mastery_data.gd
+msgid "Ruhige Kraft"
+msgstr "Força serena"
+
+#: data/mastery_data.gd
+msgid "Morgenrot und Zenit halten gut 40 % länger"
+msgstr "Aurora e Zênite duram mais de 40% a mais"
+
+#: data/mastery_data.gd
+msgid "Zorn"
+msgstr "Fúria"
+
+#: data/mastery_data.gd
+msgid "Verwandelt unter 30 % HP: +50 % Schaden"
+msgstr "Transformado abaixo de 30% de HP: +50% de dano"
+
+#: data/mastery_data.gd
+msgid "Finsternis"
+msgstr "Eclipse"
+
+#: data/mastery_data.gd
+msgid "+260 % Schaden"
+msgstr "+260% de dano"
+
+#: data/mastery_data.gd
+msgid "Im Skillbaum lernbar"
+msgstr "Pode ser aprendida na árvore de habilidades"
+
+#: data/mastery_data.gd
+msgid "Neuer Skill, sofort einsetzbar"
+msgstr "Habilidade nova, pronta para usar"
+
+#: data/mastery_data.gd
+msgid "Klone können"
+msgstr "Os clones sabem"
+
+#: data/mastery_data.gd
+msgid "Sprung & Flug"
+msgstr "Salto e voo"
+
+#: data/mastery_data.gd
+msgid "Sprung"
+msgstr "Salto"
+
+#: data/mastery_data.gd
+msgid "Energieniveau"
+msgstr "Nível de energia"
+
+#: data/mastery_data.gd
+msgid "Sonnenform"
+msgstr "Forma solar"
+
+#: data/mastery_data.gd
+msgid "Sonnenlanze"
+msgstr "Lança solar"
+
+#: data/mastery_data.gd
+msgid "Leerenschnitt"
+msgstr "Corte do Vazio"
+
+#: data/mastery_data.gd
+msgid "SONNENFORM: MORGENROT"
+msgstr "FORMA SOLAR: AURORA"
+
+#: data/mastery_data.gd
+msgid "Morgenrot"
+msgstr "Aurora"
+
+#: data/mastery_data.gd
+msgid "SONNENFORM: ZENIT"
+msgstr "FORMA SOLAR: ZÊNITE"
+
+#: data/mastery_data.gd
+msgid "SONNENFORM: KORONA"
+msgstr "FORMA SOLAR: COROA"
+
+#: data/mastery_data.gd
+msgid "SONNENFORM: FINSTERNIS"
+msgstr "FORMA SOLAR: ECLIPSE"
+
+#: data/mastery_data.gd
+msgid "laufen, einzelne Hiebe"
+msgstr "correr, golpes simples"
+
+#: data/mastery_data.gd
+msgid "springen, Doppelsprung"
+msgstr "pular, salto duplo"
+
+#: data/mastery_data.gd
+msgid "volle Kombo"
+msgstr "combo completo"
+
+#: data/mastery_data.gd
+msgid "ausweichen (Dash)"
+msgstr "esquivar (dash)"
+
+#: data/mastery_data.gd
+msgid "1 Skill"
+msgstr "1 habilidade"
+
+#: data/mastery_data.gd
+msgid "2 Skills"
+msgstr "2 habilidades"
+
+#: data/mastery_data.gd
+msgid "3 Skills"
+msgstr "3 habilidades"
+
+#: data/mastery_data.gd
+msgid "alle Skills"
+msgstr "todas as habilidades"
+
+#: data/mastery_data.gd
+msgid "Fusionskerne"
+msgstr "Núcleos de fusão"
+
+#: data/mastery_data.gd
+msgid "Evolution (U): exakte Kopie"
+msgstr "Evolução (U): cópia exata"
+
+#: data/mastery_data.gd
+msgid ", Fliegen"
+msgstr ", voar"
+
+#: data/mastery_data.gd
+msgid "Schlagschaden · Reichweite +%d %%"
+msgstr "Dano de impacto · Alcance +%d%%"
+
+#: data/mastery_data.gd
+msgid "Schnittschaden (Blutung) · Angriffstempo +%d %%"
+msgstr "Dano cortante (sangramento) · Velocidade de ataque +%d%%"
+
+#: data/mastery_data.gd
+msgid "%d Klon · %d %% Leben/Schaden · %s"
+msgstr "%d clone · %d%% de HP/dano · %s"
+
+#: data/mastery_data.gd
+msgid "%d Klone · %d %% Leben/Schaden · %s"
+msgstr "%d clones · %d%% de HP/dano · %s"
+
+#: data/mastery_data.gd
+msgid "Radius %d · Betäubung %.1f s · Willensstärke: dein Level +%d"
+msgstr "Raio %d · Atordoamento %.1f s · Vontade: seu nível +%d"
+
+#: data/mastery_data.gd
+msgid "Sprung +%d %% · %d Extra-Sprünge"
+msgstr "Salto +%d%% · %d saltos extras"
+
+#: data/mastery_data.gd
+msgid " · FLIEGEN, %d px/s"
+msgstr " · VOAR, %d px/s"
+
+#: data/mastery_data.gd
+msgid "Schnittschaden · Größe +%d %% · Reichweite +%d %%"
+msgstr "Dano cortante · Tamanho +%d%% · Alcance +%d%%"
+
+#: data/mastery_data.gd
+msgid "Tempo +%d %% · Reichweite +%d %% · Größe +%d %%"
+msgstr "Velocidade +%d%% · Alcance +%d%% · Tamanho +%d%%"
+
+#: data/mastery_data.gd
+msgid " · Explosion am Ende"
+msgstr " · Explosão no final"
+
+#: data/mastery_data.gd
+msgid "Dauer %d s · Aura +%d %%"
+msgstr "Duração %d s · Aura +%d%%"
+
+#: data/mastery_data.gd
+msgid " · bis "
+msgstr " · até "
+
+#: data/mastery_data.gd
+msgid "Max. Energie +%d · Regeneration +%d %% · Verbrauch -%d %%"
+msgstr "Energia máx. +%d · Regeneração +%d%% · Consumo -%d%%"
+
+#: data/mastery_data.gd
+msgid "Energieschaden · Laden +%d %% schneller · Verbrauch -%d %%"
+msgstr "Dano de energia · Carga +%d%% mais rápida · Consumo -%d%%"
+
+#: data/mastery_data.gd
+msgid "Mahlstrom"
+msgstr "Turbilhão"
+
+#: data/skill_data.gd
+msgid "Pfad des Schwertes"
+msgstr "Trilha da Espada"
+
+#: data/skill_data.gd
+msgid "Schwert"
+msgstr "Espada"
+
+#: data/skill_data.gd
+msgid "Pfad der Energie"
+msgstr "Trilha da Energia"
+
+#: data/skill_data.gd
+msgid "Energie"
+msgstr "Energia"
+
+#: data/skill_data.gd
+msgid "Pfad der Technik"
+msgstr "Trilha da Técnica"
+
+#: data/skill_data.gd
+msgid "Technik"
+msgstr "Técnica"
+
+#: data/skill_data.gd
+msgid "Pfad der Kraft"
+msgstr "Trilha da Força"
+
+#: data/skill_data.gd
+msgid "Kraft"
+msgstr "Força"
+
+#: data/skill_data.gd
+msgid "Schattenwacht"
+msgstr "Guarda das sombras"
+
+#: data/skill_data.gd
+msgid "Wille der Wacht"
+msgstr "Vontade da Guarda"
+
+#: data/skill_data.gd
+msgid "Wind"
+msgstr "Vento"
+
+#: data/skill_data.gd
+msgid "Feuer"
+msgstr "Fogo"
+
+#: data/skill_data.gd
+msgid "Blitz"
+msgstr "Raio"
+
+#: data/skill_data.gd
+msgid "Wasser"
+msgstr "Água"
+
+#: data/skill_data.gd
+msgid "Erde"
+msgstr "Terra"
+
+#: data/skill_data.gd
+msgid "Kritische Klinge"
+msgstr "Lâmina crítica"
+
+#: data/skill_data.gd
+msgid "+8 % Krit-Chance"
+msgstr "+8% de chance de crítico"
+
+#: data/skill_data.gd
+msgid "Lange Klinge"
+msgstr "Lâmina longa"
+
+#: data/skill_data.gd
+msgid "+15 % Schwertreichweite"
+msgstr "+15% de alcance da espada"
+
+#: data/skill_data.gd
+msgid "Klingendruck"
+msgstr "Pressão da lâmina"
+
+#: data/skill_data.gd
+msgid "Nahe Gegner nehmen 5 Schaden/Sek."
+msgstr "Inimigos próximos sofrem 5 de dano/s"
+
+#: data/skill_data.gd
+msgid "Riss in der Luft, durchschlägt Gegner. Mit ↑ / ↓ nach oben, unten, schräg. Wächst mit der Meisterung"
+msgstr "Fenda no ar que atravessa inimigos. Com ↑ / ↓ para cima, para baixo ou na diagonal. Cresce com sua maestria"
+
+#: data/skill_data.gd
+msgid "Rissschritt"
+msgstr "Passo da fenda"
+
+#: data/skill_data.gd
+msgid "Dash: weiter, kürzerer Cooldown, schneidet durch Gegner"
+msgstr "Dash: mais longe, recarga menor, corta através dos inimigos"
+
+#: data/skill_data.gd
+msgid "Wucht"
+msgstr "Ímpeto"
+
+#: data/skill_data.gd
+msgid "+30 % Rückstoß, +5 % Schaden"
+msgstr "+30% de recuo, +5% de dano"
+
+#: data/skill_data.gd
+msgid "Antippen = Lichtpfeil, Halten = aufladen, Loslassen = Strahl. Sofort wieder halten = Dauerstrahl, solange Energie da ist"
+msgstr "Tocar = flecha de luz, segurar = carregar, soltar = raio. Segure de novo na hora = raio contínuo enquanto houver energia"
+
+#: data/skill_data.gd
+msgid "Fokus"
+msgstr "Foco"
+
+#: data/skill_data.gd
+msgid "-12 % Cooldowns"
+msgstr "-12% de recargas"
+
+#: data/skill_data.gd
+msgid "+10 % Laufgeschwindigkeit"
+msgstr "+10% de velocidade de corrida"
+
+#: data/skill_data.gd
+msgid "Nebelschritt"
+msgstr "Passo da névoa"
+
+#: data/skill_data.gd
+msgid "+8 % Ausweichchance"
+msgstr "+8% de chance de esquiva"
+
+#: data/skill_data.gd
+msgid "Schattenhiebe"
+msgstr "Golpes de sombra"
+
+#: data/skill_data.gd
+msgid "+20 % Chance auf Extra-Treffer"
+msgstr "+20% de chance de um acerto extra"
+
+#: data/skill_data.gd
+msgid "Wirbelkugel schiebt Gegner vor sich her und mahlt den vordersten. Mit ↑ / ↓ nach oben, unten, schräg. Eigener Baum (Tab Mahlstrom)"
+msgstr "Esfera giratória que empurra os inimigos e tritura o primeiro. Com ↑ / ↓ para cima, para baixo ou na diagonal. Árvore própria (aba Turbilhão)"
+
+#: data/skill_data.gd
+msgid "Eiserner Körper"
+msgstr "Corpo de ferro"
+
+#: data/skill_data.gd
+msgid "+25 max. HP"
+msgstr "+25 de HP máx."
+
+#: data/skill_data.gd
+msgid "Steinhaut"
+msgstr "Pele de pedra"
+
+#: data/skill_data.gd
+msgid "+8 % Schadensreduktion"
+msgstr "+8% de redução de dano"
+
+#: data/skill_data.gd
+msgid "Lebenshunger"
+msgstr "Fome de vida"
+
+#: data/skill_data.gd
+msgid "1 % Lebensraub (höchstens 4 % HP pro Sekunde), +40 Essenz-Magnet"
+msgstr "1% de roubo de vida (no máximo 4% de HP por segundo), +40 de ímã de essência"
+
+#: data/skill_data.gd
+msgid "Betäubungsschlag"
+msgstr "Golpe atordoante"
+
+#: data/skill_data.gd
+msgid "+10 % Chance auf Stun"
+msgstr "+10% de chance de atordoar"
+
+#: data/skill_data.gd
+msgid "Eisenwille"
+msgstr "Vontade de ferro"
+
+#: data/skill_data.gd
+msgid "3. Kombo-Treffer: doppelter Schaden, bricht Panzer"
+msgstr "3º golpe do combo: dano em dobro, quebra armadura"
+
+#: data/skill_data.gd
+msgid "Druckwelle ohne Schaden: schaltet Gegner weit unter deinem Level sofort aus, betäubt Gegner in deinem Bereich, weit stärkere spüren nichts. Wirft Geschosse zurück. Eigene Meisterung: Radius, Betäubung und Willensstärke wachsen endlos"
+msgstr "Onda sem dano: elimina na hora inimigos muito abaixo do seu nível, atordoa os da sua faixa; os muito mais fortes não sentem nada. Rebate projéteis. Maestria própria: raio, atordoamento e vontade crescem sem fim"
+
+#: data/skill_data.gd
+msgid "SCHWARZGLUT"
+msgstr "BRASA NEGRA"
+
+#: data/skill_data.gd
+msgid "U: Jeder Hieb schießt eine Schwertwelle, Dash schneidet ohne Cooldown, +Reichweite, Leerenschnitt glüht, wird stärker und größer"
+msgstr "U: cada golpe lança uma onda, o dash corta sem recarga, +alcance, o Corte do Vazio arde, fica mais forte e maior"
+
+#: data/skill_data.gd
+msgid "SONNENFORM"
+msgstr "FORMA SOLAR"
+
+#: data/skill_data.gd
+msgid "U: Skills kosten keine Energie, +50 % Schaden. Eigene Meisterung: länger verwandelt, Zenit, Korona und mehr. U halten = Stufe wählen, im Modus U = nächste Stufe, U halten = abschalten"
+msgstr "U: habilidades não custam energia, +50% de dano. Maestria própria: dura mais, Zênite, Coroa e mais. Segure U = escolher estágio; transformado, U = próximo estágio, segure U = encerrar"
+
+#: data/skill_data.gd
+msgid "WURZELWACHT"
+msgstr "GUARDIÃO RAIZ"
+
+#: data/skill_data.gd
+msgid "U: Naturenergie verlangsamt Gegner in der Nähe, heilt dich, +25 % Krit"
+msgstr "U: a energia natural deixa lentos os inimigos próximos, cura você, +25% de crítico"
+
+#: data/skill_data.gd
+msgid "FLUTFORM"
+msgstr "FORMA MARÉ"
+
+#: data/skill_data.gd
+msgid "U: 60 HP-Schild (lädt nach), Kombo-Finisher erzeugen Schockwellen, Dreifachsprung"
+msgstr "U: escudo de 60 HP (recarrega), finalizações de combo criam ondas de choque, salto triplo"
+
+#: data/skill_data.gd
+msgid "Lichtklinge"
+msgstr "Lâmina de luz"
+
+#: data/skill_data.gd
+msgid "Licht fließt in die Klinge: Schwert +50 % Reichweite"
+msgstr "A luz flui para a lâmina: espada +50% de alcance"
+
+#: data/skill_data.gd
+msgid "Rissbruch"
+msgstr "Ruptura da fenda"
+
+#: data/skill_data.gd
+msgid "Dash endet mit einer Explosion"
+msgstr "O dash termina com uma explosão"
+
+#: data/skill_data.gd
+msgid "Springflut"
+msgstr "Ressaca"
+
+#: data/skill_data.gd
+msgid "Dauer-Aura: stößt Gegner weg, regeneriert HP"
+msgstr "Aura permanente: empurra inimigos, regenera HP"
+
+#: data/skill_data.gd
+msgid "Dichter Strom"
+msgstr "Corrente densa"
+
+#: data/skill_data.gd
+msgid "+15 % Mahlstrom-Schaden"
+msgstr "+15% de dano do Turbilhão"
+
+#: data/skill_data.gd
+msgid "Wirbeltempo"
+msgstr "Velocidade de giro"
+
+#: data/skill_data.gd
+msgid "Mahlstrom mahlt 12 % schneller"
+msgstr "O Turbilhão tritura 12% mais rápido"
+
+#: data/skill_data.gd
+msgid "Wind im Mahlstrom: Schnittschaden mit Blutung, größer, mahlt schneller"
+msgstr "Vento no Turbilhão: dano cortante com sangramento, maior, tritura mais rápido"
+
+#: data/skill_data.gd
+msgid "Feuer im Mahlstrom: Feuerschaden, Getroffene brennen nach"
+msgstr "Fogo no Turbilhão: dano de fogo, os atingidos continuam queimando"
+
+#: data/skill_data.gd
+msgid "Blitz im Mahlstrom: Blitzschaden springt auf alle mitgeschobenen Gegner über, am Ende Betäubung"
+msgstr "Raio no Turbilhão: o dano salta para todos os inimigos empurrados, no final atordoa"
+
+#: data/skill_data.gd
+msgid "Wasser im Mahlstrom: Wasserschaden, schiebt auch Schwere voll mit, weiter, Getroffene werden langsam"
+msgstr "Água no Turbilhão: dano de água, empurra por completo até os pesados, vai mais longe, deixa lento"
+
+#: data/skill_data.gd
+msgid "Erde im Mahlstrom: Schlagschaden, bricht Blocks, schiebt sogar Bosse"
+msgstr "Terra no Turbilhão: dano de impacto, quebra bloqueios, empurra até chefes"
+
+#: data/skill_data.gd
+msgid "Spiralfinale"
+msgstr "Final em espiral"
+
+#: data/skill_data.gd
+msgid "Explosion am Ende: +30 % Schaden und Radius"
+msgstr "Explosão no final: +30% de dano e raio"
+
+#: data/skill_data.gd
+msgid "Elementfusion"
+msgstr "Fusão elemental"
+
+#: data/skill_data.gd
+msgid "Die Elemente verstärken sich: +25 % Mahlstrom-Schaden, sobald mindestens zwei im Mahlstrom sind"
+msgstr "Os elementos se reforçam: +25% de dano do Turbilhão assim que houver pelo menos dois nele"
+
+#: data/skill_data.gd
+msgid "Schwertkampf"
+msgstr "Luta com espada"
+
+#: data/skill_data.gd
+msgid "Faustkampf"
+msgstr "Luta com punhos"
+
+#: data/skill_data.gd
+msgid "Klingen: Kern durchschlägt alles, Risse kreisen mit"
+msgstr "Lâminas: o núcleo atravessa tudo, fendas giram com ele"
+
+#: data/skill_data.gd
+msgid "Licht: beim Platzen ein Strahl nach vorn UND hinten"
+msgstr "Luz: ao estourar, um raio para a frente E para trás"
+
+#: data/skill_data.gd
+msgid "Wirbel: trifft mehrfach, saugt Gegner an"
+msgstr "Redemoinho: acerta várias vezes, puxa os inimigos"
+
+#: data/skill_data.gd
+msgid "Doppelgänger: der Kern teilt sich in drei"
+msgstr "Duplos: o núcleo se divide em três"
+
+#: data/skill_data.gd
+msgid "Wille der Wacht: Start-Druckwelle wirft Geschosse zurück, Getroffene werden betäubt, Finale +60 % Radius"
+msgstr "Vontade da Guarda: a onda inicial rebate projéteis, atordoa os atingidos, final +60% de raio"
+
+#: data/skill_data.gd
+msgid "Resonanz: Finale-Explosion +50 % Radius"
+msgstr "Ressonância: explosão final +50% de raio"
+
+#: data/skill_data.gd
+msgid "Sog: der Kern zieht alle Gegner in der Nähe zusammen"
+msgstr "Sucção: o núcleo junta todos os inimigos próximos"
+
+#: data/skill_data.gd
+msgid "Allfusion: das Finale explodiert zweimal und trifft jeden Gegner auf dem Schirm"
+msgstr "Fusão total: o final explode duas vezes e atinge todos os inimigos na tela"
+
+#: data/skill_data.gd
+msgid "Duo-Kern"
+msgstr "Núcleo duplo"
+
+#: data/skill_data.gd
+msgid "Trio-Kern"
+msgstr "Núcleo triplo"
+
+#: data/skill_data.gd
+msgid "Quartett-Kern"
+msgstr "Núcleo quádruplo"
+
+#: data/skill_data.gd
+msgid "Allkern"
+msgstr "Núcleo total"
+
+#: data/skill_data.gd
+msgid "Duo"
+msgstr "Duo"
+
+#: data/skill_data.gd
+msgid "Trio"
+msgstr "Trio"
+
+#: data/skill_data.gd
+msgid "Quart"
+msgstr "Quart"
+
+#: data/skill_data.gd
+msgid "ALL"
+msgstr "TUDO"
+
+#: data/skill_data.gd
+msgid "Kern"
+msgstr "Núcleo"
+
+#: data/skill_data.gd
+msgid "SCHNITT"
+msgstr "CORTE"
+
+#: data/skill_data.gd
+msgid "SCHLAG"
+msgstr "IMPACTO"
+
+#: data/skill_data.gd
+msgid "ENERGIE"
+msgstr "ENERGIA"
+
+#: data/skill_data.gd
+msgid "FEUER"
+msgstr "FOGO"
+
+#: data/skill_data.gd
+msgid "BLITZ"
+msgstr "RAIO"
+
+#: data/skill_data.gd
+msgid "WASSER"
+msgstr "ÁGUA"
+
+#: data/skill_data.gd
+msgid "Schnitt"
+msgstr "Corte"
+
+#: data/skill_data.gd
+msgid "Lanze"
+msgstr "Lança"
+
+#: data/skill_data.gd
+msgid "Strom"
+msgstr "Corrente"
+
+#: data/skill_data.gd
+msgid "Klone"
+msgstr "Clones"
+
+#: data/skill_data.gd
+msgid "Wille"
+msgstr "Vontade"
+
+#: data/stage_data.gd
+msgid "Ascheheim"
+msgstr "Lar das Cinzas"
+
+#: data/stage_data.gd
+msgid "Nebelhafen"
+msgstr "Porto da Névoa"
+
+#: data/stage_data.gd
+msgid "Sonnenfeste"
+msgstr "Fortaleza do Sol"
+
+#: data/stage_data.gd
+msgid "Waldtempel"
+msgstr "Templo da Floresta"
+
+#: data/stage_data.gd
+msgid "Himmelsriss"
+msgstr "Fenda Celeste"
+
+#: data/story_data.gd
+msgid "Der Riss der Leere"
+msgstr "A Fenda do Vazio"
+
+#: data/story_data.gd
+msgid "Neumond über Aurem. Der Himmel reißt auf, und Leere regnet auf Ascheheim."
+msgstr "Lua nova sobre Aurem. O céu se rasga e o Vazio chove sobre Lar das Cinzas."
+
+#: data/story_data.gd
+msgid "Wen sie berührt, der verliert sein Gesicht und wird zur Maske."
+msgstr "Quem ele toca perde o rosto e vira máscara."
+
+#: data/story_data.gd
+msgid "Vael, einst Schwertmeister des Ordens, hält hier den ersten Siegelstein."
+msgstr "Vael, antigo mestre de espada da Ordem, guarda aqui a primeira pedra do selo."
+
+#: data/story_data.gd
+msgid "Masken brechen aus den Hütten!"
+msgstr "Máscaras irrompem das cabanas!"
+
+#: data/story_data.gd
+msgid "Schützen auf den Dächern!"
+msgstr "Arqueiros nos telhados!"
+
+#: data/story_data.gd
+msgid "Ein Panzerhüne bricht durch die Scheune!"
+msgstr "Um brutamontes blindado atravessa o celeiro!"
+
+#: data/story_data.gd
+msgid "Das Dorf brennt. Die Wacht hält!"
+msgstr "A vila arde. A Guarda resiste!"
+
+#: data/story_data.gd
+msgid "Hinter diesen Masken waren einmal Nachbarn."
+msgstr "Atrás destas máscaras já houve vizinhos."
+
+#: data/story_data.gd
+msgid "Die letzte Welle vor Vael!"
+msgstr "A última onda antes de Vael!"
+
+#: data/story_data.gd
+msgid "Siegelstein 1/4 zurückerobert. Vaels Maske zerfällt."
+msgstr "Pedra do selo 1/4 recuperada. A máscara de Vael se desfaz."
+
+#: data/story_data.gd
+msgid "Im Nebel liegt eine Flotte ohne Gesichter vor Anker."
+msgstr "Na névoa está ancorada uma frota sem rostos."
+
+#: data/story_data.gd
+msgid "Admiral Korrag, die Faust des Ordens, segelt jetzt für die Leere."
+msgstr "O almirante Korrag, punho da Ordem, agora navega para o Vazio."
+
+#: data/story_data.gd
+msgid "Der zweite Siegelstein liegt im Bauch seines Flaggschiffs."
+msgstr "A segunda pedra do selo está no ventre da nau capitânia."
+
+#: data/story_data.gd
+msgid "Entermannschaft an Land!"
+msgstr "Grupo de abordagem em terra!"
+
+#: data/story_data.gd
+msgid "Bomben aus dem Nebel!"
+msgstr "Bombas vindas da névoa!"
+
+#: data/story_data.gd
+msgid "Die Schildwall-Garde rückt vor!"
+msgstr "A muralha de escudos avança!"
+
+#: data/story_data.gd
+msgid "Der Hafen bebt unter schweren Stiefeln."
+msgstr "O porto treme sob botas pesadas."
+
+#: data/story_data.gd
+msgid "Die Hafenglocken läuten von allein."
+msgstr "Os sinos do porto tocam sozinhos."
+
+#: data/story_data.gd
+msgid "Korrags Leibgarde!"
+msgstr "A escolta de Korrag!"
+
+#: data/story_data.gd
+msgid "Siegelstein 2/4 zurückerobert. Der Nebel lichtet sich."
+msgstr "Pedra do selo 2/4 recuperada. A névoa se dissipa."
+
+#: data/story_data.gd
+msgid "Die Wüstenfestung glüht, doch der Himmel über ihr ist dunkel."
+msgstr "A fortaleza do deserto arde, mas o céu acima dela está escuro."
+
+#: data/story_data.gd
+msgid "Sarukh, Meister der Energie, trinkt das Licht der Sonne."
+msgstr "Sarukh, Mestre da Energia, bebe a luz do sol."
+
+#: data/story_data.gd
+msgid "Der dritte Siegelstein brennt in seiner Faust."
+msgstr "A terceira pedra do selo queima em seu punho."
+
+#: data/story_data.gd
+msgid "Flatterer aus der Sonne!"
+msgstr "Esvoaçantes vindos do sol!"
+
+#: data/story_data.gd
+msgid "Die Mauern spucken Masken!"
+msgstr "As muralhas cospem máscaras!"
+
+#: data/story_data.gd
+msgid "Bullen stürmen durch das Tor!"
+msgstr "Touros investem pelo portão!"
+
+#: data/story_data.gd
+msgid "Hitze und Staub. Weiter!"
+msgstr "Calor e poeira. Em frente!"
+
+#: data/story_data.gd
+msgid "Der Sand unter den Füßen wird zu Glas."
+msgstr "A areia sob os pés vira vidro."
+
+#: data/story_data.gd
+msgid "Sarukhs Wüstengarde!"
+msgstr "A guarda do deserto de Sarukh!"
+
+#: data/story_data.gd
+msgid "Siegelstein 3/4 zurückerobert. Die Sonne geht wieder auf."
+msgstr "Pedra do selo 3/4 recuperada. O sol volta a nascer."
+
+#: data/story_data.gd
+msgid "Im alten Tempel des Ordens bewegen sich die Schatten von selbst."
+msgstr "No velho templo da Ordem, as sombras se movem sozinhas."
+
+#: data/story_data.gd
+msgid "Ren, Meister der Technik, hat seinen Schatten an die Leere verkauft."
+msgstr "Ren, Mestre da Técnica, vendeu sua sombra ao Vazio."
+
+#: data/story_data.gd
+msgid "Er hütet den vierten und letzten Siegelstein."
+msgstr "Ele guarda a quarta e última pedra do selo."
+
+#: data/story_data.gd
+msgid "Klingen aus dem Unterholz!"
+msgstr "Lâminas saindo do mato!"
+
+#: data/story_data.gd
+msgid "Pfeile zwischen den Kiefern!"
+msgstr "Flechas entre os pinheiros!"
+
+#: data/story_data.gd
+msgid "Die Schatten werden mehr!"
+msgstr "As sombras se multiplicam!"
+
+#: data/story_data.gd
+msgid "Der Tempel erinnert sich an die Wacht."
+msgstr "O templo se lembra da Guarda."
+
+#: data/story_data.gd
+msgid "Irrlichter tanzen über den Übungsplatz."
+msgstr "Fogos-fátuos dançam sobre o pátio de treino."
+
+#: data/story_data.gd
+msgid "Rens Schattenzirkel!"
+msgstr "O círculo de sombras de Ren!"
+
+#: data/story_data.gd
+msgid "Siegelstein 4/4 zurückerobert. Der Weg in den Riss ist frei."
+msgstr "Pedra do selo 4/4 recuperada. O caminho para a Fenda está livre."
+
+#: data/story_data.gd
+msgid "Alle vier Siegelsteine leuchten. Ihr Licht trägt die Wacht in den Riss hinauf."
+msgstr "As quatro pedras brilham. Sua luz ergue a Guarda até a Fenda."
+
+#: data/story_data.gd
+msgid "Zwischen schwebenden Ruinen wartet Nihil, der Leere Kaiser."
+msgstr "Entre ruínas flutuantes espera Nihil, o Imperador do Vazio."
+
+#: data/story_data.gd
+msgid "Die Leere formt neue Masken!"
+msgstr "O Vazio forma novas máscaras!"
+
+#: data/story_data.gd
+msgid "Thronwächter parieren jeden Hieb!"
+msgstr "Os guardas do trono aparam cada golpe!"
+
+#: data/story_data.gd
+msgid "Schatten der vier Herolde!"
+msgstr "Sombras dos quatro Arautos!"
+
+#: data/story_data.gd
+msgid "Unter den Ruinen liegt ein Thron."
+msgstr "Sob as ruínas há um trono."
+
+#: data/story_data.gd
+msgid "Nihils Ehrengarde!"
+msgstr "A guarda de honra de Nihil!"
+
+#: data/story_data.gd
+msgid "Nihil ist zurückgeworfen. Doch der Riss schließt sich nicht."
+msgstr "Nihil foi repelido. Mas a Fenda não se fecha."
+
+#: data/story_data.gd
+msgid "Die Echos"
+msgstr "Os Ecos"
+
+#: data/story_data.gd
+msgid "Die Siegelsteine haben Sprünge. Der Riss steht wieder offen, weiter als zuvor."
+msgstr "As pedras do selo racharam. A Fenda se abre mais do que antes."
+
+#: data/story_data.gd
+msgid "Über Ascheheim schwebt Vaels Maske, riesig und gesprungen, ohne Träger."
+msgstr "Sobre Lar das Cinzas paira a máscara de Vael, enorme e rachada, sem dono."
+
+#: data/story_data.gd
+msgid "Durch den Sprung spricht eine Stimme, die die Wacht kennt: die ihres Lehrers."
+msgstr "Pela rachadura fala uma voz que a Guarda conhece: a de seu mestre."
+
+#: data/story_data.gd
+msgid "Masken steigen aus der kalten Asche!"
+msgstr "Máscaras se erguem das cinzas frias!"
+
+#: data/story_data.gd
+msgid "Unter dem Banner kämpfen sie wie ein Orden!"
+msgstr "Sob o estandarte, lutam como uma Ordem!"
+
+#: data/story_data.gd
+msgid "In den Trümmern liegt ein Übungsschwert des Ordens."
+msgstr "Nos escombros há uma espada de treino da Ordem."
+
+#: data/story_data.gd
+msgid "Die Echos kennen jeden Schritt der Wacht."
+msgstr "Os ecos conhecem cada passo da Guarda."
+
+#: data/story_data.gd
+msgid "Vaels Stimme ruft durch den Rauch."
+msgstr "A voz de Vael chama através da fumaça."
+
+#: data/story_data.gd
+msgid "Die Maske senkt sich auf den Dorfplatz!"
+msgstr "A máscara desce sobre a praça da vila!"
+
+#: data/story_data.gd
+msgid "Vael: „Ich ging, damit es keinen meiner Schüler trifft.“"
+msgstr "Vael: “Eu parti para que não fosse nenhum dos meus alunos.”"
+
+#: data/story_data.gd
+msgid "Vael ging freiwillig in den Riss. Aber wovor wollte er seine Schüler bewahren?"
+msgstr "Vael entrou na Fenda por vontade própria. Do que ele protegia seus alunos?"
+
+#: data/story_data.gd
+msgid "Korrags Flotte ist zurück. Ihre Glocken läuten wie zu einem Begräbnis."
+msgstr "A frota de Korrag voltou. Seus sinos tocam como num funeral."
+
+#: data/story_data.gd
+msgid "Im Logbuch des Admirals fehlt eine Seite: die über das Siegel."
+msgstr "No diário do almirante falta uma página: a do selo."
+
+#: data/story_data.gd
+msgid "Die toten Decks spucken Masken aus!"
+msgstr "Os conveses mortos cospem máscaras!"
+
+#: data/story_data.gd
+msgid "Haken und Bomben aus dem Nebel!"
+msgstr "Ganchos e bombas vindos da névoa!"
+
+#: data/story_data.gd
+msgid "Die Garde hält die Kaimauer!"
+msgstr "A guarda defende o cais!"
+
+#: data/story_data.gd
+msgid "Im Wasser treiben Seiten eines Logbuchs."
+msgstr "Na água boiam páginas de um diário de bordo."
+
+#: data/story_data.gd
+msgid "Die Flut steigt bis an die Dächer."
+msgstr "A maré sobe até os telhados."
+
+#: data/story_data.gd
+msgid "Der Glöckner der Flotte steigt aus dem Wasser!"
+msgstr "O sineiro da frota sai da água!"
+
+#: data/story_data.gd
+msgid "Korrag: „Das Siegel hält nicht von selbst. Es wird gefüttert.“"
+msgstr "Korrag: “O selo não se sustenta sozinho. Ele é alimentado.”"
+
+#: data/story_data.gd
+msgid "Das Siegel wird gefüttert. Womit, das steht in der Chronik des Ordens."
+msgstr "O selo é alimentado. Com o quê, está na Crônica da Ordem."
+
+#: data/story_data.gd
+msgid "Sie liegt in der Sonnenfeste. Ein Koloss aus Namenstafeln bewacht sie."
+msgstr "Ela está na Fortaleza do Sol. Um colosso feito de nomes a vigia."
+
+#: data/story_data.gd
+msgid "Über der Wüste flackert die Sonne wie eine Kerze im Wind."
+msgstr "Sobre o deserto, o sol tremula como uma vela ao vento."
+
+#: data/story_data.gd
+msgid "Die Tore der Feste stehen offen. Eine Falle!"
+msgstr "Os portões da fortaleza estão abertos. Uma armadilha!"
+
+#: data/story_data.gd
+msgid "Flatterer verdunkeln die Sonne!"
+msgstr "Esvoaçantes escurecem o sol!"
+
+#: data/story_data.gd
+msgid "Etwas gräbt sich durch den Sand!"
+msgstr "Algo escava pela areia!"
+
+#: data/story_data.gd
+msgid "An den Wänden stehen Namen. Einer pro Generation."
+msgstr "Nas paredes há nomes. Um por geração."
+
+#: data/story_data.gd
+msgid "Die Hitze flüstert die Namen nach."
+msgstr "O calor sussurra os nomes."
+
+#: data/story_data.gd
+msgid "Die Wand mit den Namen steht auf!"
+msgstr "A parede dos nomes se levanta!"
+
+#: data/story_data.gd
+msgid "Sarukh: „Jede Generation ging ein Wächter in den Stein.“"
+msgstr "Sarukh: “A cada geração, um Guardião entrava na pedra.”"
+
+#: data/story_data.gd
+msgid "Jede Generation ein Wächter, für immer im Stein. So hielt das Siegel tausend Jahre."
+msgstr "Um Guardião por geração, para sempre na pedra. Assim o selo durou mil anos."
+
+#: data/story_data.gd
+msgid "Im Waldtempel hat die Wacht alles gelernt, nur das nicht."
+msgstr "No Templo da Floresta a Guarda aprendeu tudo, menos isso."
+
+#: data/story_data.gd
+msgid "Rens verkaufter Schatten hütet die letzte Tafel: wer als Nächstes gehen sollte."
+msgstr "A sombra vendida de Ren guarda a última tábua: quem deveria ser o próximo."
+
+#: data/story_data.gd
+msgid "Schatten fallen von den Übungspfählen!"
+msgstr "Sombras caem dos postes de treino!"
+
+#: data/story_data.gd
+msgid "Wurfmesser aus dem alten Schlafsaal!"
+msgstr "Facas vindas do velho dormitório!"
+
+#: data/story_data.gd
+msgid "Die Schatten tragen vertraute Umrisse."
+msgstr "As sombras têm silhuetas familiares."
+
+#: data/story_data.gd
+msgid "Auf der Tafel steht frische Tinte."
+msgstr "Na tábua há tinta fresca."
+
+#: data/story_data.gd
+msgid "Der Tempel hält den Atem an."
+msgstr "O templo prende a respiração."
+
+#: data/story_data.gd
+msgid "Ein Schatten ohne Herr löst sich vom Boden!"
+msgstr "Uma sombra sem dono se solta do chão!"
+
+#: data/story_data.gd
+msgid "Ren: „Als Nächstes stand die junge Wacht auf der Tafel.“"
+msgstr "Ren: “A próxima na tábua era a jovem Guarda.”"
+
+#: data/story_data.gd
+msgid "Vier Meister gingen in den Riss, um ihre Schüler vor dem Stein zu retten."
+msgstr "Quatro mestres entraram na Fenda para salvar seus alunos da pedra."
+
+#: data/story_data.gd
+msgid "Alle vier fielen und wurden zu Masken. Sie wollten Nihil töten."
+msgstr "Os quatro caíram e viraram máscaras. Queriam matar Nihil."
+
+#: data/story_data.gd
+msgid "Keiner von ihnen hat gefragt, wer Nihil eigentlich ist."
+msgstr "Nenhum deles perguntou quem Nihil é de verdade."
+
+#: data/story_data.gd
+msgid "Die Leere wirft alles nach vorn!"
+msgstr "O Vazio joga tudo para a frente!"
+
+#: data/story_data.gd
+msgid "Leerenmagier reißen den Boden auf!"
+msgstr "Magos do Vazio rasgam o chão!"
+
+#: data/story_data.gd
+msgid "Echos aller vier Meister!"
+msgstr "Ecos dos quatro mestres!"
+
+#: data/story_data.gd
+msgid "Der Riss flüstert einen Namen. Rückwärts."
+msgstr "A Fenda sussurra um nome. De trás para a frente."
+
+#: data/story_data.gd
+msgid "Die Ehrengarde schließt die Reihen."
+msgstr "A guarda de honra cerra fileiras."
+
+#: data/story_data.gd
+msgid "Der Kaiser bleibt sitzen. Sein Thron kämpft!"
+msgstr "O Imperador continua sentado. Seu trono luta!"
+
+#: data/story_data.gd
+msgid "Nihils Maske springt. Darunter flüstert ein Gesicht: „Endlich.“"
+msgstr "A máscara de Nihil racha. Um rosto sussurra: “Enfim.”"
+
+#: data/story_data.gd
+msgid "Die Erste Wächterin"
+msgstr "A Primeira Guardiã"
+
+#: data/story_data.gd
+msgid "Unter Nihils Maske liegt Lihin, die Erste Wächterin, Gründerin der Vier Pfade."
+msgstr "Sob a máscara está Lihin, a Primeira Guardiã, fundadora das Quatro Trilhas."
+
+#: data/story_data.gd
+msgid "Vor tausend Jahren schloss sie die Leere in sich ein. Die Steine halten sie fest."
+msgstr "Há mil anos ela trancou o Vazio dentro de si. As pedras a prendem."
+
+#: data/story_data.gd
+msgid "Wer sie befreien will, muss die Pfade meistern. Vael, ohne Maske, prüft als Erster."
+msgstr "Quem quiser libertá-la deve dominar as Trilhas. Vael, sem máscara, é o primeiro."
+
+#: data/story_data.gd
+msgid "Die Leere spürt, was die Wacht vorhat!"
+msgstr "O Vazio sente o que a Guarda planeja!"
+
+#: data/story_data.gd
+msgid "Übungspuppen mit echten Klingen!"
+msgstr "Bonecos de treino com lâminas de verdade!"
+
+#: data/story_data.gd
+msgid "Vael sieht zu und zählt die Fehler."
+msgstr "Vael observa e conta os erros."
+
+#: data/story_data.gd
+msgid "Die Asche formt alte Übungsgegner."
+msgstr "As cinzas formam velhos rivais de treino."
+
+#: data/story_data.gd
+msgid "Im Stein schlägt etwas gegen die Wand."
+msgstr "Dentro da pedra, algo bate na parede."
+
+#: data/story_data.gd
+msgid "Vael zieht blank. Die Prüfung beginnt!"
+msgstr "Vael desembainha. A prova começa!"
+
+#: data/story_data.gd
+msgid "Prüfung des Schwertes bestanden. Lihins Wille ist frei (1/4)."
+msgstr "Prova da Espada vencida. A vontade de Lihin está livre (1/4)."
+
+#: data/story_data.gd
+msgid "Der erste Stein hielt Lihins Willen. Der zweite hält ihr Herz."
+msgstr "A primeira pedra guardava a vontade de Lihin. A segunda, seu coração."
+
+#: data/story_data.gd
+msgid "Korrag hat ihn tausend Faden tief versenkt, damit ihn niemand je öffnet."
+msgstr "Korrag a afundou a mil braças para que ninguém jamais a abrisse."
+
+#: data/story_data.gd
+msgid "Jetzt holt er ihn selbst herauf. Geschenkt wird er trotzdem nicht."
+msgstr "Agora ele mesmo a traz de volta. Mas não vai dá-la de presente."
+
+#: data/story_data.gd
+msgid "Die Leere will den Stein zuerst erreichen!"
+msgstr "O Vazio quer chegar primeiro à pedra!"
+
+#: data/story_data.gd
+msgid "Ankerträger stampfen über den Kai!"
+msgstr "Porta-âncoras pisam forte pelo cais!"
+
+#: data/story_data.gd
+msgid "Masken entern das Flaggschiff!"
+msgstr "Máscaras abordam a nau capitânia!"
+
+#: data/story_data.gd
+msgid "Das Herz im Stein schlägt hörbar."
+msgstr "Dá para ouvir o coração bater na pedra."
+
+#: data/story_data.gd
+msgid "Der ganze Kai zittert im Takt."
+msgstr "O cais inteiro treme no ritmo."
+
+#: data/story_data.gd
+msgid "Korrag krempelt die Ärmel hoch!"
+msgstr "Korrag arregaça as mangas!"
+
+#: data/story_data.gd
+msgid "Prüfung der Kraft bestanden. Lihins Herz ist frei (2/4)."
+msgstr "Prova da Força vencida. O coração de Lihin está livre (2/4)."
+
+#: data/story_data.gd
+msgid "Der dritte Stein hält Lihins Licht. Darum wurde es in Aurem jedes Jahr dunkler."
+msgstr "A terceira pedra guarda a luz de Lihin. Por isso Aurem escurecia a cada ano."
+
+#: data/story_data.gd
+msgid "Sarukh wollte dieses Licht einst für sich allein."
+msgstr "Sarukh já quis esta luz só para si."
+
+#: data/story_data.gd
+msgid "Jetzt wartet er auf dem höchsten Turm, um es weiterzugeben."
+msgstr "Agora ele espera na torre mais alta para passá-la adiante."
+
+#: data/story_data.gd
+msgid "Masken stürmen die Treppen der Feste!"
+msgstr "Máscaras tomam as escadas da fortaleza!"
+
+#: data/story_data.gd
+msgid "Sonnenspiegel drehen sich zur Wacht!"
+msgstr "Espelhos solares se viram para a Guarda!"
+
+#: data/story_data.gd
+msgid "Kolosse versperren den Turm!"
+msgstr "Colossos bloqueiam a torre!"
+
+#: data/story_data.gd
+msgid "Der Stein leuchtet durch die Mauern."
+msgstr "A pedra brilha através das muralhas."
+
+#: data/story_data.gd
+msgid "Die Wüste hält den Atem an."
+msgstr "O deserto prende a respiração."
+
+#: data/story_data.gd
+msgid "Sarukh sammelt die Sonne in den Händen!"
+msgstr "Sarukh reúne o sol nas mãos!"
+
+#: data/story_data.gd
+msgid "Prüfung der Energie bestanden. Lihins Licht ist frei (3/4)."
+msgstr "Prova da Energia vencida. A luz de Lihin está livre (3/4)."
+
+#: data/story_data.gd
+msgid "Der letzte Stein hält Lihins Schatten: alles, woran sie sich erinnert."
+msgstr "A última pedra guarda a sombra de Lihin: tudo de que ela se lembra."
+
+#: data/story_data.gd
+msgid "Ren kennt tausend Verstecke. Die Wahrheit liegt im letzten."
+msgstr "Ren conhece mil esconderijos. A verdade está no último."
+
+#: data/story_data.gd
+msgid "Im Tempel laufen die Erinnerungen der Ersten Wächterin frei herum."
+msgstr "No templo, as lembranças da Primeira Guardiã andam à solta."
+
+#: data/story_data.gd
+msgid "Diese Schatten sind Erinnerungen!"
+msgstr "Estas sombras são lembranças!"
+
+#: data/story_data.gd
+msgid "Ein Schatten zeigt Lihin als junge Wächterin."
+msgstr "Uma sombra mostra Lihin como jovem Guardiã."
+
+#: data/story_data.gd
+msgid "Ein Schatten zeigt den ersten Riss."
+msgstr "Uma sombra mostra a primeira Fenda."
+
+#: data/story_data.gd
+msgid "Ein Schatten zeigt vier Schüler, die ein Siegel bauen."
+msgstr "Uma sombra mostra quatro alunos construindo um selo."
+
+#: data/story_data.gd
+msgid "Prüfung der Technik bestanden. Lihins Schatten ist frei (4/4)."
+msgstr "Prova da Técnica vencida. A sombra de Lihin está livre (4/4)."
+
+#: data/story_data.gd
+msgid "Wille, Herz, Licht und Schatten sind frei. Nichts hält Lihin mehr im Siegel."
+msgstr "Vontade, coração, luz e sombra estão livres. Nada mais prende Lihin ao selo."
+
+#: data/story_data.gd
+msgid "Jetzt muss die Wacht sie von der Leere trennen, die tausend Jahre an ihr genagt hat."
+msgstr "Agora é preciso separá-la do Vazio que a roeu por mil anos."
+
+#: data/story_data.gd
+msgid "Die vier Meister halten den Rücken frei. Den Rest muss die Wacht selbst tun."
+msgstr "Os quatro mestres cobrem a retaguarda. O resto cabe à Guarda."
+
+#: data/story_data.gd
+msgid "Die Leere klammert sich an ihre Maske!"
+msgstr "O Vazio se agarra à máscara dela!"
+
+#: data/story_data.gd
+msgid "Aus den Rissen kriecht Leerenbrut!"
+msgstr "Das rachaduras rastejam crias do Vazio!"
+
+#: data/story_data.gd
+msgid "Die Meister halten die Flanken!"
+msgstr "Os mestres seguram os flancos!"
+
+#: data/story_data.gd
+msgid "Der Riss schreit mit zwei Stimmen."
+msgstr "A Fenda grita com duas vozes."
+
+#: data/story_data.gd
+msgid "Eine der Stimmen bittet: „Nicht nachlassen.“"
+msgstr "Uma das vozes pede: “Não desistam.”"
+
+#: data/story_data.gd
+msgid "Die Maske des Kaisers dreht sich zur Wacht!"
+msgstr "A máscara do Imperador se vira para a Guarda!"
+
+#: data/story_data.gd
+msgid "Die Maske fällt. Lihin ist frei, die Leere gesichtslos."
+msgstr "A máscara cai. Lihin está livre, e o Vazio, sem rosto."
+
+#: data/story_data.gd
+msgid "Ohne Maske kennt die Leere keine Grenze mehr. Der Himmel über Aurem wird schwarz."
+msgstr "Sem máscara, o Vazio não conhece limites. O céu de Aurem fica negro."
+
+#: data/story_data.gd
+msgid "Lihin: „Ein Siegel aus Opfern bricht. Eines aus den Vier Pfaden kann halten.“"
+msgstr "Lihin: “Um selo de sacrifícios se rompe. Um das Quatro Trilhas pode durar.”"
+
+#: data/story_data.gd
+msgid "Vier Wachfeuer sollen es tragen. Das erste muss in Ascheheim brennen."
+msgstr "Quatro fogueiras vão sustentá-lo. A primeira deve arder em Lar das Cinzas."
+
+#: data/story_data.gd
+msgid "Die Leere baut Ascheheim falsch nach!"
+msgstr "O Vazio reconstrói Lar das Cinzas, mas errado!"
+
+#: data/story_data.gd
+msgid "Masken ohne Umriss, nur noch Hunger!"
+msgstr "Máscaras sem contorno, pura fome!"
+
+#: data/story_data.gd
+msgid "Hütten stehen kopf, Dächer schießen zurück!"
+msgstr "Cabanas de ponta-cabeça, telhados que atiram!"
+
+#: data/story_data.gd
+msgid "Die Leere probiert Gesichter an."
+msgstr "O Vazio experimenta rostos."
+
+#: data/story_data.gd
+msgid "Sie hat Vaels Haltung gefunden."
+msgstr "Ele encontrou a postura de Vael."
+
+#: data/story_data.gd
+msgid "Tausend Klingen, und niemand, der sie hält!"
+msgstr "Mil lâminas, e ninguém a empunhá-las!"
+
+#: data/story_data.gd
+msgid "Wachfeuer 1/4 entzündet. Vael hält es am Brennen."
+msgstr "Fogueira 1/4 acesa. Vael a mantém viva."
+
+#: data/story_data.gd
+msgid "Die Leere hat den Hafen leergetrunken. Die Schiffe hängen im Nichts."
+msgstr "O Vazio bebeu o porto inteiro. Os navios pendem no nada."
+
+#: data/story_data.gd
+msgid "Das zweite Wachfeuer braucht jemanden, der nicht weicht."
+msgstr "A segunda fogueira precisa de alguém que não recue."
+
+#: data/story_data.gd
+msgid "Korrag meldet sich, bevor jemand fragt."
+msgstr "Korrag se oferece antes que alguém pergunte."
+
+#: data/story_data.gd
+msgid "Die Flut ist schwarz und fließt aufwärts!"
+msgstr "A maré é negra e corre para cima!"
+
+#: data/story_data.gd
+msgid "Arme greifen aus dem schwarzen Wasser!"
+msgstr "Braços surgem da água negra!"
+
+#: data/story_data.gd
+msgid "Ein Schildwall aus Nebel und Hunger!"
+msgstr "Uma muralha de escudos de névoa e fome!"
+
+#: data/story_data.gd
+msgid "Die Leere probiert eine Admiralsstimme."
+msgstr "O Vazio tenta uma voz de almirante."
+
+#: data/story_data.gd
+msgid "Der Kai löst sich auf. Weiter!"
+msgstr "O cais se desfaz. Em frente!"
+
+#: data/story_data.gd
+msgid "Die schwarze Flut richtet sich auf!"
+msgstr "A maré negra se ergue!"
+
+#: data/story_data.gd
+msgid "Wachfeuer 2/4 entzündet. Korrag hält die Stellung."
+msgstr "Fogueira 2/4 acesa. Korrag mantém a posição."
+
+#: data/story_data.gd
+msgid "Über der Sonnenfeste steht eine schwarze Sonne. Sie wirft Schatten aus Licht."
+msgstr "Sobre a Fortaleza do Sol há um sol negro. Ele projeta sombras de luz."
+
+#: data/story_data.gd
+msgid "Sarukh will das dritte Wachfeuer mit dem anzünden, was er einst gestohlen hat."
+msgstr "Sarukh quer acender a terceira fogueira com o que um dia roubou."
+
+#: data/story_data.gd
+msgid "Lihin lächelt zum ersten Mal seit tausend Jahren."
+msgstr "Lihin sorri pela primeira vez em mil anos."
+
+#: data/story_data.gd
+msgid "Die schwarze Sonne spuckt Flatterer!"
+msgstr "O sol negro cospe esvoaçantes!"
+
+#: data/story_data.gd
+msgid "Bullen aus glühendem Glas!"
+msgstr "Touros de vidro em brasa!"
+
+#: data/story_data.gd
+msgid "Die Mauern schmelzen nach oben!"
+msgstr "As muralhas derretem para cima!"
+
+#: data/story_data.gd
+msgid "Die Leere probiert ein Lachen. Es misslingt."
+msgstr "O Vazio tenta rir. Não consegue."
+
+#: data/story_data.gd
+msgid "Lihins Licht hält die Wacht aufrecht."
+msgstr "A luz de Lihin mantém a Guarda de pé."
+
+#: data/story_data.gd
+msgid "Die schwarze Sonne sieht herab!"
+msgstr "O sol negro olha para baixo!"
+
+#: data/story_data.gd
+msgid "Wachfeuer 3/4 entzündet. Die echte Sonne kehrt zurück."
+msgstr "Fogueira 3/4 acesa. O sol verdadeiro retorna."
+
+#: data/story_data.gd
+msgid "Im Waldtempel vergisst die Welt sich selbst. Bäume wissen nicht mehr, wie man steht."
+msgstr "No Templo da Floresta o mundo se esquece de si. As árvores não sabem ficar de pé."
+
+#: data/story_data.gd
+msgid "Das letzte Wachfeuer braucht eine Erinnerung als Zunder."
+msgstr "A última fogueira precisa de uma lembrança para acender."
+
+#: data/story_data.gd
+msgid "Ren gibt seine liebste: den Tag, an dem die junge Wacht zum Orden kam."
+msgstr "Ren dá a mais querida: o dia em que a jovem Guarda chegou à Ordem."
+
+#: data/story_data.gd
+msgid "Schatten ohne Körper, Körper ohne Schatten!"
+msgstr "Sombras sem corpo, corpos sem sombra!"
+
+#: data/story_data.gd
+msgid "Diebe stehlen der Wacht die Kraft!"
+msgstr "Ladrões roubam a força da Guarda!"
+
+#: data/story_data.gd
+msgid "Irrlichter tragen gestohlene Erinnerungen."
+msgstr "Fogos-fátuos carregam lembranças roubadas."
+
+#: data/story_data.gd
+msgid "Die Leere probiert Rens Schritte."
+msgstr "O Vazio experimenta os passos de Ren."
+
+#: data/story_data.gd
+msgid "Die Tafel im Tempel ist leer. Gut so."
+msgstr "A tábua do templo está vazia. Melhor assim."
+
+#: data/story_data.gd
+msgid "Etwas tritt aus allen Schatten zugleich!"
+msgstr "Algo sai de todas as sombras ao mesmo tempo!"
+
+#: data/story_data.gd
+msgid "Wachfeuer 4/4 entzündet. Das neue Siegel ist bereit."
+msgstr "Fogueira 4/4 acesa. O novo selo está pronto."
+
+#: data/story_data.gd
+msgid "Vier Wachfeuer brennen. Das neue Siegel ist fertig, nur der Riss steht noch offen."
+msgstr "Quatro fogueiras ardem. O novo selo está pronto, só falta fechar a Fenda."
+
+#: data/story_data.gd
+msgid "Dort wartet die Leere selbst: ohne Maske, ohne Namen, ohne Ende."
+msgstr "Lá espera o próprio Vazio: sem máscara, sem nome, sem fim."
+
+#: data/story_data.gd
+msgid "Lihin geht voran. Diesmal geht niemand allein in den Riss."
+msgstr "Lihin vai na frente. Desta vez ninguém entra sozinho na Fenda."
+
+#: data/story_data.gd
+msgid "Das Namenlose wirft seine letzten Masken!"
+msgstr "O Inominável lança suas últimas máscaras!"
+
+#: data/story_data.gd
+msgid "Ritter der Leere treten aus dem Riss!"
+msgstr "Cavaleiros do Vazio saem da Fenda!"
+
+#: data/story_data.gd
+msgid "Zerrbilder aller vier Meister!"
+msgstr "Distorções dos quatro mestres!"
+
+#: data/story_data.gd
+msgid "Lihin: „Tausend Jahre hielt ich. Jetzt hält die Wacht.“"
+msgstr "Lihin: “Por mil anos eu resisti. Agora resiste a Guarda.”"
+
+#: data/story_data.gd
+msgid "Die vier Feuer leuchten bis in den Riss."
+msgstr "Os quatro fogos brilham até dentro da Fenda."
+
+#: data/story_data.gd
+msgid "Die Leere selbst stellt sich der Wacht!"
+msgstr "O próprio Vazio enfrenta a Guarda!"
+
+#: data/story_data.gd
+msgid "Das neue Siegel schließt sich. Über Aurem stehen wieder Sterne."
+msgstr "O novo selo se fecha. Há estrelas de novo sobre Aurem."
+
+#: data/story_data.gd
+msgid "Die Ewige Wacht"
+msgstr "A Guarda Eterna"
+
+#: data/story_data.gd
+msgid "Die Leere drückt gegen das neue Siegel, und Vaels Wachfeuer flackert."
+msgstr "O Vazio empurra o novo selo, e a fogueira de Vael vacila."
+
+#: data/story_data.gd
+msgid "Aus der Glut steigt ein Echo aus Feuer. Es muss fallen, bevor die Glut erlischt."
+msgstr "Das brasas surge um eco de fogo. Ele deve cair antes que elas se apaguem."
+
+#: data/story_data.gd
+msgid "In Ascheheim wird wieder gebaut. Die Leere mag keine neuen Dächer."
+msgstr "Em Lar das Cinzas voltam a construir. O Vazio não gosta de telhados novos."
+
+#: data/story_data.gd
+msgid "Vael hält das Feuer. Den Rest hält die Wacht."
+msgstr "Vael cuida do fogo. A Guarda cuida do resto."
+
+#: data/story_data.gd
+msgid "Die Kinder von Ascheheim spielen „Wächter und Maske“. Heute wird es ernst."
+msgstr "As crianças de Lar das Cinzas brincam de “guardião e máscara”. Hoje é sério."
+
+#: data/story_data.gd
+msgid "Am Dorfrand reißt der Himmel einen Spalt weit auf."
+msgstr "Na beira da vila, o céu abre uma fresta."
+
+#: data/story_data.gd
+msgid "Masken sickern durch einen Spalt im Siegel!"
+msgstr "Máscaras escorrem por uma fresta no selo!"
+
+#: data/story_data.gd
+msgid "Schützen auf den neuen Dächern!"
+msgstr "Arqueiros nos telhados novos!"
+
+#: data/story_data.gd
+msgid "Die Leere schickt, was sie noch hat."
+msgstr "O Vazio manda o que ainda lhe resta."
+
+#: data/story_data.gd
+msgid "Vaels Feuer wirft lange Schatten."
+msgstr "O fogo de Vael projeta longas sombras."
+
+#: data/story_data.gd
+msgid "Das Dorf steht hinter der Wacht."
+msgstr "A vila está com a Guarda."
+
+#: data/story_data.gd
+msgid "Das Glutecho tritt aus dem Feuer!"
+msgstr "O Eco das Brasas sai do fogo!"
+
+#: data/story_data.gd
+msgid "Vaels Wachfeuer brennt weiter."
+msgstr "A fogueira de Vael continua acesa."
+
+#: data/story_data.gd
+msgid "Nebel zieht in den Hafen, obwohl kein Wind geht."
+msgstr "A névoa entra no porto, embora não haja vento."
+
+#: data/story_data.gd
+msgid "Korrags Wachfeuer brennt auf dem Leuchtturm. Etwas will es löschen."
+msgstr "A fogueira de Korrag arde no farol. Algo quer apagá-la."
+
+#: data/story_data.gd
+msgid "Im Nebelhafen laufen wieder Schiffe aus. Eines kommt ohne Mannschaft zurück."
+msgstr "Do Porto da Névoa voltam a zarpar navios. Um retorna sem tripulação."
+
+#: data/story_data.gd
+msgid "Korrag zählt die Glockenschläge. Es sind zu viele."
+msgstr "Korrag conta as badaladas. São demais."
+
+#: data/story_data.gd
+msgid "Die Flut bringt Masken an Land wie Treibholz."
+msgstr "A maré traz máscaras à terra como madeira à deriva."
+
+#: data/story_data.gd
+msgid "Der Admiral steht am Feuer und winkt die Wacht heran."
+msgstr "O almirante está junto ao fogo e acena para a Guarda."
+
+#: data/story_data.gd
+msgid "Masken klettern über die Kaimauer!"
+msgstr "Máscaras escalam o cais!"
+
+#: data/story_data.gd
+msgid "Der Schildwall rückt gegen den Leuchtturm vor!"
+msgstr "A muralha de escudos avança contra o farol!"
+
+#: data/story_data.gd
+msgid "Die Glocken warnen die Stadt."
+msgstr "Os sinos alertam a cidade."
+
+#: data/story_data.gd
+msgid "Korrags Feuer schneidet durch den Nebel."
+msgstr "O fogo de Korrag corta a névoa."
+
+#: data/story_data.gd
+msgid "Etwas Riesiges steigt aus der Flut!"
+msgstr "Algo gigantesco emerge da maré!"
+
+#: data/story_data.gd
+msgid "Korrags Wachfeuer brennt weiter."
+msgstr "A fogueira de Korrag continua acesa."
+
+#: data/story_data.gd
+msgid "Über der Wüste hängt ein dunkler Fleck in der Sonne."
+msgstr "Sobre o deserto, há uma mancha escura no sol."
+
+#: data/story_data.gd
+msgid "Sarukhs Wachfeuer brennt auf dem höchsten Turm. Die Leere klettert."
+msgstr "A fogueira de Sarukh arde na torre mais alta. O Vazio escala."
+
+#: data/story_data.gd
+msgid "Die Sonnenfeste ist wieder eine Schule. Heute fällt der Unterricht aus."
+msgstr "A Fortaleza do Sol voltou a ser escola. Hoje não tem aula."
+
+#: data/story_data.gd
+msgid "Sarukh zeigt nach oben: Der Fleck in der Sonne wächst."
+msgstr "Sarukh aponta para cima: a mancha no sol cresce."
+
+#: data/story_data.gd
+msgid "Die Nächte in der Wüste werden länger, als sie sein dürften."
+msgstr "As noites no deserto ficam mais longas do que deveriam."
+
+#: data/story_data.gd
+msgid "Irgendwo am Siegel frisst die Leere Licht."
+msgstr "Em algum lugar do selo, o Vazio devora luz."
+
+#: data/story_data.gd
+msgid "Flatterer aus dem dunklen Fleck!"
+msgstr "Esvoaçantes vindos da mancha escura!"
+
+#: data/story_data.gd
+msgid "Bullen brechen durch das Tor!"
+msgstr "Touros arrombam o portão!"
+
+#: data/story_data.gd
+msgid "Kolosse wälzen sich die Dünen herab!"
+msgstr "Colossos descem rolando as dunas!"
+
+#: data/story_data.gd
+msgid "Der Sand wird wieder zu Glas."
+msgstr "A areia vira vidro de novo."
+
+#: data/story_data.gd
+msgid "Sarukhs Feuer steht wie eine zweite Sonne."
+msgstr "O fogo de Sarukh brilha como um segundo sol."
+
+#: data/story_data.gd
+msgid "Der Fleck löst sich aus der Sonne!"
+msgstr "A mancha se solta do sol!"
+
+#: data/story_data.gd
+msgid "Sarukhs Wachfeuer brennt weiter."
+msgstr "A fogueira de Sarukh continua acesa."
+
+#: data/story_data.gd
+msgid "Im Waldtempel lehrt Lihin die nächsten Wächter. Die ganze Wahrheit, von Anfang an."
+msgstr "No Templo da Floresta, Lihin ensina toda a verdade aos novos Guardiões."
+
+#: data/story_data.gd
+msgid "Heute bewegen sich die Schatten wieder von selbst. Der Unterricht wird praktisch."
+msgstr "Hoje as sombras voltam a se mover sozinhas. A aula será prática."
+
+#: data/story_data.gd
+msgid "Rens Wachfeuer brennt im Innenhof, klein und ruhig."
+msgstr "A fogueira de Ren arde no pátio, pequena e calma."
+
+#: data/story_data.gd
+msgid "Zwischen den Kiefern steht etwas, das keinen Schatten wirft."
+msgstr "Entre os pinheiros há algo que não projeta sombra."
+
+#: data/story_data.gd
+msgid "Auf der Tafel im Tempel steht nur noch ein Satz: „Niemand geht allein.“"
+msgstr "Na tábua do templo resta só uma frase: “Ninguém vai sozinho.”"
+
+#: data/story_data.gd
+msgid "Die Leere versucht, ihn wegzuwischen."
+msgstr "O Vazio tenta apagá-la."
+
+#: data/story_data.gd
+msgid "Die Schüler sehen von den Dächern zu."
+msgstr "Os alunos assistem dos telhados."
+
+#: data/story_data.gd
+msgid "Irrlichter umkreisen das Wachfeuer."
+msgstr "Fogos-fátuos rodeiam a fogueira."
+
+#: data/story_data.gd
+msgid "Lihin nickt der Wacht zu."
+msgstr "Lihin acena com a cabeça para a Guarda."
+
+#: data/story_data.gd
+msgid "Ein Spiegelbild der Wacht tritt ans Feuer!"
+msgstr "Um reflexo da Guarda chega perto do fogo!"
+
+#: data/story_data.gd
+msgid "Rens Wachfeuer brennt weiter."
+msgstr "A fogueira de Ren continua acesa."
+
+#: data/story_data.gd
+msgid "Alle vier Feuer brennen. Die Wacht steigt zum Siegel hinauf und sieht nach."
+msgstr "Os quatro fogos ardem. A Guarda sobe até o selo para conferir."
+
+#: data/story_data.gd
+msgid "Dahinter drückt die Leere. Sie hat sich an die Gestalt des Kaisers erinnert."
+msgstr "Atrás dele, o Vazio empurra. Lembrou-se da forma do Imperador."
+
+#: data/story_data.gd
+msgid "Das Siegel hält, aber es hält nicht von selbst. Es will gehütet werden."
+msgstr "O selo aguenta, mas não sozinho. Ele precisa de cuidado."
+
+#: data/story_data.gd
+msgid "Am Riss formt die Leere einen Thron aus Trümmern."
+msgstr "Na Fenda, o Vazio forma um trono de escombros."
+
+#: data/story_data.gd
+msgid "Von hier oben sieht man ganz Aurem, und vier kleine Lichter darin."
+msgstr "Daqui de cima se vê toda Aurem, com quatro pequenas luzes."
+
+#: data/story_data.gd
+msgid "Die Leere sieht sie auch."
+msgstr "O Vazio também as vê."
+
+#: data/story_data.gd
+msgid "Die Leere presst Masken durch das Siegel!"
+msgstr "O Vazio empurra máscaras através do selo!"
+
+#: data/story_data.gd
+msgid "Ruinen stürzen, Feinde fallen mit!"
+msgstr "Ruínas desabam, e inimigos caem junto!"
+
+#: data/story_data.gd
+msgid "Das Siegel knirscht, aber es hält."
+msgstr "O selo range, mas aguenta."
+
+#: data/story_data.gd
+msgid "Unten brennen vier Feuer."
+msgstr "Lá embaixo ardem quatro fogos."
+
+#: data/story_data.gd
+msgid "Die Leere setzt sich eine Krone auf!"
+msgstr "O Vazio põe uma coroa!"
+
+#: data/story_data.gd
+msgid "Das Siegel hält. Die Leere kommt wieder. Die Wacht auch."
+msgstr "O selo aguenta. O Vazio vai voltar. A Guarda também."
+
+#: data/story_data.gd
+msgid "II"
+msgstr "II"
+
+#: data/story_data.gd
+msgid "III"
+msgstr "III"
+
+#: data/story_data.gd
+msgid "IV"
+msgstr "IV"
+
+#: data/story_data.gd
+msgid "VI"
+msgstr "VI"
+
+#: data/story_data.gd
+msgid "VII"
+msgstr "VII"
+
+#: data/story_data.gd
+msgid "VIII"
+msgstr "VIII"
+
+#: data/story_data.gd
+msgid "IX"
+msgstr "IX"
+
+#: data/story_data.gd
+msgid "%s · %d. Wacht"
+msgstr "%s · Guarda %d"
+
+#: data/story_data.gd
+msgid "Akt %s · %s"
+msgstr "Ato %s · %s"
+
+#: data/story_data.gd
+msgid "%d. Wacht"
+msgstr "Guarda %d"
+
+#: data/story_data.gd
+msgid "Akt %s"
+msgstr "Ato %s"
+
+#: data/story_data.gd
+msgid "Vaels Übungsbuch"
+msgstr "Livro de exercícios de Vael"
+
+#: data/story_data.gd
+msgid "„Erste Lektion: Die Klinge schützt. Wer nur zerschneidet, hat sie nie verstanden.“"
+msgstr "“Primeira lição: a lâmina protege. Quem só corta nunca a entendeu.”"
+
+#: data/story_data.gd
+msgid "Kinderreim aus Ascheheim"
+msgstr "Cantiga de Lar das Cinzas"
+
+#: data/story_data.gd
+msgid "„Vier Steine hält der Himmel fest, damit er uns in Ruhe lässt.“"
+msgstr "“Quatro pedras o céu tem na mão, para nos dar paz ao coração.”"
+
+#: data/story_data.gd
+msgid "Korrags Logbuch"
+msgstr "Diário de Korrag"
+
+#: data/story_data.gd
+msgid "„Nebel seit drei Tagen. Die Mannschaft spricht nicht mehr. Sie sieht mich nur an.“"
+msgstr "“Névoa há três dias. A tripulação não fala mais. Só me olha.”"
+
+#: data/story_data.gd
+msgid "Ordensregel, Tafel 1"
+msgstr "Regra da Ordem, tábua 1"
+
+#: data/story_data.gd
+msgid "„Ein Wächter fragt nicht, was hinter dem Siegel liegt.“"
+msgstr "“Um Guardião não pergunta o que há atrás do selo.”"
+
+#: data/story_data.gd
+msgid "Sarukhs Notizen"
+msgstr "Anotações de Sarukh"
+
+#: data/story_data.gd
+msgid "„Die Sonne wird jedes Jahr ein wenig schwächer. Niemand im Orden will es messen.“"
+msgstr "“O sol enfraquece um pouco a cada ano. Ninguém na Ordem quer medir.”"
+
+#: data/story_data.gd
+msgid "Rens Zettel im Tempel"
+msgstr "Bilhete de Ren no templo"
+
+#: data/story_data.gd
+msgid "„Wenn du das liest, bin ich Vael gefolgt. Übt weiter. Der Tee steht im Schrank.“"
+msgstr "“Se você lê isto, eu segui Vael. Continuem treinando. O chá está no armário.”"
+
+#: data/story_data.gd
+msgid "Vaels Brief, nie abgeschickt"
+msgstr "Carta de Vael, nunca enviada"
+
+#: data/story_data.gd
+msgid "„Ich habe die Tafel gesehen. Ich gehe, bevor sie die Namen laut vorlesen.“"
+msgstr "“Eu vi a tábua. Vou embora antes que leiam os nomes em voz alta.”"
+
+#: data/story_data.gd
+msgid "Korrags Logbuch, lose Seite"
+msgstr "Diário de Korrag, folha solta"
+
+#: data/story_data.gd
+msgid "„Das Siegel wird gefüttert. Ich habe geschworen, es nie aufzuschreiben. Hier steht es.“"
+msgstr "“O selo é alimentado. Jurei nunca escrever isso. Aqui está.”"
+
+#: data/story_data.gd
+msgid "Chronik des Ordens"
+msgstr "Crônica da Ordem"
+
+#: data/story_data.gd
+msgid "„Jahr 412: Wächterin Imra geht in den Stein. Das Siegel hält wieder.“"
+msgstr "“Ano 412: a Guardiã Imra entra na pedra. O selo volta a aguentar.”"
+
+#: data/story_data.gd
+msgid "„Jahr 980: Wächter Tavin geht in den Stein. Er war sechzehn.“"
+msgstr "“Ano 980: o Guardião Tavin entra na pedra. Ele tinha dezesseis anos.”"
+
+#: data/story_data.gd
+msgid "„Ich könnte das Licht im Stein nehmen und selbst zum Siegel werden. Nur ich. Kein Kind.“"
+msgstr "“Eu poderia tomar a luz da pedra e virar o selo. Só eu. Nenhuma criança.”"
+
+#: data/story_data.gd
+msgid "„Ich habe die Tafel abgewischt. Die Tinte kommt jede Nacht zurück.“"
+msgstr "“Apaguei a tábua. A tinta volta toda noite.”"
+
+#: data/story_data.gd
+msgid "Lihins Erinnerung"
+msgstr "Lembrança de Lihin"
+
+#: data/story_data.gd
+msgid "Ein Himmel ohne Riss. Vier Schüler lachen über etwas, das längst vergessen ist."
+msgstr "Um céu sem Fenda. Quatro alunos riem de algo há muito esquecido."
+
+#: data/story_data.gd
+msgid "„Sie lässt sich nicht töten. Aber sie lässt sich tragen. Dann trage ich sie eben.“"
+msgstr "“Não dá para matá-la. Mas dá para carregá-la. Então eu a carrego.”"
+
+#: data/story_data.gd
+msgid "Vier Schüler bauen vier Steine. Keiner von ihnen weint, bis sie fertig sind."
+msgstr "Quatro alunos constroem quatro pedras. Nenhum chora até terminarem."
+
+#: data/story_data.gd
+msgid "„Flickt das Siegel nicht. Wenn es bricht, lasst mich gehen.“ Niemand hat es aufgeschrieben."
+msgstr "“Não remendem o selo. Se ele se romper, me deixem ir.” Ninguém anotou."
+
+#: data/story_data.gd
+msgid "Tausend Jahre Dunkel. Jede Generation eine neue Stimme im Stein, die Angst hat."
+msgstr "Mil anos de escuridão. A cada geração, uma nova voz na pedra, com medo."
+
+#: data/story_data.gd
+msgid "Ein Name, immer wieder rückwärts geflüstert, bis er klingt wie ein Kaiser."
+msgstr "Um nome sussurrado ao contrário, de novo e de novo, até soar como um imperador."
+
+#: data/story_data.gd
+msgid "Lihin"
+msgstr "Lihin"
+
+#: data/story_data.gd
+msgid "„Ich hatte vergessen, wie Wind sich anfühlt. Er ist lauter, als ich dachte.“"
+msgstr "“Eu tinha esquecido como é sentir o vento. É mais barulhento do que eu pensava.”"
+
+#: data/story_data.gd
+msgid "Vael, am Wachfeuer"
+msgstr "Vael, junto à fogueira"
+
+#: data/story_data.gd
+msgid "„Erste Lektion, neu: Niemand geht allein. Die alte streiche ich.“"
+msgstr "“Primeira lição, nova: ninguém vai sozinho. A antiga eu risco.”"
+
+#: data/story_data.gd
+msgid "Korrag, am Wachfeuer"
+msgstr "Korrag, junto à fogueira"
+
+#: data/story_data.gd
+msgid "„Ein Feuer hüten ist wie Wache schieben. Nur wärmer. Ich beschwere mich nicht.“"
+msgstr "“Cuidar de um fogo é como montar guarda. Só que mais quente. Não reclamo.”"
+
+#: data/story_data.gd
+msgid "Sarukh, am Wachfeuer"
+msgstr "Sarukh, junto à fogueira"
+
+#: data/story_data.gd
+msgid "„Ich wollte das Licht für mich allein. Geteilt brennt es länger. Ärgerlich.“"
+msgstr "“Eu queria a luz só para mim. Dividida, ela dura mais. Que irritante.”"
+
+#: data/story_data.gd
+msgid "Ren, am Wachfeuer"
+msgstr "Ren, junto à fogueira"
+
+#: data/story_data.gd
+msgid "„Die Tafel bleibt leer. Ich sehe jede Nacht nach.“"
+msgstr "“A tábua continua vazia. Eu confiro toda noite.”"
+
+#: data/story_data.gd
+msgid "Stimme aus dem Stein"
+msgstr "Voz da pedra"
+
+#: data/story_data.gd
+msgid "„Danke.“ Dann noch eine. Und noch eine. Tausend Jahre Namen, die endlich gehen dürfen."
+msgstr "“Obrigado.” Depois outra. E mais outra. Mil anos de nomes que enfim podem partir."
+
+#: data/story_data.gd
+msgid "Schülerheft im Waldtempel"
+msgstr "Caderno de aluno, Templo da Floresta"
+
+#: data/story_data.gd
+msgid "„Heute gelernt: Was das Siegel ist, wer es gebaut hat, und was es gekostet hat.“"
+msgstr "“Hoje aprendi: o que é o selo, quem o construiu e quanto custou.”"
+
+#: data/story_data.gd
+msgid "Lihin, im Unterricht"
+msgstr "Lihin, em aula"
+
+#: data/story_data.gd
+msgid "„Die Leere ist nicht böse. Sie ist hungrig. Das ist schlimmer, aber man kann es verstehen.“"
+msgstr "“O Vazio não é mau. Ele tem fome. Isso é pior, mas dá para entender.”"
+
+#: data/story_data.gd
+msgid "Korrags Logbuch, neue Seite"
+msgstr "Diário de Korrag, página nova"
+
+#: data/story_data.gd
+msgid "„Klare Sicht. Mannschaft vollzählig. Alle haben ein Gesicht.“"
+msgstr "“Boa visibilidade. Tripulação completa. Todos têm um rosto.”"
+
+#: data/story_data.gd
+msgid "Wandspruch in Ascheheim"
+msgstr "Frase num muro de Lar das Cinzas"
+
+#: data/story_data.gd
+msgid "„Hier brennt ein Feuer. Lass es nicht ausgehen.“"
+msgstr "“Aqui arde um fogo. Não o deixe apagar.”"
+
+#: data/story_data.gd
+msgid "„Die Sonne wird stärker. Diesmal habe ich es gemessen.“"
+msgstr "“O sol está ficando mais forte. Desta vez eu medi.”"
+
+#: data/story_data.gd
+msgid "„Der Tee steht immer noch im Schrank. Bedient euch.“"
+msgstr "“O chá ainda está no armário. Sirvam-se.”"
+
+#: data/tutorial_data.gd
+msgid "Du hast Skillpunkte!"
+msgstr "Você tem pontos de habilidade!"
+
+#: data/tutorial_data.gd
+msgid "Jedes Level bringt neue. Öffne den Skillbaum und gib sie aus."
+msgstr "Cada nível traz mais. Abra a árvore de habilidades e gaste-os."
+
+#: data/tutorial_data.gd
+msgid "Lerne deinen ersten Skill"
+msgstr "Aprenda sua primeira habilidade"
+
+#: data/tutorial_data.gd
+msgid "Leuchtende Felder kannst du lernen. Unten steht, was sie tun."
+msgstr "Você pode aprender os campos que brilham. Abaixo está o que fazem."
+
+#: data/tutorial_data.gd
+msgid "Gelernt!"
+msgstr "Aprendida!"
+
+#: data/tutorial_data.gd
+msgid "Skills werden auch durch Benutzen besser. Schau in den Reiter „Meisterung“."
+msgstr "As habilidades também melhoram com o uso. Veja a aba “Maestria”."
+
+#: data/tutorial_data.gd
+msgid "So wächst dein Baum"
+msgstr "Assim cresce sua árvore"
+
+#: data/tutorial_data.gd
+msgid "Punkte und Meisterungen öffnen neue Felder. Schließ den Baum und kämpf weiter."
+msgstr "Pontos e maestrias abrem novos campos. Feche a árvore e continue lutando."
+
+#: data/tutorial_data.gd
+msgid "Laufen"
+msgstr "Correr"
+
+#: data/tutorial_data.gd
+msgid "Geh nach rechts, dort warten die ersten Gegner."
+msgstr "Vá para a direita, os primeiros inimigos esperam lá."
+
+#: data/tutorial_data.gd
+msgid "Springen"
+msgstr "Pular"
+
+#: data/tutorial_data.gd
+msgid "In der Luft nochmal drücken: Doppelsprung."
+msgstr "Aperte de novo no ar: salto duplo."
+
+#: data/tutorial_data.gd
+msgid "Ausweichen"
+msgstr "Esquivar"
+
+#: data/tutorial_data.gd
+msgid "Ein Dash rettet dich aus Angriffen, auch in der Luft."
+msgstr "Um dash salva você dos ataques, também no ar."
+
+#: data/tutorial_data.gd
+msgid "Kombo"
+msgstr "Combo"
+
+#: data/tutorial_data.gd
+msgid "Dreimal hintereinander drücken: Der letzte Treffer ist der stärkste."
+msgstr "Aperte três vezes seguidas: o último golpe é o mais forte."
+
+#: data/tutorial_data.gd
+msgid "Neuer Skill: %s"
+msgstr "Nova habilidade: %s"
+
+#: data/tutorial_data.gd
+msgid "Kostet Energie, den blauen Balken. Deine Treffer füllen ihn wieder auf."
+msgstr "Custa energia, a barra azul. Seus golpes a enchem de novo."
+
+#: data/tutorial_data.gd
+msgid "Schwert oder Faust"
+msgstr "Espada ou punho"
+
+#: data/tutorial_data.gd
+msgid "Wechsle den Kampfstil. Was du benutzt, wird mit der Zeit stärker."
+msgstr "Troque o estilo de luta. O que você usa fica mais forte com o tempo."
+
+#: data/tutorial_data.gd
+msgid "Bereit: %s"
+msgstr "Pronto: %s"
+
+#: data/tutorial_data.gd
+msgid "Der gelbe Balken ist voll. Verwandle dich!"
+msgstr "A barra amarela está cheia. Transforme-se!"
+
+#: data/tutorial_data.gd
+msgid "Das war’s schon!"
+msgstr "É só isso!"
+
+#: data/tutorial_data.gd
+msgid "Alle Tasten stehen im Pausenmenü unter „Steuerung“."
+msgstr "Todos os botões estão no menu de pausa, em “Controles”."
+
+#: scripts/core/game_input.gd
+msgid "Leertaste"
+msgstr "Espaço"
+
+#: scripts/core/game_input.gd
+msgid "BAUM"
+msgstr "ÁRVORE"
+
+#: scripts/core/gamepad.gd
+msgid "Stick ←"
+msgstr "Stick ←"
+
+#: scripts/core/gamepad.gd
+msgid "Stick →"
+msgstr "Stick →"
+
+#: scripts/core/gamepad.gd
+msgid "Stick ↑"
+msgstr "Stick ↑"
+
+#: scripts/core/gamepad.gd
+msgid "Stick ↓"
+msgstr "Stick ↓"
+
+#: scripts/core/lang.gd
+msgid "Sprache"
+msgstr "Idioma"
+
+#: scripts/core/net.gd
+msgid "Verbindung fehlgeschlagen (%d)"
+msgstr "Falha na conexão (%d)"
+
+#: scripts/core/net.gd
+msgid "Verbindung getrennt"
+msgstr "Conexão perdida"
+
+#: scripts/core/net.gd
+msgid "Raum nicht gefunden"
+msgstr "Sala não encontrada"
+
+#: scripts/core/net.gd
+msgid "Raum ist schon voll (max. %d)"
+msgstr "A sala já está cheia (máx. %d)"
+
+#: scripts/core/net.gd
+msgid "Neue Spielversion: bitte die Seite neu laden"
+msgstr "Nova versão do jogo: recarregue a página"
+
+#: scripts/core/net.gd
+msgid "Fehler: "
+msgstr "Erro: "
+
+#: scripts/core/net.gd
+msgid "Verbinde mit Koop-Server ..."
+msgstr "Conectando ao servidor co-op ..."
+
+#: scripts/core/net.gd
+msgid "Koop: %d Spieler (Raum %s, %d ms)"
+msgstr "Co-op: %d jogadores (sala %s, %d ms)"
+
+#: scripts/core/net.gd
+msgid "Raum %s: warte auf Mitspieler ..."
+msgstr "Sala %s: esperando jogadores ..."
+
+#: scripts/core/net.gd
+msgid "Koop: "
+msgstr "Co-op: "
+
+#: scripts/core/updater.gd
+msgid "Version: lokaler Build"
+msgstr "Versão: build local"
+
+#: scripts/core/updater.gd
+msgid " · Update verfügbar"
+msgstr " · Atualização disponível"
+
+#: scripts/enemies/boss.gd
+msgid "UNTERBROCHEN!"
+msgstr "INTERROMPIDO!"
+
+#: scripts/enemies/boss_core.gd
+msgid "ENERGIE VOLL"
+msgstr "ENERGIA CHEIA"
+
+#: scripts/enemies/boss_core.gd
+msgid "AUSGEWICHEN"
+msgstr "ESQUIVOU"
+
+#: scripts/enemies/boss_core.gd
+msgid "IM BODEN"
+msgstr "NO CHÃO"
+
+#: scripts/enemies/boss_core.gd
+msgid "KONTER!"
+msgstr "CONTRA-ATAQUE!"
+
+#: scripts/enemies/boss_core.gd
+msgid "PARIERT"
+msgstr "APARADO"
+
+#: scripts/enemies/boss_core.gd
+msgid "GESCHÜTZT"
+msgstr "PROTEGIDO"
+
+#: scripts/enemies/boss_core.gd
+msgid "LIHIN HÄLT FEST!"
+msgstr "LIHIN SEGURA!"
+
+#: scripts/enemies/boss_core.gd
+msgid "TAUSCH!"
+msgstr "TROCA!"
+
+#: scripts/enemies/boss_core.gd
+msgid "BENOMMEN!"
+msgstr "ATORDOADO!"
+
+#: scripts/enemies/boss_core.gd
+msgid "Schattenklon"
+msgstr "Clone das sombras"
+
+#: scripts/enemies/enemy.gd
+msgid "Elite"
+msgstr "Elite"
+
+#: scripts/enemies/enemy.gd
+msgid "LV %d"
+msgstr "NV %d"
+
+#: scripts/enemies/enemy_body.gd
+msgid "VERBLASST"
+msgstr "DESVANECEU"
+
+#: scripts/enemies/enemy_body.gd
+msgid "BLOCK"
+msgstr "BLOQUEIO"
+
+#: scripts/enemies/enemy_body.gd
+msgid "ENERGIE GESTOHLEN"
+msgstr "ENERGIA ROUBADA"
+
+#: scripts/enemies/enemy_body.gd
+msgid "ENERGIE ZURÜCK"
+msgstr "ENERGIA RECUPERADA"
+
+#: scripts/main.gd
+msgid "GAME OVER"
+msgstr "FIM DE JOGO"
+
+#: scripts/main.gd
+msgid "NEUER RUN"
+msgstr "NOVA PARTIDA"
+
+#: scripts/main.gd
+msgid "Evolution aktiviert!"
+msgstr "Evolução ativada!"
+
+#: scripts/main.gd
+msgid "Lauf nach rechts →"
+msgstr "Corra para a direita →"
+
+#: scripts/main.gd
+msgid "Erinnerungssplitter"
+msgstr "Fragmento de lembrança"
+
+#: scripts/main.gd
+msgid "%s  Meisterung %d"
+msgstr "%s  Maestria %d"
+
+#: scripts/main.gd
+msgid "NEUER SKILL"
+msgstr "NOVA HABILIDADE"
+
+#: scripts/main.gd
+msgid "%s ist jetzt im Skillbaum"
+msgstr "%s agora está na árvore de habilidades"
+
+#: scripts/main.gd
+msgid "neue Taste rechts"
+msgstr "novo botão à direita"
+
+#: scripts/main.gd
+msgid "Taste %s"
+msgstr "Tecla %s"
+
+#: scripts/main.gd
+msgid "%s Stufe %d: freigeschaltet, %s"
+msgstr "%s nível %d: liberado, %s"
+
+#: scripts/main.gd
+msgid "Neue Tasten links: ↑ / ↓"
+msgstr "Novos botões à esquerda: ↑ / ↓"
+
+#: scripts/main.gd
+msgid "%s = hoch, %s = runter"
+msgstr "%s = subir, %s = descer"
+
+#: scripts/main.gd
+msgid "%s Stufe %d: %s"
+msgstr "%s nível %d: %s"
+
+#: scripts/main.gd
+msgid "WELLE %d / %d"
+msgstr "ONDA %d / %d"
+
+#: scripts/main.gd
+msgid "GESCHAFFT"
+msgstr "CONCLUÍDA"
+
+#: scripts/main.gd
+msgid "+%d HP  ·  Weiter nach rechts →"
+msgstr "+%d HP  ·  Siga para a direita →"
+
+#: scripts/main.gd
+msgid "NÄCHSTE LEBENSLEISTE"
+msgstr "PRÓXIMA BARRA DE VIDA"
+
+#: scripts/main.gd
+msgid "  ·  Level %d  ·  %d Gegner besiegt"
+msgstr "  ·  Nível %d  ·  %d inimigos derrotados"
+
+#: scripts/main.gd
+msgid "STAGE %d GESCHAFFT!"
+msgstr "FASE %d CONCLUÍDA!"
+
+#: scripts/main.gd
+msgid "  ·  Der Gastgeber startet die nächste Stage"
+msgstr "  ·  O anfitrião inicia a próxima fase"
+
+#: scripts/main.gd
+msgid "Nächste Stage"
+msgstr "Próxima fase"
+
+#: scripts/main.gd
+msgid "Zur Vollversion"
+msgstr "Ver a versão completa"
+
+#: scripts/main.gd
+msgid "Weiterspielen"
+msgstr "Continuar jogando"
+
+#: scripts/main.gd
+msgid "DEMO GESCHAFFT!"
+msgstr "DEMO CONCLUÍDA!"
+
+#: scripts/main.gd
+msgid "Die Vollversion: 25 Bosse, vier Verwandlungen und Koop. Dein Fortschritt kommt mit."
+msgstr "A versão completa: 25 chefes, quatro transformações e co-op. Seu progresso vai junto."
+
+#: scripts/main.gd
+msgid "Ab Stage %d"
+msgstr "Da fase %d"
+
+#: scripts/main.gd
+msgid "Neuer Run"
+msgstr "Nova partida"
+
+#: scripts/main.gd
+msgid "Stage %d erreicht  ·  Level %d und Skillbaum bleiben  ·  Start: %s"
+msgstr "Fase %d alcançada  ·  Nível %d e árvore são mantidos  ·  Início: %s"
+
+#: scripts/main.gd
+msgid "Zurück, sobald die Welle geschafft ist"
+msgstr "Você volta quando a onda for vencida"
+
+#: scripts/main.gd
+msgid "ALLE K.O."
+msgstr "TODOS CAÍRAM"
+
+#: scripts/main.gd
+msgid "Die Stage startet neu"
+msgstr "A fase recomeça"
+
+#: scripts/main.gd
+msgid "ZURÜCK!"
+msgstr "DE VOLTA!"
+
+#: scripts/main.gd
+msgid "Skillbaum: Taste %s"
+msgstr "Árvore de habilidades: %s"
+
+#: scripts/main.gd
+msgid "LEVEL %d"
+msgstr "NÍVEL %d"
+
+#: scripts/main.gd
+msgid "Meisterschaft +%d  ·  mehr Schaden und HP"
+msgstr "Prestígio +%d  ·  mais dano e HP"
+
+#: scripts/main.gd
+msgid "+%d Skillpunkte  ·  %s"
+msgstr "+%d pontos de habilidade  ·  %s"
+
+#: scripts/main.gd
+msgid "LEVEL UP!"
+msgstr "SUBIU DE NÍVEL!"
+
+#: scripts/net/coop.gd
+msgid "MITSPIELER DA"
+msgstr "JOGADOR ENTROU"
+
+#: scripts/net/coop.gd
+msgid "Koop läuft  ·  Raum %s"
+msgstr "Co-op ativo  ·  Sala %s"
+
+#: scripts/net/coop.gd
+msgid "ALLE MITSPIELER WEG"
+msgstr "TODOS OS JOGADORES SAÍRAM"
+
+#: scripts/net/coop.gd
+msgid "Du spielst allein weiter"
+msgstr "Você continua jogando sozinho"
+
+#: scripts/net/coop.gd
+msgid "NEUER GASTGEBER"
+msgstr "NOVO ANFITRIÃO"
+
+#: scripts/net/coop.gd
+msgid "SPIELER %d IST WEG"
+msgstr "O JOGADOR %d SAIU"
+
+#: scripts/player/player.gd
+msgid "Spieler %d  %s"
+msgstr "Jogador %d  %s"
+
+#: scripts/player/player_body.gd
+msgid "Ausgewichen!"
+msgstr "Esquivou!"
+
+#: scripts/player/player_body.gd
+msgid "Abgestürzt"
+msgstr "Caiu"
+
+#: scripts/player/player_body.gd
+msgid "TREFFER"
+msgstr "ACERTO"
+
+#: scripts/player/player_body.gd
+msgid " WIRKT!"
+msgstr " É EFICAZ!"
+
+#: scripts/player/player_body.gd
+msgid ": RESISTENT"
+msgstr ": RESISTENTE"
+
+#: scripts/player/player_body.gd
+msgid "BLOCK GEBROCHEN"
+msgstr "BLOQUEIO QUEBRADO"
+
+#: scripts/player/skills.gd
+msgid "Alle Klone sind da"
+msgstr "Todos os clones já estão aqui"
+
+#: scripts/player/skills.gd
+msgid "Keine Fusion auf %s"
+msgstr "Nenhuma fusão em %s"
+
+#: scripts/player/skills.gd
+msgid "ZU STARK"
+msgstr "FORTE DEMAIS"
+
+#: scripts/player/skills.gd
+msgid "AUSGESCHALTET"
+msgstr "ELIMINADO"
+
+#: scripts/player/skills.gd
+msgid "BETÄUBT"
+msgstr "ATORDOADO"
+
+#: scripts/player/skills.gd
+msgid "Ab %s %d"
+msgstr "Requer %s %d"
+
+#: scripts/player/skills.gd
+msgid "Noch nicht gelernt"
+msgstr "Ainda não aprendida"
+
+#: scripts/player/skills_base.gd
+msgid "Reine Energie!"
+msgstr "Energia pura!"
+
+#: scripts/player/skills_base.gd
+msgid "Keine Energie!"
+msgstr "Sem energia!"
+
+#: scripts/player/skills_evolution.gd
+msgid "Höchste Stufe"
+msgstr "Estágio máximo"
+
+#: scripts/player/skills_evolution.gd
+msgid "%s ab Meisterung %d"
+msgstr "%s a partir da maestria %d"
+
+#: scripts/player/skills_evolution.gd
+msgid "Noch keine Evolution"
+msgstr "Nenhuma evolução ainda"
+
+#: scripts/player/skills_evolution.gd
+msgid "Overdrive nicht voll"
+msgstr "O Overdrive não está cheio"
+
+#: scripts/player/skills_evolution.gd
+msgid "Verwandlung beendet"
+msgstr "Transformação encerrada"
+
+#: scripts/player/skills_evolution.gd
+msgid "GNADENSTOSS"
+msgstr "MISERICÓRDIA"
+
+#: scripts/player/skills_kamehameha.gd
+msgid "Aufladen unterbrochen!"
+msgstr "Carga interrompida!"
+
+#: scripts/ui/hud.gd
+msgid "ENERGY"
+msgstr "ENERGIA"
+
+#: scripts/ui/hud.gd
+msgid "OVERDRIVE"
+msgstr "OVERDRIVE"
+
+#: scripts/ui/hud.gd
+msgid "  [%s] BEREIT!"
+msgstr "  [%s] PRONTO!"
+
+#: scripts/ui/hud.gd
+msgid "  (%s halten = beenden)"
+msgstr "  (segure %s = encerrar)"
+
+#: scripts/ui/hud.gd
+msgid "%s (Meisterung %d)"
+msgstr "%s (Maestria %d)"
+
+#: scripts/ui/hud.gd
+msgid "+%d Skillpunkte"
+msgstr "+%d pontos de habilidade"
+
+#: scripts/ui/hud.gd
+msgid "+%d Skillpunkt"
+msgstr "+%d ponto de habilidade"
+
+#: scripts/ui/hud.gd
+msgid "Meisterschaft %d"
+msgstr "Prestígio %d"
+
+#: scripts/ui/hud.gd
+msgid "STAGE %d  ·  %s"
+msgstr "FASE %d  ·  %s"
+
+#: scripts/ui/hud.gd
+msgid "! WARNING !"
+msgstr "! PERIGO !"
+
+#: scripts/ui/hud.gd
+msgid "Ein mächtiger Gegner nähert sich"
+msgstr "Um inimigo poderoso se aproxima"
+
+#: scripts/ui/hud.gd
+msgid "Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skillbaum  %s: Pause, alle Tasten unter Steuerung"
+msgstr "Stick: Correr  %s: Pular  %s: Dash  %s: Combo  %s: Evolução  %s: Árvore  %s: Pausa, todos os botões em Controles"
+
+#: scripts/ui/hud.gd
+msgid "Bitte Handy quer halten"
+msgstr "Segure o celular na horizontal"
+
+#: scripts/ui/menu_layer.gd
+msgid "WARDENS OF AUREM"
+msgstr "WARDENS OF AUREM"
+
+#: scripts/ui/menu_layer.gd
+msgid "DEMO"
+msgstr "DEMO"
+
+#: scripts/ui/menu_layer.gd
+msgid "Run %d  ·  Level %d  ·  Rekord: Stage %d"
+msgstr "Partida %d  ·  Nível %d  ·  Recorde: Fase %d"
+
+#: scripts/ui/menu_layer.gd
+msgid "Tippen zum Starten (Vollbild)"
+msgstr "Toque para começar (tela cheia)"
+
+#: scripts/ui/menu_layer.gd
+msgid "%s zum Starten"
+msgstr "%s para começar"
+
+#: scripts/ui/menu_layer.gd
+msgid "Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U"
+msgstr "Esquerda: correr  ·  Direita: ATQ, PULO, DASH, habilidades, U"
+
+#: scripts/ui/menu_layer.gd
+msgid "BAUM oben rechts = Skillbaum  ·  II = Pause"
+msgstr "ÁRVORE no alto à direita = habilidades  ·  II = pausa"
+
+#: scripts/ui/menu_layer.gd
+msgid "Laufen Stick  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
+msgstr "Correr Stick  ·  Pular %s  ·  Dash %s  ·  Combo %s"
+
+#: scripts/ui/menu_layer.gd
+msgid "Evolution %s  ·  Skillbaum %s  ·  Pause %s  ·  alle Tasten: Pause, dann Steuerung"
+msgstr "Evolução %s  ·  Árvore %s  ·  Pausa %s  ·  todos os botões: Pausa e depois Controles"
+
+#: scripts/ui/menu_layer.gd
+msgid "Mit Freunden spielen"
+msgstr "Jogar com amigos"
+
+#: scripts/ui/menu_layer.gd
+msgid "PAUSE"
+msgstr "PAUSA"
+
+#: scripts/ui/menu_layer.gd
+msgid "Stage %d  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d"
+msgstr "Fase %d  ·  Nível %d  ·  Partida %d  ·  Recorde: Fase %d"
+
+#: scripts/ui/menu_layer.gd
+msgid "%d Punkte"
+msgstr "%d pontos"
+
+#: scripts/ui/menu_layer.gd
+msgid "Noch nichts gelernt"
+msgstr "Nada aprendido ainda"
+
+#: scripts/ui/menu_layer.gd
+msgid "Skillbaum"
+msgstr "Habilidades"
+
+#: scripts/ui/menu_layer.gd
+msgid "Weiter"
+msgstr "Continuar"
+
+#: scripts/ui/menu_layer.gd
+msgid "Ton: aus"
+msgstr "Som: não"
+
+#: scripts/ui/menu_layer.gd
+msgid "Ton: an"
+msgstr "Som: sim"
+
+#: scripts/ui/menu_layer.gd
+msgid "Koop"
+msgstr "Co-op"
+
+#: scripts/ui/menu_layer.gd
+msgid "Steuerung"
+msgstr "Controles"
+
+#: scripts/ui/menu_layer.gd
+msgid "Wirklich alles löschen?"
+msgstr "Apagar tudo mesmo?"
+
+#: scripts/ui/menu_layer.gd
+msgid "Fortschritt löschen"
+msgstr "Apagar progresso"
+
+#: scripts/ui/menu_layer.gd
+msgid "Stick"
+msgstr "Stick"
+
+#: scripts/ui/menu_layer.gd
+msgid "Stick ↑↓"
+msgstr "Stick ↑↓"
+
+#: scripts/ui/menu_layer.gd
+msgid "Links und rechts"
+msgstr "Esquerda e direita"
+
+#: scripts/ui/menu_layer.gd
+msgid "JUMP"
+msgstr "PULO"
+
+#: scripts/ui/menu_layer.gd
+msgid "Länger drücken = höher, in der Luft nochmal"
+msgstr "Segure = mais alto, de novo no ar"
+
+#: scripts/ui/menu_layer.gd
+msgid "Herunterfallen"
+msgstr "Descer"
+
+#: scripts/ui/menu_layer.gd
+msgid "Auf einer Plattform drücken"
+msgstr "Aperte sobre uma plataforma"
+
+#: scripts/ui/menu_layer.gd
+msgid "Hoch und runter, Landen beendet den Flug"
+msgstr "Subir e descer, pousar encerra o voo"
+
+#: scripts/ui/menu_layer.gd
+msgid "DASH"
+msgstr "DASH"
+
+#: scripts/ui/menu_layer.gd
+msgid "Dash"
+msgstr "Dash"
+
+#: scripts/ui/menu_layer.gd
+msgid "Schnell ausweichen, auch in der Luft"
+msgstr "Esquiva rápida, também no ar"
+
+#: scripts/ui/menu_layer.gd
+msgid "ATK"
+msgstr "ATQ"
+
+#: scripts/ui/menu_layer.gd
+msgid "Mehrmals drücken für die 3er-Kombo"
+msgstr "Aperte várias vezes para o combo de 3 golpes"
+
+#: scripts/ui/menu_layer.gd
+msgid "STIL"
+msgstr "ESTILO"
+
+#: scripts/ui/menu_layer.gd
+msgid "Stil wechseln"
+msgstr "Trocar estilo"
+
+#: scripts/ui/menu_layer.gd
+msgid "Riss, der durch alle Gegner geht"
+msgstr "Fenda que atravessa todos os inimigos"
+
+#: scripts/ui/menu_layer.gd
+msgid "Antippen = Lichtpfeil, halten = aufladen"
+msgstr "Tocar = flecha de luz, segurar = carregar"
+
+#: scripts/ui/menu_layer.gd
+msgid "Kugel schiebt Gegner vor sich her"
+msgstr "A esfera empurra os inimigos"
+
+#: scripts/ui/menu_layer.gd
+msgid "Klone kämpfen mit"
+msgstr "Os clones lutam com você"
+
+#: scripts/ui/menu_layer.gd
+msgid "Schaltet Schwache aus, betäubt Ebenbürtige"
+msgstr "Elimina os fracos, atordoa os iguais"
+
+#: scripts/ui/menu_layer.gd
+msgid "Fusionskern"
+msgstr "Núcleo de fusão"
+
+#: scripts/ui/menu_layer.gd
+msgid "Zielen"
+msgstr "Mirar"
+
+#: scripts/ui/menu_layer.gd
+msgid "Zum Skill halten, Daumen seitlich = schräg"
+msgstr "Segure com uma habilidade, polegar ao lado = diagonal"
+
+#: scripts/ui/menu_layer.gd
+msgid "Zum Skill halten, auch schräg"
+msgstr "Segure com uma habilidade, também na diagonal"
+
+#: scripts/ui/menu_layer.gd
+msgid "AUF"
+msgstr "SUMIR"
+
+#: scripts/ui/menu_layer.gd
+msgid "Klone auflösen"
+msgstr "Dispensar clones"
+
+#: scripts/ui/menu_layer.gd
+msgid "Alle Klone verschwinden"
+msgstr "Todos os clones desaparecem"
+
+#: scripts/ui/menu_layer.gd
+msgid "Verwandeln, wenn der Balken voll ist"
+msgstr "Transforme-se quando a barra estiver cheia"
+
+#: scripts/ui/menu_layer.gd
+msgid "Verwandeln, im Modus halten = abschalten"
+msgstr "Transformar, segurar transformado = encerrar"
+
+#: scripts/ui/menu_layer.gd
+msgid "Halten = Stufe wählen, im Modus: abschalten"
+msgstr "Segurar = escolher estágio, transformado: encerrar"
+
+#: scripts/ui/menu_layer.gd
+msgid "Evolution"
+msgstr "Evolução"
+
+#: scripts/ui/menu_layer.gd
+msgid "Punkte ausgeben"
+msgstr "Gastar pontos"
+
+#: scripts/ui/menu_layer.gd
+msgid "Pause"
+msgstr "Pausa"
+
+#: scripts/ui/menu_layer.gd
+msgid "Menü öffnen"
+msgstr "Abrir o menu"
+
+#: scripts/ui/menu_layer.gd
+msgid "Ton"
+msgstr "Som"
+
+#: scripts/ui/menu_layer.gd
+msgid "An und aus"
+msgstr "Ligar e desligar"
+
+#: scripts/ui/menu_layer.gd
+msgid "Sofort, ab dem letzten Checkpoint"
+msgstr "Na hora, do último ponto de controle"
+
+#: scripts/ui/menu_layer.gd
+msgid "STEUERUNG"
+msgstr "CONTROLES"
+
+#: scripts/ui/menu_layer.gd
+msgid "Neue Fähigkeiten stehen hier, sobald du sie kannst."
+msgstr "Novas capacidades aparecem aqui assim que você as tiver."
+
+#: scripts/ui/menu_layer.gd
+msgid "Zurück"
+msgstr "Voltar"
+
+#: scripts/ui/menu_layer.gd
+msgid "Tutorial überspringen"
+msgstr "Pular tutorial"
+
+#: scripts/ui/menu_layer.gd
+msgid "Tutorial wiederholen"
+msgstr "Repetir tutorial"
+
+#: scripts/ui/menu_layer.gd
+msgid "KOOP  ·  BIS %d SPIELER"
+msgstr "CO-OP  ·  ATÉ %d JOGADORES"
+
+#: scripts/ui/menu_layer.gd
+msgid "Schick deinen Freunden diesen Link (Spieler %d von max. %d):"
+msgstr "Envie este link aos seus amigos (jogador %d de no máx. %d):"
+
+#: scripts/ui/menu_layer.gd
+msgid "Link kopiert / geteilt"
+msgstr "Link copiado / compartilhado"
+
+#: scripts/ui/menu_layer.gd
+msgid "Jeder behält seinen eigenen Fortschritt. Wer fällt, steht nach der Welle wieder auf. Alle K.O. = Stage neu."
+msgstr "Cada um mantém seu progresso. Quem cai se levanta após a onda. Todos caíram = a fase recomeça."
+
+#: scripts/ui/menu_layer.gd
+msgid "Spiel starten"
+msgstr "Começar"
+
+#: scripts/ui/menu_layer.gd
+msgid "Weiter spielen"
+msgstr "Continuar jogando"
+
+#: scripts/ui/menu_layer.gd
+msgid "Link teilen"
+msgstr "Compartilhar link"
+
+#: scripts/ui/menu_layer.gd
+msgid "Koop verlassen"
+msgstr "Sair do co-op"
+
+#: scripts/ui/menu_layer.gd
+msgid "Link einfügen"
+msgstr "Colar link"
+
+#: scripts/ui/menu_layer.gd
+msgid "Nochmal"
+msgstr "Tentar de novo"
+
+#: scripts/ui/menu_layer.gd
+msgid "Kein Einladungslink in der Zwischenablage. Link kopieren, dann nochmal."
+msgstr "Não há link de convite na área de transferência. Copie o link e tente de novo."
+
+#: scripts/ui/menu_layer.gd
+msgid "Das ist dein eigener Raum."
+msgstr "Essa é a sua própria sala."
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Baum"
+msgstr "Árvore"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Meisterung"
+msgstr "Maestria"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Fusion"
+msgstr "Fusão"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Punkte: %d  ·  Lv %d"
+msgstr "Pontos: %d  ·  Nv %d"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid " (Höchstlevel der Demo)"
+msgstr " (nível máx. da demo)"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "  ·  Meisterschaft %d"
+msgstr "  ·  Prestígio %d"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "  ·  %s / %s: Reiter"
+msgstr "  ·  %s / %s: abas"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "+%d verborgen"
+msgstr "+%d ocultas"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid " aktiv"
+msgstr " ativa"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Mod"
+msgstr "Mod"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "im Mahlstrom"
+msgstr "no Turbilhão"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Element"
+msgstr "Elemento"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "2 Bäume"
+msgstr "2 árvores"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "ab %d Pkt."
+msgstr "de %d pts."
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Taste %s: %s"
+msgstr "Tecla %s: %s"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "  ·  pro Rang"
+msgstr "  ·  por grau"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Maximal"
+msgstr "No máximo"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Braucht %d Punkte in %s und %d in %s"
+msgstr "Requer %d pontos em %s e %d em %s"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Braucht %d Punkte im Baum %s (jetzt %d)"
+msgstr "Requer %d pontos na árvore %s (agora %d)"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Braucht Meisterung: "
+msgstr "Requer maestria: "
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Keine Skillpunkte: Gegner besiegen und leveln"
+msgstr "Sem pontos de habilidade: derrote inimigos e suba de nível"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Lernen (1 Punkt)"
+msgstr "Aprender (1 ponto)"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Gemeistert"
+msgstr "Dominada"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Auf U aktiv"
+msgstr "Ativa em U"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Für U wählen"
+msgstr "Escolher para U"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Herausnehmen"
+msgstr "Retirar"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "In den Mahlstrom"
+msgstr "Pôr no Turbilhão"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "%s-Baum  ·  %d Punkte  ·  Elemente im Mahlstrom: %s"
+msgstr "Árvore %s  ·  %d pontos  ·  Elementos no Turbilhão: %s"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "keins"
+msgstr "nenhum"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "+%d %% Schaden  ·  %s"
+msgstr "+%d%% de dano  ·  %s"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Meisterung wächst durch Benutzen. Bis Stufe 100 gibt es immer wieder Neues, danach geht es endlos weiter. Auswählen zeigt alles Freigeschaltete."
+msgstr "A maestria cresce com o uso. Até o nível 100 sempre há algo novo; depois segue sem fim. Selecione uma para ver o que foi liberado."
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "  (aktiver Stil)"
+msgstr "  (estilo ativo)"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Stufe %d"
+msgstr "Nível %d"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Höchste Stufe der Demo. In der Vollversion geht es weiter"
+msgstr "Nível máximo da demo. Continua na versão completa"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Nächstes: Stufe %d, %s"
+msgstr "Próximo: nível %d, %s"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Alles freigeschaltet, wird endlos stärker"
+msgstr "Tudo liberado, continua crescendo sem fim"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "%s  ·  Stufe %d"
+msgstr "%s  ·  Nível %d"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Fusionskern  (Tasten %s / %s)"
+msgstr "Núcleo de fusão  (teclas %s / %s)"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Wähle 2 bis 5 Skills: ein neuer Angriff, jeder Teil bringt einen Effekt. Mehr Teile = teurer, aber stärker."
+msgstr "Escolha de 2 a 5 habilidades: um novo ataque, cada parte traz um efeito. Mais partes = mais caro, porém mais forte."
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "%d Teile:  Schaden %d (x%.1f)  ·  %d Energie  ·  Preis %d Punkte"
+msgstr "%d partes:  dano %d (x%.1f)  ·  %d de energia  ·  preço %d pontos"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Lerne mindestens zwei aktive Skills."
+msgstr "Aprenda pelo menos duas habilidades ativas."
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Mindestens zwei Skills wählen"
+msgstr "Escolha pelo menos duas habilidades"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "%s verschmelzen  (%d Punkte)"
+msgstr "Fundir %s  (%d pontos)"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Diese Fusion hast du schon"
+msgstr "Você já tem esta fusão"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Beide Plätze belegt: erst eine auflösen"
+msgstr "Os dois espaços estão ocupados: desfaça uma antes"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Braucht %d Punkte (du hast %d)"
+msgstr "Requer %d pontos (você tem %d)"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Auflösen (+%d)"
+msgstr "Desfazer (+%d)"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "[%s]  frei"
+msgstr "[%s]  livre"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Nächster Bonus mit %d Teilen: %s"
+msgstr "Próximo bônus com %d partes: %s"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "U-Fusion"
+msgstr "Fusão U"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Zwei oder mehr Evolutionen gleichzeitig, mit allen Effekten. Preis: %d Punkte je weitere Evolution."
+msgstr "Duas ou mais evoluções ao mesmo tempo, com todos os efeitos. Preço: %d pontos por evolução adicional."
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Lerne mindestens zwei Evolutionen (Stufe 4)."
+msgstr "Aprenda pelo menos duas evoluções (grau 4)."
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Mindestens zwei Evolutionen wählen"
+msgstr "Escolha pelo menos duas evoluções"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "%s verschmelzen (%d P.)"
+msgstr "Fundir %s (%d pts.)"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Diese U-Fusion hast du schon"
+msgstr "Você já tem esta fusão U"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Auf U liegt:"
+msgstr "Em U:"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "noch keine Evolution"
+msgstr "nenhuma evolução ainda"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "SONNE"
+msgstr "SOL"
+
+#: scripts/ui/touch_controls.gd
+msgid "%d Klone"
+msgstr "%d clones"
+
+#: scripts/ui/touch_controls.gd
+msgid "Faust"
+msgstr "Punho"
+
+#: scripts/world/rift_wind.gd
+msgid "RISSWIND"
+msgstr "VENTO DA FENDA"
+
+#: scripts/world/rift_wind.gd
+msgid "Der Wind dreht. Sprünge tragen weiter oder kürzer."
+msgstr "O vento muda. Os saltos vão mais longe ou mais perto."
+
+#: scripts/world/sky_shard.gd
+msgid "Leerenkristall"
+msgstr "Cristal do Vazio"
+
+#: scripts/world/tide.gd
+msgid "Hinauf auf die Decks!"
+msgstr "Para cima, aos conveses!"
+
+#: scripts/world/watchfire.gd
+msgid "Wachfeuer entzündet"
+msgstr "Fogueira acesa"
+
+msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skillbaum"
+msgstr "%s/%s: Correr  %s: Pular  %s: Dash  %s: Combo  %s: Espada/Punho  %s %s %s %s %s %s %s: Habilidades  %s: Dispensar clones  %s: Evolução  %s: Árvore"
+
+msgid "%s / %s / Klick zum Starten"
+msgstr "%s / %s / clique para começar"
+
+msgid "Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
+msgstr "Correr %s/%s  ·  Pular %s  ·  Dash %s  ·  Combo %s"
+
+msgid "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skillbaum %s  ·  Pause Esc"
+msgstr "Habilidades %s %s %s %s %s  ·  Evolução %s  ·  Árvore %s  ·  Pausa Esc"
+
+msgid "Optionen"
+msgstr "Opções"
+
+msgid "OPTIONEN"
+msgstr "OPÇÕES"
+
+msgid "Zum Skill halten, mit %s / %s schräg"
+msgstr "Segure com uma habilidade, com %s / %s na diagonal"
+
+msgid "Knöpfe ändern"
+msgstr "Mudar botões"
+
+msgid "Tasten ändern"
+msgstr "Mudar teclas"
+
+msgid "Nach links"
+msgstr "Esquerda"
+
+msgid "Nach rechts"
+msgstr "Direita"
+
+msgid "Nach oben / zielen"
+msgstr "Cima / mirar"
+
+msgid "Nach unten / fallen"
+msgstr "Baixo / descer"
+
+msgid "Fusion 1"
+msgstr "Fusão 1"
+
+msgid "Fusion 2"
+msgstr "Fusão 2"
+
+msgid "Ton an / aus"
+msgstr "Som liga / desliga"
+
+msgid "Allgemein"
+msgstr "Geral"
+
+msgid "Knöpfe"
+msgstr "Botões"
+
+msgid "Tasten"
+msgstr "Teclas"
+
+msgid "Barrierefreiheit"
+msgstr "Acessibilidade"
+
+msgid "Aus"
+msgstr "Não"
+
+msgid "An"
+msgstr "Sim"
+
+msgid "Vollbild"
+msgstr "Tela cheia"
+
+msgid "Auch mit F11 oder Alt + Enter"
+msgstr "Também com F11 ou Alt + Enter"
+
+msgid "Browser: Esc beendet das Vollbild"
+msgstr "Navegador: Esc sai da tela cheia"
+
+msgid "Automatisch"
+msgstr "Automática"
+
+msgid "Auflösung"
+msgstr "Resolução"
+
+msgid "Niedriger = schneller auf schwachen PCs"
+msgstr "Menor = mais rápido em PCs fracos"
+
+msgid "Größe des Fensters"
+msgstr "Tamanho da janela"
+
+msgid "VSync"
+msgstr "VSync"
+
+msgid "Verhindert Risse im Bild"
+msgstr "Evita cortes na imagem"
+
+msgid "Gesamt"
+msgstr "Geral"
+
+msgid "Lautstärke von allem"
+msgstr "Volume de tudo"
+
+msgid "Musik"
+msgstr "Música"
+
+msgid "Effekte"
+msgstr "Efeitos"
+
+msgid "Schläge, Skills, Menüs"
+msgstr "Golpes, habilidades, menus"
+
+msgid "Stumm"
+msgstr "Mudo"
+
+msgid "Alles aus"
+msgstr "Tudo desligado"
+
+msgid "Größe"
+msgstr "Tamanho"
+
+msgid "Wie groß die Knöpfe sind"
+msgstr "Tamanho dos botões"
+
+msgid "Klein"
+msgstr "Pequeno"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Groß"
+msgstr "Grande"
+
+msgid "Sehr groß"
+msgstr "Muito grande"
+
+msgid "Sichtbarkeit"
+msgstr "Visibilidade"
+
+msgid "Wie deutlich die Knöpfe zu sehen sind"
+msgstr "O quanto os botões aparecem"
+
+msgid "Seiten tauschen"
+msgstr "Trocar lados"
+
+msgid "Laufen rechts, angreifen links"
+msgstr "Correr à direita, atacar à esquerda"
+
+msgid "Farbenblind-Modus"
+msgstr "Modo para daltônicos"
+
+msgid "Verschiebt Farben, die schwer zu unterscheiden sind"
+msgstr "Muda cores difíceis de distinguir"
+
+msgid "Rotschwäche"
+msgstr "Vermelho fraco"
+
+msgid "Grünschwäche"
+msgstr "Verde fraco"
+
+msgid "Blauschwäche"
+msgstr "Azul fraco"
+
+msgid "Schriftgröße"
+msgstr "Tamanho do texto"
+
+msgid "Texte, Menüs und Anzeigen"
+msgstr "Textos, menus e barras"
+
+msgid "Bildschirm-Wackeln"
+msgstr "Tremor da tela"
+
+msgid "Bei harten Treffern und Explosionen"
+msgstr "Em golpes fortes e explosões"
+
+msgid "Wenig"
+msgstr "Pouco"
+
+msgid "Weniger Blitzen"
+msgstr "Menos flashes"
+
+msgid "Kein Aufblitzen und Flackern bei Treffern"
+msgstr "Sem flashes nem piscar nos golpes"
+
+msgid "Dunkler Hintergrund"
+msgstr "Fundo escuro"
+
+msgid "Figuren und Schüsse heben sich besser ab"
+msgstr "Personagens e tiros se destacam mais"
+
+msgid "Kombo durch Halten"
+msgstr "Combo ao segurar"
+
+msgid "Angriff halten statt immer wieder drücken"
+msgstr "Segure o ataque em vez de apertar"
+
+msgid "Texte länger zeigen"
+msgstr "Textos por mais tempo"
+
+msgid "Story und Hinweise bleiben fast doppelt so lang"
+msgstr "História e avisos duram quase o dobro"
+
+msgid "Vibration"
+msgstr "Vibração"
+
+msgid "Handy und Controller"
+msgstr "Celular e controle"
+
+msgid "Noch unbekannt"
+msgstr "Ainda desconhecido"
+
+msgid "Skill %s"
+msgstr "Habilidade %s"
+
+msgid "Standard wiederhergestellt"
+msgstr "Padrão restaurado"
+
+msgid "Diese Taste geht nicht, nimm eine andere"
+msgstr "Esta tecla não serve, escolha outra"
+
+msgid "%s liegt jetzt auf %s"
+msgstr "%s agora está em %s"
+
+msgid ", %s auf %s"
+msgstr ", %s em %s"
+
+msgid "Knopf wählen und den neuen drücken. %s und %s bleiben fest."
+msgstr "Escolha um e aperte o novo botão. %s e %s não mudam."
+
+msgid "Taste anklicken und die neue drücken. Esc bleibt Pause."
+msgstr "Clique e aperte a nova tecla. Esc continua sendo pausa."
+
+msgid "Standard"
+msgstr "Padrão"
+
+msgid "Drück den neuen Knopf"
+msgstr "Aperte o novo botão"
+
+msgid "Drück die neue Taste"
+msgstr "Aperte a nova tecla"
+
+msgid "%s = abbrechen"
+msgstr "%s = cancelar"

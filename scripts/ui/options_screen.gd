@@ -4,7 +4,7 @@ extends RefCounted
 ## core/settings.gd; keys in core/game_input.gd, controller buttons in
 ## core/gamepad.gd.
 ##
-## New setting: add a row in _rows(). Every row is a list of values to step
+## New setting: add a row in _rows(), its texts to locale/*.po. Every row is a list of values to step
 ## through, so mouse, touch, keyboard and controller all work by themselves.
 
 const PERCENT := [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
@@ -66,8 +66,7 @@ func process(delta: float) -> void:
 
 func _tabs() -> Array:
 	var out := []
-	if Settings.can_fullscreen():
-		out.append(["video", "Bild"])
+	out.append(["general", "Allgemein"])
 	out.append(["sound", "Ton"])
 	out.append(["keys", "Knöpfe" if Gamepad.active or GameInput.touch_ui() else "Tasten"])
 	out.append(["access", "Barrierefreiheit"])
@@ -79,8 +78,10 @@ func _rows() -> Array:
 	var on_off := [[false, true], ["Aus", "An"]]
 	var rows := []
 	match tab:
-		"video":
-			rows.append(["fullscreen", "Vollbild", "Auch mit F11 oder Alt + Enter" if Settings.has_window() else "Browser: Esc beendet das Vollbild"] + on_off)
+		"general":
+			rows.append(["language", "Sprache", "", Lang.NAMES.keys(), Lang.NAMES.values()])
+			if Settings.can_fullscreen():
+				rows.append(["fullscreen", "Vollbild", "Auch mit F11 oder Alt + Enter" if Settings.has_window() else "Browser: Esc beendet das Vollbild"] + on_off)
 			if Settings.has_window():
 				var full := Settings.is_fullscreen()
 				var heights := _heights(full)
@@ -124,7 +125,12 @@ func _heights(full: bool) -> Array:
 
 
 func _value(key: String) -> Variant:
-	return Settings.is_fullscreen() if key == "fullscreen" else Settings.get(key)
+	match key:
+		"fullscreen":
+			return Settings.is_fullscreen()
+		"language":
+			return Lang.current()
+	return Settings.get(key)
 
 
 func _index(row: Array) -> int:
@@ -150,7 +156,10 @@ func _step(key: String, by: int, wrap := false) -> void:
 func _set_to(row: Array, i: int) -> void:
 	if i == _index(row):
 		return
-	Settings.change(row[0], row[3][i])
+	if row[0] == "language":
+		Lang.choose(row[3][i])
+	else:
+		Settings.change(row[0], row[3][i])
 	Sfx.play("orb", 1.4)
 	if row[0] == "vibration" and Settings.vibration:
 		GameInput.vibrate(60)
@@ -175,7 +184,7 @@ func _action_name(action: String) -> String:
 	for b: Array in SkillData.SKILL_BUTTONS:
 		if b[0] == action and GameState.has_skill(b[1]):
 			return SkillData.SKILLS[b[1]].name
-	return "Skill " + action.trim_prefix("skill_")
+	return Lang.t("Skill %s") % action.trim_prefix("skill_")
 
 
 func _reset() -> void:
@@ -186,7 +195,7 @@ func _reset() -> void:
 			GameInput.reset_keys()
 		Settings.save()
 	else:
-		Settings.reset(_rows().map(func(r: Array) -> String: return r[0]))
+		Settings.reset(_rows().map(func(r: Array) -> String: return r[0]).filter(func(key: String) -> bool: return key != "language"))
 	_note = "Standard wiederhergestellt"
 
 
@@ -240,9 +249,9 @@ func _bound(action: String, other: String, new_name: String, old_name: String) -
 	stop_capture()
 	Settings.save()
 	Sfx.play("pick", 1.2)
-	_note = "%s liegt jetzt auf %s" % [_action_name(action), new_name]
+	_note = Lang.t("%s liegt jetzt auf %s") % [Lang.t(_action_name(action)), new_name]
 	if other != action:
-		_note += ", %s auf %s" % [_action_name(other), old_name]
+		_note += Lang.t(", %s auf %s") % [Lang.t(_action_name(other)), old_name]
 
 
 # ---------------------------------------------------------------------------
@@ -394,7 +403,7 @@ func draw(canvas: Control, vp: Vector2) -> void:
 		_draw_keys(canvas, area)
 	var note := _note
 	if note == "" and not _key_actions().is_empty():
-		note = "Knopf wählen und den neuen drücken. %s und %s bleiben fest." % [Gamepad.label("skill_tree"), Gamepad.label("pause")] if Gamepad.active \
+		note = Lang.t("Knopf wählen und den neuen drücken. %s und %s bleiben fest.") % [Gamepad.label("skill_tree"), Gamepad.label("pause")] if Gamepad.active \
 			else "Taste anklicken und die neue drücken. Esc bleibt Pause."
 	menu._text(Vector2(vp.x * 0.5, vp.y - 66), note, 14, Color(0.8, 0.9, 1.0, 0.9), 3)
 	_button(canvas, "reset", Rect2(vp.x * 0.5 - 232.0, vp.y - 56.0, 220, 42), "Standard", Color(0.85, 0.85, 1.0))
@@ -498,4 +507,4 @@ func _draw_capture(canvas: Control, vp: Vector2) -> void:
 	var pad := Gamepad.active
 	menu._text(Vector2(vp.x * 0.5, r.position.y + 42), _action_name(capturing[0]), 24, GOLD, 5)
 	menu._text(Vector2(vp.x * 0.5, r.position.y + 78), "Drück den neuen Knopf" if pad else "Drück die neue Taste", 19, Color.WHITE, 4)
-	menu._text(Vector2(vp.x * 0.5, r.position.y + 112), _note if _note != "" else "%s = abbrechen" % (Gamepad.label("pause") if pad else "Esc"), 15, Color(0.8, 0.85, 0.95), 3)
+	menu._text(Vector2(vp.x * 0.5, r.position.y + 112), _note if _note != "" else Lang.t("%s = abbrechen") % (Gamepad.label("pause") if pad else "Esc"), 15, Color(0.8, 0.85, 0.95), 3)
