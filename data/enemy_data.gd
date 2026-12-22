@@ -358,7 +358,7 @@ const TYPES := {
 
 ## Damage types: [cut mult, blunt mult, bleeds, energy mult].
 ## Cut (sword) hits make enemies that bleed lose HP over time; blunt (fist)
-## hits break poise and send them flying further; energy (Ki: Kamehameha)
+## hits break poise and send them flying further; energy (Sonnenlanze)
 ## burns through armor but fizzles on spirit / ki users. Weak / resistant
 ## shows as a popup.
 const DAMAGE_TYPES := {
@@ -397,7 +397,7 @@ const DAMAGE_TYPES := {
 }
 ## Bosses bring their own profile and elements (BossData).
 
-## Element damage (Rasengan elements): multiplier per enemy type for "fire", "lightning", "water" (missing = 1.0).
+## Element damage (Mahlstrom elements): multiplier per enemy type for "fire", "lightning", "water" (missing = 1.0).
 ## Fire burns cloth and wood, lightning loves metal and wings, water
 ## soaks stone and puts out fire spirits.
 const ELEMENT_TYPES := {

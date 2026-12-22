@@ -217,14 +217,13 @@ static func _burrower(e: Enemy, body: Color, accent: Color, mask: Color) -> void
 static func _student(e: Enemy, bob: float, lean: float, body: Color, accent: Color, mask: Color) -> void:
 	var f: float = e.facing
 	if e._log_t > 0.0:
-		# The log that took the hit
+		# The shape of mist that took the hit, drifting apart
 		var lp: Vector2 = e._log_pos - e.global_position
-		var fall = clampf((0.8 - e._log_t) * 3.0, 0.0, 1.0)
-		var a = clampf(e._log_t * 3.0, 0.0, 1.0)
-		var dirv = Vector2.from_angle(-PI * 0.5 + fall * PI * 0.45)
-		e.draw_line(lp + Vector2(0, -4), lp + Vector2(0, -4) + dirv * 56.0, Color(0.45, 0.3, 0.18, a), 18.0)
-		e.draw_circle(lp + Vector2(0, -4) + dirv * 56.0, 9.0, Color(0.75, 0.58, 0.38, a))
-		e.draw_circle(lp + Vector2(0, -30), 30.0 * fall, Color(0.9, 0.9, 0.95, 0.3 * a))
+		var a = clampf(e._log_t * 1.6, 0.0, 1.0)
+		var gone = 1.0 - a
+		for i in 5:
+			var at = lp + Vector2(sin(i * 2.1) * (6.0 + 34.0 * gone), -12.0 - i * 13.0 - 26.0 * gone)
+			e.draw_circle(at, 11.0 + 12.0 * gone, Color(accent.lightened(0.5), 0.38 * a))
 	# Echo trail
 	for i in 2:
 		e.draw_circle(Vector2(-f * (8 + i * 9), -46), 15.0, Color(accent, 0.12 - i * 0.04))
@@ -233,10 +232,10 @@ static func _student(e: Enemy, bob: float, lean: float, body: Color, accent: Col
 	e.draw_line(Vector2(-9 + lean, -58 + bob), Vector2(8, -34), accent.darkened(0.3), 3.0)
 	var head = Vector2(lean + f, -71 + bob)
 	e.draw_circle(head, 10.5, mask)
-	for i in 4:   # spiky hair
-		_tri(e, head + Vector2(-9 + i * 5, -5), head + Vector2(-3 + i * 5, -6), head + Vector2(-10 + i * 6 - f * 3, -19), body.darkened(0.55))
-	e.draw_line(head + Vector2(-10, -4), head + Vector2(10, -4), accent, 4.0)
-	e.draw_line(head + Vector2(-f * 9, -4), head + Vector2(-f * 24, 2 + sin(e._anim * 8.0) * 4.0), accent, 3.0)
+	# Deep hood that ends in a long swinging tip
+	_quad(e, head + Vector2(-12, 3), head + Vector2(-8, -12), head + Vector2(8, -12), head + Vector2(12, -2), body.darkened(0.4))
+	_tri(e, head + Vector2(-f * 2, -13), head + Vector2(-f * 12, 4), head + Vector2(-f * 27, 3 + sin(e._anim * 8.0) * 4.0), body.darkened(0.4))
+	e.draw_line(head + Vector2(-f * 10, 4), head + Vector2(f * 11, -2), accent, 2.5)
 	_eye(e, head + Vector2(5 * f, 1), body.darkened(0.5), 1.8)
 	var hand = Vector2(f * 14 + lean, -50 + bob)
 	if e.ai == e.AI.WINDUP:
@@ -875,7 +874,7 @@ static func _bomber(e: Enemy, f: float, bob: float, lean: float, body: Color, ac
 
 static func _assassin(e: Enemy, f: float, bob: float, lean: float, body: Color, accent: Color, mask: Color) -> void:
 	# Flicker while vanishing
-	if e.ai == Enemy.AI.WINDUP and int(e._anim * 30.0) % 2 == 0:
+	if e.ai == Enemy.AI.WINDUP and (Settings.reduce_flashes or int(e._anim * 30.0) % 2 == 0):
 		return
 	var step := sin(e._anim * 16.0) * 9.0 if e.ai == Enemy.AI.CHASE else 0.0
 	e.draw_line(Vector2(-4, -30), Vector2(-8 + step, 0), body, 6.0)

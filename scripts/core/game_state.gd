@@ -26,7 +26,7 @@ var style := "sword"
 var skill_fusions: Array = []
 ## Free evolution fusions: ["bankai+gear", ...] (selectable for U).
 var evo_fusions: Array = []
-## Elements put into the Rasengan (Rasengan tree), any number at once.
+## Elements put into the Mahlstrom (Mahlstrom tree), any number at once.
 var ras_elements: Array = []
 ## Energy spent since the last Energieniveau XP point (not saved).
 var _energy_spent := 0.0
@@ -39,6 +39,8 @@ var kills := 0
 ## Meta statistics (saved).
 var runs := 1
 var best_stage := 1
+## Tutorial hints already done (ids from TutorialData.STEPS, saved).
+var tutorial: Array = []
 ## Demo: its last boss is beaten. The full version then starts one stage later.
 var demo_done := false
 
@@ -113,6 +115,7 @@ func reset() -> void:
 	skill_fusions = []
 	evo_fusions = []
 	ras_elements = []
+	tutorial = []
 	kills = 0
 	build_changed.emit()
 	save_progress()
@@ -373,7 +376,7 @@ func energy_cost_mult() -> float:
 
 
 # ---------------------------------------------------------------------------
-# Rasengan elements
+# Mahlstrom elements
 # ---------------------------------------------------------------------------
 
 ## Rank of an element node (0 = not learned).
@@ -381,7 +384,7 @@ func ras_element_rank(element: String) -> int:
 	return rank("ras_" + element)
 
 
-## Puts a learned element into the Rasengan or takes it out.
+## Puts a learned element into the Mahlstrom or takes it out.
 func toggle_ras_element(element: String) -> void:
 	if ras_element_rank(element) <= 0:
 		return
@@ -517,6 +520,7 @@ func save_progress() -> void:
 	cfg.set_value("meta", "version", SAVE_VERSION)
 	cfg.set_value("meta", "runs", runs)
 	cfg.set_value("meta", "best_stage", best_stage)
+	cfg.set_value("meta", "tutorial", tutorial)
 	cfg.set_value("meta", "demo_done", demo_done)
 	# Current stage too, so closing the browser tab doesn't end the run.
 	cfg.set_value("progress", "stage", stage)
@@ -563,11 +567,11 @@ func load_progress() -> void:
 	flags = {}
 	var saved: Dictionary = cfg.get_value("progress", "build", {})
 	var refund := 0
-	# Update: Aura-Schub was merged into Haki-Aura (haoshoku).
+	# Update: Aura-Schub was merged into Wille der Wacht (haoshoku).
 	if saved.has("aura_burst"):
 		if int(saved.get("haoshoku", 0)) == 0:
 			saved["haoshoku"] = 1
-			refund -= 1   # the aura point now pays for Haki-Aura
+			refund -= 1   # the aura point now pays for Wille der Wacht
 		saved.erase("aura_burst")
 		refund += 1
 	for id: String in saved:
@@ -624,8 +628,30 @@ func load_progress() -> void:
 	for e in cfg.get_value("progress", "ras_elements", []):
 		if SkillData.RAS_ELEMENTS.has(String(e)) and ras_element_rank(String(e)) > 0:
 			ras_elements.append(String(e))
+	# Whoever played before there was a tutorial doesn't need it.
+	tutorial = cfg.get_value("meta", "tutorial", TutorialData.ids() if has_progress() else [])
 	if from_demo:
 		save_progress()
+
+
+# ---------------------------------------------------------------------------
+# Tutorial
+# ---------------------------------------------------------------------------
+
+## Is the introduction still going on?
+func tutorial_running() -> bool:
+	return TutorialData.ids(true).any(func(id: String) -> bool: return not tutorial.has(id))
+
+
+func tutorial_mark(id: String) -> void:
+	if not tutorial.has(id):
+		tutorial.append(id)
+		save_progress()
+
+
+func tutorial_set(done: Array) -> void:
+	tutorial = done.duplicate()
+	save_progress()
 
 
 func has_progress() -> bool:

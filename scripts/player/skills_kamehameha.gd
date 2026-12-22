@@ -1,5 +1,5 @@
 extends "res://scripts/player/skills_evolution.gd"
-## Kamehameha: charging without a time limit, the ki blast on a tap, and
+## Sonnenlanze: charging without a time limit, the light bolt on a tap, and
 ## the sustained beam with its mastery forms.
 
 ## Strength of the current charge: 0.35 at the start, 1.0 after one
@@ -11,12 +11,12 @@ func charge_power() -> float:
 	return 0.35 + 0.65 * charge_amount
 
 
-## Kamehameha stage from mastery: 0 normal, 1 Super, 2 10×, 3 divine.
+## Sonnenlanze stage from mastery: 0 normal, 1 Super, 2 10×, 3 divine.
 func kame_tier() -> int:
 	return MasteryData.kame_tier(GameState.prof_level("kamehameha"))
 
 
-## Kamehameha costs, already reduced by its mastery and by Energieniveau
+## Sonnenlanze costs, already reduced by its mastery and by Energieniveau
 ## (so they go to _pay_amount with reduced = true).
 func _kame_cost(key: String) -> float:
 	return float(SkillData.SKILLS["kamehameha"][key]) * MasteryData.kame_cost_mult(GameState.prof_level("kamehameha")) * GameState.energy_cost_mult()
@@ -46,7 +46,7 @@ func _release_charge() -> void:
 	charge_t = -1.0
 	player.charging = false
 	if t < 0.25 or not _can_afford_beam():
-		# Tap: quick ki blast (also when there's no energy for the beam).
+		# Tap: quick light bolt (also when there's no energy for the beam).
 		_ki_blast()
 		return
 	if not _pay_amount(_kame_cost("charge_cost"), true):

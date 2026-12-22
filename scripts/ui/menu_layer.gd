@@ -13,6 +13,7 @@ signal restart_pressed
 signal pause_requested
 signal tree_requested
 signal wipe_pressed
+signal tutorial_pressed
 signal coop_host_pressed
 signal coop_leave_pressed
 signal screen_changed(which: String)
@@ -224,6 +225,8 @@ func _press(id: String) -> void:
 			open_options()
 		"rebind":
 			open_options("keys")
+		"tutorial":
+			tutorial_pressed.emit()
 		"coop":
 			if not Net.in_room() and Net.state != Net.State.CONNECTING:
 				coop_host_pressed.emit()
@@ -313,7 +316,7 @@ func _draw_title(vp: Vector2) -> void:
 		i += 1
 	var cy := vp.y * 0.32
 	var bob := sin(_t * 2.0) * 4.0
-	_text(Vector2(vp.x * 0.5, cy + bob), "SPIRIT CLASH", 78, Color(1.0, 0.85, 0.35), 12)
+	_text(Vector2(vp.x * 0.5, cy + bob), "WARDENS OF AUREM", 78, Color(1.0, 0.85, 0.35), 12)
 	_text(Vector2(vp.x * 0.5, cy + 46), "Der Riss der Leere", 24, Color(0.9, 0.9, 1.0), 5)
 
 	if Demo.on():
@@ -440,8 +443,8 @@ func _control_rows(touch: bool) -> Array:
 	add.call(["switch_style"], "STIL", "Stil wechseln", "Schwert oder Faust")
 
 	var descs := {
-		"getsuga": "Sichelwelle durch alle Gegner",
-		"kamehameha": "Antippen = Ki-Blast, halten = aufladen",
+		"getsuga": "Riss, der durch alle Gegner geht",
+		"kamehameha": "Antippen = Lichtpfeil, halten = aufladen",
 		"rasengan": "Kugel schiebt Gegner vor sich her",
 		"clones": "Klone kämpfen mit",
 		"haoshoku": "Schaltet Schwache aus, betäubt Ebenbürtige",
@@ -488,11 +491,15 @@ func _draw_controls(vp: Vector2) -> void:
 		var pos := Vector2(x0 + col_w * (i / per_col) + 8.0, top + row_h * (i % per_col))
 		_draw_control_row(pos, col_w - 16.0, row_h, rows[i])
 	_text(Vector2(vp.x * 0.5, vp.y - 72), "Neue Fähigkeiten stehen hier, sobald du sie kannst.", 14, Color(0.8, 0.85, 1.0, 0.75), 3)
-	if GameInput.touch_ui():
-		_button("controls_back", Rect2(vp.x * 0.5 - 100.0, vp.y - 60.0, 200, 46), "Zurück", Color(0.6, 0.8, 1.0))
-	else:
-		_button("controls_back", Rect2(vp.x * 0.5 - 206.0, vp.y - 60.0, 200, 46), "Zurück", Color(0.6, 0.8, 1.0))
-		_button("rebind", Rect2(vp.x * 0.5 + 6.0, vp.y - 60.0, 200, 46), "Knöpfe ändern" if Gamepad.active else "Tasten ändern", Color(0.85, 0.85, 1.0))
+	# Touch buttons can't be rebound, so there is one button less.
+	var bw := 200.0
+	var bx := vp.x * 0.5 - (bw * 2.0 + 12.0) * 0.5
+	if not GameInput.touch_ui():
+		bx -= (bw + 12.0) * 0.5
+		_button("rebind", Rect2(bx + bw + 12.0, vp.y - 60.0, bw, 46), "Knöpfe ändern" if Gamepad.active else "Tasten ändern", Color(0.85, 0.85, 1.0))
+	_button("controls_back", Rect2(bx, vp.y - 60.0, bw, 46), "Zurück", Color(0.6, 0.8, 1.0))
+	var tut := "Tutorial überspringen" if GameState.tutorial_running() else "Tutorial wiederholen"
+	_button("tutorial", Rect2(bx + (bw + 12.0) * (1.0 if GameInput.touch_ui() else 2.0), vp.y - 60.0, bw, 46), tut, Color(0.5, 1.0, 0.7))
 
 
 func _draw_control_row(pos: Vector2, width: float, height: float, row: Array) -> void:
@@ -576,7 +583,7 @@ func _draw_coop(vp: Vector2) -> void:
 ## So the share runs right away if activation is still active, otherwise on
 ## the finger lifting (the same tap). No share API: copy the link instead.
 const SHARE_JS := """(function(u){
-  var data = {title: 'Spirit Clash Koop', text: 'Spiel mit mir Spirit Clash!', url: u};
+  var data = {title: 'Wardens of Aurem Koop', text: 'Spiel mit mir Wardens of Aurem!', url: u};
   function copy(){ try { navigator.clipboard && navigator.clipboard.writeText(u); } catch(e){} }
   if (!navigator.share) { copy(); return; }
   var done = false;

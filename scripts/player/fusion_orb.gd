@@ -3,7 +3,7 @@ extends Node2D
 ## It never fires the original skills; every part adds a trait
 ## (SkillData.FUSION_TRAITS) and the number of parts adds bonus tiers
 ## (SkillData.FUSION_TIERS):
-##   getsuga    : pierces everything, crescent blades circle the core
+##   getsuga    : pierces everything, small rifts circle the core
 ##   kamehameha : the finale fires a beam forward AND backward
 ##   rasengan   : multi-hit grinding, sucks enemies in
 ##   clones     : the core splits in three (see skills.gd)
@@ -121,7 +121,7 @@ func _finish() -> void:
 	if has("kamehameha"):
 		var h := 46.0 + 8.0 * _n
 		for f in [1.0, -1.0]:
-			skills.beam_at(global_position, f, 1000.0, h, damage * 1.1, Color(0.35, 0.75, 1.0), _color.lightened(0.6))
+			skills.beam_at(global_position, f, 1000.0, h, damage * 1.1, Color(1.0, 0.78, 0.28), _color.lightened(0.6))
 	if _n >= 5:
 		for e in _enemies():
 			player.deal_damage(e, damage * 0.6, Vector2(0, -260), "skill")
@@ -147,7 +147,7 @@ func _draw() -> void:
 	draw_line(Vector2(-d * radius * 2.2, 0), Vector2.ZERO, Color(_color, 0.3 * fade), radius * 1.2)
 	draw_circle(Vector2.ZERO, radius * 1.5, Color(_color, 0.15 * fade))
 	if has("haoshoku"):
-		draw_arc(Vector2.ZERO, radius * 1.35, 0, TAU, 24, Color(0.15, 0.0, 0.2, 0.8 * fade), 6.0)
+		draw_arc(Vector2.ZERO, radius * 1.35, 0, TAU, 24, Color(0.6, 0.92, 1.0, 0.8 * fade), 6.0)
 	draw_circle(Vector2.ZERO, radius, Color(_color, 0.75 * fade))
 	# One rotating ring segment per part, in that part's colour.
 	var seg := TAU / _n
@@ -163,5 +163,6 @@ func _draw() -> void:
 		for i in 2:
 			var a := spin * 1.4 + i * PI
 			var p := Vector2.from_angle(a) * (radius + 18.0)
-			draw_arc(p, 14.0, a + 0.6, a + 2.6, 8, Color(0.85, 0.95, 1.0, 0.95 * fade), 4.0)
+			var out := Vector2.from_angle(a)
+			draw_colored_polygon(PackedVector2Array([p - out.orthogonal() * 17.0, p + out * 5.0, p + out.orthogonal() * 17.0, p - out * 5.0]), Color(0.75, 0.55, 1.0, 0.95 * fade))
 	draw_circle(Vector2.ZERO, radius * 0.35, Color(1, 1, 1, 0.95 * fade))

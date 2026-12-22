@@ -6,21 +6,21 @@ extends RefCounted
 ## "rig" is a humanoid built from BossData `look`:
 ##   bulk     width factor
 ##   body / trim / skin / hair   colors
-##   head     hair, spiky, bald, helmet, block, blank, flame
+##   head     hair, sun, bald, helmet, block, blank, flame
 ##   weapon   katana, kunai, bell, stone, fists, claws, none
 ##   extras   sash, scarf, mustache, aura, drip, plates, wisps, fire, glass
 
 static func draw(b: Boss, f: float, breathe: float, white: bool, a: float) -> void:
 	match b.kind:
 		# The first five (Akt I) and Das Namenlose
-		"arrancar":
-			_arrancar(b, f, breathe, white, a)
-		"admiral":
-			_admiral(b, f, breathe, white, a)
-		"saiyan":
-			_saiyan(b, f, breathe, white, a)
-		"ninja":
-			_ninja(b, f, breathe, white, a)
+		"vael":
+			_vael(b, f, breathe, white, a)
+		"korrag":
+			_korrag(b, f, breathe, white, a)
+		"sarukh":
+			_sarukh(b, f, breathe, white, a)
+		"ren":
+			_ren(b, f, breathe, white, a)
 		"nihil":
 			_nihil(b, f, breathe, white, a)
 		"namenlos":
@@ -83,9 +83,12 @@ static func _rig(b: Boss, f: float, breathe: float, white: bool, a: float) -> vo
 		var ac := Color(1.0, 0.85, 0.3) if not super_form else Color(0.6, 0.95, 1.0)
 		for i in 3:
 			b.draw_circle(Vector2(0, -h * 0.5), h * (0.5 + 0.1 * i) + sin(t * 9.0 + i) * 5.0, Color(ac, 0.14 * a / (i + 1)))
-		for i in 5:
-			var x := (i - 2) * w * 0.5
-			_tri(b, Vector2(x - 8, 0), Vector2(x + 8, 0), Vector2(x + sin(t * 7.0 + i) * 8.0, -h * (0.7 + 0.25 * sin(t * 10.0 + i * 1.7))), Color(ac, 0.22 * a))
+		# Sparks of light rising around the body
+		for i in 7:
+			var k := fmod(t * 0.7 + i * 0.29, 1.0)
+			b.draw_circle(Vector2(sin(i * 2.6) * w * 1.2, -h * 1.05 * k), 4.0 * (1.0 - k) + 1.0, Color(ac, 0.8 * (1.0 - k) * a))
+		if super_form:
+			sun_disc(b, Vector2(-f * 4.0, -h * 0.86 + hov), 24.0, true, a)
 	if "fire" in extras:
 		for i in 6:
 			var x := (i - 2.5) * w * 0.4
@@ -157,13 +160,11 @@ static func _rig(b: Boss, f: float, breathe: float, white: bool, a: float) -> vo
 				_tri(b, head + Vector2(x - 5, -hr * 0.4), head + Vector2(x + 5, -hr * 0.4), head + Vector2(x - f * 6.0 + sin(t * 12.0 + i) * 4.0, -hr * (1.6 + 0.5 * sin(t * 9.0 + i))), trim)
 			b.draw_circle(head + Vector2(5 * f, -1), 2.5, Color(0.2, 0.05, 0.0, a))
 		_:
+			if String(look.get("head", "hair")) == "sun":
+				sun_disc(b, head + Vector2(-f * 4.0, 0), hr * 1.6, true, a)
 			b.draw_circle(head, hr, skin)
 			match String(look.get("head", "hair")):
-				"spiky":
-					for i in 5:
-						var x := (i - 2) * hr * 0.5
-						_tri(b, head + Vector2(x - 5, -hr * 0.3), head + Vector2(x + 5, -hr * 0.3), head + Vector2(x * 1.5, -hr * (2.0 if i == 2 else 1.6)), hair)
-				"bald":
+				"bald", "sun":
 					pass
 				_:
 					_tri(b, head + Vector2(-hr, -2), head + Vector2(hr, -2), head + Vector2(0, -hr * 1.35), hair)
@@ -245,9 +246,12 @@ static func _mask(b: Boss, f: float, white: bool, a: float) -> void:
 		pts.append(c + Vector2(cos(ang) * rx * jag, sin(ang) * ry * jag * (1.1 if sin(ang) > 0.0 else 0.9)))
 	for i in 16:
 		_tri(b, c, pts[i], pts[(i + 1) % 16], bone)
-	# Horns
-	for side in [-1.0, 1.0]:
-		_tri(b, c + Vector2(side * rx * 0.5, -ry * 0.7), c + Vector2(side * rx * 0.85, -ry * 0.45), c + Vector2(side * rx * 1.15, -ry * 1.45), bone)
+	# Splinters that broke off the rim float above it
+	for i in 5:
+		var ang := -PI * 0.5 + (i - 2) * 0.42
+		var at := c + Vector2(cos(ang) * rx * 1.2, sin(ang) * ry * 1.25 + sin(b._anim * 3.0 + i * 1.4) * 4.0)
+		var d := Vector2.from_angle(ang) * (15.0 if i % 2 == 0 else 10.0)
+		_tri(b, at + d, at + d.orthogonal() * 0.45 - d * 0.4, at - d.orthogonal() * 0.45 - d * 0.6, bone)
 	# Eyes: the second one goes out in the last bar
 	var eye := Color(0.9, 0.15, 0.3, a)
 	b.draw_circle(c + Vector2(rx * 0.36 * f + 4.0 * f, -ry * 0.12), rx * 0.17, Color(0, 0, 0, a))
@@ -540,32 +544,53 @@ static func _c(col: Color, white: bool, a: float) -> Color:
 	return c
 
 
-static func _arrancar(b: Boss, f: float, breathe: float, white: bool, a: float) -> void:
-	var body := _c(Color(0.12, 0.1, 0.14), white, a)
-	var accent := _c(Color(0.9, 0.2, 0.35), white, a)
-	var mask := _c(Color(0.95, 0.95, 0.9), white, a)
-	b.draw_line(Vector2(-12, -50), Vector2(-18, 0), body, 14.0)
-	b.draw_line(Vector2(12, -50), Vector2(18, 0), body, 14.0)
-	var cape_flow := -f * (30.0 + absf(b.velocity.x) * 0.04)
-	b.draw_colored_polygon(PackedVector2Array([
-		Vector2(-22, -128 + breathe), Vector2(22, -128 + breathe),
-		Vector2(cape_flow + 20, -20), Vector2(cape_flow - 20, -10),
-	]), Color(accent.darkened(0.5), a))
-	b.draw_colored_polygon(PackedVector2Array([
-		Vector2(-28, -130 + breathe), Vector2(28, -130 + breathe), Vector2(20, -48), Vector2(-20, -48),
-	]), body)
-	b.draw_circle(Vector2(0, -100 + breathe), 9.0, Color(0, 0, 0, a))
-	var head := Vector2(4 * f, -146 + breathe)
-	b.draw_circle(head, 17.0, mask)
-	b.draw_colored_polygon(PackedVector2Array([head + Vector2(-10, -12), head + Vector2(-26, -40), head + Vector2(-4, -16)]), mask)
-	b.draw_colored_polygon(PackedVector2Array([head + Vector2(10, -12), head + Vector2(26, -40), head + Vector2(4, -16)]), mask)
-	b.draw_line(head + Vector2(2 * f, -3), head + Vector2(12 * f, -5), accent, 3.0)
-	b.draw_line(head + Vector2(-8, 8), head + Vector2(8, 8), Color(0.2, 0.2, 0.2, a), 2.0)
-	var ang := -1.9 if b.ai == Enemy.AI.WINDUP else (0.2 if b.ai == Enemy.AI.ATTACK else -0.9)
-	var hand := Vector2(26 * f, -96 + breathe)
+static func _vael(b: Boss, f: float, breathe: float, white: bool, a: float) -> void:
+	# The first of the four masters: a hooded blade master in a slate coat,
+	# half his face behind a smooth mask, his sword broken into pieces.
+	var coat := _c(Color(0.24, 0.27, 0.34), white, a)
+	var lining := _c(Color(0.45, 0.24, 0.62), white, a)
+	var steel := _c(Color(0.72, 0.76, 0.84), white, a)
+	var skin := _c(Color(0.82, 0.7, 0.62), white, a)
+	var mask := _c(Color(0.88, 0.88, 0.92), white, a)
+	b.draw_line(Vector2(-10, -56), Vector2(-14, 0), coat.darkened(0.35), 14.0)
+	b.draw_line(Vector2(10, -56), Vector2(14, 0), coat.darkened(0.35), 14.0)
+	# Coat tails, torn into strips
+	var flow := -f * (14.0 + absf(b.velocity.x) * 0.05)
+	for i in 4:
+		var x := -21.0 + i * 14.0
+		_tri(b, Vector2(x - 8, -62), Vector2(x + 8, -62), Vector2(x * 1.2 + flow + sin(b._anim * 3.0 + i) * 4.0, -8.0 - (i % 2) * 10.0), lining if i % 2 == 0 else coat.darkened(0.15))
+	_quad(b, Vector2(-28, -118 + breathe), Vector2(28, -118 + breathe), Vector2(19, -52), Vector2(-19, -52), coat)
+	b.draw_line(Vector2(-24 * f, -116 + breathe), Vector2(15 * f, -56), lining, 5.0)
+	b.draw_line(Vector2(-19, -62), Vector2(19, -62), steel.darkened(0.35), 5.0)
+	# Shoulder guard on the sword side
+	_quad(b, Vector2(14 * f, -124 + breathe), Vector2(38 * f, -118 + breathe), Vector2(36 * f, -104 + breathe), Vector2(16 * f, -106 + breathe), steel.darkened(0.2))
+	# Hood and half mask with one slit
+	var head := Vector2(4 * f, -132 + breathe)
+	b.draw_circle(head, 18.0, coat)
+	_tri(b, head + Vector2(-f * 17, -6), head + Vector2(-f * 2, -18), head + Vector2(-f * 27, 12), coat)
+	b.draw_circle(head + Vector2(4 * f, 2), 12.0, skin.darkened(0.25))
+	_quad(b, head + Vector2(3 * f, -11), head + Vector2(16 * f, -6), head + Vector2(15 * f, 7), head + Vector2(5 * f, 14), mask)
+	b.draw_line(head + Vector2(7 * f, 0), head + Vector2(15 * f, -1), Color(0.55, 0.25, 0.95, a), 3.0)
+	# Broken blade: a stump, the rest floats in front of it
+	var hand := Vector2(34 * f, -86 + breathe)
+	var ang := -0.5
+	if b.ai == Enemy.AI.WINDUP:
+		hand = Vector2(-12 * f, -128)
+		ang = -1.9
+	elif b.ai == Enemy.AI.ATTACK:
+		hand = Vector2(48 * f, -84)
+		ang = 0.15
+	b.draw_line(Vector2(24 * f, -110 + breathe), hand, coat.lightened(0.08), 10.0)
+	b.draw_line(Vector2(-24 * f, -110 + breathe), Vector2(-30 * f, -72 + breathe), coat.darkened(0.15), 10.0)
+	b.draw_circle(hand, 7.0, skin)
 	var dir := Vector2(cos(ang) * f, sin(ang))
-	b.draw_line(hand, hand + dir * 110.0, Color(0.75, 0.75, 0.8, a), 9.0)
-	b.draw_line(hand, hand + dir * 110.0, Color(accent, 0.6 * a), 3.0)
+	var side := dir.orthogonal()
+	b.draw_line(hand - side * 9.0, hand + side * 9.0, lining, 5.0)
+	_quad(b, hand - side * 4.0, hand + side * 4.0, hand + dir * 32.0 + side * 4.0, hand + dir * 22.0 - side * 4.0, steel)
+	for i in 3:
+		var at := hand + dir * (44.0 + i * 19.0) + side * sin(b._anim * 4.0 + i * 1.5) * 3.0
+		_quad(b, at - dir * 8.0, at + side * (6.0 - i), at + dir * 9.0, at - side * (6.0 - i), steel)
+		b.draw_line(at - dir * 8.0, at + dir * 9.0, Color(0.6, 0.3, 1.0, 0.8 * a), 1.5)
 
 
 ## Nihil: b.hovering emperor of the void. Long robe without legs, crown of
@@ -699,127 +724,168 @@ static func _namenlos(b: Boss, f: float, breathe: float, white: bool, a: float) 
 		b.draw_circle(c + Vector2(0, -1), 2.0, Color(0, 0, 0, a))
 
 
-static func _admiral(b: Boss, f: float, breathe: float, white: bool, a: float) -> void:
-	var suit := _c(Color(0.15, 0.2, 0.35), white, a)
-	var coat := _c(Color(0.95, 0.95, 0.98), white, a)
-	var skin := _c(Color(0.95, 0.75, 0.6), white, a)
-	var gold := _c(Color(0.95, 0.8, 0.3), white, a)
-	# Legs
-	b.draw_line(Vector2(-20, -56), Vector2(-24, 0), suit, 20.0)
-	b.draw_line(Vector2(20, -56), Vector2(24, 0), suit, 20.0)
-	# Justice coat (cape on the shoulders, flowing behind)
-	var flow := -f * (40.0 + absf(b.velocity.x) * 0.05)
-	b.draw_colored_polygon(PackedVector2Array([
-		Vector2(-50, -150 + breathe), Vector2(50, -150 + breathe), Vector2(flow + 46, -10), Vector2(flow - 46, -4),
-	]), coat)
-	# Huge torso
-	b.draw_colored_polygon(PackedVector2Array([
-		Vector2(-46, -152 + breathe), Vector2(46, -152 + breathe), Vector2(34, -54), Vector2(-34, -54),
-	]), suit)
-	b.draw_line(Vector2(0, -150 + breathe), Vector2(0, -56), gold, 3.0)
-	for side in [-1.0, 1.0]:
-		b.draw_rect(Rect2(Vector2(side * 48 - 12, -158 + breathe), Vector2(24, 10)), gold)   # epaulettes
-	# Head: cap with anchor badge, big mustache
+static func _korrag(b: Boss, f: float, breathe: float, white: bool, a: float) -> void:
+	# Master of the tides: a broad sea captain with a two-pointed hat, a beard
+	# of kelp and a brass collar, his anchor on a rope.
+	var coat := _c(Color(0.07, 0.33, 0.36), white, a)
+	var dark := _c(Color(0.08, 0.17, 0.2), white, a)
+	var skin := _c(Color(0.62, 0.46, 0.38), white, a)
+	var brass := _c(Color(0.8, 0.58, 0.28), white, a)
+	var kelp := _c(Color(0.25, 0.5, 0.3), white, a)
+	var iron := _c(Color(0.35, 0.38, 0.42), white, a)
+	# Legs in heavy boots
+	for side: float in [-1.0, 1.0]:
+		b.draw_line(Vector2(side * 20, -56), Vector2(side * 24, 0), dark, 20.0)
+		b.draw_line(Vector2(side * 23, -18), Vector2(side * 24, 0), brass.darkened(0.45), 25.0)
+	# Open coat, its hem moves like water
+	var flow := -f * (10.0 + absf(b.velocity.x) * 0.04)
+	for i in 5:
+		var x := -40.0 + i * 20.0
+		_tri(b, Vector2(x - 13, -66), Vector2(x + 13, -66), Vector2(x * 1.15 + flow, -20.0 + sin(b._anim * 2.5 + i * 1.2) * 6.0), coat.darkened(0.2))
+	_quad(b, Vector2(-50, -150 + breathe), Vector2(50, -150 + breathe), Vector2(38, -54), Vector2(-38, -54), coat)
+	_quad(b, Vector2(-13, -148 + breathe), Vector2(13, -148 + breathe), Vector2(16, -54), Vector2(-16, -54), dark)
+	for i in 4:
+		b.draw_line(Vector2(-10, -132 + i * 18 + breathe * 0.5), Vector2(10, -126 + i * 18 + breathe * 0.5), brass, 3.0)   # rope lacing
+	b.draw_line(Vector2(-38, -60), Vector2(38, -60), brass.darkened(0.3), 8.0)
+	# Barnacles on the shoulders
+	for side: float in [-1.0, 1.0]:
+		for i in 3:
+			b.draw_circle(Vector2(side * (34 + i * 8), -150 + i * 5 + breathe), 6.0 - i, brass.lightened(0.25))
+	# Head: brass collar, kelp beard, bicorne across the head
 	var head := Vector2(6 * f, -170 + breathe)
-	b.draw_circle(head, 19.0, skin)
-	b.draw_rect(Rect2(head + Vector2(-22, -22), Vector2(44, 12)), coat)
-	b.draw_rect(Rect2(head + Vector2(-24, -12), Vector2(48, 5)), suit)
-	b.draw_circle(head + Vector2(0, -16), 4.0, gold)
-	b.draw_colored_polygon(PackedVector2Array([head + Vector2(-16, 6), head + Vector2(0, 2), head + Vector2(16, 6), head + Vector2(0, 10)]), _c(Color(0.25, 0.2, 0.18), white, a))
-	b.draw_circle(head + Vector2(8 * f, -3), 2.5, Color(0.05, 0.05, 0.05, a))
-	# Giant fist / anchor in the throwing hand
+	b.draw_circle(head, 18.0, skin)
+	for i in 5:
+		var x := -14.0 + i * 7.0
+		_tri(b, head + Vector2(x - 5, 4), head + Vector2(x + 5, 4), head + Vector2(x * 1.2 + sin(b._anim * 2.0 + i) * 3.0, 32.0 - absf(x) * 0.6), kelp if i % 2 == 0 else kelp.darkened(0.2))
+	_quad(b, Vector2(-27, -156 + breathe), Vector2(-20, -156 + breathe), Vector2(-14, -142 + breathe), Vector2(-24, -142 + breathe), brass)
+	_quad(b, Vector2(27, -156 + breathe), Vector2(20, -156 + breathe), Vector2(14, -142 + breathe), Vector2(24, -142 + breathe), brass)
+	_tri(b, head + Vector2(-33, -7), head + Vector2(0, -36), head + Vector2(0, -8), dark)
+	_tri(b, head + Vector2(33, -7), head + Vector2(0, -36), head + Vector2(0, -8), dark)
+	b.draw_line(head + Vector2(-33, -7), head + Vector2(33, -7), brass, 3.0)
+	b.draw_circle(head + Vector2(0, -19), 5.0, Color(0.4, 0.85, 0.9, a))   # pearl
+	b.draw_circle(head + Vector2(8 * f, -1), 2.8, Color(0.6, 1.0, 0.95, a))
+	# Fist and the anchor
 	var hand := Vector2(56 * f, -110 + breathe)
 	if b.ai == Enemy.AI.WINDUP:
 		hand = Vector2(-20 * f, -190)
 	elif b.ai == Enemy.AI.ATTACK and b._attack == "slam":
 		hand = Vector2(70 * f, -40)
-	b.draw_line(Vector2(40 * f, -140 + breathe), hand, suit, 18.0)
-	b.draw_circle(hand, 18.0, skin)
+	b.draw_line(Vector2(-42 * f, -140 + breathe), Vector2(-54 * f, -92 + breathe), coat.darkened(0.1), 18.0)
+	b.draw_circle(Vector2(-54 * f, -88 + breathe), 13.0, skin)
+	b.draw_line(Vector2(40 * f, -140 + breathe), hand, coat, 18.0)
+	b.draw_circle(hand, 17.0, skin)
 	if b.form != "fists" and (b._attack != "anchor" or b.ai != Enemy.AI.ATTACK):
-		var down := Vector2(0, 1)
-		b.draw_line(hand, hand + down * 70.0, Color(0.35, 0.35, 0.4, a), 8.0)
-		b.draw_arc(hand + down * 50.0, 26.0, 0.2, PI - 0.2, 10, Color(0.35, 0.35, 0.4, a), 7.0)
+		b.draw_line(hand, hand + Vector2(0, 70), iron, 8.0)
+		b.draw_arc(hand + Vector2(0, 50), 26.0, 0.2, PI - 0.2, 10, iron, 7.0)
+		b.draw_line(hand + Vector2(-13, 14), hand + Vector2(13, 14), brass, 5.0)
 
 
-static func _saiyan(b: Boss, f: float, breathe: float, white: bool, a: float) -> void:
-	var suit := _c(Color(0.12, 0.15, 0.4), white, a)
-	var armor := _c(Color(0.92, 0.92, 0.95), white, a)
-	var pads := _c(Color(0.9, 0.75, 0.3), white, a)
-	var skin := _c(Color(0.95, 0.78, 0.6), white, a)
-	var hair := _c(Color(1.0, 0.85, 0.2) if b.bar_i >= 1 else Color(0.08, 0.06, 0.1), white, a)
-	var float_y := sin(b._anim * 4.0) * 4.0 if b.hovering else 0.0
-	b.draw_line(Vector2(-10, -54 + float_y), Vector2(-14, 0 + float_y), suit, 13.0)
-	b.draw_line(Vector2(10, -54 + float_y), Vector2(14, 0 + float_y), suit, 13.0)
-	b.draw_line(Vector2(-12, -8 + float_y), Vector2(-14, 0 + float_y), armor, 13.0)   # boots
-	b.draw_line(Vector2(12, -8 + float_y), Vector2(14, 0 + float_y), armor, 13.0)
-	# Muscular torso with chest armor and shoulder pads
-	b.draw_colored_polygon(PackedVector2Array([
-		Vector2(-30, -120 + breathe + float_y), Vector2(30, -120 + breathe + float_y), Vector2(18, -52 + float_y), Vector2(-18, -52 + float_y),
-	]), armor)
-	for side in [-1.0, 1.0]:
-		b.draw_colored_polygon(PackedVector2Array([
-			Vector2(side * 22, -122 + breathe + float_y), Vector2(side * 46, -128 + breathe + float_y), Vector2(side * 44, -104 + breathe + float_y), Vector2(side * 24, -104 + breathe + float_y),
-		]), pads)
-	# Arms (one stretched out while firing)
-	var hand := Vector2(34 * f, -86 + breathe + float_y)
+static func _sarukh(b: Boss, f: float, breathe: float, white: bool, a: float) -> void:
+	# Master of energy: a bald sun priest from the desert in an ochre robe. The
+	# sun disc behind the head wakes up with the second bar.
+	var robe := _c(Color(0.74, 0.44, 0.17), white, a)
+	var cloth := _c(Color(0.93, 0.87, 0.72), white, a)
+	var skin := _c(Color(0.5, 0.33, 0.23), white, a)
+	var gold := _c(Color(0.95, 0.76, 0.3), white, a)
+	var awake: bool = b.bar_i >= 1
+	var fy := sin(b._anim * 4.0) * 4.0 if b.hovering else 0.0
+	var head := Vector2(4 * f, -134 + breathe + fy)
+	# Sun disc on the back
+	sun_disc(b, head + Vector2(-f * 5, 2), 25.0, awake, a)
+	# Long robe, split in front, over bare feet
+	b.draw_line(Vector2(-9, -20 + fy), Vector2(-12, -2 + fy), skin, 9.0)
+	b.draw_line(Vector2(9, -20 + fy), Vector2(12, -2 + fy), skin, 9.0)
+	var flow := -f * absf(b.velocity.x) * 0.04
+	_quad(b, Vector2(-17, -70 + fy), Vector2(1, -70 + fy), Vector2(-3 + flow, -14 + fy), Vector2(-27 + flow, -10 + fy), robe.darkened(0.12))
+	_quad(b, Vector2(-1, -70 + fy), Vector2(17, -70 + fy), Vector2(27 + flow, -10 + fy), Vector2(5 + flow, -14 + fy), robe)
+	_quad(b, Vector2(-27, -118 + breathe + fy), Vector2(27, -118 + breathe + fy), Vector2(17, -64 + fy), Vector2(-17, -64 + fy), robe)
+	_tri(b, Vector2(-13, -118 + breathe + fy), Vector2(13, -118 + breathe + fy), Vector2(0, -86 + fy), skin)
+	b.draw_line(Vector2(-24 * f, -112 + breathe + fy), Vector2(16 * f, -68 + fy), cloth, 8.0)
+	b.draw_line(Vector2(-18, -66 + fy), Vector2(18, -66 + fy), gold, 6.0)
+	b.draw_line(Vector2(3 * f, -64 + fy), Vector2(6 * f + flow, -26 + fy), cloth, 6.0)
+	# Wide collar of gold plates
+	for i in 7:
+		var ang := PI * (0.1 + 0.8 * i / 6.0)
+		b.draw_circle(Vector2(cos(ang) * 25.0, -122 + sin(ang) * 14.0 + breathe + fy), 4.5, gold if i % 2 == 0 else Color(0.2, 0.6, 0.62, a))
+	# Arms with wide sleeves (one stretched out while firing)
+	var hand := Vector2(34 * f, -84 + breathe + fy)
 	if b.ai == Enemy.AI.ATTACK and b._attack in ["barrage", "big_bang", "skyfall"]:
-		hand = Vector2(58 * f, -96 + float_y)
-		b.draw_circle(hand + Vector2(10 * f, 0), 12.0 + sin(b._anim * 40.0) * 3.0, Color(0.6, 0.85, 1.0, 0.6 * a))
-	b.draw_line(Vector2(26 * f, -112 + breathe + float_y), hand, suit, 10.0)
-	b.draw_circle(hand, 8.0, armor)
-	b.draw_line(Vector2(-26 * f, -112 + breathe + float_y), Vector2(-34 * f, -76 + float_y), suit, 10.0)
-	# Head with tall spiky hair (flame-shaped)
-	var head := Vector2(4 * f, -134 + breathe + float_y)
-	b.draw_circle(head, 14.0, skin)
-	var spikes := PackedVector2Array([head + Vector2(-14, 2), head + Vector2(-22, -20), head + Vector2(-10, -16),
-		head + Vector2(-8, -42), head + Vector2(0, -20), head + Vector2(8, -46), head + Vector2(10, -18),
-		head + Vector2(22, -24), head + Vector2(14, 0), head + Vector2(0, -8)])
-	b.draw_colored_polygon(spikes, hair)
-	b.draw_line(head + Vector2(2 * f, -2), head + Vector2(10 * f, -4), Color(0.1, 0.1, 0.1, a), 2.5)
-	# Scouter
-	b.draw_rect(Rect2(head + Vector2(-f * 12 - 4, -8), Vector2(8, 10)), Color(0.3, 1.0, 0.4, 0.7 * a))
-	if b.bar_i >= 1 and int(b._anim * 12.0) % 4 == 0:
-		var p := Vector2(randf_range(-30, 30), randf_range(-140, -40))
-		b.draw_polyline(PackedVector2Array([p, p + Vector2(8, 12), p + Vector2(-4, 18), p + Vector2(6, 30)]), Color(0.7, 0.9, 1.0, a), 2.0)
+		hand = Vector2(58 * f, -96 + fy)
+		b.draw_circle(hand + Vector2(10 * f, 0), 12.0 + sin(b._anim * 40.0) * 3.0, Color(1.0, 0.85, 0.45, 0.6 * a))
+	var sh := Vector2(24 * f, -112 + breathe + fy)
+	var mid := sh.lerp(hand, 0.65)
+	b.draw_line(sh, hand, skin, 7.0)
+	_tri(b, sh, mid + Vector2(0, -6), mid + Vector2(-f * 4, 17), robe.lightened(0.08))
+	b.draw_circle(hand, 6.5, skin)
+	b.draw_line(Vector2(-24 * f, -112 + breathe + fy), Vector2(-33 * f, -76 + fy), skin, 7.0)
+	_tri(b, Vector2(-24 * f, -114 + breathe + fy), Vector2(-28 * f, -86 + fy), Vector2(-40 * f, -72 + fy), robe.darkened(0.1))
+	# Bald head, gold sign on the brow, long white chin beard
+	b.draw_circle(head, 13.5, skin)
+	_tri(b, head + Vector2(1 * f, 9), head + Vector2(11 * f, 7), head + Vector2(8 * f, 27), cloth)
+	b.draw_line(head + Vector2(2 * f, -3), head + Vector2(10 * f, -3), Color(1.0, 0.9, 0.5, a) if awake else Color(0.12, 0.08, 0.06, a), 2.5)
+	b.draw_circle(head + Vector2(6 * f, -8), 2.5, gold)
 
 
-static func _ninja(b: Boss, f: float, breathe: float, white: bool, a: float) -> void:
-	var cloak := _c(Color(0.06, 0.06, 0.08), white, a)
-	var cloud := _c(Color(0.85, 0.1, 0.12), white, a)
-	var skin := _c(Color(0.95, 0.85, 0.75), white, a)
-	var hair := _c(Color(0.08, 0.08, 0.12), white, a)
+static func _ren(b: Boss, f: float, breathe: float, white: bool, a: float) -> void:
+	# Master of the shadows: a thin wanderer under a cone hat, in a mantle of
+	# leaves, with a curved dagger.
+	var leaf := _c(Color(0.2, 0.33, 0.22), white, a)
+	var bark := _c(Color(0.3, 0.22, 0.17), white, a)
+	var straw := _c(Color(0.72, 0.6, 0.36), white, a)
+	var skin := _c(Color(0.7, 0.56, 0.46), white, a)
+	var ribbon := _c(Color(0.8, 0.22, 0.2), white, a)
 	# Flicker while blinking
 	if b.ai == Enemy.AI.WINDUP and b._attack == "blink" and int(b._anim * 30.0) % 2 == 0 and not Settings.reduce_flashes:
 		return
-	var flow := -f * (20.0 + absf(b.velocity.x) * 0.04)
-	# Long cloak with high collar
-	b.draw_colored_polygon(PackedVector2Array([
-		Vector2(-22, -118 + breathe), Vector2(22, -118 + breathe), Vector2(30 + flow * 0.4, -4), Vector2(-30 + flow, -2),
-	]), cloak)
-	b.draw_colored_polygon(PackedVector2Array([
-		Vector2(-18, -128 + breathe), Vector2(18, -128 + breathe), Vector2(14, -110 + breathe), Vector2(-14, -110 + breathe),
-	]), cloak)
-	# Red clouds with white outline
-	for p: Vector2 in [Vector2(-8, -90), Vector2(10, -56), Vector2(-14, -30)]:
-		b.draw_circle(p + Vector2(0, breathe * 0.5), 8.0, Color(1, 1, 1, a))
-		b.draw_circle(p + Vector2(6, -2 + breathe * 0.5), 6.0, Color(1, 1, 1, a))
-		b.draw_circle(p + Vector2(0, breathe * 0.5), 6.0, cloud)
-		b.draw_circle(p + Vector2(6, -2 + breathe * 0.5), 4.5, cloud)
-	# Head, long hair, headband with a scratch, red eyes
-	var head := Vector2(3 * f, -138 + breathe)
-	# Long hair as two triangles (never self-intersecting when mirrored)
-	b.draw_colored_polygon(PackedVector2Array([head + Vector2(-13, -4), head + Vector2(13, -4), head + Vector2(-f * 4, 30)]), hair)
-	b.draw_colored_polygon(PackedVector2Array([head + Vector2(-f * 13, -4), head + Vector2(-f * 4, 30), head + Vector2(-f * 22, 36)]), hair)
-	b.draw_circle(head, 12.0, skin)
-	b.draw_colored_polygon(PackedVector2Array([head + Vector2(-13, -2), head + Vector2(-8, -16), head + Vector2(8, -16), head + Vector2(13, -2), head + Vector2(0, -8)]), hair)
-	b.draw_line(head + Vector2(-12, -8), head + Vector2(12, -8), Color(0.4, 0.45, 0.55, a), 4.0)
-	b.draw_line(head + Vector2(-3, -10), head + Vector2(3, -6), Color(0.1, 0.1, 0.1, a), 1.5)
-	b.draw_circle(head + Vector2(5 * f, -1), 2.5, Color(0.95, 0.1, 0.1, a))
-	# Hand sign while casting, kunai otherwise
-	var hand := Vector2(16 * f, -92 + breathe)
+	var flow := -f * (12.0 + absf(b.velocity.x) * 0.04)
+	b.draw_line(Vector2(-7, -44), Vector2(-10, 0), bark, 8.0)
+	b.draw_line(Vector2(7, -44), Vector2(10, 0), bark, 8.0)
+	_quad(b, Vector2(-15, -112 + breathe), Vector2(15, -112 + breathe), Vector2(12, -40), Vector2(-12, -40), bark)
+	# Mantle: three rows of leaves, each row wider than the one above
+	for row in 3:
+		var y := -58.0 - row * 21.0 + breathe * 0.5
+		var half := 28.0 - row * 5.0
+		for i in 6:
+			var x := lerpf(-half, half, i / 5.0)
+			var tip := Vector2(x * 1.15 + flow * (1.0 - row * 0.3), y + 27.0 + sin(b._anim * 3.0 + i * 1.3 + row) * 3.0)
+			_tri(b, Vector2(x - 7, y - 4), Vector2(x + 7, y - 4), tip, leaf.lightened(0.05 * row + (0.09 if i % 2 == 0 else 0.0)))
+	_quad(b, Vector2(-15, -118 + breathe), Vector2(15, -118 + breathe), Vector2(24, -98 + breathe), Vector2(-24, -98 + breathe), leaf.darkened(0.15))
+	# Head in the shadow of the hat: only the eyes are clear
+	var head := Vector2(3 * f, -131 + breathe)
+	b.draw_circle(head, 11.0, skin.darkened(0.55))
+	b.draw_circle(head + Vector2(6 * f, 0), 2.4, Color(1.0, 0.75, 0.25, a))
+	b.draw_circle(head + Vector2(0, 0), 2.0, Color(1.0, 0.75, 0.25, a))
+	_tri(b, head + Vector2(-29, -3), head + Vector2(29, -3), head + Vector2(0, -26), straw)
+	b.draw_line(head + Vector2(-29, -3), head + Vector2(29, -3), straw.darkened(0.35), 3.0)
+	for i in 3:
+		b.draw_line(head + Vector2(0, -25), head + Vector2(-14 + i * 14, -4), straw.darkened(0.2), 1.5)
+	# Two ribbons on the rim
+	for i in 2:
+		var top := head + Vector2(-f * (20 + i * 6), -3)
+		b.draw_polyline(PackedVector2Array([top, top + Vector2(flow * 0.5, 15 + sin(b._anim * 5.0 + i) * 3.0), top + Vector2(flow * 1.2, 30)]), ribbon, 3.0)
+	# Dagger; while casting both hands gather shadow
+	var hand := Vector2(20 * f, -86 + breathe)
 	if b.ai == Enemy.AI.WINDUP:
-		hand = Vector2(6 * f, -106 + breathe)
-		b.draw_circle(hand, 12.0, Color(1.0, 0.4, 0.1, 0.35 * a))
+		hand = Vector2(10 * f, -102 + breathe)
+		b.draw_circle(hand, 13.0, Color(0.1, 0.25, 0.15, 0.7 * a))
+		b.draw_arc(hand, 13.0, b._anim * 6.0, b._anim * 6.0 + 4.0, 12, Color(0.6, 1.0, 0.6, 0.8 * a), 2.0)
+	b.draw_line(Vector2(12 * f, -104 + breathe), hand, bark.lightened(0.1), 6.0)
 	b.draw_circle(hand, 5.0, skin)
 	if b.ai != Enemy.AI.WINDUP:
-		b.draw_line(hand, hand + Vector2(f * 18, 10), Color(0.75, 0.78, 0.85, a), 3.0)
+		var c0 := hand + Vector2(4 * f, -2)
+		_tri(b, c0, c0 + Vector2(16 * f, -7), c0 + Vector2(13 * f, 2), Color(0.8, 0.85, 0.82, a))
+		_tri(b, c0 + Vector2(16 * f, -7), c0 + Vector2(13 * f, 2), c0 + Vector2(25 * f, -19), Color(0.8, 0.85, 0.82, a))
+
+
+## Sun disc worn behind the head: dull metal at first, shining with rays
+## once it is awake.
+static func sun_disc(b: Boss, at: Vector2, r: float, awake: bool, a: float) -> void:
+	var gold := Color(1.0, 0.82, 0.36, a) if awake else Color(0.6, 0.46, 0.24, a)
+	if awake:
+		b.draw_circle(at, r * 1.9, Color(gold, 0.16 * a))
+	for i in 12:
+		var d := Vector2.from_angle((b._anim * 0.5 if awake else 0.0) + i * TAU / 12.0)
+		var ln := r * (1.35 if not awake else 1.65 + 0.2 * sin(b._anim * 5.0 + i * 2.0))
+		_tri(b, at + d * r + d.orthogonal() * r * 0.14, at + d * ln, at + d * r - d.orthogonal() * r * 0.14, gold)
+	b.draw_arc(at, r, 0, TAU, 28, gold, 4.0)
+	b.draw_arc(at, r * 0.8, 0, TAU, 28, Color(gold, 0.5 * a), 1.5)

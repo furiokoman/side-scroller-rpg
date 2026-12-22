@@ -142,7 +142,7 @@ func _draw() -> void:
 		for i in 3:
 			var ph := fmod(_anim * 1.6 + i * 0.33, 1.0)
 			draw_rect(Rect2(Vector2((i - 1) * data.size.x * 0.25, -data.size.y * (0.6 - 0.5 * ph)), Vector2(3, 5)), Color(0.8, 0.05, 0.1, 0.9 * (1.0 - ph)))
-	# Burning (Rasengan fire): small flames licking up.
+	# Burning (Mahlstrom fire): small flames licking up.
 	if _burn_t > 0.0 and ai != AI.DEAD:
 		for i in 4:
 			var ph := fmod(_anim * 2.2 + i * 0.27, 1.0)

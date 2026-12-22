@@ -1,5 +1,5 @@
 extends Node2D
-## Expanding shockwave ring (explosions, aura burst, Königshaki).
+## Expanding shockwave ring (explosions, aura burst, Lihins Wille).
 
 var radius := 120.0
 var color := Color.WHITE
