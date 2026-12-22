@@ -34,7 +34,7 @@ func _death_special() -> void:
 		_carry = 0.0
 
 
-## Echo-Schüler: gone in a puff, a log takes the hit, it reappears behind
+## Echo-Schüler: gone in a puff, a shape of mist takes the hit, it reappears behind
 ## the attacker.
 func _substitute() -> void:
 	_log_pos = global_position

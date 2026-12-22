@@ -211,8 +211,8 @@ const BOSSES := [
 	{"id": "gm_sarukh", "name": "Großmeister Sarukh", "title": "Meister der Energie",
 	 "line": "„Energie leiht man sich nur. Mal sehen, was zurückkommt.“",
 	 "body": "rig", "size": Vector2(58, 142), "speed": 280.0, "hp": 1.8, "fly": true, "hover": 30.0,
-	 "look": {"bulk": 0.95, "body": Color(0.92, 0.9, 0.84), "trim": Color(1.0, 0.8, 0.25), "skin": Color(0.8, 0.6, 0.45),
-		"head": "spiky", "hair": Color(1.0, 0.85, 0.3), "weapon": "none", "extras": ["sash", "aura"]},
+	 "look": {"bulk": 0.95, "body": Color(0.92, 0.9, 0.84), "trim": Color(1.0, 0.8, 0.25), "skin": Color(0.5, 0.33, 0.23),
+		"head": "sun", "weapon": "none", "extras": ["sash", "aura"]},
 	 "profile": [1.0, 1.0, true, 0.7], "elements": {"water": 1.15},
 	 "brain": {"range": [260, 560], "lead": 0.3, "dodge": 0.25, "evade": "hop", "combo": 0.2},
 	 "bars": [
@@ -389,7 +389,7 @@ const BOSSES := [
 	 "brain": {"range": [120, 420], "dodge": 0.45, "evade": "dash", "combo": 0.35, "idle": 0.75, "lead": 0.3},
 	 "bars": [
 		{"hp": 0.35, "attacks": ["crescent", "rush", "blink", "kame"], "hint": "Er kämpft mit den Künsten der Wacht!"},
-		{"hp": 0.35, "label": "DER SPIEGEL LERNT", "line": "Jetzt ahmt er auch die Doppelgänger nach!",
+		{"hp": 0.35, "label": "DER SPIEGEL LERNT", "line": "Jetzt ahmt er auch die Schattenwacht nach!",
 		 "attacks": ["crescent", "rush", "blink", "kame", "nova", "cleave"], "mods": ["split:2"], "phase": 2, "speed": 1.15},
 		{"hp": 0.3, "label": "EVOLUTION", "line": "Der Spiegel verwandelt sich. Genau wie die Wacht!",
 		 "attacks": ["crescent", "rush", "blink", "kame", "nova", "triple_dash", "iaido"], "phase": 3, "speed": 1.5,

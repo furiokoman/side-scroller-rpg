@@ -659,7 +659,7 @@ func _run_attack(delta: float) -> void:
 
 const OLD_BODIES := ["vael", "korrag", "sarukh", "ren", "nihil", "namenlos"]
 const AURAS := {"vael": Color(0.5, 0.2, 0.9), "korrag": Color(0.4, 0.7, 1.0),
-	"sarukh": Color(0.5, 0.7, 1.0), "ren": Color(0.8, 0.1, 0.15), "nihil": Color(0.35, 0.1, 0.7),
+	"sarukh": Color(0.95, 0.6, 0.25), "ren": Color(0.3, 0.65, 0.35), "nihil": Color(0.35, 0.1, 0.7),
 	"namenlos": Color(0.35, 0.1, 0.7)}
 
 
@@ -751,7 +751,7 @@ func _draw() -> void:
 				var col := Color(0.6, 0.3, 0.9) if _attack == "vortex" else Color(1.0, 0.9, 0.5)
 				draw_arc(Vector2(0, -sz.y * 0.5), 200.0 * (1.0 - k) + 40.0, 0, TAU, 28, Color(col, 0.6 * a), 3.0)
 			"kame":
-				draw_circle(Vector2(f * (sz.x * 0.5 + 20.0), -50), 10.0 + 26.0 * k, Color(0.5, 0.8, 1.0, 0.4 + 0.4 * k))
+				draw_circle(Vector2(f * (sz.x * 0.5 + 20.0), -50), 10.0 + 26.0 * k, Color(1.0, 0.82, 0.35, 0.4 + 0.4 * k))
 	elif ai == AI.ATTACK:
 		match _attack:
 			"counter":

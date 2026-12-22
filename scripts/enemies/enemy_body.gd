@@ -93,7 +93,7 @@ var _net_floor := true
 # --- state of the special types (stage 5+) ---
 var _buffed := 0.0           # inside a Standartenträger's aura
 var _sub_used := false       # Echo-Schüler: the swap trick is spent
-var _log_t := 0.0            # ... and the log it left behind
+var _log_t := 0.0            # ... and the shape of mist it left behind
 var _log_pos := Vector2.ZERO
 var _aim_ang := 0.0          # Sonnenspiegel: where the mirror points
 var _carry := 0.0            # Erinnerungsdieb: stolen share of the energy
@@ -213,7 +213,7 @@ func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 		_hp_bar = 2.5
 		GameFeel.damage_number(global_position + Vector2(randf_range(-12, 12), -data.size.y - 20), amount, crit)
 		return
-	# Echo-Schüler: the first hit only finds a log.
+	# Echo-Schüler: the first hit only finds a shape of mist.
 	if data.get("substitute", false) and not _sub_used and stunned <= 0.0 and is_instance_valid(player):
 		_sub_used = true
 		_substitute()
@@ -548,7 +548,7 @@ func _death_special() -> void:
 	pass
 
 
-## Echo-Schüler: a log takes the first hit (enemy_special_types.gd).
+## Echo-Schüler: a shape of mist takes the first hit (enemy_special_types.gd).
 func _substitute() -> void:
 	pass
 
