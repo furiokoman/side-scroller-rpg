@@ -175,8 +175,8 @@ x0,98 pro Stufe (`SkillData.energy_*`).
 - **Kamehameha:** antippen = Ki-Blast, halten lädt ohne Zeitlimit, loslassen feuert den Strahl
   (kurz, 0,45 s). Taste sofort wieder drücken und halten = Dauerstrahl, bis du loslässt oder die
   Energie leer ist (keine Regeneration dabei). Länger geladen = mehr Schaden pro Sekunde, längerer
-  Strahl (mind. 900 px, ohne Obergrenze) und mehr Verbrauch pro Sekunde. Dicke höchstens so hoch wie
-  die Figur (84 px). Schadenstyp **Energie** (`EnemyData.DAMAGE_TYPES[3]`: Panzer/Golem schwach,
+  Strahl (mind. 900 px, ohne Obergrenze) und mehr Verbrauch pro Sekunde. Auch Dicke und
+  Ladekugel wachsen ohne Obergrenze. Schadenstyp **Energie** (`EnemyData.DAMAGE_TYPES[3]`: Panzer/Golem schwach,
   Irrlichter/Schamanen/Saiyajin-Boss resistent). Treffer oder Dash beenden Laden und Strahl.
   Meisterung: +4 %/Stufe schneller laden (unbegrenzt), Energieverbrauch x0,97 pro Stufe, ab Stufe 8
   **Super-Kamehameha** (x1,5, cyan, Lichtringe), ab 16 **10×-Kamehameha** (x10, blau-violett,

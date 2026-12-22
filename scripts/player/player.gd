@@ -1049,10 +1049,11 @@ func _draw_charge(f: float) -> void:
 	if skills == null or skills.charge_t < 0.0:
 		return
 	var pw: float = skills.charge_power()
-	var r := minf(6.0 + 12.0 * sqrt(pw), 70.0)
+	var r := SkillData.kame_ball_radius(pw)
 	var elev: float = puppet_aim if puppet else skills.aim
 	var dirv: Vector2 = skills.aim_dir(f, elev)
-	var pos := Vector2(0, -48.0) + dirv * (26.0 + r * 0.6)
+	# The ball touches the hands and grows away from the player.
+	var pos := Vector2(0, -48.0) + dirv * (14.0 + r)
 	# Aim guide: where the beam will go.
 	if skills.charge_t >= 0.15:
 		for i in 6:
@@ -1147,7 +1148,7 @@ func _net_state() -> Dictionary:
 		"vx": roundf(velocity.x), "vy": roundf(velocity.y), "f": facing, "s": int(state),
 		"ci": _combo_index, "at": snappedf(_attack_time, 0.01), "st": GameState.style,
 		"pa": GameState.dominant_path(), "pl": GameState.path_level(GameState.dominant_path()),
-		"m": skills.modes, "ct": snappedf(skills.charge_t, 0.01), "cs": skills.charge_skill,
+		"m": skills.modes, "ct": snappedf(skills.charge_t, 0.01), "ca": snappedf(skills.charge_amount, 0.01), "cs": skills.charge_skill,
 		"fl": flying, "og": is_on_floor(), "hp": roundf(hp), "mhp": roundf(stats.max_hp),
 		"sh": roundf(shield), "iv": invulnerable, "rm": snappedf(stat("reach_mult"), 0.01),
 		"lv": GameState.level, "fr": snappedf(fist_reach(), 0.01), "ka": snappedf(skills.aim, 0.01), "kt": skills.kame_tier(),
@@ -1191,6 +1192,7 @@ func net_apply(d: Dictionary) -> void:
 	skills.modes = modes
 	skills.mode = String(modes[0]) if not modes.is_empty() else ""
 	skills.charge_t = float(d.get("ct", -1.0))
+	skills.charge_amount = float(d.get("ca", maxf(skills.charge_t, 0.0)))
 	skills.ssj_stage = int(d.get("ss", 0))
 	var pu := int(d.get("pu", 0))
 	if pu > 0 and not skills.powering_up():
@@ -1212,6 +1214,7 @@ func _puppet_tick(delta: float) -> void:
 		_attack_time += delta * attack_speed()
 	if skills.charge_t >= 0.0:
 		skills.charge_t += delta
+		skills.charge_amount += delta
 	# Dead reckoning: move with the last known velocity, then ease toward
 	# where the partner should be by now (their data is ~150 ms old).
 	_net_target += _net_vel * delta

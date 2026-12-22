@@ -33,7 +33,7 @@ var cooldown_max := {}
 var charge_t := -1.0          # >= 0 while charging a beam (real seconds)
 var charge_skill := ""        # "kamehameha"
 ## Charge in "mastery seconds": real time x SkillData.kame_charge_rate.
-var _charge_amount := 0.0
+var charge_amount := 0.0
 ## Kamehameha aim (elevation, radians): 0 = forward, PI/4 = diagonally up,
 ## PI/2 = straight up. Up held = straight up, up + left/right = diagonal.
 var aim := 0.0
@@ -155,7 +155,7 @@ func _tick(delta: float) -> void:
 		else:
 			aim = read_aim()
 			charge_t += delta
-			_charge_amount += delta * SkillData.kame_charge_rate(GameState.prof_level(charge_skill))
+			charge_amount += delta * SkillData.kame_charge_rate(GameState.prof_level(charge_skill))
 			_charge_sound -= delta
 			if _charge_sound <= 0.0 and charge_t >= 0.25:
 				# Rising hum: faster and higher the longer you charge.
@@ -187,7 +187,7 @@ func _tick(delta: float) -> void:
 					_ki_blast()
 					break
 				charge_t = 0.0
-				_charge_amount = 0.0
+				charge_amount = 0.0
 				charge_skill = skill
 				_charge_action = action
 				_charge_sound = 0.0
@@ -418,7 +418,7 @@ func _fire_rasengan(s: Dictionary, mult: float) -> void:
 func charge_power() -> float:
 	if charge_t < 0.0:
 		return 0.0
-	return 0.35 + 0.65 * _charge_amount
+	return 0.35 + 0.65 * charge_amount
 
 
 ## Kamehameha stage from mastery: 0 normal, 1 Super, 2 10×.
