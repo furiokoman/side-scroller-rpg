@@ -45,6 +45,8 @@ func _ready() -> void:
 		# stay big; zoom the world out so it still shows enough sky and arena.
 		base_zoom = TOUCH_ZOOM
 	zoom = Vector2.ONE * _goal_zoom()
+	# Bigger texts: the layout changes at once, so the camera has to as well.
+	Settings.changed.connect(func() -> void: zoom = Vector2.ONE * _goal_zoom())
 	if target:
 		global_position = target.global_position
 
@@ -53,7 +55,7 @@ func _goal_zoom() -> float:
 	var k := 1.0
 	if Net.is_coop():
 		k = maxf(COOP_ZOOM_MIN, 1.0 - COOP_ZOOM_PER_PLAYER * (Net.player_count() - 1))
-	return base_zoom * k
+	return base_zoom * k / Settings.ui_scale
 
 
 func add_shake(amount: float) -> void:

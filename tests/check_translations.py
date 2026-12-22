@@ -64,6 +64,9 @@ Português
 pt_BR
 zh_CN
 Origin: 
+Music
+SFX
+Master
 VERSION
 Build %d
 Version %s (%s) · %s

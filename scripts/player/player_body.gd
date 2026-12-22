@@ -363,7 +363,7 @@ func _state_normal(delta: float) -> void:
 	if inp.is_action_just_pressed("dash") and not skills.powering_up():
 		charging = false
 		_try_dash(inp.get_axis("move_left", "move_right"))
-	elif inp.is_action_just_pressed("attack") and not charging:
+	elif _attack_wanted() and not charging:
 		_start_attack(0 if _since_attack > C.combo_reset else _combo_index)
 
 
@@ -430,7 +430,7 @@ func _state_attack(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, M.ground_friction * 1.4 * delta)
 	_apply_gravity(delta, C.air_gravity_scale)
 
-	if inp.is_action_just_pressed("attack"):
+	if _attack_wanted():
 		_attack_queued = true
 
 	if t >= active_start and t <= active_end:
@@ -728,6 +728,12 @@ func _after_move() -> void:
 # ---------------------------------------------------------------------------
 # Combat
 # ---------------------------------------------------------------------------
+
+## Attack pressed, or held down with the option "Kombo durch Halten".
+func _attack_wanted() -> bool:
+	return inp.is_action_just_pressed("attack") \
+		or (Settings.hold_combo and inp == Input and inp.is_action_pressed("attack"))
+
 
 func _start_attack(index: int) -> void:
 	var move: Dictionary = _combo()[index]

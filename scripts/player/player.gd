@@ -53,7 +53,9 @@ func _draw() -> void:
 		draw_rect(Rect2(-20, -106, hpw, 4), Color(0.4, 1.0, 0.5))
 	var f := facing
 	# Blink while invulnerable after a hit.
-	if _iframes > 0.0 and state != State.HURT and int(_iframes * 20.0) % 2 == 0:
+	var blinking: bool = _iframes > 0.0 and state != State.HURT
+	self_modulate.a = 0.55 if blinking and Settings.reduce_flashes else 1.0
+	if blinking and not Settings.reduce_flashes and int(_iframes * 20.0) % 2 == 0:
 		return
 
 	var path := puppet_path if puppet else GameState.dominant_path()
@@ -63,7 +65,7 @@ func _draw() -> void:
 	var modes: Array = skills.modes if skills else []
 	var powering: bool = skills != null and skills.powering_up()
 	var ssj: int = skills.ssj_stage if (skills and "super_saiyan" in modes) else 0
-	if powering and int(_anim * 14.0) % 2 == 0:
+	if powering and (Settings.reduce_flashes or int(_anim * 14.0) % 2 == 0):
 		ssj = skills.powerup_target
 	var ssj_lvl := puppet_ssj_lvl if puppet else GameState.prof_level("super_saiyan")
 
@@ -328,7 +330,7 @@ func _draw_sun_aura(stage: int, lvl: int, powering: bool) -> void:
 	var gold := Color(1.0, 0.82, 0.35) if stage < 4 else Color(0.85, 0.85, 1.0)
 	var aura := MasteryData.ssj_aura_scale(lvl) * float(MasteryData.SSJ_STAGES[maxi(stage, 1) - 1].aura)
 	if powering:
-		aura *= 1.15 + 0.1 * sin(_anim * 30.0)
+		aura *= 1.15 + (0.0 if Settings.reduce_flashes else 0.1 * sin(_anim * 30.0))
 		# Sunbeam: wide at the top, narrow at the feet
 		var w := 26.0 * aura
 		for k: float in [1.0, 0.45]:

@@ -180,7 +180,7 @@ func _set_paused(on: bool) -> void:
 		menu.open("pause")
 		Sfx.play("pick", 1.0)
 	else:
-		if menu.screen not in ["pause", "controls", "coop", "challenges"]:
+		if menu.screen not in ["pause", "controls", "coop", "challenges", "options"]:
 			return
 		menu.close()
 		_freeze_world(false)
@@ -320,7 +320,7 @@ func _on_boss_defeated() -> void:
 		# One line, no wrapping: the story line and the hint have to fit.
 		hud.overlay(Lang.t("STAGE %d GESCHAFFT!") % GameState.stage, story + Lang.t("  ·  Der Gastgeber startet die nächste Stage"), [])
 	else:
-		hud.overlay(Lang.t("STAGE %d GESCHAFFT!") % GameState.stage, sub, [["next", Lang.t("Nächste Stage") + _key("J"), Color(0.4, 1.0, 0.6)]])
+		hud.overlay(Lang.t("STAGE %d GESCHAFFT!") % GameState.stage, sub, [["next", Lang.t("Nächste Stage") + _key("attack"), Color(0.4, 1.0, 0.6)]])
 
 
 ## The stage's challenges under the victory screen, and the XP for new ones.
@@ -361,7 +361,7 @@ func _daily_buttons() -> Array:
 	elif not GameInput.touch_ui():
 		other = "  (Esc)"
 	return [
-		[_daily_end[0], Lang.t(labels[_daily_end[0]][0]) + _key("J"), labels[_daily_end[0]][1]],
+		[_daily_end[0], Lang.t(labels[_daily_end[0]][0]) + _key("attack"), labels[_daily_end[0]][1]],
 		[_daily_end[1], Lang.t(labels[_daily_end[1]][0]) + other, labels[_daily_end[1]][1]],
 	]
 
@@ -390,7 +390,7 @@ func _show_demo_end() -> void:
 	var buttons := []
 	if Demo.STORE_URL != "":
 		buttons.append(["store", Lang.t("Zur Vollversion") + ("  (%s)" % Gamepad.command_label("alt") if Gamepad.active else ""), Color(1.0, 0.85, 0.35)])
-	buttons.append(["next", Lang.t("Weiterspielen") + _key("J"), Color(0.4, 1.0, 0.6)])
+	buttons.append(["next", Lang.t("Weiterspielen") + _key("attack"), Color(0.4, 1.0, 0.6)])
 	hud.overlay("DEMO GESCHAFFT!", "Die Vollversion: 25 Bosse, vier Verwandlungen und Koop. Dein Fortschritt kommt mit.", buttons)
 
 
@@ -416,11 +416,11 @@ func _on_player_died() -> void:
 func _show_game_over() -> void:
 	var buttons := []
 	if GameState.best_stage > 1:
-		buttons.append(["pick_prev", "◀" + _key("A"), Color(0.6, 0.8, 1.0), 90.0])
-		buttons.append(["pick_go", Lang.t("Ab Stage %d") % _pick_stage + _key("J"), Color(0.4, 1.0, 0.6), 260.0])
-		buttons.append(["pick_next", "▶" + _key("D"), Color(0.6, 0.8, 1.0), 90.0])
+		buttons.append(["pick_prev", "◀" + _key("move_left"), Color(0.6, 0.8, 1.0), 90.0])
+		buttons.append(["pick_go", Lang.t("Ab Stage %d") % _pick_stage + _key("attack"), Color(0.4, 1.0, 0.6), 260.0])
+		buttons.append(["pick_next", "▶" + _key("move_right"), Color(0.6, 0.8, 1.0), 90.0])
 	else:
-		buttons.append(["pick_go", Lang.t("Neuer Run") + _key("J"), Color(0.4, 1.0, 0.6)])
+		buttons.append(["pick_go", Lang.t("Neuer Run") + _key("attack"), Color(0.4, 1.0, 0.6)])
 	hud.overlay(_game_over_title, Lang.t("Stage %d erreicht  ·  Level %d und Skillbaum bleiben  ·  Start: %s") % [GameState.best_stage, GameState.level, StageData.stage_title(_pick_stage)], buttons)
 
 
@@ -668,12 +668,12 @@ func pad_command(cmd: String) -> bool:
 
 
 ## Key hint for overlay buttons (keyboard; controller: only the confirm button).
-func _key(k: String) -> String:
+func _key(action: String) -> String:
 	if GameInput.touch_ui():
 		return ""
 	if Gamepad.active:
-		return "  (%s)" % Gamepad.command_label("ok") if k == "J" else ""
-	return "  (%s)" % k
+		return "  (%s)" % Gamepad.command_label("ok") if action == "attack" else ""
+	return "  (%s)" % SkillData.key_label(action)
 
 
 ## Game over / stage clear: tap a button, or J / Leertaste; A / D pick the stage.

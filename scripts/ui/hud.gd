@@ -67,16 +67,16 @@ func boss_hint(text: String) -> void:
 func banner(title: String, sub: String, seconds := 2.2) -> void:
 	_banner_title = title
 	_banner_sub = sub
-	_banner_t = seconds
-	_banner_len = seconds
+	_banner_len = seconds * (1.8 if Settings.long_texts else 1.0)
+	_banner_t = _banner_len
 
 
 ## Story card under the stage title. Doesn't stop the game; fades out.
 func story(title: String, lines: Array, seconds := 6.5) -> void:
 	_story_title = title
 	_story_lines = lines
-	_story_t = seconds
-	_story_len = seconds
+	_story_len = seconds * (1.8 if Settings.long_texts else 1.0)
+	_story_t = _story_len
 
 
 func warning() -> void:
@@ -251,6 +251,8 @@ func _on_draw() -> void:
 			slots.append([SkillData.key_label("switch_style"), Lang.t("%s (Meisterung %d)") % [Lang.t(SkillData.STYLES[GameState.style].name), GameState.prof_level(GameState.style)], 1.0, SkillData.STYLES[GameState.style].color])
 		# Controller buttons ("RB") need wider boxes than single keys.
 		var box_w := 30.0 if Gamepad.active else 18.0
+		for s: Array in slots:   # the player's own keys can have long names
+			box_w = maxf(box_w, ThemeDB.fallback_font.get_string_size(s[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 6.0)
 		for i in slots.size():
 			var sy := y2 + 22.0 + i * 19.0
 			var ratio: float = slots[i][2]
@@ -282,7 +284,10 @@ func _on_draw() -> void:
 				_text(pp + Vector2(0, -136), "x%.1f" % sk.charge_power(), 16, col, true, 4)
 
 	# --- Stage label (top center) ---
-	_text(Vector2(vp.x * 0.5, 28), _stage_label(), 18, Color(1, 1, 1, 0.7), true, 4)
+	var stage_text := _stage_label()
+	var stage_w := ThemeDB.fallback_font.get_string_size(stage_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+	# Big texts (Settings.ui_scale): keep right of the HP bar.
+	_text(Vector2(maxf(vp.x * 0.5, 334.0 + stage_w * 0.5), 28), stage_text, 18, Color(1, 1, 1, 0.7), true, 4)
 	if Net.in_room():
 		var col := Color(0.5, 1.0, 0.6, 0.8) if Net.is_coop() else Color(1.0, 0.85, 0.4, 0.8)
 		_text(Vector2(vp.x * 0.5, 92 if is_instance_valid(boss) else 50), Net.status_text(), 14, col, true, 3)
@@ -342,7 +347,7 @@ func _on_draw() -> void:
 		var w := 640.0
 		for l in _story_lines:
 			w = maxf(w, ThemeDB.fallback_font.get_string_size(String(l), HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 48.0)
-		_canvas.draw_rect(Rect2(vp.x * 0.5 - w * 0.5, y - 34, w, h), Color(0.02, 0.01, 0.06, 0.6 * a))
+		_canvas.draw_rect(Rect2(vp.x * 0.5 - w * 0.5, y - 34, w, h), Color(0.02, 0.01, 0.06, (0.6 if Settings.ui_scale <= 1.0 else 0.92) * a))   # big texts: it covers the skill list
 		_canvas.draw_rect(Rect2(vp.x * 0.5 - w * 0.5, y - 34, w, 3), Color(0.7, 0.55, 1.0, 0.8 * a))
 		_text(Vector2(vp.x * 0.5, y), _story_title, 26, Color(1.0, 0.88, 0.55, a), true, 5)
 		for i in _story_lines.size():
@@ -350,7 +355,7 @@ func _on_draw() -> void:
 
 	# --- Boss warning ---
 	if _warning_t > 0.0:
-		var blink := 0.5 + 0.5 * sin(_time * 14.0)
+		var blink := 0.5 if Settings.reduce_flashes else 0.5 + 0.5 * sin(_time * 14.0)
 		var y := vp.y * 0.2 + 30.0
 		_canvas.draw_rect(Rect2(0, y - 46, vp.x, 72), Color(0.6, 0.0, 0.1, 0.4))
 		_canvas.draw_rect(Rect2(0, y - 50, vp.x, 3), Color(1, 0.2, 0.2, 0.9))
@@ -361,9 +366,13 @@ func _on_draw() -> void:
 	# --- Game over / victory overlay ---
 	if _overlay_title != "":
 		_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0, 0, 0, 0.6))
-		_text(Vector2(vp.x * 0.5, vp.y * 0.45), _overlay_title, 64, Color(1, 0.85, 0.4), true, 10)
+		# Higher up when the challenges below would not fit (big texts).
+		var ty := vp.y * 0.45
+		if not overlay_rows.is_empty():
+			ty = minf(ty, vp.y - 186.0 - 28.0 * overlay_rows.size())
+		_text(Vector2(vp.x * 0.5, ty), _overlay_title, 64, Color(1, 0.85, 0.4), true, 10)
 		var a := 0.6 + 0.4 * sin(_time * 4.0)
-		_text(Vector2(vp.x * 0.5, vp.y * 0.45 + 50), _overlay_sub, 22, Color(1, 1, 1, a), true, 4)
+		_text(Vector2(vp.x * 0.5, ty + 50), _overlay_sub, 22, Color(1, 1, 1, a), true, 4)
 		_button_rects.clear()
 		var gap := 24.0
 		var n := _overlay_buttons.size()
@@ -372,7 +381,7 @@ func _on_draw() -> void:
 		for b: Array in _overlay_buttons:
 			total += float(b[3]) if b.size() > 3 else 230.0
 		var bx := vp.x * 0.5 - total * 0.5
-		var by := minf(vp.y * 0.45 + 80.0, vp.y - 70.0)
+		var by := minf(ty + 80.0, vp.y - 70.0)
 		for i in n:
 			var b: Array = _overlay_buttons[i]
 			var bw: float = float(b[3]) if b.size() > 3 else 230.0
@@ -391,10 +400,15 @@ func _on_draw() -> void:
 	# --- Controls help (keyboard / controller, first seconds) ---
 	if not GameInput.touch_ui() and _time < 12.0 and not GameState.tutorial_running():
 		var a := clampf(12.0 - _time, 0.0, 1.0) * 0.75
+		var help := ""
 		if Gamepad.active:
-			_text(Vector2(20, vp.y - 40), Lang.t("Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skillbaum  %s: Pause, alle Tasten unter Steuerung") % ["jump", "dash", "attack", "ultimate", "skill_tree", "pause"].map(SkillData.key_label), 15, Color(1, 1, 1, a), false, 4)
+			help = Lang.t("Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skillbaum  %s: Pause, alle Tasten unter Steuerung") % ["jump", "dash", "attack", "ultimate", "skill_tree", "pause"].map(SkillData.key_label)
 		else:
-			_text(Vector2(20, vp.y - 40), "A/D: Laufen  Leertaste: Springen  Shift: Dash  J: Kombo  Q: Schwert/Faust  K L I O P N M: Skills  X: Klone weg  U: Evolution  Tab: Skillbaum", 15, Color(1, 1, 1, a), false, 4)
+			help = Lang.t("%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skillbaum") % ["move_left", "move_right", "jump", "dash", "attack", "switch_style", "skill_1", "skill_2", "skill_3", "skill_4", "skill_5", "skill_6", "skill_7", "clones_dismiss", "ultimate", "skill_tree"].map(SkillData.key_label)
+		var fs := 15
+		while fs > 9 and ThemeDB.fallback_font.get_string_size(help, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > vp.x - 40.0:
+			fs -= 1
+		_text(Vector2(20, vp.y - 40), help, fs, Color(1, 1, 1, a), false, 4)
 
 	# --- Portrait phone: ask to rotate ---
 	if vp.y > vp.x:
