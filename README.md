@@ -38,6 +38,7 @@ data/skill_data.gd         Pfade, Skills, Skillbaum-Knoten, Evolutionen, Fusione
 scenes/                    main, player, training_dummy
 scripts/core/              Autoloads: GameInput (Tasten), GameFeel (Hitstop, Shake, FX), GameState, Sfx (Sounds per Code), Music (Soundtrack)
 assets/music/              Soundtrack als OGG-Loops (erzeugt von tools/music/generate_music.py)
+assets/fonts/              Kleine Symbol-Schrift (Pfeile, Haken), weil die Web-Version keine Systemschriften hat
 scripts/player/player.gd   Bewegung, Sprung, Dash, Kombo, Schadensformel, Zeichnen der Figur
 scripts/player/skills.gd   Skills 1–6 / U, Evolutions-Modi, passive Auren
 scripts/core/game_state.gd Stage, Level, XP, Skillpunkte, gelernte Knoten (bleiben über Stages erhalten)
@@ -180,7 +181,7 @@ x0,98 pro Stufe (`SkillData.energy_*`).
 - **Sprung & Flug:** jede Sprung gibt Meisterung. +4 % Sprungkraft pro Stufe (bis x2), Stufe 4 und 8
   je ein Extra-Luftsprung, ab Stufe 12 fliegen: ↑/↓ (Pfeiltasten, am Handy eigene Tasten, die erst dann erscheinen), ohne
   Eingabe schwebst du, Landen beendet den Flug. Springen bleibt Springen. Im Spiel bleibt die
-  Stufe-12-Belohnung bis dahin geheim (`SkillData.flight_*`).
+  Stufe-12-Belohnung bis dahin geheim, die Meisterung heißt so lange nur „Sprung“ (`SkillData.flight_*`).
 - **Schnitt und Schlag:** Schwert (und Getsuga) macht Schnittschaden, die Faust Schlagschaden.
   Jeder Gegnertyp reagiert anders (`EnemyData.DAMAGE_TYPES`): Schildwache und Sandkoloss stecken
   Schnitte weg, brechen aber unter Schlägen; Flatterer, Schützen und Schattenklingen sind
