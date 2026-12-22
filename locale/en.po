@@ -4620,3 +4620,75 @@ msgstr "Undo"
 #: scripts/ui/save_transfer.gd
 msgid "Level %d  ·  Stage %d  ·  Rekord: Stage %d  ·  Run %d"
 msgstr "Level %d  ·  Stage %d  ·  Record: Stage %d  ·  Run %d"
+
+#: scripts/core/crash_log.gd
+msgid "Spiel abgestürzt"
+msgstr "Game crashed"
+
+#: scripts/core/crash_log.gd
+msgid "Fehler im Spiel"
+msgstr "Error in the game"
+
+#: scripts/core/crash_log.gd
+msgid " · %d-mal"
+msgstr " · %d times"
+
+#: scripts/core/crash_log.gd
+msgid "Stelle"
+msgstr "Place"
+
+#: scripts/core/crash_log.gd
+msgid "Spielstand"
+msgstr "Game state"
+
+#: scripts/core/crash_log.gd
+msgid "Gerät"
+msgstr "Device"
+
+#: scripts/core/crash_log.gd
+msgid "Davor:"
+msgstr "Before that:"
+
+#: scripts/core/crash_log.gd
+msgid "Ein Fehler wurde gespeichert (Pause, dann Fehlerberichte)"
+msgstr "An error was saved (Pause, then Error reports)"
+
+#: scripts/core/crash_log.gd
+msgid "Das Spiel ist abgestürzt. Dein zuletzt gespeicherter Fortschritt bleibt erhalten."
+msgstr "The game has crashed. Your last saved progress is kept."
+
+#: scripts/core/crash_log.gd
+msgid "Neu laden"
+msgstr "Reload"
+
+#: scripts/core/crash_log.gd
+msgid "Das Spiel wurde beim letzten Mal unerwartet beendet."
+msgstr "The game ended unexpectedly last time."
+
+#: scripts/ui/menu_layer.gd
+msgid "Neuer Fehlerbericht: ansehen"
+msgstr "New error report: view"
+
+#: scripts/ui/menu_layer.gd
+msgid "Fehlerberichte (%d)"
+msgstr "Error reports (%d)"
+
+#: scripts/ui/menu_layer.gd
+msgid "FEHLERBERICHTE"
+msgstr "ERROR REPORTS"
+
+#: scripts/ui/menu_layer.gd
+msgid "Nur auf diesem Gerät gespeichert. Es wird nichts verschickt."
+msgstr "Saved on this device only. Nothing is sent."
+
+#: scripts/ui/menu_layer.gd
+msgid "Keine Fehlerberichte"
+msgstr "No error reports"
+
+#: scripts/ui/menu_layer.gd
+msgid "Kopiert ✓"
+msgstr "Copied ✓"
+
+#: scripts/ui/menu_layer.gd
+msgid "Löschen"
+msgstr "Delete"

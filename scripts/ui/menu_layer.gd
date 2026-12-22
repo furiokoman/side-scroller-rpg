@@ -6,6 +6,7 @@ extends CanvasLayer
 ##   controls : opened from the pause menu, lists the keys / touch buttons
 ##   save : take the save to another device as a code (ui/save_transfer.gd)
 ##   confirm_run : the restart key asks before it ends the run
+##   reports : saved error reports (core/crash_log.gd), from title or pause
 ## Controller: main.gd passes menu commands on to pad_command().
 
 signal start_pressed
@@ -24,13 +25,16 @@ signal screen_changed(which: String)
 const TouchControls := preload("res://scripts/ui/touch_controls.gd")
 const SaveTransfer := preload("res://scripts/ui/save_transfer.gd")
 
-var screen := "":          # "", "title", "pause", "controls", "coop", "save", "confirm_run"
+var screen := "":          # "", "title", "pause", "controls", "coop", "save", "confirm_run", "reports"
 	set(value):
 		screen = value
 		screen_changed.emit(value)
 var _coop_from := "title"   # where the coop screen was opened from
 var _save_from := "title"   # where the save screen was opened from
 var _transfer := SaveTransfer.new()
+var _reports_from := "title"
+var _report_i := 0
+var _copied_t := 0.0
 var _shared_t := 0.0
 ## Note under the room code after "Link einfügen" (app only), and how long it shows.
 var _paste_note := ""
@@ -63,10 +67,13 @@ func open(which: String) -> void:
 	if which == "save" and screen != "save":
 		_save_from = screen
 		_transfer.reset()
+	if which == "reports":
+		_reports_from = screen
+		_report_i = 0
 	screen = which
 	_t = 0.0
 	_focus = {"title": "start", "pause": "resume", "controls": "controls_back", "coop": "coop_go",
-		"save": "save_copy", "confirm_run": "confirm_no"}.get(which, "")
+		"save": "save_copy", "confirm_run": "confirm_no", "reports": "reports_back"}.get(which, "")
 
 
 func close() -> void:
@@ -77,6 +84,7 @@ func _process(delta: float) -> void:
 	_wipe_armed = maxf(0.0, _wipe_armed - delta)
 	_shared_t = maxf(0.0, _shared_t - delta)
 	_paste_t = maxf(0.0, _paste_t - delta)
+	_copied_t = maxf(0.0, _copied_t - delta)
 	_t += delta
 	if screen == "save":
 		_transfer.process(delta)
@@ -133,6 +141,21 @@ func _input(event: InputEvent) -> void:
 				for id: String in _buttons:
 					if _buttons[id].has_point(tap_pos):
 						get_viewport().set_input_as_handled()
+						_press(id)
+						return
+		"reports":
+			if _t < 0.2:
+				return
+			for step: Array in [["pause", "reports_back"], ["move_left", "report_prev"], ["move_right", "report_next"]]:
+				if event.is_action_pressed(step[0]):
+					get_viewport().set_input_as_handled()
+					_press(step[1])
+					return
+			if tap_pos.x >= 0.0:
+				for id: String in _buttons:
+					if _buttons[id].has_point(tap_pos):
+						get_viewport().set_input_as_handled()
+						_t = 0.0   # one tap can arrive twice (touch + mouse)
 						_press(id)
 						return
 		"coop":
@@ -207,6 +230,8 @@ func pad_command(cmd: String) -> void:
 				"save", "confirm_run":
 					_press(_back_button())
 
+				"reports":
+					_press("reports_back")
 
 ## The button that leaves the save screen or the question on it.
 func _back_button() -> String:
@@ -257,6 +282,21 @@ func _press(id: String) -> void:
 			resume_pressed.emit()
 		"tutorial":
 			tutorial_pressed.emit()
+		"reports":
+			open("reports")
+			CrashLog.mark_read()
+		"reports_back":
+			open(_reports_from)
+		"report_prev", "report_next":
+			_report_i = clampi(_report_i + (1 if id == "report_next" else -1), 0, maxi(0, CrashLog.reports.size() - 1))
+			_copied_t = 0.0
+		"report_copy":
+			CrashLog.copy(_report_i)
+			_copied_t = 3.0
+		"report_delete":
+			CrashLog.remove(_report_i)
+			_report_i = clampi(_report_i, 0, maxi(0, CrashLog.reports.size() - 1))
+			_copied_t = 0.0
 		"coop":
 			if not Net.in_room() and Net.state != Net.State.CONNECTING:
 				coop_host_pressed.emit()
@@ -339,6 +379,8 @@ func _on_draw() -> void:
 		_transfer.draw(vp)
 	elif screen == "confirm_run":
 		_draw_confirm_run(vp)
+	elif screen == "reports":
+		_draw_reports(vp)
 	if Gamepad.active and _buttons.has(_pad_focus()):
 		Gamepad.draw_focus(_canvas, _buttons[_pad_focus()])
 
@@ -392,6 +434,8 @@ func _draw_title(vp: Vector2) -> void:
 	if SaveFile.restored:
 		_text(Vector2(vp.x * 0.5, 34.0), "Der Spielstand war beschädigt. Die letzte Sicherung ist geladen.", 17, Color(1.0, 0.8, 0.45), 4)
 
+	if CrashLog.has_unread():
+		_button("reports", Rect2(16, 66, 300, 44), "Neuer Fehlerbericht: ansehen", Color(1.0, 0.6, 0.4))
 
 ## "Take the save with me", at the bottom of the title and the pause menu.
 func _save_button(x: float) -> void:
@@ -471,6 +515,8 @@ func _draw_pause(vp: Vector2) -> void:
 	var vw := ThemeDB.fallback_font.get_string_size(ver, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 	_text(Vector2(16.0 + vw * 0.5, vp.y - 26.0), ver, 15, Color(0.8, 0.85, 1.0, 0.75), 3)
 	_save_button(vp.x - 456.0)
+	if not CrashLog.reports.is_empty():
+		_button("reports", Rect2(16, vp.y - 90, 214, 36), Lang.t("Fehlerberichte (%d)") % CrashLog.reports.size(), Color(1.0, 0.6, 0.4))
 	# Small, out of the way: wipe the saved progress (tap twice).
 	var wr := Rect2(vp.x - 230, vp.y - 50, 214, 36)
 	_buttons["wipe"] = wr
@@ -620,6 +666,39 @@ func _draw_coop(vp: Vector2) -> void:
 		if Net.state == Net.State.ERROR:
 			_button("coop_retry", Rect2(x0, by, bw, 54), "Nochmal", Color(0.4, 1.0, 0.6))
 		_button("coop_back", Rect2(x0 + bw + 12.0, by, bw, 54), "Zurück", Color(0.6, 0.8, 1.0))
+
+
+## Saved error reports, one at a time, newest first.
+func _draw_reports(vp: Vector2) -> void:
+	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.02, 0.02, 0.06, 0.92))
+	var n := CrashLog.reports.size()
+	_text(Vector2(vp.x * 0.5, 48), Lang.t("FEHLERBERICHTE") + ("  %d / %d" % [_report_i + 1, n] if n > 1 else ""), 36, Color(1, 0.7, 0.5), 8)
+	_text(Vector2(vp.x * 0.5, 76), "Nur auf diesem Gerät gespeichert. Es wird nichts verschickt.", 16, Color(0.8, 0.85, 1.0, 0.85), 3)
+	var by := vp.y - 66.0
+	if n == 0:
+		_text(vp * 0.5, "Keine Fehlerberichte", 22, Color.WHITE, 4)
+		_button("reports_back", Rect2(vp.x * 0.5 - 90.0, by, 180, 50), "Zurück", Color(0.6, 0.8, 1.0))
+		return
+	var box := Rect2(vp.x * 0.5 - minf(vp.x - 48.0, 1100.0) * 0.5, 92.0, minf(vp.x - 48.0, 1100.0), by - 108.0)
+	_canvas.draw_rect(box, Color(1, 1, 1, 0.06))
+	_canvas.draw_rect(box, Color(1, 1, 1, 0.3), false, 2.0)
+	# Smaller text until it fits; what still doesn't is cut off (copying takes all of it).
+	var text := CrashLog.as_text(CrashLog.reports[_report_i])
+	var font := ThemeDB.fallback_font
+	var inner := box.grow(-14.0)
+	var fs := 18
+	while fs > 12 and font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, inner.size.x, fs).y > inner.size.y:
+		fs -= 1
+	_canvas.draw_multiline_string(font, inner.position + Vector2(0, font.get_ascent(fs)), text, HORIZONTAL_ALIGNMENT_LEFT, inner.size.x, fs,
+		int(inner.size.y / font.get_height(fs)), Color(0.92, 0.92, 1.0))
+	var x := vp.x * 0.5 - 399.0
+	if _report_i > 0:
+		_button("report_prev", Rect2(x, by, 90, 50), "◀", Color(0.6, 0.8, 1.0))
+	if _report_i < n - 1:
+		_button("report_next", Rect2(x + 708.0, by, 90, 50), "▶", Color(0.6, 0.8, 1.0))
+	_button("report_copy", Rect2(x + 102.0, by, 190, 50), "Kopiert ✓" if _copied_t > 0.0 else "Kopieren", Color(1.0, 0.85, 0.35))
+	_button("report_delete", Rect2(x + 304.0, by, 190, 50), "Löschen", Color(1.0, 0.45, 0.4))
+	_button("reports_back", Rect2(x + 506.0, by, 190, 50), "Zurück", Color(0.4, 1.0, 0.6))
 
 
 ## Opens the phone's share sheet (WhatsApp etc.). Browsers only allow
