@@ -313,10 +313,11 @@ func _controller() -> void:
 	main._set_paused(false)
 	_godmode = false
 	# Game over: pick a stage and go.
-	main.player.invulnerable = false
-	main.player.shield = 0.0
-	main.player.take_hit(999999, Vector2.ZERO)
-	if not await _until(func() -> bool: return main.mode == main.GameMode.GAME_OVER, 200):
+	# (Hit until it lands: with everything learned a hit can be dodged.)
+	if not await _until(func() -> bool:
+			if main.player.is_alive():
+				main.player.take_hit(999999, Vector2.ZERO)
+			return main.mode == main.GameMode.GAME_OVER, 400):
 		check(false, "the player dies")
 	await _frames(120)
 	await _pad(JOY_BUTTON_DPAD_RIGHT)
