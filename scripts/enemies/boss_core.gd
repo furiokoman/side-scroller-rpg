@@ -84,7 +84,7 @@ var decoy := false
 var attacks: Array = []
 var mods: Array = []
 ## Body (how it is drawn) and the title shown in the intro.
-var kind := "arrancar"
+var kind := "vael"
 var title := ""
 ## 1-3: how many shots / pillars / ... the shared moves use.
 var phase := 1

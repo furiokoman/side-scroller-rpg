@@ -3,7 +3,7 @@ class_name PlayerData
 ## not by digging through player_body.gd. The skill tree and the masteries
 ## add to copies of these values at runtime (GameState.compute_stats).
 
-## Resources: HP, Energy (Reiatsu/Ki/Chakra/Haki) and the Overdrive bar.
+## Resources: HP, Energy (one bar for all paths) and the Overdrive bar.
 const STATS := {
 	"max_hp": 100.0,
 	"max_energy": 100.0,

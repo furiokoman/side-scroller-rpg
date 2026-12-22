@@ -167,7 +167,7 @@ func _all_skills() -> void:
 					Input.action_press(aim)
 				for action: String in SKILL_ACTIONS:
 					await _tap(action, 25)
-				# Kamehameha: hold to charge, release for the beam.
+				# Sonnenlanze: hold to charge, release for the beam.
 				Input.action_press("skill_2")
 				await _frames(50)
 				Input.action_release("skill_2")

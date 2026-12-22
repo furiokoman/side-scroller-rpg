@@ -36,13 +36,13 @@ var puppet_floor := true
 var puppet_name := ""
 var net_owner := 0   # puppet: player number it mirrors
 ## Hair per player number (1 = host) so up to 8 players are told apart.
-const PLAYER_HAIR := [Color(1.0, 0.55, 0.15), Color(0.35, 0.75, 1.0), Color(0.5, 0.95, 0.4),
+const PLAYER_HAIR := [Color(0.62, 0.36, 0.22), Color(0.35, 0.75, 1.0), Color(0.5, 0.95, 0.4),
 	Color(0.95, 0.4, 0.8), Color(0.75, 0.55, 1.0), Color(0.95, 0.95, 0.95), Color(1.0, 0.35, 0.3), Color(0.3, 0.95, 0.9)]
 var _net_target := Vector2.ZERO
 var _net_vel := Vector2.ZERO
 var invulnerable := false
 
-# --- shadow clones (Schattendoppelgänger) ---
+# --- shadow clones (Schattenwacht) ---
 ## Where the controls come from: Input for the player, a VirtualInput fed by
 ## clone_brain.gd for a clone. Same API (is_action_pressed, get_axis, ...).
 var inp: Object = Input
@@ -63,7 +63,7 @@ var stats: Dictionary = {}
 var hp := 0.0
 var energy := 0.0
 var overdrive := 0.0
-var shield := 0.0             # absorbs damage first (Gear mode)
+var shield := 0.0             # absorbs damage first (Flutform mode)
 var skills: Node              # SkillRunner
 
 var _hurt_time := 0.0
@@ -159,7 +159,7 @@ func _move() -> Dictionary:
 	return combo[mini(_combo_index, combo.size() - 1)]
 
 
-## Rubber arms: fist reach grows with Faustkampf mastery (+3.5 % per
+## Chain fists: fist reach grows with Faustkampf mastery (+3.5 % per
 ## level, up to x2.5).
 func fist_reach() -> float:
 	if puppet:
@@ -405,7 +405,7 @@ func _spawn_afterimage() -> void:
 	GameFeel.fx_root.add_child(a)
 
 
-## Shunpo: the dash cuts every enemy it passes through.
+## Rissschritt: the dash cuts every enemy it passes through.
 func _dash_cut() -> void:
 	var r := Rect2(global_position + Vector2(-30, -84), Vector2(60, 84))
 	for e in get_tree().get_nodes_in_group("enemies"):
@@ -476,7 +476,7 @@ func _tick_timers(delta: float) -> void:
 	_since_attack += delta
 	_iframes -= delta
 	_anim += delta
-	if not (skills and skills.beam_on):   # no regen while the Kamehameha burns
+	if not (skills and skills.beam_on):   # no regen while the Sonnenlanze burns
 		var regen: float = stats.energy_regen * stat("energy_regen_mult")
 		if energy < stats.max_energy * 0.25 and GameState.has_perk("energy_mastery", "second_wind"):
 			regen *= 2.0
@@ -668,7 +668,7 @@ func _try_dash(dir: float) -> void:
 	var cd: float = D.cooldown * (0.6 if GameState.has_flag("shunpo") else 1.0)
 	_dash_cooldown = cd * (1.0 - clampf(stat("cooldown_reduction"), 0.0, 0.6))
 	if skills.has_mode("bankai"):
-		_dash_cooldown = 0.12   # Bankai: near-instant flash steps
+		_dash_cooldown = 0.12   # Schwarzglut: near-instant flash steps
 	_afterimage_timer = 0.0
 	invulnerable = D.invulnerable
 	state = State.DASH
@@ -789,7 +789,7 @@ func _check_hits(move: Dictionary) -> void:
 
 ## The one damage formula for every player attack (melee, skills, clones).
 ## Returns the damage dealt.
-## kind: "cut" (blades), "blunt" (fists), "energy" (ki), the Rasengan
+## kind: "cut" (blades), "blunt" (fists), "energy" (ki), the Mahlstrom
 ## elements "fire" / "lightning" / "water", or "" (untyped);
 ## enemies resist or are weak to each type (EnemyData.DAMAGE_TYPES).
 func deal_damage(target: Node, base: float, knockback: Vector2, source := "melee", finisher := false, kind := "") -> int:
@@ -815,7 +815,7 @@ func _deal_damage(target: Node, base: float, knockback: Vector2, source := "mele
 	var crit: bool = randf() < stat("crit_chance")
 	var mult: float = stat("damage_mult")
 	if source == "clone" and skills:
-		# Clones are not powered up by the Super-Saiyajin.
+		# Clones are not powered up by the Sonnenform.
 		mult -= skills.ssj_bonus("damage_mult")
 	var dmg: float = base * mult
 	if source == "skill" and energy >= stats.max_energy * 0.8 and GameState.has_perk("energy_mastery", "surplus"):
@@ -824,7 +824,7 @@ func _deal_damage(target: Node, base: float, knockback: Vector2, source := "mele
 		dmg *= 1.5
 	if crit:
 		dmg *= stat("crit_multiplier")
-	# Rüstungshaki: the combo finisher hits twice as hard and breaks armor.
+	# Eisenwille: the combo finisher hits twice as hard and breaks armor.
 	var armor_break := false
 	if finisher and GameState.has_flag("armament"):
 		dmg *= 2.0
@@ -844,7 +844,7 @@ func _deal_damage(target: Node, base: float, knockback: Vector2, source := "mele
 	var amount := maxi(1, int(round(dmg)))
 	if armor_break and "_poise_left" in target:
 		target._poise_left = 0.0
-	# Rüstungshaki breaks shields and blocks (the brief's "bricht Gegner-Block").
+	# Eisenwille breaks shields and blocks (the brief's "bricht Gegner-Block").
 	if armor_break and "guard_broken" in target:
 		if target.guard_broken <= 0.0 and target.data.get("block", false):
 			GameFeel.text_popup(target.global_position + Vector2(0, -target.data.size.y - 30), "BLOCK GEBROCHEN", Color(0.4, 0.6, 1.0))
