@@ -36,6 +36,7 @@ func _physics_process(delta: float) -> void:
 
 func _collect(player) -> void:
 	_taken = true
+	Challenges.crystal_taken()
 	Sfx.play("levelup", 1.3)
 	GameFeel.hit_spark(global_position, 1.0, Color(0.7, 0.9, 1.0), 2.0)
 	GameFeel.text_popup(global_position + Vector2(0, -50), "Leerenkristall", Color(0.75, 0.9, 1.0))
@@ -43,7 +44,8 @@ func _collect(player) -> void:
 	var main := get_tree().current_scene
 	if main and main.has_method("_on_xp_collected"):
 		main._on_xp_collected(int(round(12.0 * GameState.enemy_mult())))
-	if main and main.has_method("show_memory"):
+	# The daily stage is no part of the story: its crystals hold no memory.
+	if not Challenges.daily_running() and main and main.has_method("show_memory"):
 		main.show_memory(StoryData.memory(GameState.stage, index))
 
 

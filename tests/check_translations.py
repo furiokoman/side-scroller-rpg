@@ -69,6 +69,8 @@ Build %d
 Version %s (%s) · %s
 +%d %% HP
 +HP
++%d XP
+  (Esc)
 %s · LV %d
 %s  ·  LV %d
 Lv %d

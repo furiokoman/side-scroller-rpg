@@ -134,6 +134,7 @@ func _pay_amount(cost: float, reduced := false) -> bool:
 		cost *= GameState.energy_cost_mult()
 	if GameState.has_perk("energy_mastery", "free_cast") and randf() < 0.2:
 		GameFeel.text_popup(player.global_position + Vector2(0, -110), "Reine Energie!", Color(0.6, 1.0, 0.9))
+		_note_use()
 		return true
 	if player.energy < cost:
 		GameFeel.text_popup(player.global_position + Vector2(0, -110), "Keine Energie!", Color(0.5, 0.7, 1.0))
@@ -142,7 +143,14 @@ func _pay_amount(cost: float, reduced := false) -> bool:
 	player.energy -= cost
 	if not player.is_clone:
 		GameState.spend_energy(cost)
+	_note_use()
 	return true
+
+
+## A skill really goes off (challenge "only the combo").
+func _note_use() -> void:
+	if not player.is_clone:
+		Challenges.skill_used()
 
 
 func _set_cooldown(skill: String, base: float) -> void:

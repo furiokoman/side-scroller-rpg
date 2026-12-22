@@ -24,6 +24,8 @@ var _story_t := 0.0
 var _story_len := 1.0
 var _overlay_title := ""
 var _overlay_sub := ""
+## Checklist under the overlay's buttons: [done, name, description, reward].
+var overlay_rows: Array = []
 var _overlay_buttons := []     # [id, label, color]
 var _button_rects := {}        # id -> Rect2 (screen space)
 
@@ -170,6 +172,45 @@ func _bar(rect: Rect2, ratio: float, color: Color, trail := -1.0, glow := false,
 	_canvas.draw_rect(Rect2(fill.position, Vector2(fill.size.x, rect.size.y * 0.35)), Color(1, 1, 1, 0.18))
 
 
+func _stage_label() -> String:
+	if Challenges.daily_running():
+		return Lang.t("TAGESSTAGE  ·  %s") % Lang.t(StageData.theme(GameState.stage).name)
+	return Lang.t("STAGE %d  ·  %s") % [GameState.stage, StageData.stage_title(GameState.stage)]
+
+
+## Challenges that are decided in the boss fight: still possible or lost.
+func _draw_live_challenges(center: Vector2) -> void:
+	var rows := Challenges.live_rows()
+	if rows.is_empty():
+		return
+	var font := ThemeDB.fallback_font
+	var texts := rows.map(func(r: Array) -> String: return ("✓ " if r[1] else "✕ ") + Lang.t(r[0]))
+	var widths := texts.map(func(t: String) -> float: return font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x)
+	var total := 18.0 * (rows.size() - 1)
+	for w: float in widths:
+		total += w
+	var x := center.x - total * 0.5
+	for i in rows.size():
+		_text(Vector2(x, center.y), texts[i], 12, Color(0.6, 1.0, 0.7, 0.9) if rows[i][1] else Color(1.0, 0.55, 0.5, 0.55), false, 3)
+		x += widths[i] + 18.0
+
+
+func _draw_overlay_rows(center_x: float, top: float) -> void:
+	var w := 700.0
+	var x := center_x - w * 0.5
+	_canvas.draw_rect(Rect2(x, top, w, 16.0 + 28.0 * overlay_rows.size()), Color(0.02, 0.01, 0.06, 0.55))
+	for i in overlay_rows.size():
+		var r: Array = overlay_rows[i]
+		var y := top + 27.0 + 28.0 * i
+		_canvas.draw_rect(Rect2(x + 14, y - 14, 16, 16), Color(0.5, 1.0, 0.6, 0.9) if r[0] else Color(1, 1, 1, 0.35), false, 2.0)
+		if r[0]:
+			_text(Vector2(x + 22, y), "✓", 15, Color(0.5, 1.0, 0.6), true, 0)
+		_text(Vector2(x + 42, y), r[1], 16, Color.WHITE if r[0] else Color(1, 1, 1, 0.55), false, 3)
+		_text(Vector2(x + 200, y), r[2], 15, Color(0.85, 0.87, 0.98, 0.9 if r[0] else 0.55), false, 3)
+		if r[3] != "":
+			_text(Vector2(x + w - 86, y), r[3], 16, Color(0.6, 1.0, 0.75), false, 3)
+
+
 func _on_draw() -> void:
 	var vp := _canvas.get_viewport_rect().size
 
@@ -241,7 +282,7 @@ func _on_draw() -> void:
 				_text(pp + Vector2(0, -136), "x%.1f" % sk.charge_power(), 16, col, true, 4)
 
 	# --- Stage label (top center) ---
-	_text(Vector2(vp.x * 0.5, 28), Lang.t("STAGE %d  ·  %s") % [GameState.stage, StageData.stage_title(GameState.stage)], 18, Color(1, 1, 1, 0.7), true, 4)
+	_text(Vector2(vp.x * 0.5, 28), _stage_label(), 18, Color(1, 1, 1, 0.7), true, 4)
 	if Net.in_room():
 		var col := Color(0.5, 1.0, 0.6, 0.8) if Net.is_coop() else Color(1.0, 0.85, 0.4, 0.8)
 		_text(Vector2(vp.x * 0.5, 92 if is_instance_valid(boss) else 50), Net.status_text(), 14, col, true, 3)
@@ -270,6 +311,7 @@ func _on_draw() -> void:
 				BOSS_BAR_COLORS[clampi(i, 0, BOSS_BAR_COLORS.size() - 1)] if on else Color(0.3, 0.28, 0.33))
 		if _boss_hint != "":
 			_text(Vector2(bx + w * 0.5, 74), _boss_hint, 12, Color(1.0, 0.9, 0.6, 0.85), true, 3)
+		_draw_live_challenges(Vector2(bx + w * 0.5, 92 if _boss_hint != "" else 74))
 
 	# --- Combo counter (right side) ---
 	if _hits >= 2:
@@ -341,6 +383,10 @@ func _on_draw() -> void:
 			_canvas.draw_rect(r, Color(c, 0.25 if i == 0 else 0.15))
 			_canvas.draw_rect(r, Color(c, 0.9), false, 3.0)
 			_text(Vector2(r.get_center().x, r.position.y + 35), b[1], 22, Color.WHITE, true, 4)
+
+	# (Challenges sit below the buttons.)
+		if not overlay_rows.is_empty():
+			_draw_overlay_rows(vp.x * 0.5, by + 78.0)
 
 	# --- Controls help (keyboard / controller, first seconds) ---
 	if not GameInput.touch_ui() and _time < 12.0 and not GameState.tutorial_running():

@@ -100,6 +100,11 @@ static func build(stage: int) -> Dictionary:
 	return m
 
 
+## A map in the style of `stage` from any seed (daily random stage).
+static func build_random(stage: int, seed_value: int, waves: int) -> Dictionary:
+	return _Builder.new().run(stage, seed_value, waves)
+
+
 ## Top of the solid ground at x in the running map; INF over a pit.
 static func ground_at(x: float) -> float:
 	for g: Dictionary in current.get("ground", []):
@@ -197,9 +202,12 @@ class _Builder:
 		for k: String in table:
 			table[k] = maxi(int(roundf(float(table[k]) * 2.0)), 1 if float(table[k]) > 0.0 else 0)
 
-	func run(st: int) -> Dictionary:
+	## seed_value < 0: the map that belongs to the stage number.
+	func run(st: int, seed_value := -1, wave_n := 0) -> Dictionary:
 		stage = st
-		rng.seed = st * 7919 + 13
+		rng.seed = st * 7919 + 13 if seed_value < 0 else seed_value
+		# Stage 1 is partly set by hand, to start gently.
+		var gentle := st <= 1 and seed_value < 0
 		kit = MapGen.KITS[MapGen.region(st)]
 		mechanic = String(kit.get("mechanic", ""))
 		act = StoryData.act(st)
@@ -208,9 +216,9 @@ class _Builder:
 		if act != 1:
 			_whole(trans)
 			_whole(templates)
-		var waves := MapGen.wave_count(st)
+		var waves := MapGen.wave_count(st) if wave_n <= 0 else wave_n
 		# Start a little off the boss level, so the way there goes somewhere.
-		y = 0.0 if st <= 1 else [-128.0, 0.0, 128.0, 192.0, -192.0][rng.randi() % 5]
+		y = 0.0 if gentle else [-128.0, 0.0, 128.0, 192.0, -192.0][rng.randi() % 5]
 		_flat(620.0, "start")
 		var last_t := ""
 		var last_a := ""
@@ -218,7 +226,7 @@ class _Builder:
 		for i in waves:
 			var left := waves - i
 			var t := _pick(trans, last_t)
-			if st <= 1:
+			if gentle:
 				t = ["walk", "stairs", "walk", "bridge"][i % 4]
 			# Sky towers (with a Leerenkristall) spread over the map.
 			var tower := towers_left > 0 and (left <= towers_left or rng.randf() < 0.3) and i > 0
@@ -227,7 +235,7 @@ class _Builder:
 				_tower_piece()
 			_transition(t)
 			last_t = t
-			var a := "open" if (st <= 1 and i == 0) else _pick(templates, last_a)
+			var a := "open" if (gentle and i == 0) else _pick(templates, last_a)
 			last_a = a
 			_arena(a)
 		# The way to the boss ends at height 0, whatever came before.

@@ -583,10 +583,14 @@ static func _fits_wave(enemies: Array, key: String, wave_index: int, favored: Ar
 	return same < cap and not (heavy and heavies >= MAX_HEAVY)
 
 
+const MAX_WAVE := 16
+
+
 ## Waves follow the story: every wave is led by the enemies its wave line
 ## talks about (StoryData.wave_cast), the rest comes from the pool with the
-## region's and the act's favorites showing up more often.
-static func waves(stage: int, wave_count: int, rng: RandomNumberGenerator) -> Array:
+## region's and the act's favorites showing up more often. The daily stage
+## sets the size of the waves apart from the stage they are cast for.
+static func waves(stage: int, wave_count: int, rng: RandomNumberGenerator, size_stage := 0, size_mult := 1.0) -> Array:
 	var out := []
 	var pool := enemy_pool(stage)
 	var own := own_type(stage)
@@ -601,7 +605,7 @@ static func waves(stage: int, wave_count: int, rng: RandomNumberGenerator) -> Ar
 	if likes.is_empty():
 		likes = pool
 	for i in wave_count:
-		var n := mini(3 + i + stage / 2, 16)
+		var n := mini(int((3 + i + (size_stage if size_stage > 0 else stage) / 2) * size_mult), MAX_WAVE)
 		var enemies := []
 		var cast: Array = StoryData.wave_cast(stage, i, wave_count)
 		# The cast once as written (elites included), then again without

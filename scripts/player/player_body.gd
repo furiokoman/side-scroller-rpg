@@ -228,7 +228,7 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 		Sfx.play("dash")
 		GameFeel.text_popup(global_position + Vector2(0, -100), "Ausgewichen!", Color(1.0, 0.7, 0.3))
 		return false
-	var dmg := float(damage) * (1.0 - clampf(stat("armor"), 0.0, 0.8))
+	var dmg := float(damage) * (1.0 - clampf(stat("armor"), 0.0, 0.8)) * StageData.mod("hurt")
 	if GameState.has_perk("energy_mastery", "armor") and energy > stats.max_energy * 0.5:
 		dmg *= 0.9
 	if skills.ssj_stage > 0 and GameState.has_perk("super_saiyan", "armor"):
@@ -288,6 +288,7 @@ func heal(amount: float) -> void:
 
 
 func add_overdrive(amount: float) -> void:
+	amount *= StageData.mod("overdrive")
 	if amount > 0.0 and GameState.has_perk("energy_mastery", "overdrive"):
 		amount *= 1.3
 	overdrive = clampf(overdrive + amount, 0.0, 100.0)
@@ -477,7 +478,7 @@ func _tick_timers(delta: float) -> void:
 	_iframes -= delta
 	_anim += delta
 	if not (skills and skills.beam_on):   # no regen while the Sonnenlanze burns
-		var regen: float = stats.energy_regen * stat("energy_regen_mult")
+		var regen: float = stats.energy_regen * stat("energy_regen_mult") * StageData.mod("energy_regen")
 		if energy < stats.max_energy * 0.25 and GameState.has_perk("energy_mastery", "second_wind"):
 			regen *= 2.0
 		add_energy(regen * delta)
@@ -516,7 +517,7 @@ func _apply_gravity(delta: float, gravity_scale: float) -> void:
 	if global_position.y < FLIGHT_CEILING and velocity.y < 0.0:
 		velocity.y = 0.0
 	if not is_on_floor() and not flying:
-		var g: float = M.gravity * gravity_scale
+		var g: float = M.gravity * gravity_scale * StageData.mod("gravity")
 		if state == State.ATTACK and velocity.y < 0.0:
 			velocity.y *= 0.9  # damp upward motion during air attacks
 		velocity.y = minf(velocity.y + g * delta, M.max_fall_speed)
@@ -817,7 +818,7 @@ func _deal_damage(target: Node, base: float, knockback: Vector2, source := "mele
 	if source == "clone" and skills:
 		# Clones are not powered up by the Sonnenform.
 		mult -= skills.ssj_bonus("damage_mult")
-	var dmg: float = base * mult
+	var dmg: float = base * mult * StageData.mod("damage")
 	if source == "skill" and energy >= stats.max_energy * 0.8 and GameState.has_perk("energy_mastery", "surplus"):
 		dmg *= 1.2
 	if skills and skills.ssj_stage > 0 and hp < stats.max_hp * 0.3 and GameState.has_perk("super_saiyan", "rage"):

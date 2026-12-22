@@ -39,6 +39,8 @@ var kills := 0
 ## Meta statistics (saved).
 var runs := 1
 var best_stage := 1
+## Challenges and daily stage: see scripts/core/challenges.gd.
+var challenges := {}
 ## Tutorial hints already done (ids from TutorialData.STEPS, saved).
 var tutorial: Array = []
 ## Demo: its last boss is beaten. The full version then starts one stage later.
@@ -55,7 +57,18 @@ func _ready() -> void:
 
 
 func enemy_mult() -> float:
-	return 1.0 + EnemyData.STAGE_SCALING * (stage - 1)
+	return 1.0 + EnemyData.STAGE_SCALING * (power_stage() - 1)
+
+
+## Stage that decides how strong and clever enemies are. Only the daily
+## random stage looks like another stage than it is strong.
+func power_stage() -> int:
+	return int(StageData.daily.get("power", stage))
+
+
+## Story stage for the save file: the daily stage doesn't touch it.
+func saved_stage() -> int:
+	return Challenges.story_stage() if Challenges.daily_running() else stage
 
 
 ## Checkpoints: every CHECKPOINT_EVERY stages (1, 4, 7, ...) a new run can
@@ -99,6 +112,8 @@ func finish_demo() -> void:
 
 ## Wipes ALL progress (pause menu, needs a second tap).
 func reset() -> void:
+	Challenges.stop_daily()
+	challenges = {}
 	runs = 1
 	best_stage = 1
 	demo_done = false
@@ -523,8 +538,9 @@ func save_progress() -> void:
 	cfg.set_value("meta", "tutorial", tutorial)
 	cfg.set_value("meta", "demo_done", demo_done)
 	# Current stage too, so closing the browser tab doesn't end the run.
-	cfg.set_value("progress", "stage", stage)
+	cfg.set_value("progress", "stage", saved_stage())
 	cfg.set_value("progress", "level", level)
+	cfg.set_value("progress", "challenges", challenges)
 	cfg.set_value("progress", "xp", xp)
 	cfg.set_value("progress", "skill_points", skill_points)
 	cfg.set_value("progress", "mastery", mastery)
@@ -559,6 +575,7 @@ func load_progress() -> void:
 		best_stage = mini(best_stage, Demo.STAGES)
 	best_stage = maxi(best_stage, stage)
 	level = int(cfg.get_value("progress", "level", 1))
+	challenges = cfg.get_value("progress", "challenges", {})
 	xp = int(cfg.get_value("progress", "xp", 0))
 	skill_points = int(cfg.get_value("progress", "skill_points", 0))
 	mastery = int(cfg.get_value("progress", "mastery", 0))

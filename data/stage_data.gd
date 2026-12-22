@@ -45,6 +45,21 @@ const THEMES := [
 	 "ground": Color(0.1, 0.08, 0.16), "edge": Color(0.55, 0.4, 0.85), "boss_tint": Color(0.8, 0.6, 1.0),},
 ]
 
+## The daily random stage that is running (ChallengeData.daily), {} = story.
+## While it runs, GameState.stage is the story stage it borrows its look from.
+static var daily := {}
+
+
+## A number the rules of the daily stage change. `normal` outside of it.
+static func mod(key: String, normal := 1.0) -> float:
+	return normal if daily.is_empty() else float(daily.mods.get(key, normal))
+
+
+## Definition of the boss at the end of the running stage.
+static func boss_def(stage: int) -> Dictionary:
+	return BossData.for_stage(stage if daily.is_empty() else int(daily.boss))
+
+
 ## Story cycle (1 = stages 1-5, 2 = 6-10, ...). One cycle is one act of
 ## the story (StoryData).
 static func cycle(stage: int) -> int:
@@ -102,6 +117,15 @@ static func theme(stage: int) -> Dictionary:
 ## arena) plus the waves that are fought in its arenas. Same stage = same
 ## layout.
 static func layout(stage: int) -> Dictionary:
+	if not daily.is_empty():
+		if not daily.has("layout"):
+			daily["layout"] = ChallengeData.daily_layout(daily)
+		return daily.layout
+	return story_layout(stage)
+
+
+## ... of the story, whatever is running right now.
+static func story_layout(stage: int) -> Dictionary:
 	var m: Dictionary = MapGen.build(stage)
 	if m.has("waves"):
 		return m

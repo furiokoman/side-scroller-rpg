@@ -139,7 +139,7 @@ func _ready() -> void:
 	if data.is_empty():
 		setup("decoy" if decoy else "boss", level_mult)
 	if def.is_empty():
-		def = BossData.for_stage(GameState.stage)
+		def = StageData.boss_def(GameState.stage)
 	bars = def.bars
 	_brain = BossData.brain(def)
 	var d: Dictionary = data.duplicate(true)
@@ -148,8 +148,8 @@ func _ready() -> void:
 	d.speed = def.speed
 	d.poise = float(d.poise) * level_mult
 	data = d
-	_windup_k = maxf(0.65, 1.0 - 0.02 * float(GameState.stage - 1))
-	_wits = clampf(0.7 + 0.03 * float(GameState.stage), 0.7, 1.3)
+	_windup_k = maxf(0.65, 1.0 - 0.02 * float(GameState.power_stage() - 1))
+	_wits = clampf(0.7 + 0.03 * float(GameState.power_stage()), 0.7, 1.3)
 	super._ready()
 	_total_hp = max_hp
 	for c in get_children():

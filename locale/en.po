@@ -3978,10 +3978,6 @@ msgid "PAUSE"
 msgstr "PAUSE"
 
 #: scripts/ui/menu_layer.gd
-msgid "Stage %d  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d"
-msgstr "Stage %d  ·  Level %d  ·  Run %d  ·  Record: Stage %d"
-
-#: scripts/ui/menu_layer.gd
 msgid "%d Punkte"
 msgstr "%d points"
 
@@ -4500,3 +4496,227 @@ msgstr "Up onto the decks!"
 #: scripts/world/watchfire.gd
 msgid "Wachfeuer entzündet"
 msgstr "Watchfire lit"
+
+#: data/challenge_data.gd
+msgid "Unberührt"
+msgstr "Untouched"
+
+#: data/challenge_data.gd
+msgid "Besiege den Boss, ohne Schaden zu nehmen"
+msgstr "Beat the boss without taking damage"
+
+#: data/challenge_data.gd
+msgid "Ohne Schaden"
+msgstr "No damage"
+
+#: data/challenge_data.gd
+msgid "Reine Technik"
+msgstr "Pure technique"
+
+#: data/challenge_data.gd
+msgid "Besiege den Boss nur mit deiner Kombo"
+msgstr "Beat the boss with your combo only"
+
+#: data/challenge_data.gd
+msgid "Nur Kombo"
+msgstr "Combo only"
+
+#: data/challenge_data.gd
+msgid "Eilmarsch"
+msgstr "Forced march"
+
+#: data/challenge_data.gd
+msgid "Schaffe die Stage in höchstens %s"
+msgstr "Clear the stage within %s"
+
+#: data/challenge_data.gd
+msgid "Turmsteiger"
+msgstr "Tower climber"
+
+#: data/challenge_data.gd
+msgid "Sammle alle Leerenkristalle der Stage"
+msgstr "Collect all void crystals of the stage"
+
+#: data/challenge_data.gd
+msgid "Elitejagd"
+msgstr "Elite hunt"
+
+#: data/challenge_data.gd
+msgid "Viel mehr Elite-Gegner"
+msgstr "Many more elite enemies"
+
+#: data/challenge_data.gd
+msgid "Eile"
+msgstr "Haste"
+
+#: data/challenge_data.gd
+msgid "Gegner sind 30 % schneller"
+msgstr "Enemies are 30% faster"
+
+#: data/challenge_data.gd
+msgid "Übermacht"
+msgstr "Outnumbered"
+
+#: data/challenge_data.gd
+msgid "Viel mehr Gegner, die weniger aushalten"
+msgstr "Many more enemies that endure less"
+
+#: data/challenge_data.gd
+msgid "Keine Rast"
+msgstr "No rest"
+
+#: data/challenge_data.gd
+msgid "Keine Heilung nach einer Welle"
+msgstr "No healing after a wave"
+
+#: data/challenge_data.gd
+msgid "Dürre"
+msgstr "Drought"
+
+#: data/challenge_data.gd
+msgid "Energie kommt nur halb so schnell zurück"
+msgstr "Energy returns only half as fast"
+
+#: data/challenge_data.gd
+msgid "Zähe Haut"
+msgstr "Thick skin"
+
+#: data/challenge_data.gd
+msgid "Gegner halten 50 % mehr aus"
+msgstr "Enemies endure 50% more"
+
+#: data/challenge_data.gd
+msgid "Glasklinge"
+msgstr "Glass blade"
+
+#: data/challenge_data.gd
+msgid "Du teilst doppelt aus und steckst 50 % mehr ein"
+msgstr "You deal double damage and take 50% more"
+
+#: data/challenge_data.gd
+msgid "Federleicht"
+msgstr "Light as a feather"
+
+#: data/challenge_data.gd
+msgid "Du springst viel höher und fällst langsamer"
+msgstr "You jump much higher and fall slower"
+
+#: data/challenge_data.gd
+msgid "Überfluss"
+msgstr "Abundance"
+
+#: data/challenge_data.gd
+msgid "Energie kommt dreimal so schnell zurück"
+msgstr "Energy returns three times as fast"
+
+#: data/challenge_data.gd
+msgid "Overdrive füllt sich doppelt so schnell"
+msgstr "Overdrive fills twice as fast"
+
+#: scripts/main.gd
+msgid "Tagesstage %s  ·  %s"
+msgstr "Daily stage %s  ·  %s"
+
+#: scripts/main.gd
+msgid "Weiter nach rechts →"
+msgstr "Keep going right →"
+
+#: scripts/main.gd
+msgid "Zeit %s"
+msgstr "Time %s"
+
+#: scripts/main.gd
+msgid "Neue Bestzeit!"
+msgstr "New best time!"
+
+#: scripts/main.gd
+msgid "Bestzeit %s"
+msgstr "Best time %s"
+
+#: scripts/main.gd
+msgid "%d Tage in Folge"
+msgstr "%d days in a row"
+
+#: scripts/main.gd
+msgid "TAGESSTAGE GESCHAFFT!"
+msgstr "DAILY STAGE CLEARED!"
+
+#: scripts/main.gd
+msgid "Zur Story"
+msgstr "Back to story"
+
+#: scripts/main.gd
+msgid "Die Tagesstage bleibt bis Mitternacht  ·  Level und Skillbaum bleiben"
+msgstr "The daily stage stays until midnight  ·  You keep your level and skill tree"
+
+#: scripts/ui/challenge_screen.gd
+msgid "HERAUSFORDERUNGEN"
+msgstr "CHALLENGES"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Tagesstage"
+msgstr "Daily stage"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Jeden Tag eine neue Zufallsstage"
+msgstr "A new random stage every day"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Besiege zuerst den Boss von Stage 1"
+msgstr "Beat the boss of stage 1 first"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Heute geschafft  ·  Bestzeit %s"
+msgstr "Cleared today  ·  Best time %s"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Der erste Sieg des Tages gibt viel XP"
+msgstr "The first win of the day gives a lot of XP"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Tage in Folge: %d  ·  Insgesamt geschafft: %d"
+msgstr "Days in a row: %d  ·  Cleared in total: %d"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Morgen wartet eine andere. Deine Story-Stage bleibt gespeichert."
+msgstr "Tomorrow brings another one. Your story stage stays saved."
+
+#: scripts/ui/challenge_screen.gd
+msgid "Tagesstage spielen"
+msgstr "Play daily stage"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Stage %d"
+msgstr "Stage %d"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Je Herausforderung +%d XP"
+msgstr "+%d XP per challenge"
+
+#: scripts/ui/challenge_screen.gd
+msgid "  ·  Bestzeit %s"
+msgstr "  ·  Best time %s"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Insgesamt geschafft: %d von %d"
+msgstr "Completed in total: %d of %d"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Stage %d spielen"
+msgstr "Play stage %d"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Nur allein spielbar, nicht im Koop"
+msgstr "Solo only, not in co-op"
+
+#: scripts/ui/hud.gd
+msgid "TAGESSTAGE  ·  %s"
+msgstr "DAILY STAGE  ·  %s"
+
+#: scripts/ui/menu_layer.gd
+msgid "Herausforderungen"
+msgstr "Challenges"
+
+#: scripts/ui/menu_layer.gd
+msgid "  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d"
+msgstr "  ·  Level %d  ·  Run %d  ·  Record: Stage %d"

@@ -3978,10 +3978,6 @@ msgid "PAUSE"
 msgstr "暂停"
 
 #: scripts/ui/menu_layer.gd
-msgid "Stage %d  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d"
-msgstr "第%d关  ·  等级%d  ·  第%d局  ·  最高：第%d关"
-
-#: scripts/ui/menu_layer.gd
 msgid "%d Punkte"
 msgstr "%d点"
 
@@ -4500,3 +4496,227 @@ msgstr "爬上甲板！"
 #: scripts/world/watchfire.gd
 msgid "Wachfeuer entzündet"
 msgstr "守望之火已点燃"
+
+#: data/challenge_data.gd
+msgid "Unberührt"
+msgstr "毫发无伤"
+
+#: data/challenge_data.gd
+msgid "Besiege den Boss, ohne Schaden zu nehmen"
+msgstr "不受任何伤害击败首领"
+
+#: data/challenge_data.gd
+msgid "Ohne Schaden"
+msgstr "无伤"
+
+#: data/challenge_data.gd
+msgid "Reine Technik"
+msgstr "纯粹技艺"
+
+#: data/challenge_data.gd
+msgid "Besiege den Boss nur mit deiner Kombo"
+msgstr "只用连击击败首领"
+
+#: data/challenge_data.gd
+msgid "Nur Kombo"
+msgstr "仅连击"
+
+#: data/challenge_data.gd
+msgid "Eilmarsch"
+msgstr "急行军"
+
+#: data/challenge_data.gd
+msgid "Schaffe die Stage in höchstens %s"
+msgstr "在%s内通关"
+
+#: data/challenge_data.gd
+msgid "Turmsteiger"
+msgstr "登塔者"
+
+#: data/challenge_data.gd
+msgid "Sammle alle Leerenkristalle der Stage"
+msgstr "收集本关所有虚空水晶"
+
+#: data/challenge_data.gd
+msgid "Elitejagd"
+msgstr "精英围攻"
+
+#: data/challenge_data.gd
+msgid "Viel mehr Elite-Gegner"
+msgstr "精英敌人大幅增加"
+
+#: data/challenge_data.gd
+msgid "Eile"
+msgstr "疾速"
+
+#: data/challenge_data.gd
+msgid "Gegner sind 30 % schneller"
+msgstr "敌人速度提高30%"
+
+#: data/challenge_data.gd
+msgid "Übermacht"
+msgstr "寡不敌众"
+
+#: data/challenge_data.gd
+msgid "Viel mehr Gegner, die weniger aushalten"
+msgstr "敌人更多，但更脆弱"
+
+#: data/challenge_data.gd
+msgid "Keine Rast"
+msgstr "不得喘息"
+
+#: data/challenge_data.gd
+msgid "Keine Heilung nach einer Welle"
+msgstr "每波之后不再恢复生命"
+
+#: data/challenge_data.gd
+msgid "Dürre"
+msgstr "枯竭"
+
+#: data/challenge_data.gd
+msgid "Energie kommt nur halb so schnell zurück"
+msgstr "能量恢复速度减半"
+
+#: data/challenge_data.gd
+msgid "Zähe Haut"
+msgstr "皮糙肉厚"
+
+#: data/challenge_data.gd
+msgid "Gegner halten 50 % mehr aus"
+msgstr "敌人生命提高50%"
+
+#: data/challenge_data.gd
+msgid "Glasklinge"
+msgstr "琉璃之刃"
+
+#: data/challenge_data.gd
+msgid "Du teilst doppelt aus und steckst 50 % mehr ein"
+msgstr "造成双倍伤害，受到的伤害增加50%"
+
+#: data/challenge_data.gd
+msgid "Federleicht"
+msgstr "身轻如燕"
+
+#: data/challenge_data.gd
+msgid "Du springst viel höher und fällst langsamer"
+msgstr "跳得更高，下落更慢"
+
+#: data/challenge_data.gd
+msgid "Überfluss"
+msgstr "充盈"
+
+#: data/challenge_data.gd
+msgid "Energie kommt dreimal so schnell zurück"
+msgstr "能量恢复速度变为三倍"
+
+#: data/challenge_data.gd
+msgid "Overdrive füllt sich doppelt so schnell"
+msgstr "Overdrive积攒速度翻倍"
+
+#: scripts/main.gd
+msgid "Tagesstage %s  ·  %s"
+msgstr "每日关卡 %s  ·  %s"
+
+#: scripts/main.gd
+msgid "Weiter nach rechts →"
+msgstr "继续向右 →"
+
+#: scripts/main.gd
+msgid "Zeit %s"
+msgstr "用时 %s"
+
+#: scripts/main.gd
+msgid "Neue Bestzeit!"
+msgstr "新的最佳时间！"
+
+#: scripts/main.gd
+msgid "Bestzeit %s"
+msgstr "最佳时间 %s"
+
+#: scripts/main.gd
+msgid "%d Tage in Folge"
+msgstr "连续%d天"
+
+#: scripts/main.gd
+msgid "TAGESSTAGE GESCHAFFT!"
+msgstr "每日关卡完成！"
+
+#: scripts/main.gd
+msgid "Zur Story"
+msgstr "返回剧情"
+
+#: scripts/main.gd
+msgid "Die Tagesstage bleibt bis Mitternacht  ·  Level und Skillbaum bleiben"
+msgstr "每日关卡持续到午夜  ·  等级和技能树会保留"
+
+#: scripts/ui/challenge_screen.gd
+msgid "HERAUSFORDERUNGEN"
+msgstr "挑战目标"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Tagesstage"
+msgstr "每日关卡"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Jeden Tag eine neue Zufallsstage"
+msgstr "每天一个全新的随机关卡"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Besiege zuerst den Boss von Stage 1"
+msgstr "请先击败第1关的首领"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Heute geschafft  ·  Bestzeit %s"
+msgstr "今日已完成  ·  最佳时间 %s"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Der erste Sieg des Tages gibt viel XP"
+msgstr "每天首次胜利可获得大量XP"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Tage in Folge: %d  ·  Insgesamt geschafft: %d"
+msgstr "连续天数：%d  ·  累计完成：%d"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Morgen wartet eine andere. Deine Story-Stage bleibt gespeichert."
+msgstr "明天会有新的关卡。你的剧情进度会保留。"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Tagesstage spielen"
+msgstr "开始每日关卡"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Stage %d"
+msgstr "第%d关"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Je Herausforderung +%d XP"
+msgstr "每项挑战 +%d XP"
+
+#: scripts/ui/challenge_screen.gd
+msgid "  ·  Bestzeit %s"
+msgstr "  ·  最佳时间 %s"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Insgesamt geschafft: %d von %d"
+msgstr "累计完成：%d / %d"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Stage %d spielen"
+msgstr "开始第%d关"
+
+#: scripts/ui/challenge_screen.gd
+msgid "Nur allein spielbar, nicht im Koop"
+msgstr "仅限单人，合作模式不可用"
+
+#: scripts/ui/hud.gd
+msgid "TAGESSTAGE  ·  %s"
+msgstr "每日关卡  ·  %s"
+
+#: scripts/ui/menu_layer.gd
+msgid "Herausforderungen"
+msgstr "挑战"
+
+#: scripts/ui/menu_layer.gd
+msgid "  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d"
+msgstr "  ·  等级%d  ·  第%d局  ·  最高：第%d关"
