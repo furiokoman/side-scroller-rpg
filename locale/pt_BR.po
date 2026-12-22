@@ -4500,3 +4500,79 @@ msgstr "Para cima, aos conveses!"
 #: scripts/world/watchfire.gd
 msgid "Wachfeuer entzündet"
 msgstr "Fogueira acesa"
+
+#: scripts/core/crash_log.gd
+msgid "Spiel abgestürzt"
+msgstr "O jogo travou"
+
+#: scripts/core/crash_log.gd
+msgid "Fehler im Spiel"
+msgstr "Erro no jogo"
+
+#: scripts/core/crash_log.gd
+msgid " · %d-mal"
+msgstr " · %d vezes"
+
+#: scripts/core/crash_log.gd
+msgid "Stelle"
+msgstr "Local"
+
+#: scripts/core/crash_log.gd
+msgid "Spielstand"
+msgstr "Estado do jogo"
+
+#: scripts/core/crash_log.gd
+msgid "Gerät"
+msgstr "Dispositivo"
+
+#: scripts/core/crash_log.gd
+msgid "Davor:"
+msgstr "Antes disso:"
+
+#: scripts/core/crash_log.gd
+msgid "Ein Fehler wurde gespeichert (Pause, dann Fehlerberichte)"
+msgstr "Um erro foi salvo (Pausa, depois Relatórios de erro)"
+
+#: scripts/core/crash_log.gd
+msgid "Das Spiel ist abgestürzt. Dein zuletzt gespeicherter Fortschritt bleibt erhalten."
+msgstr "O jogo travou. Seu último progresso salvo foi mantido."
+
+#: scripts/core/crash_log.gd
+msgid "Neu laden"
+msgstr "Recarregar"
+
+#: scripts/core/crash_log.gd
+msgid "Das Spiel wurde beim letzten Mal unerwartet beendet."
+msgstr "O jogo foi encerrado inesperadamente da última vez."
+
+#: scripts/ui/menu_layer.gd
+msgid "Neuer Fehlerbericht: ansehen"
+msgstr "Novo relatório de erro: ver"
+
+#: scripts/ui/menu_layer.gd
+msgid "Fehlerberichte (%d)"
+msgstr "Relatórios de erro (%d)"
+
+#: scripts/ui/menu_layer.gd
+msgid "FEHLERBERICHTE"
+msgstr "RELATÓRIOS DE ERRO"
+
+#: scripts/ui/menu_layer.gd
+msgid "Nur auf diesem Gerät gespeichert. Es wird nichts verschickt."
+msgstr "Salvo apenas neste dispositivo. Nada é enviado."
+
+#: scripts/ui/menu_layer.gd
+msgid "Keine Fehlerberichte"
+msgstr "Nenhum relatório de erro"
+
+#: scripts/ui/menu_layer.gd
+msgid "Kopiert ✓"
+msgstr "Copiado ✓"
+
+#: scripts/ui/menu_layer.gd
+msgid "Kopieren"
+msgstr "Copiar"
+
+#: scripts/ui/menu_layer.gd
+msgid "Löschen"
+msgstr "Excluir"
