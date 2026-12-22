@@ -747,7 +747,9 @@ const BEFORE_IMPORT_PATH := "user://save_before_import.cfg"
 
 
 func save_code() -> String:
-	return SaveFile.to_code(to_config())
+	var cfg := to_config()
+	cfg.set_value("achievements", "data", Achievements.to_data())   # own file, see there
+	return SaveFile.to_code(cfg)
 
 
 ## Checks a pasted text: {"cfg": ConfigFile} or {"error": text for the player}.
@@ -771,6 +773,8 @@ func _same_shape(cfg: ConfigFile) -> bool:
 				return false
 	if int(cfg.get_value("progress", "level", 0)) < 1:
 		return false
+	if not Achievements.valid_data(cfg.get_value("achievements", "data", {})):
+		return false
 	for key: String in ["build", "prof"]:
 		for v in cfg.get_value("progress", key, {}).values():
 			if not v is int:
@@ -790,6 +794,7 @@ func import_save(cfg: ConfigFile) -> bool:
 	if SaveFile.save_cfg(to_config(), BEFORE_IMPORT_PATH) != OK:
 		return false
 	_take_over(cfg)
+	Achievements.merge(cfg.get_value("achievements", "data", {}))   # stay after undo_import
 	return true
 
 

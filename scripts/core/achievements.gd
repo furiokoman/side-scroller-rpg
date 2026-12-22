@@ -35,7 +35,11 @@ func _ready() -> void:
 	GameState.saved.connect(_on_progress_saved)
 	_load()
 	# Whatever an older save already reached comes in one go, with one note.
-	var before := done.size()
+	_catch_up(done.size())
+
+
+## Unlocks what is already reached, with one note for everything since `before`.
+func _catch_up(before: int) -> void:
 	_check(true)
 	if done.size() > before:
 		_save()
@@ -146,6 +150,41 @@ func progress(a: Dictionary) -> Vector2i:
 # ---------------------------------------------------------------------------
 # Save / load
 # ---------------------------------------------------------------------------
+
+## For the save code: what another device has to know.
+func to_data() -> Dictionary:
+	return {"done": done, "stats": stats}
+
+
+## Is this something to_data could have made?
+static func valid_data(data: Variant) -> bool:
+	if not data is Dictionary:
+		return false
+	for key: String in ["done", "stats"]:
+		var part: Variant = data.get(key, {})
+		if not part is Dictionary:
+			return false
+		for name: Variant in part:
+			if not name is String or not part[name] is int:
+				return false
+	return true
+
+
+## Adds what was reached on another device. Nothing from here gets lost: the
+## earlier unlock and the higher counter win, so the same code can come twice.
+func merge(data: Dictionary) -> void:
+	var before := done.size()
+	var theirs: Dictionary = data.get("done", {})
+	for id: String in theirs:
+		unlock(id, true)   # ignores entries this version doesn't know
+		if done.has(id):
+			done[id] = mini(done[id], theirs[id])
+	var counts: Dictionary = data.get("stats", {})
+	for stat: String in counts:
+		best(stat, counts[stat])
+	_catch_up(before)
+	_save()
+
 
 func _on_progress_saved() -> void:
 	touch()
