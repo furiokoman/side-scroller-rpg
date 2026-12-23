@@ -8,18 +8,18 @@ Was für Steam im Spiel steckt und was später in Steamworks eingetragen wird.
 
 | Build | Datei | Für |
 |---|---|---|
-| Windows (64 Bit) | `wardens-of-aurem.exe` | Windows 10 und 11 |
-| Linux (64 Bit) | `wardens-of-aurem.x86_64` | Linux und Steam Deck |
+| Windows (64 Bit) | `aurem.exe` | Windows 10 und 11 |
+| Linux (64 Bit) | `aurem.x86_64` | Linux und Steam Deck |
 
-| Demo Windows | `wardens-of-aurem-demo.exe` | eigene App-ID |
-| Demo Linux | `wardens-of-aurem-demo.x86_64` | eigene App-ID |
+| Demo Windows | `aurem-demo.exe` | eigene App-ID |
+| Demo Linux | `aurem-demo.x86_64` | eigene App-ID |
 
 Alle liegen im Release `pc-latest`. Der Workflow startet jeden Build einmal
 (Windows auf einem echten Windows) und prüft dabei den Speicherordner.
 
 In Steamworks bekommt jedes System ein eigenes Depot und eine Startoption:
-Windows mit `wardens-of-aurem.exe`, Linux + SteamOS mit
-`wardens-of-aurem.x86_64`. Das Steam Deck nimmt dann von selbst den
+Windows mit `aurem.exe`, Linux + SteamOS mit
+`aurem.x86_64`. Das Steam Deck nimmt dann von selbst den
 Linux-Build und braucht kein Proton.
 
 ## Kostenlose Demo
@@ -40,6 +40,7 @@ Das Spiel speichert auf dem PC in einem festen Ordner (`project.godot`,
 `custom_user_dir_name`). Steam gleicht die Dateien vor dem Start und nach dem
 Beenden selbst ab, dafür ist kein eigener Server und kein Code nötig.
 **Der Ordnername darf sich nach dem Release nie mehr ändern.**
+Er trägt noch den früheren Arbeitstitel, damit bestehende Spielstände erhalten bleiben.
 
 - Windows: `%APPDATA%\Wardens of Aurem\`
 - Linux, Steam Deck: `~/.local/share/Wardens of Aurem/`

@@ -515,11 +515,12 @@ func _draw_title(vp: Vector2) -> void:
 		i += 1
 	var cy := vp.y * 0.32
 	var bob := sin(_t * 2.0) * 4.0
-	_text(Vector2(vp.x * 0.5, cy + bob), "WARDENS OF AUREM", 78, Color(1.0, 0.85, 0.35), 12)
-	_text(Vector2(vp.x * 0.5, cy + 46), "Der Riss der Leere", 24, Color(0.9, 0.9, 1.0), 5)
+	_text(Vector2(vp.x * 0.5, cy - 24 + bob), "AUREM", 100, Color(1.0, 0.85, 0.35), 12)
+	_text(Vector2(vp.x * 0.5, cy + 18 + bob), "WATCH OF THE FOUR PATHS", 32, Color(1.0, 0.85, 0.35), 8)
+	_text(Vector2(vp.x * 0.5, cy + 52), "Der Riss der Leere", 22, Color(0.9, 0.9, 1.0), 5)
 
 	if Demo.on():
-		_text(Vector2(vp.x * 0.5, cy - 84), "DEMO", 26, Color(0.6, 0.9, 1.0), 6)
+		_text(Vector2(vp.x * 0.5, cy - 116), "DEMO", 26, Color(0.6, 0.9, 1.0), 6)
 	if GameState.has_progress():
 		_text(Vector2(vp.x * 0.5, cy + 84), Lang.t("Run %d  ·  Level %d  ·  Rekord: Stage %d") % [GameState.runs, GameState.level, GameState.best_stage], 20, Color(0.6, 1.0, 0.7), 4)
 	var a := 0.55 + 0.45 * sin(_t * 4.0)
@@ -944,7 +945,7 @@ func _join_from_clipboard() -> void:
 func _share() -> void:
 	var link := Net.invite_link()
 	if OS.has_feature("web"):
-		JavaScriptBridge.eval(SHARE_JS % [JSON.stringify(Lang.t("Wardens of Aurem Koop")), JSON.stringify(Lang.t("Spiel mit mir Wardens of Aurem!")), JSON.stringify(link)], true)
+		JavaScriptBridge.eval(SHARE_JS % [JSON.stringify(Lang.t("Aurem Koop")), JSON.stringify(Lang.t("Spiel mit mir Aurem!")), JSON.stringify(link)], true)
 	else:
 		DisplayServer.clipboard_set(link)
 	_shared_t = 3.0

@@ -33,7 +33,7 @@ TEXTS = [
     (22.8, 27.0, {"en": "Become the storm.", "de": "Werde zum Sturm."}),
     (31.8, 36.0, {"en": "Face the fallen masters.", "de": "Stell dich den gefallenen Meistern."}),
 ]
-TITLE = ("WARDENS", "OF AUREM")
+TITLE = ("AUREM", "WATCH OF THE FOUR PATHS")
 TITLE_AT = 45.0
 LENGTH = 48.0
 
@@ -116,7 +116,7 @@ def cut(a, work):
     # Texts and the title, faded in and out.
     last = "v"
     stills = [(s, e, [t[a.lang]], 76, [0.875], "band") for s, e, t in TEXTS]
-    stills.append((TITLE_AT + 0.25, LENGTH, TITLE, [190, 110], [0.42, 0.59], "full"))
+    stills.append((TITLE_AT + 0.25, LENGTH, TITLE, [230, 78], [0.42, 0.60], "full"))
     for k, (s, e, lines, px, y, shade) in enumerate(stills):
         png = os.path.join(work, "text%d.png" % k)
         text_image(png, size, lines, px, y, shade)
