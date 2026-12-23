@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Wardens of Aurem"
+config/name="Aurem: Watch of the Four Paths"
 ; The save folder keeps its first name: without this, a new config/name would
 ; start every player from zero.
 config/use_custom_user_dir=true
@@ -23,6 +23,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.png"
 ; PC: the save folder that Steam Cloud syncs (docs/STEAM.md). Never change it
 ; after the release, or every player starts from zero.
+; It keeps the former working title for the same reason as the folder above.
 config/use_custom_user_dir.windows=true
 config/custom_user_dir_name.windows="Wardens of Aurem"
 config/use_custom_user_dir.linux=true

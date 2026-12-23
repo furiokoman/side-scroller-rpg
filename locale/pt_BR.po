@@ -4550,8 +4550,11 @@ msgid "Level %d  ·  Stage %d  ·  Rekord: Stage %d  ·  Run %d"
 msgstr "Nível %d  ·  Fase %d  ·  Recorde: Fase %d  ·  Partida %d"
 
 #: scripts/ui/menu_layer.gd
-msgid "WARDENS OF AUREM"
-msgstr "WARDENS OF AUREM"
+msgid "AUREM"
+msgstr "AUREM"
+
+msgid "WATCH OF THE FOUR PATHS"
+msgstr "WATCH OF THE FOUR PATHS"
 
 #: scripts/ui/menu_layer.gd
 msgid "DEMO"

@@ -1,4 +1,4 @@
-# Wardens of Aurem – Der Riss der Leere
+# Aurem: Watch of the Four Paths – Der Riss der Leere
 
 Die Geschichte des Spiels in vier Akten mit zwanzig Kapiteln und einem endlosen Epilog.
 Eine Stage ist ein Kapitel. Die fünf Regionen wiederholen sich alle fünf Stages, aber jeder

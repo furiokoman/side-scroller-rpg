@@ -1,4 +1,4 @@
-# Wardens of Aurem (Side Scroller RPG)
+# Aurem: Watch of the Four Paths (Side Scroller RPG)
 
 Lineares 2D-Side-Scrolling-Action-RPG im Reich Aurem: vier Pfade, eigene
 Verwandlungen, frei verschmelzbare Skills, solo oder im Online-Koop.
