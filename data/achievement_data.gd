@@ -77,7 +77,7 @@ const LIST := [
 	{"id": "SWORD_50", "name": "Klingenmeister", "desc": "Schwertkampf auf Meisterung 50", "if": {"prof": ["sword", 50]}},
 	{"id": "FIST_50", "name": "Eisenfaust", "desc": "Faustkampf auf Meisterung 50", "if": {"prof": ["fist", 50]}},
 	{"id": "MASTER_1", "name": "Vollendung", "desc": "Bringe eine Meisterung auf 100", "if": {"masters": 1}},
-	{"id": "MASTER_5", "name": "Wächter der vier Pfade", "desc": "Bringe fünf Meisterungen auf 100", "if": {"masters": 5}},
+	{"id": "MASTER_5", "name": "Wächter der fünf Pfade", "desc": "Bringe fünf Meisterungen auf 100", "if": {"masters": 5}},
 ]
 
 

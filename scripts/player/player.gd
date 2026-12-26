@@ -117,6 +117,8 @@ func _draw() -> void:
 	var scarf := Color(0.9, 0.2, 0.25)
 	if path == "technique":
 		scarf = Color(0.35, 0.75, 0.45)
+	elif path == "shadow":
+		scarf = Color(0.56, 0.42, 0.85)
 	elif path == "power":
 		scarf = Color(0.3, 0.5, 0.95)
 	# (The hair keeps the player's own color in every form.)

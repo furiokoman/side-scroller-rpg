@@ -332,7 +332,7 @@ const BOSSES := [
 		{"hp": 0.25, "label": "NICHTS", "line": "Unter jeder Maske war immer nur: nichts!",
 		 "attacks": ["blink", "beam", "nova", "smite", "pincer", "iaido", "seekers", "eruption"],
 		 "mods": ["debris", "dark"], "phase": 3, "speed": 1.3},
-		{"hp": 0.15, "label": "DAS SIEGEL SCHLIESST SICH", "line": "Durchhalten! Die vier Feuer drücken die Leere zurück!",
+		{"hp": 0.15, "label": "DAS SIEGEL SCHLIESST SICH", "line": "Durchhalten! Die fünf Feuer drücken die Leere zurück!",
 		 "attacks": ["nova", "smite", "pincer", "triple_dash", "beam", "eruption", "meteor"],
 		 "mods": ["sealing", "debris"], "phase": 3, "speed": 1.55},
 	 ]},

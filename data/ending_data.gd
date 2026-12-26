@@ -18,8 +18,8 @@ const SCENES := [
 		"Imra. Tavin. Und alle, deren Namen an der Wand standen.",
 		"Niemand muss mehr im Stein wachen."]},
 	{"art": "fires", "lines": [
-		"In Aurem brennen vier Feuer: im Dorf, am Hafen, in der Wüste und im Wald.",
-		"Lihin, Korrag, Sarukh und Ren hüten sie.",
+		"Fünf Feuer brennen: im Dorf, am Hafen, in der Wüste, im Wald und oben am Siegel.",
+		"Lihin, Korrag, Sarukh und Ren hüten vier davon. Das fünfte hütet die Wacht.",
 		"Im Riss blieb nur einer zurück. Niemand spricht seinen Namen."]},
 	{"art": "lihin", "lines": [
 		"Am Feuer von Ascheheim sitzt Lihin und zählt die neuen Sterne.",
@@ -32,7 +32,7 @@ const SCENES := [
 
 ## Credits: [heading, lines]. The game's name stands above them.
 const CREDITS := [
-	["Die Erste Wächterin", ["Lihin"]],
+	["Die Erste Wächterin", ["Lihin  ·  Schatten"]],
 	["Die drei Meister", ["Korrag  ·  Kraft", "Sarukh  ·  Energie", "Ren  ·  Technik"]],
 	["Gegen sie", ["Vael  ·  Schwert", "Das Namenlose"]],
 	["Im Gedenken", ["Imra, Jahr 412", "Tavin, Jahr 980", "und alle Namen an der Wand"]],

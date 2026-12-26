@@ -79,6 +79,7 @@ const SCENES := [
 	]},
 	{"from": 6010.0, "gate": 7750.0, "steps": [   # Der Schatten
 		["walk", 6780.0], ["meet"],
+		["say", "Den Pfad des Schattens lehrt hier sonst niemand mehr."],
 		["say", "Wer allein ist, muss eben mehrere sein."],
 		["demo", "clones"],
 		["learn", "clones"],
@@ -98,7 +99,7 @@ const SCENES := [
 		["lock"],
 		["goal", "will"],
 		["topple"],
-		["say", "Alle vier Pfade. Das hat seit sehr langer Zeit niemand mehr getragen."],
+		["say", "Alle fünf Pfade. Das hat seit sehr langer Zeit niemand mehr getragen."],
 		["open"],
 	]},
 	{"from": 9110.0, "gate": 0.0, "steps": [   # Der Übungskampf

@@ -961,8 +961,8 @@ msgid "DAS SIEGEL SCHLIESST SICH"
 msgstr "THE SEAL IS CLOSING"
 
 #: data/boss_data.gd
-msgid "Durchhalten! Die vier Feuer drücken die Leere zurück!"
-msgstr "Hold on! The four fires are pushing the Void back!"
+msgid "Durchhalten! Die fünf Feuer drücken die Leere zurück!"
+msgstr "Hold on! The five fires are pushing the Void back!"
 
 #: data/boss_data.gd
 msgid "Das Glutecho"
@@ -1149,8 +1149,8 @@ msgid "Niemand muss mehr im Stein wachen."
 msgstr "No one has to keep watch in the stone any more."
 
 #: data/ending_data.gd
-msgid "In Aurem brennen vier Feuer: im Dorf, am Hafen, in der Wüste und im Wald."
-msgstr "Four fires burn in Aurem: in the village, the harbor, the desert and the forest."
+msgid "Fünf Feuer brennen: im Dorf, am Hafen, in der Wüste, im Wald und oben am Siegel."
+msgstr "Five fires burn: in the village, the harbor, the desert, the forest and up at the seal."
 
 #: data/ending_data.gd
 msgid "„Morgen beginnt der Unterricht“, sagt sie. „Diesmal mit der ganzen Wahrheit.“"
@@ -1167,6 +1167,9 @@ msgstr "But now someone stands before the seal."
 #: data/ending_data.gd
 msgid "Die Wacht."
 msgstr "The Watch."
+
+msgid "Die Wacht"
+msgstr "The Watch"
 
 #: data/ending_data.gd
 msgid "Vael  ·  Schwert"
@@ -2520,9 +2523,15 @@ msgstr "Energy"
 msgid "Pfad der Technik"
 msgstr "Path of Technique"
 
+msgid "Pfad des Schattens"
+msgstr "Path of Shadow"
+
 #: data/skill_data.gd
 msgid "Technik"
 msgstr "Technique"
+
+msgid "Schatten"
+msgstr "Shadow"
 
 #: data/skill_data.gd
 msgid "Pfad der Kraft"
@@ -2849,8 +2858,8 @@ msgid "Korrags Leibgarde!"
 msgstr "Korrag's bodyguard!"
 
 #: data/story_data.gd
-msgid "Siegelstein 2/4 zurückerobert. Der Nebel lichtet sich."
-msgstr "Seal stone 2/4 recaptured. The mist is lifting."
+msgid "Siegelstein 2/5 zurückerobert. Der Nebel lichtet sich."
+msgstr "Seal stone 2/5 recaptured. The mist is lifting."
 
 #: data/story_data.gd
 msgid "Die Wüstenfestung glüht, doch der Himmel über ihr ist dunkel."
@@ -2889,8 +2898,8 @@ msgid "Sarukhs Wüstengarde!"
 msgstr "Sarukh's desert guard!"
 
 #: data/story_data.gd
-msgid "Siegelstein 3/4 zurückerobert. Die Sonne geht wieder auf."
-msgstr "Seal stone 3/4 recaptured. The sun rises again."
+msgid "Siegelstein 3/5 zurückerobert. Die Sonne geht wieder auf."
+msgstr "Seal stone 3/5 recaptured. The sun rises again."
 
 #: data/story_data.gd
 msgid "Im alten Tempel des Ordens bewegen sich die Schatten von selbst."
@@ -2901,8 +2910,8 @@ msgid "Ren, Meister der Technik, hat seinen Schatten an die Leere verkauft."
 msgstr "Ren, Master of Technique, has sold his shadow to the Void."
 
 #: data/story_data.gd
-msgid "Er hütet den vierten und letzten Siegelstein."
-msgstr "He guards the fourth and last seal stone."
+msgid "Er hütet den vierten Siegelstein. Über den fünften spricht im Orden niemand."
+msgstr "He guards the fourth seal stone. No one in the Order speaks of the fifth."
 
 #: data/story_data.gd
 msgid "Klingen aus dem Unterholz!"
@@ -2929,16 +2938,16 @@ msgid "Rens Schattenzirkel!"
 msgstr "Ren's shadow circle!"
 
 #: data/story_data.gd
-msgid "Siegelstein 4/4 zurückerobert. Der Weg in den Riss ist frei."
-msgstr "Seal stone 4/4 recaptured. The way into the Rift is open."
+msgid "Siegelstein 4/5 zurückerobert. Der Weg in den Riss ist frei."
+msgstr "Seal stone 4/5 recaptured. The way into the Rift is open."
 
 #: data/story_data.gd
-msgid "Alle vier Siegelsteine leuchten. Ihr Licht trägt die Wacht in den Riss hinauf."
-msgstr "All four seal stones shine. Their light carries the Watch up into the Rift."
+msgid "Vier Siegelsteine leuchten. Ihr Licht trägt die Wacht in den Riss hinauf."
+msgstr "Four seal stones shine. Their light carries the Watch up into the Rift."
 
 #: data/story_data.gd
-msgid "Zwischen schwebenden Ruinen wartet Nihil, der Leere Kaiser."
-msgstr "Among floating ruins waits Nihil, the Void Emperor."
+msgid "Dort wartet Nihil, der Leere Kaiser. Der fünfte Stein steckt in seinem Thron."
+msgstr "There waits Nihil, the Void Emperor. The fifth stone is set in his throne."
 
 #: data/story_data.gd
 msgid "Die Leere formt neue Masken!"
@@ -2961,8 +2970,8 @@ msgid "Nihils Ehrengarde!"
 msgstr "Nihil's honor guard!"
 
 #: data/story_data.gd
-msgid "Nihil ist zurückgeworfen. Doch der Riss schließt sich nicht."
-msgstr "Nihil has been driven back. But the Rift does not close."
+msgid "Siegelstein 5/5 leuchtet. Doch der Riss schließt sich nicht."
+msgstr "Seal stone 5/5 shines. But the Rift does not close."
 
 #: data/story_data.gd
 msgid "Die Echos"
@@ -3225,8 +3234,8 @@ msgid "Korrag krempelt die Ärmel hoch!"
 msgstr "Korrag rolls up his sleeves!"
 
 #: data/story_data.gd
-msgid "Prüfung der Kraft bestanden. Lihins Herz ist frei (2/4)."
-msgstr "Trial of Power passed. Lihin's heart is free (2/4)."
+msgid "Prüfung der Kraft bestanden. Lihins Herz ist frei (2/5)."
+msgstr "Trial of Power passed. Lihin's heart is free (2/5)."
 
 #: data/story_data.gd
 msgid "Der dritte Stein hält Lihins Licht. Darum wurde es in Aurem jedes Jahr dunkler."
@@ -3265,12 +3274,12 @@ msgid "Sarukh sammelt die Sonne in den Händen!"
 msgstr "Sarukh gathers the sun in his hands!"
 
 #: data/story_data.gd
-msgid "Prüfung der Energie bestanden. Lihins Licht ist frei (3/4)."
-msgstr "Trial of Energy passed. Lihin's light is free (3/4)."
+msgid "Prüfung der Energie bestanden. Lihins Licht ist frei (3/5)."
+msgstr "Trial of Energy passed. Lihin's light is free (3/5)."
 
 #: data/story_data.gd
-msgid "Der letzte Stein hält Lihins Schatten: alles, woran sie sich erinnert."
-msgstr "The last stone holds Lihin's shadow: everything she remembers."
+msgid "Der vierte Stein hält Lihins Gedächtnis: alles, woran sie sich erinnert."
+msgstr "The fourth stone holds Lihin's memory: everything she remembers."
 
 #: data/story_data.gd
 msgid "Ren kennt tausend Verstecke. Die Wahrheit liegt im letzten."
@@ -3297,16 +3306,16 @@ msgid "Ein Schatten zeigt vier Schüler, die ein Siegel bauen."
 msgstr "One shadow shows four students building a seal."
 
 #: data/story_data.gd
-msgid "Prüfung der Technik bestanden. Lihins Schatten ist frei (4/4)."
-msgstr "Trial of Technique passed. Lihin's shadow is free (4/4)."
+msgid "Prüfung der Technik bestanden. Lihins Gedächtnis ist frei (4/5)."
+msgstr "Trial of Technique passed. Lihin's memory is free (4/5)."
 
 #: data/story_data.gd
-msgid "Wille, Herz, Licht und Schatten sind frei. Nichts hält Lihin mehr im Siegel."
-msgstr "Will, heart, light and shadow are free. Nothing holds Lihin in the seal now."
+msgid "Wille, Herz, Licht und Gedächtnis sind frei. Im fünften Stein liegt ihr Schatten."
+msgstr "Will, heart, light and memory are free. In the fifth stone lies her shadow."
 
 #: data/story_data.gd
-msgid "Jetzt muss die Wacht sie von der Leere trennen, die tausend Jahre an ihr genagt hat."
-msgstr "Now the Watch must part her from the Void that gnawed at her for a thousand years."
+msgid "Er war Lihins eigener Pfad. Nur er kann sie noch von der Leere trennen."
+msgstr "It was Lihin's own Path. Only the shadow can still part her from the Void."
 
 #: data/story_data.gd
 msgid "Die Leere klammert sich an ihre Maske!"
@@ -3333,20 +3342,20 @@ msgid "Die Maske des Kaisers dreht sich zur Wacht!"
 msgstr "The Emperor's mask turns toward the Watch!"
 
 #: data/story_data.gd
-msgid "Die Maske fällt. Lihin ist frei, die Leere gesichtslos."
-msgstr "The mask falls. Lihin is free, the Void has no face."
+msgid "Lihins Schatten ist frei (5/5). Die Maske der Leere fällt."
+msgstr "Lihin's shadow is free (5/5). The mask of the Void falls."
 
 #: data/story_data.gd
 msgid "Ohne Maske kennt die Leere keine Grenze mehr. Der Himmel über Aurem wird schwarz."
 msgstr "Without a mask, the Void knows no bounds. The sky over Aurem turns black."
 
 #: data/story_data.gd
-msgid "Lihin: „Ein Siegel aus Opfern bricht. Eines aus den Vier Pfaden kann halten.“"
-msgstr "Lihin: “A seal of sacrifice breaks. One made of the Four Paths can hold.”"
+msgid "Lihin: „Ein Siegel aus Opfern bricht. Eines aus den Fünf Pfaden kann halten.“"
+msgstr "Lihin: “A seal of sacrifice breaks. One made of the Five Paths can hold.”"
 
 #: data/story_data.gd
-msgid "Vier Wachfeuer sollen es tragen. Das erste muss in Ascheheim brennen."
-msgstr "Four watchfires shall carry it. The first must burn in Ashenholm."
+msgid "Fünf Wachfeuer sollen es tragen. Das erste muss in Ascheheim brennen."
+msgstr "Five watchfires shall carry it. The first must burn in Ashenholm."
 
 #: data/story_data.gd
 msgid "Die Leere baut Ascheheim falsch nach!"
@@ -3405,8 +3414,8 @@ msgid "Die schwarze Flut richtet sich auf!"
 msgstr "The black tide rears up!"
 
 #: data/story_data.gd
-msgid "Wachfeuer 2/4 entzündet. Korrag hält die Stellung."
-msgstr "Watchfire 2/4 lit. Korrag holds the line."
+msgid "Wachfeuer 2/5 entzündet. Korrag hält die Stellung."
+msgstr "Watchfire 2/5 lit. Korrag holds the line."
 
 #: data/story_data.gd
 msgid "Über der Sonnenfeste steht eine schwarze Sonne. Sie wirft Schatten aus Licht."
@@ -3445,16 +3454,16 @@ msgid "Die schwarze Sonne sieht herab!"
 msgstr "The black sun looks down!"
 
 #: data/story_data.gd
-msgid "Wachfeuer 3/4 entzündet. Die echte Sonne kehrt zurück."
-msgstr "Watchfire 3/4 lit. The real sun returns."
+msgid "Wachfeuer 3/5 entzündet. Die echte Sonne kehrt zurück."
+msgstr "Watchfire 3/5 lit. The real sun returns."
 
 #: data/story_data.gd
 msgid "Im Waldtempel vergisst die Welt sich selbst. Bäume wissen nicht mehr, wie man steht."
 msgstr "In the Forest Temple the world forgets itself. Trees no longer know how to stand."
 
 #: data/story_data.gd
-msgid "Das letzte Wachfeuer braucht eine Erinnerung als Zunder."
-msgstr "The last watchfire needs a memory for kindling."
+msgid "Das vierte Wachfeuer braucht eine Erinnerung als Zunder."
+msgstr "The fourth watchfire needs a memory for tinder."
 
 #: data/story_data.gd
 msgid "Ren gibt seine liebste: den Tag, an dem die junge Wacht zum Orden kam."
@@ -3485,12 +3494,12 @@ msgid "Etwas tritt aus allen Schatten zugleich!"
 msgstr "Something steps out of every shadow at once!"
 
 #: data/story_data.gd
-msgid "Wachfeuer 4/4 entzündet. Das neue Siegel ist bereit."
-msgstr "Watchfire 4/4 lit. The new seal is ready."
+msgid "Wachfeuer 4/5 entzündet. Das letzte gehört an den Riss."
+msgstr "Watchfire 4/5 lit. The last one belongs at the Rift."
 
 #: data/story_data.gd
-msgid "Vier Wachfeuer brennen. Das neue Siegel ist fertig, nur der Riss steht noch offen."
-msgstr "Four watchfires burn. The new seal is done, only the Rift is still open."
+msgid "Vier Wachfeuer brennen. Das fünfte, das des Schattens, gehört oben an den Riss."
+msgstr "Four watchfires burn. The fifth, the shadow's own, belongs up at the Rift."
 
 #: data/story_data.gd
 msgid "Dort wartet die Leere selbst: ohne Maske, ohne Namen, ohne Ende."
@@ -3517,8 +3526,8 @@ msgid "Die Leere selbst stellt sich der Wacht!"
 msgstr "The Void itself faces the Watch!"
 
 #: data/story_data.gd
-msgid "Das neue Siegel schließt sich. Über Aurem stehen wieder Sterne."
-msgstr "The new seal closes. There are stars over Aurem again."
+msgid "Wachfeuer 5/5 entzündet. Über Aurem stehen wieder Sterne."
+msgstr "Watchfire 5/5 lit. There are stars over Aurem again."
 
 #: data/story_data.gd
 msgid "Die Ewige Wacht"
@@ -3697,8 +3706,8 @@ msgid "Rens Wachfeuer brennt weiter."
 msgstr "Ren's watchfire burns on."
 
 #: data/story_data.gd
-msgid "Alle vier Feuer brennen. Die Wacht steigt zum Siegel hinauf und sieht nach."
-msgstr "All four fires burn. The Watch climbs up to the seal to take a look."
+msgid "Alle fünf Feuer brennen. Die Wacht steigt zum Siegel hinauf und sieht nach."
+msgstr "All five fires burn. The Watch climbs up to the seal to take a look."
 
 #: data/story_data.gd
 msgid "Dahinter drückt die Leere. Sie hat sich an die Gestalt des Kaisers erinnert."
@@ -3713,8 +3722,8 @@ msgid "Am Riss formt die Leere einen Thron aus Trümmern."
 msgstr "At the Rift, the Void shapes a throne from rubble."
 
 #: data/story_data.gd
-msgid "Von hier oben sieht man ganz Aurem, und vier kleine Lichter darin."
-msgstr "From up here you can see all of Aurem, and four small lights in it."
+msgid "Unten in Aurem leuchten vier kleine Feuer. Das fünfte brennt hier oben am Siegel."
+msgstr "Down in Aurem four small fires glow. The fifth burns up here at the seal."
 
 #: data/story_data.gd
 msgid "Die Leere sieht sie auch."
@@ -3733,8 +3742,8 @@ msgid "Das Siegel knirscht, aber es hält."
 msgstr "The seal creaks, but it holds."
 
 #: data/story_data.gd
-msgid "Unten brennen vier Feuer."
-msgstr "Down below, four fires burn."
+msgid "Unten brennen vier Feuer, hier oben das fünfte."
+msgstr "Four fires burn below, the fifth up here."
 
 #: data/story_data.gd
 msgid "Die Leere setzt sich eine Krone auf!"
@@ -3801,8 +3810,8 @@ msgid "Kinderreim aus Ascheheim"
 msgstr "Nursery rhyme from Ashenholm"
 
 #: data/story_data.gd
-msgid "„Vier Steine hält der Himmel fest, damit er uns in Ruhe lässt.“"
-msgstr "“Four stones the sky holds in its keep, so it will let us safely sleep.”"
+msgid "„Fünf Steine hält der Himmel fest, damit er uns in Ruhe lässt.“"
+msgstr "“Five stones the sky holds in its keep, so it will let us safely sleep.”"
 
 #: data/story_data.gd
 msgid "Korrags Logbuch"
@@ -3885,8 +3894,8 @@ msgid "„Sie lässt sich nicht töten. Aber sie lässt sich tragen. Dann trage 
 msgstr "“It cannot be killed. But it can be carried. Then I will carry it.”"
 
 #: data/story_data.gd
-msgid "Vier Schüler bauen vier Steine. Keiner von ihnen weint, bis sie fertig sind."
-msgstr "Four students build four stones. None of them cries until they are done."
+msgid "Vier Schüler bauen vier Steine, Lihin den fünften. Keiner weint, bis sie fertig sind."
+msgstr "Four students build four stones, Lihin the fifth. No one cries until they are done."
 
 #: data/story_data.gd
 msgid "„Flickt das Siegel nicht. Wenn es bricht, lasst mich gehen.“ Niemand hat es aufgeschrieben."
@@ -3903,6 +3912,9 @@ msgstr "A name, whispered backward again and again, until it sounds like an empe
 #: data/story_data.gd
 msgid "Lihin"
 msgstr "Lihin"
+
+msgid "Lihin  ·  Schatten"
+msgstr "Lihin  ·  Shadow"
 
 #: data/story_data.gd
 msgid "„Ich hatte vergessen, wie Wind sich anfühlt. Er ist lauter, als ich dachte.“"
@@ -4285,8 +4297,8 @@ msgid "DEMO GESCHAFFT!"
 msgstr "DEMO COMPLETE!"
 
 #: scripts/main.gd
-msgid "Die Vollversion: 25 Bosse, vier Verwandlungen und Koop. Dein Fortschritt kommt mit."
-msgstr "The full version: 25 bosses, four transformations and co-op. Your progress comes along."
+msgid "Die Vollversion: 25 Bosse, fünf Verwandlungen und Koop. Dein Fortschritt kommt mit."
+msgstr "The full version: 25 bosses, five transformations and co-op. Your progress comes along."
 
 #: scripts/main.gd
 msgid "Ab Stage %d"
@@ -4576,8 +4588,8 @@ msgstr "Level %d  ·  Stage %d  ·  Record: Stage %d  ·  Run %d"
 msgid "AUREM"
 msgstr "AUREM"
 
-msgid "WATCH OF THE FOUR PATHS"
-msgstr "WATCH OF THE FOUR PATHS"
+msgid "WATCH OF THE FIVE PATHS"
+msgstr "WATCH OF THE FIVE PATHS"
 
 #: scripts/ui/menu_layer.gd
 msgid "DEMO"
@@ -5772,8 +5784,8 @@ msgid "Bringe eine Meisterung auf 100"
 msgstr "Raise one mastery to 100"
 
 #: data/achievement_data.gd
-msgid "Wächter der vier Pfade"
-msgstr "Warden of the Four Paths"
+msgid "Wächter der fünf Pfade"
+msgstr "Warden of the Five Paths"
 
 #: data/achievement_data.gd
 msgid "Bringe fünf Meisterungen auf 100"
@@ -6156,8 +6168,8 @@ msgid "Aus Lihins Wachfeuer gestiegen"
 msgstr "Risen from Lihin's watchfire"
 
 #: data/ending_data.gd
-msgid "Lihin, Korrag, Sarukh und Ren hüten sie."
-msgstr "Lihin, Korrag, Sarukh and Ren tend them."
+msgid "Lihin, Korrag, Sarukh und Ren hüten vier davon. Das fünfte hütet die Wacht."
+msgstr "Lihin, Korrag, Sarukh and Ren tend four of them. The Watch tends the fifth."
 
 #: data/ending_data.gd
 msgid "Im Riss blieb nur einer zurück. Niemand spricht seinen Namen."
@@ -6227,6 +6239,9 @@ msgstr "They saw that all the way to the sea."
 msgid "Wer allein ist, muss eben mehrere sein."
 msgstr "Whoever is alone must simply be several."
 
+msgid "Den Pfad des Schattens lehrt hier sonst niemand mehr."
+msgstr "No one else here teaches the Path of Shadow anymore."
+
 #: data/prologue_data.gd
 msgid "Rens Schüler wollen es wissen. Von zwei Seiten."
 msgstr "Ren's students want a match. From two sides."
@@ -6244,8 +6259,8 @@ msgid "Jetzt alle Puppen auf einmal."
 msgstr "Now all the dummies at once."
 
 #: data/prologue_data.gd
-msgid "Alle vier Pfade. Das hat seit sehr langer Zeit niemand mehr getragen."
-msgstr "All four Paths. No one has carried that for a very long time."
+msgid "Alle fünf Pfade. Das hat seit sehr langer Zeit niemand mehr getragen."
+msgstr "All five Paths. No one has carried that for a very long time."
 
 #: data/prologue_data.gd
 msgid "Genug Stroh. Ein Wächter muss auch gegen einen Wächter bestehen."
@@ -6352,8 +6367,8 @@ msgid "Vael, der Lehrer der Wacht, trägt eine Maske und hält den ersten Siegel
 msgstr "Vael, the Watch's teacher, wears a mask and holds the first seal stone."
 
 #: data/story_data.gd
-msgid "Siegelstein 1/4 zurückerobert. Vael nickt und verschwindet."
-msgstr "Seal stone 1/4 recaptured. Vael nods and vanishes."
+msgid "Siegelstein 1/5 zurückerobert. Vael nickt und verschwindet."
+msgstr "Seal stone 1/5 recaptured. Vael nods and vanishes."
 
 #: data/story_data.gd
 msgid "Vier Meister gingen in den Riss, um ihre Schüler zu retten. So sagt es Vael."
@@ -6364,8 +6379,8 @@ msgid "Unter Nihils Maske liegt Lihin. Seit tausend Jahren trägt sie die Leere 
 msgstr "Beneath Nihil's mask lies Lihin. For a thousand years she has carried the Void."
 
 #: data/story_data.gd
-msgid "Nur wer alle vier Pfade beherrscht, kann sie ablösen. Vael wusste das."
-msgstr "Only one who masters all four Paths can take her place. Vael knew that."
+msgid "Nur wer alle fünf Pfade beherrscht, kann sie ablösen. Vael wusste das."
+msgstr "Only one who masters all five Paths can take her place. Vael knew that."
 
 #: data/story_data.gd
 msgid "Die Namen auf der Tafel stehen dort in seiner Handschrift."
@@ -6376,8 +6391,8 @@ msgid "Vael zieht blank. Die letzte Lektion!"
 msgstr "Vael draws his sword. The last lesson!"
 
 #: data/story_data.gd
-msgid "Vael flieht in den Riss. Lihins Wille ist frei (1/4)."
-msgstr "Vael flees into the Rift. Lihin's will is free (1/4)."
+msgid "Vael flieht in den Riss. Lihins Wille ist frei (1/5)."
+msgstr "Vael flees into the Rift. Lihin's will is free (1/5)."
 
 #: data/story_data.gd
 msgid "Drei Meister halten den Rücken frei. Den Rest muss die Wacht selbst tun."
@@ -6388,8 +6403,8 @@ msgid "Sie hat Vaels Haltung. Er hat sie ihr beigebracht."
 msgstr "It has Vael's stance. He taught it."
 
 #: data/story_data.gd
-msgid "Wachfeuer 1/4 entzündet. Lihin hält es am Brennen."
-msgstr "Watchfire 1/4 lit. Lihin keeps it burning."
+msgid "Wachfeuer 1/5 entzündet. Lihin hält es am Brennen."
+msgstr "Watchfire 1/5 lit. Lihin keeps it burning."
 
 #: data/story_data.gd
 msgid "Ascheheim hütet Lihins Feuer, sie geht voran. Niemand geht allein in den Riss."
@@ -6428,8 +6443,8 @@ msgid "„Die Wacht lernt schnell. Schneller als alle vor ihr. Diesmal könnte e
 msgstr "“The Watch learns fast. Faster than all before it. This time it might be enough.”"
 
 #: data/story_data.gd
-msgid "„Vier Pfade in einem Körper. Bisher hat das nur eine getragen.“"
-msgstr "“Four Paths in one body. Only one woman has ever carried that.”"
+msgid "„Fünf Pfade in einem Körper. Bisher hat das nur eine getragen.“"
+msgstr "“Five Paths in one body. Only one woman has ever carried that.”"
 
 #: data/story_data.gd
 msgid "Vaels Übungsbuch, letzte Seite"
