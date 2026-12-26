@@ -65,11 +65,20 @@ static func load_cfg(path: String) -> ConfigFile:
 	var damaged := FileAccess.file_exists(path)
 	if damaged:
 		_keep_damaged(path)
+	cfg = newest(path)
+	restored = cfg != null and damaged
+	return cfg
+
+
+## What load_cfg() would find, without touching anything.
+static func newest(path: String) -> ConfigFile:
+	var cfg := _read(path)
+	if cfg:
+		return cfg
 	for copy: String in [path + ".tmp", path + ".bak"]:
 		var c := _read(copy)
 		if c and (cfg == null or int(c.get_value(CHECK, "count", 0)) > int(cfg.get_value(CHECK, "count", 0))):
 			cfg = c
-	restored = cfg != null and damaged
 	return cfg
 
 

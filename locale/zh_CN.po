@@ -4628,13 +4628,89 @@ msgstr "联机"
 msgid "Steuerung"
 msgstr "操作"
 
-#: scripts/ui/menu_layer.gd
-msgid "Wirklich alles löschen?"
-msgstr "真的要全部删除？"
+#: saves
+msgid "Leicht"
+msgstr "简单"
 
-#: scripts/ui/menu_layer.gd
-msgid "Fortschritt löschen"
-msgstr "删除进度"
+#: saves
+msgid "Gegner halten weniger aus und treffen schwächer. Für die Story."
+msgstr "敌人更脆弱，攻击更轻。适合体验剧情。"
+
+#: saves
+msgid "Mittel"
+msgstr "中等"
+
+#: saves
+msgid "So ist das Spiel gedacht."
+msgstr "游戏的标准体验。"
+
+#: saves
+msgid "Schwer"
+msgstr "困难"
+
+#: saves
+msgid "Gegner halten mehr aus und treffen härter. Bosse sind schneller."
+msgstr "敌人更耐打，攻击更重。首领更快。"
+
+#: saves
+msgid "Gnadenlos"
+msgstr "无情"
+
+#: saves
+msgid "Jeder Fehler tut weh. Keine Heilung nach den Wellen, mehr Elitegegner."
+msgstr "每个失误都很痛。波次后不回血，精英敌人更多。"
+
+#: saves
+msgid "SCHWIERIGKEIT"
+msgstr "难度"
+
+#: saves
+msgid "Gilt für diesen Spielstand und lässt sich später nicht mehr ändern."
+msgstr "只用于这个存档，之后不能更改。"
+
+#: saves
+msgid "Spiel beginnen"
+msgstr "开始游戏"
+
+#: saves
+msgid "Spielstände"
+msgstr "存档"
+
+#: saves
+msgid "Leer"
+msgstr "空"
+
+#: saves
+msgid "Neues Spiel beginnen"
+msgstr "开始新游戏"
+
+#: saves
+msgid "Stage %d  ·  Rekord: Stage %d  ·  Run %d"
+msgstr "第%d关  ·  最高：第%d关  ·  第%d局"
+
+#: saves
+msgid "%d:%02d Std."
+msgstr "%d:%02d 小时"
+
+#: saves
+msgid "Level %d"
+msgstr "等级%d"
+
+#: saves
+msgid "SPIELSTÄNDE"
+msgstr "存档列表"
+
+#: saves
+msgid "Jeder Spielstand hat seinen eigenen Fortschritt. Die Errungenschaften gelten für alle."
+msgstr "每个存档的进度各自独立。成就对所有存档通用。"
+
+#: saves
+msgid "Geladen ✓"
+msgstr "已载入 ✓"
+
+#: saves
+msgid "Wirklich löschen?"
+msgstr "真的要删除吗？"
 
 #: scripts/ui/menu_layer.gd
 msgid "Stick"

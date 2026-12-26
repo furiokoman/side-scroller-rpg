@@ -21,7 +21,7 @@ const NAMES := {
 	"de": "Deutsch", "en": "English", "es": "Español",
 	"pt_BR": "Português", "zh_CN": "简体中文",
 }
-## Own file, so "Fortschritt löschen" doesn't touch the language.
+## Own file, so deleting a save doesn't touch the language.
 const SETTINGS_PATH := "user://settings.cfg"
 
 static var _current := "de"

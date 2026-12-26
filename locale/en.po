@@ -4628,13 +4628,89 @@ msgstr "Co-op"
 msgid "Steuerung"
 msgstr "Controls"
 
-#: scripts/ui/menu_layer.gd
-msgid "Wirklich alles löschen?"
-msgstr "Really delete everything?"
+#: saves
+msgid "Leicht"
+msgstr "Easy"
 
-#: scripts/ui/menu_layer.gd
-msgid "Fortschritt löschen"
-msgstr "Delete progress"
+#: saves
+msgid "Gegner halten weniger aus und treffen schwächer. Für die Story."
+msgstr "Enemies are weaker and hit softer. For the story."
+
+#: saves
+msgid "Mittel"
+msgstr "Medium"
+
+#: saves
+msgid "So ist das Spiel gedacht."
+msgstr "The way the game is meant to be played."
+
+#: saves
+msgid "Schwer"
+msgstr "Hard"
+
+#: saves
+msgid "Gegner halten mehr aus und treffen härter. Bosse sind schneller."
+msgstr "Enemies are tougher and hit harder. Bosses are faster."
+
+#: saves
+msgid "Gnadenlos"
+msgstr "Merciless"
+
+#: saves
+msgid "Jeder Fehler tut weh. Keine Heilung nach den Wellen, mehr Elitegegner."
+msgstr "Every mistake hurts. No healing after waves, more elite enemies."
+
+#: saves
+msgid "SCHWIERIGKEIT"
+msgstr "DIFFICULTY"
+
+#: saves
+msgid "Gilt für diesen Spielstand und lässt sich später nicht mehr ändern."
+msgstr "Applies to this save and can't be changed later."
+
+#: saves
+msgid "Spiel beginnen"
+msgstr "Begin game"
+
+#: saves
+msgid "Spielstände"
+msgstr "Saves"
+
+#: saves
+msgid "Leer"
+msgstr "Empty"
+
+#: saves
+msgid "Neues Spiel beginnen"
+msgstr "Start a new game"
+
+#: saves
+msgid "Stage %d  ·  Rekord: Stage %d  ·  Run %d"
+msgstr "Stage %d  ·  Record: Stage %d  ·  Run %d"
+
+#: saves
+msgid "%d:%02d Std."
+msgstr "%d:%02d h"
+
+#: saves
+msgid "Level %d"
+msgstr "Level %d"
+
+#: saves
+msgid "SPIELSTÄNDE"
+msgstr "SAVES"
+
+#: saves
+msgid "Jeder Spielstand hat seinen eigenen Fortschritt. Die Errungenschaften gelten für alle."
+msgstr "Every save has its own progress. Achievements count for all of them."
+
+#: saves
+msgid "Geladen ✓"
+msgstr "Loaded ✓"
+
+#: saves
+msgid "Wirklich löschen?"
+msgstr "Really delete?"
 
 #: scripts/ui/menu_layer.gd
 msgid "Stick"

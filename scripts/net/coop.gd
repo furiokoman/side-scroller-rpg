@@ -79,7 +79,7 @@ func all_remotes_dead() -> bool:
 
 
 func _hello() -> void:
-	Net.send({"t": "hello", "stage": GameState.stage, "x": main.player.global_position.x})
+	Net.send({"t": "hello", "df": DifficultyData.current(), "stage": GameState.stage, "x": main.player.global_position.x})
 
 
 func _on_partner_changed(present: bool) -> void:
@@ -183,13 +183,16 @@ func _on_message(m: Dictionary) -> void:
 			remote_clones.erase(key)
 		"hello":
 			if Net.is_host():
-				Net.send({"t": "welcome", "an": int(m.get("von", 0)), "stage": GameState.stage,
+				Net.send({"t": "welcome", "an": int(m.get("von", 0)), "stage": GameState.stage, "df": DifficultyData.current(),
 					"x": main.player.global_position.x, "arena": main.director.net_arena()})
-			elif not _welcomed:
-				_hello()
+			else:
+				_host_difficulty(m)
+				if not _welcomed:
+					_hello()
 		"welcome":
 			_welcomed = true
 			if Net.is_guest():
+				_host_difficulty(m)
 				var st := int(m.get("stage", GameState.stage))
 				if st != GameState.stage:
 					main.join_stage(st)
@@ -238,7 +241,7 @@ func _on_message(m: Dictionary) -> void:
 					if "net_id" in p and p.net_id == int(m.get("id", 0)):
 						p.reflect()
 		"hurt":
-			if Net.is_host() or int(m.get("von", 0)) != 1:
+			if Net.is_host() or int(m.get("von", 0)) != Net.host_id:
 				return   # only the host's enemies deal damage
 			var who = main.player
 			if m.has("cl"):
@@ -280,6 +283,13 @@ func _on_message(m: Dictionary) -> void:
 		"wipe":
 			if Net.is_guest():
 				main.coop_wipe()
+
+
+## The host's enemies set the difficulty for everyone. (A host with an older
+## version sends none: it plays on "normal".)
+func _host_difficulty(m: Dictionary) -> void:
+	if int(m.get("von", 0)) == Net.host_id:
+		DifficultyData.room = String(m.get("df", DifficultyData.NORMAL))
 
 
 func _on_partner_state(m: Dictionary) -> void:

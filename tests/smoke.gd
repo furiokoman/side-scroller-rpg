@@ -54,7 +54,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _characters, _error_reports, _options, _achievements]
+	var units: Array[Callable] = [_fresh_player, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _characters, _error_reports, _options, _achievements]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -86,7 +86,13 @@ func _fresh_player() -> void:
 	check(main.menu.screen == "title", "title screen is shown on start")
 	await _frames(20)
 	main._on_start_pressed()
-	check(main.menu.screen == "", "title screen closes on start")
+	check(main.menu.screen == "difficulty" and _gs.difficulty == "", "a new game asks for the difficulty")
+	await _frames(20)
+	await _key(KEY_DOWN)
+	await _key(KEY_ENTER)
+	check(main.menu.screen == "" and _gs.difficulty == "hard", "title screen closes on start")
+	_gs.set_difficulty("easy")
+	check(_gs.difficulty == "hard", "the difficulty can't be changed any more")
 	Input.action_press("move_right")
 	await _frames(240)
 	Input.action_release("move_right")
@@ -407,7 +413,11 @@ func _demo() -> void:
 	check(main.menu._focus in ["challenges", "options"], "demo: challenges and options take the place of co-op")
 	await _pad(JOY_BUTTON_DPAD_UP)
 	await _pad(JOY_BUTTON_A)
-	check(main.menu.screen == "", "demo: the controller starts the game")
+	await _frames(20)
+	await _pad(JOY_BUTTON_DPAD_DOWN)
+	await _pad(JOY_BUTTON_A)
+	await _pad(JOY_BUTTON_A)
+	check(main.menu.screen == "" and _gs.difficulty == "hard", "demo: the controller picks a difficulty and starts the game")
 	main._set_paused(true)
 	await _frames(5)
 	main._set_paused(false)
@@ -1049,6 +1059,85 @@ func _saves() -> void:
 	_gs.reset()
 
 
+## Save slots: every slot keeps its own game, old saves are in slot 1.
+func _slots() -> void:
+	print("SMOKE slots")
+	var slots: GDScript = load("res://scripts/core/save_slots.gd")
+	_gs.reset()
+	_gs.level = 12
+	_gs.stage = 5
+	_gs.best_stage = 5
+	# A save from before the slots and the difficulty.
+	var cfg: ConfigFile = _gs.to_config()
+	cfg.erase_section_key("meta", "difficulty")
+	load("res://scripts/core/save_file.gd").save_cfg(cfg, _gs.SAVE_PATH)
+	_gs.load_progress()
+	check(slots.current() == 1 and _gs.level == 12 and _gs.difficulty == "normal", "an old save is in slot 1 and counts as normal")
+	_gs.show_title = true
+	var main := await _load_stage(5, false)
+	await _frames(20)
+	main.menu._press("slots")
+	await _frames(20)
+	check(main.menu._buttons.has("slot_del_1") and not main.menu._buttons.has("slot_del_2"), "only used slots can be deleted")
+	main.menu._press("slot_use_2")
+	await _frames(20)
+	main = current_scene
+	check(slots.current() == 2 and _gs.level == 1 and _gs.stage == 1 and main.menu.screen == "difficulty", "an empty slot starts a new game")
+	main.menu._press("diff_merciless")
+	main.menu._press("diff_go")
+	await _frames(20)
+	check(main.menu.screen == "" and _gs.difficulty == "merciless" and not paused, "the new game runs")
+	_gs.level = 3
+	_gs.save_progress()
+	# An import can only be undone in the slot it was made in.
+	check(_gs.import_save(_gs.check_code(_gs.save_code()).cfg) and _gs.can_undo_import(), "a code goes into the slot in use")
+	main._set_paused(true)
+	main.menu._press("slots")
+	await _frames(20)
+	main.menu._press("slot_use_1")
+	await _frames(20)
+	main = current_scene
+	check(_gs.level == 12 and _gs.stage == 5 and _gs.difficulty == "normal" and not _gs.can_undo_import(), "slot 1 is as it was")
+	check(main.menu.screen == "title", "switching leads to the title")
+	slots._current = 0
+	check(slots.current() == 1, "the slot in use is remembered")
+	main.menu._press("slots")
+	await _frames(20)
+	main.menu._press("slot_del_2")
+	check(slots.read(2) != null, "deleting asks first")
+	main.menu._press("slot_del_2")
+	check(slots.read(2) == null and _gs.level == 12, "another slot is deleted, the game in use stays")
+	main.menu._press("slot_del_1")
+	main.menu._press("slot_del_1")
+	await _frames(20)
+	check(_gs.level == 1 and _gs.difficulty == "" and current_scene.menu.screen == "title", "deleting the slot in use leads to a new game")
+	_gs.reset()
+
+
+## The four difficulties change enemies, damage and healing.
+func _difficulties() -> void:
+	print("SMOKE difficulties")
+	var hp := []
+	var hurt := []
+	for id: String in ["easy", "normal", "hard", "merciless"]:
+		_gs.reset()
+		_gs.set_difficulty(id)
+		var main := await _load_stage(3)
+		main.director._spawn_boss()
+		await _frames(3)
+		hp.append(main.hud.boss.max_hp)
+		main.player.invulnerable = false
+		main.player._iframes = 0.0
+		main.player.stats.dodge = 0.0
+		var before: float = main.player.hp
+		main.player.take_hit(50, Vector2.ZERO)
+		hurt.append(before - main.player.hp)
+		main._on_wave_cleared(1)
+	check(hp[0] < hp[1] and hp[1] < hp[2] and hp[2] < hp[3], "enemies hold more on higher difficulties %s" % [hp])
+	check(hurt[0] < hurt[1] and hurt[1] < hurt[2] and hurt[2] < hurt[3], "and hit harder %s" % [hurt])
+	_gs.reset()
+
+
 ## Stands in for the GodotSteam add-on.
 class FakeSteam extends Object:
 	signal overlay_toggled(active: bool, user_initiated: bool, app_id: int)
@@ -1197,6 +1286,7 @@ func _max_out() -> void:
 	_gs.reset()
 	_gs.show_title = false
 	_gs.level = 150
+	_gs.difficulty = "normal"
 	for u: Dictionary in _skill_data.UPGRADES:
 		_gs.build[u.id] = int(u.max)
 		if u.kind in ["modifier", "fusion"]:

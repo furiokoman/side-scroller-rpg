@@ -4628,13 +4628,89 @@ msgstr "Co-op"
 msgid "Steuerung"
 msgstr "Controles"
 
-#: scripts/ui/menu_layer.gd
-msgid "Wirklich alles löschen?"
-msgstr "Apagar tudo mesmo?"
+#: saves
+msgid "Leicht"
+msgstr "Fácil"
 
-#: scripts/ui/menu_layer.gd
-msgid "Fortschritt löschen"
-msgstr "Apagar progresso"
+#: saves
+msgid "Gegner halten weniger aus und treffen schwächer. Für die Story."
+msgstr "Inimigos mais fracos e golpes mais leves. Para a história."
+
+#: saves
+msgid "Mittel"
+msgstr "Médio"
+
+#: saves
+msgid "So ist das Spiel gedacht."
+msgstr "É assim que o jogo foi pensado."
+
+#: saves
+msgid "Schwer"
+msgstr "Difícil"
+
+#: saves
+msgid "Gegner halten mehr aus und treffen härter. Bosse sind schneller."
+msgstr "Inimigos mais resistentes e golpes mais fortes. Chefes mais rápidos."
+
+#: saves
+msgid "Gnadenlos"
+msgstr "Impiedoso"
+
+#: saves
+msgid "Jeder Fehler tut weh. Keine Heilung nach den Wellen, mehr Elitegegner."
+msgstr "Cada erro dói. Sem cura após as ondas, mais inimigos de elite."
+
+#: saves
+msgid "SCHWIERIGKEIT"
+msgstr "DIFICULDADE"
+
+#: saves
+msgid "Gilt für diesen Spielstand und lässt sich später nicht mehr ändern."
+msgstr "Vale para este save e não pode ser mudada depois."
+
+#: saves
+msgid "Spiel beginnen"
+msgstr "Começar jogo"
+
+#: saves
+msgid "Spielstände"
+msgstr "Saves"
+
+#: saves
+msgid "Leer"
+msgstr "Vago"
+
+#: saves
+msgid "Neues Spiel beginnen"
+msgstr "Começar um novo jogo"
+
+#: saves
+msgid "Stage %d  ·  Rekord: Stage %d  ·  Run %d"
+msgstr "Fase %d  ·  Recorde: Fase %d  ·  Partida %d"
+
+#: saves
+msgid "%d:%02d Std."
+msgstr "%d:%02d h"
+
+#: saves
+msgid "Level %d"
+msgstr "Nível %d"
+
+#: saves
+msgid "SPIELSTÄNDE"
+msgstr "SAVES"
+
+#: saves
+msgid "Jeder Spielstand hat seinen eigenen Fortschritt. Die Errungenschaften gelten für alle."
+msgstr "Cada save tem seu próprio progresso. As conquistas valem para todos."
+
+#: saves
+msgid "Geladen ✓"
+msgstr "Carregado ✓"
+
+#: saves
+msgid "Wirklich löschen?"
+msgstr "Apagar mesmo?"
 
 #: scripts/ui/menu_layer.gd
 msgid "Stick"

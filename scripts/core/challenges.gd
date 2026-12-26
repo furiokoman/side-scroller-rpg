@@ -95,7 +95,7 @@ func open_now(id: String) -> bool:
 		"pure":
 			return not _used_skill
 		"swift":
-			return _time <= ChallengeData.par_time(GameState.stage)
+			return _time <= par_time(GameState.stage)
 	return true
 
 
@@ -189,9 +189,14 @@ func best_time(stage: int) -> float:
 	return float(_dict("times").get(str(stage), 0.0))
 
 
+## Time limit of "swift": enemies that take longer to beat give more time.
+func par_time(stage: int) -> float:
+	return ChallengeData.par_time(stage) * maxf(1.0, DifficultyData.val("hp"))
+
+
 func desc(id: String, stage: int) -> String:
 	var text := Lang.t(ChallengeData.find(id).desc)
-	return text % ChallengeData.time_text(ChallengeData.par_time(stage)) if "%s" in text else text
+	return text % ChallengeData.time_text(par_time(stage)) if "%s" in text else text
 
 
 # ---------------------------------------------------------------------------
