@@ -33,7 +33,7 @@ CUTS = [
 TEXTS = [
     (3.3, 7.2, {"en": "The sky has broken.", "de": "Der Himmel ist zerbrochen."}),
     (7.8, 11.5, {"en": "Master five paths.", "de": "Meistere fünf Pfade."}),
-    (18.2, 22.2, {"en": "Fuse them all.", "de": "Verschmilz sie alle."}),
+    (19.6, 22.3, {"en": "Fuse them all.", "de": "Verschmilz sie alle."}),
     (22.8, 27.0, {"en": "Become the storm.", "de": "Werde zum Sturm."}),
     (31.8, 36.0, {"en": "Face the fallen masters.", "de": "Stell dich den gefallenen Meistern."}),
 ]
