@@ -69,6 +69,11 @@ var _canvas: Control
 var _buttons := {}          # id -> Rect2 (rebuilt every draw)
 var _controls_tab := "keys"  # controls screen: "keys" or "pad"
 var _page := 0               # achievements screen
+## Pause menu, for the controller: the list from top to bottom, the small
+## buttons beside it from left to right, and where in the list one left it.
+var _pause_list: Array[String] = []
+var _pause_side: Array[String] = []
+var _pause_at := "resume"
 var _focus := ""             # button the controller has selected
 var _pause_btn := Rect2()
 ## Set by main while the skill tree is open. In co-op the tree doesn't pause
@@ -319,7 +324,7 @@ func pad_command(cmd: String) -> void:
 		return
 	match cmd:
 		"up", "down", "left", "right":
-			var next := Gamepad.neighbor(_buttons, _pad_focus(), cmd)
+			var next := _pause_step(cmd) if screen == "pause" else Gamepad.neighbor(_buttons, _pad_focus(), cmd)
 			if next != _focus:
 				_focus = next
 				Sfx.play("orb", 1.4)
@@ -358,6 +363,30 @@ func pad_command(cmd: String) -> void:
 					_press(_back_button())
 				"reports":
 					_press("reports_back")
+
+
+## Pause menu: up / down go through the list one by one (and around its ends),
+## right leads to the small buttons beside it, left back to the same place.
+func _pause_step(cmd: String) -> String:
+	var at := _pad_focus()
+	var i := _pause_list.find(at)
+	if i >= 0:
+		match cmd:
+			"up", "down":
+				return _pause_list[posmod(i + (1 if cmd == "down" else -1), _pause_list.size())]
+			"right":
+				_pause_at = at
+				return _pause_side[0]
+		return at
+	i = _pause_side.find(at)
+	match cmd:
+		"left":
+			if i <= 0:
+				return _pause_at if _pause_at in _pause_list else _pause_list[0]
+			return _pause_side[i - 1]
+		"right":
+			return _pause_side[mini(i + 1, _pause_side.size() - 1)]
+	return at
 
 
 ## The button that leaves the save screen or the question on it.
@@ -620,17 +649,17 @@ func _draw_title(vp: Vector2) -> void:
 
 
 ## "Take the save with me", at the bottom of the title and the pause menu.
-func _save_button(x: float) -> void:
-	var r := Rect2(x, _canvas.get_viewport_rect().size.y - 50.0, 214.0, 36.0)
+func _save_button(x: float, w := 214.0) -> void:
+	var r := Rect2(x, _canvas.get_viewport_rect().size.y - 50.0, w, 36.0)
 	_buttons["save"] = r
 	_canvas.draw_rect(r, Color(0.6, 0.8, 1.0, 0.15))
 	_canvas.draw_rect(r, Color(0.6, 0.8, 1.0, 0.6), false, 2.0)
-	_text(Vector2(r.get_center().x, r.position.y + 24.0), "Spielstand mitnehmen", 15, Color(0.88, 0.94, 1.0, 0.9), 3)
+	_fit_text_centered(Vector2(r.get_center().x, r.position.y + 24.0), "Spielstand mitnehmen", 15, w - 12.0, Color(0.88, 0.94, 1.0, 0.9))
 
 
 ## Save slots, next to it.
-func _slots_button(x: float) -> void:
-	var r := Rect2(x, _canvas.get_viewport_rect().size.y - 50.0, 214.0, 36.0)
+func _slots_button(x: float, w := 214.0) -> void:
+	var r := Rect2(x, _canvas.get_viewport_rect().size.y - 50.0, w, 36.0)
 	_buttons["slots"] = r
 	_canvas.draw_rect(r, Color(1.0, 0.85, 0.35, 0.15))
 	_canvas.draw_rect(r, Color(1.0, 0.85, 0.35, 0.6), false, 2.0)
@@ -656,16 +685,23 @@ func _draw_confirm_run(vp: Vector2) -> void:
 	_button("confirm_yes", Rect2(vp.x * 0.5 + 8.0, y + 84.0, bw, 54), Lang.t("Nochmal" if daily else "Neuer Run") + ("  (%s)" % "Enter" if keys else ""), Color(1.0, 0.45, 0.4))
 
 
+## Left the menu, one button per line; right of it how the run stands.
 func _draw_pause(vp: Vector2) -> void:
 	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.01, 0.01, 0.03, 0.85))
 	var daily := Challenges.daily_running()
-	_text(Vector2(vp.x * 0.5, 56), "PAUSE", 48, Color(1, 0.85, 0.4), 10)
+	var col_w := minf(250.0, vp.x * 0.245)
+	var side_w := minf(900.0, vp.x - col_w - 48.0)
+	var left := (vp.x - col_w - 24.0 - side_w) * 0.5
+	var cx := left + col_w + 24.0 + side_w * 0.5
+	var top := 64.0 if Updater.visible else 0.0   # its button is up there
+	_draw_pause_list(vp, Rect2(left, 12.0, col_w, vp.y - 24.0), daily)
+	_text(Vector2(cx, top + 56), "PAUSE", 48, Color(1, 0.85, 0.4), 10)
 	var where := Lang.t("Tagesstage") if daily else Lang.t("Stage %d") % GameState.stage
-	_text(Vector2(vp.x * 0.5, 88), _difficulty_prefix() + where + Lang.t("  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d") % [GameState.level, GameState.runs, GameState.best_stage], 20, Color.WHITE, 4)
+	_text(Vector2(cx, top + 88), _difficulty_prefix() + where + Lang.t("  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d") % [GameState.level, GameState.runs, GameState.best_stage], 20, Color.WHITE, 4)
 
 	# How far the four paths are trained
-	var x := vp.x * 0.5 - 300.0
-	var y := 106.0
+	var x := cx - 295.0
+	var y := top + 106.0
 	var i := 0
 	for p: String in SkillData.PATHS:
 		var info: Dictionary = SkillData.PATHS[p]
@@ -682,51 +718,54 @@ func _draw_pause(vp: Vector2) -> void:
 		# No-break spaces: lines only break between masteries.
 		names.append(("%s %d" % [MasteryData.discipline_name(id, lvl), lvl]).replace(" ", "\u00a0"))
 	var listing := ", ".join(names)
-	# The whole list has to fit above the buttons: smaller text if needed.
+	# The whole list has to fit above the small buttons: smaller text if needed.
 	var font := ThemeDB.fallback_font
-	var list_w := minf(vp.x - 60.0, 900.0)
+	var list_w := side_w
 	var list_top := y + 72.0
-	var list_max := vp.y - 130.0 - 14.0 - list_top
+	var list_max := vp.y - 88.0 - list_top
 	var fs := 16
 	var list_h := font.get_multiline_string_size(listing, HORIZONTAL_ALIGNMENT_CENTER, list_w, fs).y
 	while fs > 9 and list_h > list_max:
 		fs -= 1
 		list_h = font.get_multiline_string_size(listing, HORIZONTAL_ALIGNMENT_CENTER, list_w, fs).y
-	_canvas.draw_multiline_string(font, Vector2(vp.x * 0.5 - list_w * 0.5, list_top + font.get_ascent(fs)), listing, HORIZONTAL_ALIGNMENT_CENTER, list_w, fs, -1, Color(0.88, 0.88, 0.97))
+	_canvas.draw_multiline_string(font, Vector2(cx - list_w * 0.5, list_top + font.get_ascent(fs)), listing, HORIZONTAL_ALIGNMENT_CENTER, list_w, fs, -1, Color(0.88, 0.88, 0.97))
 
-	var bw := 150.0
-	var gap := 12.0
-	var by := clampf(list_top + list_h + 24.0, minf(y + 190.0, vp.y - 130.0), vp.y - 130.0)
-	var with_coop := not Demo.on() and not daily   # neither has co-op
-	var bn := 5.0 if with_coop else 4.0
-	var bx0 := vp.x * 0.5 - (bw * bn + gap * (bn - 1.0)) * 0.5
-	_button("resume", Rect2(bx0, by, bw, 54), "Weiter", Color(0.4, 1.0, 0.6))
-	_button("tree", Rect2(bx0 + (bw + gap), by, bw, 54), "Skilltree", Color(1.0, 0.85, 0.35))
-	_button("restart", Rect2(bx0 + (bw + gap) * 2.0, by, bw, 54), "Zur Story" if daily else "Neuer Run", Color(1.0, 0.45, 0.4))
-	_button("sound", Rect2(bx0 + (bw + gap) * 3.0, by, bw, 54), "Ton: aus" if Sfx.muted else "Ton: an", Color(0.6, 0.8, 1.0))
-	if with_coop:
-		_button("coop", Rect2(bx0 + (bw + gap) * 4.0, by, bw, 54), Lang.t("Koop") + (" ✓" if Net.is_coop() else ""), Color(0.5, 0.8, 1.0))
-	# Second row, centered; on phones the buttons share the width.
-	var row := [["controls", "Steuerung", Color(0.85, 0.85, 1.0)],
-		["options", "Optionen", Color(0.85, 0.85, 1.0)],
-		["challenges", "Herausforderungen", Color(1.0, 0.85, 0.35)],
-		["achievements", "Errungenschaften", Toast.GOLD],
-		["chronicle", "Chronik", Color(0.7, 0.85, 1.0)]]
-	if Desktop.on:
-		row.append(["quit", "Beenden", Color(1.0, 0.45, 0.4)])
-	var rw := minf(200.0, (vp.x - 24.0 + gap) / row.size() - gap)
-	var rx := vp.x * 0.5 - ((rw + gap) * row.size() - gap) * 0.5
-	for b: Array in row:
-		_button(b[0], Rect2(rx, by + 66.0, rw, 40), b[1], b[2])
-		rx += rw + gap
-	# Version (bottom left) so players can compare builds.
-	var ver := Updater.version_text()
-	var vw := ThemeDB.fallback_font.get_string_size(ver, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-	_text(Vector2(16.0 + vw * 0.5, vp.y - 26.0), ver, 15, Color(0.8, 0.85, 1.0, 0.75), 3)
-	_save_button(vp.x - 456.0)
+	# Version, so players can compare builds, and the small buttons below it.
+	_text(Vector2(cx, vp.y - 62.0), Updater.version_text(), 15, Color(0.8, 0.85, 1.0, 0.75), 3)
+	_pause_side = ["save", "slots"]
 	if not CrashLog.reports.is_empty():
-		_button("reports", Rect2(16, vp.y - 90, 214, 36), Lang.t("Fehlerberichte (%d)") % CrashLog.reports.size(), Color(1.0, 0.6, 0.4))
-	_slots_button(vp.x - 230.0)
+		_pause_side.append("reports")
+	var bw := minf(214.0, (side_w - 24.0) / 3.0)
+	var bx0 := cx - (bw + 12.0) * _pause_side.size() * 0.5 + 6.0
+	_save_button(bx0, bw)
+	_slots_button(bx0 + bw + 12.0, bw)
+	if "reports" in _pause_side:
+		_button("reports", Rect2(bx0 + (bw + 12.0) * 2.0, vp.y - 50.0, bw, 36), Lang.t("Fehlerberichte (%d)") % CrashLog.reports.size(), Color(1.0, 0.6, 0.4))
+
+
+## The menu itself. On phones it fills the whole height of the screen.
+func _draw_pause_list(vp: Vector2, area: Rect2, daily: bool) -> void:
+	var list := [["resume", "Weiter", Color(0.4, 1.0, 0.6)],
+		["tree", "Skilltree", Color(1.0, 0.85, 0.35)]]
+	if not Demo.on() and not daily:   # neither has co-op
+		list.append(["coop", Lang.t("Koop") + (" ✓" if Net.is_coop() else ""), Color(0.5, 0.8, 1.0)])
+	list.append_array([["challenges", "Herausforderungen", Color(1.0, 0.85, 0.35)],
+		["achievements", "Errungenschaften", Toast.GOLD],
+		["chronicle", "Chronik", Color(0.7, 0.85, 1.0)],
+		["controls", "Steuerung", Color(0.85, 0.85, 1.0)],
+		["options", "Optionen", Color(0.85, 0.85, 1.0)],
+		["sound", "Ton: aus" if Sfx.muted else "Ton: an", Color(0.6, 0.8, 1.0)],
+		["restart", "Zur Story" if daily else "Neuer Run", Color(1.0, 0.45, 0.4)]])
+	if Desktop.on:
+		list.append(["quit", "Beenden", Color(1.0, 0.45, 0.4)])
+	var step := minf(area.size.y / list.size(), 58.0)
+	var gap := minf(10.0, step * 0.13)
+	var y := vp.y * 0.5 - step * list.size() * 0.5
+	_pause_list.clear()
+	for b: Array in list:
+		_pause_list.append(b[0])
+		_button(b[0], Rect2(area.position.x, y + gap * 0.5, area.size.x, step - gap), b[1], b[2])
+		y += step
 
 
 ## Steam Deck set to a keyboard layout: how to get the real buttons.

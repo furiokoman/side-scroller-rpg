@@ -693,9 +693,8 @@ func _controller() -> void:
 	# Pause menu -> controls -> back -> resume, with the stick held.
 	await _pad(JOY_BUTTON_START, 20)
 	check(main.menu.screen == "pause" and paused, "Start pauses")
-	await _pad(JOY_BUTTON_DPAD_DOWN)
-	await _pad(JOY_BUTTON_DPAD_LEFT)
-	check(main.menu._focus == "controls", "down and left reach the controls button")
+	await _check_pause_list(main.menu)
+	main.menu._focus = "controls"
 	await _pad(JOY_BUTTON_A, 20)
 	check(main.menu.screen == "controls", "A opens the controls screen")
 	check(main.menu._controls_tab == "pad" and main.menu._control_rows("pad")[1][0] == ["A"], "with a controller its tab is open")
@@ -736,7 +735,7 @@ func _controller() -> void:
 	await _frames(3)
 	main._set_paused(true)
 	await _frames(3)
-	_check_reach(pad, main.menu._buttons, "pause")
+	await _check_pause_list(main.menu)
 	# Unplugged while playing: the game pauses.
 	main._set_paused(false)
 	await _frames(3)
@@ -1090,7 +1089,7 @@ func _error_reports() -> void:
 	main._set_paused(true)
 	await _frames(20)
 	check(main.menu._buttons.has("reports"), "the pause menu offers the reports")
-	_check_reach(pad, main.menu._buttons, "pause with reports")
+	await _check_pause_list(main.menu)
 	main.menu._press("reports")
 	await _frames(5)
 	check(main.menu.screen == "reports" and not crash_log.has_unread(), "looking at the reports marks them as read")
@@ -1106,6 +1105,30 @@ func _error_reports() -> void:
 	check(main.menu.screen == "pause", "back leads to the pause menu")
 	main._set_paused(false)
 	await _frames(3)
+
+
+## Pause menu: down goes through the list in the order one sees, left and right
+## never move inside it, and the small buttons beside it are reachable.
+func _check_pause_list(menu: Node) -> void:
+	await _frames(20)
+	var list: Array = menu._pause_list.duplicate()
+	menu._focus = list[0]
+	var y := -INF
+	for id: String in list:
+		check(menu._focus == id and menu._buttons[id].position.y > y, "down reaches %s next" % id)
+		y = menu._buttons[id].end.y - 0.1
+		menu.pad_command("left")
+		check(menu._focus == id, "left stays on %s" % id)
+		menu.pad_command("down")
+	check(menu._focus == list[0], "the list starts over at its end")
+	menu.pad_command("down")
+	for id: String in menu._pause_side:
+		menu.pad_command("right")
+		check(menu._focus == id, "right reaches %s" % id)
+	for i in menu._pause_side.size():
+		menu.pad_command("left")
+	check(menu._focus == list[1], "left leads back to the same place")
+	check(list.size() + menu._pause_side.size() == menu._buttons.size(), "nothing in the pause menu is out of reach")
 
 
 ## Can the controller get from the first rectangle to every other one?
