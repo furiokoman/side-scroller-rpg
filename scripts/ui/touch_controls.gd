@@ -111,13 +111,17 @@ func set_shown(on: bool) -> void:
 	_root.visible = on
 
 
+## Something new in the Skilltree (set by main.gd).
+var tree_news := false
+
+
 ## Lets go of every button (used when the game pauses).
 func release_all() -> void:
 	for b in _right + _left:
 		b.force_release()
 
 
-## Shows learned skills with their cooldowns, U and the skill point badge.
+## Shows learned skills with their cooldowns, U and "NEU" on the Skilltree button.
 func _process(_delta: float) -> void:
 	if not visible:
 		return
@@ -149,13 +153,12 @@ func _process(_delta: float) -> void:
 			b.set_state("Faust" if GameState.style == "fist" else "Schwert", 1.0, false)
 		elif _fusion_index(a) >= 0:
 			var i := _fusion_index(a)
-			b.visible = i < GameState.skill_fusions.size()
+			var f := GameState.skill_fusion(i)
+			b.visible = not f.is_empty()
 			if b.visible:
-				var f: Array = GameState.skill_fusions[i]
 				b.set_state(SkillData.FUSION_SHORT.get(f.size(), "Kern"), sk.ready_ratio("fusion_%d" % i), false)
 		elif a == "skill_tree":
-			var pts := GameState.skill_points
-			b.set_state(("+%d" % pts) if pts > 0 else "", 1.0, pts > 0)
+			b.set_state("NEU" if tree_news else "", 1.0, tree_news)
 		elif a.begins_with("skill_"):
 			var skill := _skill_for(a)
 			b.visible = GameState.has_skill(skill)

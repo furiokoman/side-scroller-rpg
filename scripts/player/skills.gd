@@ -6,7 +6,7 @@ extends "res://scripts/player/skills_kamehameha.gd"
 ## damage.
 ##
 ## This file reads the buttons and holds Leerenschnitt, Mahlstrom, Wille der Wacht, the
-## shadow clones and the fusion cores. It is the top of four layers, see
+## shadow clones and the fusion cores. It is the top of six layers, see
 ## skills_base.gd for the map.
 
 func _physics_process(delta: float) -> void:
@@ -72,6 +72,10 @@ func _tick(delta: float) -> void:
 			if skill == "clones":
 				if player.is_clone:
 					break   # clones don't summon clones
+				if has_mode("dusk"):
+					GameFeel.text_popup(player.global_position + Vector2(0, -110), "Die Klone sind schon in dir", Color(0.75, 0.73, 1.0))
+					Sfx.play("no", 1.0)
+					break
 				if _live_clones() >= MasteryData.clone_count(GameState.prof_level("clones")):
 					GameFeel.text_popup(player.global_position + Vector2(0, -110), "Alle Klone sind da", Color(0.9, 0.9, 1.0))
 					Sfx.play("no", 1.0)
@@ -111,14 +115,14 @@ func _use(id: String, button_skill: String) -> void:
 
 ## Fusion slot i (keys 7 / 8): launches the fusion core (fusion_orb.gd).
 func _use_fusion(i: int) -> void:
-	if i >= GameState.skill_fusions.size():
+	var parts := GameState.skill_fusion(i)
+	if parts.is_empty():
 		GameFeel.text_popup(player.global_position + Vector2(0, -110), Lang.t("Keine Fusion auf %s") % SkillData.key_label(SkillData.FUSION_BUTTONS[i]), Color(0.8, 0.8, 0.9))
 		Sfx.play("no", 1.0)
 		return
 	var key := "fusion_%d" % i
 	if float(cooldowns.get(key, 0.0)) > 0.0:
 		return
-	var parts: Array = GameState.skill_fusions[i]
 	if not _pay_amount(SkillData.fusion_energy(parts)):
 		return
 	_set_cooldown(key, SkillData.fusion_cooldown(parts))
@@ -139,7 +143,9 @@ func _use_fusion(i: int) -> void:
 			_fusion_orb(parts, origin + Vector2(-f * 20.0, dy), Vector2(f * speed * 0.9, 0), dmg * 0.45, true)
 	if parts.has("haoshoku"):
 		var center: Vector2 = player.global_position + Vector2(0, -44)
+		core_hits += 1
 		explode(center, 140.0, dmg * 0.3, SkillData.FUSION_TRAITS.haoshoku.color, 600.0)
+		core_hits -= 1
 		for p in get_tree().get_nodes_in_group("enemy_projectiles"):
 			if p.global_position.distance_to(center) < 220.0:
 				p.reflect()
@@ -199,7 +205,7 @@ func _fire_getsuga(s: Dictionary, mult: float) -> void:
 	var bankai := has_mode("bankai")
 	var size := MasteryData.getsuga_size(lvl) * float(MasteryData.GETSUGA_TIER_SIZE[tier])
 	var reach := MasteryData.getsuga_range(lvl)
-	var dmg := float(s.damage) * mult * float(MasteryData.GETSUGA_TIER_DAMAGE[tier])
+	var dmg := float(s.damage) * mult * float(MasteryData.GETSUGA_TIER_DAMAGE[tier]) * _judge_mult()
 	if bankai:
 		size *= float(MasteryData.GETSUGA_BANKAI.size)
 		reach *= float(MasteryData.GETSUGA_BANKAI.range)
@@ -208,6 +214,7 @@ func _fire_getsuga(s: Dictionary, mult: float) -> void:
 	_getsuga_wave(origin, dir, dmg, reach, size, tier, bankai)
 	if GameState.has_perk("getsuga", "twin"):
 		_second_getsuga(dir, dmg * 0.4, reach, size, tier, bankai)
+	_after_cut(dir, dmg)
 	Sfx.play("wave", 1.0 - 0.08 * tier - (0.12 if bankai else 0.0))
 	GameFeel.shake(4.0 + 2.0 * tier + (2.0 if bankai else 0.0))
 	player.velocity -= dir * 80.0 * Vector2(1.0, 0.5)  # small recoil, away from the shot
@@ -234,13 +241,13 @@ func _second_getsuga(dir: Vector2, dmg: float, reach: float, size: float, tier: 
 
 ## Mahlstrom (rasengan_ball.gd): aimed like Leerenschnitt (up / down, with a
 ## direction = diagonal). Mastery: faster, further, bigger, end explosion, Großer Mahlstrom.
-## The Mahlstrom tree adds damage, faster grinding and the elements.
+## The elements in it come from its mastery too.
 func _fire_rasengan(s: Dictionary, mult: float) -> void:
 	var f: float = player.facing
 	var dir := aim_dir(f, read_aim())
 	var lvl := GameState.prof_level("rasengan")
 	var tier := MasteryData.ras_tier(lvl)
-	var elements: Array = GameState.ras_elements.duplicate()
+	var elements: Array = GameState.ras_elements()
 	var size := MasteryData.ras_size(lvl) * float(MasteryData.RAS_TIER_SIZE[tier])
 	var reach := MasteryData.ras_range(lvl)
 	var dmg: float = float(s.damage) * mult * float(MasteryData.RAS_TIER_DAMAGE[tier]) * player.stat("rasengan_damage")
@@ -252,7 +259,7 @@ func _fire_rasengan(s: Dictionary, mult: float) -> void:
 		size *= 1.0 + float(el.get("size", 0.0)) * r
 		tick /= 1.0 + float(el.get("tick", 0.0)) * r
 		reach *= 1.0 + float(el.get("range", 0.0)) * r
-	if elements.size() >= 2 and GameState.has_flag("ras_dual"):
+	if elements.size() >= 2 and GameState.has_perk("rasengan", "dual"):
 		dmg *= 1.0 + SkillData.RAS_FUSION_BONUS   # Elementfusion
 	var start: Vector2 = player.global_position + Vector2(0, -48.0) + dir * (30.0 + MasteryData.RAS_RADIUS * (size - 1.0) * 0.6)
 	_rasengan_ball(s, start, dir, mult, 1.0, dmg, tick, size, reach, lvl, elements)
@@ -263,6 +270,7 @@ func _fire_rasengan(s: Dictionary, mult: float) -> void:
 		if side.y > 0.0:
 			side = -side
 		_rasengan_ball(s, start + side * MasteryData.RAS_RADIUS * size * 1.3, dir, mult, 0.6, dmg, tick, size, reach, lvl, elements)
+	_after_ball(dir)
 	Sfx.play("aura", 1.6 - 0.2 * tier)
 	GameFeel.shake(2.0 + 2.0 * tier)
 	player.velocity -= dir * 80.0 * Vector2(1.0, 0.5)  # small recoil
@@ -286,6 +294,8 @@ func _rasengan_ball(s: Dictionary, pos: Vector2, dir: Vector2, mult: float, shar
 	b.elements = elements
 	b.pull = GameState.has_perk("rasengan", "pull")
 	b.explode_twice = GameState.has_perk("rasengan", "chain")
+	b.stuns = GameState.linked("stun_whirl")
+	b.roots = form_perk("sage", "roots")
 	if lvl >= MasteryData.RAS_EXPLODE_LEVEL:
 		var fin: float = 1.0 + player.stat("rasengan_finale")
 		b.explode_damage = float(s.explode_damage) * mult * share * float(MasteryData.RAS_TIER_DAMAGE[tier]) * player.stat("rasengan_damage") * fin
@@ -353,6 +363,7 @@ func _haoshoku(echo := false) -> void:
 	if not echo:
 		# Mastery grows faster the more enemies the wave catches.
 		player.train("haoshoku", mini(hits, 6))
+		_after_will()
 		if GameState.has_perk("haoshoku", "echo"):
 			get_tree().create_timer(0.5, false).timeout.connect(_haki_echo)
 	var ring := RingFx.new()
@@ -395,9 +406,10 @@ func _live_clones() -> int:
 
 ## Why a skill key does nothing yet.
 func _locked_text(skill: String) -> String:
-	var req: Dictionary = SkillData.SKILLS[skill].get("unlock", {})
-	for d: String in req:
-		return Lang.t("Ab %s %d") % [MasteryData.discipline_name(d), int(req[d])]
+	var need: Dictionary = SkillData.SKILLS[skill].teach
+	for d: String in need:
+		if d != "level":
+			return Lang.t("Ab %s %d") % [MasteryData.discipline_name(d), int(need[d])]
 	return "Noch nicht gelernt"
 
 
@@ -407,26 +419,29 @@ func _summon_clones() -> void:
 	var n := MasteryData.clone_count(lvl) - _live_clones()
 	if n <= 0:
 		return
-	var scene: PackedScene = load(PLAYER_SCENE)
 	Sfx.play("dash", 1.4)
 	for i in n:
-		var c = scene.instantiate()
-		c.is_clone = true
-		c.clone_owner = player
-		c.clone_power = MasteryData.clone_power(lvl)
-		_next_clone_id += 1
-		c.clone_id = _next_clone_id
-		var brain := CloneBrain.new()
-		brain.name = "Brain"
-		c.add_child(brain)
-		c.inp = brain.vin
-		c.facing = player.facing
-		var k: int = player.clones.size()
-		var side := -1.0 if k % 2 == 0 else 1.0
-		c.position = player.global_position + Vector2(side * player.facing * (45.0 + 25.0 * (k / 2)), -2.0)
-		player.get_parent().add_child(c)
-		player.clones.append(c)
-		GameFeel.hit_spark(c.global_position + Vector2(0, -44), 0.0, Color(1, 1, 1, 0.85), 1.8)
+		_spawn_clone()
+
+
+func _spawn_clone() -> void:
+	var c: Node = load(PLAYER_SCENE).instantiate()
+	c.is_clone = true
+	c.clone_owner = player
+	c.clone_power = MasteryData.clone_power(GameState.prof_level("clones"))
+	_next_clone_id += 1
+	c.clone_id = _next_clone_id
+	var brain := CloneBrain.new()
+	brain.name = "Brain"
+	c.add_child(brain)
+	c.inp = brain.vin
+	c.facing = player.facing
+	var k: int = player.clones.size()
+	var side := -1.0 if k % 2 == 0 else 1.0
+	c.position = player.global_position + Vector2(side * player.facing * (45.0 + 25.0 * (k / 2)), -2.0)
+	player.get_parent().add_child(c)
+	player.clones.append(c)
+	GameFeel.hit_spark(c.global_position + Vector2(0, -44), 0.0, Color(1, 1, 1, 0.85), 1.8)
 
 
 ## All clones go up in smoke (the dismiss key, or the player fell).

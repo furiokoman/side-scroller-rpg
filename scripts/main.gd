@@ -65,6 +65,7 @@ func _ready() -> void:
 	tree.closed.connect(_close_tree)
 	GameState.build_changed.connect(func() -> void: player.refresh_stats())
 	GameState.prof_up.connect(_on_prof_up)
+	GameState.skill_learned.connect(_on_skill_learned)
 	coop = Coop.new()
 	coop.name = "Coop"
 	coop.main = self
@@ -162,6 +163,8 @@ func _process(delta: float) -> void:
 	# so the key that closed the tree doesn't reopen it in the same frame.
 	if Input.is_action_just_pressed("skill_tree") and Time.get_ticks_msec() - _tree_closed_at > 300:
 		_open_tree()
+	hud.tree_news = tree.news != ""
+	touch.tree_news = hud.tree_news
 
 
 ## Runs `then`, but asks for the difficulty first if this save has none yet.
@@ -252,35 +255,48 @@ func _set_mode(m: GameMode) -> void:
 # Events
 # ---------------------------------------------------------------------------
 
-## Proficiency level up: popup + newly unlockable skills hint.
+## Mastery level up: popup, and a banner for everything it unlocks.
 func _on_prof_up(id: String, new_level: int) -> void:
 	if not is_instance_valid(player):
 		return
 	GameFeel.text_popup(player.global_position + Vector2(0, -135), Lang.t("%s  Meisterung %d") % [MasteryData.discipline_name(id, new_level), new_level], Color(0.6, 0.9, 1.0))
 	Sfx.play("pick", 1.6)
-	for u: Dictionary in SkillData.UPGRADES:
-		var req: Dictionary = u.get("prof", {})
-		if req.get(id, -1) == new_level and GameState.tier_open(u) and GameState.prof_ok(u) and GameState.rank(u.id) == 0:
-			hud.banner("NEUER SKILL", Lang.t("%s ist jetzt im Skillbaum") % Lang.t(u.name))
-	if id == "energy_mastery":
-		player.refresh_stats()   # more max energy
-	# Skills that come with a mastery instead of a tree node.
-	for b: Array in SkillData.SKILL_BUTTONS:
-		var skill: Dictionary = SkillData.SKILLS[b[1]]
-		if skill.get("unlock", {}).get(id, -1) == new_level and GameState.has_skill(b[1]):
-			var how := Lang.t("neue Taste rechts") if GameInput.touch_ui() else Lang.t("Taste %s") % SkillData.key_label(b[0])
-			hud.banner(Lang.t(skill.name).to_upper(), Lang.t("%s Stufe %d: freigeschaltet, %s") % [MasteryData.discipline_name(id, new_level), new_level, how], 4.0)
-	# Abilities and forms of the mastery itself.
-	var unlocks: Array = MasteryData.PERKS.get(id, []).duplicate()
-	if id == "clones":
-		unlocks = MasteryData.unlocks(id, GameState.prof_level("flight") >= MasteryData.FLIGHT_LEVEL)
-	for m: Dictionary in unlocks:
+	player.refresh_stats()
+	var from := Lang.t("%s Stufe %d: %s")
+	for i in MasteryData.PERKS[id].size():
+		var m: Dictionary = MasteryData.PERKS[id][i]
 		if int(m.lvl) != new_level:
 			continue
 		var text: String = m.desc
 		if id == "flight" and new_level == MasteryData.FLIGHT_LEVEL:
 			text = "Neue Tasten links: ↑ / ↓" if GameInput.touch_ui() else Lang.t("%s = hoch, %s = runter") % [SkillData.key_label("fly_up"), SkillData.key_label("fly_down")]
-		hud.banner(Lang.t(m.name).to_upper(), Lang.t("%s Stufe %d: %s") % [MasteryData.discipline_name(id, new_level), new_level, Lang.t(text)], 4.0)
+		if m.has("evo") and GameState.evolution != m.evo:
+			text = Lang.t("Neue Evolution, wähle sie im Skilltree")
+		hud.banner(Lang.t(m.name).to_upper(), from % [MasteryData.discipline_name(id, new_level), new_level, Lang.t(text)], 4.0)
+		tree.announce(tree.perk_id(id, i))
+	for i in WeaveData.CROSSINGS.size():
+		var c: Array = WeaveData.CROSSINGS[i]
+		var needs := {WeaveData.STRANDS[c[0]]: int(c[2]), WeaveData.STRANDS[c[1]]: int(c[3])}
+		if needs.get(id, -1) == new_level and GameState.crossing_open(i):
+			_announce_crossing(i)
+
+
+## A crossing of the Skilltree has opened.
+func _announce_crossing(i: int) -> void:
+	var c: Array = WeaveData.CROSSINGS[i]
+	hud.banner(Lang.t(c[5]).to_upper(), "Neue Fusion, lege sie im Skilltree auf eine Taste" if WeaveData.is_fusion(i) else c[6], 4.0)
+	tree.announce("cross:%d" % i)
+
+
+## A base skill was learned.
+func _on_skill_learned(id: String) -> void:
+	if not is_instance_valid(player):
+		return
+	for b: Array in SkillData.SKILL_BUTTONS:
+		if b[1] == id:
+			hud.banner(Lang.t(SkillData.SKILLS[id].name).to_upper(), Lang.t("Neuer Skill, %s") % (Lang.t("neue Taste rechts") if GameInput.touch_ui() else Lang.t("Taste %s") % SkillData.key_label(b[0])), 4.0)
+	Sfx.play("levelup", 0.9)
+	tree.announce("base:" + id)
 
 
 func _on_hit_landed(_target: Node, damage: int, crit: bool) -> void:
@@ -295,7 +311,7 @@ func _on_enemy_killed(e: Enemy) -> void:
 	Achievements.add("kills")
 	Sfx.play("enemy_die")
 	player.add_overdrive(player.stats.overdrive_per_kill)
-	player.skills.on_kill()
+	player.skills.on_kill(e.global_position)
 	if int(e.data.xp) > 0:
 		_drop_xp(e.global_position + Vector2(0, -40), int(e.data.xp))
 	if e.type_key == "boss":
@@ -502,7 +518,7 @@ func _on_player_died() -> void:
 	await get_tree().create_timer(0.8).timeout
 	if Challenges.daily_running():
 		_daily_end = ["daily_again", "daily_back"]
-		hud.overlay("GAME OVER", "Die Tagesstage bleibt bis Mitternacht  ·  Level und Skillbaum bleiben", _daily_buttons())
+		hud.overlay("GAME OVER", "Die Tagesstage bleibt bis Mitternacht  ·  Level und Skilltree bleiben", _daily_buttons())
 		return
 	GameState.best_stage = maxi(GameState.best_stage, GameState.stage)
 	_pick_stage = GameState.stage
@@ -519,7 +535,7 @@ func _show_game_over() -> void:
 		buttons.append(["pick_next", "▶" + _key("move_right"), Color(0.6, 0.8, 1.0), 90.0])
 	else:
 		buttons.append(["pick_go", Lang.t("Neuer Run") + _key("attack"), Color(0.4, 1.0, 0.6)])
-	hud.overlay(_game_over_title, Lang.t("Stage %d erreicht  ·  Level %d und Skillbaum bleiben  ·  Start: %s") % [GameState.best_stage, GameState.level, StageData.stage_title(_pick_stage)], buttons)
+	hud.overlay(_game_over_title, Lang.t("Stage %d erreicht  ·  Level %d und Skilltree bleiben  ·  Start: %s") % [GameState.best_stage, GameState.level, StageData.stage_title(_pick_stage)], buttons)
 
 
 func _pick(delta_stage: int) -> void:
@@ -676,19 +692,13 @@ func _vacuum_orbs() -> void:
 
 func _on_xp_collected(amount: int) -> void:
 	Sfx.play("orb")
-	var pts_before := GameState.skill_points
 	var gained := GameState.add_xp(amount)
-	var new_pts := GameState.skill_points - pts_before
 	if gained <= 0:
 		return
 	Sfx.play("levelup", 1.0)
 	GameInput.vibrate(60)
 	player.heal(10.0 * gained)
-	var sub := Lang.t("Skillbaum: Taste %s") % SkillData.key_label("skill_tree")
-	if GameState.tree_complete():
-		hud.banner(Lang.t("LEVEL %d") % GameState.level, Lang.t("Meisterschaft +%d  ·  mehr Schaden und HP") % gained)
-	else:
-		hud.banner(Lang.t("LEVEL %d") % GameState.level, Lang.t("+%d Skillpunkte  ·  %s") % [new_pts, sub])
+	hud.banner(Lang.t("LEVEL %d") % GameState.level, "Mehr Schaden und Leben")
 	GameFeel.text_popup(player.global_position + Vector2(0, -120), "LEVEL UP!", Color(0.6, 1.0, 0.7))
 
 
@@ -699,7 +709,7 @@ func _skill_actions() -> Array:
 	return out
 
 
-## Skill tree overlay (pauses the game). Allowed any time while playing.
+## Skilltree overlay (pauses the game). Allowed any time while playing.
 func _open_tree() -> void:
 	if mode not in [GameMode.PLAYING, GameMode.BOSS_WARNING] or get_tree().paused or menu.screen != "":
 		return

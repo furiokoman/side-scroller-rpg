@@ -18,7 +18,7 @@ const ACTION_NAMES := {
 	"fly_up": "Nach oben / zielen", "fly_down": "Nach unten / fallen",
 	"jump": "Springen", "dash": "Dash", "attack": "Kombo", "switch_style": "Stil wechseln",
 	"skill_6": "Fusion 1", "skill_7": "Fusion 2", "ultimate": "Evolution",
-	"skill_tree": "Skillbaum", "mute": "Ton an / aus", "restart": "Neuer Run",
+	"skill_tree": "Skilltree", "mute": "Ton an / aus", "restart": "Neuer Run",
 }
 ## Keys that can't be bound: Esc is pause, the others belong to the system.
 const NOT_BINDABLE := [KEY_ESCAPE, KEY_META, KEY_F11, KEY_PRINT, KEY_CAPSLOCK, KEY_NUMLOCK, KEY_SCROLLLOCK]

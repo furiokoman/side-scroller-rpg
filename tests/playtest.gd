@@ -7,7 +7,7 @@ extends SceneTree
 ##
 ## Run many of them with tests/run_playtest.sh, which also sums them up
 ## (tests/playtest_report.py). Settings come from the environment:
-##   BOT_BUILD   sword | fist | energy | mixed: where points and buttons go.
+##   BOT_BUILD   sword | fist | energy | mixed: which buttons it uses.
 ##               solo = sword and crescent only, no clones, beams or cores
 ##   BOT_SKILL   0..1    0 = beginner, 1 = very good (reaction, dodging)
 ##   BOT_SEED    number  same seed = same dice
@@ -24,19 +24,11 @@ const FPS := 60.0
 ## Longest try (game seconds) before it counts as stuck.
 const TRY_LIMIT := 900.0
 const SKILL_KEYS := {"getsuga": "skill_1", "kamehameha": "skill_2", "rasengan": "skill_3", "clones": "skill_4", "haoshoku": "skill_5"}
-## Order in which a build buys tree nodes. What is missing here comes last.
-const PLANS := {
-	"sword": ["getsuga", "sword_crit", "power_hp", "sword_reach", "shunpo", "power_armor", "evo_bankai", "sword_pressure", "power_lifesteal", "kamehameha"],
-	"fist": ["armament", "power_hp", "power_armor", "rasengan", "power_lifesteal", "haoshoku", "evo_gear", "power_stun", "tech_multihit", "ras_power"],
-	"energy": ["kamehameha", "energy_knockback", "power_hp", "evo_ssj", "power_armor", "tech_cooldown", "power_lifesteal", "sword_crit"],
-	"mixed": ["kamehameha", "getsuga", "rasengan", "power_hp", "sword_crit", "armament", "power_armor", "energy_knockback", "power_lifesteal", "tech_cooldown"],
-	"solo": ["getsuga", "sword_crit", "power_hp", "power_armor", "sword_reach", "shunpo", "evo_bankai", "power_lifesteal", "energy_knockback"],
-}
-
 var _started := false
 var _gs: Node
 var _skill_data: GDScript
 var _stage_data: GDScript
+var _weave_data: GDScript
 var _vin: Object
 
 var _build := "mixed"
@@ -75,6 +67,7 @@ func _run() -> void:
 	_gs = root.get_node("GameState")
 	_skill_data = load("res://data/skill_data.gd")
 	_stage_data = load("res://data/stage_data.gd")
+	_weave_data = load("res://data/weave_data.gd")
 	root.get_node("Sfx").muted = true
 	_build = _env("BOT_BUILD", "mixed")
 	_skill = float(_env("BOT_SKILL", "0.5"))
@@ -124,7 +117,7 @@ func _play_stage(attempt: int) -> bool:
 	_dealt = 0.0
 	player.damaged.connect(func(n: int) -> void: _taken += n)
 	player.hit_landed.connect(func(_t: Node, n: int, _c: bool) -> void: _dealt += n)
-	_spend_points()
+	_choose()
 	player.hp = player.stats.max_hp
 	player.energy = player.stats.max_energy
 	var director: Node = main.director
@@ -156,7 +149,7 @@ func _play_stage(attempt: int) -> bool:
 				held_t += 1.0 / FPS
 		if in_arena and not director._in_arena:
 			wave_hp.append(snappedf(player.hp / player.stats.max_hp, 0.01))
-			_spend_points()
+			_choose()
 		in_arena = director._in_arena
 		if not in_arena:
 			var goal: float = director._layout.boss_at if director._next_wave >= waves.size() else waves[director._next_wave].at
@@ -174,13 +167,13 @@ func _play_stage(attempt: int) -> bool:
 		"bar": boss.bar_i + 1 if is_instance_valid(boss) else 0, "bars": boss.bars.size() if is_instance_valid(boss) else 0,
 		"level_in": level_in, "level": _gs.level, "max_hp": roundi(player.stats.max_hp), "taken": roundi(_taken), "dealt": roundi(_dealt),
 		"wave_hp": wave_hp, "killer": _killer(director, player) if end == "dead" else "",
-		"points": _gs.skill_points, "mastery": _gs.mastery, "prof": _profs(),
+		"skills": _gs.learned_actives(), "evolution": _gs.evolution, "prof": _profs(),
 	}))
 	if end == "win":
 		# The orbs of the boss still fly to the player.
 		for i in 150:
 			await physics_frame
-		_spend_points()
+		_choose()
 	Engine.time_scale = 1.0
 	return end == "win"
 
@@ -219,25 +212,17 @@ func _profs() -> Dictionary:
 
 
 # ---------------------------------------------------------------------------
-# Skill tree
+# Skilltree: the bot has nothing to buy, only to choose
 # ---------------------------------------------------------------------------
 
-func _spend_points() -> void:
-	var plan: Array = PLANS[_build].duplicate()
-	for u: Dictionary in _skill_data.UPGRADES:
-		if not plan.has(u.id):
-			plan.append(u.id)
-	var again := true
-	while again and _gs.skill_points > 0:
-		again = false
-		for id: String in plan:
-			if _gs.can_learn(_skill_data.find(id)):
-				again = _gs.learn(id)
+func _choose() -> void:
+	var skills: Array = _gs.learned_actives()
+	if _build != "solo" and _gs.skill_fusion(0).is_empty():
+		for i in _weave_data.CROSSINGS.size():
+			var c: Array = _weave_data.CROSSINGS[i]
+			var pair := [_weave_data.STRANDS[c[0]], _weave_data.STRANDS[c[1]]]
+			if pair.all(skills.has) and _gs.set_skill_fusion(0, pair):
 				break
-	# Tree done or nothing to buy: put the points into a fusion core.
-	var parts: Array = _gs.learned_actives().filter(func(s: String) -> bool: return s != "clones")
-	if _build != "solo" and parts.size() >= 2 and _gs.skill_fusions.is_empty():
-		_gs.fuse_skills(parts.slice(0, 2))
 	var want: String = {"sword": "bankai", "solo": "bankai", "fist": "gear", "energy": "super_saiyan"}.get(_build, "")
 	if want in _gs.learned_evolutions():
 		_gs.set_evolution(want)
@@ -392,7 +377,7 @@ func _decide(main: Node, player: Node) -> void:
 		_taps["switch_style"] = true
 		return
 	var move: Dictionary = player._combo()[0]
-	var style_reach: float = player.fist_reach() if player.is_fist() else (1.5 if _gs.has_flag("ki_blade") else 1.0)
+	var style_reach: float = player.fist_reach() if player.is_fist() else (1.5 if _gs.linked("light_blade") else 1.0)
 	var reach: float = float(move.hitbox.x) * player.stat("reach_mult") * style_reach
 	_move = signf(d.x) if gap > reach * 0.75 or not facing_ok else 0.0
 	var up := -d.y - box.size.y * 0.5
@@ -422,8 +407,8 @@ func _use_skill(main: Node, player: Node, d: Vector2, gap: float, facing_ok: boo
 		"energy": ["clones", "kamehameha", "haoshoku", "getsuga", "rasengan"],
 		"mixed": ["clones", "kamehameha", "rasengan", "getsuga", "haoshoku"],
 	}[_build]
-	if not _gs.skill_fusions.is_empty() and _ready_to(player, "fusion_0") and gap < 450.0 and absf(d.y) < 80.0 and facing_ok \
-			and player.energy > _skill_data.fusion_energy(_gs.skill_fusions[0]):
+	if not _gs.skill_fusion(0).is_empty() and _ready_to(player, "fusion_0") and gap < 450.0 and absf(d.y) < 80.0 and facing_ok \
+			and player.energy > _skill_data.fusion_energy(_gs.skill_fusion(0)):
 		_taps["skill_6"] = true
 		return true
 	for id: String in order:

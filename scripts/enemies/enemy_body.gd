@@ -48,6 +48,12 @@ var slowed := 0.0:
 		if net_puppet and not _net_applying and v > slowed + 0.05:
 			_net_effect("slowed", v)
 		slowed = v
+## Held by roots (seconds left): can't walk, but still attacks.
+var rooted := 0.0:
+	set(v):
+		if net_puppet and not _net_applying and v > rooted + 0.05:
+			_net_effect("rooted", v)
+		rooted = v
 ## Elite: bigger, tougher, one affix (EnemyData.ELITE_AFFIXES).
 var elite := false
 var affix := ""
@@ -134,6 +140,8 @@ func make_elite(a: String) -> void:
 
 ## Movement speed with slow / elite affix.
 func spd() -> float:
+	if rooted > 0.0:
+		return 0.0
 	var v: float = data.speed * StageData.mod("enemy_speed")
 	if slowed > 0.0:
 		v *= 0.55
@@ -460,6 +468,7 @@ func _physics_process(delta: float) -> void:
 	# moment the stun ends (it used to finish its windup during the stun).
 	var td := delta * (0.55 if slowed > 0.0 else 1.0)
 	slowed = maxf(0.0, slowed - delta)
+	rooted = maxf(0.0, rooted - delta)
 	guard_broken = maxf(0.0, guard_broken - delta)
 	if stunned <= 0.0:
 		_t += td
@@ -573,7 +582,7 @@ func _is_flyer() -> bool:
 
 
 func _jump(height: float, vx: float) -> void:
-	if not is_on_floor() or _jump_cd > 0.0 or stunned > 0.0:
+	if not is_on_floor() or _jump_cd > 0.0 or stunned > 0.0 or rooted > 0.0:
 		return
 	velocity.y = -minf(sqrt(2.0 * GRAVITY * maxf(height, 60.0)), MAX_JUMP_V)
 	velocity.x = vx
@@ -866,7 +875,7 @@ func net_state() -> Dictionary:
 		"id": net_id, "k": type_key, "x": roundf(global_position.x), "y": roundf(global_position.y),
 		"vx": roundf(velocity.x), "vy": roundf(velocity.y), "f": facing, "ai": int(ai),
 		"tt": snappedf(_t, 0.01), "hp": roundf(hp), "mhp": roundf(max_hp), "su": snappedf(stunned, 0.1),
-		"sl": snappedf(slowed, 0.1), "gb": snappedf(guard_broken, 0.1), "hv": hovering,
+		"sl": snappedf(slowed, 0.1), "ro": snappedf(rooted, 0.1), "gb": snappedf(guard_broken, 0.1), "hv": hovering,
 		"e": affix, "lm": snappedf(level_mult, 0.001), "og": is_on_floor(),
 		"an": snappedf(_aim_ang, 0.01), "bf": _buffed > 0.0, "cr": _carry > 0.0, "mv": _move,
 		"lt": snappedf(_log_t, 0.1), "lx": roundf(_log_pos.x), "ly": roundf(_log_pos.y),
@@ -893,6 +902,7 @@ func net_apply(d: Dictionary) -> void:
 	max_hp = float(d.get("mhp", max_hp))
 	stunned = float(d.get("su", 0.0))
 	slowed = float(d.get("sl", 0.0))
+	rooted = float(d.get("ro", 0.0))
 	guard_broken = float(d.get("gb", 0.0))
 	hovering = bool(d.get("hv", false))
 	_net_floor = bool(d.get("og", true))
