@@ -67,6 +67,9 @@ var overdrive := 0.0
 var shield := 0.0             # absorbs damage first (Flutform mode)
 var skills: Node              # SkillRunner
 
+## Practice fights of the prologue: hits hurt, but nobody falls.
+var undying := false
+
 var _hurt_time := 0.0
 var _iframes := 0.0
 
@@ -243,7 +246,7 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 	var final_dmg := int(round(dmg))
 	hp -= final_dmg
 	skills.on_hurt(final_dmg)
-	if hp <= 0.0 and skills.last_spark():
+	if hp <= 0.0 and (undying or skills.last_spark()):
 		hp = 1.0
 	add_overdrive(final_dmg * stats.overdrive_per_damage_taken)
 	damaged.emit(final_dmg)

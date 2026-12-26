@@ -183,6 +183,8 @@ func _bar(rect: Rect2, ratio: float, color: Color, trail := -1.0, glow := false,
 
 
 func _stage_label() -> String:
+	if StageData.prologue:
+		return Lang.t("PROLOG  ·  %s") % Lang.t(StageData.theme(GameState.stage).name)
 	if Challenges.daily_running():
 		return Lang.t("TAGESSTAGE  ·  %s") % Lang.t(StageData.theme(GameState.stage).name)
 	return Lang.t("STAGE %d  ·  %s") % [GameState.stage, StageData.stage_title(GameState.stage)]
@@ -407,7 +409,7 @@ func _on_draw() -> void:
 			_draw_overlay_rows(vp.x * 0.5, by + 78.0)
 
 	# --- Controls help (keyboard / controller, first seconds) ---
-	if not GameInput.touch_ui() and _time < 12.0 and not GameState.tutorial_running():
+	if not GameInput.touch_ui() and _time < 12.0 and not GameState.tutorial_running() and not StageData.prologue:
 		var a := clampf(12.0 - _time, 0.0, 1.0) * 0.75
 		var help := ""
 		if Gamepad.active:

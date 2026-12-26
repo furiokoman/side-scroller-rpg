@@ -7,7 +7,7 @@ extends RefCounted
 ##   bulk     width factor
 ##   body / trim / skin / hair   colors
 ##   head     hair, sun, bald, helmet, block, blank, flame
-##   weapon   katana, kunai, bell, stone, fists, claws, none
+##   weapon   katana, wood, kunai, bell, stone, fists, claws, none
 ##   extras   sash, scarf, mustache, aura, drip, plates, wisps, fire, glass
 
 static func draw(b: Boss, f: float, breathe: float, white: bool, a: float) -> void:
@@ -201,6 +201,12 @@ static func _rig(b: Boss, f: float, breathe: float, white: bool, a: float) -> vo
 			b.draw_line(hand, hand + dir * h * 0.72, Color(0.82, 0.86, 0.92, a), 5.0)
 			b.draw_line(hand, hand + dir * h * 0.72, Color(trim, 0.5 * a), 2.0)
 			b.draw_line(hand - dir.orthogonal() * 8.0, hand + dir.orthogonal() * 8.0, trim, 4.0)
+		"wood":
+			# Practice sword
+			var ang := -2.0 if wind else (0.25 if atk else 0.9)
+			var dir := Vector2(cos(ang) * f, sin(ang))
+			b.draw_line(hand - dir * 10.0, hand + dir * h * 0.6, Color(0.62, 0.43, 0.25, a), 6.0)
+			b.draw_line(hand - dir * 10.0, hand + dir * 10.0, Color(0.35, 0.22, 0.14, a), 7.0)
 		"kunai":
 			b.draw_line(hand, hand + Vector2(f * 20.0, 8.0), Color(0.75, 0.78, 0.85, a), 3.0)
 			b.draw_line(back_hand, back_hand + Vector2(-f * 16.0, 10.0), Color(0.75, 0.78, 0.85, a), 3.0)

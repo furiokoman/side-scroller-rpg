@@ -969,10 +969,6 @@ msgid "Das Glutecho"
 msgstr "The Ember Echo"
 
 #: data/boss_data.gd
-msgid "Aus Vaels Wachfeuer gestiegen"
-msgstr "Risen from Vael's watchfire"
-
-#: data/boss_data.gd
 msgid "„Jeder Wächter trägt am Ende …“ Das Echo stockt."
 msgstr "“Every Warden wears in the end …” The echo falters."
 
@@ -1157,18 +1153,6 @@ msgid "In Aurem brennen vier Feuer: im Dorf, am Hafen, in der Wüste und im Wald
 msgstr "Four fires burn in Aurem: in the village, the harbor, the desert and the forest."
 
 #: data/ending_data.gd
-msgid "Vael, Korrag, Sarukh und Ren hüten sie."
-msgstr "Vael, Korrag, Sarukh and Ren tend them."
-
-#: data/ending_data.gd
-msgid "Sie tragen keine Masken mehr."
-msgstr "They no longer wear masks."
-
-#: data/ending_data.gd
-msgid "Am Hang vor dem Tempel sitzt Lihin im Gras und zählt die neuen Sterne."
-msgstr "On the slope by the temple, Lihin sits in the grass and counts the new stars."
-
-#: data/ending_data.gd
 msgid "„Morgen beginnt der Unterricht“, sagt sie. „Diesmal mit der ganzen Wahrheit.“"
 msgstr "“Lessons begin tomorrow,” she says. “This time with the whole truth.”"
 
@@ -1183,10 +1167,6 @@ msgstr "But now someone stands before the seal."
 #: data/ending_data.gd
 msgid "Die Wacht."
 msgstr "The Watch."
-
-#: data/ending_data.gd
-msgid "Die vier Meister"
-msgstr "The Four Masters"
 
 #: data/ending_data.gd
 msgid "Vael  ·  Schwert"
@@ -2809,10 +2789,6 @@ msgid "Wen sie berührt, der verliert sein Gesicht und wird zur Maske."
 msgstr "Whoever it touches loses their face and becomes a mask."
 
 #: data/story_data.gd
-msgid "Vael, einst Schwertmeister des Ordens, hält hier den ersten Siegelstein."
-msgstr "Vael, once sword master of the Order, holds the first seal stone here."
-
-#: data/story_data.gd
 msgid "Masken brechen aus den Hütten!"
 msgstr "Masks burst out of the huts!"
 
@@ -2835,10 +2811,6 @@ msgstr "Behind these masks there once were neighbors."
 #: data/story_data.gd
 msgid "Die letzte Welle vor Vael!"
 msgstr "The last wave before Vael!"
-
-#: data/story_data.gd
-msgid "Siegelstein 1/4 zurückerobert. Vaels Maske zerfällt."
-msgstr "Seal stone 1/4 recaptured. Vael's mask crumbles."
 
 #: data/story_data.gd
 msgid "Im Nebel liegt eine Flotte ohne Gesichter vor Anker."
@@ -3157,10 +3129,6 @@ msgid "Ren: „Als Nächstes stand die junge Wacht auf der Tafel.“"
 msgstr "Ren: “Next on the tablet was the young Watch.”"
 
 #: data/story_data.gd
-msgid "Vier Meister gingen in den Riss, um ihre Schüler vor dem Stein zu retten."
-msgstr "Four masters went into the Rift to save their students from the stone."
-
-#: data/story_data.gd
 msgid "Alle vier fielen und wurden zu Masken. Sie wollten Nihil töten."
 msgstr "All four fell and became masks. They meant to kill Nihil."
 
@@ -3201,18 +3169,6 @@ msgid "Die Erste Wächterin"
 msgstr "The First Warden"
 
 #: data/story_data.gd
-msgid "Unter Nihils Maske liegt Lihin, die Erste Wächterin, Gründerin der Vier Pfade."
-msgstr "Beneath Nihil's mask is Lihin, the First Warden, founder of the Four Paths."
-
-#: data/story_data.gd
-msgid "Vor tausend Jahren schloss sie die Leere in sich ein. Die Steine halten sie fest."
-msgstr "A thousand years ago she locked the Void inside herself. The stones hold her."
-
-#: data/story_data.gd
-msgid "Wer sie befreien will, muss die Pfade meistern. Vael, ohne Maske, prüft als Erster."
-msgstr "To free her, one must master the Paths. Vael, unmasked, is the first to test."
-
-#: data/story_data.gd
 msgid "Die Leere spürt, was die Wacht vorhat!"
 msgstr "The Void senses what the Watch is planning!"
 
@@ -3231,14 +3187,6 @@ msgstr "The ashes form old sparring partners."
 #: data/story_data.gd
 msgid "Im Stein schlägt etwas gegen die Wand."
 msgstr "Inside the stone, something pounds on the wall."
-
-#: data/story_data.gd
-msgid "Vael zieht blank. Die Prüfung beginnt!"
-msgstr "Vael draws his sword. The trial begins!"
-
-#: data/story_data.gd
-msgid "Prüfung des Schwertes bestanden. Lihins Wille ist frei (1/4)."
-msgstr "Trial of the Sword passed. Lihin's will is free (1/4)."
 
 #: data/story_data.gd
 msgid "Der erste Stein hielt Lihins Willen. Der zweite hält ihr Herz."
@@ -3361,10 +3309,6 @@ msgid "Jetzt muss die Wacht sie von der Leere trennen, die tausend Jahre an ihr 
 msgstr "Now the Watch must part her from the Void that gnawed at her for a thousand years."
 
 #: data/story_data.gd
-msgid "Die vier Meister halten den Rücken frei. Den Rest muss die Wacht selbst tun."
-msgstr "The four masters guard the Watch's back. The rest it must do alone."
-
-#: data/story_data.gd
 msgid "Die Leere klammert sich an ihre Maske!"
 msgstr "The Void clings to its mask!"
 
@@ -3421,16 +3365,8 @@ msgid "Die Leere probiert Gesichter an."
 msgstr "The Void tries on faces."
 
 #: data/story_data.gd
-msgid "Sie hat Vaels Haltung gefunden."
-msgstr "It has found Vael's stance."
-
-#: data/story_data.gd
 msgid "Tausend Klingen, und niemand, der sie hält!"
 msgstr "A thousand blades, and no one holding them!"
-
-#: data/story_data.gd
-msgid "Wachfeuer 1/4 entzündet. Vael hält es am Brennen."
-msgstr "Watchfire 1/4 lit. Vael keeps it burning."
 
 #: data/story_data.gd
 msgid "Die Leere hat den Hafen leergetrunken. Die Schiffe hängen im Nichts."
@@ -3561,10 +3497,6 @@ msgid "Dort wartet die Leere selbst: ohne Maske, ohne Namen, ohne Ende."
 msgstr "There waits the Void itself: no mask, no name, no end."
 
 #: data/story_data.gd
-msgid "Lihin geht voran. Diesmal geht niemand allein in den Riss."
-msgstr "Lihin leads the way. This time no one enters the Rift alone."
-
-#: data/story_data.gd
 msgid "Das Namenlose wirft seine letzten Masken!"
 msgstr "The Nameless throws in its last masks!"
 
@@ -3581,10 +3513,6 @@ msgid "Lihin: „Tausend Jahre hielt ich. Jetzt hält die Wacht.“"
 msgstr "Lihin: “A thousand years I held. Now the Watch holds.”"
 
 #: data/story_data.gd
-msgid "Die vier Feuer leuchten bis in den Riss."
-msgstr "The four fires shine all the way into the Rift."
-
-#: data/story_data.gd
 msgid "Die Leere selbst stellt sich der Wacht!"
 msgstr "The Void itself faces the Watch!"
 
@@ -3597,20 +3525,12 @@ msgid "Die Ewige Wacht"
 msgstr "The Eternal Watch"
 
 #: data/story_data.gd
-msgid "Die Leere drückt gegen das neue Siegel, und Vaels Wachfeuer flackert."
-msgstr "The Void presses against the new seal, and Vael's watchfire flickers."
-
-#: data/story_data.gd
 msgid "Aus der Glut steigt ein Echo aus Feuer. Es muss fallen, bevor die Glut erlischt."
 msgstr "An echo of fire rises from the embers. It must fall before they die out."
 
 #: data/story_data.gd
 msgid "In Ascheheim wird wieder gebaut. Die Leere mag keine neuen Dächer."
 msgstr "Ashenholm is being rebuilt. The Void does not like new rooftops."
-
-#: data/story_data.gd
-msgid "Vael hält das Feuer. Den Rest hält die Wacht."
-msgstr "Vael holds the fire. The Watch holds the rest."
 
 #: data/story_data.gd
 msgid "Die Kinder von Ascheheim spielen „Wächter und Maske“. Heute wird es ernst."
@@ -3633,20 +3553,12 @@ msgid "Die Leere schickt, was sie noch hat."
 msgstr "The Void sends what it has left."
 
 #: data/story_data.gd
-msgid "Vaels Feuer wirft lange Schatten."
-msgstr "Vael's fire casts long shadows."
-
-#: data/story_data.gd
 msgid "Das Dorf steht hinter der Wacht."
 msgstr "The village stands behind the Watch."
 
 #: data/story_data.gd
 msgid "Das Glutecho tritt aus dem Feuer!"
 msgstr "The Ember Echo steps out of the fire!"
-
-#: data/story_data.gd
-msgid "Vaels Wachfeuer brennt weiter."
-msgstr "Vael's watchfire burns on."
 
 #: data/story_data.gd
 msgid "Nebel zieht in den Hafen, obwohl kein Wind geht."
@@ -3749,10 +3661,6 @@ msgid "Sarukhs Wachfeuer brennt weiter."
 msgstr "Sarukh's watchfire burns on."
 
 #: data/story_data.gd
-msgid "Im Waldtempel lehrt Lihin die nächsten Wächter. Die ganze Wahrheit, von Anfang an."
-msgstr "In the Forest Temple, Lihin teaches new Wardens. The whole truth, from the start."
-
-#: data/story_data.gd
 msgid "Heute bewegen sich die Schatten wieder von selbst. Der Unterricht wird praktisch."
 msgstr "Today the shadows move by themselves again. Class is about to get practical."
 
@@ -3779,10 +3687,6 @@ msgstr "The students watch from the rooftops."
 #: data/story_data.gd
 msgid "Irrlichter umkreisen das Wachfeuer."
 msgstr "Will-o'-wisps circle the watchfire."
-
-#: data/story_data.gd
-msgid "Lihin nickt der Wacht zu."
-msgstr "Lihin nods to the Watch."
 
 #: data/story_data.gd
 msgid "Ein Spiegelbild der Wacht tritt ans Feuer!"
@@ -4005,14 +3909,6 @@ msgid "„Ich hatte vergessen, wie Wind sich anfühlt. Er ist lauter, als ich da
 msgstr "“I had forgotten what wind feels like. It is louder than I thought.”"
 
 #: data/story_data.gd
-msgid "Vael, am Wachfeuer"
-msgstr "Vael, by the watchfire"
-
-#: data/story_data.gd
-msgid "„Erste Lektion, neu: Niemand geht allein. Die alte streiche ich.“"
-msgstr "“First lesson, revised: no one goes alone. I'm striking the old one.”"
-
-#: data/story_data.gd
 msgid "Korrag, am Wachfeuer"
 msgstr "Korrag, by the watchfire"
 
@@ -4051,10 +3947,6 @@ msgstr "Student's notebook in the Forest Temple"
 #: data/story_data.gd
 msgid "„Heute gelernt: Was das Siegel ist, wer es gebaut hat, und was es gekostet hat.“"
 msgstr "“Learned today: what the seal is, who built it, and what it cost.”"
-
-#: data/story_data.gd
-msgid "Lihin, im Unterricht"
-msgstr "Lihin, in class"
 
 #: data/story_data.gd
 msgid "„Die Leere ist nicht böse. Sie ist hungrig. Das ist schlimmer, aber man kann es verstehen.“"
@@ -4117,10 +4009,6 @@ msgid "Dreimal hintereinander drücken: Der letzte Treffer ist der stärkste."
 msgstr "Press three times in a row: the last hit is the strongest."
 
 #: data/tutorial_data.gd
-msgid "Neuer Skill: %s"
-msgstr "New skill: %s"
-
-#: data/tutorial_data.gd
 msgid "Kostet Energie, den blauen Balken. Deine Treffer füllen ihn wieder auf."
 msgstr "Costs energy, the blue bar. Your hits fill it up again."
 
@@ -4147,14 +4035,6 @@ msgstr "That’s it!"
 #: data/tutorial_data.gd
 msgid "Alle Tasten stehen im Pausenmenü unter „Steuerung“."
 msgstr "You find all buttons in the pause menu under “Controls”."
-
-#: data/tutorial_data.gd
-msgid "Du hast einen Skill gelernt!"
-msgstr "You have learned a skill!"
-
-#: data/tutorial_data.gd
-msgid "Öffne den Skilltree, dort siehst du, was noch in dir steckt."
-msgstr "Open the skill tree, it shows what else is in you."
 
 #: data/tutorial_data.gd
 msgid "Alles wächst durch Benutzen"
@@ -4515,10 +4395,6 @@ msgstr "KNOCKED OUT"
 #: scripts/player/skills.gd
 msgid "BETÄUBT"
 msgstr "STUNNED"
-
-#: scripts/player/skills.gd
-msgid "Ab %s %d"
-msgstr "Needs %s %d"
 
 #: scripts/player/skills.gd
 msgid "Noch nicht gelernt"
@@ -6274,3 +6150,327 @@ msgstr "Last spark!"
 #: scripts/player/skills_links.gd
 msgid "Doppelt!"
 msgstr "Double!"
+
+#: data/boss_data.gd
+msgid "Aus Lihins Wachfeuer gestiegen"
+msgstr "Risen from Lihin's watchfire"
+
+#: data/ending_data.gd
+msgid "Lihin, Korrag, Sarukh und Ren hüten sie."
+msgstr "Lihin, Korrag, Sarukh and Ren tend them."
+
+#: data/ending_data.gd
+msgid "Im Riss blieb nur einer zurück. Niemand spricht seinen Namen."
+msgstr "Only one stayed behind in the Rift. No one speaks his name."
+
+#: data/ending_data.gd
+msgid "Am Feuer von Ascheheim sitzt Lihin und zählt die neuen Sterne."
+msgstr "By the fire of Ashenholm sits Lihin, counting the new stars."
+
+#: data/ending_data.gd
+msgid "Die drei Meister"
+msgstr "The Three Masters"
+
+#: data/enemy_data.gd
+msgid "Strohpuppe"
+msgstr "Straw Dummy"
+
+#: data/prologue_data.gd
+msgid "Die Sonne steht schon über dem Tempel. Die Wacht schläft lange."
+msgstr "The sun is already above the temple. The Watch sleeps late."
+
+#: data/prologue_data.gd
+msgid "Ein Wächter wartet nicht auf eine Treppe."
+msgstr "A Warden does not wait for a staircase."
+
+#: data/prologue_data.gd
+msgid "Und wenn der Boden aufhört, geht es eben ohne ihn weiter."
+msgstr "And where the ground ends, one simply goes on without it."
+
+#: data/prologue_data.gd
+msgid "Gut. Beim ersten Mal bin ich hineingefallen."
+msgstr "Good. The first time, I fell in."
+
+#: data/prologue_data.gd
+msgid "Erste Lektion: Die Klinge schützt."
+msgstr "First lesson: the blade protects."
+
+#: data/prologue_data.gd
+msgid "Stahl oder Faust, das ist gleich. Hauptsache, es steht jemand davor."
+msgstr "Steel or fist, it makes no difference. What counts is who stands in the way."
+
+#: data/prologue_data.gd
+msgid "Jetzt ein Schnitt, der nicht beim ersten Gegner aufhört."
+msgstr "Now a cut that does not stop at the first enemy."
+
+#: data/prologue_data.gd
+msgid "Drei auf einmal. Andere brauchen dafür einen ganzen Sommer."
+msgstr "Three at once. Others need a whole summer for that."
+
+#: data/prologue_data.gd
+msgid "Ren würde das eleganter erklären. Aber Ren ist nicht hier."
+msgstr "Ren would explain it more elegantly. But Ren is not here."
+
+#: data/prologue_data.gd
+msgid "Das Tor war ohnehin alt."
+msgstr "The gate was old anyway."
+
+#: data/prologue_data.gd
+msgid "Sarukh lehrt nur das Licht, Korrag nur die Kraft. Die Wacht braucht alles."
+msgstr "Sarukh teaches only light, Korrag only power. The Watch needs it all."
+
+#: data/prologue_data.gd
+msgid "Das hat man bis ans Meer gesehen."
+msgstr "They saw that all the way to the sea."
+
+#: data/prologue_data.gd
+msgid "Wer allein ist, muss eben mehrere sein."
+msgstr "Whoever is alone must simply be several."
+
+#: data/prologue_data.gd
+msgid "Rens Schüler wollen es wissen. Von zwei Seiten."
+msgstr "Ren's students want a match. From two sides."
+
+#: data/prologue_data.gd
+msgid "Sie werden Ren davon erzählen. Ungern."
+msgstr "They will tell Ren about this. Reluctantly."
+
+#: data/prologue_data.gd
+msgid "Manchmal reicht es, nicht zu weichen."
+msgstr "Sometimes it is enough not to give way."
+
+#: data/prologue_data.gd
+msgid "Jetzt alle Puppen auf einmal."
+msgstr "Now all the dummies at once."
+
+#: data/prologue_data.gd
+msgid "Alle vier Pfade. Das hat seit sehr langer Zeit niemand mehr getragen."
+msgstr "All four Paths. No one has carried that for a very long time."
+
+#: data/prologue_data.gd
+msgid "Genug Stroh. Ein Wächter muss auch gegen einen Wächter bestehen."
+msgstr "Enough straw. A Warden must also stand against a Warden."
+
+#: data/prologue_data.gd
+msgid "Gut. Stark genug. Fast."
+msgstr "Good. Strong enough. Almost."
+
+#: data/prologue_data.gd
+msgid "Letzte Lektion, morgen: Ein Wächter geht am Ende allein."
+msgstr "Last lesson, tomorrow: in the end, a Warden goes alone."
+
+#: data/prologue_data.gd
+msgid "Geh zu Vael, er wartet auf dem Übungsplatz."
+msgstr "Go to Vael, he is waiting on the training ground."
+
+#: data/prologue_data.gd
+msgid "Spring auf die Stufe. Länger drücken heißt höher springen."
+msgstr "Jump onto the ledge. Hold longer to jump higher."
+
+#: data/prologue_data.gd
+msgid "Doppelsprung"
+msgstr "Double jump"
+
+#: data/prologue_data.gd
+msgid "In der Luft nochmal drücken: So kommst du auf die Mauer."
+msgstr "Press again in mid-air: that gets you onto the wall."
+
+#: data/prologue_data.gd
+msgid "Skills kosten Energie, den blauen Balken. Füll ihn mit Treffern wieder auf."
+msgstr "Skills cost energy, the blue bar. Fill it up again with hits."
+
+#: data/prologue_data.gd
+msgid "Stell dich vor die Puppen. Ein Schnitt geht durch alle drei."
+msgstr "Stand in front of the dummies. One cut goes through all three."
+
+#: data/prologue_data.gd
+msgid "Die schwere Puppe steht vor dem Tor. Schieb sie hindurch."
+msgstr "The heavy dummy stands before the gate. Push it through."
+
+#: data/prologue_data.gd
+msgid "Kurz antippen: Ein Lichtpfeil trifft die Puppe vor dir."
+msgstr "Tap: a bolt of light hits the dummy in front of you."
+
+#: data/prologue_data.gd
+msgid "Halten lädt auf, Loslassen feuert. Triff die Puppe hinter dem Tor."
+msgstr "Hold to charge, release to fire. Hit the dummy behind the gate."
+
+#: data/prologue_data.gd
+msgid "Ruf deinen Klon. Er kämpft mit, bis er fällt."
+msgstr "Call your clone. It fights with you until it falls."
+
+#: data/prologue_data.gd
+msgid "Rens Schüler"
+msgstr "Ren's students"
+
+#: data/prologue_data.gd
+msgid "Besiege alle. Dein Klon hält dir den Rücken frei."
+msgstr "Defeat them all. Your clone guards your back."
+
+#: data/prologue_data.gd
+msgid "Lass sie nah herankommen, dann halte mindestens drei auf einmal auf."
+msgstr "Let them come close, then stop at least three at once."
+
+#: data/prologue_data.gd
+msgid "Der Übungskampf"
+msgstr "The practice fight"
+
+#: data/prologue_data.gd
+msgid "Zeig alles, was du gelernt hast. Leuchtet ein „!“ auf, weich aus."
+msgstr "Show everything you have learned. When a “!” lights up, dodge."
+
+#: data/prologue_data.gd
+msgid "Prolog  ·  Der letzte Unterricht"
+msgstr "Prologue  ·  The Last Lesson"
+
+#: data/prologue_data.gd
+msgid "Der Waldtempel, wenige Tage vor dem Riss."
+msgstr "The Forest Temple, a few days before the Rift."
+
+#: data/prologue_data.gd
+msgid "Überspringen geht jederzeit im Pausenmenü."
+msgstr "This can be skipped at any time in the pause menu."
+
+#: data/prologue_data.gd
+msgid "In dieser Nacht verlässt Vael den Tempel. Niemand sieht ihn gehen."
+msgstr "That night Vael leaves the temple. No one sees him go."
+
+#: data/prologue_data.gd
+msgid "Ren folgt seiner Spur. Dann Korrag, dann Sarukh."
+msgstr "Ren follows his trail. Then Korrag, then Sarukh."
+
+#: data/prologue_data.gd
+msgid "Beim nächsten Neumond reißt über Aurem der Himmel auf."
+msgstr "At the next new moon, the sky tears open above Aurem."
+
+#: data/prologue_data.gd
+msgid "Die Wacht steht allein davor, so wie Vael es gelehrt hat."
+msgstr "The Watch stands before it alone, just as Vael taught."
+
+#: data/story_data.gd
+msgid "Vael, der Lehrer der Wacht, trägt eine Maske und hält den ersten Siegelstein."
+msgstr "Vael, the Watch's teacher, wears a mask and holds the first seal stone."
+
+#: data/story_data.gd
+msgid "Siegelstein 1/4 zurückerobert. Vael nickt und verschwindet."
+msgstr "Seal stone 1/4 recaptured. Vael nods and vanishes."
+
+#: data/story_data.gd
+msgid "Vier Meister gingen in den Riss, um ihre Schüler zu retten. So sagt es Vael."
+msgstr "Four masters entered the Rift to save their students. So says Vael."
+
+#: data/story_data.gd
+msgid "Unter Nihils Maske liegt Lihin. Seit tausend Jahren trägt sie die Leere in sich."
+msgstr "Beneath Nihil's mask lies Lihin. For a thousand years she has carried the Void."
+
+#: data/story_data.gd
+msgid "Nur wer alle vier Pfade beherrscht, kann sie ablösen. Vael wusste das."
+msgstr "Only one who masters all four Paths can take her place. Vael knew that."
+
+#: data/story_data.gd
+msgid "Die Namen auf der Tafel stehen dort in seiner Handschrift."
+msgstr "The names on the tablet are in his handwriting."
+
+#: data/story_data.gd
+msgid "Vael zieht blank. Die letzte Lektion!"
+msgstr "Vael draws his sword. The last lesson!"
+
+#: data/story_data.gd
+msgid "Vael flieht in den Riss. Lihins Wille ist frei (1/4)."
+msgstr "Vael flees into the Rift. Lihin's will is free (1/4)."
+
+#: data/story_data.gd
+msgid "Drei Meister halten den Rücken frei. Den Rest muss die Wacht selbst tun."
+msgstr "Three masters guard the Watch's back. The rest it must do alone."
+
+#: data/story_data.gd
+msgid "Sie hat Vaels Haltung. Er hat sie ihr beigebracht."
+msgstr "It has Vael's stance. He taught it."
+
+#: data/story_data.gd
+msgid "Wachfeuer 1/4 entzündet. Lihin hält es am Brennen."
+msgstr "Watchfire 1/4 lit. Lihin keeps it burning."
+
+#: data/story_data.gd
+msgid "Ascheheim hütet Lihins Feuer, sie geht voran. Niemand geht allein in den Riss."
+msgstr "Ashenholm tends Lihin's fire, she leads the way. No one enters the Rift alone."
+
+#: data/story_data.gd
+msgid "Vael öffnet der Leere die letzte Tür. Dann holt sie ihn."
+msgstr "Vael opens the last door for the Void. Then it takes him."
+
+#: data/story_data.gd
+msgid "Die Leere drückt gegen das neue Siegel, und Lihins Wachfeuer flackert."
+msgstr "The Void presses against the new seal, and Lihin's watchfire flickers."
+
+#: data/story_data.gd
+msgid "Lihin hält das Feuer. Den Rest hält die Wacht."
+msgstr "Lihin holds the fire. The Watch holds the rest."
+
+#: data/story_data.gd
+msgid "Lihins Feuer wirft lange Schatten."
+msgstr "Lihin's fire casts long shadows."
+
+#: data/story_data.gd
+msgid "Lihins Wachfeuer brennt weiter."
+msgstr "Lihin's watchfire burns on."
+
+#: data/story_data.gd
+msgid "Im Waldtempel lehrt Ren die nächsten Wächter. Die ganze Wahrheit, von Anfang an."
+msgstr "In the Forest Temple, Ren teaches new Wardens. The whole truth, from the start."
+
+#: data/story_data.gd
+msgid "Ren nickt der Wacht zu."
+msgstr "Ren nods to the Watch."
+
+#: data/story_data.gd
+msgid "„Die Wacht lernt schnell. Schneller als alle vor ihr. Diesmal könnte es reichen.“"
+msgstr "“The Watch learns fast. Faster than all before it. This time it might be enough.”"
+
+#: data/story_data.gd
+msgid "„Vier Pfade in einem Körper. Bisher hat das nur eine getragen.“"
+msgstr "“Four Paths in one body. Only one woman has ever carried that.”"
+
+#: data/story_data.gd
+msgid "Vaels Übungsbuch, letzte Seite"
+msgstr "Vael's training book, last page"
+
+#: data/story_data.gd
+msgid "„Ein Gefäß muss nicht einverstanden sein. Es muss nur halten.“"
+msgstr "“A vessel does not have to agree. It only has to hold.”"
+
+#: data/story_data.gd
+msgid "Lihin, am Wachfeuer"
+msgstr "Lihin, by the watchfire"
+
+#: data/story_data.gd
+msgid "„Vaels letzte Lektion hieß: allein. Die streiche ich.“"
+msgstr "“Vael's last lesson was: alone. I strike that one out.”"
+
+#: data/tutorial_data.gd
+msgid "Dein Skilltree"
+msgstr "Your skill tree"
+
+#: data/tutorial_data.gd
+msgid "Öffne ihn, dort siehst du, was noch in dir steckt."
+msgstr "Open it, it shows what else is in you."
+
+#: data/tutorial_data.gd
+msgid "Dein Skill: %s"
+msgstr "Your skill: %s"
+
+#: scripts/enemies/straw_puppet.gd
+msgid "ZU SCHWACH"
+msgstr "TOO WEAK"
+
+#: scripts/ui/chronicle.gd
+msgid "Prolog spielen"
+msgstr "Play prologue"
+
+#: scripts/ui/hud.gd
+msgid "PROLOG  ·  %s"
+msgstr "PROLOGUE  ·  %s"
+
+#: scripts/ui/menu_layer.gd
+msgid "Prolog"
+msgstr "Prologue"

@@ -44,6 +44,8 @@ var best_stage := 1
 var challenges := {}
 ## Erinnerungssplitter found so far (StoryData.memory_id).
 var memories: Array = []
+## Scenes of the prologue (PrologueData.SCENES) already done.
+var prologue := 0
 ## Has the ending (stage 20) been shown?
 var ending_seen := false
 ## Counted over all runs, for the statistics of the ending. "time" in
@@ -81,11 +83,13 @@ func enemy_mult() -> float:
 ## Stage that decides how strong and clever enemies are. Only the daily
 ## random stage looks like another stage than it is strong.
 func power_stage() -> int:
-	return int(StageData.daily.get("power", stage))
+	return 1 if StageData.prologue else int(StageData.daily.get("power", stage))
 
 
-## Story stage for the save file: the daily stage doesn't touch it.
+## Story stage for the save file: the daily stage and the prologue don't touch it.
 func saved_stage() -> int:
+	if StageData.prologue:
+		return _story_stage
 	return Challenges.story_stage() if Challenges.daily_running() else stage
 
 
@@ -131,6 +135,8 @@ func finish_demo() -> void:
 ## Wipes ALL progress (pause menu, needs a second tap).
 func reset() -> void:
 	Challenges.stop_daily()
+	stop_prologue()
+	prologue = 0
 	challenges = {}
 	runs = 1
 	best_stage = 1
@@ -182,7 +188,6 @@ func add_xp(amount: int) -> int:
 	if level_capped():
 		xp = 0
 	if gained > 0:
-		_teach_due()
 		build_changed.emit()
 		save_progress()
 	return gained
@@ -202,7 +207,7 @@ func prof_capped(id: String) -> bool:
 # What the player can do
 # ---------------------------------------------------------------------------
 
-## THE place where a base skill is learned (story, prologue, _teach_due).
+## THE place where a base skill is learned one by one (prologue.gd).
 func learn_skill(id: String) -> void:
 	if not SkillData.SKILLS.has(id) or skills.has(id):
 		return
@@ -217,15 +222,16 @@ func has_skill(skill: String) -> bool:
 	return skills.has(skill)
 
 
-## Until a master teaches them, the base skills come by themselves: as soon as
-## the player is far enough (SkillData.SKILLS[...].teach).
-func _teach_due() -> void:
-	for id: String in SkillData.SKILLS:
-		if has_skill(id):
-			continue
-		var need: Dictionary = SkillData.SKILLS[id].teach
-		if need.keys().all(func(d: String) -> bool: return (level if d == "level" else prof_level(d)) >= int(need[d])):
-			learn_skill(id)
+## Every base skill at once and without a word: whoever plays without the
+## prologue (skipped, co-op, an older save) has them too.
+func learn_all() -> void:
+	var missing := SkillData.SKILLS.keys().filter(func(id: String) -> bool: return not has_skill(id))
+	if missing.is_empty():
+		return
+	skills.append_array(missing)
+	_wake_evolution()
+	build_changed.emit()
+	save_progress()
 
 
 ## Learned base skills in the order of their buttons.
@@ -344,7 +350,7 @@ func prof_mult(id: String) -> float:
 
 
 func add_prof(id: String, amount: int) -> void:
-	if prof_capped(id):
+	if prof_capped(id) or StageData.prologue:   # straw puppets train nobody
 		return
 	var before := prof_level(id)
 	var gain := amount * MasteryData.PROF_XP_GAIN + float(_prof_carry.get(id, 0.0))
@@ -358,7 +364,6 @@ func add_prof(id: String, amount: int) -> void:
 		_wake_evolution()
 		for l in range(before + 1, after + 1):
 			prof_up.emit(id, l)
-		_teach_due()
 		save_progress()
 
 
@@ -529,6 +534,7 @@ func to_config() -> ConfigFile:
 	cfg.set_value("meta", "best_stage", best_stage)
 	cfg.set_value("story", "memories", memories)
 	cfg.set_value("story", "ending_seen", ending_seen)
+	cfg.set_value("story", "prologue", prologue)
 	cfg.set_value("stats", "stats", stats)
 	cfg.set_value("meta", "tutorial", tutorial)
 	cfg.set_value("meta", "demo_done", demo_done)
@@ -621,6 +627,8 @@ func _apply(cfg: ConfigFile) -> void:
 		if (m is int or m is float) and not memories.has(int(m)):
 			memories.append(int(m))
 	ending_seen = bool(cfg.get_value("story", "ending_seen", false))
+	# Whoever played before there was a prologue goes on without it.
+	prologue = int(cfg.get_value("story", "prologue", PrologueData.SCENES.size() if has_progress() else 0))
 	stats = NO_STATS.duplicate()
 	stats.late = has_progress()   # overwritten by a save that has the counters
 	var saved_stats: Dictionary = cfg.get_value("stats", "stats", {})
@@ -682,6 +690,58 @@ func find_memory() -> Array:
 ## existed).
 func ending_unlocked() -> bool:
 	return ending_seen or best_stage > EndingData.STAGE
+
+
+# ---------------------------------------------------------------------------
+# Prologue
+# ---------------------------------------------------------------------------
+
+var _story_stage := 1   # to go back to after the prologue
+
+
+## Does the story of this save still begin with the prologue? Not for somebody
+## who got further in co-op without it.
+func prologue_due() -> bool:
+	return not PrologueData.done(prologue) and best_stage <= 1
+
+
+## The caller reloads the scene. Also for watching it again.
+func start_prologue() -> void:
+	Challenges.stop_daily()
+	if not StageData.prologue:
+		_story_stage = stage
+	StageData.prologue = true
+	stage = StageData.PROLOGUE_STAGE
+
+
+## Back to the story stage.
+func stop_prologue() -> void:
+	if StageData.prologue:
+		StageData.prologue = false
+		stage = _story_stage
+
+
+## Scene it goes on with: a finished prologue starts over.
+func prologue_from() -> int:
+	return prologue if prologue_due() else 0
+
+
+func prologue_scene_done(scenes: int) -> void:
+	if scenes > prologue:
+		prologue = scenes
+		save_progress()
+
+
+## Played to the end or skipped: on with the story, with every base skill.
+func finish_prologue(played: bool) -> void:
+	stop_prologue()
+	prologue = PrologueData.SCENES.size()
+	if played:
+		for id: String in PrologueData.TAUGHT:
+			if not tutorial.has(id):
+				tutorial.append(id)
+	learn_all()
+	save_progress()
 
 
 # ---------------------------------------------------------------------------
@@ -783,7 +843,8 @@ func undo_import() -> void:
 
 
 func _take_over(cfg: ConfigFile) -> void:
-	StageData.daily = {}   # the running daily stage belongs to the old save
+	StageData.daily = {}   # the running daily stage or prologue belongs to the old save
+	StageData.prologue = false
 	_apply(cfg)
 	kills = 0
 	_energy_spent = 0.0

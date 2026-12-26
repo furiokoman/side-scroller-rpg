@@ -63,11 +63,15 @@ func draw(menu: CanvasLayer, canvas: Control, vp: Vector2) -> void:
 			menu._fit_text(Vector2(left + 66.0, y + h * 0.5 + 3.0), "Noch nicht gefunden", 18, w - 82.0, Color(0.7, 0.75, 0.9, 0.55))
 
 	var by := vp.y - 62.0
+	var row := [["chronicle_back", "Zurück", Color(0.6, 0.8, 1.0)]]
+	if not Net.is_coop():
+		row.append(["prologue", "Prolog spielen", Color(0.6, 0.9, 0.65)])
 	if GameState.ending_unlocked():
-		menu._button("ending", Rect2(vp.x * 0.5 - 226.0, by, 220, 48), "Ende ansehen", Color(0.8, 0.65, 1.0))
-		menu._button("chronicle_back", Rect2(vp.x * 0.5 + 6.0, by, 220, 48), "Zurück", Color(0.6, 0.8, 1.0))
-	else:
-		menu._button("chronicle_back", Rect2(vp.x * 0.5 - 110.0, by, 220, 48), "Zurück", Color(0.6, 0.8, 1.0))
+		row.append(["ending", "Ende ansehen", Color(0.8, 0.65, 1.0)])
+	var bx := vp.x * 0.5 - (232.0 * row.size() - 12.0) * 0.5
+	for b: Array in row:
+		menu._button(b[0], Rect2(bx, by, 220, 48), b[1], b[2])
+		bx += 232.0
 
 
 func _found(a: int) -> int:

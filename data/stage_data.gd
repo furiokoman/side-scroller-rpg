@@ -45,6 +45,15 @@ const THEMES := [
 	 "ground": Color(0.1, 0.08, 0.16), "edge": Color(0.55, 0.4, 0.85), "boss_tint": Color(0.8, 0.6, 1.0),},
 ]
 
+## The Waldtempel before the rift.
+const PROLOGUE_THEME := {"name": "Waldtempel", "skyline": "pines", "enemy_tint": Color(0.25, 0.45, 0.3), "favored": [],
+	"ground": PrologueData.GROUND, "edge": PrologueData.EDGE, "boss_tint": Color(1, 1, 1)}
+
+## The prologue is running (GameState.start_prologue): its own map in the
+## daylight of the Waldtempel, no waves.
+static var prologue := false
+const PROLOGUE_STAGE := 4   # whose region and music it borrows
+
 ## The daily random stage that is running (ChallengeData.daily), {} = story.
 ## While it runs, GameState.stage is the story stage it borrows its look from.
 static var daily := {}
@@ -110,6 +119,8 @@ static func victory_line(stage: int) -> String:
 
 
 static func theme(stage: int) -> Dictionary:
+	if prologue:
+		return PROLOGUE_THEME
 	return THEMES[(stage - 1) % THEMES.size()]
 
 
@@ -117,6 +128,8 @@ static func theme(stage: int) -> Dictionary:
 ## arena) plus the waves that are fought in its arenas. Same stage = same
 ## layout.
 static func layout(stage: int) -> Dictionary:
+	if prologue:
+		return PrologueData.layout()
 	if not daily.is_empty():
 		if not daily.has("layout"):
 			daily["layout"] = ChallengeData.daily_layout(daily)

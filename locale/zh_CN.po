@@ -969,10 +969,6 @@ msgid "Das Glutecho"
 msgstr "余烬回响"
 
 #: data/boss_data.gd
-msgid "Aus Vaels Wachfeuer gestiegen"
-msgstr "从维尔的守望之火中诞生"
-
-#: data/boss_data.gd
 msgid "„Jeder Wächter trägt am Ende …“ Das Echo stockt."
 msgstr "“每个守望者，最终……”回响顿住了。"
 
@@ -1157,18 +1153,6 @@ msgid "In Aurem brennen vier Feuer: im Dorf, am Hafen, in der Wüste und im Wald
 msgstr "奥瑞姆燃着四堆火：在村庄，在港口，在沙漠，在森林。"
 
 #: data/ending_data.gd
-msgid "Vael, Korrag, Sarukh und Ren hüten sie."
-msgstr "维尔、科拉格、萨鲁克和莲守护着它们。"
-
-#: data/ending_data.gd
-msgid "Sie tragen keine Masken mehr."
-msgstr "他们不再戴着面具。"
-
-#: data/ending_data.gd
-msgid "Am Hang vor dem Tempel sitzt Lihin im Gras und zählt die neuen Sterne."
-msgstr "神庙前的山坡上，莉欣坐在草地里，数着新生的星星。"
-
-#: data/ending_data.gd
 msgid "„Morgen beginnt der Unterricht“, sagt sie. „Diesmal mit der ganzen Wahrheit.“"
 msgstr "“明天开始上课。”她说，“这一次，讲全部的真相。”"
 
@@ -1183,10 +1167,6 @@ msgstr "但如今，封印之前站着守护它的人。"
 #: data/ending_data.gd
 msgid "Die Wacht."
 msgstr "守望军。"
-
-#: data/ending_data.gd
-msgid "Die vier Meister"
-msgstr "四位大师"
 
 #: data/ending_data.gd
 msgid "Vael  ·  Schwert"
@@ -2809,10 +2789,6 @@ msgid "Wen sie berührt, der verliert sein Gesicht und wird zur Maske."
 msgstr "被它触碰的人会失去面孔，化为面具。"
 
 #: data/story_data.gd
-msgid "Vael, einst Schwertmeister des Ordens, hält hier den ersten Siegelstein."
-msgstr "维尔，教团昔日的剑术大师，在此守着第一块封印石。"
-
-#: data/story_data.gd
 msgid "Masken brechen aus den Hütten!"
 msgstr "面具从小屋里冲了出来！"
 
@@ -2835,10 +2811,6 @@ msgstr "这些面具之后，曾是邻里乡亲。"
 #: data/story_data.gd
 msgid "Die letzte Welle vor Vael!"
 msgstr "维尔之前的最后一波！"
-
-#: data/story_data.gd
-msgid "Siegelstein 1/4 zurückerobert. Vaels Maske zerfällt."
-msgstr "夺回封印石 1/4。维尔的面具崩解了。"
 
 #: data/story_data.gd
 msgid "Im Nebel liegt eine Flotte ohne Gesichter vor Anker."
@@ -3157,10 +3129,6 @@ msgid "Ren: „Als Nächstes stand die junge Wacht auf der Tafel.“"
 msgstr "莲：“石板上的下一个，是年轻的守望军。”"
 
 #: data/story_data.gd
-msgid "Vier Meister gingen in den Riss, um ihre Schüler vor dem Stein zu retten."
-msgstr "四位大师走进裂隙，为了让学生免于走进石中。"
-
-#: data/story_data.gd
 msgid "Alle vier fielen und wurden zu Masken. Sie wollten Nihil töten."
 msgstr "四人都倒下了，化为面具。他们想杀死尼希尔。"
 
@@ -3201,18 +3169,6 @@ msgid "Die Erste Wächterin"
 msgstr "初代守望者"
 
 #: data/story_data.gd
-msgid "Unter Nihils Maske liegt Lihin, die Erste Wächterin, Gründerin der Vier Pfade."
-msgstr "尼希尔的面具下是莉欣，初代守望者，四道的创立者。"
-
-#: data/story_data.gd
-msgid "Vor tausend Jahren schloss sie die Leere in sich ein. Die Steine halten sie fest."
-msgstr "一千年前，她把虚空封进自己体内。封印石束缚着她。"
-
-#: data/story_data.gd
-msgid "Wer sie befreien will, muss die Pfade meistern. Vael, ohne Maske, prüft als Erster."
-msgstr "想要解放她，就必须精通四道。摘下面具的维尔是第一位考官。"
-
-#: data/story_data.gd
 msgid "Die Leere spürt, was die Wacht vorhat!"
 msgstr "虚空察觉到了守望军的打算！"
 
@@ -3231,14 +3187,6 @@ msgstr "灰烬化作昔日的练习对手。"
 #: data/story_data.gd
 msgid "Im Stein schlägt etwas gegen die Wand."
 msgstr "石头里有什么在敲打内壁。"
-
-#: data/story_data.gd
-msgid "Vael zieht blank. Die Prüfung beginnt!"
-msgstr "维尔拔剑出鞘，考验开始！"
-
-#: data/story_data.gd
-msgid "Prüfung des Schwertes bestanden. Lihins Wille ist frei (1/4)."
-msgstr "通过剑之考验。莉欣的意志自由了（1/4）。"
 
 #: data/story_data.gd
 msgid "Der erste Stein hielt Lihins Willen. Der zweite hält ihr Herz."
@@ -3361,10 +3309,6 @@ msgid "Jetzt muss die Wacht sie von der Leere trennen, die tausend Jahre an ihr 
 msgstr "现在，守望军必须把她与啃噬她千年的虚空分开。"
 
 #: data/story_data.gd
-msgid "Die vier Meister halten den Rücken frei. Den Rest muss die Wacht selbst tun."
-msgstr "四位大师守住后方，剩下的要靠守望军自己。"
-
-#: data/story_data.gd
 msgid "Die Leere klammert sich an ihre Maske!"
 msgstr "虚空死死抓住她的面具！"
 
@@ -3421,16 +3365,8 @@ msgid "Die Leere probiert Gesichter an."
 msgstr "虚空在试戴面孔。"
 
 #: data/story_data.gd
-msgid "Sie hat Vaels Haltung gefunden."
-msgstr "它找到了维尔的架势。"
-
-#: data/story_data.gd
 msgid "Tausend Klingen, und niemand, der sie hält!"
 msgstr "千把刀刃，却无人握持！"
-
-#: data/story_data.gd
-msgid "Wachfeuer 1/4 entzündet. Vael hält es am Brennen."
-msgstr "点燃守望之火 1/4。维尔守着它不灭。"
 
 #: data/story_data.gd
 msgid "Die Leere hat den Hafen leergetrunken. Die Schiffe hängen im Nichts."
@@ -3561,10 +3497,6 @@ msgid "Dort wartet die Leere selbst: ohne Maske, ohne Namen, ohne Ende."
 msgstr "虚空本身在那里等待：没有面具，没有名字，没有尽头。"
 
 #: data/story_data.gd
-msgid "Lihin geht voran. Diesmal geht niemand allein in den Riss."
-msgstr "莉欣走在前面。这一次，没有人独自走进裂隙。"
-
-#: data/story_data.gd
 msgid "Das Namenlose wirft seine letzten Masken!"
 msgstr "无名者抛出了最后的面具！"
 
@@ -3581,10 +3513,6 @@ msgid "Lihin: „Tausend Jahre hielt ich. Jetzt hält die Wacht.“"
 msgstr "莉欣：“我坚守了一千年。现在由守望军坚守。”"
 
 #: data/story_data.gd
-msgid "Die vier Feuer leuchten bis in den Riss."
-msgstr "四堆火光一直照进裂隙。"
-
-#: data/story_data.gd
 msgid "Die Leere selbst stellt sich der Wacht!"
 msgstr "虚空本身迎战守望军！"
 
@@ -3597,20 +3525,12 @@ msgid "Die Ewige Wacht"
 msgstr "永恒守望"
 
 #: data/story_data.gd
-msgid "Die Leere drückt gegen das neue Siegel, und Vaels Wachfeuer flackert."
-msgstr "虚空挤压着新的封印，维尔的守望之火在摇曳。"
-
-#: data/story_data.gd
 msgid "Aus der Glut steigt ein Echo aus Feuer. Es muss fallen, bevor die Glut erlischt."
 msgstr "余烬中升起火焰的回响。必须在余烬熄灭前击倒它。"
 
 #: data/story_data.gd
 msgid "In Ascheheim wird wieder gebaut. Die Leere mag keine neuen Dächer."
 msgstr "灰烬村又开始重建了。虚空不喜欢新屋顶。"
-
-#: data/story_data.gd
-msgid "Vael hält das Feuer. Den Rest hält die Wacht."
-msgstr "维尔守着火，其余的由守望军来守。"
 
 #: data/story_data.gd
 msgid "Die Kinder von Ascheheim spielen „Wächter und Maske“. Heute wird es ernst."
@@ -3633,20 +3553,12 @@ msgid "Die Leere schickt, was sie noch hat."
 msgstr "虚空派出了它仅剩的一切。"
 
 #: data/story_data.gd
-msgid "Vaels Feuer wirft lange Schatten."
-msgstr "维尔的火投下长长的影子。"
-
-#: data/story_data.gd
 msgid "Das Dorf steht hinter der Wacht."
 msgstr "全村都站在守望军身后。"
 
 #: data/story_data.gd
 msgid "Das Glutecho tritt aus dem Feuer!"
 msgstr "余烬回响从火中走出！"
-
-#: data/story_data.gd
-msgid "Vaels Wachfeuer brennt weiter."
-msgstr "维尔的守望之火继续燃烧。"
 
 #: data/story_data.gd
 msgid "Nebel zieht in den Hafen, obwohl kein Wind geht."
@@ -3749,10 +3661,6 @@ msgid "Sarukhs Wachfeuer brennt weiter."
 msgstr "萨鲁克的守望之火继续燃烧。"
 
 #: data/story_data.gd
-msgid "Im Waldtempel lehrt Lihin die nächsten Wächter. Die ganze Wahrheit, von Anfang an."
-msgstr "森林神殿里，莉欣教导着下一代守望者。全部的真相，从头讲起。"
-
-#: data/story_data.gd
 msgid "Heute bewegen sich die Schatten wieder von selbst. Der Unterricht wird praktisch."
 msgstr "今天影子又自己动了起来。这堂课要实战了。"
 
@@ -3779,10 +3687,6 @@ msgstr "学生们在屋顶上观战。"
 #: data/story_data.gd
 msgid "Irrlichter umkreisen das Wachfeuer."
 msgstr "鬼火围绕着守望之火。"
-
-#: data/story_data.gd
-msgid "Lihin nickt der Wacht zu."
-msgstr "莉欣向守望军点了点头。"
 
 #: data/story_data.gd
 msgid "Ein Spiegelbild der Wacht tritt ans Feuer!"
@@ -4005,14 +3909,6 @@ msgid "„Ich hatte vergessen, wie Wind sich anfühlt. Er ist lauter, als ich da
 msgstr "“我都忘了风是什么感觉。它比我想的更吵。”"
 
 #: data/story_data.gd
-msgid "Vael, am Wachfeuer"
-msgstr "维尔，在守望之火旁"
-
-#: data/story_data.gd
-msgid "„Erste Lektion, neu: Niemand geht allein. Die alte streiche ich.“"
-msgstr "“新的第一课：没有人独行。旧的那条，我划掉了。”"
-
-#: data/story_data.gd
 msgid "Korrag, am Wachfeuer"
 msgstr "科拉格，在守望之火旁"
 
@@ -4051,10 +3947,6 @@ msgstr "森林神殿的学生笔记"
 #: data/story_data.gd
 msgid "„Heute gelernt: Was das Siegel ist, wer es gebaut hat, und was es gekostet hat.“"
 msgstr "“今天学到：封印是什么，是谁建的，付出了什么代价。”"
-
-#: data/story_data.gd
-msgid "Lihin, im Unterricht"
-msgstr "莉欣，在课堂上"
 
 #: data/story_data.gd
 msgid "„Die Leere ist nicht böse. Sie ist hungrig. Das ist schlimmer, aber man kann es verstehen.“"
@@ -4117,10 +4009,6 @@ msgid "Dreimal hintereinander drücken: Der letzte Treffer ist der stärkste."
 msgstr "连续按三次：最后一击最强。"
 
 #: data/tutorial_data.gd
-msgid "Neuer Skill: %s"
-msgstr "新技能：%s"
-
-#: data/tutorial_data.gd
 msgid "Kostet Energie, den blauen Balken. Deine Treffer füllen ihn wieder auf."
 msgstr "会消耗能量（蓝色槽）。击中敌人可以恢复。"
 
@@ -4147,14 +4035,6 @@ msgstr "就是这些！"
 #: data/tutorial_data.gd
 msgid "Alle Tasten stehen im Pausenmenü unter „Steuerung“."
 msgstr "所有按键都在暂停菜单的“操作”里。"
-
-#: data/tutorial_data.gd
-msgid "Du hast einen Skill gelernt!"
-msgstr "你学会了一个技能！"
-
-#: data/tutorial_data.gd
-msgid "Öffne den Skilltree, dort siehst du, was noch in dir steckt."
-msgstr "打开技能树，看看你还有哪些潜力。"
 
 #: data/tutorial_data.gd
 msgid "Alles wächst durch Benutzen"
@@ -4515,10 +4395,6 @@ msgstr "击倒"
 #: scripts/player/skills.gd
 msgid "BETÄUBT"
 msgstr "眩晕"
-
-#: scripts/player/skills.gd
-msgid "Ab %s %d"
-msgstr "需要%s %d"
 
 #: scripts/player/skills.gd
 msgid "Noch nicht gelernt"
@@ -6274,3 +6150,327 @@ msgstr "最后的火花！"
 #: scripts/player/skills_links.gd
 msgid "Doppelt!"
 msgstr "双倍！"
+
+#: data/boss_data.gd
+msgid "Aus Lihins Wachfeuer gestiegen"
+msgstr "从莉欣的守望之火中诞生"
+
+#: data/ending_data.gd
+msgid "Lihin, Korrag, Sarukh und Ren hüten sie."
+msgstr "莉欣、科拉格、萨鲁克和莲守护着它们。"
+
+#: data/ending_data.gd
+msgid "Im Riss blieb nur einer zurück. Niemand spricht seinen Namen."
+msgstr "只有一人留在了裂隙里。没有人再提起他的名字。"
+
+#: data/ending_data.gd
+msgid "Am Feuer von Ascheheim sitzt Lihin und zählt die neuen Sterne."
+msgstr "莉欣坐在灰烬村的火边，数着新生的星星。"
+
+#: data/ending_data.gd
+msgid "Die drei Meister"
+msgstr "三位大师"
+
+#: data/enemy_data.gd
+msgid "Strohpuppe"
+msgstr "稻草人"
+
+#: data/prologue_data.gd
+msgid "Die Sonne steht schon über dem Tempel. Die Wacht schläft lange."
+msgstr "太阳都升到神殿上头了。守望军真能睡。"
+
+#: data/prologue_data.gd
+msgid "Ein Wächter wartet nicht auf eine Treppe."
+msgstr "守望者不会等别人搭好楼梯。"
+
+#: data/prologue_data.gd
+msgid "Und wenn der Boden aufhört, geht es eben ohne ihn weiter."
+msgstr "脚下没了路，那就不靠路往前走。"
+
+#: data/prologue_data.gd
+msgid "Gut. Beim ersten Mal bin ich hineingefallen."
+msgstr "很好。我第一次可是掉下去了。"
+
+#: data/prologue_data.gd
+msgid "Erste Lektion: Die Klinge schützt."
+msgstr "第一课：刀刃是用来守护的。"
+
+#: data/prologue_data.gd
+msgid "Stahl oder Faust, das ist gleich. Hauptsache, es steht jemand davor."
+msgstr "用剑还是用拳都一样。重要的是有人挡在前面。"
+
+#: data/prologue_data.gd
+msgid "Jetzt ein Schnitt, der nicht beim ersten Gegner aufhört."
+msgstr "接下来，是一道不会停在第一个敌人身上的斩击。"
+
+#: data/prologue_data.gd
+msgid "Drei auf einmal. Andere brauchen dafür einen ganzen Sommer."
+msgstr "一次三个。别人要练上一整个夏天。"
+
+#: data/prologue_data.gd
+msgid "Ren würde das eleganter erklären. Aber Ren ist nicht hier."
+msgstr "莲会讲得更优雅。可莲不在这里。"
+
+#: data/prologue_data.gd
+msgid "Das Tor war ohnehin alt."
+msgstr "反正那扇门也旧了。"
+
+#: data/prologue_data.gd
+msgid "Sarukh lehrt nur das Licht, Korrag nur die Kraft. Die Wacht braucht alles."
+msgstr "萨鲁克只教光，科拉格只教力。守望军全都需要。"
+
+#: data/prologue_data.gd
+msgid "Das hat man bis ans Meer gesehen."
+msgstr "这道光，连海边都看得见。"
+
+#: data/prologue_data.gd
+msgid "Wer allein ist, muss eben mehrere sein."
+msgstr "孤身一人的话，那就变成好几个。"
+
+#: data/prologue_data.gd
+msgid "Rens Schüler wollen es wissen. Von zwei Seiten."
+msgstr "莲的学生们想较量一下。从两边来。"
+
+#: data/prologue_data.gd
+msgid "Sie werden Ren davon erzählen. Ungern."
+msgstr "他们会把这事告诉莲的。虽然很不情愿。"
+
+#: data/prologue_data.gd
+msgid "Manchmal reicht es, nicht zu weichen."
+msgstr "有时候，不后退就够了。"
+
+#: data/prologue_data.gd
+msgid "Jetzt alle Puppen auf einmal."
+msgstr "现在，所有稻草人一起来。"
+
+#: data/prologue_data.gd
+msgid "Alle vier Pfade. Das hat seit sehr langer Zeit niemand mehr getragen."
+msgstr "四道齐备。已经很久很久没有人承载过了。"
+
+#: data/prologue_data.gd
+msgid "Genug Stroh. Ein Wächter muss auch gegen einen Wächter bestehen."
+msgstr "稻草打够了。守望者也要经得起守望者的考验。"
+
+#: data/prologue_data.gd
+msgid "Gut. Stark genug. Fast."
+msgstr "很好。够强了。差不多。"
+
+#: data/prologue_data.gd
+msgid "Letzte Lektion, morgen: Ein Wächter geht am Ende allein."
+msgstr "最后一课，明天再上：守望者终究要独行。"
+
+#: data/prologue_data.gd
+msgid "Geh zu Vael, er wartet auf dem Übungsplatz."
+msgstr "去找维尔，他在练习场等你。"
+
+#: data/prologue_data.gd
+msgid "Spring auf die Stufe. Länger drücken heißt höher springen."
+msgstr "跳上台阶。按得越久，跳得越高。"
+
+#: data/prologue_data.gd
+msgid "Doppelsprung"
+msgstr "二段跳"
+
+#: data/prologue_data.gd
+msgid "In der Luft nochmal drücken: So kommst du auf die Mauer."
+msgstr "在空中再按一次，就能跳上墙头。"
+
+#: data/prologue_data.gd
+msgid "Skills kosten Energie, den blauen Balken. Füll ihn mit Treffern wieder auf."
+msgstr "技能消耗能量（蓝色槽）。击中目标可以恢复。"
+
+#: data/prologue_data.gd
+msgid "Stell dich vor die Puppen. Ein Schnitt geht durch alle drei."
+msgstr "站到稻草人面前。一斩可以穿过全部三个。"
+
+#: data/prologue_data.gd
+msgid "Die schwere Puppe steht vor dem Tor. Schieb sie hindurch."
+msgstr "沉重的稻草人挡在门前。把它推过去。"
+
+#: data/prologue_data.gd
+msgid "Kurz antippen: Ein Lichtpfeil trifft die Puppe vor dir."
+msgstr "短按：光箭射中你面前的稻草人。"
+
+#: data/prologue_data.gd
+msgid "Halten lädt auf, Loslassen feuert. Triff die Puppe hinter dem Tor."
+msgstr "按住蓄力，松开发射。击中门后的稻草人。"
+
+#: data/prologue_data.gd
+msgid "Ruf deinen Klon. Er kämpft mit, bis er fällt."
+msgstr "召唤你的分身。它会与你并肩作战，直到倒下。"
+
+#: data/prologue_data.gd
+msgid "Rens Schüler"
+msgstr "莲的学生"
+
+#: data/prologue_data.gd
+msgid "Besiege alle. Dein Klon hält dir den Rücken frei."
+msgstr "击败所有人。分身会守住你的背后。"
+
+#: data/prologue_data.gd
+msgid "Lass sie nah herankommen, dann halte mindestens drei auf einmal auf."
+msgstr "等它们靠近，然后一次挡住至少三个。"
+
+#: data/prologue_data.gd
+msgid "Der Übungskampf"
+msgstr "切磋"
+
+#: data/prologue_data.gd
+msgid "Zeig alles, was du gelernt hast. Leuchtet ein „!“ auf, weich aus."
+msgstr "拿出你学到的一切。看到“!”亮起时，赶快闪避。"
+
+#: data/prologue_data.gd
+msgid "Prolog  ·  Der letzte Unterricht"
+msgstr "序章  ·  最后的授课"
+
+#: data/prologue_data.gd
+msgid "Der Waldtempel, wenige Tage vor dem Riss."
+msgstr "森林神殿，裂隙出现的几天前。"
+
+#: data/prologue_data.gd
+msgid "Überspringen geht jederzeit im Pausenmenü."
+msgstr "可随时在暂停菜单中跳过。"
+
+#: data/prologue_data.gd
+msgid "In dieser Nacht verlässt Vael den Tempel. Niemand sieht ihn gehen."
+msgstr "那天夜里，维尔离开了神殿。没有人看见。"
+
+#: data/prologue_data.gd
+msgid "Ren folgt seiner Spur. Dann Korrag, dann Sarukh."
+msgstr "莲循着他的踪迹而去。然后是科拉格，再然后是萨鲁克。"
+
+#: data/prologue_data.gd
+msgid "Beim nächsten Neumond reißt über Aurem der Himmel auf."
+msgstr "下一个新月之夜，奥瑞姆的天空裂开了。"
+
+#: data/prologue_data.gd
+msgid "Die Wacht steht allein davor, so wie Vael es gelehrt hat."
+msgstr "守望军独自站在它面前，正如维尔所教。"
+
+#: data/story_data.gd
+msgid "Vael, der Lehrer der Wacht, trägt eine Maske und hält den ersten Siegelstein."
+msgstr "维尔，守望军的老师，戴着面具，守着第一块封印石。"
+
+#: data/story_data.gd
+msgid "Siegelstein 1/4 zurückerobert. Vael nickt und verschwindet."
+msgstr "夺回封印石 1/4。维尔点了点头，消失了。"
+
+#: data/story_data.gd
+msgid "Vier Meister gingen in den Riss, um ihre Schüler zu retten. So sagt es Vael."
+msgstr "四位大师走进裂隙，是为了救自己的学生。维尔是这么说的。"
+
+#: data/story_data.gd
+msgid "Unter Nihils Maske liegt Lihin. Seit tausend Jahren trägt sie die Leere in sich."
+msgstr "尼希尔的面具之下是莉欣。千年来，她一直把虚空封在体内。"
+
+#: data/story_data.gd
+msgid "Nur wer alle vier Pfade beherrscht, kann sie ablösen. Vael wusste das."
+msgstr "只有精通四道的人才能接替她。维尔知道这一点。"
+
+#: data/story_data.gd
+msgid "Die Namen auf der Tafel stehen dort in seiner Handschrift."
+msgstr "石板上的名字，是他的笔迹。"
+
+#: data/story_data.gd
+msgid "Vael zieht blank. Die letzte Lektion!"
+msgstr "维尔拔剑出鞘。最后一课！"
+
+#: data/story_data.gd
+msgid "Vael flieht in den Riss. Lihins Wille ist frei (1/4)."
+msgstr "维尔逃入裂隙。莉欣的意志已获自由（1/4）。"
+
+#: data/story_data.gd
+msgid "Drei Meister halten den Rücken frei. Den Rest muss die Wacht selbst tun."
+msgstr "三位大师守住后方，剩下的要靠守望军自己。"
+
+#: data/story_data.gd
+msgid "Sie hat Vaels Haltung. Er hat sie ihr beigebracht."
+msgstr "它有维尔的架势。是他教给它的。"
+
+#: data/story_data.gd
+msgid "Wachfeuer 1/4 entzündet. Lihin hält es am Brennen."
+msgstr "点燃守望之火 1/4。莉欣守着它不灭。"
+
+#: data/story_data.gd
+msgid "Ascheheim hütet Lihins Feuer, sie geht voran. Niemand geht allein in den Riss."
+msgstr "灰烬村守着莉欣的火，她走在最前面。没有人独自进入裂隙。"
+
+#: data/story_data.gd
+msgid "Vael öffnet der Leere die letzte Tür. Dann holt sie ihn."
+msgstr "维尔为虚空打开了最后一扇门。然后它带走了他。"
+
+#: data/story_data.gd
+msgid "Die Leere drückt gegen das neue Siegel, und Lihins Wachfeuer flackert."
+msgstr "虚空挤压着新的封印，莉欣的守望之火在摇曳。"
+
+#: data/story_data.gd
+msgid "Lihin hält das Feuer. Den Rest hält die Wacht."
+msgstr "莉欣守着火，其余的由守望军来守。"
+
+#: data/story_data.gd
+msgid "Lihins Feuer wirft lange Schatten."
+msgstr "莉欣的火投下长长的影子。"
+
+#: data/story_data.gd
+msgid "Lihins Wachfeuer brennt weiter."
+msgstr "莉欣的守望之火继续燃烧。"
+
+#: data/story_data.gd
+msgid "Im Waldtempel lehrt Ren die nächsten Wächter. Die ganze Wahrheit, von Anfang an."
+msgstr "在森林神殿，莲教导新一代守望者。从一开始就讲出全部真相。"
+
+#: data/story_data.gd
+msgid "Ren nickt der Wacht zu."
+msgstr "莲向守望军点头。"
+
+#: data/story_data.gd
+msgid "„Die Wacht lernt schnell. Schneller als alle vor ihr. Diesmal könnte es reichen.“"
+msgstr "“守望军学得很快，比之前所有人都快。这一次也许够了。”"
+
+#: data/story_data.gd
+msgid "„Vier Pfade in einem Körper. Bisher hat das nur eine getragen.“"
+msgstr "“四道集于一身。至今只有一位女子承载过。”"
+
+#: data/story_data.gd
+msgid "Vaels Übungsbuch, letzte Seite"
+msgstr "维尔的练习册，最后一页"
+
+#: data/story_data.gd
+msgid "„Ein Gefäß muss nicht einverstanden sein. Es muss nur halten.“"
+msgstr "“容器不需要同意，只需要撑得住。”"
+
+#: data/story_data.gd
+msgid "Lihin, am Wachfeuer"
+msgstr "莉欣，在守望之火旁"
+
+#: data/story_data.gd
+msgid "„Vaels letzte Lektion hieß: allein. Die streiche ich.“"
+msgstr "“维尔的最后一课是：独行。这一课，我划掉了。”"
+
+#: data/tutorial_data.gd
+msgid "Dein Skilltree"
+msgstr "你的技能树"
+
+#: data/tutorial_data.gd
+msgid "Öffne ihn, dort siehst du, was noch in dir steckt."
+msgstr "打开它，看看你还有哪些潜力。"
+
+#: data/tutorial_data.gd
+msgid "Dein Skill: %s"
+msgstr "你的技能：%s"
+
+#: scripts/enemies/straw_puppet.gd
+msgid "ZU SCHWACH"
+msgstr "太弱了"
+
+#: scripts/ui/chronicle.gd
+msgid "Prolog spielen"
+msgstr "游玩序章"
+
+#: scripts/ui/hud.gd
+msgid "PROLOG  ·  %s"
+msgstr "序章  ·  %s"
+
+#: scripts/ui/menu_layer.gd
+msgid "Prolog"
+msgstr "序章"

@@ -4,7 +4,7 @@ Die Geschichte des Spiels in vier Akten mit zwanzig Kapiteln und einem endlosen 
 Eine Stage ist ein Kapitel. Die fünf Regionen wiederholen sich alle fünf Stages, aber jeder
 Durchgang erzählt einen neuen Akt.
 
-Alle Texte im Spiel stehen in `data/story_data.gd`.
+Die Texte stehen in `data/story_data.gd`, die des Prologs in `data/prologue_data.gd`.
 
 ## Die Welt
 
@@ -41,11 +41,36 @@ Das Siegel hielt nicht von selbst. Die Leere nagte daran, und der Orden fand nur
 zu flicken: In jeder Generation ging ein Wächter **in den Stein**, für immer. Der Orden nannte
 das „die Stille Wacht“ und verschwieg es seinen Schülern.
 
-Die vier heutigen Großmeister erfuhren, wer als Nächstes auf der Tafel stand: ihre eigenen
-Schüler, die junge Wacht. Vael weigerte sich. Er ging in den Riss, um Nihil zu töten und die
-Opfer zu beenden. Er scheiterte und wurde die erste Maske. Korrag, Sarukh und Ren folgten ihm,
-jeder aus seinem eigenen Grund, und fielen ebenfalls. So wurden aus den vier Großmeistern
-**die Vier Masken**, Nihils Herolde. Als sie fielen, brach das Siegel auf.
+**Vael**, Meister des Schwertes, ist der Verräter. Er will die Macht der Leere und braucht dafür
+ein neues **Gefäß**: jemanden, der alle vier Pfade beherrscht und die Leere tragen kann wie einst
+Lihin. Darum schrieb er die Namen auf die Tafel, darum bildete er die Wacht in allen vier Pfaden
+aus. Korrag, Sarukh und Ren lockte er in den Riss, wo sie zu Masken wurden. Er selbst brach das
+Siegel von innen und setzte sich die Maske freiwillig auf. So entstanden **die Vier Masken**,
+Nihils Herolde.
+
+Der Verdacht wächst langsam: In Stage 1 sieht Vael aus wie ein Opfer, in Stage 6 wie ein Held
+(eine Lüge), in Stage 11 fliegt er auf. Er bereut nichts und bekommt keine Versöhnung.
+
+## Prolog · Der letzte Unterricht
+
+Der Waldtempel, wenige Tage vor dem Riss. Vael lehrt die Wacht Laufen, Springen, Dash und Kombo und
+danach die fünf Grundskills, einen pro Szene. Am Ende steht ein Übungskampf gegen ihn. Es gibt keine
+Leere, keine Masken und keinen Tod.
+
+| Szene | Was die Wacht lernt |
+|---|---|
+| 1 | Laufen, Springen, Doppelsprung, Dash |
+| 2 | Kombo, Schwert und Faust, Energie |
+| 3 | Leerenschnitt |
+| 4 | Mahlstrom |
+| 5 | Sonnenlanze, als Pfeil und als Strahl |
+| 6 | Schattenwacht, gegen Rens Schüler |
+| 7 | Wille der Wacht |
+| 8 | Übungskampf gegen Vael |
+| 9 | Die Nacht: Vael geht, die drei anderen folgen, der Himmel reißt auf |
+
+Beim zweiten Spielen klingen seine Sätze anders: „Stark genug. Fast.“ „Alle vier Pfade. Das hat seit
+sehr langer Zeit niemand mehr getragen.“ „Ein Wächter geht am Ende allein.“
 
 ## Akt I · Der Riss der Leere (Stage 1–5)
 
@@ -55,7 +80,7 @@ Siegelsteine. Sind alle vier verdorben, steigt Nihil herab. Der Orden ist fast v
 
 | Kapitel | Region | Boss | Was passiert |
 |---|---|---|---|
-| 1 | Ascheheim | **Vael**, die Klinge der Leere | Leere regnet auf das Nachtdorf, Nachbarn werden zu Masken. Die Wacht holt den ersten Stein zurück. Vaels Maske zerfällt, er selbst verschwindet. |
+| 1 | Ascheheim | **Vael**, die Klinge der Leere | Leere regnet auf das Nachtdorf, Nachbarn werden zu Masken. Die Wacht holt den ersten Stein zurück. Vael trägt eine Maske, nickt und verschwindet. |
 | 2 | Nebelhafen | **Korrag**, Admiral der Flut | Eine Flotte ohne Gesichter liegt im Nebel. Der zweite Stein liegt im Bauch des Flaggschiffs. |
 | 3 | Sonnenfeste | **Sarukh**, der Sonnenbrecher | Sarukh trinkt das Licht der Sonne. Nach seinem Fall geht sie wieder auf. |
 | 4 | Waldtempel | **Ren**, Herr der roten Schatten | Im alten Tempel des Ordens bewegen sich die Schatten von selbst. Der vierte Stein öffnet den Weg nach oben. |
@@ -71,13 +96,13 @@ gibt ein Stück Wahrheit preis.
 
 | Kapitel | Region | Boss | Enthüllung |
 |---|---|---|---|
-| 6 | Ascheheim | **Echo von Vael**, die gesprungene Klinge | Vael war der Lehrer der Wacht. Er ging freiwillig in den Riss, „damit es keinen meiner Schüler trifft“. |
+| 6 | Ascheheim | **Echo von Vael**, die gesprungene Klinge | Vael war der Lehrer der Wacht. Er sagt, er sei gegangen, „damit es keinen meiner Schüler trifft“. Das ist gelogen. |
 | 7 | Nebelhafen | **Echo von Korrag**, der ertrunkene Admiral | Im Logbuch fehlt eine Seite. Korrag: „Das Siegel hält nicht von selbst. Es wird gefüttert.“ |
 | 8 | Sonnenfeste | **Echo von Sarukh**, der erloschene Stern | In der Chronik stehen Namen, einer pro Generation. Jedes Mal ging ein Wächter in den Stein. |
-| 9 | Waldtempel | **Echo von Ren**, der Schatten ohne Herr | Die letzte Tafel: Als Nächstes stand die junge Wacht darauf. Darum sind die Meister gegangen. |
+| 9 | Waldtempel | **Echo von Ren**, der Schatten ohne Herr | Die letzte Tafel: Als Nächstes stand die junge Wacht darauf, in frischer Tinte. |
 | 10 | Himmelsriss | **Nihil**, der Leere Kaiser | Nihils Maske springt. Darunter ist ein Gesicht. Es flüstert: „Endlich.“ |
 
-**Ende von Akt II:** Die Meister waren keine Verräter. Und Nihil ist kein Kaiser, sondern
+**Ende von Akt II:** Die Meister scheinen Helden zu sein. Und Nihil ist kein Kaiser, sondern
 eine Gefangene.
 
 ## Akt III · Die Erste Wächterin (Stage 11–15)
@@ -85,18 +110,19 @@ eine Gefangene.
 Unter der Maske liegt Lihin. Um sie zu befreien, müssen die vier Steine nicht gehalten,
 sondern **geöffnet** werden. Die Leere spürt das und wirft alles dagegen.
 
-Die Großmeister sind ihre Masken los, aber noch an den Riss gebunden. Sie geben die Steine
-nicht einfach her: Wer Lihin befreit, steht danach der Leere ohne Siegel gegenüber. Also
+Die Namen auf der Tafel stehen dort in Vaels Handschrift. Er stellt sich der Wacht, verliert und
+flieht in den Riss. Korrag, Sarukh und Ren sind ihre Masken los, aber noch an den Riss gebunden.
+Sie geben die Steine nicht einfach her: Wer Lihin befreit, steht danach der Leere ohne Siegel gegenüber. Also
 prüfen sie die Wacht mit voller Kraft und ohne Maske. Jede bestandene **Meisterprüfung** öffnet
 einen Stein.
 
 | Kapitel | Region | Boss | Befreit wird |
 |---|---|---|---|
-| 11 | Ascheheim | **Großmeister Vael**, Meister des Schwertes | Lihins Wille (1/4) |
+| 11 | Ascheheim | **Großmeister Vael**, Meister des Schwertes | Lihins Wille (1/4). Vael ist der Verräter und entkommt. |
 | 12 | Nebelhafen | **Großmeister Korrag**, Meister der Kraft | Lihins Herz (2/4). Korrag holt den Stein selbst aus tausend Faden Tiefe herauf. |
 | 13 | Sonnenfeste | **Großmeister Sarukh**, Meister der Energie | Lihins Licht (3/4). Deshalb wurde es in Aurem jedes Jahr dunkler. |
 | 14 | Waldtempel | **Großmeister Ren**, Meister der Technik | Lihins Schatten (4/4). Im Tempel laufen ihre Erinnerungen frei herum und zeigen den ersten Riss. |
-| 15 | Himmelsriss | **Nihil**, die Maske der Ersten Wächterin | Die Wacht trennt Lihin von der Leere. Die Meister halten ihr den Rücken frei. |
+| 15 | Himmelsriss | **Nihil**, die Maske der Ersten Wächterin | Die Wacht trennt Lihin von der Leere. Die drei Meister halten ihr den Rücken frei. |
 
 **Ende von Akt III:** Die Maske fällt, Lihin ist frei. Die Leere hat kein Gesicht mehr, und
 damit auch keine Grenze.
@@ -110,16 +136,16 @@ Sätze der Herolde aus Akt I nach.
 
 Lihin kämpft jetzt an der Seite der Wacht und hat einen Plan: „Ein Siegel aus Opfern bricht.
 Eines aus den Vier Pfaden kann halten.“ Das neue Siegel wird von vier **Wachfeuern** getragen,
-eines pro Region. Niemand geht mehr in den Stein. Stattdessen hütet je ein Großmeister ein
-Feuer.
+eines pro Region. Niemand geht mehr in den Stein. Stattdessen hütet jemand jedes Feuer: Lihin in
+Ascheheim, Korrag, Sarukh und Ren in ihren Regionen.
 
 | Kapitel | Region | Boss | Wachfeuer |
 |---|---|---|---|
-| 16 | Ascheheim | **Zerrbild von Vael** | 1/4. Vael hält es am Brennen. |
+| 16 | Ascheheim | **Zerrbild von Vael** | 1/4. Vael hat der Leere seine Haltung beigebracht. Lihin hält das Feuer am Brennen. |
 | 17 | Nebelhafen | **Zerrbild von Korrag** | 2/4. Korrag meldet sich, bevor jemand fragt. |
 | 18 | Sonnenfeste | **Zerrbild von Sarukh** | 3/4. Sarukh zündet es mit dem Licht an, das er einst gestohlen hat. |
 | 19 | Waldtempel | **Zerrbild von Ren** | 4/4. Ren gibt als Zunder seine liebste Erinnerung: den Tag, an dem die junge Wacht zum Orden kam. |
-| 20 | Himmelsriss | **Das Namenlose**, die Leere selbst | Die Leere nimmt die Gestalt des Kaisers an. Die Wacht schlägt sie zurück, und das neue Siegel schließt sich. |
+| 20 | Himmelsriss | **Das Namenlose**, die Leere selbst | Vael öffnet der Leere die letzte Tür, und sie verschluckt ihn. Sie nimmt die Gestalt des Kaisers an. Die Wacht schlägt sie zurück, und das neue Siegel schließt sich. |
 
 **Ende von Akt IV:** Über Aurem stehen zum ersten Mal seit tausend Jahren Sterne.
 
@@ -128,7 +154,7 @@ Feuer.
 Fällt Das Namenlose zum ersten Mal, folgt statt des üblichen „Stage geschafft“ das Ende
 (`scripts/ui/ending.gd`, Texte in `data/ending_data.gd`): fünf Bilder, der Abspann und eine
 Statistik über alle Runs. Der Riss schließt sich, die Lichter der alten Wächter verlassen die
-Siegelsteine, die vier Meister hüten ihre Feuer, Lihin zählt die neuen Sterne, und die Wacht
+Siegelsteine, Lihin und die drei Meister hüten die Feuer, Lihin zählt die neuen Sterne, und die Wacht
 steht vor dem Siegel. Danach geht es mit Stage 21 weiter. Jeder sieht das Ende einmal von
 selbst, später jederzeit über die Chronik. Im Koop startet der Gastgeber die nächste Stage.
 
@@ -139,13 +165,13 @@ musste gefüttert werden, das neue muss **gehütet** werden. Das ist die Aufgabe
 sie endet nie.
 
 Jeder weitere Durchgang durch die fünf Regionen ist eine **Wacht** (1. Wacht, 2. Wacht, …).
-Die Leere drückt gegen das Siegel, an jedem Wachfeuer steigt ein **Echo** des jeweiligen
-Meisters aus der Glut, und oben am Siegel erinnert sie sich an die Gestalt des Kaisers (**Echo
+Die Leere drückt gegen das Siegel, an jedem Wachfeuer steigt ein **Echo**
+aus der Glut, und oben am Siegel erinnert sie sich an die Gestalt des Kaisers (**Echo
 des Kaisers**). Die Echos fangen die alten Sätze der Herolde an und bringen sie nicht mehr zu
 Ende.
 
 Aurem lebt währenddessen weiter: In Ascheheim wird gebaut, im Nebelhafen laufen wieder Schiffe
-aus, die Sonnenfeste ist eine Schule, und im Waldtempel lehrt Lihin die nächsten Wächter. Auf
+aus, die Sonnenfeste ist eine Schule, und im Waldtempel lehrt Ren die nächsten Wächter. Auf
 der Tafel steht nur noch ein Satz: „Niemand geht allein.“ Die Einleitungen wechseln von Wacht
 zu Wacht zwischen drei Varianten pro Region.
 
@@ -172,7 +198,7 @@ stärker werden oder mehr Wächter mitbringen.
 
 - **Erinnerungssplitter:** Jeder Leerenkristall auf einem Himmelsturm zeigt beim Einsammeln
   eine Zeile Vorgeschichte: Vaels Übungsbuch, Korrags Logbuch, die Chronik des Ordens, Rens
-  Zettel, ab Akt III Lihins eigene Erinnerungen. Pro Akt gibt es sechs Splitter, und kein
+  Zettel, ab Akt III Lihins eigene Erinnerungen. Pro Akt gibt es sechs oder sieben Splitter, und kein
   Splitter verrät mehr, als der Akt schon erzählt hat. Die Splitter kommen in fester
   Reihenfolge, jeder nur einmal. Hat jemand alle bis zum aktuellen Akt gefunden, geben
   weitere Kristalle nur noch Essenz und HP. Die Texte stehen in `StoryData.MEMORIES`. Neue
@@ -243,7 +269,7 @@ Stages desselben Akts wieder auf und immer dann, wenn die Story in seine Region 
 
 ## Vorschläge für später (noch nicht gebaut)
 
-1. **Meister als Helfer.** In Stage 15 und 20 halten die Meister laut Text den Rücken frei.
+1. **Meister als Helfer.** In Stage 15 halten die drei Meister laut Text den Rücken frei.
    Sie könnten kurz ins Bild springen und einen Angriff beisteuern. Das braucht Abgleich im
    Koop.
 2. **Eine sechste Region.** „Die Stille Halle“ im Inneren eines Siegelsteins, als Kapitel

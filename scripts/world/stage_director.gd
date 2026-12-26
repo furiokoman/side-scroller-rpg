@@ -42,7 +42,7 @@ func _physics_process(delta: float) -> void:
 	if delta <= 0.0 or not is_instance_valid(player):
 		return
 	_update_camera_clamp()
-	if Net.is_guest():
+	if Net.is_guest() or StageData.prologue:
 		return   # co-op: the host runs waves and bosses, we mirror them
 	var waves: Array = _layout.waves
 	# Co-op: whoever is further ahead triggers the next wave.
@@ -340,5 +340,5 @@ func _draw() -> void:
 		return
 	# Glowing barrier lines at the arena edges.
 	for x in [_arena_center - _arena_half, _arena_center + _arena_half]:
-		draw_rect(Rect2(x - 3, _arena_y - 900, 6, 900), Color(0.6, 0.3, 1.0, 0.35))
+		draw_rect(Rect2(x - 3, _arena_y - 900, 6, 900), Color(1.0, 0.75, 0.3, 0.3) if StageData.prologue else Color(0.6, 0.3, 1.0, 0.35))
 		draw_rect(Rect2(x - 1, _arena_y - 900, 2, 900), Color(0.9, 0.8, 1.0, 0.6))

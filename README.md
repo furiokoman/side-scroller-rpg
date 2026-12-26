@@ -39,9 +39,15 @@ installiert sie beim Beenden. Alles für Steam steht in [docs/STEAM.md](docs/STE
 
 ### Tutorial
 
-Neue Spieler bekommen die Steuerung, den Skilltree und die Meisterungen beim Spielen erklärt. Jeder
-Hinweis verschwindet, sobald man es gemacht hat. Überspringen oder wiederholen: Pause, dann Steuerung.
-Die Texte stehen in `data/tutorial_data.gd`, die Anzeige in `scripts/ui/tutorial.gd`.
+Ein neues Spiel beginnt mit dem **Prolog**: Vael bringt der Wacht im Waldtempel die Steuerung und die
+fünf Grundskills bei (Szenen und Texte in `data/prologue_data.gd`, Ablauf in `scripts/world/prologue.gd`).
+Er lässt sich jederzeit im Pausenmenü überspringen, die Skills gibt es trotzdem. Noch einmal spielen:
+Pause, dann Chronik. Den Prolog spielt man allein; wer ohne ihn in einen Koop-Raum geht, bekommt die
+Skills auch so. Alte Spielstände gehen direkt weiter.
+
+Skilltree und Meisterungen werden danach beim Spielen erklärt. Jeder Hinweis verschwindet, sobald man es
+gemacht hat. Überspringen oder wiederholen: Pause, dann Steuerung. Die Texte stehen in
+`data/tutorial_data.gd`, die Anzeige in `scripts/ui/tutorial.gd`.
 
 ### Controller
 
@@ -132,7 +138,7 @@ Push mit; `--missing` druckt die fehlenden Einträge zum Ausfüllen.
 
 ## Test
 
-`tests/run_smoke.sh <Pfad zu Godot>` spielt das Spiel per Skript durch: neuer Spielstand, Tutorial, Tod und
+`tests/run_smoke.sh <Pfad zu Godot>` spielt das Spiel per Skript durch: neuer Spielstand, Prolog, Tutorial, Tod und
 neuer Run, alle Gegnertypen (normal und als Elite), alle Skills mit allen Evolutionen und Fusionskernen,
 alle Menüs, alle 25 Bosse durch alle Lebensleisten und ein paar endlose Stages. Der Test schlägt beim
 ersten Skriptfehler fehl. Er läuft bei jedem Push und jedem Pull Request automatisch und dauert
@@ -439,7 +445,6 @@ Der Skilltree ist ein **Geflecht** aus 14 Strängen, einer pro Meisterung (`data
   erlauben eine Fusion, viele bringen zusätzlich einen eigenen Effekt (`skills_links.gd`, im Code
   `GameState.linked(schlüssel)`). In der Mitte wartet die Fusion aller Skills, ganz oben die aller Evolutionen.
 
-Grundskills lernt man über `GameState.learn_skill(id)`. Solange es keinen Lehrmeister gibt, kommen sie von
-selbst (Feld `teach` in `SkillData.SKILLS`): Sonnenlanze mit Level 2, Leerenschnitt mit Schwertkampf 5,
-Mahlstrom mit Faustkampf 5, Schattenwacht mit Energieniveau 15, Wille der Wacht mit Faustkampf 15.
+Grundskills lernt man im Prolog, einen nach dem anderen (`GameState.learn_skill(id)`). Wer ihn überspringt
+oder schon einen Spielstand hat, bekommt alle fünf auf einmal (`GameState.learn_all()`).
 Spielstände aus der Zeit der Skillpunkte werden beim Laden umgestellt, Gelerntes bleibt (`GameState._from_tree`).

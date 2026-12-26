@@ -24,6 +24,7 @@ signal wipe_pressed
 signal slot_chosen(slot: int)
 signal difficulty_chosen(id: String)
 signal ending_requested
+signal prologue_requested
 signal quick_restart_pressed
 signal save_replaced
 signal tutorial_pressed
@@ -405,7 +406,7 @@ func _pad_focus() -> String:
 
 
 func _press(id: String) -> void:
-	if id == "coop" and (Demo.on() or Challenges.daily_running()):
+	if id == "coop" and (Demo.on() or Challenges.daily_running() or StageData.prologue):
 		return   # co-op is part of the full version
 	Sfx.play("pick", 1.0)
 	if id.begins_with("ch_"):
@@ -457,6 +458,8 @@ func _press(id: String) -> void:
 			open("chronicle")
 		"ending":
 			ending_requested.emit()
+		"prologue":
+			prologue_requested.emit()
 		"save":
 			open("save")
 		"save_back":
@@ -696,7 +699,7 @@ func _draw_pause(vp: Vector2) -> void:
 	var top := 64.0 if Updater.visible else 0.0   # its button is up there
 	_draw_pause_list(vp, Rect2(left, 12.0, col_w, vp.y - 24.0), daily)
 	_text(Vector2(cx, top + 56), "PAUSE", 48, Color(1, 0.85, 0.4), 10)
-	var where := Lang.t("Tagesstage") if daily else Lang.t("Stage %d") % GameState.stage
+	var where := Lang.t("Prolog") if StageData.prologue else Lang.t("Tagesstage") if daily else Lang.t("Stage %d") % GameState.stage
 	_text(Vector2(cx, top + 88), _difficulty_prefix() + where + Lang.t("  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d") % [GameState.level, GameState.runs, GameState.best_stage], 20, Color.WHITE, 4)
 
 	# How far the four paths are trained
@@ -747,7 +750,8 @@ func _draw_pause(vp: Vector2) -> void:
 func _draw_pause_list(vp: Vector2, area: Rect2, daily: bool) -> void:
 	var list := [["resume", "Weiter", Color(0.4, 1.0, 0.6)],
 		["tree", "Skilltree", Color(1.0, 0.85, 0.35)]]
-	if not Demo.on() and not daily:   # neither has co-op
+	var prologue := StageData.prologue
+	if not Demo.on() and not daily and not prologue:   # none of them has co-op
 		list.append(["coop", Lang.t("Koop") + (" ✓" if Net.is_coop() else ""), Color(0.5, 0.8, 1.0)])
 	list.append_array([["challenges", "Herausforderungen", Color(1.0, 0.85, 0.35)],
 		["achievements", "Errungenschaften", Toast.GOLD],
@@ -755,7 +759,9 @@ func _draw_pause_list(vp: Vector2, area: Rect2, daily: bool) -> void:
 		["controls", "Steuerung", Color(0.85, 0.85, 1.0)],
 		["options", "Optionen", Color(0.85, 0.85, 1.0)],
 		["sound", "Ton: aus" if Sfx.muted else "Ton: an", Color(0.6, 0.8, 1.0)],
-		["restart", "Zur Story" if daily else "Neuer Run", Color(1.0, 0.45, 0.4)]])
+		["restart", "Überspringen" if prologue else "Zur Story" if daily else "Neuer Run", Color(1.0, 0.45, 0.4)]])
+	if prologue:   # both belong to the story after it
+		list = list.filter(func(b: Array) -> bool: return not b[0] in ["challenges", "chronicle"])
 	if Desktop.on:
 		list.append(["quit", "Beenden", Color(1.0, 0.45, 0.4)])
 	var step := minf(area.size.y / list.size(), 58.0)

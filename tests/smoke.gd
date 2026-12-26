@@ -56,7 +56,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _characters, _error_reports, _options, _achievements]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _characters, _error_reports, _options, _achievements]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -92,7 +92,8 @@ func _fresh_player() -> void:
 	await _frames(20)
 	await _key(KEY_DOWN)
 	await _key(KEY_ENTER)
-	check(main.menu.screen == "" and _gs.difficulty == "hard", "title screen closes on start")
+	main = await _reloaded()
+	check(main.menu.screen == "" and _gs.difficulty == "hard" and main.prologue != null, "the prologue follows the title screen")
 	_gs.set_difficulty("easy")
 	check(_gs.difficulty == "hard", "the difficulty can't be changed any more")
 	Input.action_press("move_right")
@@ -102,15 +103,203 @@ func _fresh_player() -> void:
 	check(is_instance_valid(main.player), "player survives the first seconds")
 
 
-## The tutorial from the first step to the first own skill, played like a new
-## player would; then skipping it, repeating it, and old saves without it.
+## The prologue from the first step to stage 1, played like a new player
+## would, interrupted once on the way.
+func _prologue() -> void:
+	print("SMOKE prologue")
+	_gs.reset()
+	_gs.show_title = true
+	var main := await _load_stage(1, false)
+	_gs.set_difficulty("normal")
+	await _frames(20)
+	main._on_start_pressed()
+	main = await _reloaded()
+	check(_stage_data.prologue and main.prologue != null, "a new game begins with the prologue")
+	check(_gs.saved_stage() == 1 and _gs.learned_actives().is_empty(), "the save stays at stage 1, without a skill")
+	await _play_scenes(main, 3)
+	check(_gs.learned_actives() == ["getsuga"] and _gs.prologue == 3, "the first skill is learned in the third scene")
+	main.player.take_hit(99999, Vector2.ZERO)
+	check(main.player.is_alive(), "nobody dies in the prologue")
+	# The game is closed and started again.
+	_gs.load_progress()
+	check(_gs.stage == 1 and _gs.prologue == 3 and _gs.prologue_due(), "an interrupted prologue is saved")
+	_gs.show_title = false
+	main = await _load_stage(1)
+	main._start_game()
+	main = await _reloaded()
+	check(main.prologue._scene == 3 and main.player.global_position.x > 4000.0, "it goes on with the next scene")
+	await _play_scenes(main, 8)
+	check(_gs.learned_actives().size() == _skill_data.SKILLS.size(), "all base skills are learned")
+	check(_gs.prof.is_empty() and _gs.level == 1, "straw puppets train nothing")
+	check(main.prologue.night != null, "the prologue ends with the night")
+	main._set_paused(true)
+	check(not paused, "nothing opens over the night")
+	await _frames(60)
+	for i in 6:
+		if is_instance_valid(main) and main.prologue.night != null:
+			await _key_tap(KEY_J)
+		await _frames(6)
+	main = await _reloaded()
+	check(not _stage_data.prologue and main.prologue == null and _gs.stage == 1 and not _gs.prologue_due(), "then stage 1 begins")
+	check(_gs.best_stage == 1 and int(_gs.stats.get("beaten", 0)) == 0, "the prologue counts as no stage")
+	check(main.tutorial._step.get("id", "") in ["", "learn"] and _gs.tutorial.has("attack"), "the hints leave out what was taught")
+	# Again from the Chronik in the middle of a later stage, then skipped.
+	_gs.level = 40
+	_gs.prof.getsuga = _mastery_data.prof_xp_total(60)
+	main = await _load_stage(12)
+	main._set_paused(true)
+	main.menu._press("chronicle")
+	await _frames(3)
+	main.menu._press("prologue")
+	main = await _reloaded()
+	check(main.prologue != null and main.prologue._scene == 0 and _gs.saved_stage() == 12, "the Chronik plays it again")
+	await _play_scenes(main, 1)
+	main._set_paused(true)
+	await _frames(3)
+	check(not main.menu._buttons.has("coop") and not main.menu._buttons.has("challenges"), "no co-op and no challenges in the prologue")
+	main.menu._press("restart")
+	main = await _reloaded()
+	check(not _stage_data.prologue and _gs.stage == 12 and _gs.best_stage == 12, "skipping leads back to the story")
+	# Skipped by a new player, and older saves.
+	_gs.reset()
+	_gs.set_difficulty("normal")
+	_gs.start_prologue()
+	main = await _load_stage(_gs.stage)
+	main.menu.restart_pressed.emit()
+	main = await _reloaded()
+	check(_gs.stage == 1 and _gs.learned_actives().size() == _skill_data.SKILLS.size(), "skipping gives all base skills")
+	_gs.reset()
+	_gs.level = 5
+	_gs.stage = 2
+	var cfg: ConfigFile = _gs.to_config()
+	cfg.erase_section_key("story", "prologue")
+	_gs._apply(cfg)
+	check(not _gs.prologue_due(), "older saves are not sent back to it")
+	_gs.reset()
+	_gs.best_stage = 3
+	check(not _gs.prologue_due(), "nor is somebody who got further in co-op")
+	_gs._apply(cfg)
+	main = await _load_stage(2)
+	check(_gs.learned_actives().size() == _skill_data.SKILLS.size(), "but have every base skill")
+
+
+func _reloaded() -> Node:
+	await process_frame
+	await process_frame
+	await _frames(5)
+	return current_scene
+
+
+## Does what the prologue asks for until `scenes` of it are done.
+func _play_scenes(main: Node, scenes: int) -> void:
+	var pro: Node = main.prologue
+	var last := ""
+	var since := 0
+	for i in 60 * 400:
+		if not is_instance_valid(pro) or _gs.prologue >= scenes and (scenes < 8 or pro.night != null) or pro.night != null:
+			break
+		if scenes < 8 and pro._scene >= scenes:
+			break
+		var now := "%d %s %s" % [pro._scene, pro._what, pro._arg]
+		if now != last and pro._what == "goal":
+			print("SMOKE   goal ", now)
+		since = since + 1 if now == last else 0
+		last = now
+		if since > 400:   # about 6 frames each
+			check(false, "prologue hangs at " + now)
+			break
+		await _play_goal(main, pro)
+	_release_all()
+
+
+func _play_goal(main: Node, pro: Node) -> void:
+	var p: Node = main.player
+	var goal: String = pro._arg if pro._what == "goal" and not pro._goal_done else ""
+	var x: float = pro.teacher.global_position.x - 120.0
+	var tap := ""
+	match goal:
+		"move", "jump", "double":
+			x = {"move": 600.0, "jump": 1000.0, "double": 1450.0}[goal]
+			tap = "jump" if goal != "move" else ""
+		"dash":
+			x = 2400.0
+			tap = "dash"
+		"combo", "energy":
+			x = 2940.0
+			tap = "attack"
+		"style":
+			tap = "switch_style"
+		"cut":
+			x = 3860.0
+			tap = "skill_1"
+		"push":
+			x = 4830.0
+			tap = "skill_3"
+		"bolt":
+			x = 5520.0
+			tap = "skill_2"
+		"beam":
+			x = 5700.0
+		"clones":
+			tap = "skill_4"
+		"students", "spar":
+			var foes: Array = pro._students if goal == "students" else [pro.teacher]
+			for e: Variant in foes:
+				if is_instance_valid(e) and e.ai != e.AI.DEAD:
+					x = e.global_position.x - 50.0 * signf(e.global_position.x - p.global_position.x)
+					break
+			tap = ["attack", "attack", "attack", "skill_1"].pick_random()
+		"will":
+			x = p.global_position.x
+			var near: int = pro._puppets[6].filter(func(q: Node) -> bool: return absf(q.global_position.x - p.global_position.x) < 110.0).size()
+			tap = "skill_5" if near >= 3 else ""
+	var way: float = x - p.global_position.x
+	Input.action_release("move_left")
+	Input.action_release("move_right")
+	if absf(way) > 25.0:
+		Input.action_press("move_right" if way > 0.0 else "move_left")
+		if goal == "" and p.is_on_floor() and (p.is_on_wall() or p.global_position.x > 1960.0 and p.global_position.x < 2040.0):
+			tap = "jump"
+		elif goal == "dash" and p.global_position.x < 1950.0 or goal in ["cut", "push", "bolt", "combo"]:
+			tap = ""
+	elif goal in ["cut", "push", "bolt", "beam", "combo", "energy", "students", "spar"] and p.facing < 0.0 and not goal in ["students", "spar"]:
+		tap = ""
+		Input.action_press("move_right")
+		await _frames(1)
+		Input.action_release("move_right")
+	elif goal == "beam":
+		Input.action_press("skill_2")
+		await _frames(70)
+		Input.action_release("skill_2")
+		await _frames(40)
+	if tap == "jump":
+		for i in 2:   # held, for the full height
+			Input.action_press("jump")
+			await _frames(20)
+			Input.action_release("jump")
+			await _frames(4)
+	elif tap != "":
+		await _tap(tap, 6)
+	else:
+		await _frames(4)
+
+
+## The hints of the first stages for somebody who skipped the prologue; then
+## skipping them, repeating them, and old saves without them.
 func _tutorial() -> void:
 	print("SMOKE tutorial")
 	_gs.reset()
 	var main := await _load_stage(1)
 	_godmode = true
 	var hint := func() -> String: return main.tutorial._step.get("id", "")
-	check(_gs.tutorial_running() and hint.call() == "move", "a new player is told how to walk")
+	check(_gs.tutorial_running() and hint.call() == "learn", "a new player hears about the Skilltree")
+	main._open_tree()
+	await _frames(20)
+	check(await _until(func() -> bool: return hint.call() == "mastery", 120), "it explains the masteries")
+	main.tree._move("up")
+	check(await _until(func() -> bool: return hint.call() == "close", 120), "then back to the fight")
+	main.tree._press("close")
+	check(await _until(func() -> bool: return hint.call() == "move", 120), "then how to walk")
 	Input.action_press("move_right")
 	await _frames(50)
 	Input.action_release("move_right")
@@ -119,7 +308,9 @@ func _tutorial() -> void:
 	await _tap("jump", 40)
 	check(await _until(func() -> bool: return hint.call() == "dash", 90), "then how to dash")
 	await _tap("dash", 60)
-	check(hint.call() == "", "then nothing until the enemies come")
+	check(await _until(func() -> bool: return hint.call() == "skill", 120), "then the first skill")
+	await _tap_until("skill_1", func() -> bool: return _gs.tutorial.has("skill"))
+	check(_gs.tutorial.has("skill"), "using it completes the hint")
 	main.player.global_position.x = float(_stage_data.layout(1).waves[0].at) + 5.0
 	check(await _until(func() -> bool: return hint.call() == "attack", 60), "the first wave explains the combo")
 	for i in 60:
@@ -136,21 +327,7 @@ func _tutorial() -> void:
 	_kill_all(main.director)
 	check(await _until(func() -> bool: return hint.call() == "style", 240), "after the wave: the two styles")
 	await _tap_until("switch_style", func() -> bool: return _gs.tutorial.has("style"))
-	check(_gs.tutorial.has("style"), "switching the style completes it")
-	_gs.add_xp(_gs.xp_needed())
-	check(_gs.learned_actives() == ["kamehameha"], "level 2 teaches the first skill")
-	check(await _until(func() -> bool: return hint.call() == "learn", 90), "the first skill leads to the Skilltree")
-	main._open_tree()
-	await _frames(20)
-	check(main.tree._selected == "base:kamehameha", "the Skilltree opens on the new skill")
-	check(await _until(func() -> bool: return hint.call() == "mastery", 120), "it explains the masteries")
-	main.tree._move("up")
-	check(await _until(func() -> bool: return hint.call() == "close", 120), "then back to the fight")
-	main.tree._press("close")
-	check(not _gs.tutorial_running(), "closing the tree ends the introduction")
-	check(await _until(func() -> bool: return hint.call() == "skill", 120), "the new skill is explained")
-	await _tap_until("skill_2", func() -> bool: return _gs.tutorial.has("skill"))
-	check(_gs.tutorial.has("skill"), "using it completes the hint")
+	check(not _gs.tutorial_running(), "switching the style ends the introduction")
 	_gs.load_progress()
 	check(_gs.tutorial.has("skill"), "finished hints are saved")
 	main.tutorial.toggle()
@@ -200,6 +377,7 @@ func _all_enemies() -> void:
 	var affixes: Array = _enemy_data.ELITE_AFFIXES.keys()
 	var keys: Array = _enemy_data.TYPES.keys()
 	keys.erase("boss")
+	keys.erase("puppet")   # only in the prologue
 	var n := 0
 	for key: String in keys:
 		print("SMOKE   enemy ", key)
@@ -275,17 +453,9 @@ func _weave() -> void:
 	_gs.reset()
 	check(_gs.learned_actives().is_empty() and _gs.disciplines().size() == 4, "a new player has no skill yet")
 	check(not _gs.set_evolution("bankai") and not _gs.set_skill_fusion(0, ["getsuga", "kamehameha"]), "nothing to fuse yet")
-	# Every skill is taught by something, and learning twice changes nothing.
+	# Learning twice changes nothing.
 	for id: String in _skill_data.SKILLS:
-		_gs.reset()
-		var need: Dictionary = _skill_data.SKILLS[id].teach
-		for d: String in need:
-			if d == "level":
-				while _gs.level < int(need[d]):
-					_gs.add_xp(_gs.xp_needed())
-			else:
-				_gs.add_prof(d, xp.call(int(need[d])) + 1)
-		check(_gs.has_skill(id), "%s is taught by %s" % [id, need])
+		_gs.learn_skill(id)
 		_gs.learn_skill(id)
 		check(_gs.skills.count(id) == 1, "%s is learned once" % id)
 	# Skill -> evolution -> its own strand.
@@ -481,6 +651,7 @@ func _menus() -> void:
 	# A fresh save sees nothing of the skills and only the teasers of the rest.
 	_gs.reset()
 	main = await _load_stage(1)
+	_gs.skills.clear()   # as in the prologue
 	main._open_tree()
 	for view: String in ["low", "high", "all"]:
 		main.tree._press("view_" + view)
@@ -609,7 +780,11 @@ func _demo() -> void:
 	await _pad(JOY_BUTTON_DPAD_DOWN)
 	await _pad(JOY_BUTTON_A)
 	await _pad(JOY_BUTTON_A)
-	check(main.menu.screen == "" and _gs.difficulty == "hard", "demo: the controller picks a difficulty and starts the game")
+	main = await _reloaded()
+	check(main.prologue != null and _gs.difficulty == "hard", "demo: the controller picks a difficulty and starts the prologue")
+	main.menu.restart_pressed.emit()
+	main = await _reloaded()
+	check(main.prologue == null and _gs.stage == 1, "demo: stage 1 follows the prologue")
 	main._set_paused(true)
 	await _frames(5)
 	main._set_paused(false)
@@ -654,6 +829,7 @@ func _controller() -> void:
 	print("SMOKE controller")
 	var pad: Node = root.get_node("Gamepad")
 	_max_out()
+	_gs.finish_prologue(false)
 	_gs.show_title = true
 	_gs.best_stage = 4
 	var main := await _load_stage(1, false)
@@ -1030,6 +1206,7 @@ func _options() -> void:
 	await _pad(JOY_BUTTON_B, 20)
 	check(main.menu.screen == "title", "B leads back to the title")
 	st.change("hold_combo", true)
+	_gs.finish_prologue(false)
 	main._on_start_pressed()
 	await _frames(20)
 	var reached := 0
@@ -1334,7 +1511,10 @@ func _slots() -> void:
 	main.menu._press("diff_merciless")
 	main.menu._press("diff_go")
 	await _frames(20)
-	check(main.menu.screen == "" and _gs.difficulty == "merciless" and not paused, "the new game runs")
+	main = current_scene
+	check(main.menu.screen == "" and _gs.difficulty == "merciless" and main.prologue != null and not paused, "the new game runs")
+	main.menu.restart_pressed.emit()
+	main = await _reloaded()
 	_gs.level = 3
 	_gs.save_progress()
 	# An import can only be undone in the slot it was made in.
@@ -1421,9 +1601,11 @@ func _achievements() -> void:
 		var p: Vector2i = ach.progress(a)
 		check(p.y > 0 and p.x < p.y, "%s is locked on a fresh save" % a.id)
 	var main := await _load_stage(1)
+	await _frames(60)
+	var had: int = ach.done.size()   # the base skills count as learned
 	ach.add("kills", 100)
 	await _frames(60)
-	check(ach.is_done("KILLS_100") and ach.done.size() == 1, "100 kills unlock exactly one achievement")
+	check(ach.is_done("KILLS_100") and ach.done.size() == had + 1, "100 kills unlock exactly one achievement")
 	# Wiping the progress keeps them, reloading finds them.
 	_gs.reset()
 	ach.done = {}

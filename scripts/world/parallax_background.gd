@@ -37,7 +37,7 @@ func _ready() -> void:
 	rng.seed = 7
 	for i in 64:
 		_seed_peaks.append(rng.randf())
-	_pal = PALETTES[(GameState.stage - 1) % PALETTES.size()]
+	_pal = PrologueData.PALETTE if StageData.prologue else PALETTES[(GameState.stage - 1) % PALETTES.size()]
 	_warped = StoryData.is_warped(GameState.stage)
 	if _warped:
 		# Act IV: black sky, sick glow at the horizon, silhouettes lighter
