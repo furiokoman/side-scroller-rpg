@@ -218,7 +218,7 @@ static func passive_stats(lvl: Callable) -> Dictionary:
 		"multi_hit": _grow(clones, 25, 0.2, 1.0),
 		"dodge": _grow(clones, 35, 0.1, 0.4),
 		"max_hp": _grow(will, 5, 25.0, 125.0),
-		"armor": _grow(will, 32, 0.1, 0.4),
+		"armor": _grow(will, 32, 0.05, 0.2),
 		"lifesteal": _grow(will, 75, 0.03, 0.05),
 		"stun_chance": _grow(lvl.call("fist"), 35, 0.1, 0.5),
 		"cooldown_reduction": _grow(energy, 0, 0.0, 0.6),

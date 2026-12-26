@@ -46,9 +46,9 @@ const BASE_STATS := {
 
 ## What every player level above the first adds. The first ones (up to
 ## LEVEL_EARLY) add more: that is when the masteries still have little to give.
-const LEVEL_STATS := {"damage_mult": 0.009, "max_hp": 2.0, "magnet": 2.0}
+const LEVEL_STATS := {"damage_mult": 0.009, "max_hp": 2.0, "magnet": 2.0, "armor": 0.0}
 const LEVEL_EARLY := 16
-const LEVEL_EARLY_STATS := {"damage_mult": 0.013, "max_hp": 6.0, "magnet": 2.0}
+const LEVEL_EARLY_STATS := {"damage_mult": 0.013, "max_hp": 8.0, "magnet": 2.0, "armor": 0.02}
 const MAGNET_MAX := 330.0
 
 ## Active skills. cost = energy, cd = cooldown in seconds.
