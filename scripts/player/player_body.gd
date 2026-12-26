@@ -5,7 +5,8 @@ extends CharacterBody2D
 ## How the player looks is in player.gd, which builds on this file.
 ##
 ## Core tuning: res://data/player_data.gd
-## Build / upgrades: res://data/skill_data.gd (stats come from GameState)
+## Skills: res://data/skill_data.gd, masteries: mastery_data.gd (stats come
+## from GameState)
 ## Specials and U: res://scripts/player/skills.gd
 
 signal hit_landed(target: Node, damage: int, crit: bool)
@@ -79,6 +80,7 @@ var _was_on_floor := true
 var _dash_time := 0.0
 var _dash_cooldown := 0.0
 var _dash_dir := 1.0
+var _dash_from := Vector2.ZERO
 var _air_dashes := 0           # dashes used since the last landing
 var _afterimage_timer := 0.0
 var _dash_hit: Array[Node] = []
@@ -125,7 +127,7 @@ func train(id: String, amount: int) -> void:
 		GameState.add_prof(id, amount)
 
 
-## Re-reads the build from GameState (after a level-up card).
+## Re-reads the stats from GameState (a level or a mastery went up).
 func refresh_stats() -> void:
 	var old_max: float = stats.get("max_hp", 0.0)
 	stats = GameState.compute_stats()
@@ -182,6 +184,7 @@ var puppet_fist_reach := 1.0
 var puppet_aim := 0.0
 var puppet_kame_tier := 0
 var puppet_ssj_lvl := 0
+var puppet_shadows := 1
 
 
 func is_fist() -> bool:
@@ -195,6 +198,7 @@ func _floor() -> bool:
 ## Sword <-> fist (Q / touch "STIL").
 func switch_style() -> void:
 	GameState.set_style("sword" if is_fist() else "fist")
+	skills.on_style_switch()
 	_combo_index = 0
 	_since_attack = 99.0
 	Sfx.play("pick", 1.4 if is_fist() else 0.9)
@@ -231,14 +235,16 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 	var dmg := float(damage) * (1.0 - clampf(stat("armor"), 0.0, 0.8)) * StageData.mod("hurt") * DifficultyData.val("damage")
 	if GameState.has_perk("energy_mastery", "armor") and energy > stats.max_energy * 0.5:
 		dmg *= 0.9
-	if skills.ssj_stage > 0 and GameState.has_perk("super_saiyan", "armor"):
-		dmg *= 0.85
+	dmg *= skills.form_armor()
 	if shield > 0.0:
 		var absorbed := minf(shield, dmg)
 		shield -= absorbed
 		dmg -= absorbed
 	var final_dmg := int(round(dmg))
 	hp -= final_dmg
+	skills.on_hurt(final_dmg)
+	if hp <= 0.0 and skills.last_spark():
+		hp = 1.0
 	add_overdrive(final_dmg * stats.overdrive_per_damage_taken)
 	damaged.emit(final_dmg)
 	GameFeel.damage_number(global_position + Vector2(0, -100), final_dmg, false, Color(1.0, 0.35, 0.35))
@@ -279,6 +285,13 @@ func revive(pos: Vector2, hp_share: float) -> void:
 ## Lebenshunger heals at most that much, however hard the hits are.
 const LIFESTEAL_PER_SEC := 0.04
 var _lifesteal_pool := 0.0
+
+
+## Capped: big skill hits used to refill the whole bar (Marcel: OP).
+func drain_life(amount: float) -> void:
+	var gain := minf(amount, _lifesteal_pool)
+	_lifesteal_pool -= gain
+	heal(gain)
 
 
 func heal(amount: float) -> void:
@@ -378,21 +391,20 @@ func _state_hurt(delta: float) -> void:
 
 func _state_dash(delta: float) -> void:
 	_dash_time -= delta
-	var speed: float = D.speed * (1.3 if GameState.has_flag("shunpo") else 1.0)
+	var speed: float = D.speed * (1.3 if GameState.has_perk("getsuga", "shunpo") else 1.0)
 	velocity = Vector2(_dash_dir * speed, 0.0)
 	_afterimage_timer -= delta
 	if _afterimage_timer <= 0.0:
 		_afterimage_timer = D.afterimage_every
 		_spawn_afterimage()
-	if GameState.has_flag("shunpo") or skills.has_mode("bankai") \
+	if GameState.has_perk("getsuga", "shunpo") or skills.has_mode("bankai") \
 			or (not is_on_floor() and GameState.has_perk("flight", "air_cut")):
 		_dash_cut()
 	if _dash_time <= 0.0:
 		state = State.NORMAL
 		invulnerable = false
 		velocity.x = _dash_dir * M.run_speed
-		if GameState.has_flag("shunpo_rasengan"):
-			skills.explode(global_position + Vector2(_dash_dir * 40.0, -45.0), 130.0, 30.0, Color(0.5, 0.8, 1.0))
+		skills.on_dash_end(_dash_from)
 
 
 ## Ghost image left behind by a dash.
@@ -402,7 +414,7 @@ func _spawn_afterimage() -> void:
 	var a := Afterimage.new()
 	a.facing = facing
 	a.position = global_position
-	if GameState.has_flag("shunpo"):
+	if GameState.has_perk("getsuga", "shunpo"):
 		a.color = Color(0.1, 0.1, 0.15)
 	GameFeel.fx_root.add_child(a)
 
@@ -498,8 +510,6 @@ func _tick_timers(delta: float) -> void:
 
 func _apply_horizontal(dir: float, delta: float) -> void:
 	var target: float = dir * M.run_speed * stat("move_speed_mult")
-	if GameState.has_perk("flight", "speed"):
-		target *= 1.15
 	if env_slow_t > 0.0 and is_on_floor():
 		target *= ENV_SLOW
 	if env_push_t > 0.0:
@@ -528,10 +538,12 @@ func _handle_jump() -> void:
 	if _jump_buffer > 0.0:
 		if _coyote > 0.0:
 			_do_jump(1.0)
+			skills.on_jump(false)
 			train("flight", MasteryData.FLIGHT_XP_JUMP)
 		elif _air_jumps_left > 0:
 			_air_jumps_left -= 1
 			_do_jump(0.9)
+			skills.on_jump(true)
 			train("flight", MasteryData.FLIGHT_XP_AIR_JUMP)
 	# Releasing jump early = shorter jump.
 	if inp.is_action_just_released("jump") and velocity.y < 0.0:
@@ -657,6 +669,8 @@ func _do_jump(strength: float) -> void:
 
 
 func _try_dash(dir: float) -> void:
+	if skills.swap_with_shadow():
+		return
 	if _dash_cooldown > 0.0:
 		return
 	if not is_on_floor():
@@ -667,7 +681,7 @@ func _try_dash(dir: float) -> void:
 	_dash_dir = signf(dir) if dir != 0.0 else facing
 	facing = _dash_dir
 	_dash_time = D.duration
-	var cd: float = D.cooldown * (0.6 if GameState.has_flag("shunpo") else 1.0)
+	var cd: float = D.cooldown * (0.6 if GameState.has_perk("getsuga", "shunpo") else 1.0)
 	_dash_cooldown = cd * (1.0 - clampf(stat("cooldown_reduction"), 0.0, 0.6))
 	if skills.has_mode("bankai"):
 		_dash_cooldown = 0.12   # Schwarzglut: near-instant flash steps
@@ -678,6 +692,8 @@ func _try_dash(dir: float) -> void:
 	_squash = Vector2(1.35, 0.75)
 	_attack_queued = false
 	_dash_hit.clear()
+	_dash_from = global_position
+	skills.on_dash(_dash_from)
 
 
 ## Fell into a pit: back to the last solid ground, for a bit of HP. Never
@@ -756,11 +772,11 @@ func _start_attack(index: int) -> void:
 ## Finds enemies inside the hit rectangle in front of the player.
 func _check_hits(move: Dictionary) -> void:
 	var base_size: Vector2 = move.hitbox
-	var style_reach := fist_reach() if is_fist() else (1.5 if GameState.has_flag("ki_blade") else 1.0)
+	var style_reach := fist_reach() if is_fist() else (1.5 if GameState.linked("light_blade") else 1.0)
 	var size := base_size * Vector2(stat("reach_mult") * style_reach, 1.0)
 	var finisher := _combo_index == _combo().size() - 1
 	var center := Vector2(facing * size.x * 0.5, -40.0)
-	if finisher and not is_fist() and GameState.has_perk("sword", "spin"):
+	if finisher and (not is_fist() or GameState.linked("duel_master")) and GameState.has_perk("sword", "spin"):
 		size.x *= 2.0   # Rundumschlag: behind the player too
 		center.x = 0.0
 	_hitbox_shape.size = size
@@ -785,6 +801,7 @@ func _check_hits(move: Dictionary) -> void:
 			base_dmg *= 1.5
 		if is_fist() and "guard_broken" in target and GameState.has_perk("fist", "breaker"):
 			target.guard_broken = maxf(target.guard_broken, 1.0)
+		base_dmg *= skills.melee_mult()
 		var dmg: int = deal_damage(target, base_dmg, Vector2(kb.x * push_dir, kb.y), "melee", finisher, "blunt" if is_fist() else "cut")
 		if dmg <= 0:
 			continue
@@ -836,7 +853,7 @@ func _deal_damage(target: Node, base: float, knockback: Vector2, source := "mele
 		dmg *= stat("crit_multiplier")
 	# Eisenwille: the combo finisher hits twice as hard and breaks armor.
 	var armor_break := false
-	if finisher and GameState.has_flag("armament"):
+	if finisher and GameState.has_perk("fist", "armament"):
 		dmg *= 2.0
 		armor_break = true
 	var kb := knockback * stat("knockback_mult") * (1.3 if crit else 1.0)
@@ -863,6 +880,8 @@ func _deal_damage(target: Node, base: float, knockback: Vector2, source := "mele
 	if kind == "blunt" and "_poise_left" in target:
 		target._poise_left -= amount * 0.6 * type_mult
 	target.take_hit(amount, kb, crit)
+	if skills:
+		skills.on_damage(target, amount)
 	# Cut hits make fleshy enemies bleed.
 	if kind == "cut" and target.has_method("apply_bleed"):
 		target.apply_bleed(amount * (0.24 if GameState.has_perk("sword", "deep_cut") else 0.12), 2.5)
@@ -874,10 +893,7 @@ func _deal_damage(target: Node, base: float, knockback: Vector2, source := "mele
 		target.stunned = maxf(target.stunned, 0.9)
 	var lifesteal := stat("lifesteal")
 	if lifesteal > 0.0:
-		# Capped: big skill hits used to refill the whole bar (Marcel: OP).
-		var gain := minf(amount * lifesteal, _lifesteal_pool)
-		_lifesteal_pool -= gain
-		heal(gain)
+		drain_life(amount * lifesteal)
 	if source == "melee" and randf() < stat("multi_hit"):
 		# Shadow strike: an extra half-damage hit a moment later.
 		_delayed_extra_hit(target, amount * 0.5, kb * 0.3)
@@ -926,7 +942,7 @@ func _net_state() -> Dictionary:
 		"sh": roundf(shield), "iv": invulnerable, "rm": snappedf(stat("reach_mult"), 0.01),
 		"lv": GameState.level, "fr": snappedf(fist_reach(), 0.01), "ka": snappedf(skills.aim, 0.01), "kt": skills.kame_tier(),
 		"ss": skills.ssj_stage, "pu": skills.powerup_target if skills.powering_up() else 0,
-		"sj": GameState.prof_level("super_saiyan"),
+		"sj": GameState.prof_level("super_saiyan"), "sd": skills.shadow_count(),
 		"as": snappedf(attack_speed(), 0.01),
 	}
 
@@ -974,6 +990,7 @@ func net_apply(d: Dictionary) -> void:
 		skills.powerup_t = -1.0
 	skills.powerup_target = pu
 	puppet_ssj_lvl = int(d.get("sj", 0))
+	puppet_shadows = int(d.get("sd", 1))
 	skills.charge_skill = String(d.get("cs", ""))
 	puppet_name = "Lv %d" % int(d.get("lv", 1))
 

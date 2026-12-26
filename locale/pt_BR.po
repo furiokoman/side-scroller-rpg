@@ -6,7 +6,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: options
-msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skillbaum"
+msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skilltree"
 msgstr "%s/%s: Correr  %s: Pular  %s: Dash  %s: Combo  %s: Espada/Punho  %s %s %s %s %s %s %s: Habilidades  %s: Dispensar clones  %s: Evolução  %s: Árvore"
 
 #: options
@@ -18,7 +18,7 @@ msgid "Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
 msgstr "Correr %s/%s  ·  Pular %s  ·  Dash %s  ·  Combo %s"
 
 #: options
-msgid "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skillbaum %s  ·  Pause Esc"
+msgid "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skilltree %s  ·  Pause Esc"
 msgstr "Habilidades %s %s %s %s %s  ·  Evolução %s  ·  Árvore %s  ·  Pausa Esc"
 
 #: options
@@ -1569,10 +1569,6 @@ msgid "Betäubungsfaust"
 msgstr "Punho atordoante"
 
 #: data/mastery_data.gd
-msgid "Der Aufwärtshaken betäubt"
-msgstr "O gancho atordoa"
-
-#: data/mastery_data.gd
 msgid "Faust-Gatling"
 msgstr "Punhos metralhadora"
 
@@ -1615,10 +1611,6 @@ msgstr "+1 salto no ar"
 #: data/mastery_data.gd
 msgid "Leichtfuß"
 msgstr "Pés leves"
-
-#: data/mastery_data.gd
-msgid "+15 % Lauftempo"
-msgstr "+15% de velocidade de corrida"
 
 #: data/mastery_data.gd
 msgid "Zweiter Luftsprung"
@@ -1973,10 +1965,6 @@ msgid "Zenit"
 msgstr "Zênite"
 
 #: data/mastery_data.gd
-msgid "+100 % Schaden, schneller"
-msgstr "+100% de dano, mais rápido"
-
-#: data/mastery_data.gd
 msgid "Brennende Aura"
 msgstr "Aura ardente"
 
@@ -1997,10 +1985,6 @@ msgid "Korona"
 msgstr "Coroa"
 
 #: data/mastery_data.gd
-msgid "+180 % Schaden, läuft schneller ab"
-msgstr "+180% de dano, acaba mais rápido"
-
-#: data/mastery_data.gd
 msgid "Ruhige Kraft"
 msgstr "Força serena"
 
@@ -2019,22 +2003,6 @@ msgstr "Transformado abaixo de 30% de HP: +50% de dano"
 #: data/mastery_data.gd
 msgid "Finsternis"
 msgstr "Eclipse"
-
-#: data/mastery_data.gd
-msgid "+260 % Schaden"
-msgstr "+260% de dano"
-
-#: data/mastery_data.gd
-msgid "Im Skillbaum lernbar"
-msgstr "Pode ser aprendida na árvore de habilidades"
-
-#: data/mastery_data.gd
-msgid "Neuer Skill, sofort einsetzbar"
-msgstr "Habilidade nova, pronta para usar"
-
-#: data/mastery_data.gd
-msgid "Klone können"
-msgstr "Os clones sabem"
 
 #: data/mastery_data.gd
 msgid "Sprung & Flug"
@@ -2081,66 +2049,6 @@ msgid "SONNENFORM: FINSTERNIS"
 msgstr "FORMA SOLAR: ECLIPSE"
 
 #: data/mastery_data.gd
-msgid "laufen, einzelne Hiebe"
-msgstr "correr, golpes simples"
-
-#: data/mastery_data.gd
-msgid "springen, Doppelsprung"
-msgstr "pular, salto duplo"
-
-#: data/mastery_data.gd
-msgid "volle Kombo"
-msgstr "combo completo"
-
-#: data/mastery_data.gd
-msgid "ausweichen (Dash)"
-msgstr "esquivar (dash)"
-
-#: data/mastery_data.gd
-msgid "1 Skill"
-msgstr "1 habilidade"
-
-#: data/mastery_data.gd
-msgid "2 Skills"
-msgstr "2 habilidades"
-
-#: data/mastery_data.gd
-msgid "3 Skills"
-msgstr "3 habilidades"
-
-#: data/mastery_data.gd
-msgid "alle Skills"
-msgstr "todas as habilidades"
-
-#: data/mastery_data.gd
-msgid "Fusionskerne"
-msgstr "Núcleos de fusão"
-
-#: data/mastery_data.gd
-msgid "Evolution (U): exakte Kopie"
-msgstr "Evolução (U): cópia exata"
-
-#: data/mastery_data.gd
-msgid ", Fliegen"
-msgstr ", voar"
-
-#: data/mastery_data.gd
-msgid "Schlagschaden · Reichweite +%d %%"
-msgstr "Dano de impacto · Alcance +%d%%"
-
-#: data/mastery_data.gd
-msgid "Schnittschaden (Blutung) · Angriffstempo +%d %%"
-msgstr "Dano cortante (sangramento) · Velocidade de ataque +%d%%"
-
-#: data/mastery_data.gd
-msgid "%d Klon · %d %% Leben/Schaden · %s"
-msgstr "%d clone · %d%% de HP/dano · %s"
-
-#: data/mastery_data.gd
-msgid "%d Klone · %d %% Leben/Schaden · %s"
-msgstr "%d clones · %d%% de HP/dano · %s"
-
-#: data/mastery_data.gd
 msgid "Radius %d · Betäubung %.1f s · Willensstärke: dein Level +%d"
 msgstr "Raio %d · Atordoamento %.1f s · Vontade: seu nível +%d"
 
@@ -2165,24 +2073,452 @@ msgid " · Explosion am Ende"
 msgstr " · Explosão no final"
 
 #: data/mastery_data.gd
-msgid "Dauer %d s · Aura +%d %%"
-msgstr "Duração %d s · Aura +%d%%"
-
-#: data/mastery_data.gd
-msgid " · bis "
-msgstr " · até "
-
-#: data/mastery_data.gd
-msgid "Max. Energie +%d · Regeneration +%d %% · Verbrauch -%d %%"
-msgstr "Energia máx. +%d · Regeneração +%d%% · Consumo -%d%%"
-
-#: data/mastery_data.gd
 msgid "Energieschaden · Laden +%d %% schneller · Verbrauch -%d %%"
 msgstr "Dano de energia · Carga +%d%% mais rápida · Consumo -%d%%"
 
 #: data/mastery_data.gd
 msgid "Mahlstrom"
 msgstr "Turbilhão"
+
+#: data/mastery_data.gd
+msgid "Nahe Gegner nehmen ständig Schaden"
+msgstr "Inimigos próximos sofrem dano constante"
+
+#: data/mastery_data.gd
+msgid "Der Aufwärtshaken betäubt, andere Treffer manchmal"
+msgstr "O gancho atordoa; outros golpes, às vezes"
+
+#: data/mastery_data.gd
+msgid "+15 % Lauftempo, wächst weiter"
+msgstr "+15% de velocidade, continua crescendo"
+
+#: data/mastery_data.gd
+msgid "Alle Treffer: mehr Rückstoß und Schaden, wächst weiter"
+msgstr "Todos os golpes: mais recuo e dano, continua crescendo"
+
+#: data/mastery_data.gd
+msgid "Evolution: Skills kosten keine Energie, +50 % Schaden"
+msgstr "Evolução: habilidades não custam energia, +50% de dano"
+
+#: data/mastery_data.gd
+msgid "Evolution: Hiebe schießen Wellen, der Dash schneidet, der Leerenschnitt glüht"
+msgstr "Evolução: os golpes lançam ondas, o dash corta, o Corte do Vazio arde"
+
+#: data/mastery_data.gd
+msgid "Schnittschaden mit Blutung, größer, mahlt schneller"
+msgstr "Dano cortante com sangramento, maior, tritura mais rápido"
+
+#: data/mastery_data.gd
+msgid "Feuerschaden, Getroffene brennen nach"
+msgstr "Dano de fogo, os atingidos continuam queimando"
+
+#: data/mastery_data.gd
+msgid "Springt auf alle geschobenen Gegner über, betäubt am Ende"
+msgstr "Salta para todos os inimigos empurrados, atordoa no fim"
+
+#: data/mastery_data.gd
+msgid "Schiebt auch Schwere voll mit, Getroffene werden langsam"
+msgstr "Empurra até os pesados e deixa lentos os atingidos"
+
+#: data/mastery_data.gd
+msgid "Schlagschaden, bricht Blocks, schiebt sogar Bosse"
+msgstr "Dano de impacto, quebra bloqueios, empurra até chefes"
+
+#: data/mastery_data.gd
+msgid "+25 % Schaden, sobald zwei Elemente darin sind"
+msgstr "+25% de dano com dois elementos dentro"
+
+#: data/mastery_data.gd
+msgid "Evolution: verlangsamt Gegner in der Nähe, heilt dich, +25 % Krit"
+msgstr "Evolução: deixa lentos os inimigos próximos, cura você, +25% de crítico"
+
+#: data/mastery_data.gd
+msgid "Mehr Leben, wächst weiter"
+msgstr "Mais HP, continua crescendo"
+
+#: data/mastery_data.gd
+msgid "Weniger Schaden, wächst weiter"
+msgstr "Menos dano recebido, continua crescendo"
+
+#: data/mastery_data.gd
+msgid "Evolution: Schild, der nachlädt, Schockwellen, ein Sprung mehr"
+msgstr "Evolução: escudo que se recarrega, ondas de choque, um salto a mais"
+
+#: data/mastery_data.gd
+msgid "Treffer heilen dich (höchstens 4 % HP pro Sekunde)"
+msgstr "Seus golpes curam você (no máximo 4% de HP por segundo)"
+
+#: data/mastery_data.gd
+msgid "Klone springen"
+msgstr "Clones que saltam"
+
+#: data/mastery_data.gd
+msgid "Klone können springen, auch in der Luft"
+msgstr "Os clones saltam, também no ar"
+
+#: data/mastery_data.gd
+msgid "Volle Kombo"
+msgstr "Combo completo"
+
+#: data/mastery_data.gd
+msgid "Klone schlagen die ganze Kombo"
+msgstr "Os clones usam o combo inteiro"
+
+#: data/mastery_data.gd
+msgid "Deine Treffer schlagen manchmal ein zweites Mal zu, immer öfter"
+msgstr "Seus golpes às vezes acertam duas vezes, cada vez mais"
+
+#: data/mastery_data.gd
+msgid "Klone weichen aus"
+msgstr "Clones que esquivam"
+
+#: data/mastery_data.gd
+msgid "Klone nutzen den Dash"
+msgstr "Os clones usam o dash"
+
+#: data/mastery_data.gd
+msgid "Du weichst Treffern manchmal von selbst aus, immer öfter"
+msgstr "Às vezes você esquiva sozinho, cada vez mais"
+
+#: data/mastery_data.gd
+msgid "Klone lernen Skills"
+msgstr "Clones com habilidades"
+
+#: data/mastery_data.gd
+msgid "Klone nutzen einen deiner Skills, bald noch mehr"
+msgstr "Os clones usam uma das suas habilidades, logo mais"
+
+#: data/mastery_data.gd
+msgid "ZWIELICHT"
+msgstr "CREPÚSCULO"
+
+#: data/mastery_data.gd
+msgid "Evolution: Die Klone verschmelzen mit dir und wiederholen jeden deiner Angriffe"
+msgstr "Evolução: os clones se fundem a você e repetem cada ataque"
+
+#: data/mastery_data.gd
+msgid "Drei Skills"
+msgstr "Três habilidades"
+
+#: data/mastery_data.gd
+msgid "Klone nutzen drei deiner Skills"
+msgstr "Os clones usam três das suas habilidades"
+
+#: data/mastery_data.gd
+msgid "Alle Skills"
+msgstr "Todas as habilidades"
+
+#: data/mastery_data.gd
+msgid "Klone nutzen alle deine Skills"
+msgstr "Os clones usam todas as suas habilidades"
+
+#: data/mastery_data.gd
+msgid "Klone fusionieren"
+msgstr "Clones que fundem"
+
+#: data/mastery_data.gd
+msgid "Klone nutzen Fusionskerne"
+msgstr "Os clones usam núcleos de fusão"
+
+#: data/mastery_data.gd
+msgid "Exakte Kopie"
+msgstr "Cópia exata"
+
+#: data/mastery_data.gd
+msgid "Klone haben deine volle Kraft und deine Evolution"
+msgstr "Os clones têm todo o seu poder e sua evolução"
+
+#: data/mastery_data.gd
+msgid "Aschenhaut"
+msgstr "Pele de cinzas"
+
+#: data/mastery_data.gd
+msgid "Weißglut"
+msgstr "Brasa branca"
+
+#: data/mastery_data.gd
+msgid "Zweite Stufe: +40 % Reichweite, die Risse glühen heller"
+msgstr "Segundo estágio: +40% de alcance, as fendas brilham mais"
+
+#: data/mastery_data.gd
+msgid "Funkenflug"
+msgstr "Chuva de faíscas"
+
+#: data/mastery_data.gd
+msgid "Schwertwellen teilen sich beim ersten Treffer"
+msgstr "As ondas de espada se dividem no primeiro acerto"
+
+#: data/mastery_data.gd
+msgid "Glutspur"
+msgstr "Rastro de brasas"
+
+#: data/mastery_data.gd
+msgid "Der Dash hinterlässt eine brennende Spur"
+msgstr "O dash deixa um rastro ardente"
+
+#: data/mastery_data.gd
+msgid "Lohe"
+msgstr "Labareda"
+
+#: data/mastery_data.gd
+msgid "Dritte Stufe: Jeder Hieb schießt drei Wellen"
+msgstr "Terceiro estágio: cada golpe lança três ondas"
+
+#: data/mastery_data.gd
+msgid "Glutherz"
+msgstr "Coração de brasas"
+
+#: data/mastery_data.gd
+msgid "Letzter Funke"
+msgstr "Última faísca"
+
+#: data/mastery_data.gd
+msgid "Ein tödlicher Treffer lässt dich einmal mit 1 HP stehen"
+msgstr "Um golpe mortal deixa você de pé uma vez com 1 HP"
+
+#: data/mastery_data.gd
+msgid "Aschenkrone"
+msgstr "Coroa de cinzas"
+
+#: data/mastery_data.gd
+msgid "Letzte Stufe: Die Klinge aus Glut wird doppelt so groß"
+msgstr "Estágio final: a lâmina de brasas fica duas vezes maior"
+
+#: data/mastery_data.gd
+msgid "Zweite Stufe: +100 % Schaden, schneller"
+msgstr "Segundo estágio: +100% de dano, mais rápido"
+
+#: data/mastery_data.gd
+msgid "Dritte Stufe: +180 % Schaden, läuft schneller ab"
+msgstr "Terceiro estágio: +180% de dano, acaba mais rápido"
+
+#: data/mastery_data.gd
+msgid "Letzte Stufe: +260 % Schaden"
+msgstr "Estágio final: +260% de dano"
+
+#: data/mastery_data.gd
+msgid "Rindenhaut"
+msgstr "Pele de casca"
+
+#: data/mastery_data.gd
+msgid "Blüte"
+msgstr "Floração"
+
+#: data/mastery_data.gd
+msgid "Zweite Stufe: Heilung doppelt so schnell"
+msgstr "Segundo estágio: cura duas vezes mais rápido"
+
+#: data/mastery_data.gd
+msgid "Dornen"
+msgstr "Espinhos"
+
+#: data/mastery_data.gd
+msgid "Wer dich trifft, nimmt selbst Schaden"
+msgstr "Quem atinge você também sofre dano"
+
+#: data/mastery_data.gd
+msgid "Samen"
+msgstr "Sementes"
+
+#: data/mastery_data.gd
+msgid "Besiegte Gegner lassen heilende Blüten zurück"
+msgstr "Inimigos derrotados deixam flores que curam"
+
+#: data/mastery_data.gd
+msgid "Hain"
+msgstr "Bosque"
+
+#: data/mastery_data.gd
+msgid "Dritte Stufe: Gegner werden in doppelt so großem Umkreis langsam"
+msgstr "Terceiro estágio: deixa lentos em um raio duas vezes maior"
+
+#: data/mastery_data.gd
+msgid "Fangwurzeln"
+msgstr "Raízes presas"
+
+#: data/mastery_data.gd
+msgid "Der Mahlstrom hält Getroffene am Boden fest"
+msgstr "O Turbilhão prende ao chão os atingidos"
+
+#: data/mastery_data.gd
+msgid "Neues Grün"
+msgstr "Verde novo"
+
+#: data/mastery_data.gd
+msgid "Unter 30 % HP heilst du doppelt"
+msgstr "Abaixo de 30% de HP você se cura em dobro"
+
+#: data/mastery_data.gd
+msgid "Weltenbaum"
+msgstr "Árvore do mundo"
+
+#: data/mastery_data.gd
+msgid "Letzte Stufe: Immer wieder brechen Wurzeln auf dem ganzen Schirm hervor"
+msgstr "Estágio final: raízes brotam repetidamente por toda a tela"
+
+#: data/mastery_data.gd
+msgid "Schattenhaut"
+msgstr "Pele de sombra"
+
+#: data/mastery_data.gd
+msgid "Dämmerung"
+msgstr "Anoitecer"
+
+#: data/mastery_data.gd
+msgid "Zweite Stufe: Die Schatten schlagen härter zu"
+msgstr "Segundo estágio: as sombras batem mais forte"
+
+#: data/mastery_data.gd
+msgid "Nachhall"
+msgstr "Eco"
+
+#: data/mastery_data.gd
+msgid "Schatten wiederholen auch Fusionskerne"
+msgstr "As sombras repetem também núcleos de fusão"
+
+#: data/mastery_data.gd
+msgid "Schattenraub"
+msgstr "Roubo sombrio"
+
+#: data/mastery_data.gd
+msgid "Treffer der Schatten heilen dich"
+msgstr "Os golpes das sombras curam você"
+
+#: data/mastery_data.gd
+msgid "Halbnacht"
+msgstr "Quase meia-noite"
+
+#: data/mastery_data.gd
+msgid "Dritte Stufe: Jeder Schatten wiederholt zweimal"
+msgstr "Terceiro estágio: cada sombra repete duas vezes"
+
+#: data/mastery_data.gd
+msgid "Schattentausch"
+msgstr "Troca de sombra"
+
+#: data/mastery_data.gd
+msgid "Zweimal Dash: Du tauschst den Platz mit deinem Schatten"
+msgstr "Dash duas vezes: você troca de lugar com sua sombra"
+
+#: data/mastery_data.gd
+msgid "Abschied"
+msgstr "Despedida"
+
+#: data/mastery_data.gd
+msgid "Am Ende stürzen sich alle Schatten auf die Gegner"
+msgstr "No fim todas as sombras avançam contra os inimigos"
+
+#: data/mastery_data.gd
+msgid "Mitternacht"
+msgstr "Meia-noite"
+
+#: data/mastery_data.gd
+msgid "Letzte Stufe: Die Schatten schlagen doppelt so hart zu"
+msgstr "Estágio final: as sombras batem duas vezes mais forte"
+
+#: data/mastery_data.gd
+msgid "Starke Strömung"
+msgstr "Corrente forte"
+
+#: data/mastery_data.gd
+msgid "Der Schild hält 50 % mehr aus"
+msgstr "O escudo aguenta 50% a mais"
+
+#: data/mastery_data.gd
+msgid "Brandung"
+msgstr "Arrebentação"
+
+#: data/mastery_data.gd
+msgid "Zweite Stufe: Schockwellen laufen weiter"
+msgstr "Segundo estágio: as ondas de choque vão mais longe"
+
+#: data/mastery_data.gd
+msgid "Gischt"
+msgstr "Espuma"
+
+#: data/mastery_data.gd
+msgid "Schockwellen machen Gegner langsam"
+msgstr "As ondas de choque deixam os inimigos lentos"
+
+#: data/mastery_data.gd
+msgid "Gegenstrom"
+msgstr "Contracorrente"
+
+#: data/mastery_data.gd
+msgid "Der Schild wirft Geschosse zurück"
+msgstr "O escudo devolve os projéteis"
+
+#: data/mastery_data.gd
+msgid "Sturmflut"
+msgstr "Maré de tempestade"
+
+#: data/mastery_data.gd
+msgid "Dritte Stufe: Jeder Treffer schlägt eine Welle"
+msgstr "Terceiro estágio: cada golpe levanta uma onda"
+
+#: data/mastery_data.gd
+msgid "Unterströmung"
+msgstr "Repuxo"
+
+#: data/mastery_data.gd
+msgid "Schockwellen ziehen Gegner heran"
+msgstr "As ondas de choque puxam os inimigos"
+
+#: data/mastery_data.gd
+msgid "Tiefseepanzer"
+msgstr "Armadura abissal"
+
+#: data/mastery_data.gd
+msgid "Der Schild lädt doppelt so schnell nach"
+msgstr "O escudo se recarrega duas vezes mais rápido"
+
+#: data/mastery_data.gd
+msgid "Ozean"
+msgstr "Oceano"
+
+#: data/mastery_data.gd
+msgid "Letzte Stufe: Immer wieder rollt eine Flutwelle über den ganzen Schirm"
+msgstr "Estágio final: uma onda gigante atravessa a tela repetidamente"
+
+#: data/mastery_data.gd
+msgid "Schwarzglut"
+msgstr "Brasa negra"
+
+#: data/mastery_data.gd
+msgid "Wurzelwacht"
+msgstr "Guardião raiz"
+
+#: data/mastery_data.gd
+msgid "Zwielicht"
+msgstr "Crepúsculo"
+
+#: data/mastery_data.gd
+msgid "Flutform"
+msgstr "Forma maré"
+
+#: data/mastery_data.gd
+msgid "Schaden +%d %% · Reichweite +%d %%"
+msgstr "Dano +%d%% · Alcance +%d%%"
+
+#: data/mastery_data.gd
+msgid "Schaden +%d %% · Tempo +%d %% · Krit +%d %% · Reichweite +%d %%"
+msgstr "Dano +%d%% · Velocidade +%d%% · Crítico +%d%% · Alcance +%d%%"
+
+#: data/mastery_data.gd
+msgid "%d Klon · %d %% Leben/Schaden"
+msgstr "%d clone · %d%% de HP/dano"
+
+#: data/mastery_data.gd
+msgid "%d Klone · %d %% Leben/Schaden"
+msgstr "%d clones · %d%% de HP/dano"
+
+#: data/mastery_data.gd
+msgid "Dauer %d s · Stufe %d von 4"
+msgstr "Dura %d s · Estágio %d de 4"
+
+#: data/mastery_data.gd
+msgid "Max. Energie +%d · Regeneration +%d %% · Verbrauch -%d %% · Cooldowns -%d %%"
+msgstr "Energia máx. +%d · Regeneração +%d%% · Consumo -%d%% · Recargas -%d%%"
 
 #: data/skill_data.gd
 msgid "Pfad des Schwertes"
@@ -2245,32 +2581,8 @@ msgid "Erde"
 msgstr "Terra"
 
 #: data/skill_data.gd
-msgid "Kritische Klinge"
-msgstr "Lâmina crítica"
-
-#: data/skill_data.gd
-msgid "+8 % Krit-Chance"
-msgstr "+8% de chance de crítico"
-
-#: data/skill_data.gd
-msgid "Lange Klinge"
-msgstr "Lâmina longa"
-
-#: data/skill_data.gd
-msgid "+15 % Schwertreichweite"
-msgstr "+15% de alcance da espada"
-
-#: data/skill_data.gd
 msgid "Klingendruck"
 msgstr "Pressão da lâmina"
-
-#: data/skill_data.gd
-msgid "Nahe Gegner nehmen 5 Schaden/Sek."
-msgstr "Inimigos próximos sofrem 5 de dano/s"
-
-#: data/skill_data.gd
-msgid "Riss in der Luft, durchschlägt Gegner. Mit ↑ / ↓ nach oben, unten, schräg. Wächst mit der Meisterung"
-msgstr "Fenda no ar que atravessa inimigos. Com ↑ / ↓ para cima, para baixo ou na diagonal. Cresce com sua maestria"
 
 #: data/skill_data.gd
 msgid "Rissschritt"
@@ -2285,76 +2597,24 @@ msgid "Wucht"
 msgstr "Ímpeto"
 
 #: data/skill_data.gd
-msgid "+30 % Rückstoß, +5 % Schaden"
-msgstr "+30% de recuo, +5% de dano"
-
-#: data/skill_data.gd
-msgid "Antippen = Lichtpfeil, Halten = aufladen, Loslassen = Strahl. Sofort wieder halten = Dauerstrahl, solange Energie da ist"
-msgstr "Tocar = flecha de luz, segurar = carregar, soltar = raio. Segure de novo na hora = raio contínuo enquanto houver energia"
-
-#: data/skill_data.gd
-msgid "Fokus"
-msgstr "Foco"
-
-#: data/skill_data.gd
-msgid "-12 % Cooldowns"
-msgstr "-12% de recargas"
-
-#: data/skill_data.gd
-msgid "+10 % Laufgeschwindigkeit"
-msgstr "+10% de velocidade de corrida"
-
-#: data/skill_data.gd
 msgid "Nebelschritt"
 msgstr "Passo da névoa"
-
-#: data/skill_data.gd
-msgid "+8 % Ausweichchance"
-msgstr "+8% de chance de esquiva"
 
 #: data/skill_data.gd
 msgid "Schattenhiebe"
 msgstr "Golpes de sombra"
 
 #: data/skill_data.gd
-msgid "+20 % Chance auf Extra-Treffer"
-msgstr "+20% de chance de um acerto extra"
-
-#: data/skill_data.gd
-msgid "Wirbelkugel schiebt Gegner vor sich her und mahlt den vordersten. Mit ↑ / ↓ nach oben, unten, schräg. Eigener Baum (Tab Mahlstrom)"
-msgstr "Esfera giratória que empurra os inimigos e tritura o primeiro. Com ↑ / ↓ para cima, para baixo ou na diagonal. Árvore própria (aba Turbilhão)"
-
-#: data/skill_data.gd
 msgid "Eiserner Körper"
 msgstr "Corpo de ferro"
-
-#: data/skill_data.gd
-msgid "+25 max. HP"
-msgstr "+25 de HP máx."
 
 #: data/skill_data.gd
 msgid "Steinhaut"
 msgstr "Pele de pedra"
 
 #: data/skill_data.gd
-msgid "+8 % Schadensreduktion"
-msgstr "+8% de redução de dano"
-
-#: data/skill_data.gd
 msgid "Lebenshunger"
 msgstr "Fome de vida"
-
-#: data/skill_data.gd
-msgid "1 % Lebensraub (höchstens 4 % HP pro Sekunde), +40 Essenz-Magnet"
-msgstr "1% de roubo de vida (no máximo 4% de HP por segundo), +40 de ímã de essência"
-
-#: data/skill_data.gd
-msgid "Betäubungsschlag"
-msgstr "Golpe atordoante"
-
-#: data/skill_data.gd
-msgid "+10 % Chance auf Stun"
-msgstr "+10% de chance de atordoar"
 
 #: data/skill_data.gd
 msgid "Eisenwille"
@@ -2365,116 +2625,36 @@ msgid "3. Kombo-Treffer: doppelter Schaden, bricht Panzer"
 msgstr "3º golpe do combo: dano em dobro, quebra armadura"
 
 #: data/skill_data.gd
-msgid "Druckwelle ohne Schaden: schaltet Gegner weit unter deinem Level sofort aus, betäubt Gegner in deinem Bereich, weit stärkere spüren nichts. Wirft Geschosse zurück. Eigene Meisterung: Radius, Betäubung und Willensstärke wachsen endlos"
-msgstr "Onda sem dano: elimina na hora inimigos muito abaixo do seu nível, atordoa os da sua faixa; os muito mais fortes não sentem nada. Rebate projéteis. Maestria própria: raio, atordoamento e vontade crescem sem fim"
-
-#: data/skill_data.gd
 msgid "SCHWARZGLUT"
 msgstr "BRASA NEGRA"
-
-#: data/skill_data.gd
-msgid "U: Jeder Hieb schießt eine Schwertwelle, Dash schneidet ohne Cooldown, +Reichweite, Leerenschnitt glüht, wird stärker und größer"
-msgstr "U: cada golpe lança uma onda, o dash corta sem recarga, +alcance, o Corte do Vazio arde, fica mais forte e maior"
 
 #: data/skill_data.gd
 msgid "SONNENFORM"
 msgstr "FORMA SOLAR"
 
 #: data/skill_data.gd
-msgid "U: Skills kosten keine Energie, +50 % Schaden. Eigene Meisterung: länger verwandelt, Zenit, Korona und mehr. U halten = Stufe wählen, im Modus U = nächste Stufe, U halten = abschalten"
-msgstr "U: habilidades não custam energia, +50% de dano. Maestria própria: dura mais, Zênite, Coroa e mais. Segure U = escolher estágio; transformado, U = próximo estágio, segure U = encerrar"
-
-#: data/skill_data.gd
 msgid "WURZELWACHT"
 msgstr "GUARDIÃO RAIZ"
-
-#: data/skill_data.gd
-msgid "U: Naturenergie verlangsamt Gegner in der Nähe, heilt dich, +25 % Krit"
-msgstr "U: a energia natural deixa lentos os inimigos próximos, cura você, +25% de crítico"
 
 #: data/skill_data.gd
 msgid "FLUTFORM"
 msgstr "FORMA MARÉ"
 
 #: data/skill_data.gd
-msgid "U: 60 HP-Schild (lädt nach), Kombo-Finisher erzeugen Schockwellen, Dreifachsprung"
-msgstr "U: escudo de 60 HP (recarrega), finalizações de combo criam ondas de choque, salto triplo"
-
-#: data/skill_data.gd
 msgid "Lichtklinge"
 msgstr "Lâmina de luz"
-
-#: data/skill_data.gd
-msgid "Licht fließt in die Klinge: Schwert +50 % Reichweite"
-msgstr "A luz flui para a lâmina: espada +50% de alcance"
 
 #: data/skill_data.gd
 msgid "Rissbruch"
 msgstr "Ruptura da fenda"
 
 #: data/skill_data.gd
-msgid "Dash endet mit einer Explosion"
-msgstr "O dash termina com uma explosão"
-
-#: data/skill_data.gd
 msgid "Springflut"
 msgstr "Ressaca"
 
 #: data/skill_data.gd
-msgid "Dauer-Aura: stößt Gegner weg, regeneriert HP"
-msgstr "Aura permanente: empurra inimigos, regenera HP"
-
-#: data/skill_data.gd
-msgid "Dichter Strom"
-msgstr "Corrente densa"
-
-#: data/skill_data.gd
-msgid "+15 % Mahlstrom-Schaden"
-msgstr "+15% de dano do Turbilhão"
-
-#: data/skill_data.gd
-msgid "Wirbeltempo"
-msgstr "Velocidade de giro"
-
-#: data/skill_data.gd
-msgid "Mahlstrom mahlt 12 % schneller"
-msgstr "O Turbilhão tritura 12% mais rápido"
-
-#: data/skill_data.gd
-msgid "Wind im Mahlstrom: Schnittschaden mit Blutung, größer, mahlt schneller"
-msgstr "Vento no Turbilhão: dano cortante com sangramento, maior, tritura mais rápido"
-
-#: data/skill_data.gd
-msgid "Feuer im Mahlstrom: Feuerschaden, Getroffene brennen nach"
-msgstr "Fogo no Turbilhão: dano de fogo, os atingidos continuam queimando"
-
-#: data/skill_data.gd
-msgid "Blitz im Mahlstrom: Blitzschaden springt auf alle mitgeschobenen Gegner über, am Ende Betäubung"
-msgstr "Raio no Turbilhão: o dano salta para todos os inimigos empurrados, no final atordoa"
-
-#: data/skill_data.gd
-msgid "Wasser im Mahlstrom: Wasserschaden, schiebt auch Schwere voll mit, weiter, Getroffene werden langsam"
-msgstr "Água no Turbilhão: dano de água, empurra por completo até os pesados, vai mais longe, deixa lento"
-
-#: data/skill_data.gd
-msgid "Erde im Mahlstrom: Schlagschaden, bricht Blocks, schiebt sogar Bosse"
-msgstr "Terra no Turbilhão: dano de impacto, quebra bloqueios, empurra até chefes"
-
-#: data/skill_data.gd
-msgid "Spiralfinale"
-msgstr "Final em espiral"
-
-#: data/skill_data.gd
-msgid "Explosion am Ende: +30 % Schaden und Radius"
-msgstr "Explosão no final: +30% de dano e raio"
-
-#: data/skill_data.gd
 msgid "Elementfusion"
 msgstr "Fusão elemental"
-
-#: data/skill_data.gd
-msgid "Die Elemente verstärken sich: +25 % Mahlstrom-Schaden, sobald mindestens zwei im Mahlstrom sind"
-msgstr "Os elementos se reforçam: +25% de dano do Turbilhão assim que houver pelo menos dois nele"
 
 #: data/skill_data.gd
 msgid "Schwertkampf"
@@ -3905,38 +4085,6 @@ msgid "„Der Tee steht immer noch im Schrank. Bedient euch.“"
 msgstr "“O chá ainda está no armário. Sirvam-se.”"
 
 #: data/tutorial_data.gd
-msgid "Du hast Skillpunkte!"
-msgstr "Você tem pontos de habilidade!"
-
-#: data/tutorial_data.gd
-msgid "Jedes Level bringt neue. Öffne den Skillbaum und gib sie aus."
-msgstr "Cada nível traz mais. Abra a árvore de habilidades e gaste-os."
-
-#: data/tutorial_data.gd
-msgid "Lerne deinen ersten Skill"
-msgstr "Aprenda sua primeira habilidade"
-
-#: data/tutorial_data.gd
-msgid "Leuchtende Felder kannst du lernen. Unten steht, was sie tun."
-msgstr "Você pode aprender os campos que brilham. Abaixo está o que fazem."
-
-#: data/tutorial_data.gd
-msgid "Gelernt!"
-msgstr "Aprendida!"
-
-#: data/tutorial_data.gd
-msgid "Skills werden auch durch Benutzen besser. Schau in den Reiter „Meisterung“."
-msgstr "As habilidades também melhoram com o uso. Veja a aba “Maestria”."
-
-#: data/tutorial_data.gd
-msgid "So wächst dein Baum"
-msgstr "Assim cresce sua árvore"
-
-#: data/tutorial_data.gd
-msgid "Punkte und Meisterungen öffnen neue Felder. Schließ den Baum und kämpf weiter."
-msgstr "Pontos e maestrias abrem novos campos. Feche a árvore e continue lutando."
-
-#: data/tutorial_data.gd
 msgid "Laufen"
 msgstr "Correr"
 
@@ -3999,6 +4147,30 @@ msgstr "É só isso!"
 #: data/tutorial_data.gd
 msgid "Alle Tasten stehen im Pausenmenü unter „Steuerung“."
 msgstr "Todos os botões estão no menu de pausa, em “Controles”."
+
+#: data/tutorial_data.gd
+msgid "Du hast einen Skill gelernt!"
+msgstr "Você aprendeu uma habilidade!"
+
+#: data/tutorial_data.gd
+msgid "Öffne den Skilltree, dort siehst du, was noch in dir steckt."
+msgstr "Abra a árvore: ela mostra o que mais há em você."
+
+#: data/tutorial_data.gd
+msgid "Alles wächst durch Benutzen"
+msgstr "Tudo cresce com o uso"
+
+#: data/tutorial_data.gd
+msgid "Jeder Strang steigt mit seiner Meisterung nach oben. Schau dich um."
+msgstr "Cada ramo sobe com sua maestria. Dê uma olhada."
+
+#: data/tutorial_data.gd
+msgid "Das nächste Symbol lockt"
+msgstr "O próximo símbolo chama"
+
+#: data/tutorial_data.gd
+msgid "Es zeigt, was du bald kannst. Schließ den Skilltree und kämpf weiter."
+msgstr "Ele sugere o que vem. Feche a árvore e continue lutando."
 
 #: scripts/core/game_input.gd
 msgid "Leertaste"
@@ -4169,24 +4341,12 @@ msgid "%s  Meisterung %d"
 msgstr "%s  Maestria %d"
 
 #: scripts/main.gd
-msgid "NEUER SKILL"
-msgstr "NOVA HABILIDADE"
-
-#: scripts/main.gd
-msgid "%s ist jetzt im Skillbaum"
-msgstr "%s agora está na árvore de habilidades"
-
-#: scripts/main.gd
 msgid "neue Taste rechts"
 msgstr "novo botão à direita"
 
 #: scripts/main.gd
 msgid "Taste %s"
 msgstr "Tecla %s"
-
-#: scripts/main.gd
-msgid "%s Stufe %d: freigeschaltet, %s"
-msgstr "%s nível %d: liberado, %s"
 
 #: scripts/main.gd
 msgid "Neue Tasten links: ↑ / ↓"
@@ -4257,7 +4417,7 @@ msgid "Neuer Run"
 msgstr "Nova partida"
 
 #: scripts/main.gd
-msgid "Stage %d erreicht  ·  Level %d und Skillbaum bleiben  ·  Start: %s"
+msgid "Stage %d erreicht  ·  Level %d und Skilltree bleiben  ·  Start: %s"
 msgstr "Fase %d alcançada  ·  Nível %d e árvore são mantidos  ·  Início: %s"
 
 #: scripts/main.gd
@@ -4277,20 +4437,8 @@ msgid "ZURÜCK!"
 msgstr "DE VOLTA!"
 
 #: scripts/main.gd
-msgid "Skillbaum: Taste %s"
-msgstr "Árvore de habilidades: %s"
-
-#: scripts/main.gd
 msgid "LEVEL %d"
 msgstr "NÍVEL %d"
-
-#: scripts/main.gd
-msgid "Meisterschaft +%d  ·  mehr Schaden und HP"
-msgstr "Prestígio +%d  ·  mais dano e HP"
-
-#: scripts/main.gd
-msgid "+%d Skillpunkte  ·  %s"
-msgstr "+%d pontos de habilidade  ·  %s"
 
 #: scripts/main.gd
 msgid "LEVEL UP!"
@@ -4376,6 +4524,10 @@ msgstr "Requer %s %d"
 msgid "Noch nicht gelernt"
 msgstr "Ainda não aprendida"
 
+#: scripts/player/skills.gd
+msgid "Die Klone sind schon in dir"
+msgstr "Os clones já estão em você"
+
 #: scripts/player/skills_base.gd
 msgid "Reine Energie!"
 msgstr "Energia pura!"
@@ -4433,18 +4585,6 @@ msgid "%s (Meisterung %d)"
 msgstr "%s (Maestria %d)"
 
 #: scripts/ui/hud.gd
-msgid "+%d Skillpunkte"
-msgstr "+%d pontos de habilidade"
-
-#: scripts/ui/hud.gd
-msgid "+%d Skillpunkt"
-msgstr "+%d ponto de habilidade"
-
-#: scripts/ui/hud.gd
-msgid "Meisterschaft %d"
-msgstr "Prestígio %d"
-
-#: scripts/ui/hud.gd
 msgid "STAGE %d  ·  %s"
 msgstr "FASE %d  ·  %s"
 
@@ -4457,7 +4597,7 @@ msgid "Ein mächtiger Gegner nähert sich"
 msgstr "Um inimigo poderoso se aproxima"
 
 #: scripts/ui/hud.gd
-msgid "Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skillbaum  %s: Pause, alle Tasten unter Steuerung"
+msgid "Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skilltree  %s: Pause, alle Tasten unter Steuerung"
 msgstr "Stick: Correr  %s: Pular  %s: Dash  %s: Combo  %s: Evolução  %s: Árvore  %s: Pausa, todos os botões em Controles"
 
 #: scripts/ui/hud.gd
@@ -4584,7 +4724,7 @@ msgid "Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U"
 msgstr "Esquerda: correr  ·  Direita: ATQ, PULO, DASH, habilidades, U"
 
 #: scripts/ui/menu_layer.gd
-msgid "BAUM oben rechts = Skillbaum  ·  II = Pause"
+msgid "BAUM oben rechts = Skilltree  ·  II = Pause"
 msgstr "ÁRVORE no alto à direita = habilidades  ·  II = pausa"
 
 #: scripts/ui/menu_layer.gd
@@ -4592,7 +4732,7 @@ msgid "Laufen Stick  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
 msgstr "Correr Stick  ·  Pular %s  ·  Dash %s  ·  Combo %s"
 
 #: scripts/ui/menu_layer.gd
-msgid "Evolution %s  ·  Skillbaum %s  ·  Pause %s  ·  alle Tasten: Pause, dann Steuerung"
+msgid "Evolution %s  ·  Skilltree %s  ·  Pause %s  ·  alle Tasten: Pause, dann Steuerung"
 msgstr "Evolução %s  ·  Árvore %s  ·  Pausa %s  ·  todos os botões: Pausa e depois Controles"
 
 #: scripts/ui/menu_layer.gd
@@ -4604,15 +4744,7 @@ msgid "PAUSE"
 msgstr "PAUSA"
 
 #: scripts/ui/menu_layer.gd
-msgid "%d Punkte"
-msgstr "%d pontos"
-
-#: scripts/ui/menu_layer.gd
-msgid "Noch nichts gelernt"
-msgstr "Nada aprendido ainda"
-
-#: scripts/ui/menu_layer.gd
-msgid "Skillbaum"
+msgid "Skilltree"
 msgstr "Habilidades"
 
 #: scripts/ui/menu_layer.gd
@@ -4844,10 +4976,6 @@ msgid "Evolution"
 msgstr "Evolução"
 
 #: scripts/ui/menu_layer.gd
-msgid "Punkte ausgeben"
-msgstr "Gastar pontos"
-
-#: scripts/ui/menu_layer.gd
 msgid "Pause"
 msgstr "Pausa"
 
@@ -4932,236 +5060,124 @@ msgid "Das ist dein eigener Raum."
 msgstr "Essa é a sua própria sala."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Baum"
-msgstr "Árvore"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Meisterung"
-msgstr "Maestria"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Fusion"
-msgstr "Fusão"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Punkte: %d  ·  Lv %d"
-msgstr "Pontos: %d  ·  Nv %d"
+msgid "Noch frei"
+msgstr "Livre"
 
 #: scripts/ui/skill_tree_screen.gd
 msgid " (Höchstlevel der Demo)"
 msgstr " (nível máx. da demo)"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "  ·  Meisterschaft %d"
-msgstr "  ·  Prestígio %d"
+msgid "Skills"
+msgstr "Habilidades"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "  ·  %s / %s: Reiter"
-msgstr "  ·  %s / %s: abas"
+msgid "Evolutionen"
+msgstr "Evoluções"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "+%d verborgen"
-msgstr "+%d ocultas"
+msgid "Überblick"
+msgstr "Visão geral"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid " aktiv"
-msgstr " ativa"
+msgid "ab %d"
+msgstr "desde %d"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Mod"
-msgstr "Mod"
+msgid "%d von %d Symbolen"
+msgstr "%d de %d símbolos"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "im Mahlstrom"
-msgstr "no Turbilhão"
+msgid "Noch %d Skills zu lernen"
+msgstr "Faltam %d habilidades para aprender"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Element"
-msgstr "Elemento"
+msgid "Noch 1 Skill zu lernen"
+msgstr "Falta 1 habilidade para aprender"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "2 Bäume"
-msgstr "2 árvores"
+msgid "Im Mahlstrom: an"
+msgstr "No Turbilhão: sim"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "ab %d Pkt."
-msgstr "de %d pts."
+msgid "Im Mahlstrom: aus"
+msgstr "No Turbilhão: não"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Taste %s: %s"
-msgstr "Tecla %s: %s"
+msgid "Noch verborgen"
+msgstr "Ainda oculto"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "  ·  pro Rang"
-msgstr "  ·  por grau"
+msgid "Wächst mit jedem Sprung."
+msgstr "Cresce com cada salto."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Maximal"
-msgstr "No máximo"
+msgid "Mehr gibt es in der Vollversion"
+msgstr "Há mais na versão completa"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Braucht %d Punkte in %s und %d in %s"
-msgstr "Requer %d pontos em %s e %d em %s"
+msgid "Wähle weitere Skills dazu, um sie zu fusionieren."
+msgstr "Escolha mais habilidades para fundi-las."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Braucht %d Punkte im Baum %s (jetzt %d)"
-msgstr "Requer %d pontos na árvore %s (agora %d)"
+msgid "Wähle weitere Evolutionen dazu, um sie zu fusionieren."
+msgstr "Escolha mais evoluções para fundi-las."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Braucht Meisterung: "
-msgstr "Requer maestria: "
+msgid "Ihr eigener Strang beginnt weiter oben."
+msgstr "O ramo dela começa mais acima."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Keine Skillpunkte: Gegner besiegen und leveln"
-msgstr "Sem pontos de habilidade: derrote inimigos e suba de nível"
+msgid "Stufe %d von 3"
+msgstr "Nível %d de 3"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Lernen (1 Punkt)"
-msgstr "Aprender (1 ponto)"
+msgid "%s ab Meisterung %d, du bist auf %d."
+msgstr "%s a partir da maestria %d, você tem %d."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Gemeistert"
-msgstr "Dominada"
+msgid "Wirkt von selbst."
+msgstr "Funciona sozinho."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Auf U aktiv"
-msgstr "Ativa em U"
+msgid "Beide lassen sich zu einem Fusionskern verbinden."
+msgstr "As duas podem ser unidas em um núcleo de fusão."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Für U wählen"
-msgstr "Escolher para U"
+msgid "Verborgene Fusion"
+msgstr "Fusão oculta"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Herausnehmen"
-msgstr "Retirar"
+msgid "Verborgene Verbindung"
+msgstr "Ligação oculta"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "In den Mahlstrom"
-msgstr "Pôr no Turbilhão"
+msgid "Öffnet sich mit %s auf %d und %s auf %d."
+msgstr "Abre com %s em %d e %s em %d."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "%s-Baum  ·  %d Punkte  ·  Elemente im Mahlstrom: %s"
-msgstr "Árvore %s  ·  %d pontos  ·  Elementos no Turbilhão: %s"
+msgid "Du bist auf %d und %d."
+msgstr "Você tem %d e %d."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "keins"
-msgstr "nenhum"
+msgid "Kreuzungen offen: %d von %d"
+msgstr "Cruzamentos abertos: %d de %d"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "+%d %% Schaden  ·  %s"
-msgstr "+%d%% de dano  ·  %s"
+msgid "Alle laufen gleichzeitig."
+msgstr "Todas ativas ao mesmo tempo."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Meisterung wächst durch Benutzen. Bis Stufe 100 gibt es immer wieder Neues, danach geht es endlos weiter. Auswählen zeigt alles Freigeschaltete."
-msgstr "A maestria cresce com o uso. Até o nível 100 sempre há algo novo; depois segue sem fim. Selecione uma para ver o que foi liberado."
+msgid "Für diese Fusion müssen alle offen sein."
+msgstr "Todos precisam estar abertos para esta fusão."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "  (aktiver Stil)"
-msgstr "  (estilo ativo)"
+msgid "Auf deinen Tasten"
+msgstr "Nos seus botões"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Stufe %d"
-msgstr "Nível %d"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Höchste Stufe der Demo. In der Vollversion geht es weiter"
-msgstr "Nível máximo da demo. Continua na versão completa"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Nächstes: Stufe %d, %s"
-msgstr "Próximo: nível %d, %s"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Alles freigeschaltet, wird endlos stärker"
-msgstr "Tudo liberado, continua crescendo sem fim"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "%s  ·  Stufe %d"
-msgstr "%s  ·  Nível %d"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Fusionskern  (Tasten %s / %s)"
-msgstr "Núcleo de fusão  (teclas %s / %s)"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Wähle 2 bis 5 Skills: ein neuer Angriff, jeder Teil bringt einen Effekt. Mehr Teile = teurer, aber stärker."
-msgstr "Escolha de 2 a 5 habilidades: um novo ataque, cada parte traz um efeito. Mais partes = mais caro, porém mais forte."
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "%d Teile:  Schaden %d (x%.1f)  ·  %d Energie  ·  Preis %d Punkte"
-msgstr "%d partes:  dano %d (x%.1f)  ·  %d de energia  ·  preço %d pontos"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Lerne mindestens zwei aktive Skills."
-msgstr "Aprenda pelo menos duas habilidades ativas."
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Mindestens zwei Skills wählen"
-msgstr "Escolha pelo menos duas habilidades"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "%s verschmelzen  (%d Punkte)"
-msgstr "Fundir %s  (%d pontos)"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Diese Fusion hast du schon"
-msgstr "Você já tem esta fusão"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Beide Plätze belegt: erst eine auflösen"
-msgstr "Os dois espaços estão ocupados: desfaça uma antes"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Braucht %d Punkte (du hast %d)"
-msgstr "Requer %d pontos (você tem %d)"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Auflösen (+%d)"
-msgstr "Desfazer (+%d)"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "[%s]  frei"
-msgstr "[%s]  livre"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Nächster Bonus mit %d Teilen: %s"
-msgstr "Próximo bônus com %d partes: %s"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "U-Fusion"
-msgstr "Fusão U"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Zwei oder mehr Evolutionen gleichzeitig, mit allen Effekten. Preis: %d Punkte je weitere Evolution."
-msgstr "Duas ou mais evoluções ao mesmo tempo, com todos os efeitos. Preço: %d pontos por evolução adicional."
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Lerne mindestens zwei Evolutionen (Stufe 4)."
-msgstr "Aprenda pelo menos duas evoluções (grau 4)."
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Mindestens zwei Evolutionen wählen"
-msgstr "Escolha pelo menos duas evoluções"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "%s verschmelzen (%d P.)"
-msgstr "Fundir %s (%d pts.)"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Diese U-Fusion hast du schon"
-msgstr "Você já tem esta fusão U"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Auf U liegt:"
-msgstr "Em U:"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "noch keine Evolution"
-msgstr "nenhuma evolução ainda"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "SONNE"
-msgstr "SOL"
+msgid "Hierher legen"
+msgstr "Colocar aqui"
 
 #: scripts/ui/touch_controls.gd
 msgid "%d Klone"
@@ -5170,6 +5186,10 @@ msgstr "%d clones"
 #: scripts/ui/touch_controls.gd
 msgid "Faust"
 msgstr "Punho"
+
+#: scripts/ui/touch_controls.gd
+msgid "NEU"
+msgstr "NOVO"
 
 #: scripts/world/rift_wind.gd
 msgid "RISSWIND"
@@ -5348,8 +5368,24 @@ msgid "Zur Story"
 msgstr "Voltar à história"
 
 #: scripts/main.gd
-msgid "Die Tagesstage bleibt bis Mitternacht  ·  Level und Skillbaum bleiben"
+msgid "Die Tagesstage bleibt bis Mitternacht  ·  Level und Skilltree bleiben"
 msgstr "A fase diária fica até a meia-noite  ·  Você mantém nível e habilidades"
+
+#: scripts/main.gd
+msgid "Neue Evolution, wähle sie im Skilltree"
+msgstr "Nova evolução, escolha-a na árvore"
+
+#: scripts/main.gd
+msgid "Neue Fusion, lege sie im Skilltree auf eine Taste"
+msgstr "Nova fusão, coloque-a em um botão na árvore"
+
+#: scripts/main.gd
+msgid "Neuer Skill, %s"
+msgstr "Nova habilidade, %s"
+
+#: scripts/main.gd
+msgid "Mehr Schaden und Leben"
+msgstr "Mais dano e HP"
 
 #: scripts/ui/challenge_screen.gd
 msgid "HERAUSFORDERUNGEN"
@@ -5415,6 +5451,10 @@ msgstr "Só para um jogador, não no cooperativo"
 msgid "TAGESSTAGE  ·  %s"
 msgstr "FASE DIÁRIA  ·  %s"
 
+#: scripts/ui/hud.gd
+msgid "Neu im Skilltree"
+msgstr "Novo na árvore"
+
 #: scripts/ui/menu_layer.gd
 msgid "Herausforderungen"
 msgstr "Desafios"
@@ -5448,7 +5488,7 @@ msgid "NEUEN RUN STARTEN?"
 msgstr "COMEÇAR NOVA PARTIDA?"
 
 #: scripts/ui/menu_layer.gd
-msgid "Stage %d endet hier, los geht es wieder ab Stage %d. Level und Skillbaum bleiben."
+msgid "Stage %d endet hier, los geht es wieder ab Stage %d. Level und Skilltree bleiben."
 msgstr "A Fase %d termina aqui e você recomeça da Fase %d. Nível e habilidades ficam."
 
 #: scripts/ui/menu_layer.gd
@@ -5732,10 +5772,6 @@ msgid "Alle Pfade gegangen"
 msgstr "Todos os caminhos"
 
 #: data/achievement_data.gd
-msgid "Lerne den ganzen Skillbaum"
-msgstr "Aprenda toda a árvore de habilidades"
-
-#: data/achievement_data.gd
 msgid "Riss in der Luft"
 msgstr "Um rasgo no ar"
 
@@ -5907,6 +5943,14 @@ msgstr "Página %d / %d"
 msgid "Noch geheim"
 msgstr "Ainda é segredo"
 
+#: scripts/ui/menu_layer.gd
+msgid "Lv %d"
+msgstr "Nv. %d"
+
+#: scripts/ui/menu_layer.gd
+msgid "Sehen, was als Nächstes kommt"
+msgstr "Veja o que vem a seguir"
+
 #: data/achievement_data.gd
 msgid "Nichts vergessen"
 msgstr "Nada esquecido"
@@ -5914,6 +5958,18 @@ msgstr "Nada esquecido"
 #: data/achievement_data.gd
 msgid "Finde alle Erinnerungssplitter"
 msgstr "Encontre todos os fragmentos"
+
+#: data/achievement_data.gd
+msgid "Öffne jede Kreuzung im Skilltree"
+msgstr "Abra todos os cruzamentos da árvore"
+
+#: data/achievement_data.gd
+msgid "Zwischen Tag und Nacht"
+msgstr "Entre o dia e a noite"
+
+#: data/achievement_data.gd
+msgid "Lerne das Zwielicht"
+msgstr "Aprenda o Crepúsculo"
 
 #: scripts/core/updater.gd
 msgid "Update verfügbar: herunterladen"
@@ -5930,3 +5986,291 @@ msgstr "Nova versão: reiniciar agora"
 #: scripts/core/updater.gd
 msgid "Update wird geladen: %d %%"
 msgstr "Baixando atualização: %d%%"
+
+#: data/weave_data.gd
+msgid "Riss in der Luft, durchschlägt Gegner. Mit ↑ / ↓ auch nach oben und unten."
+msgstr "Uma fenda no ar que atravessa inimigos. Com ↑ / ↓ também para cima e para baixo."
+
+#: data/weave_data.gd
+msgid "Antippen für Lichtpfeile, halten und loslassen für den Strahl. Sofort wieder halten: Dauerstrahl."
+msgstr "Toque para flechas de luz, segure e solte para o raio. Segure de novo: raio contínuo."
+
+#: data/weave_data.gd
+msgid "Wirbelkugel, schiebt Gegner vor sich her und mahlt den vordersten."
+msgstr "Esfera giratória que empurra inimigos e tritura o primeiro."
+
+#: data/weave_data.gd
+msgid "Ruft Klone, die mitkämpfen. Mit der Meisterung werden es mehr."
+msgstr "Chama clones que lutam com você. Com a maestria serão mais."
+
+#: data/weave_data.gd
+msgid "Druckwelle ohne Schaden: schaltet Schwächere aus, betäubt Gleichstarke."
+msgstr "Onda sem dano: elimina os mais fracos, atordoa os iguais."
+
+#: data/weave_data.gd
+msgid "Hiebe schießen Wellen, der Dash schneidet. Wächst, solange du verwandelt bist."
+msgstr "Os golpes lançam ondas, o dash corta. Cresce enquanto você está transformado."
+
+#: data/weave_data.gd
+msgid "Skills kosten keine Energie, mehr Schaden. Wächst, solange du verwandelt bist."
+msgstr "Habilidades sem custo de energia, mais dano. Cresce enquanto você está transformado."
+
+#: data/weave_data.gd
+msgid "Verlangsamt Gegner und heilt dich. Wächst, solange du verwandelt bist."
+msgstr "Deixa os inimigos lentos e cura você. Cresce enquanto você está transformado."
+
+#: data/weave_data.gd
+msgid "Klone verschmelzen mit dir und wiederholen jeden Angriff. Wächst, solange du verwandelt bist."
+msgstr "Os clones se fundem a você e repetem cada ataque. Cresce enquanto você está transformado."
+
+#: data/weave_data.gd
+msgid "Schild und Schockwellen. Wächst, solange du verwandelt bist."
+msgstr "Escudo e ondas de choque. Cresce enquanto você está transformado."
+
+#: data/weave_data.gd
+msgid "Wächst mit jedem Sprung. Du springst immer höher."
+msgstr "Cresce com cada salto. Você salta cada vez mais alto."
+
+#: data/weave_data.gd
+msgid "Wächst mit verbrauchter Energie."
+msgstr "Cresce com a energia que você gasta."
+
+#: data/weave_data.gd
+msgid "Wächst mit jedem Fausttreffer."
+msgstr "Cresce com cada golpe de punho."
+
+#: data/weave_data.gd
+msgid "Wächst mit jedem Schwerttreffer."
+msgstr "Cresce com cada golpe de espada."
+
+#: data/weave_data.gd
+msgid "Licht fließt in die Klinge: Schwert +50 % Reichweite."
+msgstr "A luz flui para a lâmina: espada +50% de alcance."
+
+#: data/weave_data.gd
+msgid "Strudelwacht"
+msgstr "Guarda do redemoinho"
+
+#: data/weave_data.gd
+msgid "Jeder Klon wirft eine kleine Wirbelkugel mit."
+msgstr "Cada clone lança também uma pequena esfera giratória."
+
+#: data/weave_data.gd
+msgid "Willensfaust"
+msgstr "Punho da vontade"
+
+#: data/weave_data.gd
+msgid "Der Aufwärtshaken löst eine kleine Druckwelle aus."
+msgstr "O gancho libera uma pequena onda."
+
+#: data/weave_data.gd
+msgid "Schattenschnitt"
+msgstr "Corte de sombra"
+
+#: data/weave_data.gd
+msgid "Klone wiederholen deinen Leerenschnitt."
+msgstr "Os clones repetem o seu Corte do Vazio."
+
+#: data/weave_data.gd
+msgid "Bannstrudel"
+msgstr "Redemoinho paralisante"
+
+#: data/weave_data.gd
+msgid "Der Mahlstrom betäubt, was er loslässt."
+msgstr "O Turbilhão atordoa o que solta."
+
+#: data/weave_data.gd
+msgid "Sonnenspeicher"
+msgstr "Reserva solar"
+
+#: data/weave_data.gd
+msgid "Treffer mit der Sonnenlanze geben Energie zurück."
+msgstr "Os acertos da Lança solar devolvem energia."
+
+#: data/weave_data.gd
+msgid "Spiegelsonne"
+msgstr "Sol espelho"
+
+#: data/weave_data.gd
+msgid "Klone lenken deinen Strahl auf weitere Gegner."
+msgstr "Os clones desviam o seu raio para outros inimigos."
+
+#: data/weave_data.gd
+msgid "Richterhieb"
+msgstr "Golpe do juiz"
+
+#: data/weave_data.gd
+msgid "Nach der Druckwelle trifft der nächste Schnitt doppelt."
+msgstr "Depois da onda, o próximo corte acerta em dobro."
+
+#: data/weave_data.gd
+msgid "Wirbelfaust"
+msgstr "Punho redemoinho"
+
+#: data/weave_data.gd
+msgid "Der letzte Schlag der Kombo stößt eine kleine Wirbelkugel ab."
+msgstr "O último golpe do combo lança uma pequena esfera giratória."
+
+#: data/weave_data.gd
+msgid "Aufwind"
+msgstr "Corrente ascendente"
+
+#: data/weave_data.gd
+msgid "Springen und Dashen lädt Energie auf."
+msgstr "Saltar e usar o dash recarrega energia."
+
+#: data/weave_data.gd
+msgid "Dauer-Aura: stößt Gegner weg, regeneriert HP."
+msgstr "Aura permanente: afasta os inimigos, regenera HP."
+
+#: data/weave_data.gd
+msgid "Der Dash endet mit einer Explosion."
+msgstr "O dash termina com uma explosão."
+
+#: data/weave_data.gd
+msgid "Schattensprung"
+msgstr "Salto de sombra"
+
+#: data/weave_data.gd
+msgid "Beim Dash bleibt ein Schatten stehen, der einmal zuschlägt."
+msgstr "Ao usar o dash fica uma sombra que golpeia uma vez."
+
+#: data/weave_data.gd
+msgid "Fließender Wechsel"
+msgstr "Troca fluida"
+
+#: data/weave_data.gd
+msgid "Wechsel zwischen Schwert und Faust mitten in der Kombo, der nächste Treffer zählt doppelt."
+msgstr "Troque entre espada e punho no meio do combo: o próximo golpe vale em dobro."
+
+#: data/weave_data.gd
+msgid "Geisterwacht"
+msgstr "Guarda fantasma"
+
+#: data/weave_data.gd
+msgid "Auch Klone lösen eine kleine Druckwelle aus."
+msgstr "Os clones também liberam uma pequena onda."
+
+#: data/weave_data.gd
+msgid "Sonnensturm"
+msgstr "Tempestade solar"
+
+#: data/weave_data.gd
+msgid "Der Strahl reißt einen Wirbel mit, der Gegner hineinzieht."
+msgstr "O raio arrasta um redemoinho que puxa os inimigos."
+
+#: data/weave_data.gd
+msgid "Rissklinge"
+msgstr "Lâmina da fenda"
+
+#: data/weave_data.gd
+msgid "Jeder fünfte Schwerthieb schickt einen kleinen Leerenschnitt los."
+msgstr "Cada quinto golpe de espada lança um pequeno Corte do Vazio."
+
+#: data/weave_data.gd
+msgid "Nachtflut"
+msgstr "Maré noturna"
+
+#: data/weave_data.gd
+msgid "Sommerwald"
+msgstr "Floresta de verão"
+
+#: data/weave_data.gd
+msgid "Glutklinge"
+msgstr "Lâmina de brasas"
+
+#: data/weave_data.gd
+msgid "Verwandelt brennen Schwerttreffer nach."
+msgstr "Transformado, os golpes de espada continuam queimando."
+
+#: data/weave_data.gd
+msgid "Gezeitensonne"
+msgstr "Sol das marés"
+
+#: data/weave_data.gd
+msgid "Aschenwald"
+msgstr "Floresta de cinzas"
+
+#: data/weave_data.gd
+msgid "Zwielichtsprung"
+msgstr "Salto crepuscular"
+
+#: data/weave_data.gd
+msgid "Jeder Luftsprung lässt einen Schatten auf Gegner los."
+msgstr "Cada salto no ar lança uma sombra contra os inimigos."
+
+#: data/weave_data.gd
+msgid "Kampfmeister"
+msgstr "Mestre do combate"
+
+#: data/weave_data.gd
+msgid "Beide Stile teilen sich ihre Kombo-Abschlüsse."
+msgstr "Os dois estilos compartilham seus golpes finais."
+
+#: data/weave_data.gd
+msgid "Dämmerlicht"
+msgstr "Penumbra"
+
+#: data/weave_data.gd
+msgid "Lavaflut"
+msgstr "Maré de lava"
+
+#: data/weave_data.gd
+msgid "Wurzelfaust"
+msgstr "Punho raiz"
+
+#: data/weave_data.gd
+msgid "Faustschläge halten Gegner mit Wurzeln fest."
+msgstr "Os golpes de punho prendem os inimigos com raízes."
+
+#: data/weave_data.gd
+msgid "Schwerelos"
+msgstr "Sem peso"
+
+#: data/weave_data.gd
+msgid "In der Luft kosten Skills weniger Energie."
+msgstr "No ar, as habilidades custam menos energia."
+
+#: data/weave_data.gd
+msgid "Glutschatten"
+msgstr "Sombra de brasas"
+
+#: data/weave_data.gd
+msgid "Tiefenwurzel"
+msgstr "Raiz profunda"
+
+#: data/weave_data.gd
+msgid "Ewiger Tag"
+msgstr "Dia eterno"
+
+#: data/weave_data.gd
+msgid "Volle Energie verlängert die Sonnenform."
+msgstr "Energia cheia prolonga a Forma solar."
+
+#: data/weave_data.gd
+msgid "Weltenbrand"
+msgstr "Fogo do mundo"
+
+#: data/weave_data.gd
+msgid "Schattenhain"
+msgstr "Bosque sombrio"
+
+#: data/weave_data.gd
+msgid "Brandungsfaust"
+msgstr "Punho da arrebentação"
+
+#: data/weave_data.gd
+msgid "Faustschläge laden den Schild der Flutform auf."
+msgstr "Os golpes de punho recarregam o escudo da Forma maré."
+
+#: data/weave_data.gd
+msgid "%s und %s laufen gleichzeitig."
+msgstr "%s e %s ativas ao mesmo tempo."
+
+#: scripts/player/skills_forms.gd
+msgid "Letzter Funke!"
+msgstr "Última faísca!"
+
+#: scripts/player/skills_links.gd
+msgid "Doppelt!"
+msgstr "Em dobro!"

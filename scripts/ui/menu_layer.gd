@@ -583,15 +583,15 @@ func _draw_title(vp: Vector2) -> void:
 
 	var lines := [
 		Lang.t("Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s") % ["move_left", "move_right", "jump", "dash", "attack"].map(SkillData.key_label),
-		Lang.t("Skills %s %s %s %s %s  ·  Evolution %s  ·  Skillbaum %s  ·  Pause Esc") % ["skill_1", "skill_2", "skill_3", "skill_4", "skill_5", "ultimate", "skill_tree"].map(SkillData.key_label),
+		Lang.t("Skills %s %s %s %s %s  ·  Evolution %s  ·  Skilltree %s  ·  Pause Esc") % ["skill_1", "skill_2", "skill_3", "skill_4", "skill_5", "ultimate", "skill_tree"].map(SkillData.key_label),
 	] if not touch else [
 		"Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U",
-		"BAUM oben rechts = Skillbaum  ·  II = Pause",
+		"BAUM oben rechts = Skilltree  ·  II = Pause",
 	]
 	if Gamepad.active:
 		lines = [
 			Lang.t("Laufen Stick  ·  Springen %s  ·  Dash %s  ·  Kombo %s") % ["jump", "dash", "attack"].map(SkillData.key_label),
-			Lang.t("Evolution %s  ·  Skillbaum %s  ·  Pause %s  ·  alle Tasten: Pause, dann Steuerung") % ["ultimate", "skill_tree", "pause"].map(SkillData.key_label),
+			Lang.t("Evolution %s  ·  Skilltree %s  ·  Pause %s  ·  alle Tasten: Pause, dann Steuerung") % ["ultimate", "skill_tree", "pause"].map(SkillData.key_label),
 		]
 	for k in lines.size():
 		_text(Vector2(vp.x * 0.5, vp.y * 0.81 + k * 26), lines[k], 18, Color(0.85, 0.85, 0.95, 0.85), 4)
@@ -649,7 +649,7 @@ func _draw_confirm_run(vp: Vector2) -> void:
 	var daily := Challenges.daily_running()
 	var y := vp.y * 0.36
 	_text(Vector2(vp.x * 0.5, y), "TAGESSTAGE NEU STARTEN?" if daily else "NEUEN RUN STARTEN?", 44, Color(1, 0.85, 0.4), 10)
-	_text(Vector2(vp.x * 0.5, y + 44.0), "Sie beginnt wieder ganz von vorne." if daily else Lang.t("Stage %d endet hier, los geht es wieder ab Stage %d. Level und Skillbaum bleiben.") % [GameState.stage, GameState.checkpoint()], 20, Color.WHITE, 4)
+	_text(Vector2(vp.x * 0.5, y + 44.0), "Sie beginnt wieder ganz von vorne." if daily else Lang.t("Stage %d endet hier, los geht es wieder ab Stage %d. Level und Skilltree bleiben.") % [GameState.stage, GameState.checkpoint()], 20, Color.WHITE, 4)
 	var keys := not GameInput.touch_ui() and not Gamepad.active
 	var bw := 260.0
 	_button("confirm_no", Rect2(vp.x * 0.5 - bw - 8.0, y + 84.0, bw, 54), Lang.t("Weiterspielen") + ("  (%s)" % "Esc" if keys else ""), Color(0.4, 1.0, 0.6))
@@ -663,28 +663,25 @@ func _draw_pause(vp: Vector2) -> void:
 	var where := Lang.t("Tagesstage") if daily else Lang.t("Stage %d") % GameState.stage
 	_text(Vector2(vp.x * 0.5, 88), _difficulty_prefix() + where + Lang.t("  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d") % [GameState.level, GameState.runs, GameState.best_stage], 20, Color.WHITE, 4)
 
-	# Build overview: path levels
+	# How far the four paths are trained
 	var x := vp.x * 0.5 - 300.0
 	var y := 106.0
 	var i := 0
 	for p: String in SkillData.PATHS:
 		var info: Dictionary = SkillData.PATHS[p]
-		var lvl := GameState.path_level(p)
 		var bx := x + i * 150.0
 		_canvas.draw_rect(Rect2(bx, y, 140, 56), Color(info.color, 0.2))
 		_canvas.draw_rect(Rect2(bx, y, 140, 6), info.color)
 		_text(Vector2(bx + 70, y + 28), info.short, 18, Color.WHITE, 3)
-		_text(Vector2(bx + 70, y + 50), Lang.t("%d Punkte") % lvl, 16, info.color.lightened(0.3), 3)
+		_text(Vector2(bx + 70, y + 50), Lang.t("Lv %d") % GameState.path_level(p), 16, info.color.lightened(0.3), 3)
 		i += 1
 
 	var names: Array[String] = []
-	for id: String in GameState.build:
-		var u := SkillData.find(id)
-		if not u.is_empty():
-			var n := int(GameState.build[id])
-			# No-break spaces: lines only break between skills.
-			names.append((Lang.t(u.name) + ("" if n == 1 else " x%d" % n)).replace(" ", "\u00a0"))
-	var listing := ", ".join(names) if not names.is_empty() else Lang.t("Noch nichts gelernt")
+	for id: String in GameState.disciplines():
+		var lvl := GameState.prof_level(id)
+		# No-break spaces: lines only break between masteries.
+		names.append(("%s %d" % [MasteryData.discipline_name(id, lvl), lvl]).replace(" ", "\u00a0"))
+	var listing := ", ".join(names)
 	# The whole list has to fit above the buttons: smaller text if needed.
 	var font := ThemeDB.fallback_font
 	var list_w := minf(vp.x - 60.0, 900.0)
@@ -703,9 +700,8 @@ func _draw_pause(vp: Vector2) -> void:
 	var with_coop := not Demo.on() and not daily   # neither has co-op
 	var bn := 5.0 if with_coop else 4.0
 	var bx0 := vp.x * 0.5 - (bw * bn + gap * (bn - 1.0)) * 0.5
-	var tree_label := Lang.t("Skillbaum") + (" (%d)" % GameState.skill_points if GameState.skill_points > 0 else "")
 	_button("resume", Rect2(bx0, by, bw, 54), "Weiter", Color(0.4, 1.0, 0.6))
-	_button("tree", Rect2(bx0 + (bw + gap), by, bw, 54), tree_label, Color(1.0, 0.85, 0.35))
+	_button("tree", Rect2(bx0 + (bw + gap), by, bw, 54), "Skilltree", Color(1.0, 0.85, 0.35))
 	_button("restart", Rect2(bx0 + (bw + gap) * 2.0, by, bw, 54), "Zur Story" if daily else "Neuer Run", Color(1.0, 0.45, 0.4))
 	_button("sound", Rect2(bx0 + (bw + gap) * 3.0, by, bw, 54), "Ton: aus" if Sfx.muted else "Ton: an", Color(0.6, 0.8, 1.0))
 	if with_coop:
@@ -770,9 +766,10 @@ func _control_rows(tab: String) -> Array:
 	for b: Array in SkillData.SKILL_BUTTONS:
 		if GameState.has_skill(b[1]):
 			add.call([b[0]], GameInput.touch_name(b[0]), SkillData.SKILLS[b[1]].name, descs[b[1]])
-	for i in mini(GameState.skill_fusions.size(), SkillData.FUSION_BUTTONS.size()):
+	for i in SkillData.FUSION_BUTTONS.size():
 		var action: String = SkillData.FUSION_BUTTONS[i]
-		add.call([action], GameInput.touch_name(action), SkillData.fusion_name(GameState.skill_fusions[i]), "Fusionskern")
+		if not GameState.skill_fusion(i).is_empty():
+			add.call([action], GameInput.touch_name(action), SkillData.fusion_name(GameState.skill_fusion(i)), "Fusionskern")
 	if TouchControls.can_aim_skill():
 		add.call(["fly_up", "fly_down"], "↑  ↓", "Zielen",
 			"Zum Skill halten, Daumen seitlich = schräg" if touch else "Zum Skill halten, auch schräg" if pad else Lang.t("Zum Skill halten, mit %s / %s schräg") % ["move_left", "move_right"].map(func(a: String) -> String: return GameInput.key_name(GameInput.keys[a][0])))
@@ -786,7 +783,7 @@ func _control_rows(tab: String) -> Array:
 				ud = "Halten = Stufe wählen, im Modus: abschalten"
 		add.call(["ultimate"], "U", "Evolution", ud)
 
-	add.call(["skill_tree"], "BAUM", "Skillbaum", "Punkte ausgeben")
+	add.call(["skill_tree"], "BAUM", "Skilltree", "Sehen, was als Nächstes kommt")
 	add.call(["pause"], "II", "Pause", "Menü öffnen")
 	if not touch and not pad:   # controller: both are in the pause menu
 		add.call(["mute"], "", "Ton", "An und aus")

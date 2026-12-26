@@ -74,7 +74,7 @@ func _draw() -> void:
 	if ssj > 0 or powering:
 		_draw_sun_aura(ssj, ssj_lvl, powering)
 	elif aura.a > 0.0:
-		var strength := 0.25 if mode != "" else clampf((puppet_path_lvl if puppet else GameState.path_level(path)) * 0.04, 0.0, 0.18)
+		var strength := 0.25 if mode != "" else clampf((puppet_path_lvl if puppet else GameState.path_level(path)) * 0.01, 0.0, 0.18)
 		for i in 3:
 			var r := 46.0 + i * 12.0 + sin(_anim * 9.0 + i * 1.7) * 5.0
 			draw_circle(Vector2(0, -44), r, Color(aura, strength / (i + 1)))
@@ -85,6 +85,8 @@ func _draw() -> void:
 				var x := sin(_anim * 2.0 + i * 2.3) * (30.0 - h * 0.12)
 				var k := 1.0 - h / 110.0
 				_diamond(Vector2(x, -h), 2.0 + 3.0 * k, Color(aura.lightened(0.25), 0.7 * k))
+	if "dusk" in modes:
+		_draw_shadows(puppet_shadows if puppet else skills.shadow_count(), f)
 	if ssj > 0:
 		_draw_sun_halo(ssj, f)
 		_draw_sun_motes(ssj, ssj_lvl)
@@ -130,6 +132,11 @@ func _draw() -> void:
 	if "bankai" in modes:
 		coat = Color(0.33, 0.31, 0.33) if state != State.HURT else coat
 		scarf = Color(1.0, 0.45, 0.12)
+	if "dusk" in modes:
+		scarf = Color(0.56, 0.55, 0.95)
+		if modes.size() == 1:
+			coat = Color(0.17, 0.15, 0.32) if state != State.HURT else coat
+			trim = Color(0.75, 0.74, 1.0)
 	if is_fist() and modes.is_empty():
 		# Brawler look: open vest, red sash
 		coat = coat.lerp(Color(0.35, 0.2, 0.12), 0.6) if state != State.HURT else coat
@@ -166,6 +173,9 @@ func _draw() -> void:
 			draw_polyline(pts, glow, 2.0)
 	if "gear" in modes:
 		_draw_water_armor(lean)
+	if "dusk" in modes:
+		# Zwielicht: the half that faces away is night.
+		draw_colored_polygon(PackedVector2Array([Vector2(-13 * f + lean, -64), Vector2(lean, -64), Vector2(3 * f, -45), Vector2(-2 * f, -26), Vector2(-16 * f, -26)]), Color(0.05, 0.04, 0.12, 0.85))
 	# Scarf flowing behind
 	var flow := -f * (14.0 + absf(velocity.x) * 0.03)
 	draw_colored_polygon(PackedVector2Array([
@@ -185,6 +195,11 @@ func _draw() -> void:
 	draw_colored_polygon(PackedVector2Array([head + Vector2(-10 * f, -10), head + Vector2(-12 * f, -2),
 		head + Vector2(-25 * f, 5 + sway)]), hair)
 	draw_line(head + Vector2(-11 * f, -10), head + Vector2(-13 * f, -3), trim, 3.0)   # hair tie
+	if "dusk" in modes:
+		var night := PackedVector2Array([head + Vector2(0, -11)])
+		for i in 9:
+			night.append(head + Vector2(-f * sin(i * PI / 8.0) * 11.0, -cos(i * PI / 8.0) * 11.0))
+		draw_colored_polygon(night, Color(0.05, 0.04, 0.12, 0.8))
 	if "sage" in modes:
 		_draw_antlers(head, f)
 	draw_circle(head + Vector2(5 * f, -1), 2.0, Color(0.1, 0.1, 0.15) if not "bankai" in modes else Color(1.0, 0.5, 0.1))
@@ -299,6 +314,23 @@ func _draw_root_circle() -> void:
 		var at := Vector2(cos(a) * 36.0, -46.0 + sin(a * 1.3) * 30.0)
 		var d := Vector2.from_angle(a * 2.0) * 6.0
 		draw_colored_polygon(PackedVector2Array([at - d, at + d.orthogonal() * 0.45, at + d, at - d.orthogonal() * 0.45]), Color(0.55, 0.85, 0.35, 0.9))
+
+
+## Zwielicht: the shadows of the clones behind the player. They move along,
+## a moment late, and swing when the player swings.
+func _draw_shadows(n: int, f: float) -> void:
+	var ang := _sword_angle()
+	for i in n:
+		var side := -1.0 if i % 2 == 0 else 0.55
+		var at := Vector2(side * f * (20.0 + 13.0 * (i / 2)) + sin(_anim * 2.0 + i * 1.7) * 3.0 - velocity.x * 0.012 * (i + 1), -2.0 * i)
+		var a := 0.6 - 0.05 * i
+		var c := Color(0.13, 0.1, 0.28, a)
+		draw_colored_polygon(PackedVector2Array([at + Vector2(-11, -62), at + Vector2(11, -62), at + Vector2(14, -10), at + Vector2(3, 0), at + Vector2(-14, -8)]), c)
+		draw_circle(at + Vector2(0, -74), 10.0, c)
+		draw_circle(at + Vector2(4 * f, -75), 1.8, Color(0.75, 0.73, 1.0, a + 0.2))
+		var dir := Vector2(cos(ang) * f, sin(ang))
+		var hand := at + Vector2(8 * f, -50)
+		draw_line(hand, hand + dir * (46.0 if is_fist() else 58.0), Color(0.6, 0.58, 1.0, a * (0.9 if state == State.ATTACK else 0.4)), 3.0)
 
 
 ## Flutform: two rings of water turning around the legs.
@@ -425,7 +457,7 @@ func _draw_fists(f: float, lean: float, modes: Array) -> void:
 	draw_line(Vector2(-14 * f + lean, -70), Vector2(10 * f + lean, -30), Color(0.25, 0.2, 0.2), 5.0)
 	var skin := Color(1.0, 0.82, 0.66)
 	var fist_col := skin
-	if (GameState.has_flag("armament") and not puppet) or "gear" in modes:
+	if (GameState.has_perk("fist", "armament") and not puppet) or "gear" in modes:
 		fist_col = Color(0.5, 0.55, 0.62)   # iron glove
 	var size := 7.0 * (1.6 if "gear" in modes else 1.0)
 	var shoulder := Vector2(6 * f + lean, -56)

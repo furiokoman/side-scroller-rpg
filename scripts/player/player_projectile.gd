@@ -7,6 +7,8 @@ extends Node2D
 ##   bankai_wave : row of ember shards launched by sword swings in Schwarzglut
 ##   sword_wave  : pale wave of the Schwertkampf mastery
 ##   air_ball    : compressed air of the Faustkampf mastery
+##   shadow      : shadow of a clone rushing at an enemy (Zwielicht)
+##   tide_wave   : huge wave of the Flutform's last stage
 
 var player            # owner, provides deal_damage()
 var style := "shot"
@@ -26,6 +28,10 @@ var returns := false
 var deflects := false
 var breaks_guard := false
 var homing := false
+## Homing also turns around for enemies behind it.
+var seeks_all_around := false
+## Funkenflug: breaks into two smaller waves at the first hit.
+var splits := false
 
 var _t := 0.0
 var _hit: Array[Node] = []
@@ -67,16 +73,17 @@ func _physics_process(delta: float) -> void:
 ## Homing light bolts bend toward the nearest enemy ahead of them.
 func _steer(delta: float) -> void:
 	var best := Vector2.ZERO
-	var best_d := 420.0
+	var best_d := 700.0 if seeks_all_around else 420.0
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if not e.has_method("hurtbox_rect") or e.ai == e.AI.DEAD:
 			continue
 		var to: Vector2 = e.hurtbox_rect().get_center() - global_position
-		if to.length() < best_d and to.dot(velocity) > 0.0:
+		if to.length() < best_d and (seeks_all_around or to.dot(velocity) > 0.0):
 			best_d = to.length()
 			best = to
 	if best != Vector2.ZERO:
-		velocity = velocity.rotated(clampf(velocity.angle_to(best), -7.0 * delta, 7.0 * delta))
+		var turn := (14.0 if seeks_all_around else 7.0) * delta
+		velocity = velocity.rotated(clampf(velocity.angle_to(best), -turn, turn))
 
 
 func _rect() -> Rect2:
@@ -85,6 +92,10 @@ func _rect() -> Rect2:
 			return Rect2(global_position - Vector2(30, 60), Vector2(60, 120))
 		"air_ball":
 			return Rect2(global_position - Vector2(26, 26), Vector2(52, 52))
+		"shadow":
+			return Rect2(global_position - Vector2(22, 36), Vector2(44, 72))
+		"tide_wave":
+			return Rect2(global_position - Vector2(50, 130), Vector2(100, 200))
 		"bankai_wave", "sword_wave":
 			return Rect2(global_position - Vector2(24, 45), Vector2(48, 90))
 	return Rect2(global_position - Vector2(12, 10), Vector2(24, 20))
@@ -106,6 +117,13 @@ func _check_hits() -> void:
 			if breaks_guard and "guard_broken" in e:
 				e.guard_broken = maxf(e.guard_broken, 1.5)
 			player.deal_damage(e, damage, kb, "skill", false, _damage_kind())
+			if style == "ki":
+				player.skills.on_lance_hit(2.0)
+			if splits:
+				splits = false
+				for a: float in [0.4, -0.4]:
+					var part: Node2D = player.skills._projectile(style, global_position, velocity.rotated(a), damage * 0.5, true, 0.3)
+					part._hit.append(e)
 			if not pierce:
 				_finish()
 				return
@@ -148,6 +166,10 @@ func _color() -> Color:
 			return Color(1.0, 0.85, 0.6)
 		"ki":
 			return Color(1.0, 0.85, 0.3)
+		"shadow":
+			return Color(0.56, 0.52, 0.95)
+		"tide_wave":
+			return Color(0.3, 0.75, 1.0)
 	return Color(0.6, 0.85, 1.0)
 
 
@@ -172,6 +194,27 @@ func _draw() -> void:
 				draw_colored_polygon(pts, Color(0.16, 0.1, 0.1, 0.95 * fade))
 				pts.append(pts[0])
 				draw_polyline(pts, Color(c, fade), 2.5)
+		"shadow":
+			# A dark figure leaning into the rush
+			for i in 3:
+				var o := Vector2(-d * i * 16.0, 0)
+				var a := (0.85 - i * 0.28) * fade
+				draw_colored_polygon(PackedVector2Array([o + Vector2(d * 14, -20), o + Vector2(d * 2, -22), o + Vector2(-d * 18, 24), o + Vector2(-d * 4, 26)]), Color(0.12, 0.1, 0.24, a))
+				draw_circle(o + Vector2(d * 13, -30), 10.0, Color(0.12, 0.1, 0.24, a))
+			draw_line(Vector2(d * 6, -8), Vector2(d * 46, -14), Color(c, fade), 4.0)
+		"tide_wave":
+			# A wall of water with a curling crest
+			var pts := PackedVector2Array()
+			for i in 9:
+				var k := i / 8.0
+				pts.append(Vector2(d * (-90.0 + 130.0 * k), 70.0 - 190.0 * pow(k, 1.6) + sin(_t * 12.0 + i) * 4.0 * k))
+			for at: Vector2 in [Vector2(58, -112), Vector2(68, -92), Vector2(52, -99), Vector2(40, -80)]:
+				pts.append(Vector2(d * at.x, at.y))
+			pts.append(Vector2(d * 46, 70))
+			draw_colored_polygon(pts, Color(c, 0.5 * fade))
+			draw_polyline(pts.slice(0, 12), Color(0.9, 0.98, 1.0, 0.95 * fade), 5.0)
+			for i in 6:
+				draw_circle(Vector2(d * (30.0 + 9.0 * sin(i * 2.7 + _t * 9.0)), -110.0 + i * 30.0), 5.0, Color(1, 1, 1, 0.7 * fade))
 		"sword_wave":
 			# A gust: three thin lines bent like a drawn bow.
 			for i in 3:
@@ -251,6 +294,10 @@ func _damage_kind() -> String:
 		return "cut"
 	if style == "ki":
 		return "energy"
+	if style == "shadow":
+		return "cut"
+	if style == "tide_wave":
+		return "water"
 	if style == "air_ball":
 		return "blunt"
 	return ""

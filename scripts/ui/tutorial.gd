@@ -25,7 +25,6 @@ var _moved := 0.0
 var _jumps := 0
 var _hits := 0
 var _style := ""
-var _ranks := 0           # learned before the hints started
 
 
 func _ready() -> void:
@@ -61,14 +60,6 @@ func _reset_counts() -> void:
 	_jumps = 0
 	_hits = 0
 	_style = GameState.style
-	_ranks = _learned_ranks()
-
-
-func _learned_ranks() -> int:
-	var n := 0
-	for id: String in GameState.build:
-		n += GameState.rank(id)
-	return n
 
 
 func _process(delta: float) -> void:
@@ -77,7 +68,7 @@ func _process(delta: float) -> void:
 	visible = place != ""
 	if not visible:
 		return
-	# Above the skill tree (25) while it is open, else above the touch buttons.
+	# Above the Skilltree (25) while it is open, else above the touch buttons.
 	layer = 26 if place == "tree" else 11
 	_canvas.queue_redraw()
 	_watch(delta, place)
@@ -107,6 +98,8 @@ func _place() -> String:
 ## Counts what the player does, also for hints that come later: whoever
 ## already jumps and dashes isn't told how.
 func _watch(delta: float, place: String) -> void:
+	if place == "tree":
+		_mark("learn")
 	if place == "tree" or get_tree().paused:
 		return
 	if Input.is_action_pressed("move_left") or Input.is_action_pressed("move_right"):
@@ -143,7 +136,7 @@ func _fits(s: Dictionary, place: String) -> bool:
 		return false
 	match s.id:
 		"learn":
-			return GameState.skill_points > 0
+			return not GameState.learned_actives().is_empty()
 		"mastery":
 			return GameState.tutorial.has("learn")
 		"close":
@@ -169,13 +162,11 @@ func _is_done(s: Dictionary) -> bool:
 			return _hits >= ATTACK_HITS
 		"style":
 			return GameState.style != _style
-		"learn":
-			return _learned_ranks() > _ranks
 		"mastery":
-			return main.tree.current_tab() == "prof"
+			return main.tree.looked_around
 		"skill":
 			return main.player.skills.ready_ratio(_first_skill()[1]) < 1.0
-	return false   # "close": _on_tree_closed, "evolution": mode_started
+	return false   # "learn": _watch, "close": _on_tree_closed, "evolution": mode_started
 
 
 func _complete() -> void:
@@ -218,9 +209,8 @@ func _on_draw() -> void:
 		return   # small screen: under the banner the card would cover the fight
 	var y: float = main.hud.info_bottom() + 10.0
 	if place == "tree":
-		# Over the upper rows of the tree, which are still empty for a new
-		# player; on the mastery tab below its few entries.
-		y = 62.0 if main.tree.current_tab() != "prof" else vp.y - 90.0
+		y = 56.0
+		vp.x = main.tree.board_width()   # not over the panel
 	var title: String = tr(_step.title)
 	if _step.id == "skill":
 		title = title % tr(SkillData.SKILLS[_first_skill()[1]].name)
@@ -233,10 +223,8 @@ func _on_draw() -> void:
 func _caps(s: Dictionary) -> Array:
 	var touch := GameInput.touch_ui()
 	match s.get("command", ""):
-		"learn":
-			return [] if touch else [Gamepad.command_label("ok")] if Gamepad.active else ["←", "→", "Enter"]
-		"mastery":
-			return [] if touch else [Gamepad.command_label("next") if Gamepad.active else "2"]
+		"look":
+			return [] if touch else ["Stick"] if Gamepad.active else ["←", "↑", "→"]
 		"close":
 			return ["X"] if touch else [Gamepad.command_label("back") if Gamepad.active else "Tab"]
 	if s.id == "move" and Gamepad.active:
@@ -250,8 +238,7 @@ func _caps(s: Dictionary) -> Array:
 func _highlight(place: String) -> void:
 	var glow := Color(COLOR, 0.55 + 0.45 * sin(_t * 6.0))
 	if place == "tree":
-		var id: String = {"learn": "learn", "mastery": "tab_prof", "close": "close"}.get(_step.id, "")
-		var r: Rect2 = main.tree.button_rect(id)
+		var r: Rect2 = main.tree.button_rect(_step.id)
 		if r.has_area():
 			_canvas.draw_rect(r.grow(4.0), glow, false, 3.0)
 		return

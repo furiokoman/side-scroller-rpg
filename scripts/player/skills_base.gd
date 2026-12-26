@@ -5,7 +5,9 @@ extends Node
 ##
 ## The skill runner is built in layers, each file adding to the one before:
 ##     skills_base.gd         this file
-##     skills_evolution.gd    U: evolution modes, Sonnenform, passives
+##     skills_forms.gd        what each evolution does beyond its stats
+##     skills_links.gd        crossings of the Skilltree, other passives
+##     skills_evolution.gd    U: starting, holding and ending evolutions
 ##     skills_kamehameha.gd   charging and the sustained beam
 ##     skills.gd              reads the buttons; Leerenschnitt, Mahlstrom,
 ##                            Wille der Wacht, clones, fusion cores
@@ -21,6 +23,8 @@ const RingFx := preload("res://scripts/fx/ring_fx.gd")
 const BeamFx := preload("res://scripts/fx/beam_fx.gd")
 const FusionOrb := preload("res://scripts/player/fusion_orb.gd")
 const RasenganBall := preload("res://scripts/player/rasengan_ball.gd")
+const GroundPatch := preload("res://scripts/fx/ground_patch.gd")
+const Afterimage := preload("res://scripts/fx/afterimage.gd")
 
 var player  # the Player (untyped: we use its script API)
 
@@ -81,7 +85,6 @@ var _scream: AudioStreamPlayer   # running transformation scream
 ## U button: held since (s), and whether this press is still "open".
 var _u_held := 0.0
 var _u_open := false
-var _ssj_xp := 0.0
 var _ssj_aura_tick := 0.0
 
 
@@ -94,8 +97,7 @@ func mode_bonus(key: String) -> float:
 	var v := 0.0
 	for m: String in modes:
 		v += float(SkillData.MODES[m].stats.get(key, 0.0))
-	v += ssj_bonus(key)
-	return v
+	return v + ssj_bonus(key) + _stage_bonus(key)
 
 
 ## Stat bonus of the current Sonnenform stage (0 when not transformed).
@@ -132,6 +134,8 @@ func _pay_amount(cost: float, reduced := false) -> bool:
 		return true   # infinite ki
 	if not reduced:
 		cost *= GameState.energy_cost_mult()
+	if not player.is_on_floor() and GameState.linked("weightless"):
+		cost *= 0.7
 	if GameState.has_perk("energy_mastery", "free_cast") and randf() < 0.2:
 		GameFeel.text_popup(player.global_position + Vector2(0, -110), "Reine Energie!", Color(0.6, 1.0, 0.9))
 		_note_use()
@@ -191,6 +195,7 @@ func _send_fx(d: Dictionary) -> void:
 ## of the fire it leaves on them.
 func _beam_hits(origin: Vector2, f: float, angle: float, length: float, height: float, dmg: float, push: float, burn := 0.0) -> void:
 	var d := aim_dir(f, angle)
+	var hits := 0
 	for e in alive_enemies():
 		# Distance of the enemy's hurtbox from the beam's center line.
 		var hb: Rect2 = e.hurtbox_rect()
@@ -202,8 +207,11 @@ func _beam_hits(origin: Vector2, f: float, angle: float, length: float, height: 
 		if along >= -reach and along <= length + reach and side <= height * 0.5 + across:
 			var kb := d * push + Vector2(0, -push * 0.375 * cos(angle))
 			player.deal_damage(e, dmg, kb, "skill", false, "energy")
+			hits += 1
 			if burn > 0.0 and e.has_method("apply_burn"):
 				e.apply_burn(burn, 2.5)
+	if hits > 0:
+		on_lance_hit(minf(hits, 3) * 0.6)
 
 
 ## Instant beam (fusion cores): one hit, then fades.
@@ -280,9 +288,56 @@ func alive_enemies() -> Array:
 	return out
 
 
+## Something that stays on the ground (ground_patch.gd).
+func _patch(style: String, pos: Vector2, width: float, seconds: float) -> Node2D:
+	var g := GroundPatch.new()
+	g.style = style
+	g.position = pos
+	g.width = width
+	g.lifetime = seconds
+	g.player = player
+	g.set_meta("shooter", player.get_instance_id())
+	GameFeel.fx_root.add_child(g)
+	_send_fx({"k": "patch", "s": style, "x": roundf(pos.x), "y": roundf(pos.y), "w": roundf(width), "l": seconds})
+	return g
+
+
+## Holds an enemy on its spot. Bosses only get slower.
+func root(e: Node, seconds: float) -> void:
+	if e.type_key == "boss":
+		e.slowed = maxf(e.slowed, seconds)
+	else:
+		e.rooted = maxf(e.rooted, seconds)
+
+
+## Living clones of this player.
+func squad() -> Array:
+	return player.clones.filter(func(c: Variant) -> bool: return is_instance_valid(c) and not c.is_queued_for_deletion() and c.is_alive())
+
+
+func nearest_enemy(from: Vector2, reach: float) -> Node:
+	var best: Node = null
+	for e in alive_enemies():
+		var d: float = e.hurtbox_rect().get_center().distance_to(from)
+		if d < reach:
+			reach = d
+			best = e
+	return best
+
+
 # ---------------------------------------------------------------------------
-# Filled in by skills.gd
+# Filled in by the layers above
 # ---------------------------------------------------------------------------
+
+## Stats the current stages of the evolutions add (skills_forms.gd).
+func _stage_bonus(_key: String) -> float:
+	return 0.0
+
+
+## The Sonnenlanze hit something: energy it gives back (skills_links.gd).
+func on_lance_hit(_energy: float) -> void:
+	pass
+
 
 ## The effect of a skill, without paying for it. `mult` scales damage.
 func _fire(_id: String, _mult: float) -> void:

@@ -129,9 +129,9 @@ func progress(a: Dictionary) -> Vector2i:
 		"evos":
 			return Vector2i(GameState.learned_evolutions().size(), v)
 		"skill_fusions":
-			return Vector2i(GameState.skill_fusions.size(), v)
+			return Vector2i(GameState.skill_fusions.size() - GameState.skill_fusions.count([]), v)
 		"evo_fusions":
-			return Vector2i(GameState.evo_fusions.size(), v)
+			return Vector2i(int(SkillData.evo_parts(GameState.evolution).size() > 1), v)
 		"elements":
 			var n := 0
 			for e: String in SkillData.RAS_ELEMENTS:
@@ -140,7 +140,7 @@ func progress(a: Dictionary) -> Vector2i:
 		"memories":
 			return Vector2i(GameState.memories.size(), StoryData.memory_total())
 		"tree":
-			return Vector2i(int(GameState.tree_complete()), 1)
+			return Vector2i(int(range(WeaveData.CROSSINGS.size()).all(GameState.crossing_open)), 1)
 		"stat":
 			return Vector2i(int(stats.get(v[0], 0)), v[1])
 	push_error("Achievement %s: unknown condition %s" % [a.id, kind])

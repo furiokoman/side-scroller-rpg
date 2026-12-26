@@ -9,7 +9,7 @@ extends Node2D
 ## The flight ends after `range_px` of travel (or a time limit when stuck).
 ## explode_damage > 0 (mastery): explosion at the end.
 ##
-## Elements (Mahlstrom tree, SkillData.RAS_ELEMENTS) change color, damage
+## Elements (SkillData.RAS_ELEMENTS) change color, damage
 ## type and add effects. player == null: drawn only (partner's screen).
 
 var player                  # owner (deal_damage, skills.explode); null = visual only
@@ -27,6 +27,9 @@ var tier := 0
 ## Kettenexplosion adds a second, bigger explosion.
 var pull := false
 var explode_twice := false
+## Bannstrudel (crossing) stuns, Fangwurzeln (Wurzelwacht) root what it lets go.
+var stuns := false
+var roots := false
 const PULL_RANGE := 190.0
 const PULL_SPEED := 260.0
 
@@ -254,6 +257,10 @@ func _finish() -> void:
 				continue
 			if has_element("lightning"):
 				e.stunned = maxf(e.stunned, float(SkillData.RAS_ELEMENTS.lightning.stun) + 0.25 * (_rank("lightning") - 1))
+			if stuns:
+				e.stunned = maxf(e.stunned, 0.4 if _is_boss(e) else 1.0)
+			if roots:
+				player.skills.root(e, 1.5)
 			if has_element("water"):
 				e.slowed = maxf(e.slowed, float(SkillData.RAS_ELEMENTS.water.slow) + 1.0 * (_rank("water") - 1))
 		if explode_damage > 0.0:

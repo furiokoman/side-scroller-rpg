@@ -7,99 +7,172 @@ class_name MasteryData
 ## By level 100 everything is unlocked; the levels go on forever after that
 ## and keep raising the numbers (damage, range, ...).
 ##
-## One entry = {lvl, key, name, desc}:
+## One entry = {lvl, key, name, desc, icon}:
 ##   key  : checked in code with GameState.has_perk(discipline, key).
-##          "" = the unlock lives elsewhere (tier levels in SkillData).
-##   name / desc : banner on level up and the list in the Meisterung tab.
-## Tree nodes (`prof` in SkillData.UPGRADES), skills (`unlock` in
-## SkillData.SKILLS) and clone abilities are added by unlocks().
+##          "" = the unlock lives elsewhere (tier levels below, clone_can).
+##   name / desc : banner on level up and the Skilltree screen.
+##   icon : symbol in the Skilltree (WeaveData.ICONS).
+##   evo  : this mode awakes (GameState.learned_evolutions).
+##   stage : a stronger stage of an evolution (evo_stage), drawn as a diamond.
+##   element : goes into the Mahlstrom (SkillData.RAS_ELEMENTS).
+## What grows with every level instead of at one level: passive_stats().
 const PERKS := {
 	"sword": [
-		{"lvl": 10, "key": "deep_cut", "name": "Tiefe Schnitte", "desc": "Schnitte bluten doppelt so stark"},
-		{"lvl": 30, "key": "wave", "name": "Klingenwelle", "desc": "Der letzte Hieb der Kombo schießt eine Welle"},
-		{"lvl": 40, "key": "spin", "name": "Rundumschlag", "desc": "Der letzte Hieb trifft auch hinter dir"},
-		{"lvl": 60, "key": "execute", "name": "Gnadenstoß", "desc": "Hiebe besiegen Gegner unter 15 % HP sofort (keine Bosse)"},
-		{"lvl": 75, "key": "double", "name": "Doppelschnitt", "desc": "Jeder Hieb schneidet ein zweites Mal (35 % Schaden)"},
-		{"lvl": 90, "key": "wave_all", "name": "Klingensturm", "desc": "Jeder Hieb schießt eine Welle"},
-		{"lvl": 100, "key": "master", "name": "Schwertheiliger", "desc": "+50 % Schwertschaden, Wellen fliegen doppelt so weit"},
+		{"lvl": 10, "key": "deep_cut", "name": "Tiefe Schnitte", "desc": "Schnitte bluten doppelt so stark", "icon": "drop"},
+		{"lvl": 30, "key": "wave", "name": "Klingenwelle", "desc": "Der letzte Hieb der Kombo schießt eine Welle", "icon": "cut"},
+		{"lvl": 40, "key": "spin", "name": "Rundumschlag", "desc": "Der letzte Hieb trifft auch hinter dir", "icon": "spin"},
+		{"lvl": 50, "key": "pressure", "name": "Klingendruck", "desc": "Nahe Gegner nehmen ständig Schaden", "icon": "waves"},
+		{"lvl": 60, "key": "execute", "name": "Gnadenstoß", "desc": "Hiebe besiegen Gegner unter 15 % HP sofort (keine Bosse)", "icon": "exec"},
+		{"lvl": 75, "key": "double", "name": "Doppelschnitt", "desc": "Jeder Hieb schneidet ein zweites Mal (35 % Schaden)", "icon": "cross"},
+		{"lvl": 90, "key": "wave_all", "name": "Klingensturm", "desc": "Jeder Hieb schießt eine Welle", "icon": "wind"},
+		{"lvl": 100, "key": "master", "name": "Schwertheiliger", "desc": "+50 % Schwertschaden, Wellen fliegen doppelt so weit", "icon": "crown"},
 	],
 	"fist": [
-		{"lvl": 25, "key": "shock", "name": "Schockfaust", "desc": "Der Aufwärtshaken löst eine Schockwelle aus"},
-		{"lvl": 35, "key": "stun", "name": "Betäubungsfaust", "desc": "Der Aufwärtshaken betäubt"},
-		{"lvl": 60, "key": "gatling", "name": "Faust-Gatling", "desc": "Fäuste schlagen 30 % schneller"},
-		{"lvl": 70, "key": "breaker", "name": "Blockbrecher", "desc": "Jeder Schlag bricht Blocks"},
-		{"lvl": 85, "key": "cannon", "name": "Luftkanone", "desc": "Der Aufwärtshaken schießt eine Druckluftkugel nach vorn"},
-		{"lvl": 100, "key": "master", "name": "Faustgott", "desc": "Jeder Schlag löst eine Schockwelle aus"},
+		{"lvl": 10, "key": "armament", "name": "Eisenwille", "desc": "3. Kombo-Treffer: doppelter Schaden, bricht Panzer", "icon": "shield"},
+		{"lvl": 25, "key": "shock", "name": "Schockfaust", "desc": "Der Aufwärtshaken löst eine Schockwelle aus", "icon": "waves"},
+		{"lvl": 35, "key": "stun", "name": "Betäubungsfaust", "desc": "Der Aufwärtshaken betäubt, andere Treffer manchmal", "icon": "stars"},
+		{"lvl": 60, "key": "gatling", "name": "Faust-Gatling", "desc": "Fäuste schlagen 30 % schneller", "icon": "arrows"},
+		{"lvl": 70, "key": "breaker", "name": "Blockbrecher", "desc": "Jeder Schlag bricht Blocks", "icon": "crack"},
+		{"lvl": 85, "key": "cannon", "name": "Luftkanone", "desc": "Der Aufwärtshaken schießt eine Druckluftkugel nach vorn", "icon": "balls"},
+		{"lvl": 100, "key": "master", "name": "Faustgott", "desc": "Jeder Schlag löst eine Schockwelle aus", "icon": "crown"},
 	],
 	"flight": [
-		{"lvl": 10, "key": "", "name": "Luftsprung", "desc": "+1 Sprung in der Luft"},
-		{"lvl": 18, "key": "speed", "name": "Leichtfuß", "desc": "+15 % Lauftempo"},
-		{"lvl": 25, "key": "", "name": "Zweiter Luftsprung", "desc": "+1 Sprung in der Luft"},
-		{"lvl": 32, "key": "air_dash", "name": "Doppel-Dash", "desc": "Zwei Dashes in der Luft"},
-		{"lvl": 40, "key": "", "name": "Fliegen", "desc": "Hoch und runter fliegen"},
-		{"lvl": 55, "key": "impact", "name": "Meteorlandung", "desc": "Landen aus großer Höhe löst eine Schockwelle aus"},
-		{"lvl": 70, "key": "", "name": "Dritter Luftsprung", "desc": "+1 Sprung in der Luft"},
-		{"lvl": 85, "key": "air_cut", "name": "Überschall", "desc": "Dashes in der Luft verletzen alle Gegner im Weg"},
-		{"lvl": 100, "key": "master", "name": "Herr der Lüfte", "desc": "Unbegrenzt Dashes in der Luft, Flugtempo x1,5"},
+		{"lvl": 10, "key": "", "name": "Luftsprung", "desc": "+1 Sprung in der Luft", "icon": "jump2"},
+		{"lvl": 18, "key": "speed", "name": "Leichtfuß", "desc": "+15 % Lauftempo, wächst weiter", "icon": "boot"},
+		{"lvl": 25, "key": "", "name": "Zweiter Luftsprung", "desc": "+1 Sprung in der Luft", "icon": "jump2"},
+		{"lvl": 32, "key": "air_dash", "name": "Doppel-Dash", "desc": "Zwei Dashes in der Luft", "icon": "dash"},
+		{"lvl": 40, "key": "", "name": "Fliegen", "desc": "Hoch und runter fliegen", "icon": "wing"},
+		{"lvl": 55, "key": "impact", "name": "Meteorlandung", "desc": "Landen aus großer Höhe löst eine Schockwelle aus", "icon": "land"},
+		{"lvl": 70, "key": "", "name": "Dritter Luftsprung", "desc": "+1 Sprung in der Luft", "icon": "jump2"},
+		{"lvl": 85, "key": "air_cut", "name": "Überschall", "desc": "Dashes in der Luft verletzen alle Gegner im Weg", "icon": "wind"},
+		{"lvl": 100, "key": "master", "name": "Herr der Lüfte", "desc": "Unbegrenzt Dashes in der Luft, Flugtempo x1,5", "icon": "crown"},
 	],
 	"energy_mastery": [
-		{"lvl": 8, "key": "kill_energy", "name": "Energieernte", "desc": "Jeder besiegte Gegner gibt 5 Energie"},
-		{"lvl": 22, "key": "second_wind", "name": "Zweiter Atem", "desc": "Unter 25 % Energie doppelte Regeneration"},
-		{"lvl": 55, "key": "armor", "name": "Energierüstung", "desc": "Über 50 % Energie: 10 % weniger Schaden"},
-		{"lvl": 65, "key": "overdrive", "name": "Innere Kraft", "desc": "Der Overdrive füllt sich 30 % schneller"},
-		{"lvl": 75, "key": "surplus", "name": "Überschuss", "desc": "Über 80 % Energie: Skills +20 % Schaden"},
-		{"lvl": 88, "key": "free_cast", "name": "Reine Energie", "desc": "20 % Chance, dass ein Skill nichts kostet"},
-		{"lvl": 100, "key": "master", "name": "Grenzenlos", "desc": "Alle Evolutionen halten gut 40 % länger"},
+		{"lvl": 8, "key": "kill_energy", "name": "Energieernte", "desc": "Jeder besiegte Gegner gibt 5 Energie", "icon": "plus"},
+		{"lvl": 22, "key": "second_wind", "name": "Zweiter Atem", "desc": "Unter 25 % Energie doppelte Regeneration", "icon": "wind"},
+		{"lvl": 55, "key": "armor", "name": "Energierüstung", "desc": "Über 50 % Energie: 10 % weniger Schaden", "icon": "shield"},
+		{"lvl": 65, "key": "overdrive", "name": "Innere Kraft", "desc": "Der Overdrive füllt sich 30 % schneller", "icon": "fire"},
+		{"lvl": 75, "key": "surplus", "name": "Überschuss", "desc": "Über 80 % Energie: Skills +20 % Schaden", "icon": "burst"},
+		{"lvl": 88, "key": "free_cast", "name": "Reine Energie", "desc": "20 % Chance, dass ein Skill nichts kostet", "icon": "drop"},
+		{"lvl": 100, "key": "master", "name": "Grenzenlos", "desc": "Alle Evolutionen halten gut 40 % länger", "icon": "crown"},
 	],
 	"kamehameha": [
-		{"lvl": 8, "key": "salvo", "name": "Pfeilsalve", "desc": "Antippen schießt drei Lichtpfeile"},
-		{"lvl": 20, "key": "", "name": "Gleißende Lanze", "desc": "x1,5 Schaden, heller und größer"},
-		{"lvl": 32, "key": "burn", "name": "Nachglühen", "desc": "Der Strahl setzt Gegner in Brand"},
-		{"lvl": 45, "key": "blast", "name": "Druckwelle", "desc": "Beim Abfeuern fliegen nahe Gegner weg"},
-		{"lvl": 60, "key": "", "name": "Zenitlanze", "desc": "10-facher Schaden"},
-		{"lvl": 75, "key": "homing", "name": "Suchende Pfeile", "desc": "Lichtpfeile verfolgen Gegner"},
-		{"lvl": 88, "key": "twin", "name": "Doppelstrahl", "desc": "Ein zweiter Strahl nach hinten (50 % Schaden)"},
-		{"lvl": 100, "key": "", "name": "Urlicht", "desc": "20-facher Schaden"},
+		{"lvl": 8, "key": "salvo", "name": "Pfeilsalve", "desc": "Antippen schießt drei Lichtpfeile", "icon": "arrows"},
+		{"lvl": 20, "key": "", "name": "Gleißende Lanze", "desc": "x1,5 Schaden, heller und größer", "icon": "beam"},
+		{"lvl": 25, "key": "force", "name": "Wucht", "desc": "Alle Treffer: mehr Rückstoß und Schaden, wächst weiter", "icon": "fist"},
+		{"lvl": 32, "key": "burn", "name": "Nachglühen", "desc": "Der Strahl setzt Gegner in Brand", "icon": "fire"},
+		{"lvl": 45, "key": "blast", "name": "Druckwelle", "desc": "Beim Abfeuern fliegen nahe Gegner weg", "icon": "waves"},
+		{"lvl": 50, "key": "evo", "name": "SONNENFORM", "desc": "Evolution: Skills kosten keine Energie, +50 % Schaden", "icon": "sun", "evo": "super_saiyan"},
+		{"lvl": 60, "key": "", "name": "Zenitlanze", "desc": "10-facher Schaden", "icon": "sun"},
+		{"lvl": 75, "key": "homing", "name": "Suchende Pfeile", "desc": "Lichtpfeile verfolgen Gegner", "icon": "aim"},
+		{"lvl": 88, "key": "twin", "name": "Doppelstrahl", "desc": "Ein zweiter Strahl nach hinten (50 % Schaden)", "icon": "twin"},
+		{"lvl": 100, "key": "", "name": "Urlicht", "desc": "20-facher Schaden", "icon": "stars"},
 	],
 	"getsuga": [
-		{"lvl": 10, "key": "deflect", "name": "Klingenwind", "desc": "Der Schnitt wirft Geschosse zurück"},
-		{"lvl": 20, "key": "", "name": "Kreuzschnitt", "desc": "Zwei gekreuzte Schnitte, x1,5 Schaden"},
-		{"lvl": 32, "key": "twin", "name": "Doppelschnitt", "desc": "Ein zweiter Schnitt folgt (40 % Schaden)"},
-		{"lvl": 45, "key": "quick", "name": "Schnellziehen", "desc": "30 % kürzerer Cooldown"},
-		{"lvl": 60, "key": "", "name": "Himmelsschnitt", "desc": "Riesiger Riss, x3 Schaden"},
-		{"lvl": 75, "key": "return", "name": "Rückkehr", "desc": "Der Schnitt fliegt zurück und trifft noch einmal"},
-		{"lvl": 88, "key": "breaker", "name": "Panzerschnitt", "desc": "Der Schnitt bricht Blocks"},
-		{"lvl": 100, "key": "", "name": "Stille Klinge", "desc": "Lautloser weißer Riss, x5 Schaden"},
+		{"lvl": 10, "key": "deflect", "name": "Klingenwind", "desc": "Der Schnitt wirft Geschosse zurück", "icon": "deflect"},
+		{"lvl": 20, "key": "", "name": "Kreuzschnitt", "desc": "Zwei gekreuzte Schnitte, x1,5 Schaden", "icon": "cross"},
+		{"lvl": 25, "key": "shunpo", "name": "Rissschritt", "desc": "Dash: weiter, kürzerer Cooldown, schneidet durch Gegner", "icon": "dash"},
+		{"lvl": 32, "key": "twin", "name": "Doppelschnitt", "desc": "Ein zweiter Schnitt folgt (40 % Schaden)", "icon": "cut"},
+		{"lvl": 45, "key": "quick", "name": "Schnellziehen", "desc": "30 % kürzerer Cooldown", "icon": "clock"},
+		{"lvl": 50, "key": "evo", "name": "SCHWARZGLUT", "desc": "Evolution: Hiebe schießen Wellen, der Dash schneidet, der Leerenschnitt glüht", "icon": "fire", "evo": "bankai"},
+		{"lvl": 60, "key": "", "name": "Himmelsschnitt", "desc": "Riesiger Riss, x3 Schaden", "icon": "big"},
+		{"lvl": 75, "key": "return", "name": "Rückkehr", "desc": "Der Schnitt fliegt zurück und trifft noch einmal", "icon": "back"},
+		{"lvl": 88, "key": "breaker", "name": "Panzerschnitt", "desc": "Der Schnitt bricht Blocks", "icon": "crack"},
+		{"lvl": 100, "key": "", "name": "Stille Klinge", "desc": "Lautloser weißer Riss, x5 Schaden", "icon": "sword"},
 	],
 	"rasengan": [
-		{"lvl": 30, "key": "", "name": "Berstender Strom", "desc": "Die Kugel explodiert am Ende"},
-		{"lvl": 55, "key": "", "name": "Großer Mahlstrom", "desc": "x1,5 größer und stärker"},
-		{"lvl": 68, "key": "pull", "name": "Sog", "desc": "Zieht Gegner vor der Kugel an"},
-		{"lvl": 78, "key": "chain", "name": "Kettenexplosion", "desc": "Explodiert zweimal, das zweite Mal größer"},
-		{"lvl": 90, "key": "twin", "name": "Zwillingsstrom", "desc": "Zwei Kugeln auf einmal (die zweite 60 % Schaden)"},
-		{"lvl": 100, "key": "", "name": "Auge des Sturms", "desc": "Doppelt so groß, x3 Schaden"},
+		{"lvl": 5, "key": "wind", "name": "Wind", "desc": "Schnittschaden mit Blutung, größer, mahlt schneller", "icon": "wind", "element": "wind"},
+		{"lvl": 10, "key": "fire", "name": "Feuer", "desc": "Feuerschaden, Getroffene brennen nach", "icon": "fire", "element": "fire"},
+		{"lvl": 15, "key": "lightning", "name": "Blitz", "desc": "Springt auf alle geschobenen Gegner über, betäubt am Ende", "icon": "bolt", "element": "lightning"},
+		{"lvl": 20, "key": "water", "name": "Wasser", "desc": "Schiebt auch Schwere voll mit, Getroffene werden langsam", "icon": "drop", "element": "water"},
+		{"lvl": 25, "key": "earth", "name": "Erde", "desc": "Schlagschaden, bricht Blocks, schiebt sogar Bosse", "icon": "rock", "element": "earth"},
+		{"lvl": 30, "key": "", "name": "Berstender Strom", "desc": "Die Kugel explodiert am Ende", "icon": "burst"},
+		{"lvl": 45, "key": "dual", "name": "Elementfusion", "desc": "+25 % Schaden, sobald zwei Elemente darin sind", "icon": "mix"},
+		{"lvl": 50, "key": "evo", "name": "WURZELWACHT", "desc": "Evolution: verlangsamt Gegner in der Nähe, heilt dich, +25 % Krit", "icon": "leaf", "evo": "sage"},
+		{"lvl": 55, "key": "", "name": "Großer Mahlstrom", "desc": "x1,5 größer und stärker", "icon": "swirl"},
+		{"lvl": 68, "key": "pull", "name": "Sog", "desc": "Zieht Gegner vor der Kugel an", "icon": "magnet"},
+		{"lvl": 78, "key": "chain", "name": "Kettenexplosion", "desc": "Explodiert zweimal, das zweite Mal größer", "icon": "burst"},
+		{"lvl": 90, "key": "twin", "name": "Zwillingsstrom", "desc": "Zwei Kugeln auf einmal (die zweite 60 % Schaden)", "icon": "balls"},
+		{"lvl": 100, "key": "", "name": "Auge des Sturms", "desc": "Doppelt so groß, x3 Schaden", "icon": "eye"},
 	],
 	"haoshoku": [
-		{"lvl": 10, "key": "fear", "name": "Einschüchtern", "desc": "Getroffene werden 3 Sekunden langsam"},
-		{"lvl": 25, "key": "ward", "name": "Unantastbar", "desc": "Danach 1 Sekunde unverwundbar"},
-		{"lvl": 40, "key": "breaker", "name": "Willensbrecher", "desc": "Blocks sind 3 Sekunden gebrochen"},
-		{"lvl": 55, "key": "echo", "name": "Nachbeben", "desc": "Eine zweite Welle folgt (halb so stark)"},
-		{"lvl": 70, "key": "drain", "name": "Kampfgeist", "desc": "Jeder Getroffene gibt Energie und Overdrive"},
-		{"lvl": 85, "key": "heal", "name": "Zuversicht", "desc": "Jeder Getroffene heilt 1 % HP (bis 10 %)"},
-		{"lvl": 100, "key": "", "name": "Lihins Wille", "desc": "Schaltet auch Gegner auf deinem Level sofort aus, außer Bossen"},
+		{"lvl": 5, "key": "body", "name": "Eiserner Körper", "desc": "Mehr Leben, wächst weiter", "icon": "heart"},
+		{"lvl": 10, "key": "fear", "name": "Einschüchtern", "desc": "Getroffene werden 3 Sekunden langsam", "icon": "slow"},
+		{"lvl": 25, "key": "ward", "name": "Unantastbar", "desc": "Danach 1 Sekunde unverwundbar", "icon": "shield"},
+		{"lvl": 32, "key": "stone", "name": "Steinhaut", "desc": "Weniger Schaden, wächst weiter", "icon": "rock"},
+		{"lvl": 40, "key": "breaker", "name": "Willensbrecher", "desc": "Blocks sind 3 Sekunden gebrochen", "icon": "crack"},
+		{"lvl": 50, "key": "evo", "name": "FLUTFORM", "desc": "Evolution: Schild, der nachlädt, Schockwellen, ein Sprung mehr", "icon": "tide", "evo": "gear"},
+		{"lvl": 55, "key": "echo", "name": "Nachbeben", "desc": "Eine zweite Welle folgt (halb so stark)", "icon": "waves"},
+		{"lvl": 70, "key": "drain", "name": "Kampfgeist", "desc": "Jeder Getroffene gibt Energie und Overdrive", "icon": "bolt"},
+		{"lvl": 75, "key": "lifesteal", "name": "Lebenshunger", "desc": "Treffer heilen dich (höchstens 4 % HP pro Sekunde)", "icon": "heart"},
+		{"lvl": 85, "key": "heal", "name": "Zuversicht", "desc": "Jeder Getroffene heilt 1 % HP (bis 10 %)", "icon": "plus"},
+		{"lvl": 100, "key": "", "name": "Lihins Wille", "desc": "Schaltet auch Gegner auf deinem Level sofort aus, außer Bossen", "icon": "crown"},
 	],
+	# (What a clone can do at which level: CLONE_ABILITIES.)
 	"clones": [
-		{"lvl": 90, "key": "burst", "name": "Explosive Klone", "desc": "Besiegte Klone explodieren"},
+		{"lvl": 10, "key": "", "name": "Klone springen", "desc": "Klone können springen, auch in der Luft", "icon": "jump"},
+		{"lvl": 20, "key": "", "name": "Volle Kombo", "desc": "Klone schlagen die ganze Kombo", "icon": "cut"},
+		{"lvl": 25, "key": "strikes", "name": "Schattenhiebe", "desc": "Deine Treffer schlagen manchmal ein zweites Mal zu, immer öfter", "icon": "two"},
+		{"lvl": 30, "key": "", "name": "Klone weichen aus", "desc": "Klone nutzen den Dash", "icon": "dash"},
+		{"lvl": 35, "key": "mist", "name": "Nebelschritt", "desc": "Du weichst Treffern manchmal von selbst aus, immer öfter", "icon": "slow"},
+		{"lvl": 40, "key": "", "name": "Klone lernen Skills", "desc": "Klone nutzen einen deiner Skills, bald noch mehr", "icon": "beam"},
+		{"lvl": 50, "key": "evo", "name": "ZWIELICHT", "desc": "Evolution: Die Klone verschmelzen mit dir und wiederholen jeden deiner Angriffe", "icon": "moon", "evo": "dusk"},
+		{"lvl": 60, "key": "", "name": "Drei Skills", "desc": "Klone nutzen drei deiner Skills", "icon": "two"},
+		{"lvl": 70, "key": "", "name": "Alle Skills", "desc": "Klone nutzen alle deine Skills", "icon": "two"},
+		{"lvl": 80, "key": "", "name": "Klone fusionieren", "desc": "Klone nutzen Fusionskerne", "icon": "mix"},
+		{"lvl": 90, "key": "burst", "name": "Explosive Klone", "desc": "Besiegte Klone explodieren", "icon": "burst"},
+		{"lvl": 100, "key": "", "name": "Exakte Kopie", "desc": "Klone haben deine volle Kraft und deine Evolution", "icon": "one"},
+	],
+	# --- The evolutions: trained while transformed ---
+	"bankai": [
+		{"lvl": 10, "key": "armor", "name": "Aschenhaut", "desc": "Verwandelt 15 % weniger Schaden", "icon": "shield"},
+		{"lvl": 25, "key": "stage2", "name": "Weißglut", "desc": "Zweite Stufe: +40 % Reichweite, die Risse glühen heller", "icon": "fire", "stage": true},
+		{"lvl": 35, "key": "split", "name": "Funkenflug", "desc": "Schwertwellen teilen sich beim ersten Treffer", "icon": "mix"},
+		{"lvl": 48, "key": "trail", "name": "Glutspur", "desc": "Der Dash hinterlässt eine brennende Spur", "icon": "dash"},
+		{"lvl": 60, "key": "stage3", "name": "Lohe", "desc": "Dritte Stufe: Jeder Hieb schießt drei Wellen", "icon": "arrows", "stage": true},
+		{"lvl": 75, "key": "frenzy", "name": "Glutherz", "desc": "Jeder besiegte Gegner verlängert die Verwandlung", "icon": "heart"},
+		{"lvl": 88, "key": "last", "name": "Letzter Funke", "desc": "Ein tödlicher Treffer lässt dich einmal mit 1 HP stehen", "icon": "burst"},
+		{"lvl": 100, "key": "stage4", "name": "Aschenkrone", "desc": "Letzte Stufe: Die Klinge aus Glut wird doppelt so groß", "icon": "crown", "stage": true},
 	],
 	"super_saiyan": [
-		{"lvl": 10, "key": "armor", "name": "Goldene Haut", "desc": "Verwandelt 15 % weniger Schaden"},
-		{"lvl": 25, "key": "", "name": "Zenit", "desc": "+100 % Schaden, schneller"},
-		{"lvl": 35, "key": "aura", "name": "Brennende Aura", "desc": "Die Aura verletzt nahe Gegner"},
-		{"lvl": 48, "key": "frenzy", "name": "Kampfrausch", "desc": "Jeder besiegte Gegner verlängert die Verwandlung"},
-		{"lvl": 60, "key": "", "name": "Korona", "desc": "+180 % Schaden, läuft schneller ab"},
-		{"lvl": 75, "key": "calm", "name": "Ruhige Kraft", "desc": "Morgenrot und Zenit halten gut 40 % länger"},
-		{"lvl": 88, "key": "rage", "name": "Zorn", "desc": "Verwandelt unter 30 % HP: +50 % Schaden"},
-		{"lvl": 100, "key": "", "name": "Finsternis", "desc": "+260 % Schaden"},
+		{"lvl": 10, "key": "armor", "name": "Goldene Haut", "desc": "Verwandelt 15 % weniger Schaden", "icon": "shield"},
+		{"lvl": 25, "key": "", "name": "Zenit", "desc": "Zweite Stufe: +100 % Schaden, schneller", "icon": "sun", "stage": true},
+		{"lvl": 35, "key": "aura", "name": "Brennende Aura", "desc": "Die Aura verletzt nahe Gegner", "icon": "fire"},
+		{"lvl": 48, "key": "frenzy", "name": "Kampfrausch", "desc": "Jeder besiegte Gegner verlängert die Verwandlung", "icon": "clock"},
+		{"lvl": 60, "key": "", "name": "Korona", "desc": "Dritte Stufe: +180 % Schaden, läuft schneller ab", "icon": "crown", "stage": true},
+		{"lvl": 75, "key": "calm", "name": "Ruhige Kraft", "desc": "Morgenrot und Zenit halten gut 40 % länger", "icon": "leaf"},
+		{"lvl": 88, "key": "rage", "name": "Zorn", "desc": "Verwandelt unter 30 % HP: +50 % Schaden", "icon": "bolt"},
+		{"lvl": 100, "key": "", "name": "Finsternis", "desc": "Letzte Stufe: +260 % Schaden", "icon": "moon", "stage": true},
+	],
+	"sage": [
+		{"lvl": 10, "key": "armor", "name": "Rindenhaut", "desc": "Verwandelt 15 % weniger Schaden", "icon": "shield"},
+		{"lvl": 25, "key": "stage2", "name": "Blüte", "desc": "Zweite Stufe: Heilung doppelt so schnell", "icon": "heart", "stage": true},
+		{"lvl": 35, "key": "thorns", "name": "Dornen", "desc": "Wer dich trifft, nimmt selbst Schaden", "icon": "burst"},
+		{"lvl": 48, "key": "seeds", "name": "Samen", "desc": "Besiegte Gegner lassen heilende Blüten zurück", "icon": "drop"},
+		{"lvl": 60, "key": "stage3", "name": "Hain", "desc": "Dritte Stufe: Gegner werden in doppelt so großem Umkreis langsam", "icon": "leaf", "stage": true},
+		{"lvl": 75, "key": "roots", "name": "Fangwurzeln", "desc": "Der Mahlstrom hält Getroffene am Boden fest", "icon": "magnet"},
+		{"lvl": 88, "key": "green", "name": "Neues Grün", "desc": "Unter 30 % HP heilst du doppelt", "icon": "plus"},
+		{"lvl": 100, "key": "stage4", "name": "Weltenbaum", "desc": "Letzte Stufe: Immer wieder brechen Wurzeln auf dem ganzen Schirm hervor", "icon": "crown", "stage": true},
+	],
+	"dusk": [
+		{"lvl": 10, "key": "armor", "name": "Schattenhaut", "desc": "Verwandelt 15 % weniger Schaden", "icon": "shield"},
+		{"lvl": 25, "key": "stage2", "name": "Dämmerung", "desc": "Zweite Stufe: Die Schatten schlagen härter zu", "icon": "moon", "stage": true},
+		{"lvl": 35, "key": "cores", "name": "Nachhall", "desc": "Schatten wiederholen auch Fusionskerne", "icon": "waves"},
+		{"lvl": 48, "key": "drain", "name": "Schattenraub", "desc": "Treffer der Schatten heilen dich", "icon": "heart"},
+		{"lvl": 60, "key": "stage3", "name": "Halbnacht", "desc": "Dritte Stufe: Jeder Schatten wiederholt zweimal", "icon": "two", "stage": true},
+		{"lvl": 75, "key": "swap", "name": "Schattentausch", "desc": "Zweimal Dash: Du tauschst den Platz mit deinem Schatten", "icon": "spin"},
+		{"lvl": 88, "key": "farewell", "name": "Abschied", "desc": "Am Ende stürzen sich alle Schatten auf die Gegner", "icon": "burst"},
+		{"lvl": 100, "key": "stage4", "name": "Mitternacht", "desc": "Letzte Stufe: Die Schatten schlagen doppelt so hart zu", "icon": "eye", "stage": true},
+	],
+	"gear": [
+		{"lvl": 10, "key": "flow", "name": "Starke Strömung", "desc": "Der Schild hält 50 % mehr aus", "icon": "shield"},
+		{"lvl": 25, "key": "stage2", "name": "Brandung", "desc": "Zweite Stufe: Schockwellen laufen weiter", "icon": "tide", "stage": true},
+		{"lvl": 35, "key": "spray", "name": "Gischt", "desc": "Schockwellen machen Gegner langsam", "icon": "slow"},
+		{"lvl": 48, "key": "mirror", "name": "Gegenstrom", "desc": "Der Schild wirft Geschosse zurück", "icon": "deflect"},
+		{"lvl": 60, "key": "stage3", "name": "Sturmflut", "desc": "Dritte Stufe: Jeder Treffer schlägt eine Welle", "icon": "waves", "stage": true},
+		{"lvl": 75, "key": "undertow", "name": "Unterströmung", "desc": "Schockwellen ziehen Gegner heran", "icon": "magnet"},
+		{"lvl": 88, "key": "deep", "name": "Tiefseepanzer", "desc": "Der Schild lädt doppelt so schnell nach", "icon": "drop"},
+		{"lvl": 100, "key": "stage4", "name": "Ozean", "desc": "Letzte Stufe: Immer wieder rollt eine Flutwelle über den ganzen Schirm", "icon": "crown", "stage": true},
 	],
 }
 
@@ -112,23 +185,76 @@ static func perk_level(id: String, key: String) -> int:
 	return -1
 
 
-## Everything discipline `id` unlocks, sorted by level: [{lvl, name, desc}].
-## `can_fly`: false keeps flying out of the texts of other masteries.
-static func unlocks(id: String, can_fly := false) -> Array:
-	var out: Array = PERKS.get(id, []).duplicate()
-	for u: Dictionary in SkillData.UPGRADES:
-		if u.get("prof", {}).has(id):
-			out.append({"lvl": int(u.prof[id]), "name": u.name, "desc": "Im Skillbaum lernbar"})
-	for skill: String in SkillData.SKILLS:
-		var s: Dictionary = SkillData.SKILLS[skill]
-		if s.get("unlock", {}).has(id):
-			out.append({"lvl": int(s.unlock[id]), "name": s.name, "desc": "Neuer Skill, sofort einsetzbar"})
-	if id == "clones":
-		for a: Array in CLONE_ABILITIES:
-			if int(a[0]) > 0:
-				out.append({"lvl": int(a[0]), "name": "Klone können", "desc": clone_ability_text(a, can_fly)})
-	out.sort_custom(func(a, b) -> bool: return a.lvl < b.lvl)
-	return out
+# ---------------------------------------------------------------------------
+# What grows with every level
+# ---------------------------------------------------------------------------
+
+## `at_start` at the level where it begins, `at_100` at level 100, a straight
+## line in between; nothing more after that.
+static func _grow(lvl: int, start: int, at_start: float, at_100: float) -> float:
+	if lvl < start:
+		return 0.0
+	return lerpf(at_start, at_100, clampf(float(lvl - start) / (100 - start), 0.0, 1.0))
+
+
+## Stat bonuses of all masteries together (keys: SkillData.BASE_STATS and
+## PlayerData.STATS). `lvl` = Callable(id) -> mastery level.
+static func passive_stats(lvl: Callable) -> Dictionary:
+	var sword: int = lvl.call("sword")
+	var lance: int = lvl.call("kamehameha")
+	var ball: int = lvl.call("rasengan")
+	var clones: int = lvl.call("clones")
+	var will: int = lvl.call("haoshoku")
+	var energy: int = lvl.call("energy_mastery")
+	return {
+		"crit_chance": _grow(sword, 0, 0.0, 0.40),
+		"reach_mult": _grow(sword, 0, 0.0, 0.75),
+		"aura_damage": _grow(sword, 50, 8.0, 25.0),
+		"knockback_mult": _grow(lance, 25, 0.4, 1.5),
+		"damage_mult": _grow(lance, 25, 0.08, 0.25),
+		"rasengan_damage": _grow(ball, 0, 0.0, 0.75),
+		"rasengan_tick": _grow(ball, 0, 0.0, 0.36),
+		"rasengan_finale": _grow(ball, RAS_EXPLODE_LEVEL, 0.1, 0.9),
+		"multi_hit": _grow(clones, 25, 0.2, 1.0),
+		"dodge": _grow(clones, 35, 0.1, 0.4),
+		"max_hp": _grow(will, 5, 25.0, 125.0),
+		"armor": _grow(will, 32, 0.05, 0.2),
+		"lifesteal": _grow(will, 75, 0.03, 0.05),
+		"stun_chance": _grow(lvl.call("fist"), 35, 0.1, 0.5),
+		"cooldown_reduction": _grow(energy, 0, 0.0, 0.6),
+		"max_energy": energy_max_bonus(energy),
+		"energy_regen_mult": energy_regen_bonus(energy),
+		"move_speed_mult": _grow(lvl.call("flight"), 18, 0.15, 0.5),
+	}
+
+
+# --- The evolutions: own mastery, trained while transformed ---
+## Mastery levels of the stages 2, 3 and 4 (the diamonds in PERKS).
+const EVO_STAGE_LEVELS := [0, 25, 60, 100]
+## Mastery XP: per transformation, and per second in it x stage.
+const EVO_XP_TRANSFORM := 3
+const EVO_XP_PER_SEC := 2.0
+## Zwielicht: share of a hit that every shadow repeats, by stage.
+const DUSK_SHARE := [0.12, 0.18, 0.18, 0.36]
+
+
+## Stage (1-4) an evolution has reached at mastery `lvl`.
+static func evo_stage(lvl: int) -> int:
+	var n := 0
+	for l: int in EVO_STAGE_LEVELS:
+		n += int(lvl >= l)
+	return n
+
+
+## Seconds in the mode: longer with its mastery.
+static func evo_duration(lvl: int) -> float:
+	return SSJ_BASE_DURATION + SSJ_DURATION_PER_STEP * steps(lvl)
+
+
+## Zwielicht: extra damage of all shadows together, as a share of the hit.
+static func dusk_echo(lvl: int, shadows: int) -> float:
+	var stage := evo_stage(lvl)
+	return float(DUSK_SHARE[stage - 1]) * shadows * (2.0 if stage >= 3 else 1.0)
 
 
 # ---------------------------------------------------------------------------
@@ -234,7 +360,11 @@ static func haki_grip(edge: float) -> float:
 const EXTRA_DISCIPLINES := {
 	"flight": {"name": "Sprung & Flug", "secret_name": "Sprung", "color": Color(0.6, 0.9, 1.0)},
 	"energy_mastery": {"name": "Energieniveau", "color": Color(1.0, 0.85, 0.3)},
+	"bankai": {"name": "Schwarzglut", "color": Color(1.0, 0.45, 0.2)},
 	"super_saiyan": {"name": "Sonnenform", "color": Color(1.0, 0.9, 0.35)},
+	"sage": {"name": "Wurzelwacht", "color": Color(0.55, 0.85, 0.35)},
+	"dusk": {"name": "Zwielicht", "color": Color(0.56, 0.55, 0.95)},
+	"gear": {"name": "Flutform", "color": Color(0.2, 0.83, 0.93)},
 }
 const FLIGHT_XP_JUMP := 1
 const FLIGHT_XP_AIR_JUMP := 2
@@ -387,10 +517,8 @@ static func getsuga_colors(tier: int, bankai: bool) -> Array:
 
 
 # --- Sonnenform: own mastery level L (never capped), trained in the mode ---
-## Energieniveau needed to learn the evolution.
-const SSJ_UNLOCK_LEVEL := 45
 ## Mastery levels that unlock Zenit, Korona and Finsternis.
-const SSJ_STAGE_LEVELS := [0, 25, 60, 100]
+const SSJ_STAGE_LEVELS := EVO_STAGE_LEVELS
 ## Per stage: name, stat bonus while active, how fast the timer runs down
 ## (Korona burns out fast), number of light rings and aura size.
 const SSJ_STAGES := [
@@ -405,9 +533,6 @@ const SSJ_STAGES := [
 ## Base time in the mode (s) and seconds added per mastery step (no cap).
 const SSJ_BASE_DURATION := 12.0
 const SSJ_DURATION_PER_STEP := 1.0
-## Mastery XP: per transformation, and per second in the mode x stage.
-const SSJ_XP_TRANSFORM := 2
-const SSJ_XP_PER_SEC := 1.0
 ## Holding U while untransformed charges up: one stage per this many seconds.
 const SSJ_CHARGE_PER_STAGE := 0.8
 ## Transformation (scream) time: from normal and per stage step.
@@ -417,15 +542,7 @@ const SSJ_STEP_TIME := 0.55
 
 ## Highest stage (1-4) unlocked at mastery `lvl`.
 static func ssj_max_stage(lvl: int) -> int:
-	var n := 0
-	for l: int in SSJ_STAGE_LEVELS:
-		if lvl >= l:
-			n += 1
-	return n
-
-
-static func ssj_duration(lvl: int) -> float:
-	return SSJ_BASE_DURATION + SSJ_DURATION_PER_STEP * steps(lvl)
+	return evo_stage(lvl)
 
 
 ## Aura size from mastery: +4 % per step, capped so it stays readable.
@@ -442,7 +559,6 @@ static func ssj_spark_size(lvl: int) -> float:
 	return minf(1.0 + 0.05 * steps(lvl), 2.2)
 
 
-## One-line summary of what a discipline's mastery does at level `lvl`.
 # --- Schattenwacht: everything grows with the clone mastery L ---
 ## Clones are real copies of the player (player.tscn driven by clone_brain.gd)
 ## with the player's build and masteries. Mastery decides how many come, how
@@ -457,19 +573,9 @@ const CLONE_MAX := 8
 ## others and eight full copies were there by stage 15.
 const CLONE_XP_HIT := 1
 const CLONE_XP_SHARE := 0.35
-## What clones can do, by mastery level (level, key, text for the menu).
-const CLONE_ABILITIES := [
-	[0, "basic", "laufen, einzelne Hiebe"],
-	[10, "jump", "springen, Doppelsprung"],
-	[20, "combo", "volle Kombo"],
-	[30, "dash", "ausweichen (Dash)"],
-	[40, "skill1", "1 Skill"],
-	[50, "skill2", "2 Skills"],
-	[60, "skill3", "3 Skills"],
-	[70, "skills", "alle Skills"],
-	[80, "fusion", "Fusionskerne"],   # and flying, see clone_ability_text
-	[100, "evolution", "Evolution (U): exakte Kopie"],
-]
+## What clones can do, by mastery level (clone_can). From 40 on also skills:
+## clone_skill_slots. The texts are in PERKS.
+const CLONE_ABILITIES := {"jump": 10, "combo": 20, "dash": 30, "fusion": 80, "evolution": 100}
 
 
 ## One clone at level 0, one more every ten levels.
@@ -488,10 +594,7 @@ static func clone_smarts(lvl: int) -> float:
 
 
 static func clone_can(lvl: int, ability: String) -> bool:
-	for a: Array in CLONE_ABILITIES:
-		if a[1] == ability:
-			return lvl >= int(a[0])
-	return false
+	return lvl >= int(CLONE_ABILITIES[ability])
 
 
 ## How many of the player's skills a clone may use (in key order).
@@ -503,29 +606,15 @@ static func clone_skill_slots(lvl: int) -> int:
 	return 0
 
 
-## Menu text of a clone ability. Clones also learn to fly with the fusion
-## cores, but that is only mentioned once the player can fly.
-static func clone_ability_text(a: Array, can_fly: bool) -> String:
-	return Lang.t(a[2]) + (Lang.t(", Fliegen") if can_fly and a[1] == "fusion" else "")
-
-
-static func _clone_ability_now(lvl: int, can_fly: bool) -> String:
-	var txt := ""
-	for a: Array in CLONE_ABILITIES:
-		if lvl >= int(a[0]):
-			txt = clone_ability_text(a, can_fly)
-	return txt
-
-
-## `can_fly`: the player has unlocked flying (else the text keeps it secret).
-static func prof_effect(id: String, lvl: int, can_fly := false) -> String:
+## One line: what the mastery does at level `lvl`.
+static func prof_effect(id: String, lvl: int) -> String:
 	match id:
 		"fist":
-			return Lang.t("Schlagschaden · Reichweite +%d %%") % int(round((fist_reach(lvl) - 1.0) * 100.0))
+			return Lang.t("Schaden +%d %% · Reichweite +%d %%") % [_pct(PROF_DAMAGE_PER_LEVEL * lvl), _pct(fist_reach(lvl) - 1.0)]
 		"sword":
-			return Lang.t("Schnittschaden (Blutung) · Angriffstempo +%d %%") % int(round(sword_speed_bonus(lvl) * 100.0))
+			return Lang.t("Schaden +%d %% · Tempo +%d %% · Krit +%d %% · Reichweite +%d %%") % [_pct(PROF_DAMAGE_PER_LEVEL * lvl), _pct(sword_speed_bonus(lvl)), _pct(_grow(lvl, 0, 0.0, 0.40)), _pct(_grow(lvl, 0, 0.0, 0.75))]
 		"clones":
-			return (Lang.t("%d Klon · %d %% Leben/Schaden · %s") if clone_count(lvl) == 1 else Lang.t("%d Klone · %d %% Leben/Schaden · %s")) % [clone_count(lvl), int(round(clone_power(lvl) * 100.0)), _clone_ability_now(lvl, can_fly)]
+			return (Lang.t("%d Klon · %d %% Leben/Schaden") if clone_count(lvl) == 1 else Lang.t("%d Klone · %d %% Leben/Schaden")) % [clone_count(lvl), _pct(clone_power(lvl))]
 		"haoshoku":
 			return Lang.t("Radius %d · Betäubung %.1f s · Willensstärke: dein Level +%d") % [int(haki_radius(lvl)), haki_stun(lvl, false), int(haki_bonus(lvl))]
 		"flight":
@@ -545,19 +634,20 @@ static func prof_effect(id: String, lvl: int, can_fly := false) -> String:
 			if ras_tier(lvl) > 0:
 				t += " · " + Lang.t(RAS_TIER_NAMES[ras_tier(lvl)])
 			return t
-		"super_saiyan":
-			var t := Lang.t("Dauer %d s · Aura +%d %%") % [int(ssj_duration(lvl)), int(round((ssj_aura_scale(lvl) - 1.0) * 100.0))]
-			var st := ssj_max_stage(lvl)
-			t += Lang.t(" · bis ") + Lang.t(SSJ_STAGES[st - 1].short)
-			return t
+		"bankai", "sage", "dusk", "gear", "super_saiyan":
+			return Lang.t("Dauer %d s · Stufe %d von 4") % [int(evo_duration(lvl)), evo_stage(lvl)]
 		"energy_mastery":
-			return Lang.t("Max. Energie +%d · Regeneration +%d %% · Verbrauch -%d %%") % [int(energy_max_bonus(lvl)), int(round(energy_regen_bonus(lvl) * 100.0)), int(round((1.0 - energy_cost_mult(lvl)) * 100.0))]
+			return Lang.t("Max. Energie +%d · Regeneration +%d %% · Verbrauch -%d %% · Cooldowns -%d %%") % [int(energy_max_bonus(lvl)), _pct(energy_regen_bonus(lvl)), _pct(1.0 - energy_cost_mult(lvl)), _pct(_grow(lvl, 0, 0.0, 0.6))]
 		"kamehameha":
 			var t := Lang.t("Energieschaden · Laden +%d %% schneller · Verbrauch -%d %%") % [int(round((kame_charge_rate(lvl) - 1.0) * 100.0)), int(round((1.0 - kame_cost_mult(lvl)) * 100.0))]
 			var tier := kame_tier(lvl)
 			t += " · " + Lang.t(KAME_TIER_NAMES[tier])
 			return t
 	return ""
+
+
+static func _pct(v: float) -> int:
+	return int(round(v * 100.0))
 
 
 ## `lvl`: current mastery level, for names that would spoil a later unlock.

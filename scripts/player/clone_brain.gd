@@ -265,7 +265,7 @@ func _engage(e: Node, owner_p) -> void:
 
 func _melee_reach() -> float:
 	var move: Dictionary = clone._combo()[0]
-	var style_reach: float = clone.fist_reach() if clone.is_fist() else (1.5 if GameState.has_flag("ki_blade") else 1.0)
+	var style_reach: float = clone.fist_reach() if clone.is_fist() else (1.5 if GameState.linked("light_blade") else 1.0)
 	return float(move.hitbox.x) * clone.stat("reach_mult") * style_reach + 6.0
 
 
@@ -379,12 +379,12 @@ func _use_skill(e: Node, dx: float, dy: float) -> bool:
 	# moment (in line, worth it).
 	var picky := smarts >= 0.4
 	# Evolution (U) once the bar is full.
-	if _can("evolution") and clone.overdrive >= 100.0 and sk.mode == "" and adx < 320.0:
+	if _can("evolution") and clone.overdrive >= 100.0 and sk.mode == "" and SkillData.evo_parts(GameState.evolution).any(func(m: String) -> bool: return not m in ["super_saiyan", "dusk"]) and adx < 320.0:
 		_tap("ultimate")
 		return true
 	if _can("fusion"):
 		for i in GameState.skill_fusions.size():
-			if _ready_to("fusion_%d" % i) and adx < 520.0 and absf(dy) < 80.0 and clone.energy > 40.0:
+			if not GameState.skill_fusion(i).is_empty() and _ready_to("fusion_%d" % i) and adx < 520.0 and absf(dy) < 80.0 and clone.energy > 40.0:
 				_face(e)
 				if _facing_ok(dx):
 					_tap(SkillData.FUSION_BUTTONS[i])

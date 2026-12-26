@@ -13,11 +13,11 @@ class_name AchievementData
 ##   {"skill": id}          an active skill is available
 ##   {"evo": mode}          an evolution is learned
 ##   {"evos": n}            n evolutions are learned
-##   {"skill_fusions": n}   fusion cores made
-##   {"evo_fusions": n}     fused evolutions made
+##   {"skill_fusions": n}   fusion cores on the fusion buttons
+##   {"evo_fusions": 1}     a fused evolution lies on U
 ##   {"elements": n}        elements learned for the Mahlstrom
 ##   {"memories": 1}        all Erinnerungssplitter found
-##   {"tree": 1}            the whole skill tree is learned
+##   {"tree": 1}            every crossing of the Skilltree is open
 ##   {"stat": [key, n]}     a counter (Achievements.add / Achievements.best)
 ##   {}                     only by hand: Achievements.unlock(id)
 ##
@@ -56,7 +56,7 @@ const LIST := [
 	{"id": "LEVEL_10", "name": "Lehrling der Wacht", "desc": "Erreiche Level 10", "if": {"level": 10}},
 	{"id": "LEVEL_50", "name": "Hüter der Wacht", "desc": "Erreiche Level 50", "if": {"level": 50}},
 	{"id": "LEVEL_100", "name": "Legende von Aurem", "desc": "Erreiche Level 100", "if": {"level": 100}},
-	{"id": "TREE_COMPLETE", "name": "Alle Pfade gegangen", "desc": "Lerne den ganzen Skillbaum", "if": {"tree": 1}},
+	{"id": "TREE_COMPLETE", "name": "Alle Pfade gegangen", "desc": "Öffne jede Kreuzung im Skilltree", "if": {"tree": 1}},
 	# --- Skills ---
 	{"id": "SKILL_VOID_CUT", "name": "Riss in der Luft", "desc": "Lerne den Leerenschnitt", "if": {"skill": "getsuga"}},
 	{"id": "SKILL_SUN_LANCE", "name": "Licht am Horizont", "desc": "Lerne die Sonnenlanze", "if": {"skill": "kamehameha"}},
@@ -70,6 +70,7 @@ const LIST := [
 	{"id": "EVO_SUN", "name": "Morgenrot", "desc": "Lerne die Sonnenform", "hidden": true, "if": {"evo": "super_saiyan"}},
 	{"id": "EVO_ROOT", "name": "Tief verwurzelt", "desc": "Lerne die Wurzelwacht", "hidden": true, "if": {"evo": "sage"}},
 	{"id": "EVO_TIDE", "name": "Steigende Flut", "desc": "Lerne die Flutform", "hidden": true, "if": {"evo": "gear"}},
+	{"id": "EVO_DUSK", "name": "Zwischen Tag und Nacht", "desc": "Lerne das Zwielicht", "hidden": true, "if": {"evo": "dusk"}},
 	{"id": "EVO_FUSION", "name": "Zwei Formen, ein Wille", "desc": "Fusioniere zwei Evolutionen", "hidden": true, "if": {"evo_fusions": 1}},
 	# --- Masteries ---
 	{"id": "LEARN_TO_FLY", "name": "Kein Boden mehr", "desc": "Lerne zu fliegen", "hidden": true, "if": {"prof": ["flight", MasteryData.FLIGHT_LEVEL]}},

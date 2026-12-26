@@ -6,7 +6,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: options
-msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skillbaum"
+msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skilltree"
 msgstr "%s/%s：移动  %s：跳跃  %s：冲刺  %s：连击  %s：剑/拳  %s %s %s %s %s %s %s：技能  %s：解散分身  %s：进化  %s：技能树"
 
 #: options
@@ -18,7 +18,7 @@ msgid "Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
 msgstr "移动 %s/%s  ·  跳跃 %s  ·  冲刺 %s  ·  连击 %s"
 
 #: options
-msgid "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skillbaum %s  ·  Pause Esc"
+msgid "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skilltree %s  ·  Pause Esc"
 msgstr "技能 %s %s %s %s %s  ·  进化 %s  ·  技能树 %s  ·  暂停 Esc"
 
 #: options
@@ -1569,10 +1569,6 @@ msgid "Betäubungsfaust"
 msgstr "眩晕拳"
 
 #: data/mastery_data.gd
-msgid "Der Aufwärtshaken betäubt"
-msgstr "上勾拳造成眩晕"
-
-#: data/mastery_data.gd
 msgid "Faust-Gatling"
 msgstr "连环拳"
 
@@ -1615,10 +1611,6 @@ msgstr "空中可多跳1次"
 #: data/mastery_data.gd
 msgid "Leichtfuß"
 msgstr "轻足"
-
-#: data/mastery_data.gd
-msgid "+15 % Lauftempo"
-msgstr "移动速度+15%"
 
 #: data/mastery_data.gd
 msgid "Zweiter Luftsprung"
@@ -1973,10 +1965,6 @@ msgid "Zenit"
 msgstr "天顶"
 
 #: data/mastery_data.gd
-msgid "+100 % Schaden, schneller"
-msgstr "伤害+100%，速度更快"
-
-#: data/mastery_data.gd
 msgid "Brennende Aura"
 msgstr "燃烧气场"
 
@@ -1997,10 +1985,6 @@ msgid "Korona"
 msgstr "日冕"
 
 #: data/mastery_data.gd
-msgid "+180 % Schaden, läuft schneller ab"
-msgstr "伤害+180%，消耗更快"
-
-#: data/mastery_data.gd
 msgid "Ruhige Kraft"
 msgstr "平静之力"
 
@@ -2019,22 +2003,6 @@ msgstr "变身时HP低于30%：伤害+50%"
 #: data/mastery_data.gd
 msgid "Finsternis"
 msgstr "日食"
-
-#: data/mastery_data.gd
-msgid "+260 % Schaden"
-msgstr "伤害+260%"
-
-#: data/mastery_data.gd
-msgid "Im Skillbaum lernbar"
-msgstr "可在技能树中学习"
-
-#: data/mastery_data.gd
-msgid "Neuer Skill, sofort einsetzbar"
-msgstr "新技能，立即可用"
-
-#: data/mastery_data.gd
-msgid "Klone können"
-msgstr "分身可以"
 
 #: data/mastery_data.gd
 msgid "Sprung & Flug"
@@ -2081,66 +2049,6 @@ msgid "SONNENFORM: FINSTERNIS"
 msgstr "太阳形态：日食"
 
 #: data/mastery_data.gd
-msgid "laufen, einzelne Hiebe"
-msgstr "奔跑，单次斩击"
-
-#: data/mastery_data.gd
-msgid "springen, Doppelsprung"
-msgstr "跳跃，二段跳"
-
-#: data/mastery_data.gd
-msgid "volle Kombo"
-msgstr "完整连击"
-
-#: data/mastery_data.gd
-msgid "ausweichen (Dash)"
-msgstr "闪避（冲刺）"
-
-#: data/mastery_data.gd
-msgid "1 Skill"
-msgstr "1个技能"
-
-#: data/mastery_data.gd
-msgid "2 Skills"
-msgstr "2个技能"
-
-#: data/mastery_data.gd
-msgid "3 Skills"
-msgstr "3个技能"
-
-#: data/mastery_data.gd
-msgid "alle Skills"
-msgstr "全部技能"
-
-#: data/mastery_data.gd
-msgid "Fusionskerne"
-msgstr "融合核心"
-
-#: data/mastery_data.gd
-msgid "Evolution (U): exakte Kopie"
-msgstr "进化 (U)：完全复制"
-
-#: data/mastery_data.gd
-msgid ", Fliegen"
-msgstr "、飞行"
-
-#: data/mastery_data.gd
-msgid "Schlagschaden · Reichweite +%d %%"
-msgstr "打击伤害 · 范围+%d%%"
-
-#: data/mastery_data.gd
-msgid "Schnittschaden (Blutung) · Angriffstempo +%d %%"
-msgstr "斩击伤害（流血） · 攻击速度+%d%%"
-
-#: data/mastery_data.gd
-msgid "%d Klon · %d %% Leben/Schaden · %s"
-msgstr "%d个分身 · %d%%生命/伤害 · %s"
-
-#: data/mastery_data.gd
-msgid "%d Klone · %d %% Leben/Schaden · %s"
-msgstr "%d个分身 · %d%%生命/伤害 · %s"
-
-#: data/mastery_data.gd
 msgid "Radius %d · Betäubung %.1f s · Willensstärke: dein Level +%d"
 msgstr "半径%d · 眩晕%.1f秒 · 意志：你的等级+%d"
 
@@ -2165,24 +2073,452 @@ msgid " · Explosion am Ende"
 msgstr " · 最后爆炸"
 
 #: data/mastery_data.gd
-msgid "Dauer %d s · Aura +%d %%"
-msgstr "持续%d秒 · 气场+%d%%"
-
-#: data/mastery_data.gd
-msgid " · bis "
-msgstr " · 最高 "
-
-#: data/mastery_data.gd
-msgid "Max. Energie +%d · Regeneration +%d %% · Verbrauch -%d %%"
-msgstr "能量上限+%d · 恢复+%d%% · 消耗-%d%%"
-
-#: data/mastery_data.gd
 msgid "Energieschaden · Laden +%d %% schneller · Verbrauch -%d %%"
 msgstr "能量伤害 · 蓄力加快%d%% · 消耗-%d%%"
 
 #: data/mastery_data.gd
 msgid "Mahlstrom"
 msgstr "漩流"
+
+#: data/mastery_data.gd
+msgid "Nahe Gegner nehmen ständig Schaden"
+msgstr "附近的敌人持续受到伤害"
+
+#: data/mastery_data.gd
+msgid "Der Aufwärtshaken betäubt, andere Treffer manchmal"
+msgstr "上勾拳造成眩晕，其他攻击有时也会"
+
+#: data/mastery_data.gd
+msgid "+15 % Lauftempo, wächst weiter"
+msgstr "跑步速度+15%，持续成长"
+
+#: data/mastery_data.gd
+msgid "Alle Treffer: mehr Rückstoß und Schaden, wächst weiter"
+msgstr "所有攻击：击退和伤害提高，持续成长"
+
+#: data/mastery_data.gd
+msgid "Evolution: Skills kosten keine Energie, +50 % Schaden"
+msgstr "进化：技能不消耗能量，伤害+50%"
+
+#: data/mastery_data.gd
+msgid "Evolution: Hiebe schießen Wellen, der Dash schneidet, der Leerenschnitt glüht"
+msgstr "进化：挥砍射出剑波，冲刺可斩击，虚空斩燃起余烬"
+
+#: data/mastery_data.gd
+msgid "Schnittschaden mit Blutung, größer, mahlt schneller"
+msgstr "斩击伤害并流血，更大，碾磨更快"
+
+#: data/mastery_data.gd
+msgid "Feuerschaden, Getroffene brennen nach"
+msgstr "火焰伤害，被击中者持续燃烧"
+
+#: data/mastery_data.gd
+msgid "Springt auf alle geschobenen Gegner über, betäubt am Ende"
+msgstr "跳到所有被推动的敌人身上，结束时眩晕"
+
+#: data/mastery_data.gd
+msgid "Schiebt auch Schwere voll mit, Getroffene werden langsam"
+msgstr "连重型敌人也能推动，并使被击中者减速"
+
+#: data/mastery_data.gd
+msgid "Schlagschaden, bricht Blocks, schiebt sogar Bosse"
+msgstr "打击伤害，破除格挡，甚至能推动首领"
+
+#: data/mastery_data.gd
+msgid "+25 % Schaden, sobald zwei Elemente darin sind"
+msgstr "含有两种元素时伤害+25%"
+
+#: data/mastery_data.gd
+msgid "Evolution: verlangsamt Gegner in der Nähe, heilt dich, +25 % Krit"
+msgstr "进化：减速附近的敌人，治疗你，暴击率+25%"
+
+#: data/mastery_data.gd
+msgid "Mehr Leben, wächst weiter"
+msgstr "生命提高，持续成长"
+
+#: data/mastery_data.gd
+msgid "Weniger Schaden, wächst weiter"
+msgstr "受到的伤害降低，持续成长"
+
+#: data/mastery_data.gd
+msgid "Evolution: Schild, der nachlädt, Schockwellen, ein Sprung mehr"
+msgstr "进化：可再生的护盾，冲击波，多跳一次"
+
+#: data/mastery_data.gd
+msgid "Treffer heilen dich (höchstens 4 % HP pro Sekunde)"
+msgstr "攻击会治疗你（每秒最多4%生命）"
+
+#: data/mastery_data.gd
+msgid "Klone springen"
+msgstr "分身跳跃"
+
+#: data/mastery_data.gd
+msgid "Klone können springen, auch in der Luft"
+msgstr "分身可以跳跃，空中也行"
+
+#: data/mastery_data.gd
+msgid "Volle Kombo"
+msgstr "完整连击"
+
+#: data/mastery_data.gd
+msgid "Klone schlagen die ganze Kombo"
+msgstr "分身使出整套连击"
+
+#: data/mastery_data.gd
+msgid "Deine Treffer schlagen manchmal ein zweites Mal zu, immer öfter"
+msgstr "你的攻击有时会命中两次，越来越频繁"
+
+#: data/mastery_data.gd
+msgid "Klone weichen aus"
+msgstr "分身闪避"
+
+#: data/mastery_data.gd
+msgid "Klone nutzen den Dash"
+msgstr "分身会使用冲刺"
+
+#: data/mastery_data.gd
+msgid "Du weichst Treffern manchmal von selbst aus, immer öfter"
+msgstr "你有时会自动闪避，越来越频繁"
+
+#: data/mastery_data.gd
+msgid "Klone lernen Skills"
+msgstr "分身学会技能"
+
+#: data/mastery_data.gd
+msgid "Klone nutzen einen deiner Skills, bald noch mehr"
+msgstr "分身使用你的一个技能，很快会更多"
+
+#: data/mastery_data.gd
+msgid "ZWIELICHT"
+msgstr "暮光"
+
+#: data/mastery_data.gd
+msgid "Evolution: Die Klone verschmelzen mit dir und wiederholen jeden deiner Angriffe"
+msgstr "进化：分身与你合为一体，重复你的每次攻击"
+
+#: data/mastery_data.gd
+msgid "Drei Skills"
+msgstr "三个技能"
+
+#: data/mastery_data.gd
+msgid "Klone nutzen drei deiner Skills"
+msgstr "分身使用你的三个技能"
+
+#: data/mastery_data.gd
+msgid "Alle Skills"
+msgstr "所有技能"
+
+#: data/mastery_data.gd
+msgid "Klone nutzen alle deine Skills"
+msgstr "分身使用你的所有技能"
+
+#: data/mastery_data.gd
+msgid "Klone fusionieren"
+msgstr "分身融合"
+
+#: data/mastery_data.gd
+msgid "Klone nutzen Fusionskerne"
+msgstr "分身会使用融合核心"
+
+#: data/mastery_data.gd
+msgid "Exakte Kopie"
+msgstr "完全复制"
+
+#: data/mastery_data.gd
+msgid "Klone haben deine volle Kraft und deine Evolution"
+msgstr "分身拥有你的全部力量和进化"
+
+#: data/mastery_data.gd
+msgid "Aschenhaut"
+msgstr "灰烬皮肤"
+
+#: data/mastery_data.gd
+msgid "Weißglut"
+msgstr "白热"
+
+#: data/mastery_data.gd
+msgid "Zweite Stufe: +40 % Reichweite, die Risse glühen heller"
+msgstr "第二阶段：攻击范围+40%，裂纹更加明亮"
+
+#: data/mastery_data.gd
+msgid "Funkenflug"
+msgstr "火花飞溅"
+
+#: data/mastery_data.gd
+msgid "Schwertwellen teilen sich beim ersten Treffer"
+msgstr "剑波首次命中时分裂"
+
+#: data/mastery_data.gd
+msgid "Glutspur"
+msgstr "余烬之路"
+
+#: data/mastery_data.gd
+msgid "Der Dash hinterlässt eine brennende Spur"
+msgstr "冲刺会留下燃烧的痕迹"
+
+#: data/mastery_data.gd
+msgid "Lohe"
+msgstr "烈焰"
+
+#: data/mastery_data.gd
+msgid "Dritte Stufe: Jeder Hieb schießt drei Wellen"
+msgstr "第三阶段：每次挥砍射出三道剑波"
+
+#: data/mastery_data.gd
+msgid "Glutherz"
+msgstr "余烬之心"
+
+#: data/mastery_data.gd
+msgid "Letzter Funke"
+msgstr "最后的火花"
+
+#: data/mastery_data.gd
+msgid "Ein tödlicher Treffer lässt dich einmal mit 1 HP stehen"
+msgstr "致命一击时，会有一次以1点生命存活"
+
+#: data/mastery_data.gd
+msgid "Aschenkrone"
+msgstr "灰烬之冠"
+
+#: data/mastery_data.gd
+msgid "Letzte Stufe: Die Klinge aus Glut wird doppelt so groß"
+msgstr "最终阶段：余烬之刃变为两倍大"
+
+#: data/mastery_data.gd
+msgid "Zweite Stufe: +100 % Schaden, schneller"
+msgstr "第二阶段：伤害+100%，更快"
+
+#: data/mastery_data.gd
+msgid "Dritte Stufe: +180 % Schaden, läuft schneller ab"
+msgstr "第三阶段：伤害+180%，消耗更快"
+
+#: data/mastery_data.gd
+msgid "Letzte Stufe: +260 % Schaden"
+msgstr "最终阶段：伤害+260%"
+
+#: data/mastery_data.gd
+msgid "Rindenhaut"
+msgstr "树皮护体"
+
+#: data/mastery_data.gd
+msgid "Blüte"
+msgstr "绽放"
+
+#: data/mastery_data.gd
+msgid "Zweite Stufe: Heilung doppelt so schnell"
+msgstr "第二阶段：治疗速度翻倍"
+
+#: data/mastery_data.gd
+msgid "Dornen"
+msgstr "荆刺"
+
+#: data/mastery_data.gd
+msgid "Wer dich trifft, nimmt selbst Schaden"
+msgstr "击中你的敌人也会受伤"
+
+#: data/mastery_data.gd
+msgid "Samen"
+msgstr "种子"
+
+#: data/mastery_data.gd
+msgid "Besiegte Gegner lassen heilende Blüten zurück"
+msgstr "被击败的敌人会留下治疗之花"
+
+#: data/mastery_data.gd
+msgid "Hain"
+msgstr "树林"
+
+#: data/mastery_data.gd
+msgid "Dritte Stufe: Gegner werden in doppelt so großem Umkreis langsam"
+msgstr "第三阶段：减速范围扩大一倍"
+
+#: data/mastery_data.gd
+msgid "Fangwurzeln"
+msgstr "缠绕之根"
+
+#: data/mastery_data.gd
+msgid "Der Mahlstrom hält Getroffene am Boden fest"
+msgstr "漩流会将被击中者固定在地面"
+
+#: data/mastery_data.gd
+msgid "Neues Grün"
+msgstr "新绿"
+
+#: data/mastery_data.gd
+msgid "Unter 30 % HP heilst du doppelt"
+msgstr "生命低于30%时治疗翻倍"
+
+#: data/mastery_data.gd
+msgid "Weltenbaum"
+msgstr "世界树"
+
+#: data/mastery_data.gd
+msgid "Letzte Stufe: Immer wieder brechen Wurzeln auf dem ganzen Schirm hervor"
+msgstr "最终阶段：树根不断从整个屏幕破土而出"
+
+#: data/mastery_data.gd
+msgid "Schattenhaut"
+msgstr "暗影皮肤"
+
+#: data/mastery_data.gd
+msgid "Dämmerung"
+msgstr "黄昏"
+
+#: data/mastery_data.gd
+msgid "Zweite Stufe: Die Schatten schlagen härter zu"
+msgstr "第二阶段：影子攻击更强"
+
+#: data/mastery_data.gd
+msgid "Nachhall"
+msgstr "回响"
+
+#: data/mastery_data.gd
+msgid "Schatten wiederholen auch Fusionskerne"
+msgstr "影子也会重复融合核心"
+
+#: data/mastery_data.gd
+msgid "Schattenraub"
+msgstr "暗影窃取"
+
+#: data/mastery_data.gd
+msgid "Treffer der Schatten heilen dich"
+msgstr "影子的攻击会治疗你"
+
+#: data/mastery_data.gd
+msgid "Halbnacht"
+msgstr "将近午夜"
+
+#: data/mastery_data.gd
+msgid "Dritte Stufe: Jeder Schatten wiederholt zweimal"
+msgstr "第三阶段：每个影子重复两次"
+
+#: data/mastery_data.gd
+msgid "Schattentausch"
+msgstr "影子换位"
+
+#: data/mastery_data.gd
+msgid "Zweimal Dash: Du tauschst den Platz mit deinem Schatten"
+msgstr "连续冲刺两次：你与影子互换位置"
+
+#: data/mastery_data.gd
+msgid "Abschied"
+msgstr "告别"
+
+#: data/mastery_data.gd
+msgid "Am Ende stürzen sich alle Schatten auf die Gegner"
+msgstr "结束时所有影子冲向敌人"
+
+#: data/mastery_data.gd
+msgid "Mitternacht"
+msgstr "午夜"
+
+#: data/mastery_data.gd
+msgid "Letzte Stufe: Die Schatten schlagen doppelt so hart zu"
+msgstr "最终阶段：影子攻击力翻倍"
+
+#: data/mastery_data.gd
+msgid "Starke Strömung"
+msgstr "强流"
+
+#: data/mastery_data.gd
+msgid "Der Schild hält 50 % mehr aus"
+msgstr "护盾多承受50%伤害"
+
+#: data/mastery_data.gd
+msgid "Brandung"
+msgstr "浪涌"
+
+#: data/mastery_data.gd
+msgid "Zweite Stufe: Schockwellen laufen weiter"
+msgstr "第二阶段：冲击波传得更远"
+
+#: data/mastery_data.gd
+msgid "Gischt"
+msgstr "浪花"
+
+#: data/mastery_data.gd
+msgid "Schockwellen machen Gegner langsam"
+msgstr "冲击波会使敌人减速"
+
+#: data/mastery_data.gd
+msgid "Gegenstrom"
+msgstr "逆流"
+
+#: data/mastery_data.gd
+msgid "Der Schild wirft Geschosse zurück"
+msgstr "护盾会反弹飞行物"
+
+#: data/mastery_data.gd
+msgid "Sturmflut"
+msgstr "风暴潮"
+
+#: data/mastery_data.gd
+msgid "Dritte Stufe: Jeder Treffer schlägt eine Welle"
+msgstr "第三阶段：每次攻击掀起波浪"
+
+#: data/mastery_data.gd
+msgid "Unterströmung"
+msgstr "暗流"
+
+#: data/mastery_data.gd
+msgid "Schockwellen ziehen Gegner heran"
+msgstr "冲击波会拉近敌人"
+
+#: data/mastery_data.gd
+msgid "Tiefseepanzer"
+msgstr "深海护甲"
+
+#: data/mastery_data.gd
+msgid "Der Schild lädt doppelt so schnell nach"
+msgstr "护盾恢复速度翻倍"
+
+#: data/mastery_data.gd
+msgid "Ozean"
+msgstr "海洋"
+
+#: data/mastery_data.gd
+msgid "Letzte Stufe: Immer wieder rollt eine Flutwelle über den ganzen Schirm"
+msgstr "最终阶段：巨浪不断席卷整个屏幕"
+
+#: data/mastery_data.gd
+msgid "Schwarzglut"
+msgstr "黑色余烬"
+
+#: data/mastery_data.gd
+msgid "Wurzelwacht"
+msgstr "根须守望"
+
+#: data/mastery_data.gd
+msgid "Zwielicht"
+msgstr "暮光"
+
+#: data/mastery_data.gd
+msgid "Flutform"
+msgstr "潮汐形态"
+
+#: data/mastery_data.gd
+msgid "Schaden +%d %% · Reichweite +%d %%"
+msgstr "伤害+%d%% · 范围+%d%%"
+
+#: data/mastery_data.gd
+msgid "Schaden +%d %% · Tempo +%d %% · Krit +%d %% · Reichweite +%d %%"
+msgstr "伤害+%d%% · 速度+%d%% · 暴击+%d%% · 范围+%d%%"
+
+#: data/mastery_data.gd
+msgid "%d Klon · %d %% Leben/Schaden"
+msgstr "%d个分身 · %d%%生命/伤害"
+
+#: data/mastery_data.gd
+msgid "%d Klone · %d %% Leben/Schaden"
+msgstr "%d个分身 · %d%%生命/伤害"
+
+#: data/mastery_data.gd
+msgid "Dauer %d s · Stufe %d von 4"
+msgstr "持续%d秒 · 阶段%d/4"
+
+#: data/mastery_data.gd
+msgid "Max. Energie +%d · Regeneration +%d %% · Verbrauch -%d %% · Cooldowns -%d %%"
+msgstr "最大能量+%d · 恢复+%d%% · 消耗-%d%% · 冷却-%d%%"
 
 #: data/skill_data.gd
 msgid "Pfad des Schwertes"
@@ -2245,32 +2581,8 @@ msgid "Erde"
 msgstr "土"
 
 #: data/skill_data.gd
-msgid "Kritische Klinge"
-msgstr "会心之刃"
-
-#: data/skill_data.gd
-msgid "+8 % Krit-Chance"
-msgstr "暴击率+8%"
-
-#: data/skill_data.gd
-msgid "Lange Klinge"
-msgstr "长刃"
-
-#: data/skill_data.gd
-msgid "+15 % Schwertreichweite"
-msgstr "剑的攻击范围+15%"
-
-#: data/skill_data.gd
 msgid "Klingendruck"
 msgstr "剑压"
-
-#: data/skill_data.gd
-msgid "Nahe Gegner nehmen 5 Schaden/Sek."
-msgstr "附近的敌人每秒受到5点伤害"
-
-#: data/skill_data.gd
-msgid "Riss in der Luft, durchschlägt Gegner. Mit ↑ / ↓ nach oben, unten, schräg. Wächst mit der Meisterung"
-msgstr "空中的裂痕，贯穿敌人。用 ↑ / ↓ 可向上、向下或斜向。随熟练度成长"
 
 #: data/skill_data.gd
 msgid "Rissschritt"
@@ -2285,76 +2597,24 @@ msgid "Wucht"
 msgstr "重击"
 
 #: data/skill_data.gd
-msgid "+30 % Rückstoß, +5 % Schaden"
-msgstr "击退+30%，伤害+5%"
-
-#: data/skill_data.gd
-msgid "Antippen = Lichtpfeil, Halten = aufladen, Loslassen = Strahl. Sofort wieder halten = Dauerstrahl, solange Energie da ist"
-msgstr "点按 = 光箭，按住 = 蓄力，松开 = 光束。立刻再次按住 = 持续光束，直到能量耗尽"
-
-#: data/skill_data.gd
-msgid "Fokus"
-msgstr "专注"
-
-#: data/skill_data.gd
-msgid "-12 % Cooldowns"
-msgstr "冷却时间-12%"
-
-#: data/skill_data.gd
-msgid "+10 % Laufgeschwindigkeit"
-msgstr "移动速度+10%"
-
-#: data/skill_data.gd
 msgid "Nebelschritt"
 msgstr "迷雾步"
-
-#: data/skill_data.gd
-msgid "+8 % Ausweichchance"
-msgstr "闪避率+8%"
 
 #: data/skill_data.gd
 msgid "Schattenhiebe"
 msgstr "影袭"
 
 #: data/skill_data.gd
-msgid "+20 % Chance auf Extra-Treffer"
-msgstr "20%几率额外命中一次"
-
-#: data/skill_data.gd
-msgid "Wirbelkugel schiebt Gegner vor sich her und mahlt den vordersten. Mit ↑ / ↓ nach oben, unten, schräg. Eigener Baum (Tab Mahlstrom)"
-msgstr "旋转球体推着敌人前进，并碾磨最前面的敌人。用 ↑ / ↓ 可向上、向下或斜向。有独立技能树（漩流页）"
-
-#: data/skill_data.gd
 msgid "Eiserner Körper"
 msgstr "钢铁之躯"
-
-#: data/skill_data.gd
-msgid "+25 max. HP"
-msgstr "最大HP+25"
 
 #: data/skill_data.gd
 msgid "Steinhaut"
 msgstr "岩石之肤"
 
 #: data/skill_data.gd
-msgid "+8 % Schadensreduktion"
-msgstr "受到的伤害减少8%"
-
-#: data/skill_data.gd
 msgid "Lebenshunger"
 msgstr "生命渴望"
-
-#: data/skill_data.gd
-msgid "1 % Lebensraub (höchstens 4 % HP pro Sekunde), +40 Essenz-Magnet"
-msgstr "吸血1%（每秒最多4%HP），精华吸附范围+40"
-
-#: data/skill_data.gd
-msgid "Betäubungsschlag"
-msgstr "眩晕打击"
-
-#: data/skill_data.gd
-msgid "+10 % Chance auf Stun"
-msgstr "眩晕几率+10%"
 
 #: data/skill_data.gd
 msgid "Eisenwille"
@@ -2365,116 +2625,36 @@ msgid "3. Kombo-Treffer: doppelter Schaden, bricht Panzer"
 msgstr "连击第3下：双倍伤害，击破护甲"
 
 #: data/skill_data.gd
-msgid "Druckwelle ohne Schaden: schaltet Gegner weit unter deinem Level sofort aus, betäubt Gegner in deinem Bereich, weit stärkere spüren nichts. Wirft Geschosse zurück. Eigene Meisterung: Radius, Betäubung und Willensstärke wachsen endlos"
-msgstr "不造成伤害的冲击波：直接击倒等级远低于你的敌人，眩晕与你相近的敌人，对强得多的敌人无效。可弹回飞行物。独立熟练度：半径、眩晕和意志无限成长"
-
-#: data/skill_data.gd
 msgid "SCHWARZGLUT"
 msgstr "黑色余烬"
-
-#: data/skill_data.gd
-msgid "U: Jeder Hieb schießt eine Schwertwelle, Dash schneidet ohne Cooldown, +Reichweite, Leerenschnitt glüht, wird stärker und größer"
-msgstr "U：每一斩都放出剑气，冲刺斩击无冷却，攻击范围提高，虚空斩燃起光芒，更强更大"
 
 #: data/skill_data.gd
 msgid "SONNENFORM"
 msgstr "太阳形态"
 
 #: data/skill_data.gd
-msgid "U: Skills kosten keine Energie, +50 % Schaden. Eigene Meisterung: länger verwandelt, Zenit, Korona und mehr. U halten = Stufe wählen, im Modus U = nächste Stufe, U halten = abschalten"
-msgstr "U：技能不消耗能量，伤害+50%。独立熟练度：变身更久，解锁天顶、日冕等。按住 U = 选择阶段；变身中按 U = 下一阶段，按住 U = 解除"
-
-#: data/skill_data.gd
 msgid "WURZELWACHT"
 msgstr "根须守望"
-
-#: data/skill_data.gd
-msgid "U: Naturenergie verlangsamt Gegner in der Nähe, heilt dich, +25 % Krit"
-msgstr "U：自然之力减速附近的敌人，治疗你，暴击率+25%"
 
 #: data/skill_data.gd
 msgid "FLUTFORM"
 msgstr "潮汐形态"
 
 #: data/skill_data.gd
-msgid "U: 60 HP-Schild (lädt nach), Kombo-Finisher erzeugen Schockwellen, Dreifachsprung"
-msgstr "U：60HP护盾（可恢复），连击终结产生冲击波，三段跳"
-
-#: data/skill_data.gd
 msgid "Lichtklinge"
 msgstr "光之刃"
-
-#: data/skill_data.gd
-msgid "Licht fließt in die Klinge: Schwert +50 % Reichweite"
-msgstr "光芒注入刀刃：剑的攻击范围+50%"
 
 #: data/skill_data.gd
 msgid "Rissbruch"
 msgstr "裂隙爆破"
 
 #: data/skill_data.gd
-msgid "Dash endet mit einer Explosion"
-msgstr "冲刺以爆炸收尾"
-
-#: data/skill_data.gd
 msgid "Springflut"
 msgstr "大潮"
 
 #: data/skill_data.gd
-msgid "Dauer-Aura: stößt Gegner weg, regeneriert HP"
-msgstr "持续气场：推开敌人，恢复HP"
-
-#: data/skill_data.gd
-msgid "Dichter Strom"
-msgstr "浓密激流"
-
-#: data/skill_data.gd
-msgid "+15 % Mahlstrom-Schaden"
-msgstr "漩流伤害+15%"
-
-#: data/skill_data.gd
-msgid "Wirbeltempo"
-msgstr "旋转速度"
-
-#: data/skill_data.gd
-msgid "Mahlstrom mahlt 12 % schneller"
-msgstr "漩流碾磨速度提高12%"
-
-#: data/skill_data.gd
-msgid "Wind im Mahlstrom: Schnittschaden mit Blutung, größer, mahlt schneller"
-msgstr "漩流中的风：斩击伤害并流血，更大，碾磨更快"
-
-#: data/skill_data.gd
-msgid "Feuer im Mahlstrom: Feuerschaden, Getroffene brennen nach"
-msgstr "漩流中的火：火焰伤害，被击中的敌人持续燃烧"
-
-#: data/skill_data.gd
-msgid "Blitz im Mahlstrom: Blitzschaden springt auf alle mitgeschobenen Gegner über, am Ende Betäubung"
-msgstr "漩流中的雷：雷电伤害传导至所有被推动的敌人，最后眩晕"
-
-#: data/skill_data.gd
-msgid "Wasser im Mahlstrom: Wasserschaden, schiebt auch Schwere voll mit, weiter, Getroffene werden langsam"
-msgstr "漩流中的水：水伤害，重型敌人也能完全推动，距离更远，并减速"
-
-#: data/skill_data.gd
-msgid "Erde im Mahlstrom: Schlagschaden, bricht Blocks, schiebt sogar Bosse"
-msgstr "漩流中的土：打击伤害，破除格挡，连首领也能推动"
-
-#: data/skill_data.gd
-msgid "Spiralfinale"
-msgstr "螺旋终结"
-
-#: data/skill_data.gd
-msgid "Explosion am Ende: +30 % Schaden und Radius"
-msgstr "最后爆炸：伤害与半径+30%"
-
-#: data/skill_data.gd
 msgid "Elementfusion"
 msgstr "元素融合"
-
-#: data/skill_data.gd
-msgid "Die Elemente verstärken sich: +25 % Mahlstrom-Schaden, sobald mindestens zwei im Mahlstrom sind"
-msgstr "元素互相增强：漩流中有至少两种元素时，漩流伤害+25%"
 
 #: data/skill_data.gd
 msgid "Schwertkampf"
@@ -3905,38 +4085,6 @@ msgid "„Der Tee steht immer noch im Schrank. Bedient euch.“"
 msgstr "“茶还在柜子里，请自便。”"
 
 #: data/tutorial_data.gd
-msgid "Du hast Skillpunkte!"
-msgstr "你有技能点了！"
-
-#: data/tutorial_data.gd
-msgid "Jedes Level bringt neue. Öffne den Skillbaum und gib sie aus."
-msgstr "每次升级都会获得。打开技能树来使用吧。"
-
-#: data/tutorial_data.gd
-msgid "Lerne deinen ersten Skill"
-msgstr "学习你的第一个技能"
-
-#: data/tutorial_data.gd
-msgid "Leuchtende Felder kannst du lernen. Unten steht, was sie tun."
-msgstr "发光的格子可以学习，下方会说明效果。"
-
-#: data/tutorial_data.gd
-msgid "Gelernt!"
-msgstr "学会了！"
-
-#: data/tutorial_data.gd
-msgid "Skills werden auch durch Benutzen besser. Schau in den Reiter „Meisterung“."
-msgstr "技能用得越多就越强。看看“熟练度”页面吧。"
-
-#: data/tutorial_data.gd
-msgid "So wächst dein Baum"
-msgstr "技能树这样成长"
-
-#: data/tutorial_data.gd
-msgid "Punkte und Meisterungen öffnen neue Felder. Schließ den Baum und kämpf weiter."
-msgstr "点数和熟练度会开启新的格子。关闭技能树，继续战斗吧。"
-
-#: data/tutorial_data.gd
 msgid "Laufen"
 msgstr "移动"
 
@@ -3999,6 +4147,30 @@ msgstr "就是这些！"
 #: data/tutorial_data.gd
 msgid "Alle Tasten stehen im Pausenmenü unter „Steuerung“."
 msgstr "所有按键都在暂停菜单的“操作”里。"
+
+#: data/tutorial_data.gd
+msgid "Du hast einen Skill gelernt!"
+msgstr "你学会了一个技能！"
+
+#: data/tutorial_data.gd
+msgid "Öffne den Skilltree, dort siehst du, was noch in dir steckt."
+msgstr "打开技能树，看看你还有哪些潜力。"
+
+#: data/tutorial_data.gd
+msgid "Alles wächst durch Benutzen"
+msgstr "一切随使用而成长"
+
+#: data/tutorial_data.gd
+msgid "Jeder Strang steigt mit seiner Meisterung nach oben. Schau dich um."
+msgstr "每条分支都随熟练度向上延伸。四处看看吧。"
+
+#: data/tutorial_data.gd
+msgid "Das nächste Symbol lockt"
+msgstr "下一个图标在召唤"
+
+#: data/tutorial_data.gd
+msgid "Es zeigt, was du bald kannst. Schließ den Skilltree und kämpf weiter."
+msgstr "它预示着你即将学会什么。关闭技能树继续战斗。"
 
 #: scripts/core/game_input.gd
 msgid "Leertaste"
@@ -4169,24 +4341,12 @@ msgid "%s  Meisterung %d"
 msgstr "%s  熟练度%d"
 
 #: scripts/main.gd
-msgid "NEUER SKILL"
-msgstr "新技能"
-
-#: scripts/main.gd
-msgid "%s ist jetzt im Skillbaum"
-msgstr "%s已加入技能树"
-
-#: scripts/main.gd
 msgid "neue Taste rechts"
 msgstr "右侧新按钮"
 
 #: scripts/main.gd
 msgid "Taste %s"
 msgstr "按键%s"
-
-#: scripts/main.gd
-msgid "%s Stufe %d: freigeschaltet, %s"
-msgstr "%s等级%d：已解锁，%s"
 
 #: scripts/main.gd
 msgid "Neue Tasten links: ↑ / ↓"
@@ -4257,7 +4417,7 @@ msgid "Neuer Run"
 msgstr "新的一局"
 
 #: scripts/main.gd
-msgid "Stage %d erreicht  ·  Level %d und Skillbaum bleiben  ·  Start: %s"
+msgid "Stage %d erreicht  ·  Level %d und Skilltree bleiben  ·  Start: %s"
 msgstr "到达第%d关  ·  保留等级%d和技能树  ·  起点：%s"
 
 #: scripts/main.gd
@@ -4277,20 +4437,8 @@ msgid "ZURÜCK!"
 msgstr "复活！"
 
 #: scripts/main.gd
-msgid "Skillbaum: Taste %s"
-msgstr "技能树：%s"
-
-#: scripts/main.gd
 msgid "LEVEL %d"
 msgstr "等级%d"
-
-#: scripts/main.gd
-msgid "Meisterschaft +%d  ·  mehr Schaden und HP"
-msgstr "巅峰+%d  ·  伤害与HP提高"
-
-#: scripts/main.gd
-msgid "+%d Skillpunkte  ·  %s"
-msgstr "+%d技能点  ·  %s"
 
 #: scripts/main.gd
 msgid "LEVEL UP!"
@@ -4376,6 +4524,10 @@ msgstr "需要%s %d"
 msgid "Noch nicht gelernt"
 msgstr "尚未学会"
 
+#: scripts/player/skills.gd
+msgid "Die Klone sind schon in dir"
+msgstr "分身已在你体内"
+
 #: scripts/player/skills_base.gd
 msgid "Reine Energie!"
 msgstr "纯粹能量！"
@@ -4433,18 +4585,6 @@ msgid "%s (Meisterung %d)"
 msgstr "%s（熟练度%d）"
 
 #: scripts/ui/hud.gd
-msgid "+%d Skillpunkte"
-msgstr "+%d技能点"
-
-#: scripts/ui/hud.gd
-msgid "+%d Skillpunkt"
-msgstr "+%d技能点"
-
-#: scripts/ui/hud.gd
-msgid "Meisterschaft %d"
-msgstr "巅峰%d"
-
-#: scripts/ui/hud.gd
 msgid "STAGE %d  ·  %s"
 msgstr "第%d关  ·  %s"
 
@@ -4457,7 +4597,7 @@ msgid "Ein mächtiger Gegner nähert sich"
 msgstr "强敌正在接近"
 
 #: scripts/ui/hud.gd
-msgid "Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skillbaum  %s: Pause, alle Tasten unter Steuerung"
+msgid "Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skilltree  %s: Pause, alle Tasten unter Steuerung"
 msgstr "摇杆：移动  %s：跳跃  %s：冲刺  %s：连击  %s：进化  %s：技能树  %s：暂停，所有按键见“操作”"
 
 #: scripts/ui/hud.gd
@@ -4584,7 +4724,7 @@ msgid "Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U"
 msgstr "左侧：移动  ·  右侧：攻击、跳跃、冲刺、技能、U"
 
 #: scripts/ui/menu_layer.gd
-msgid "BAUM oben rechts = Skillbaum  ·  II = Pause"
+msgid "BAUM oben rechts = Skilltree  ·  II = Pause"
 msgstr "右上“技能” = 技能树  ·  II = 暂停"
 
 #: scripts/ui/menu_layer.gd
@@ -4592,7 +4732,7 @@ msgid "Laufen Stick  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
 msgstr "移动 摇杆  ·  跳跃 %s  ·  冲刺 %s  ·  连击 %s"
 
 #: scripts/ui/menu_layer.gd
-msgid "Evolution %s  ·  Skillbaum %s  ·  Pause %s  ·  alle Tasten: Pause, dann Steuerung"
+msgid "Evolution %s  ·  Skilltree %s  ·  Pause %s  ·  alle Tasten: Pause, dann Steuerung"
 msgstr "进化 %s  ·  技能树 %s  ·  暂停 %s  ·  所有按键：暂停后选“操作”"
 
 #: scripts/ui/menu_layer.gd
@@ -4604,15 +4744,7 @@ msgid "PAUSE"
 msgstr "暂停"
 
 #: scripts/ui/menu_layer.gd
-msgid "%d Punkte"
-msgstr "%d点"
-
-#: scripts/ui/menu_layer.gd
-msgid "Noch nichts gelernt"
-msgstr "尚未学会任何技能"
-
-#: scripts/ui/menu_layer.gd
-msgid "Skillbaum"
+msgid "Skilltree"
 msgstr "技能树"
 
 #: scripts/ui/menu_layer.gd
@@ -4844,10 +4976,6 @@ msgid "Evolution"
 msgstr "进化"
 
 #: scripts/ui/menu_layer.gd
-msgid "Punkte ausgeben"
-msgstr "使用点数"
-
-#: scripts/ui/menu_layer.gd
 msgid "Pause"
 msgstr "暂停"
 
@@ -4932,236 +5060,124 @@ msgid "Das ist dein eigener Raum."
 msgstr "这是你自己的房间。"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Baum"
-msgstr "技能树"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Meisterung"
-msgstr "熟练度"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Fusion"
-msgstr "融合"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Punkte: %d  ·  Lv %d"
-msgstr "点数：%d  ·  等级%d"
+msgid "Noch frei"
+msgstr "空闲"
 
 #: scripts/ui/skill_tree_screen.gd
 msgid " (Höchstlevel der Demo)"
 msgstr "（试玩版等级上限）"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "  ·  Meisterschaft %d"
-msgstr "  ·  巅峰%d"
+msgid "Skills"
+msgstr "技能"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "  ·  %s / %s: Reiter"
-msgstr "  ·  %s / %s：切换页面"
+msgid "Evolutionen"
+msgstr "进化"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "+%d verborgen"
-msgstr "+%d个隐藏"
+msgid "Überblick"
+msgstr "总览"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid " aktiv"
-msgstr " 使用中"
+msgid "ab %d"
+msgstr "需%d级"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Mod"
-msgstr "强化"
+msgid "%d von %d Symbolen"
+msgstr "图标%d/%d"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "im Mahlstrom"
-msgstr "漩流中"
+msgid "Noch %d Skills zu lernen"
+msgstr "还有%d个技能可学"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Element"
-msgstr "元素"
+msgid "Noch 1 Skill zu lernen"
+msgstr "还有1个技能可学"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "2 Bäume"
-msgstr "双系"
+msgid "Im Mahlstrom: an"
+msgstr "在漩流中：开"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "ab %d Pkt."
-msgstr "%d点起"
+msgid "Im Mahlstrom: aus"
+msgstr "在漩流中：关"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Taste %s: %s"
-msgstr "按键%s：%s"
+msgid "Noch verborgen"
+msgstr "尚未揭示"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "  ·  pro Rang"
-msgstr "  ·  每级"
+msgid "Wächst mit jedem Sprung."
+msgstr "随每次跳跃成长。"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Maximal"
-msgstr "已满级"
+msgid "Mehr gibt es in der Vollversion"
+msgstr "完整版中还有更多内容"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Braucht %d Punkte in %s und %d in %s"
-msgstr "需要%d点%s和%d点%s"
+msgid "Wähle weitere Skills dazu, um sie zu fusionieren."
+msgstr "选择更多技能来融合。"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Braucht %d Punkte im Baum %s (jetzt %d)"
-msgstr "需要%d点%s系（现有%d）"
+msgid "Wähle weitere Evolutionen dazu, um sie zu fusionieren."
+msgstr "选择更多进化来融合。"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Braucht Meisterung: "
-msgstr "需要熟练度： "
+msgid "Ihr eigener Strang beginnt weiter oben."
+msgstr "它自己的分支从更上方开始。"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Keine Skillpunkte: Gegner besiegen und leveln"
-msgstr "没有技能点：击败敌人来升级"
+msgid "Stufe %d von 3"
+msgstr "等级%d/3"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Lernen (1 Punkt)"
-msgstr "学习（1点）"
+msgid "%s ab Meisterung %d, du bist auf %d."
+msgstr "%s需要熟练度%d，你现在是%d。"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Gemeistert"
-msgstr "已精通"
+msgid "Wirkt von selbst."
+msgstr "自动生效。"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Auf U aktiv"
-msgstr "已设为 U"
+msgid "Beide lassen sich zu einem Fusionskern verbinden."
+msgstr "两者可以结合为融合核心。"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Für U wählen"
-msgstr "设为 U"
+msgid "Verborgene Fusion"
+msgstr "隐藏的融合"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Herausnehmen"
-msgstr "取出"
+msgid "Verborgene Verbindung"
+msgstr "隐藏的联结"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "In den Mahlstrom"
-msgstr "放入漩流"
+msgid "Öffnet sich mit %s auf %d und %s auf %d."
+msgstr "当%s达到%d且%s达到%d时开启。"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "%s-Baum  ·  %d Punkte  ·  Elemente im Mahlstrom: %s"
-msgstr "%s系  ·  %d点  ·  漩流中的元素：%s"
+msgid "Du bist auf %d und %d."
+msgstr "你现在是%d和%d。"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "keins"
-msgstr "无"
+msgid "Kreuzungen offen: %d von %d"
+msgstr "已开启的交汇点：%d/%d"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "+%d %% Schaden  ·  %s"
-msgstr "伤害+%d%%  ·  %s"
+msgid "Alle laufen gleichzeitig."
+msgstr "全部同时生效。"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Meisterung wächst durch Benutzen. Bis Stufe 100 gibt es immer wieder Neues, danach geht es endlos weiter. Auswählen zeigt alles Freigeschaltete."
-msgstr "熟练度通过使用提升。100级之前不断解锁新内容，之后无限成长。选择一项可查看所有已解锁内容。"
+msgid "Für diese Fusion müssen alle offen sein."
+msgstr "此融合需要它们全部开启。"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "  (aktiver Stil)"
-msgstr "  （当前风格）"
+msgid "Auf deinen Tasten"
+msgstr "在你的按键上"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Stufe %d"
-msgstr "等级%d"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Höchste Stufe der Demo. In der Vollversion geht es weiter"
-msgstr "已达试玩版最高等级，完整版可继续提升"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Nächstes: Stufe %d, %s"
-msgstr "下一个：等级%d，%s"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Alles freigeschaltet, wird endlos stärker"
-msgstr "全部解锁，继续无限变强"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "%s  ·  Stufe %d"
-msgstr "%s  ·  等级%d"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Fusionskern  (Tasten %s / %s)"
-msgstr "融合核心  （按键%s / %s）"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Wähle 2 bis 5 Skills: ein neuer Angriff, jeder Teil bringt einen Effekt. Mehr Teile = teurer, aber stärker."
-msgstr "选择2到5个技能：组成新的攻击，每个部分带来一种效果。部分越多，价格越高，威力也越大。"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "%d Teile:  Schaden %d (x%.1f)  ·  %d Energie  ·  Preis %d Punkte"
-msgstr "%d个部分：  伤害%d（x%.1f）  ·  %d能量  ·  价格%d点"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Lerne mindestens zwei aktive Skills."
-msgstr "先学会至少两个主动技能。"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Mindestens zwei Skills wählen"
-msgstr "请选择至少两个技能"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "%s verschmelzen  (%d Punkte)"
-msgstr "融合%s  （%d点）"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Diese Fusion hast du schon"
-msgstr "你已经有这个融合了"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Beide Plätze belegt: erst eine auflösen"
-msgstr "两个位置都已占用：请先分解一个"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Braucht %d Punkte (du hast %d)"
-msgstr "需要%d点（你有%d点）"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Auflösen (+%d)"
-msgstr "分解（+%d）"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "[%s]  frei"
-msgstr "[%s]  空"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Nächster Bonus mit %d Teilen: %s"
-msgstr "%d个部分时的下一奖励：%s"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "U-Fusion"
-msgstr "U 融合"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Zwei oder mehr Evolutionen gleichzeitig, mit allen Effekten. Preis: %d Punkte je weitere Evolution."
-msgstr "同时使用两种以上进化，拥有全部效果。价格：每多一种进化%d点。"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Lerne mindestens zwei Evolutionen (Stufe 4)."
-msgstr "先学会至少两种进化（第4阶）。"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Mindestens zwei Evolutionen wählen"
-msgstr "请选择至少两种进化"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "%s verschmelzen (%d P.)"
-msgstr "融合%s（%d点）"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Diese U-Fusion hast du schon"
-msgstr "你已经有这个 U 融合了"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Auf U liegt:"
-msgstr "U 当前："
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "noch keine Evolution"
-msgstr "还没有进化"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "SONNE"
-msgstr "太阳"
+msgid "Hierher legen"
+msgstr "放到这里"
 
 #: scripts/ui/touch_controls.gd
 msgid "%d Klone"
@@ -5170,6 +5186,10 @@ msgstr "%d个分身"
 #: scripts/ui/touch_controls.gd
 msgid "Faust"
 msgstr "拳"
+
+#: scripts/ui/touch_controls.gd
+msgid "NEU"
+msgstr "新"
 
 #: scripts/world/rift_wind.gd
 msgid "RISSWIND"
@@ -5348,8 +5368,24 @@ msgid "Zur Story"
 msgstr "返回剧情"
 
 #: scripts/main.gd
-msgid "Die Tagesstage bleibt bis Mitternacht  ·  Level und Skillbaum bleiben"
+msgid "Die Tagesstage bleibt bis Mitternacht  ·  Level und Skilltree bleiben"
 msgstr "每日关卡持续到午夜  ·  等级和技能树会保留"
+
+#: scripts/main.gd
+msgid "Neue Evolution, wähle sie im Skilltree"
+msgstr "新的进化，可在技能树中选择"
+
+#: scripts/main.gd
+msgid "Neue Fusion, lege sie im Skilltree auf eine Taste"
+msgstr "新的融合，可在技能树中设置按键"
+
+#: scripts/main.gd
+msgid "Neuer Skill, %s"
+msgstr "新技能，%s"
+
+#: scripts/main.gd
+msgid "Mehr Schaden und Leben"
+msgstr "伤害和生命提高"
 
 #: scripts/ui/challenge_screen.gd
 msgid "HERAUSFORDERUNGEN"
@@ -5415,6 +5451,10 @@ msgstr "仅限单人，合作模式不可用"
 msgid "TAGESSTAGE  ·  %s"
 msgstr "每日关卡  ·  %s"
 
+#: scripts/ui/hud.gd
+msgid "Neu im Skilltree"
+msgstr "技能树有新内容"
+
 #: scripts/ui/menu_layer.gd
 msgid "Herausforderungen"
 msgstr "挑战"
@@ -5448,7 +5488,7 @@ msgid "NEUEN RUN STARTEN?"
 msgstr "开始新的一局？"
 
 #: scripts/ui/menu_layer.gd
-msgid "Stage %d endet hier, los geht es wieder ab Stage %d. Level und Skillbaum bleiben."
+msgid "Stage %d endet hier, los geht es wieder ab Stage %d. Level und Skilltree bleiben."
 msgstr "第%d关到此结束，将从第%d关重新开始。等级和技能树保留。"
 
 #: scripts/ui/menu_layer.gd
@@ -5732,10 +5772,6 @@ msgid "Alle Pfade gegangen"
 msgstr "走遍诸道"
 
 #: data/achievement_data.gd
-msgid "Lerne den ganzen Skillbaum"
-msgstr "学会整棵技能树"
-
-#: data/achievement_data.gd
 msgid "Riss in der Luft"
 msgstr "撕裂长空"
 
@@ -5907,6 +5943,14 @@ msgstr "第%d / %d页"
 msgid "Noch geheim"
 msgstr "尚未揭晓"
 
+#: scripts/ui/menu_layer.gd
+msgid "Lv %d"
+msgstr "等级%d"
+
+#: scripts/ui/menu_layer.gd
+msgid "Sehen, was als Nächstes kommt"
+msgstr "看看接下来有什么"
+
 #: data/achievement_data.gd
 msgid "Nichts vergessen"
 msgstr "未曾遗忘"
@@ -5914,6 +5958,18 @@ msgstr "未曾遗忘"
 #: data/achievement_data.gd
 msgid "Finde alle Erinnerungssplitter"
 msgstr "找到全部记忆碎片"
+
+#: data/achievement_data.gd
+msgid "Öffne jede Kreuzung im Skilltree"
+msgstr "打开技能树中的所有交汇点"
+
+#: data/achievement_data.gd
+msgid "Zwischen Tag und Nacht"
+msgstr "昼夜之间"
+
+#: data/achievement_data.gd
+msgid "Lerne das Zwielicht"
+msgstr "学会暮光"
 
 #: scripts/core/updater.gd
 msgid "Update verfügbar: herunterladen"
@@ -5930,3 +5986,291 @@ msgstr "新版本：立即重启"
 #: scripts/core/updater.gd
 msgid "Update wird geladen: %d %%"
 msgstr "正在下载更新：%d%%"
+
+#: data/weave_data.gd
+msgid "Riss in der Luft, durchschlägt Gegner. Mit ↑ / ↓ auch nach oben und unten."
+msgstr "空中的裂隙，贯穿敌人。按↑ / ↓也可向上和向下。"
+
+#: data/weave_data.gd
+msgid "Antippen für Lichtpfeile, halten und loslassen für den Strahl. Sofort wieder halten: Dauerstrahl."
+msgstr "轻按发射光箭，按住后松开射出光束。立刻再次按住：持续光束。"
+
+#: data/weave_data.gd
+msgid "Wirbelkugel, schiebt Gegner vor sich her und mahlt den vordersten."
+msgstr "旋转的漩涡球，推动敌人并碾磨最前面的一个。"
+
+#: data/weave_data.gd
+msgid "Ruft Klone, die mitkämpfen. Mit der Meisterung werden es mehr."
+msgstr "召唤与你并肩作战的分身。熟练度越高，数量越多。"
+
+#: data/weave_data.gd
+msgid "Druckwelle ohne Schaden: schaltet Schwächere aus, betäubt Gleichstarke."
+msgstr "无伤害的冲击波：淘汰较弱者，使势均力敌者眩晕。"
+
+#: data/weave_data.gd
+msgid "Hiebe schießen Wellen, der Dash schneidet. Wächst, solange du verwandelt bist."
+msgstr "挥砍射出剑波，冲刺可斩击。变身期间成长。"
+
+#: data/weave_data.gd
+msgid "Skills kosten keine Energie, mehr Schaden. Wächst, solange du verwandelt bist."
+msgstr "技能不消耗能量，伤害提高。变身期间成长。"
+
+#: data/weave_data.gd
+msgid "Verlangsamt Gegner und heilt dich. Wächst, solange du verwandelt bist."
+msgstr "减速敌人并治疗你。变身期间成长。"
+
+#: data/weave_data.gd
+msgid "Klone verschmelzen mit dir und wiederholen jeden Angriff. Wächst, solange du verwandelt bist."
+msgstr "分身与你合为一体，重复每次攻击。变身期间成长。"
+
+#: data/weave_data.gd
+msgid "Schild und Schockwellen. Wächst, solange du verwandelt bist."
+msgstr "护盾与冲击波。变身期间成长。"
+
+#: data/weave_data.gd
+msgid "Wächst mit jedem Sprung. Du springst immer höher."
+msgstr "随每次跳跃成长。你会越跳越高。"
+
+#: data/weave_data.gd
+msgid "Wächst mit verbrauchter Energie."
+msgstr "随消耗的能量成长。"
+
+#: data/weave_data.gd
+msgid "Wächst mit jedem Fausttreffer."
+msgstr "随每次拳击命中成长。"
+
+#: data/weave_data.gd
+msgid "Wächst mit jedem Schwerttreffer."
+msgstr "随每次剑击命中成长。"
+
+#: data/weave_data.gd
+msgid "Licht fließt in die Klinge: Schwert +50 % Reichweite."
+msgstr "光芒注入刀刃：剑的攻击范围+50%。"
+
+#: data/weave_data.gd
+msgid "Strudelwacht"
+msgstr "漩涡守望"
+
+#: data/weave_data.gd
+msgid "Jeder Klon wirft eine kleine Wirbelkugel mit."
+msgstr "每个分身也会投出一个小漩涡球。"
+
+#: data/weave_data.gd
+msgid "Willensfaust"
+msgstr "意志之拳"
+
+#: data/weave_data.gd
+msgid "Der Aufwärtshaken löst eine kleine Druckwelle aus."
+msgstr "上勾拳释放一道小冲击波。"
+
+#: data/weave_data.gd
+msgid "Schattenschnitt"
+msgstr "暗影斩"
+
+#: data/weave_data.gd
+msgid "Klone wiederholen deinen Leerenschnitt."
+msgstr "分身会重复你的虚空斩。"
+
+#: data/weave_data.gd
+msgid "Bannstrudel"
+msgstr "束缚漩涡"
+
+#: data/weave_data.gd
+msgid "Der Mahlstrom betäubt, was er loslässt."
+msgstr "漩流会使被放开的敌人眩晕。"
+
+#: data/weave_data.gd
+msgid "Sonnenspeicher"
+msgstr "太阳储能"
+
+#: data/weave_data.gd
+msgid "Treffer mit der Sonnenlanze geben Energie zurück."
+msgstr "太阳之枪命中时会返还能量。"
+
+#: data/weave_data.gd
+msgid "Spiegelsonne"
+msgstr "镜中之日"
+
+#: data/weave_data.gd
+msgid "Klone lenken deinen Strahl auf weitere Gegner."
+msgstr "分身会将你的光束引向其他敌人。"
+
+#: data/weave_data.gd
+msgid "Richterhieb"
+msgstr "裁决之击"
+
+#: data/weave_data.gd
+msgid "Nach der Druckwelle trifft der nächste Schnitt doppelt."
+msgstr "释放冲击波后，下一次斩击伤害翻倍。"
+
+#: data/weave_data.gd
+msgid "Wirbelfaust"
+msgstr "漩涡之拳"
+
+#: data/weave_data.gd
+msgid "Der letzte Schlag der Kombo stößt eine kleine Wirbelkugel ab."
+msgstr "连击的最后一击会射出一个小漩涡球。"
+
+#: data/weave_data.gd
+msgid "Aufwind"
+msgstr "上升气流"
+
+#: data/weave_data.gd
+msgid "Springen und Dashen lädt Energie auf."
+msgstr "跳跃和冲刺会恢复能量。"
+
+#: data/weave_data.gd
+msgid "Dauer-Aura: stößt Gegner weg, regeneriert HP."
+msgstr "持续光环：推开敌人，恢复生命。"
+
+#: data/weave_data.gd
+msgid "Der Dash endet mit einer Explosion."
+msgstr "冲刺结束时发生爆炸。"
+
+#: data/weave_data.gd
+msgid "Schattensprung"
+msgstr "暗影跃"
+
+#: data/weave_data.gd
+msgid "Beim Dash bleibt ein Schatten stehen, der einmal zuschlägt."
+msgstr "冲刺时会留下一个影子，它会攻击一次。"
+
+#: data/weave_data.gd
+msgid "Fließender Wechsel"
+msgstr "流畅切换"
+
+#: data/weave_data.gd
+msgid "Wechsel zwischen Schwert und Faust mitten in der Kombo, der nächste Treffer zählt doppelt."
+msgstr "在连击中切换剑与拳，下一击伤害翻倍。"
+
+#: data/weave_data.gd
+msgid "Geisterwacht"
+msgstr "幽灵守望"
+
+#: data/weave_data.gd
+msgid "Auch Klone lösen eine kleine Druckwelle aus."
+msgstr "分身也会释放一道小冲击波。"
+
+#: data/weave_data.gd
+msgid "Sonnensturm"
+msgstr "太阳风暴"
+
+#: data/weave_data.gd
+msgid "Der Strahl reißt einen Wirbel mit, der Gegner hineinzieht."
+msgstr "光束带动漩涡，将敌人卷入其中。"
+
+#: data/weave_data.gd
+msgid "Rissklinge"
+msgstr "裂隙之刃"
+
+#: data/weave_data.gd
+msgid "Jeder fünfte Schwerthieb schickt einen kleinen Leerenschnitt los."
+msgstr "每第五次挥剑会放出一道小虚空斩。"
+
+#: data/weave_data.gd
+msgid "Nachtflut"
+msgstr "夜潮"
+
+#: data/weave_data.gd
+msgid "Sommerwald"
+msgstr "夏日森林"
+
+#: data/weave_data.gd
+msgid "Glutklinge"
+msgstr "余烬之刃"
+
+#: data/weave_data.gd
+msgid "Verwandelt brennen Schwerttreffer nach."
+msgstr "变身时，剑击会使敌人持续燃烧。"
+
+#: data/weave_data.gd
+msgid "Gezeitensonne"
+msgstr "潮汐之日"
+
+#: data/weave_data.gd
+msgid "Aschenwald"
+msgstr "灰烬森林"
+
+#: data/weave_data.gd
+msgid "Zwielichtsprung"
+msgstr "暮光跃"
+
+#: data/weave_data.gd
+msgid "Jeder Luftsprung lässt einen Schatten auf Gegner los."
+msgstr "每次空中跳跃都会放出影子攻击敌人。"
+
+#: data/weave_data.gd
+msgid "Kampfmeister"
+msgstr "战斗大师"
+
+#: data/weave_data.gd
+msgid "Beide Stile teilen sich ihre Kombo-Abschlüsse."
+msgstr "两种风格共享连击终结技。"
+
+#: data/weave_data.gd
+msgid "Dämmerlicht"
+msgstr "微光"
+
+#: data/weave_data.gd
+msgid "Lavaflut"
+msgstr "熔岩潮"
+
+#: data/weave_data.gd
+msgid "Wurzelfaust"
+msgstr "树根之拳"
+
+#: data/weave_data.gd
+msgid "Faustschläge halten Gegner mit Wurzeln fest."
+msgstr "拳击会用树根缠住敌人。"
+
+#: data/weave_data.gd
+msgid "Schwerelos"
+msgstr "失重"
+
+#: data/weave_data.gd
+msgid "In der Luft kosten Skills weniger Energie."
+msgstr "在空中，技能消耗的能量更少。"
+
+#: data/weave_data.gd
+msgid "Glutschatten"
+msgstr "余烬之影"
+
+#: data/weave_data.gd
+msgid "Tiefenwurzel"
+msgstr "深根"
+
+#: data/weave_data.gd
+msgid "Ewiger Tag"
+msgstr "永恒之日"
+
+#: data/weave_data.gd
+msgid "Volle Energie verlängert die Sonnenform."
+msgstr "能量全满时延长太阳形态。"
+
+#: data/weave_data.gd
+msgid "Weltenbrand"
+msgstr "世界之火"
+
+#: data/weave_data.gd
+msgid "Schattenhain"
+msgstr "暗影树林"
+
+#: data/weave_data.gd
+msgid "Brandungsfaust"
+msgstr "浪涌之拳"
+
+#: data/weave_data.gd
+msgid "Faustschläge laden den Schild der Flutform auf."
+msgstr "拳击会为潮汐形态的护盾充能。"
+
+#: data/weave_data.gd
+msgid "%s und %s laufen gleichzeitig."
+msgstr "%s和%s同时生效。"
+
+#: scripts/player/skills_forms.gd
+msgid "Letzter Funke!"
+msgstr "最后的火花！"
+
+#: scripts/player/skills_links.gd
+msgid "Doppelt!"
+msgstr "双倍！"

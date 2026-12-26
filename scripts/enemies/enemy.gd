@@ -93,6 +93,10 @@ func _draw() -> void:
 			draw_circle(Vector2(0, -data.size.y * 0.5), data.size.y * (0.55 + i * 0.12) + sin(_anim * 6.0 + i) * 4.0, Color(1.0, 0.8, 0.2, 0.1 / (i + 1)))
 	if slowed > 0.0 and ai != AI.DEAD:
 		draw_arc(Vector2(0, -data.size.y * 0.5), data.size.y * 0.6, _anim * 3.0, _anim * 3.0 + 4.0, 16, Color(1.0, 0.55, 0.15, 0.6), 3.0)
+	if rooted > 0.0 and ai != AI.DEAD:
+		for i in 4:
+			var x: float = (i - 1.5) * data.size.x * 0.32
+			draw_polyline(PackedVector2Array([Vector2(x * 1.7, 2), Vector2(x * 1.3, -14), Vector2(x * 0.5, -26)]), Color(0.5, 0.8, 0.35, 0.9), 4.0)
 	# Ground shadow (shrinks while airborne)
 	if ai != AI.DEAD and not _is_flyer() and not is_buried():
 		var sk := 1.0 if _floor() else 0.6

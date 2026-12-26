@@ -110,6 +110,11 @@ func _physics_process(delta: float) -> void:
 			return
 		if style == "snare" and "env_slow_t" in player:
 			player.env_slow_t = maxf(player.env_slow_t, 0.8)
+		if "shield" in player and player.shield > 0.0 and player.skills.form_perk("gear", "mirror"):
+			reflect()   # Gegenstrom
+			if reflected:
+				Sfx.play("dash", 1.3)
+				return
 		if player.take_hit(damage, knockback):
 			GameFeel.hit_spark(global_position, signf(velocity.x), Color(1, 0.5, 0.5))
 			if not persistent and boomerang <= 0.0:

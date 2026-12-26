@@ -1,10 +1,13 @@
 extends Node
 ## Autoload "GameState": everything that survives scene reloads:
-## current stage, player level / XP, skill points and the skill tree
-## (learned ranks). The build is kept across stages and reset on game over.
+## current stage, player level / XP, the learned base skills and the masteries.
+## There is nothing to buy: what the player can do follows from the masteries
+## (MasteryData.PERKS), and where two of them meet, from both (linked()).
 
 signal leveled_up(new_level: int)
 signal build_changed
+## A base skill was learned (learn_skill).
+signal skill_learned(id: String)
 ## A discipline (style or skill) reached a new proficiency level.
 signal prof_up(id: String, new_level: int)
 ## The progress was written to the save file.
@@ -13,23 +16,19 @@ signal saved
 var stage := 1
 var level := 1
 var xp := 0
-var skill_points := 0
-## Mastery ranks gained after the whole tree is maxed (endless leveling).
-var mastery := 0
-## node id -> learned rank
-var build := {}
+## Base skills learned so far (keys of SkillData.SKILLS). Only learn_skill adds.
+var skills: Array = []
 var evolution := ""          # mode id used by U ("" = generic overdrive)
-var flags := {}              # shunpo, armament, fusions ...
 ## Proficiency XP per discipline ("sword", "fist", skill ids). Never capped.
 var prof := {}
 ## Fighting style for the basic combo: "sword" or "fist".
 var style := "sword"
-## Free skill fusions: [[skill_a, skill_b], ...] (slots 7 / 8).
-var skill_fusions: Array = []
-## Free evolution fusions: ["bankai+gear", ...] (selectable for U).
-var evo_fusions: Array = []
-## Elements put into the Mahlstrom (Mahlstrom tree), any number at once.
-var ras_elements: Array = []
+## What lies on the fusion buttons (SkillData.FUSION_BUTTONS): one sorted part
+## list per slot, [] = empty.
+var skill_fusions: Array = [[], []]
+## Elements the player took out of the Mahlstrom; all others are in it as
+## soon as the mastery has them.
+var ras_off: Array = []
 ## Energy spent since the last Energieniveau XP point (not saved).
 var _energy_spent := 0.0
 ## Fractions of mastery XP left over by PROF_XP_GAIN (not saved).
@@ -65,7 +64,8 @@ var demo_done := false
 const SAVE_PATH := "user://save.cfg"
 const DEMO_SAVE_PATH := "user://demo_save.cfg"
 ## 2: masteries stretched to level 100 (prof XP on a new curve).
-const SAVE_VERSION := 2
+## 3: no skill points any more, the masteries unlock everything (_from_tree).
+const SAVE_VERSION := 3
 
 
 func _ready() -> void:
@@ -139,16 +139,12 @@ func reset() -> void:
 	stage = 1
 	level = 1
 	xp = 0
-	skill_points = 0
-	mastery = 0
-	build = {}
+	skills = []
 	evolution = ""
-	flags = {}
 	prof = {}
 	style = "sword"
-	skill_fusions = []
-	evo_fusions = []
-	ras_elements = []
+	skill_fusions = [[], []]
+	ras_off = []
 	memories = []
 	ending_seen = false
 	stats = NO_STATS.duplicate()
@@ -171,8 +167,8 @@ func xp_needed() -> int:
 	return SkillData.xp_for_level(level)
 
 
-## Adds XP and returns how many levels were gained. Every level gives skill
-## points; once the tree is complete it gives mastery instead.
+## Adds XP and returns how many levels were gained. Every level makes the
+## player a bit stronger (SkillData.LEVEL_STATS).
 func add_xp(amount: int) -> int:
 	if level_capped():
 		return 0
@@ -182,16 +178,11 @@ func add_xp(amount: int) -> int:
 		xp -= xp_needed()
 		level += 1
 		gained += 1
-		if tree_complete():
-			mastery += 1
-		else:
-			skill_points += SkillData.POINTS_PER_LEVEL
-			if level % SkillData.BONUS_POINT_EVERY == 0:
-				skill_points += 1
 		leveled_up.emit(level)
 	if level_capped():
 		xp = 0
 	if gained > 0:
+		_teach_due()
 		build_changed.emit()
 		save_progress()
 	return gained
@@ -207,37 +198,88 @@ func prof_capped(id: String) -> bool:
 	return Demo.on() and prof_level(id) >= Demo.MAX_MASTERY
 
 
-func rank(id: String) -> int:
-	return int(build.get(id, 0))
+# ---------------------------------------------------------------------------
+# What the player can do
+# ---------------------------------------------------------------------------
+
+## THE place where a base skill is learned (story, prologue, _teach_due).
+func learn_skill(id: String) -> void:
+	if not SkillData.SKILLS.has(id) or skills.has(id):
+		return
+	skills.append(id)
+	skill_learned.emit(id)
+	_wake_evolution()
+	build_changed.emit()
+	save_progress()
 
 
-## All ranks a tree has.
-func path_ranks(path: String) -> int:
-	if not _path_ranks.has(path):
-		var n := 0
-		for u: Dictionary in SkillData.UPGRADES:
-			if u.path == path:
-				n += int(u.max)
-		_path_ranks[path] = maxi(n, 1)
-	return _path_ranks[path]
+func has_skill(skill: String) -> bool:
+	return skills.has(skill)
 
 
-## Size of each tree. The tree never changes while the game runs.
-var _path_ranks := {}
+## Until a master teaches them, the base skills come by themselves: as soon as
+## the player is far enough (SkillData.SKILLS[...].teach).
+func _teach_due() -> void:
+	for id: String in SkillData.SKILLS:
+		if has_skill(id):
+			continue
+		var need: Dictionary = SkillData.SKILLS[id].teach
+		if need.keys().all(func(d: String) -> bool: return (level if d == "level" else prof_level(d)) >= int(need[d])):
+			learn_skill(id)
 
 
-## Points spent in one tree.
+## Learned base skills in the order of their buttons.
+func learned_actives() -> Array:
+	return SkillData.SKILL_BUTTONS.map(func(b: Array) -> String: return b[1]).filter(has_skill)
+
+
+## Evolutions that are awake: the mastery of their base skill is far enough.
+func learned_evolutions() -> Array:
+	return WeaveData.EVO_OF.values().filter(has_evolution)
+
+
+func has_evolution(mode: String) -> bool:
+	var skill := WeaveData.skill_of_evo(mode)
+	return has_skill(skill) and prof_level(skill) >= WeaveData.EVO_LEVEL
+
+
+## The first evolution goes on U by itself.
+func _wake_evolution() -> void:
+	var awake := learned_evolutions()
+	if evolution == "" and not awake.is_empty():
+		evolution = awake[0]
+
+
+## Does the player have this strand of the Skilltree at all?
+func has_strand(id: String) -> bool:
+	if SkillData.SKILLS.has(id):
+		return has_skill(id)
+	return not SkillData.MODES.has(id) or has_evolution(id)
+
+
+## Is this crossing of the Skilltree open (WeaveData.CROSSINGS)?
+func linked(key: String) -> bool:
+	return crossing_open(WeaveData.crossing(key))
+
+
+func crossing_open(i: int) -> bool:
+	if i < 0:
+		return false
+	var c: Array = WeaveData.CROSSINGS[i]
+	var a: String = WeaveData.STRANDS[c[0]]
+	var b: String = WeaveData.STRANDS[c[1]]
+	return prof_level(a) >= int(c[2]) and prof_level(b) >= int(c[3]) and has_strand(a) and has_strand(b)
+
+
+## How far a path is trained: 0..100 and beyond (for auras).
 func path_level(path: String) -> int:
-	var n := 0
-	for id: String in build:
-		var u := SkillData.find(id)
-		if u.get("path", "") == path:
-			n += int(build[id])
-	return n
+	var sum := 0
+	for id: String in SkillData.PATH_MASTERIES[path]:
+		sum += prof_level(id)
+	return sum / SkillData.PATH_MASTERIES[path].size()
 
 
-## The tree with the largest share learned (for visuals). "" if none.
-## Share, not points: the trees differ in size.
+## The path trained the most (for visuals). "" in the beginning.
 ## Worked out once per frame: the player, every partner and every shadow
 ## clone ask for it while they draw.
 func dominant_path() -> String:
@@ -245,9 +287,9 @@ func dominant_path() -> String:
 	if frame == _dominant_frame:
 		return _dominant
 	var best := ""
-	var best_n := 0.0
+	var best_n := 4
 	for p: String in SkillData.PATHS:
-		var n := float(path_level(p)) / path_ranks(p)
+		var n := path_level(p)
 		if n > best_n:
 			best = p
 			best_n = n
@@ -260,95 +302,17 @@ var _dominant := ""
 var _dominant_frame := -1
 
 
-func has_flag(f: String) -> bool:
-	return flags.has(f)
-
-
-## Learned in the tree, or unlocked by a mastery (SKILLS[...].unlock).
-func has_skill(skill: String) -> bool:
-	var req: Dictionary = SkillData.SKILLS.get(skill, {}).get("unlock", {})
-	if req.is_empty():
-		return rank(skill) > 0
-	for d: String in req:
-		if prof_level(d) < int(req[d]):
-			return false
-	return true
-
-
-## Is the node's tier open (enough points in its tree / both trees)?
-func tier_open(u: Dictionary) -> bool:
-	if u.kind == "fusion":
-		for p: String in u.requires:
-			if path_level(p) < int(u.requires[p]):
-				return false
-		return true
-	return path_level(u.path) >= SkillData.tier_points(u.path, int(u.tier))
-
-
-func prof_ok(u: Dictionary) -> bool:
-	if u.has("needs_skill") and not has_skill(String(u.needs_skill)):
-		return false
-	var req: Dictionary = u.get("prof", {})
-	for d: String in req:
-		if prof_level(d) < int(req[d]):
-			return false
-	return true
-
-
-## Shown in the tree: learned, or acquirable (tier open + proficiency met).
-func node_visible(u: Dictionary) -> bool:
-	return rank(u.id) > 0 or (tier_open(u) and prof_ok(u))
-
-
-func can_learn(u: Dictionary) -> bool:
-	return skill_points > 0 and rank(u.id) < int(u.max) and tier_open(u) and prof_ok(u)
-
-
-func learn(id: String) -> bool:
-	var u := SkillData.find(id)
-	if u.is_empty() or not can_learn(u):
-		return false
-	skill_points -= 1
-	build[id] = rank(id) + 1
-	match u.kind:
-		"modifier", "fusion":
-			flags[u.flag] = true
-		"evolution":
-			if evolution == "":
-				evolution = u.mode
-		"element":
-			if rank(id) == 1 and not ras_elements.has(u.element):
-				ras_elements.append(u.element)
-	# Points left over after finishing the tree become mastery.
-	if tree_complete() and skill_points > 0:
-		mastery += skill_points
-		skill_points = 0
-	build_changed.emit()
-	save_progress()
-	return true
-
-
-func tree_complete() -> bool:
-	for u: Dictionary in SkillData.UPGRADES:
-		if rank(u.id) < int(u.max):
-			return false
-	return true
-
-
-## Full stat sheet: core player stats + learned passives + mastery.
+## Full stat sheet: core player stats + player level + masteries.
 func compute_stats() -> Dictionary:
 	var s: Dictionary = PlayerData.STATS.duplicate()
 	s.merge(SkillData.BASE_STATS)
-	for id: String in build:
-		var u := SkillData.find(id)
-		if u.get("kind", "") != "passive":
-			continue
-		for key: String in u.stats:
-			s[key] = s.get(key, 0.0) + float(u.stats[key]) * int(build[id])
-	for key: String in SkillData.MASTERY_STATS:
-		s[key] = s.get(key, 0.0) + float(SkillData.MASTERY_STATS[key]) * mastery
-	s.max_energy += MasteryData.energy_max_bonus(prof_level("energy_mastery"))
-	s.energy_regen_mult += MasteryData.energy_regen_bonus(prof_level("energy_mastery"))
+	for key: String in SkillData.LEVEL_STATS:
+		s[key] += float(SkillData.LEVEL_STATS[key]) * (level - 1) \
+			+ float(SkillData.LEVEL_EARLY_STATS[key]) * (mini(level, SkillData.LEVEL_EARLY) - 1)
+	var grown := MasteryData.passive_stats(prof_level)
+	for key: String in grown:
+		s[key] += float(grown[key])
+	s.magnet = minf(s.magnet, SkillData.MAGNET_MAX)
 	s.dodge = minf(s.dodge, 0.5)
 	return s
 
@@ -391,20 +355,16 @@ func add_prof(id: String, amount: int) -> void:
 	var after := prof_level(id)
 	if after > before:
 		# One by one, so no unlock on the way is skipped.
+		_wake_evolution()
 		for l in range(before + 1, after + 1):
 			prof_up.emit(id, l)
+		_teach_due()
 		save_progress()
 
 
-## Disciplines the player has (for the proficiency tab).
+## Masteries the player has.
 func disciplines() -> Array:
-	var out := ["sword", "fist", "flight", "energy_mastery"]
-	if "super_saiyan" in learned_evolutions():
-		out.append("super_saiyan")
-	for b: Array in SkillData.SKILL_BUTTONS:
-		if has_skill(b[1]):
-			out.append(b[1])
-	return out
+	return ["sword", "fist", "flight", "energy_mastery"] + learned_actives() + learned_evolutions()
 
 
 ## Energy was spent (skills, beams): trains Energieniveau.
@@ -425,42 +385,35 @@ func energy_cost_mult() -> float:
 # Mahlstrom elements
 # ---------------------------------------------------------------------------
 
-## Rank of an element node (0 = not learned).
+## 1..3 = how strong an element is, 0 = not unlocked yet.
 func ras_element_rank(element: String) -> int:
-	return rank("ras_" + element)
+	var lvl := prof_level("rasengan")
+	for p: Dictionary in MasteryData.PERKS.rasengan:
+		if p.get("element", "") == element and lvl >= int(p.lvl):
+			return mini(1 + (lvl - int(p.lvl)) / 25, 3)
+	return 0
 
 
-## Puts a learned element into the Mahlstrom or takes it out.
+## The elements in the Mahlstrom right now.
+func ras_elements() -> Array:
+	return SkillData.RAS_ELEMENTS.keys().filter(func(e: String) -> bool: return not ras_off.has(e) and ras_element_rank(e) > 0)
+
+
+## Takes an element out of the Mahlstrom or puts it back in.
 func toggle_ras_element(element: String) -> void:
 	if ras_element_rank(element) <= 0:
 		return
-	if ras_elements.has(element):
-		ras_elements.erase(element)
+	if ras_off.has(element):
+		ras_off.erase(element)
 	else:
-		ras_elements.append(element)
+		ras_off.append(element)
 	build_changed.emit()
 	save_progress()
 
 
 # ---------------------------------------------------------------------------
-# Free fusions
+# Fusions
 # ---------------------------------------------------------------------------
-
-func learned_actives() -> Array:
-	var out := []
-	for b: Array in SkillData.SKILL_BUTTONS:
-		if has_skill(b[1]):
-			out.append(b[1])
-	return out
-
-
-func learned_evolutions() -> Array:
-	var out := []
-	for u: Dictionary in SkillData.UPGRADES:
-		if u.kind == "evolution" and rank(u.id) > 0:
-			out.append(u.mode)
-	return out
-
 
 ## Fusions are stored as sorted part lists, so [a, b] == [b, a].
 static func fusion_key(parts: Array) -> Array:
@@ -469,81 +422,50 @@ static func fusion_key(parts: Array) -> Array:
 	return p
 
 
-func has_skill_fusion(parts: Array) -> bool:
-	return skill_fusions.has(fusion_key(parts))
+## Can these base skills, or these evolutions, become one? Every pair of them
+## needs its crossing.
+func can_fuse(parts: Array) -> bool:
+	for i in parts.size():
+		for k in i:
+			var c := WeaveData.between(parts[i], parts[k])
+			if c < 0 or not WeaveData.is_fusion(c) or not crossing_open(c):
+				return false
+	return parts.size() >= 2
 
 
-func can_fuse_skills(parts: Array) -> bool:
-	if parts.size() < 2 or skill_fusions.size() >= SkillData.SKILL_FUSION_SLOTS:
+## The fusion on a button, [] = none.
+func skill_fusion(slot: int) -> Array:
+	return skill_fusions[slot] if slot < skill_fusions.size() else []
+
+
+## Puts a fusion of base skills on one of the fusion buttons ([] = clears it).
+func set_skill_fusion(slot: int, parts: Array) -> bool:
+	if not parts.is_empty() and (parts.any(func(id: String) -> bool: return SkillData.MODES.has(id)) or not can_fuse(parts)):
 		return false
-	var seen := {}
-	for p: String in parts:
-		if seen.has(p) or not has_skill(p) or not SkillData.FUSION_TRAITS.has(p):
-			return false
-		seen[p] = true
-	return not has_skill_fusion(parts) and skill_points >= SkillData.fusion_price(parts.size())
-
-
-func fuse_skills(parts: Array) -> bool:
-	if not can_fuse_skills(parts):
-		return false
-	skill_points -= SkillData.fusion_price(parts.size())
-	skill_fusions.append(fusion_key(parts))
+	var key := fusion_key(parts)
+	for i in skill_fusions.size():
+		if skill_fusions[i] == key:
+			skill_fusions[i] = []
+	skill_fusions[slot] = key
 	build_changed.emit()
 	save_progress()
 	return true
-
-
-## Dissolving gives half the price back (the rest is the cost of trying).
-func remove_skill_fusion(index: int) -> void:
-	if index >= 0 and index < skill_fusions.size():
-		skill_points += SkillData.fusion_price(skill_fusions[index].size()) / 2
-		skill_fusions.remove_at(index)
-		build_changed.emit()
-		save_progress()
 
 
 ## "bankai+gear+super_saiyan": sorted mode ids joined with "+".
 func evo_key(parts: Array) -> String:
-	var p := parts.duplicate()
-	p.sort()
-	return "+".join(p)
+	return "+".join(fusion_key(parts))
 
 
-## Any 2 or more different learned evolutions, not fused like this before.
-func can_fuse_evos(parts: Array) -> bool:
-	if parts.size() < 2:
+## Puts an evolution on U: one mode, or a fusion of them ("a+b").
+func set_evolution(evo: String) -> bool:
+	var parts := SkillData.evo_parts(evo)
+	if parts.is_empty() or not parts.all(has_evolution) or (parts.size() > 1 and not can_fuse(parts)):
 		return false
-	var seen := {}
-	for m: String in parts:
-		if seen.has(m) or not m in learned_evolutions():
-			return false
-		seen[m] = true
-	return not evo_fusions.has(evo_key(parts)) and skill_points >= SkillData.evo_fusion_price(parts.size())
-
-
-func fuse_evos(parts: Array) -> bool:
-	if not can_fuse_evos(parts):
-		return false
-	skill_points -= SkillData.evo_fusion_price(parts.size())
-	var key := evo_key(parts)
-	evo_fusions.append(key)
-	evolution = key
+	evolution = evo_key(parts)
 	build_changed.emit()
 	save_progress()
 	return true
-
-
-## Every U choice the player owns: single evolutions + fused ones.
-func evolution_choices() -> Array:
-	return learned_evolutions() + evo_fusions
-
-
-func set_evolution(evo: String) -> void:
-	if evo in evolution_choices():
-		evolution = evo
-		build_changed.emit()
-		save_progress()
 
 
 func set_style(s: String) -> void:
@@ -583,7 +505,7 @@ func config_used(cfg: ConfigFile) -> bool:
 
 func _config_progress(cfg: ConfigFile) -> bool:
 	return int(cfg.get_value("progress", "level", 1)) > 1 or int(cfg.get_value("meta", "runs", 1)) > 1 \
-		or not cfg.get_value("progress", "build", {}).is_empty()
+		or not cfg.get_value("progress", "build", {}).is_empty() or not cfg.get_value("progress", "skills", []).is_empty()
 
 
 ## Saves from before the choice were played on what is now "Mittel".
@@ -616,15 +538,12 @@ func to_config() -> ConfigFile:
 	cfg.set_value("progress", "level", level)
 	cfg.set_value("progress", "challenges", challenges)
 	cfg.set_value("progress", "xp", xp)
-	cfg.set_value("progress", "skill_points", skill_points)
-	cfg.set_value("progress", "mastery", mastery)
-	cfg.set_value("progress", "build", build)
+	cfg.set_value("progress", "skills", skills)
 	cfg.set_value("progress", "evolution", evolution)
 	cfg.set_value("progress", "prof", prof)
 	cfg.set_value("progress", "style", style)
 	cfg.set_value("progress", "skill_fusions", skill_fusions)
-	cfg.set_value("progress", "evo_fusions", evo_fusions)
-	cfg.set_value("progress", "ras_elements", ras_elements)
+	cfg.set_value("progress", "ras_off", ras_off)
 	return cfg
 
 
@@ -658,50 +577,26 @@ func _apply(cfg: ConfigFile) -> void:
 	level = int(cfg.get_value("progress", "level", 1))
 	challenges = cfg.get_value("progress", "challenges", {})
 	xp = int(cfg.get_value("progress", "xp", 0))
-	skill_points = int(cfg.get_value("progress", "skill_points", 0))
-	mastery = int(cfg.get_value("progress", "mastery", 0))
 	evolution = String(cfg.get_value("progress", "evolution", ""))
-	build = {}
-	flags = {}
-	var saved: Dictionary = cfg.get_value("progress", "build", {})
-	var refund := 0
-	# Update: Aura-Schub was merged into Wille der Wacht (haoshoku).
-	if saved.has("aura_burst"):
-		if int(saved.get("haoshoku", 0)) == 0:
-			saved["haoshoku"] = 1
-			refund -= 1   # the aura point now pays for Wille der Wacht
-		saved.erase("aura_burst")
-		refund += 1
-	for id: String in saved:
-		var u := SkillData.find(id)
-		if u.is_empty():
-			refund += int(saved[id])   # node removed in an update: give the points back
-			continue
-		var r := mini(int(saved[id]), int(u.max))
-		refund += int(saved[id]) - r
-		build[id] = r
-		if u.kind in ["modifier", "fusion"]:
-			flags[u.flag] = true
-	skill_points += refund
 	prof = cfg.get_value("progress", "prof", {})
-	if prof.has("aura_burst"):
+	if prof.has("aura_burst"):   # merged into Wille der Wacht (haoshoku)
 		prof["haoshoku"] = int(prof.get("haoshoku", 0)) + int(prof["aura_burst"])
 		prof.erase("aura_burst")
-	if int(cfg.get_value("meta", "version", 1)) < 2:
+	var version := int(cfg.get_value("meta", "version", 1))
+	if version < 2:
 		for id: String in prof:
 			prof[id] = MasteryData.prof_xp_from_v1(int(prof[id]))
-	# Update: clones left the tree and come with the Energieniveau. Whoever had
-	# learned them keeps them: lift the mastery to the unlock level if needed.
-	if int(saved.get("clones", 0)) > 0:
-		var clone_req: Dictionary = SkillData.SKILLS["clones"].unlock
-		for d: String in clone_req:
-			prof[d] = maxi(int(prof.get(d, 0)), MasteryData.prof_xp_total(int(clone_req[d])))
+	skills = []
+	for id in cfg.get_value("progress", "skills", []):
+		if SkillData.SKILLS.has(String(id)) and not skills.has(String(id)):
+			skills.append(String(id))
 	style = String(cfg.get_value("progress", "style", "sword"))
 	if not SkillData.STYLES.has(style):
 		style = "sword"
-	skill_fusions = []
+	skill_fusions = [[], []]
+	var slot := 0
 	for f in cfg.get_value("progress", "skill_fusions", []):
-		if not f is Array or f.size() < 2 or skill_fusions.size() >= SkillData.SKILL_FUSION_SLOTS:
+		if not f is Array or slot >= skill_fusions.size():
 			continue
 		var parts := []
 		for part in f:
@@ -709,23 +604,18 @@ func _apply(cfg: ConfigFile) -> void:
 			if SkillData.FUSION_TRAITS.has(id) and not parts.has(id):
 				parts.append(id)
 		if parts.size() >= 2:
-			skill_fusions.append(fusion_key(parts))
-		else:
-			skill_points += SkillData.fusion_price(f.size())   # merged away: refund
-	evo_fusions = []
-	for e in cfg.get_value("progress", "evo_fusions", []):
-		var ok := true
-		for m in String(e).split("+"):
-			ok = ok and SkillData.MODES.has(m)
-		if ok:
-			evo_fusions.append(String(e))
-	for m in evolution.split("+"):
-		if evolution != "" and not SkillData.MODES.has(m):
+			skill_fusions[slot] = fusion_key(parts)
+		slot += 1
+	ras_off = []
+	for e in cfg.get_value("progress", "ras_off", []):
+		if SkillData.RAS_ELEMENTS.has(String(e)):
+			ras_off.append(String(e))
+	if version < 3:
+		_from_tree(cfg)
+	for m in SkillData.evo_parts(evolution):
+		if not SkillData.MODES.has(m):
 			evolution = ""
-	ras_elements = []
-	for e in cfg.get_value("progress", "ras_elements", []):
-		if SkillData.RAS_ELEMENTS.has(String(e)) and ras_element_rank(String(e)) > 0:
-			ras_elements.append(String(e))
+	_wake_evolution()
 	memories = []
 	for m in cfg.get_value("story", "memories", []):
 		if (m is int or m is float) and not memories.has(int(m)):
@@ -742,6 +632,36 @@ func _apply(cfg: ConfigFile) -> void:
 			stats[key] = float(v) if key == "time" else int(v)
 	# Whoever played before there was a tutorial doesn't need it.
 	tutorial = cfg.get_value("meta", "tutorial", TutorialData.ids() if has_progress() else [])
+
+
+## Saves from the time of the old skill tree, where nodes were bought. What
+## was learned there stays: a mastery that is not far enough for it yet is
+## lifted to the level that unlocks it now.
+const TREE_NODES := {
+	"shunpo": {"getsuga": 25}, "armament": {"fist": 10},
+	"evo_bankai": {"getsuga": 50}, "evo_ssj": {"kamehameha": 50}, "evo_sage": {"rasengan": 50}, "evo_gear": {"haoshoku": 50},
+	"fusion_gk": {"getsuga": 14, "kamehameha": 14}, "fusion_sr": {"getsuga": 65, "rasengan": 65}, "fusion_sg": {"kamehameha": 65, "haoshoku": 65},
+	"ras_wind": {"rasengan": 5}, "ras_fire": {"rasengan": 10}, "ras_lightning": {"rasengan": 15}, "ras_water": {"rasengan": 20}, "ras_earth": {"rasengan": 25},
+}
+
+
+func _from_tree(cfg: ConfigFile) -> void:
+	var build: Dictionary = cfg.get_value("progress", "build", {})
+	for id: String in SkillData.SKILLS:
+		if int(build.get(id, 0)) > 0 and not skills.has(id):
+			skills.append(id)
+	if int(build.get("aura_burst", 0)) > 0 and not skills.has("haoshoku"):
+		skills.append("haoshoku")
+	for node: String in TREE_NODES:
+		if int(build.get(node, 0)) > 0:
+			for id: String in TREE_NODES[node]:
+				prof[id] = maxi(int(prof.get(id, 0)), MasteryData.prof_xp_total(int(TREE_NODES[node][id])))
+				if SkillData.SKILLS.has(id) and not skills.has(id):
+					skills.append(id)
+	var chosen: Array = cfg.get_value("progress", "ras_elements", [])
+	for e: String in SkillData.RAS_ELEMENTS:
+		if int(build.get("ras_" + e, 0)) > 0 and not chosen.has(e):
+			ras_off.append(e)
 
 
 # ---------------------------------------------------------------------------
@@ -785,7 +705,7 @@ func tutorial_set(done: Array) -> void:
 
 
 func has_progress() -> bool:
-	return level > 1 or runs > 1 or not build.is_empty()
+	return level > 1 or runs > 1 or not skills.is_empty()
 
 
 # ---------------------------------------------------------------------------
@@ -826,14 +746,14 @@ func _same_shape(cfg: ConfigFile) -> bool:
 		return false
 	if not Achievements.valid_data(cfg.get_value("achievements", "data", {})):
 		return false
-	for key: String in ["build", "prof"]:
-		for v in cfg.get_value("progress", key, {}).values():
-			if not v is int:
-				return false
-	for key: String in ["evo_fusions", "ras_elements"]:
-		for v in cfg.get_value("progress", key, []):
-			if not v is String:
-				return false
+	for key: String in ["build", "prof"]:   # build: until version 2
+		var ranks: Variant = cfg.get_value("progress", key, {})
+		if not ranks is Dictionary or not ranks.values().all(func(v: Variant) -> bool: return v is int):
+			return false
+	for key: String in ["skills", "ras_off", "ras_elements"]:   # ras_elements: until version 2
+		var names: Variant = cfg.get_value("progress", key, [])
+		if not names is Array or not names.all(func(v: Variant) -> bool: return v is String):
+			return false
 	for f in cfg.get_value("progress", "skill_fusions", []):
 		if not f is Array or not f.all(func(v: Variant) -> bool: return v is String):
 			return false

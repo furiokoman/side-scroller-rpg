@@ -6,7 +6,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: options
-msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skillbaum"
+msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skilltree"
 msgstr "%s/%s: Run  %s: Jump  %s: Dash  %s: Combo  %s: Sword/Fist  %s %s %s %s %s %s %s: Skills  %s: Dismiss clones  %s: Evolution  %s: Skill tree"
 
 #: options
@@ -18,7 +18,7 @@ msgid "Laufen %s/%s  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
 msgstr "Run %s/%s  ·  Jump %s  ·  Dash %s  ·  Combo %s"
 
 #: options
-msgid "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skillbaum %s  ·  Pause Esc"
+msgid "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skilltree %s  ·  Pause Esc"
 msgstr "Skills %s %s %s %s %s  ·  Evolution %s  ·  Skill tree %s  ·  Pause Esc"
 
 #: options
@@ -1569,10 +1569,6 @@ msgid "Betäubungsfaust"
 msgstr "Stun Fist"
 
 #: data/mastery_data.gd
-msgid "Der Aufwärtshaken betäubt"
-msgstr "The uppercut stuns"
-
-#: data/mastery_data.gd
 msgid "Faust-Gatling"
 msgstr "Gatling Fists"
 
@@ -1615,10 +1611,6 @@ msgstr "+1 jump in the air"
 #: data/mastery_data.gd
 msgid "Leichtfuß"
 msgstr "Light Feet"
-
-#: data/mastery_data.gd
-msgid "+15 % Lauftempo"
-msgstr "+15% running speed"
 
 #: data/mastery_data.gd
 msgid "Zweiter Luftsprung"
@@ -1973,10 +1965,6 @@ msgid "Zenit"
 msgstr "Zenith"
 
 #: data/mastery_data.gd
-msgid "+100 % Schaden, schneller"
-msgstr "+100% damage, faster"
-
-#: data/mastery_data.gd
 msgid "Brennende Aura"
 msgstr "Burning Aura"
 
@@ -1997,10 +1985,6 @@ msgid "Korona"
 msgstr "Corona"
 
 #: data/mastery_data.gd
-msgid "+180 % Schaden, läuft schneller ab"
-msgstr "+180% damage, runs out faster"
-
-#: data/mastery_data.gd
 msgid "Ruhige Kraft"
 msgstr "Calm Power"
 
@@ -2019,22 +2003,6 @@ msgstr "Transformed below 30% HP: +50% damage"
 #: data/mastery_data.gd
 msgid "Finsternis"
 msgstr "Eclipse"
-
-#: data/mastery_data.gd
-msgid "+260 % Schaden"
-msgstr "+260% damage"
-
-#: data/mastery_data.gd
-msgid "Im Skillbaum lernbar"
-msgstr "Can be learned in the skill tree"
-
-#: data/mastery_data.gd
-msgid "Neuer Skill, sofort einsetzbar"
-msgstr "New skill, ready to use"
-
-#: data/mastery_data.gd
-msgid "Klone können"
-msgstr "Clones can"
 
 #: data/mastery_data.gd
 msgid "Sprung & Flug"
@@ -2081,66 +2049,6 @@ msgid "SONNENFORM: FINSTERNIS"
 msgstr "SUN FORM: ECLIPSE"
 
 #: data/mastery_data.gd
-msgid "laufen, einzelne Hiebe"
-msgstr "run, single cuts"
-
-#: data/mastery_data.gd
-msgid "springen, Doppelsprung"
-msgstr "jump, double jump"
-
-#: data/mastery_data.gd
-msgid "volle Kombo"
-msgstr "full combo"
-
-#: data/mastery_data.gd
-msgid "ausweichen (Dash)"
-msgstr "dodge (dash)"
-
-#: data/mastery_data.gd
-msgid "1 Skill"
-msgstr "1 skill"
-
-#: data/mastery_data.gd
-msgid "2 Skills"
-msgstr "2 skills"
-
-#: data/mastery_data.gd
-msgid "3 Skills"
-msgstr "3 skills"
-
-#: data/mastery_data.gd
-msgid "alle Skills"
-msgstr "all skills"
-
-#: data/mastery_data.gd
-msgid "Fusionskerne"
-msgstr "Fusion cores"
-
-#: data/mastery_data.gd
-msgid "Evolution (U): exakte Kopie"
-msgstr "Evolution (U): exact copy"
-
-#: data/mastery_data.gd
-msgid ", Fliegen"
-msgstr ", flying"
-
-#: data/mastery_data.gd
-msgid "Schlagschaden · Reichweite +%d %%"
-msgstr "Blunt damage · Reach +%d%%"
-
-#: data/mastery_data.gd
-msgid "Schnittschaden (Blutung) · Angriffstempo +%d %%"
-msgstr "Cutting damage (bleeding) · Attack speed +%d%%"
-
-#: data/mastery_data.gd
-msgid "%d Klon · %d %% Leben/Schaden · %s"
-msgstr "%d clone · %d%% HP/damage · %s"
-
-#: data/mastery_data.gd
-msgid "%d Klone · %d %% Leben/Schaden · %s"
-msgstr "%d clones · %d%% HP/damage · %s"
-
-#: data/mastery_data.gd
 msgid "Radius %d · Betäubung %.1f s · Willensstärke: dein Level +%d"
 msgstr "Radius %d · Stun %.1f s · Willpower: your level +%d"
 
@@ -2165,24 +2073,452 @@ msgid " · Explosion am Ende"
 msgstr " · Explosion at the end"
 
 #: data/mastery_data.gd
-msgid "Dauer %d s · Aura +%d %%"
-msgstr "Duration %d s · Aura +%d%%"
-
-#: data/mastery_data.gd
-msgid " · bis "
-msgstr " · up to "
-
-#: data/mastery_data.gd
-msgid "Max. Energie +%d · Regeneration +%d %% · Verbrauch -%d %%"
-msgstr "Max. energy +%d · Regeneration +%d%% · Cost -%d%%"
-
-#: data/mastery_data.gd
 msgid "Energieschaden · Laden +%d %% schneller · Verbrauch -%d %%"
 msgstr "Energy damage · Charges +%d%% faster · Cost -%d%%"
 
 #: data/mastery_data.gd
 msgid "Mahlstrom"
 msgstr "Maelstrom"
+
+#: data/mastery_data.gd
+msgid "Nahe Gegner nehmen ständig Schaden"
+msgstr "Nearby enemies take constant damage"
+
+#: data/mastery_data.gd
+msgid "Der Aufwärtshaken betäubt, andere Treffer manchmal"
+msgstr "The uppercut stuns, other hits sometimes do"
+
+#: data/mastery_data.gd
+msgid "+15 % Lauftempo, wächst weiter"
+msgstr "+15% running speed, keeps growing"
+
+#: data/mastery_data.gd
+msgid "Alle Treffer: mehr Rückstoß und Schaden, wächst weiter"
+msgstr "All hits: more knockback and damage, keeps growing"
+
+#: data/mastery_data.gd
+msgid "Evolution: Skills kosten keine Energie, +50 % Schaden"
+msgstr "Evolution: skills cost no energy, +50% damage"
+
+#: data/mastery_data.gd
+msgid "Evolution: Hiebe schießen Wellen, der Dash schneidet, der Leerenschnitt glüht"
+msgstr "Evolution: slashes fire waves, the dash cuts, the Void Slash glows"
+
+#: data/mastery_data.gd
+msgid "Schnittschaden mit Blutung, größer, mahlt schneller"
+msgstr "Cutting damage with bleeding, bigger, grinds faster"
+
+#: data/mastery_data.gd
+msgid "Feuerschaden, Getroffene brennen nach"
+msgstr "Fire damage, enemies hit keep burning"
+
+#: data/mastery_data.gd
+msgid "Springt auf alle geschobenen Gegner über, betäubt am Ende"
+msgstr "Jumps to all pushed enemies, stuns at the end"
+
+#: data/mastery_data.gd
+msgid "Schiebt auch Schwere voll mit, Getroffene werden langsam"
+msgstr "Pushes even heavy enemies along, slows those it hits"
+
+#: data/mastery_data.gd
+msgid "Schlagschaden, bricht Blocks, schiebt sogar Bosse"
+msgstr "Blunt damage, breaks blocks, pushes even bosses"
+
+#: data/mastery_data.gd
+msgid "+25 % Schaden, sobald zwei Elemente darin sind"
+msgstr "+25% damage once two elements are in it"
+
+#: data/mastery_data.gd
+msgid "Evolution: verlangsamt Gegner in der Nähe, heilt dich, +25 % Krit"
+msgstr "Evolution: slows nearby enemies, heals you, +25% crit"
+
+#: data/mastery_data.gd
+msgid "Mehr Leben, wächst weiter"
+msgstr "More HP, keeps growing"
+
+#: data/mastery_data.gd
+msgid "Weniger Schaden, wächst weiter"
+msgstr "Less damage taken, keeps growing"
+
+#: data/mastery_data.gd
+msgid "Evolution: Schild, der nachlädt, Schockwellen, ein Sprung mehr"
+msgstr "Evolution: a shield that recharges, shockwaves, one more jump"
+
+#: data/mastery_data.gd
+msgid "Treffer heilen dich (höchstens 4 % HP pro Sekunde)"
+msgstr "Hits heal you (at most 4% HP per second)"
+
+#: data/mastery_data.gd
+msgid "Klone springen"
+msgstr "Clones Jump"
+
+#: data/mastery_data.gd
+msgid "Klone können springen, auch in der Luft"
+msgstr "Clones can jump, in the air too"
+
+#: data/mastery_data.gd
+msgid "Volle Kombo"
+msgstr "Full Combo"
+
+#: data/mastery_data.gd
+msgid "Klone schlagen die ganze Kombo"
+msgstr "Clones use the whole combo"
+
+#: data/mastery_data.gd
+msgid "Deine Treffer schlagen manchmal ein zweites Mal zu, immer öfter"
+msgstr "Your hits sometimes strike twice, more and more often"
+
+#: data/mastery_data.gd
+msgid "Klone weichen aus"
+msgstr "Clones Dodge"
+
+#: data/mastery_data.gd
+msgid "Klone nutzen den Dash"
+msgstr "Clones use the dash"
+
+#: data/mastery_data.gd
+msgid "Du weichst Treffern manchmal von selbst aus, immer öfter"
+msgstr "You sometimes dodge hits by yourself, more and more often"
+
+#: data/mastery_data.gd
+msgid "Klone lernen Skills"
+msgstr "Clones Learn Skills"
+
+#: data/mastery_data.gd
+msgid "Klone nutzen einen deiner Skills, bald noch mehr"
+msgstr "Clones use one of your skills, soon even more"
+
+#: data/mastery_data.gd
+msgid "ZWIELICHT"
+msgstr "TWILIGHT"
+
+#: data/mastery_data.gd
+msgid "Evolution: Die Klone verschmelzen mit dir und wiederholen jeden deiner Angriffe"
+msgstr "Evolution: the clones merge with you and repeat every attack"
+
+#: data/mastery_data.gd
+msgid "Drei Skills"
+msgstr "Three Skills"
+
+#: data/mastery_data.gd
+msgid "Klone nutzen drei deiner Skills"
+msgstr "Clones use three of your skills"
+
+#: data/mastery_data.gd
+msgid "Alle Skills"
+msgstr "All Skills"
+
+#: data/mastery_data.gd
+msgid "Klone nutzen alle deine Skills"
+msgstr "Clones use all your skills"
+
+#: data/mastery_data.gd
+msgid "Klone fusionieren"
+msgstr "Clones Fuse"
+
+#: data/mastery_data.gd
+msgid "Klone nutzen Fusionskerne"
+msgstr "Clones use fusion cores"
+
+#: data/mastery_data.gd
+msgid "Exakte Kopie"
+msgstr "Exact Copy"
+
+#: data/mastery_data.gd
+msgid "Klone haben deine volle Kraft und deine Evolution"
+msgstr "Clones have your full power and your evolution"
+
+#: data/mastery_data.gd
+msgid "Aschenhaut"
+msgstr "Ash Skin"
+
+#: data/mastery_data.gd
+msgid "Weißglut"
+msgstr "White Heat"
+
+#: data/mastery_data.gd
+msgid "Zweite Stufe: +40 % Reichweite, die Risse glühen heller"
+msgstr "Second stage: +40% reach, the cracks glow brighter"
+
+#: data/mastery_data.gd
+msgid "Funkenflug"
+msgstr "Flying Sparks"
+
+#: data/mastery_data.gd
+msgid "Schwertwellen teilen sich beim ersten Treffer"
+msgstr "Sword waves split on the first hit"
+
+#: data/mastery_data.gd
+msgid "Glutspur"
+msgstr "Ember Trail"
+
+#: data/mastery_data.gd
+msgid "Der Dash hinterlässt eine brennende Spur"
+msgstr "The dash leaves a burning trail"
+
+#: data/mastery_data.gd
+msgid "Lohe"
+msgstr "Blaze"
+
+#: data/mastery_data.gd
+msgid "Dritte Stufe: Jeder Hieb schießt drei Wellen"
+msgstr "Third stage: every slash fires three waves"
+
+#: data/mastery_data.gd
+msgid "Glutherz"
+msgstr "Ember Heart"
+
+#: data/mastery_data.gd
+msgid "Letzter Funke"
+msgstr "Last Spark"
+
+#: data/mastery_data.gd
+msgid "Ein tödlicher Treffer lässt dich einmal mit 1 HP stehen"
+msgstr "A deadly hit leaves you standing once with 1 HP"
+
+#: data/mastery_data.gd
+msgid "Aschenkrone"
+msgstr "Ash Crown"
+
+#: data/mastery_data.gd
+msgid "Letzte Stufe: Die Klinge aus Glut wird doppelt so groß"
+msgstr "Final stage: the ember blade grows twice as big"
+
+#: data/mastery_data.gd
+msgid "Zweite Stufe: +100 % Schaden, schneller"
+msgstr "Second stage: +100% damage, faster"
+
+#: data/mastery_data.gd
+msgid "Dritte Stufe: +180 % Schaden, läuft schneller ab"
+msgstr "Third stage: +180% damage, runs out faster"
+
+#: data/mastery_data.gd
+msgid "Letzte Stufe: +260 % Schaden"
+msgstr "Final stage: +260% damage"
+
+#: data/mastery_data.gd
+msgid "Rindenhaut"
+msgstr "Bark Skin"
+
+#: data/mastery_data.gd
+msgid "Blüte"
+msgstr "Blossom"
+
+#: data/mastery_data.gd
+msgid "Zweite Stufe: Heilung doppelt so schnell"
+msgstr "Second stage: heals twice as fast"
+
+#: data/mastery_data.gd
+msgid "Dornen"
+msgstr "Thorns"
+
+#: data/mastery_data.gd
+msgid "Wer dich trifft, nimmt selbst Schaden"
+msgstr "Whoever hits you takes damage too"
+
+#: data/mastery_data.gd
+msgid "Samen"
+msgstr "Seeds"
+
+#: data/mastery_data.gd
+msgid "Besiegte Gegner lassen heilende Blüten zurück"
+msgstr "Defeated enemies leave healing blossoms"
+
+#: data/mastery_data.gd
+msgid "Hain"
+msgstr "Grove"
+
+#: data/mastery_data.gd
+msgid "Dritte Stufe: Gegner werden in doppelt so großem Umkreis langsam"
+msgstr "Third stage: enemies are slowed in twice the radius"
+
+#: data/mastery_data.gd
+msgid "Fangwurzeln"
+msgstr "Snare Roots"
+
+#: data/mastery_data.gd
+msgid "Der Mahlstrom hält Getroffene am Boden fest"
+msgstr "The Maelstrom holds enemies it hits to the ground"
+
+#: data/mastery_data.gd
+msgid "Neues Grün"
+msgstr "New Green"
+
+#: data/mastery_data.gd
+msgid "Unter 30 % HP heilst du doppelt"
+msgstr "Below 30% HP you heal twice as much"
+
+#: data/mastery_data.gd
+msgid "Weltenbaum"
+msgstr "World Tree"
+
+#: data/mastery_data.gd
+msgid "Letzte Stufe: Immer wieder brechen Wurzeln auf dem ganzen Schirm hervor"
+msgstr "Final stage: again and again, roots burst out across the whole screen"
+
+#: data/mastery_data.gd
+msgid "Schattenhaut"
+msgstr "Shadow Skin"
+
+#: data/mastery_data.gd
+msgid "Dämmerung"
+msgstr "Dusk"
+
+#: data/mastery_data.gd
+msgid "Zweite Stufe: Die Schatten schlagen härter zu"
+msgstr "Second stage: the shadows hit harder"
+
+#: data/mastery_data.gd
+msgid "Nachhall"
+msgstr "Echo"
+
+#: data/mastery_data.gd
+msgid "Schatten wiederholen auch Fusionskerne"
+msgstr "Shadows repeat fusion cores too"
+
+#: data/mastery_data.gd
+msgid "Schattenraub"
+msgstr "Shadow Theft"
+
+#: data/mastery_data.gd
+msgid "Treffer der Schatten heilen dich"
+msgstr "Hits by the shadows heal you"
+
+#: data/mastery_data.gd
+msgid "Halbnacht"
+msgstr "Half Night"
+
+#: data/mastery_data.gd
+msgid "Dritte Stufe: Jeder Schatten wiederholt zweimal"
+msgstr "Third stage: every shadow repeats twice"
+
+#: data/mastery_data.gd
+msgid "Schattentausch"
+msgstr "Shadow Swap"
+
+#: data/mastery_data.gd
+msgid "Zweimal Dash: Du tauschst den Platz mit deinem Schatten"
+msgstr "Dash twice: you swap places with your shadow"
+
+#: data/mastery_data.gd
+msgid "Abschied"
+msgstr "Farewell"
+
+#: data/mastery_data.gd
+msgid "Am Ende stürzen sich alle Schatten auf die Gegner"
+msgstr "At the end all shadows rush at the enemies"
+
+#: data/mastery_data.gd
+msgid "Mitternacht"
+msgstr "Midnight"
+
+#: data/mastery_data.gd
+msgid "Letzte Stufe: Die Schatten schlagen doppelt so hart zu"
+msgstr "Final stage: the shadows hit twice as hard"
+
+#: data/mastery_data.gd
+msgid "Starke Strömung"
+msgstr "Strong Current"
+
+#: data/mastery_data.gd
+msgid "Der Schild hält 50 % mehr aus"
+msgstr "The shield withstands 50% more"
+
+#: data/mastery_data.gd
+msgid "Brandung"
+msgstr "Surf"
+
+#: data/mastery_data.gd
+msgid "Zweite Stufe: Schockwellen laufen weiter"
+msgstr "Second stage: shockwaves travel farther"
+
+#: data/mastery_data.gd
+msgid "Gischt"
+msgstr "Sea Spray"
+
+#: data/mastery_data.gd
+msgid "Schockwellen machen Gegner langsam"
+msgstr "Shockwaves slow enemies"
+
+#: data/mastery_data.gd
+msgid "Gegenstrom"
+msgstr "Countercurrent"
+
+#: data/mastery_data.gd
+msgid "Der Schild wirft Geschosse zurück"
+msgstr "The shield throws projectiles back"
+
+#: data/mastery_data.gd
+msgid "Sturmflut"
+msgstr "Storm Surge"
+
+#: data/mastery_data.gd
+msgid "Dritte Stufe: Jeder Treffer schlägt eine Welle"
+msgstr "Third stage: every hit makes a wave"
+
+#: data/mastery_data.gd
+msgid "Unterströmung"
+msgstr "Undertow"
+
+#: data/mastery_data.gd
+msgid "Schockwellen ziehen Gegner heran"
+msgstr "Shockwaves pull enemies in"
+
+#: data/mastery_data.gd
+msgid "Tiefseepanzer"
+msgstr "Deep Sea Armor"
+
+#: data/mastery_data.gd
+msgid "Der Schild lädt doppelt so schnell nach"
+msgstr "The shield recharges twice as fast"
+
+#: data/mastery_data.gd
+msgid "Ozean"
+msgstr "Ocean"
+
+#: data/mastery_data.gd
+msgid "Letzte Stufe: Immer wieder rollt eine Flutwelle über den ganzen Schirm"
+msgstr "Final stage: again and again, a tidal wave rolls across the whole screen"
+
+#: data/mastery_data.gd
+msgid "Schwarzglut"
+msgstr "Black Ember"
+
+#: data/mastery_data.gd
+msgid "Wurzelwacht"
+msgstr "Root Warden"
+
+#: data/mastery_data.gd
+msgid "Zwielicht"
+msgstr "Twilight"
+
+#: data/mastery_data.gd
+msgid "Flutform"
+msgstr "Tide Form"
+
+#: data/mastery_data.gd
+msgid "Schaden +%d %% · Reichweite +%d %%"
+msgstr "Damage +%d%% · Reach +%d%%"
+
+#: data/mastery_data.gd
+msgid "Schaden +%d %% · Tempo +%d %% · Krit +%d %% · Reichweite +%d %%"
+msgstr "Damage +%d%% · Speed +%d%% · Crit +%d%% · Reach +%d%%"
+
+#: data/mastery_data.gd
+msgid "%d Klon · %d %% Leben/Schaden"
+msgstr "%d clone · %d%% HP/damage"
+
+#: data/mastery_data.gd
+msgid "%d Klone · %d %% Leben/Schaden"
+msgstr "%d clones · %d%% HP/damage"
+
+#: data/mastery_data.gd
+msgid "Dauer %d s · Stufe %d von 4"
+msgstr "Lasts %d s · Stage %d of 4"
+
+#: data/mastery_data.gd
+msgid "Max. Energie +%d · Regeneration +%d %% · Verbrauch -%d %% · Cooldowns -%d %%"
+msgstr "Max. energy +%d · Regeneration +%d%% · Cost -%d%% · Cooldowns -%d%%"
 
 #: data/skill_data.gd
 msgid "Pfad des Schwertes"
@@ -2245,32 +2581,8 @@ msgid "Erde"
 msgstr "Earth"
 
 #: data/skill_data.gd
-msgid "Kritische Klinge"
-msgstr "Critical Blade"
-
-#: data/skill_data.gd
-msgid "+8 % Krit-Chance"
-msgstr "+8% crit chance"
-
-#: data/skill_data.gd
-msgid "Lange Klinge"
-msgstr "Long Blade"
-
-#: data/skill_data.gd
-msgid "+15 % Schwertreichweite"
-msgstr "+15% sword reach"
-
-#: data/skill_data.gd
 msgid "Klingendruck"
 msgstr "Blade Pressure"
-
-#: data/skill_data.gd
-msgid "Nahe Gegner nehmen 5 Schaden/Sek."
-msgstr "Nearby enemies take 5 damage/s"
-
-#: data/skill_data.gd
-msgid "Riss in der Luft, durchschlägt Gegner. Mit ↑ / ↓ nach oben, unten, schräg. Wächst mit der Meisterung"
-msgstr "Rift in the air that cuts through enemies. With ↑ / ↓ aim up, down, diagonally. Grows with its mastery"
 
 #: data/skill_data.gd
 msgid "Rissschritt"
@@ -2285,76 +2597,24 @@ msgid "Wucht"
 msgstr "Impact"
 
 #: data/skill_data.gd
-msgid "+30 % Rückstoß, +5 % Schaden"
-msgstr "+30% knockback, +5% damage"
-
-#: data/skill_data.gd
-msgid "Antippen = Lichtpfeil, Halten = aufladen, Loslassen = Strahl. Sofort wieder halten = Dauerstrahl, solange Energie da ist"
-msgstr "Tap = light arrow, hold = charge, release = beam. Hold again at once = continuous beam, as long as you have energy"
-
-#: data/skill_data.gd
-msgid "Fokus"
-msgstr "Focus"
-
-#: data/skill_data.gd
-msgid "-12 % Cooldowns"
-msgstr "-12% cooldowns"
-
-#: data/skill_data.gd
-msgid "+10 % Laufgeschwindigkeit"
-msgstr "+10% running speed"
-
-#: data/skill_data.gd
 msgid "Nebelschritt"
 msgstr "Mist Step"
-
-#: data/skill_data.gd
-msgid "+8 % Ausweichchance"
-msgstr "+8% dodge chance"
 
 #: data/skill_data.gd
 msgid "Schattenhiebe"
 msgstr "Shadow Strikes"
 
 #: data/skill_data.gd
-msgid "+20 % Chance auf Extra-Treffer"
-msgstr "+20% chance of an extra hit"
-
-#: data/skill_data.gd
-msgid "Wirbelkugel schiebt Gegner vor sich her und mahlt den vordersten. Mit ↑ / ↓ nach oben, unten, schräg. Eigener Baum (Tab Mahlstrom)"
-msgstr "Whirling orb pushes enemies along and grinds the one in front. With ↑ / ↓ aim up, down, diagonally. Has its own tree (Maelstrom tab)"
-
-#: data/skill_data.gd
 msgid "Eiserner Körper"
 msgstr "Iron Body"
-
-#: data/skill_data.gd
-msgid "+25 max. HP"
-msgstr "+25 max. HP"
 
 #: data/skill_data.gd
 msgid "Steinhaut"
 msgstr "Stone Skin"
 
 #: data/skill_data.gd
-msgid "+8 % Schadensreduktion"
-msgstr "+8% damage reduction"
-
-#: data/skill_data.gd
 msgid "Lebenshunger"
 msgstr "Thirst for Life"
-
-#: data/skill_data.gd
-msgid "1 % Lebensraub (höchstens 4 % HP pro Sekunde), +40 Essenz-Magnet"
-msgstr "1% life steal (at most 4% HP per second), +40 essence magnet"
-
-#: data/skill_data.gd
-msgid "Betäubungsschlag"
-msgstr "Stunning Blow"
-
-#: data/skill_data.gd
-msgid "+10 % Chance auf Stun"
-msgstr "+10% chance to stun"
 
 #: data/skill_data.gd
 msgid "Eisenwille"
@@ -2365,116 +2625,36 @@ msgid "3. Kombo-Treffer: doppelter Schaden, bricht Panzer"
 msgstr "3rd combo hit: double damage, breaks armor"
 
 #: data/skill_data.gd
-msgid "Druckwelle ohne Schaden: schaltet Gegner weit unter deinem Level sofort aus, betäubt Gegner in deinem Bereich, weit stärkere spüren nichts. Wirft Geschosse zurück. Eigene Meisterung: Radius, Betäubung und Willensstärke wachsen endlos"
-msgstr "Shockwave without damage: takes out enemies far below your level at once, stuns enemies in your range, much stronger ones feel nothing. Knocks projectiles back. Own mastery: radius, stun and willpower grow endlessly"
-
-#: data/skill_data.gd
 msgid "SCHWARZGLUT"
 msgstr "BLACK EMBER"
-
-#: data/skill_data.gd
-msgid "U: Jeder Hieb schießt eine Schwertwelle, Dash schneidet ohne Cooldown, +Reichweite, Leerenschnitt glüht, wird stärker und größer"
-msgstr "U: every cut fires a sword wave, dash cuts without cooldown, +reach, Void Slash glows, gets stronger and bigger"
 
 #: data/skill_data.gd
 msgid "SONNENFORM"
 msgstr "SUN FORM"
 
 #: data/skill_data.gd
-msgid "U: Skills kosten keine Energie, +50 % Schaden. Eigene Meisterung: länger verwandelt, Zenit, Korona und mehr. U halten = Stufe wählen, im Modus U = nächste Stufe, U halten = abschalten"
-msgstr "U: skills cost no energy, +50% damage. Own mastery: lasts longer, Zenith, Corona and more. Hold U = choose stage, while transformed U = next stage, hold U = end"
-
-#: data/skill_data.gd
 msgid "WURZELWACHT"
 msgstr "ROOT WARDEN"
-
-#: data/skill_data.gd
-msgid "U: Naturenergie verlangsamt Gegner in der Nähe, heilt dich, +25 % Krit"
-msgstr "U: natural energy slows nearby enemies, heals you, +25% crit"
 
 #: data/skill_data.gd
 msgid "FLUTFORM"
 msgstr "TIDE FORM"
 
 #: data/skill_data.gd
-msgid "U: 60 HP-Schild (lädt nach), Kombo-Finisher erzeugen Schockwellen, Dreifachsprung"
-msgstr "U: 60 HP shield (recharges), combo finishers create shockwaves, triple jump"
-
-#: data/skill_data.gd
 msgid "Lichtklinge"
 msgstr "Light Blade"
-
-#: data/skill_data.gd
-msgid "Licht fließt in die Klinge: Schwert +50 % Reichweite"
-msgstr "Light flows into the blade: sword +50% reach"
 
 #: data/skill_data.gd
 msgid "Rissbruch"
 msgstr "Rift Burst"
 
 #: data/skill_data.gd
-msgid "Dash endet mit einer Explosion"
-msgstr "Dash ends with an explosion"
-
-#: data/skill_data.gd
 msgid "Springflut"
 msgstr "Spring Tide"
 
 #: data/skill_data.gd
-msgid "Dauer-Aura: stößt Gegner weg, regeneriert HP"
-msgstr "Constant aura: pushes enemies away, regenerates HP"
-
-#: data/skill_data.gd
-msgid "Dichter Strom"
-msgstr "Dense Current"
-
-#: data/skill_data.gd
-msgid "+15 % Mahlstrom-Schaden"
-msgstr "+15% Maelstrom damage"
-
-#: data/skill_data.gd
-msgid "Wirbeltempo"
-msgstr "Spin Speed"
-
-#: data/skill_data.gd
-msgid "Mahlstrom mahlt 12 % schneller"
-msgstr "Maelstrom grinds 12% faster"
-
-#: data/skill_data.gd
-msgid "Wind im Mahlstrom: Schnittschaden mit Blutung, größer, mahlt schneller"
-msgstr "Wind in the Maelstrom: cutting damage with bleeding, bigger, grinds faster"
-
-#: data/skill_data.gd
-msgid "Feuer im Mahlstrom: Feuerschaden, Getroffene brennen nach"
-msgstr "Fire in the Maelstrom: fire damage, enemies hit keep burning"
-
-#: data/skill_data.gd
-msgid "Blitz im Mahlstrom: Blitzschaden springt auf alle mitgeschobenen Gegner über, am Ende Betäubung"
-msgstr "Lightning in the Maelstrom: lightning damage jumps to all enemies pushed along, stuns at the end"
-
-#: data/skill_data.gd
-msgid "Wasser im Mahlstrom: Wasserschaden, schiebt auch Schwere voll mit, weiter, Getroffene werden langsam"
-msgstr "Water in the Maelstrom: water damage, pushes heavy enemies at full speed too, goes farther, slows enemies hit"
-
-#: data/skill_data.gd
-msgid "Erde im Mahlstrom: Schlagschaden, bricht Blocks, schiebt sogar Bosse"
-msgstr "Earth in the Maelstrom: blunt damage, breaks blocks, even pushes bosses"
-
-#: data/skill_data.gd
-msgid "Spiralfinale"
-msgstr "Spiral Finale"
-
-#: data/skill_data.gd
-msgid "Explosion am Ende: +30 % Schaden und Radius"
-msgstr "Explosion at the end: +30% damage and radius"
-
-#: data/skill_data.gd
 msgid "Elementfusion"
 msgstr "Element Fusion"
-
-#: data/skill_data.gd
-msgid "Die Elemente verstärken sich: +25 % Mahlstrom-Schaden, sobald mindestens zwei im Mahlstrom sind"
-msgstr "The elements strengthen each other: +25% Maelstrom damage once at least two are in the Maelstrom"
 
 #: data/skill_data.gd
 msgid "Schwertkampf"
@@ -3905,38 +4085,6 @@ msgid "„Der Tee steht immer noch im Schrank. Bedient euch.“"
 msgstr "“The tea is still in the cupboard. Help yourselves.”"
 
 #: data/tutorial_data.gd
-msgid "Du hast Skillpunkte!"
-msgstr "You have skill points!"
-
-#: data/tutorial_data.gd
-msgid "Jedes Level bringt neue. Öffne den Skillbaum und gib sie aus."
-msgstr "Every level brings new ones. Open the skill tree and spend them."
-
-#: data/tutorial_data.gd
-msgid "Lerne deinen ersten Skill"
-msgstr "Learn your first skill"
-
-#: data/tutorial_data.gd
-msgid "Leuchtende Felder kannst du lernen. Unten steht, was sie tun."
-msgstr "You can learn the glowing fields. What they do is shown below."
-
-#: data/tutorial_data.gd
-msgid "Gelernt!"
-msgstr "Learned!"
-
-#: data/tutorial_data.gd
-msgid "Skills werden auch durch Benutzen besser. Schau in den Reiter „Meisterung“."
-msgstr "Skills also get better through use. Look at the “Mastery” tab."
-
-#: data/tutorial_data.gd
-msgid "So wächst dein Baum"
-msgstr "How your tree grows"
-
-#: data/tutorial_data.gd
-msgid "Punkte und Meisterungen öffnen neue Felder. Schließ den Baum und kämpf weiter."
-msgstr "Points and masteries open new fields. Close the tree and fight on."
-
-#: data/tutorial_data.gd
 msgid "Laufen"
 msgstr "Run"
 
@@ -3999,6 +4147,30 @@ msgstr "That’s it!"
 #: data/tutorial_data.gd
 msgid "Alle Tasten stehen im Pausenmenü unter „Steuerung“."
 msgstr "You find all buttons in the pause menu under “Controls”."
+
+#: data/tutorial_data.gd
+msgid "Du hast einen Skill gelernt!"
+msgstr "You have learned a skill!"
+
+#: data/tutorial_data.gd
+msgid "Öffne den Skilltree, dort siehst du, was noch in dir steckt."
+msgstr "Open the skill tree, it shows what else is in you."
+
+#: data/tutorial_data.gd
+msgid "Alles wächst durch Benutzen"
+msgstr "Everything grows with use"
+
+#: data/tutorial_data.gd
+msgid "Jeder Strang steigt mit seiner Meisterung nach oben. Schau dich um."
+msgstr "Every strand climbs with its mastery. Take a look around."
+
+#: data/tutorial_data.gd
+msgid "Das nächste Symbol lockt"
+msgstr "The next symbol beckons"
+
+#: data/tutorial_data.gd
+msgid "Es zeigt, was du bald kannst. Schließ den Skilltree und kämpf weiter."
+msgstr "It hints at what comes next. Close the skill tree and fight on."
 
 #: scripts/core/game_input.gd
 msgid "Leertaste"
@@ -4169,24 +4341,12 @@ msgid "%s  Meisterung %d"
 msgstr "%s  Mastery %d"
 
 #: scripts/main.gd
-msgid "NEUER SKILL"
-msgstr "NEW SKILL"
-
-#: scripts/main.gd
-msgid "%s ist jetzt im Skillbaum"
-msgstr "%s is now in the skill tree"
-
-#: scripts/main.gd
 msgid "neue Taste rechts"
 msgstr "new button on the right"
 
 #: scripts/main.gd
 msgid "Taste %s"
 msgstr "%s key"
-
-#: scripts/main.gd
-msgid "%s Stufe %d: freigeschaltet, %s"
-msgstr "%s level %d: unlocked, %s"
 
 #: scripts/main.gd
 msgid "Neue Tasten links: ↑ / ↓"
@@ -4257,7 +4417,7 @@ msgid "Neuer Run"
 msgstr "New run"
 
 #: scripts/main.gd
-msgid "Stage %d erreicht  ·  Level %d und Skillbaum bleiben  ·  Start: %s"
+msgid "Stage %d erreicht  ·  Level %d und Skilltree bleiben  ·  Start: %s"
 msgstr "Stage %d reached  ·  You keep level %d and the skill tree  ·  Start: %s"
 
 #: scripts/main.gd
@@ -4277,20 +4437,8 @@ msgid "ZURÜCK!"
 msgstr "BACK!"
 
 #: scripts/main.gd
-msgid "Skillbaum: Taste %s"
-msgstr "Skill tree: %s"
-
-#: scripts/main.gd
 msgid "LEVEL %d"
 msgstr "LEVEL %d"
-
-#: scripts/main.gd
-msgid "Meisterschaft +%d  ·  mehr Schaden und HP"
-msgstr "Prestige +%d  ·  more damage and HP"
-
-#: scripts/main.gd
-msgid "+%d Skillpunkte  ·  %s"
-msgstr "+%d skill points  ·  %s"
 
 #: scripts/main.gd
 msgid "LEVEL UP!"
@@ -4376,6 +4524,10 @@ msgstr "Needs %s %d"
 msgid "Noch nicht gelernt"
 msgstr "Not learned yet"
 
+#: scripts/player/skills.gd
+msgid "Die Klone sind schon in dir"
+msgstr "The clones are already in you"
+
 #: scripts/player/skills_base.gd
 msgid "Reine Energie!"
 msgstr "Pure energy!"
@@ -4433,18 +4585,6 @@ msgid "%s (Meisterung %d)"
 msgstr "%s (Mastery %d)"
 
 #: scripts/ui/hud.gd
-msgid "+%d Skillpunkte"
-msgstr "+%d skill points"
-
-#: scripts/ui/hud.gd
-msgid "+%d Skillpunkt"
-msgstr "+%d skill point"
-
-#: scripts/ui/hud.gd
-msgid "Meisterschaft %d"
-msgstr "Prestige %d"
-
-#: scripts/ui/hud.gd
 msgid "STAGE %d  ·  %s"
 msgstr "STAGE %d  ·  %s"
 
@@ -4457,7 +4597,7 @@ msgid "Ein mächtiger Gegner nähert sich"
 msgstr "A mighty enemy approaches"
 
 #: scripts/ui/hud.gd
-msgid "Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skillbaum  %s: Pause, alle Tasten unter Steuerung"
+msgid "Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skilltree  %s: Pause, alle Tasten unter Steuerung"
 msgstr "Stick: Run  %s: Jump  %s: Dash  %s: Combo  %s: Evolution  %s: Skill tree  %s: Pause, all buttons under Controls"
 
 #: scripts/ui/hud.gd
@@ -4584,7 +4724,7 @@ msgid "Links: laufen  ·  Rechts: ATK, JUMP, DASH, Skills, U"
 msgstr "Left: run  ·  Right: ATK, JUMP, DASH, skills, U"
 
 #: scripts/ui/menu_layer.gd
-msgid "BAUM oben rechts = Skillbaum  ·  II = Pause"
+msgid "BAUM oben rechts = Skilltree  ·  II = Pause"
 msgstr "TREE top right = skill tree  ·  II = pause"
 
 #: scripts/ui/menu_layer.gd
@@ -4592,7 +4732,7 @@ msgid "Laufen Stick  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
 msgstr "Run Stick  ·  Jump %s  ·  Dash %s  ·  Combo %s"
 
 #: scripts/ui/menu_layer.gd
-msgid "Evolution %s  ·  Skillbaum %s  ·  Pause %s  ·  alle Tasten: Pause, dann Steuerung"
+msgid "Evolution %s  ·  Skilltree %s  ·  Pause %s  ·  alle Tasten: Pause, dann Steuerung"
 msgstr "Evolution %s  ·  Skill tree %s  ·  Pause %s  ·  all buttons: Pause, then Controls"
 
 #: scripts/ui/menu_layer.gd
@@ -4604,15 +4744,7 @@ msgid "PAUSE"
 msgstr "PAUSE"
 
 #: scripts/ui/menu_layer.gd
-msgid "%d Punkte"
-msgstr "%d points"
-
-#: scripts/ui/menu_layer.gd
-msgid "Noch nichts gelernt"
-msgstr "Nothing learned yet"
-
-#: scripts/ui/menu_layer.gd
-msgid "Skillbaum"
+msgid "Skilltree"
 msgstr "Skill tree"
 
 #: scripts/ui/menu_layer.gd
@@ -4844,10 +4976,6 @@ msgid "Evolution"
 msgstr "Evolution"
 
 #: scripts/ui/menu_layer.gd
-msgid "Punkte ausgeben"
-msgstr "Spend points"
-
-#: scripts/ui/menu_layer.gd
 msgid "Pause"
 msgstr "Pause"
 
@@ -4932,236 +5060,124 @@ msgid "Das ist dein eigener Raum."
 msgstr "That is your own room."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Baum"
-msgstr "Tree"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Meisterung"
-msgstr "Mastery"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Fusion"
-msgstr "Fusion"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Punkte: %d  ·  Lv %d"
-msgstr "Points: %d  ·  Lv %d"
+msgid "Noch frei"
+msgstr "Still free"
 
 #: scripts/ui/skill_tree_screen.gd
 msgid " (Höchstlevel der Demo)"
 msgstr " (demo level cap)"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "  ·  Meisterschaft %d"
-msgstr "  ·  Prestige %d"
+msgid "Skills"
+msgstr "Skills"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "  ·  %s / %s: Reiter"
-msgstr "  ·  %s / %s: tabs"
+msgid "Evolutionen"
+msgstr "Evolutions"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "+%d verborgen"
-msgstr "+%d hidden"
+msgid "Überblick"
+msgstr "Overview"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid " aktiv"
-msgstr " active"
+msgid "ab %d"
+msgstr "from %d"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Mod"
-msgstr "Mod"
+msgid "%d von %d Symbolen"
+msgstr "%d of %d symbols"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "im Mahlstrom"
-msgstr "in Maelstrom"
+msgid "Noch %d Skills zu lernen"
+msgstr "%d more skills to learn"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Element"
-msgstr "Element"
+msgid "Noch 1 Skill zu lernen"
+msgstr "1 more skill to learn"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "2 Bäume"
-msgstr "2 trees"
+msgid "Im Mahlstrom: an"
+msgstr "In the Maelstrom: on"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "ab %d Pkt."
-msgstr "from %d pts"
+msgid "Im Mahlstrom: aus"
+msgstr "In the Maelstrom: off"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Taste %s: %s"
-msgstr "%s key: %s"
+msgid "Noch verborgen"
+msgstr "Still hidden"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "  ·  pro Rang"
-msgstr "  ·  per rank"
+msgid "Wächst mit jedem Sprung."
+msgstr "Grows with every jump."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Maximal"
-msgstr "Maxed out"
+msgid "Mehr gibt es in der Vollversion"
+msgstr "There is more in the full version"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Braucht %d Punkte in %s und %d in %s"
-msgstr "Needs %d points in %s and %d in %s"
+msgid "Wähle weitere Skills dazu, um sie zu fusionieren."
+msgstr "Choose more skills to fuse them."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Braucht %d Punkte im Baum %s (jetzt %d)"
-msgstr "Needs %d points in the %s tree (now %d)"
+msgid "Wähle weitere Evolutionen dazu, um sie zu fusionieren."
+msgstr "Choose more evolutions to fuse them."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Braucht Meisterung: "
-msgstr "Needs mastery: "
+msgid "Ihr eigener Strang beginnt weiter oben."
+msgstr "Its own strand begins further up."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Keine Skillpunkte: Gegner besiegen und leveln"
-msgstr "No skill points: defeat enemies and level up"
+msgid "Stufe %d von 3"
+msgstr "Level %d of 3"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Lernen (1 Punkt)"
-msgstr "Learn (1 point)"
+msgid "%s ab Meisterung %d, du bist auf %d."
+msgstr "%s from mastery %d, you are at %d."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Gemeistert"
-msgstr "Mastered"
+msgid "Wirkt von selbst."
+msgstr "Works by itself."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Auf U aktiv"
-msgstr "Active on U"
+msgid "Beide lassen sich zu einem Fusionskern verbinden."
+msgstr "Both can be joined into a fusion core."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Für U wählen"
-msgstr "Choose for U"
+msgid "Verborgene Fusion"
+msgstr "Hidden fusion"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Herausnehmen"
-msgstr "Take out"
+msgid "Verborgene Verbindung"
+msgstr "Hidden link"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "In den Mahlstrom"
-msgstr "Put into the Maelstrom"
+msgid "Öffnet sich mit %s auf %d und %s auf %d."
+msgstr "Opens with %s at %d and %s at %d."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "%s-Baum  ·  %d Punkte  ·  Elemente im Mahlstrom: %s"
-msgstr "%s tree  ·  %d points  ·  Elements in the Maelstrom: %s"
+msgid "Du bist auf %d und %d."
+msgstr "You are at %d and %d."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "keins"
-msgstr "none"
+msgid "Kreuzungen offen: %d von %d"
+msgstr "Crossings open: %d of %d"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "+%d %% Schaden  ·  %s"
-msgstr "+%d%% damage  ·  %s"
+msgid "Alle laufen gleichzeitig."
+msgstr "All run at the same time."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Meisterung wächst durch Benutzen. Bis Stufe 100 gibt es immer wieder Neues, danach geht es endlos weiter. Auswählen zeigt alles Freigeschaltete."
-msgstr "Mastery grows through use. There is something new again and again up to level 100, then it goes on endlessly. Select one to see all unlocks."
+msgid "Für diese Fusion müssen alle offen sein."
+msgstr "All of them must be open for this fusion."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "  (aktiver Stil)"
-msgstr "  (active style)"
+msgid "Auf deinen Tasten"
+msgstr "On your buttons"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Stufe %d"
-msgstr "Level %d"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Höchste Stufe der Demo. In der Vollversion geht es weiter"
-msgstr "Highest demo level. It goes on in the full version"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Nächstes: Stufe %d, %s"
-msgstr "Next: level %d, %s"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Alles freigeschaltet, wird endlos stärker"
-msgstr "Everything unlocked, keeps getting stronger"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "%s  ·  Stufe %d"
-msgstr "%s  ·  Level %d"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Fusionskern  (Tasten %s / %s)"
-msgstr "Fusion core  (keys %s / %s)"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Wähle 2 bis 5 Skills: ein neuer Angriff, jeder Teil bringt einen Effekt. Mehr Teile = teurer, aber stärker."
-msgstr "Choose 2 to 5 skills: one new attack, every part adds an effect. More parts = more expensive, but stronger."
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "%d Teile:  Schaden %d (x%.1f)  ·  %d Energie  ·  Preis %d Punkte"
-msgstr "%d parts:  damage %d (x%.1f)  ·  %d energy  ·  price %d points"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Lerne mindestens zwei aktive Skills."
-msgstr "Learn at least two active skills."
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Mindestens zwei Skills wählen"
-msgstr "Choose at least two skills"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "%s verschmelzen  (%d Punkte)"
-msgstr "Fuse %s  (%d points)"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Diese Fusion hast du schon"
-msgstr "You already have this fusion"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Beide Plätze belegt: erst eine auflösen"
-msgstr "Both slots taken: dissolve one first"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Braucht %d Punkte (du hast %d)"
-msgstr "Needs %d points (you have %d)"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Auflösen (+%d)"
-msgstr "Dissolve (+%d)"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "[%s]  frei"
-msgstr "[%s]  empty"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Nächster Bonus mit %d Teilen: %s"
-msgstr "Next bonus with %d parts: %s"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "U-Fusion"
-msgstr "U fusion"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Zwei oder mehr Evolutionen gleichzeitig, mit allen Effekten. Preis: %d Punkte je weitere Evolution."
-msgstr "Two or more evolutions at the same time, with all effects. Price: %d points per additional evolution."
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Lerne mindestens zwei Evolutionen (Stufe 4)."
-msgstr "Learn at least two evolutions (tier 4)."
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Mindestens zwei Evolutionen wählen"
-msgstr "Choose at least two evolutions"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "%s verschmelzen (%d P.)"
-msgstr "Fuse %s (%d pts)"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Diese U-Fusion hast du schon"
-msgstr "You already have this U fusion"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Auf U liegt:"
-msgstr "On U:"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "noch keine Evolution"
-msgstr "no evolution yet"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "SONNE"
-msgstr "SUN"
+msgid "Hierher legen"
+msgstr "Put here"
 
 #: scripts/ui/touch_controls.gd
 msgid "%d Klone"
@@ -5170,6 +5186,10 @@ msgstr "%d clones"
 #: scripts/ui/touch_controls.gd
 msgid "Faust"
 msgstr "Fist"
+
+#: scripts/ui/touch_controls.gd
+msgid "NEU"
+msgstr "NEW"
 
 #: scripts/world/rift_wind.gd
 msgid "RISSWIND"
@@ -5348,8 +5368,24 @@ msgid "Zur Story"
 msgstr "Back to story"
 
 #: scripts/main.gd
-msgid "Die Tagesstage bleibt bis Mitternacht  ·  Level und Skillbaum bleiben"
+msgid "Die Tagesstage bleibt bis Mitternacht  ·  Level und Skilltree bleiben"
 msgstr "The daily stage stays until midnight  ·  You keep your level and skill tree"
+
+#: scripts/main.gd
+msgid "Neue Evolution, wähle sie im Skilltree"
+msgstr "New evolution, choose it in the skill tree"
+
+#: scripts/main.gd
+msgid "Neue Fusion, lege sie im Skilltree auf eine Taste"
+msgstr "New fusion, put it on a button in the skill tree"
+
+#: scripts/main.gd
+msgid "Neuer Skill, %s"
+msgstr "New skill, %s"
+
+#: scripts/main.gd
+msgid "Mehr Schaden und Leben"
+msgstr "More damage and HP"
 
 #: scripts/ui/challenge_screen.gd
 msgid "HERAUSFORDERUNGEN"
@@ -5415,6 +5451,10 @@ msgstr "Solo only, not in co-op"
 msgid "TAGESSTAGE  ·  %s"
 msgstr "DAILY STAGE  ·  %s"
 
+#: scripts/ui/hud.gd
+msgid "Neu im Skilltree"
+msgstr "New in the skill tree"
+
 #: scripts/ui/menu_layer.gd
 msgid "Herausforderungen"
 msgstr "Challenges"
@@ -5448,7 +5488,7 @@ msgid "NEUEN RUN STARTEN?"
 msgstr "START A NEW RUN?"
 
 #: scripts/ui/menu_layer.gd
-msgid "Stage %d endet hier, los geht es wieder ab Stage %d. Level und Skillbaum bleiben."
+msgid "Stage %d endet hier, los geht es wieder ab Stage %d. Level und Skilltree bleiben."
 msgstr "Stage %d ends here, you start again from Stage %d. Level and skill tree stay."
 
 #: scripts/ui/menu_layer.gd
@@ -5732,10 +5772,6 @@ msgid "Alle Pfade gegangen"
 msgstr "Every Path Walked"
 
 #: data/achievement_data.gd
-msgid "Lerne den ganzen Skillbaum"
-msgstr "Learn the whole skill tree"
-
-#: data/achievement_data.gd
 msgid "Riss in der Luft"
 msgstr "A Tear in the Air"
 
@@ -5907,6 +5943,14 @@ msgstr "Page %d / %d"
 msgid "Noch geheim"
 msgstr "Still secret"
 
+#: scripts/ui/menu_layer.gd
+msgid "Lv %d"
+msgstr "Lv %d"
+
+#: scripts/ui/menu_layer.gd
+msgid "Sehen, was als Nächstes kommt"
+msgstr "See what comes next"
+
 #: data/achievement_data.gd
 msgid "Nichts vergessen"
 msgstr "Nothing Forgotten"
@@ -5914,6 +5958,18 @@ msgstr "Nothing Forgotten"
 #: data/achievement_data.gd
 msgid "Finde alle Erinnerungssplitter"
 msgstr "Find every memory shard"
+
+#: data/achievement_data.gd
+msgid "Öffne jede Kreuzung im Skilltree"
+msgstr "Open every crossing in the skill tree"
+
+#: data/achievement_data.gd
+msgid "Zwischen Tag und Nacht"
+msgstr "Between Day and Night"
+
+#: data/achievement_data.gd
+msgid "Lerne das Zwielicht"
+msgstr "Learn Twilight"
 
 #: scripts/core/updater.gd
 msgid "Update verfügbar: herunterladen"
@@ -5930,3 +5986,291 @@ msgstr "New version: restart now"
 #: scripts/core/updater.gd
 msgid "Update wird geladen: %d %%"
 msgstr "Downloading update: %d%%"
+
+#: data/weave_data.gd
+msgid "Riss in der Luft, durchschlägt Gegner. Mit ↑ / ↓ auch nach oben und unten."
+msgstr "A rift in the air that pierces enemies. With ↑ / ↓ also up and down."
+
+#: data/weave_data.gd
+msgid "Antippen für Lichtpfeile, halten und loslassen für den Strahl. Sofort wieder halten: Dauerstrahl."
+msgstr "Tap for light arrows, hold and release for the beam. Hold again at once: lasting beam."
+
+#: data/weave_data.gd
+msgid "Wirbelkugel, schiebt Gegner vor sich her und mahlt den vordersten."
+msgstr "A whirling ball that pushes enemies and grinds the first one."
+
+#: data/weave_data.gd
+msgid "Ruft Klone, die mitkämpfen. Mit der Meisterung werden es mehr."
+msgstr "Calls clones that fight with you. Mastery brings more of them."
+
+#: data/weave_data.gd
+msgid "Druckwelle ohne Schaden: schaltet Schwächere aus, betäubt Gleichstarke."
+msgstr "Pressure wave without damage: takes out weaker enemies, stuns equals."
+
+#: data/weave_data.gd
+msgid "Hiebe schießen Wellen, der Dash schneidet. Wächst, solange du verwandelt bist."
+msgstr "Slashes fire waves, the dash cuts. Grows while you are transformed."
+
+#: data/weave_data.gd
+msgid "Skills kosten keine Energie, mehr Schaden. Wächst, solange du verwandelt bist."
+msgstr "Skills cost no energy, more damage. Grows while you are transformed."
+
+#: data/weave_data.gd
+msgid "Verlangsamt Gegner und heilt dich. Wächst, solange du verwandelt bist."
+msgstr "Slows enemies and heals you. Grows while you are transformed."
+
+#: data/weave_data.gd
+msgid "Klone verschmelzen mit dir und wiederholen jeden Angriff. Wächst, solange du verwandelt bist."
+msgstr "Clones merge with you and repeat every attack. Grows while you are transformed."
+
+#: data/weave_data.gd
+msgid "Schild und Schockwellen. Wächst, solange du verwandelt bist."
+msgstr "Shield and shockwaves. Grows while you are transformed."
+
+#: data/weave_data.gd
+msgid "Wächst mit jedem Sprung. Du springst immer höher."
+msgstr "Grows with every jump. You jump higher and higher."
+
+#: data/weave_data.gd
+msgid "Wächst mit verbrauchter Energie."
+msgstr "Grows with the energy you spend."
+
+#: data/weave_data.gd
+msgid "Wächst mit jedem Fausttreffer."
+msgstr "Grows with every fist hit."
+
+#: data/weave_data.gd
+msgid "Wächst mit jedem Schwerttreffer."
+msgstr "Grows with every sword hit."
+
+#: data/weave_data.gd
+msgid "Licht fließt in die Klinge: Schwert +50 % Reichweite."
+msgstr "Light flows into the blade: sword +50% reach."
+
+#: data/weave_data.gd
+msgid "Strudelwacht"
+msgstr "Whirl Watch"
+
+#: data/weave_data.gd
+msgid "Jeder Klon wirft eine kleine Wirbelkugel mit."
+msgstr "Every clone throws a small whirling ball too."
+
+#: data/weave_data.gd
+msgid "Willensfaust"
+msgstr "Fist of Will"
+
+#: data/weave_data.gd
+msgid "Der Aufwärtshaken löst eine kleine Druckwelle aus."
+msgstr "The uppercut releases a small pressure wave."
+
+#: data/weave_data.gd
+msgid "Schattenschnitt"
+msgstr "Shadow Cut"
+
+#: data/weave_data.gd
+msgid "Klone wiederholen deinen Leerenschnitt."
+msgstr "Clones repeat your Void Slash."
+
+#: data/weave_data.gd
+msgid "Bannstrudel"
+msgstr "Binding Whirl"
+
+#: data/weave_data.gd
+msgid "Der Mahlstrom betäubt, was er loslässt."
+msgstr "The Maelstrom stuns what it lets go of."
+
+#: data/weave_data.gd
+msgid "Sonnenspeicher"
+msgstr "Sun Store"
+
+#: data/weave_data.gd
+msgid "Treffer mit der Sonnenlanze geben Energie zurück."
+msgstr "Hits with the Sun Lance give energy back."
+
+#: data/weave_data.gd
+msgid "Spiegelsonne"
+msgstr "Mirror Sun"
+
+#: data/weave_data.gd
+msgid "Klone lenken deinen Strahl auf weitere Gegner."
+msgstr "Clones redirect your beam to other enemies."
+
+#: data/weave_data.gd
+msgid "Richterhieb"
+msgstr "Judge's Blow"
+
+#: data/weave_data.gd
+msgid "Nach der Druckwelle trifft der nächste Schnitt doppelt."
+msgstr "After the pressure wave the next slash hits twice as hard."
+
+#: data/weave_data.gd
+msgid "Wirbelfaust"
+msgstr "Whirl Fist"
+
+#: data/weave_data.gd
+msgid "Der letzte Schlag der Kombo stößt eine kleine Wirbelkugel ab."
+msgstr "The last blow of the combo sends off a small whirling ball."
+
+#: data/weave_data.gd
+msgid "Aufwind"
+msgstr "Updraft"
+
+#: data/weave_data.gd
+msgid "Springen und Dashen lädt Energie auf."
+msgstr "Jumping and dashing recharge energy."
+
+#: data/weave_data.gd
+msgid "Dauer-Aura: stößt Gegner weg, regeneriert HP."
+msgstr "Permanent aura: pushes enemies away, restores HP."
+
+#: data/weave_data.gd
+msgid "Der Dash endet mit einer Explosion."
+msgstr "The dash ends with an explosion."
+
+#: data/weave_data.gd
+msgid "Schattensprung"
+msgstr "Shadow Leap"
+
+#: data/weave_data.gd
+msgid "Beim Dash bleibt ein Schatten stehen, der einmal zuschlägt."
+msgstr "When you dash, a shadow stays behind and strikes once."
+
+#: data/weave_data.gd
+msgid "Fließender Wechsel"
+msgstr "Flowing Switch"
+
+#: data/weave_data.gd
+msgid "Wechsel zwischen Schwert und Faust mitten in der Kombo, der nächste Treffer zählt doppelt."
+msgstr "Switch between sword and fist in the middle of a combo, the next hit counts double."
+
+#: data/weave_data.gd
+msgid "Geisterwacht"
+msgstr "Ghost Watch"
+
+#: data/weave_data.gd
+msgid "Auch Klone lösen eine kleine Druckwelle aus."
+msgstr "Clones release a small pressure wave too."
+
+#: data/weave_data.gd
+msgid "Sonnensturm"
+msgstr "Sun Storm"
+
+#: data/weave_data.gd
+msgid "Der Strahl reißt einen Wirbel mit, der Gegner hineinzieht."
+msgstr "The beam drags a whirl along that pulls enemies in."
+
+#: data/weave_data.gd
+msgid "Rissklinge"
+msgstr "Rift Blade"
+
+#: data/weave_data.gd
+msgid "Jeder fünfte Schwerthieb schickt einen kleinen Leerenschnitt los."
+msgstr "Every fifth sword slash sends out a small Void Slash."
+
+#: data/weave_data.gd
+msgid "Nachtflut"
+msgstr "Night Tide"
+
+#: data/weave_data.gd
+msgid "Sommerwald"
+msgstr "Summer Forest"
+
+#: data/weave_data.gd
+msgid "Glutklinge"
+msgstr "Ember Blade"
+
+#: data/weave_data.gd
+msgid "Verwandelt brennen Schwerttreffer nach."
+msgstr "While transformed, sword hits keep burning."
+
+#: data/weave_data.gd
+msgid "Gezeitensonne"
+msgstr "Tidal Sun"
+
+#: data/weave_data.gd
+msgid "Aschenwald"
+msgstr "Ash Forest"
+
+#: data/weave_data.gd
+msgid "Zwielichtsprung"
+msgstr "Twilight Leap"
+
+#: data/weave_data.gd
+msgid "Jeder Luftsprung lässt einen Schatten auf Gegner los."
+msgstr "Every jump in the air sends a shadow at the enemies."
+
+#: data/weave_data.gd
+msgid "Kampfmeister"
+msgstr "Battle Master"
+
+#: data/weave_data.gd
+msgid "Beide Stile teilen sich ihre Kombo-Abschlüsse."
+msgstr "Both styles share their combo finishers."
+
+#: data/weave_data.gd
+msgid "Dämmerlicht"
+msgstr "Half-Light"
+
+#: data/weave_data.gd
+msgid "Lavaflut"
+msgstr "Lava Flood"
+
+#: data/weave_data.gd
+msgid "Wurzelfaust"
+msgstr "Root Fist"
+
+#: data/weave_data.gd
+msgid "Faustschläge halten Gegner mit Wurzeln fest."
+msgstr "Fist hits hold enemies with roots."
+
+#: data/weave_data.gd
+msgid "Schwerelos"
+msgstr "Weightless"
+
+#: data/weave_data.gd
+msgid "In der Luft kosten Skills weniger Energie."
+msgstr "In the air, skills cost less energy."
+
+#: data/weave_data.gd
+msgid "Glutschatten"
+msgstr "Ember Shade"
+
+#: data/weave_data.gd
+msgid "Tiefenwurzel"
+msgstr "Deep Root"
+
+#: data/weave_data.gd
+msgid "Ewiger Tag"
+msgstr "Endless Day"
+
+#: data/weave_data.gd
+msgid "Volle Energie verlängert die Sonnenform."
+msgstr "Full energy prolongs the Sun Form."
+
+#: data/weave_data.gd
+msgid "Weltenbrand"
+msgstr "World Fire"
+
+#: data/weave_data.gd
+msgid "Schattenhain"
+msgstr "Shade Grove"
+
+#: data/weave_data.gd
+msgid "Brandungsfaust"
+msgstr "Surf Fist"
+
+#: data/weave_data.gd
+msgid "Faustschläge laden den Schild der Flutform auf."
+msgstr "Fist hits recharge the shield of the Tide Form."
+
+#: data/weave_data.gd
+msgid "%s und %s laufen gleichzeitig."
+msgstr "%s and %s run at the same time."
+
+#: scripts/player/skills_forms.gd
+msgid "Letzter Funke!"
+msgstr "Last spark!"
+
+#: scripts/player/skills_links.gd
+msgid "Doppelt!"
+msgstr "Double!"
