@@ -7,6 +7,10 @@ Needs xvfb-run, ffmpeg and Pillow. The cuts follow the boss theme of the
 Himmelsriss (160 BPM): one bar is 1.5 s, every scene is a whole number of
 bars or half bars long. --only films just these scenes again and takes the
 others from --keep.
+
+    tools/trailer/make_trailer.py <godot> <folder> --shots [--lang en]
+
+takes the eight screenshots for the store instead (1920x1080 PNG).
 """
 import argparse, os, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -33,6 +37,12 @@ TEXTS = [
     (22.8, 27.0, {"en": "Become the storm.", "de": "Werde zum Sturm."}),
     (31.8, 36.0, {"en": "Face the fallen masters.", "de": "Stell dich den gefallenen Meistern."}),
 ]
+# Screenshots: scene of record.gd, which picture of the row, file name
+SHOTS = [
+    ("shot_1", 8, "1-korrag"), ("shot_2", 2, "2-sun-lance"), ("shot_3", 6, "3-sun-form-nihil"),
+    ("shot_4", 2, "4-maelstrom"), ("shot_5", 0, "5-skill-tree"), ("shot_6", 4, "6-sky-tower"),
+    ("shot_7", 1, "7-black-ember"), ("shot_8", 7, "8-tide-colossus"),
+]
 TITLE = ("AUREM", "WATCH OF THE FOUR PATHS")
 TITLE_AT = 45.0
 LENGTH = 48.0
@@ -42,21 +52,52 @@ def run(cmd, **kw):
     subprocess.run(cmd, check=True, **kw)
 
 
-def film(scene, a, work, project):
-    env = dict(os.environ, TRAILER_SCENE=scene, TRAILER_LANG=a.lang, LIBGL_ALWAYS_SOFTWARE="1",
+def play(scene, a, work, project, movie=True):
+    """Lets the game play one scene of record.gd, returns its output."""
+    env = dict(os.environ, TRAILER_SCENE=scene, TRAILER_LANG=a.lang, TRAILER_SHOTS=work, LIBGL_ALWAYS_SOFTWARE="1",
                LP_NUM_THREADS="1", XDG_DATA_HOME=os.path.join(work, "data_" + scene))
     os.makedirs(env["XDG_DATA_HOME"], exist_ok=True)
-    avi = os.path.join(work, scene + ".avi")
-    out = subprocess.run(["xvfb-run", "-a", "-s", "-screen 0 2560x1440x24", a.godot, "--path", project,
-                          "--rendering-driver", "opengl3", "--fixed-fps", str(FPS), "--write-movie", avi,
-                          "--script", "res://tools/trailer/record.gd"],
-                         env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=900).stdout
+    cmd = ["xvfb-run", "-a", "-s", "-screen 0 2560x1440x24", a.godot, "--path", project,
+           "--rendering-driver", "opengl3", "--fixed-fps", str(FPS), "--script", "res://tools/trailer/record.gd"]
+    if movie:
+        cmd += ["--write-movie", os.path.join(work, scene + ".avi")]
+    out = subprocess.run(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=900).stdout
+    if "SCRIPT ERROR" in out:
+        sys.exit("%s failed:\n%s" % (scene, out[-3000:]))
+    return out
+
+
+def film(scene, a, work, project):
+    out = play(scene, a, work, project)
     mark = re.search(r"TRAILER MARK (\d+)", out)
-    if not mark or "SCRIPT ERROR" in out:
+    if not mark:
         sys.exit("%s failed:\n%s" % (scene, out[-3000:]))
     with open(os.path.join(work, scene + ".mark"), "w") as f:
         f.write(mark.group(1))
     print("filmed", scene, flush=True)
+
+
+def shoot(shot, a, work, project):
+    scene, pick, name = shot
+    play(scene, a, work, project, movie=False)
+    img = Image.open(os.path.join(work, "%s_%02d.png" % (scene, pick))).convert("RGB")
+    img.save(os.path.join(a.out, "%s-%s.png" % (name, a.lang)))
+    print("shot", name, img.size, flush=True)
+
+
+def copy_project(a, work):
+    """A copy of the project, so the window size and the import cache of the
+    real one stay as they are."""
+    project = os.path.join(work, "project")
+    shutil.rmtree(project, ignore_errors=True)
+    shutil.copytree(REPO, project, ignore=shutil.ignore_patterns(".git", ".godot"))
+    with open(os.path.join(project, "override.cfg"), "w") as f:
+        f.write("[display]\nwindow/size/window_width_override=%d\nwindow/size/window_height_override=%d\n" % ((960, 540) if a.small else (1920, 1080)))
+    if not os.path.exists(os.path.join(project, "build_info.gd")):
+        with open(os.path.join(project, "build_info.gd"), "w") as f:
+            f.write('extends RefCounted\nconst SHA := "trailer"\nconst BUILD := 0\nconst VERSION := "trailer"\n')
+    subprocess.run([a.godot, "--headless", "--path", project, "--import"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return project
 
 
 def font(size, weight):
@@ -147,6 +188,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("godot"); ap.add_argument("out")
     ap.add_argument("--lang", default="en", choices=["en", "de"])
+    ap.add_argument("--shots", action="store_true", help="take the screenshots, out is a folder")
     ap.add_argument("--small", action="store_true", help="960x540, for a quick look")
     ap.add_argument("--keep", default="", help="folder for the filmed scenes")
     ap.add_argument("--only", default="", help="scenes to film again; 'none' only cuts")
@@ -154,20 +196,17 @@ def main():
     a.godot = os.path.abspath(a.godot)
     work = os.path.abspath(a.keep) if a.keep else tempfile.mkdtemp(prefix="trailer_")
     os.makedirs(work, exist_ok=True)
+    todo = a.only.split(",") if a.only else None
+    if a.shots:
+        os.makedirs(a.out, exist_ok=True)
+        project = copy_project(a, work)
+        with ThreadPoolExecutor(os.cpu_count()) as ex:
+            list(ex.map(lambda s: shoot(s, a, work, project), [s for s in SHOTS if not todo or s[0] in todo]))
+        return
     assert abs(sum(s for _, s in CUTS) - LENGTH) < 0.01
-    scenes = [s for s, _ in CUTS] if not a.only else [s for s in a.only.split(",") if s != "none"]
+    scenes = [s for s, _ in CUTS if not todo or s in todo]
     if scenes:
-        # A copy of the project, so the window size and the import cache of
-        # the real one stay as they are.
-        project = os.path.join(work, "project")
-        shutil.rmtree(project, ignore_errors=True)
-        shutil.copytree(REPO, project, ignore=shutil.ignore_patterns(".git", ".godot"))
-        with open(os.path.join(project, "override.cfg"), "w") as f:
-            f.write("[display]\nwindow/size/window_width_override=%d\nwindow/size/window_height_override=%d\n" % ((960, 540) if a.small else (1920, 1080)))
-        if not os.path.exists(os.path.join(project, "build_info.gd")):
-            with open(os.path.join(project, "build_info.gd"), "w") as f:
-                f.write('extends RefCounted\nconst SHA := "trailer"\nconst BUILD := 0\nconst VERSION := "trailer"\n')
-        subprocess.run([a.godot, "--headless", "--path", project, "--import"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        project = copy_project(a, work)
         with ThreadPoolExecutor(os.cpu_count()) as ex:
             list(ex.map(lambda s: film(s, a, work, project), scenes))
     cut(a, work)
