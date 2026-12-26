@@ -9,6 +9,12 @@ extends Node
 ##
 ## `active` is true while the controller is the last device used. Texts then
 ## name its buttons (label) and the touch buttons hide.
+##
+## Steam Deck: its built-in controls are a controller like any other, with the
+## same layout. It counts as the device in use from the start, and only a real
+## key changes that: its trackpads and screen send clicks and touches too.
+## Steam can be set to send keys instead of buttons; the game then sees no
+## controller at all and can only say so (steam_sends_keys).
 
 signal device_changed
 
@@ -81,8 +87,11 @@ const REPEAT_NEXT := 0.11
 ## Static, so data scripts can read them without the autoload.
 static var active := false
 static var family := "xbox"
+static var on_deck := is_steam_deck()
 
 var device := 0
+var _button_seen := false    # any controller input since the start
+var _key_seen := false
 ## Gets the menu commands: pad_menu_open() -> bool, pad_command(cmd) -> bool
 ## (false = not for a menu). Set by main.gd.
 var ui: Node
@@ -104,6 +113,25 @@ var _nav_t := 0.0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	Input.joy_connection_changed.connect(_on_connection_changed)
+	if on_deck:
+		active = true
+		family = "deck"
+
+
+## Steam sets the variable for what it starts; the board name also works for
+## a game started from the desktop.
+static func is_steam_deck() -> bool:
+	if not OS.has_feature("linux"):
+		return false
+	if OS.get_environment("SteamDeck") == "1":
+		return true
+	var board := FileAccess.open("/sys/devices/virtual/dmi/id/product_name", FileAccess.READ)
+	return board != null and board.get_line().strip_edges() in ["Jupiter", "Galileo"]
+
+
+## Steam Deck set to a keyboard layout: keys arrive, but never a button.
+func steam_sends_keys() -> bool:
+	return on_deck and _key_seen and not _button_seen
 
 
 ## Name of the button for an action on the current controller.
@@ -166,7 +194,8 @@ static func _button_name(code: int) -> String:
 
 static func family_of(joy_name: String) -> String:
 	var n := joy_name.to_lower()
-	if n.contains("steam deck"):
+	# On the Deck, Steam can pass its controls on as a virtual Xbox controller.
+	if n.contains("steam deck") or (on_deck and (n == "" or n.contains("steam") or n.contains("x-box 360 pad"))):
 		return "deck"
 	for key: String in ["playstation", "dualshock", "dualsense", "sony", "ps3", "ps4", "ps5"]:
 		if n.contains(key):
@@ -199,6 +228,7 @@ func _menu_open() -> bool:
 
 func _set_active(on: bool, from_device := 0) -> void:
 	if on:
+		_button_seen = true
 		if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
 		var fam := family_of(Input.get_joy_name(from_device))
@@ -236,7 +266,9 @@ func _input(event: InputEvent) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif (event is InputEventKey or event is InputEventMouseButton or event is InputEventScreenTouch) and event.pressed:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		_set_active(false)
+		_key_seen = _key_seen or event is InputEventKey
+		if event is InputEventKey or not on_deck:
+			_set_active(false)
 
 
 func _trigger(event: InputEventJoypadMotion, code: int) -> void:
@@ -343,7 +375,8 @@ func _on_connection_changed(dev: int, connected: bool) -> void:
 		if is_instance_valid(ui) and not ui.pad_menu_open():
 			ui.pad_command("start")
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		_set_active(false)
+		if not on_deck:   # a second controller went away: the Deck's own are left
+			_set_active(false)
 
 
 # ---------------------------------------------------------------------------

@@ -58,7 +58,12 @@ const TOUCH_NAMES := {"ultimate": "U", "skill_tree": "BAUM"}
 ## Is the player using the touch buttons right now? (A phone or Steam Deck
 ## with a controller has a touchscreen too, but shows the controller buttons.)
 static func touch_ui() -> bool:
-	return DisplayServer.is_touchscreen_available() and not GamepadScript.active
+	return touch_device() and not GamepadScript.active
+
+
+## Is this a phone or tablet, played with touch buttons instead of keys?
+static func touch_device() -> bool:
+	return DisplayServer.is_touchscreen_available() and not GamepadScript.on_deck
 
 
 ## What the button of an action is called on the device in use: controller
@@ -67,8 +72,12 @@ static func button_name(action: String) -> String:
 	if GamepadScript.active:
 		return GamepadScript.label(action)
 	if touch_ui():
-		return TOUCH_NAMES.get(action, action.trim_prefix("skill_"))
+		return touch_name(action)
 	return key_name(keys[action][0])
+
+
+static func touch_name(action: String) -> String:
+	return TOUCH_NAMES.get(action, action.trim_prefix("skill_"))
 
 
 static func key_name(code: int) -> String:

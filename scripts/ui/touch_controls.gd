@@ -198,5 +198,5 @@ func _skill_for(action: String) -> String:
 
 func _input(event: InputEvent) -> void:
 	# A touch on a device that didn't report a touchscreen: show the controls.
-	if not visible and event is InputEventScreenTouch:
+	if not visible and event is InputEventScreenTouch and not Gamepad.on_deck:
 		visible = true

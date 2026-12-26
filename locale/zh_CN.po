@@ -38,6 +38,21 @@ msgid "Knöpfe ändern"
 msgstr "更改按键"
 
 #: options
+msgid "Maus & Tastatur"
+msgstr "鼠标和键盘"
+
+msgid "Gamepad"
+msgstr "手柄"
+
+msgid "Touch"
+msgstr "触屏"
+
+msgid "Steam schickt gerade Tasten statt Gamepad-Knöpfe."
+msgstr "Steam 正在发送键盘按键，而不是手柄按键。"
+
+msgid "STEAM-Taste, Controller-Einstellungen, Vorlage „Gamepad“ wählen."
+msgstr "按 STEAM 键，打开控制器设置，选择“Gamepad”模板。"
+
 msgid "Tasten ändern"
 msgstr "更改键位"
 
@@ -72,14 +87,6 @@ msgstr "声音开关"
 #: options
 msgid "Allgemein"
 msgstr "常规"
-
-#: options
-msgid "Knöpfe"
-msgstr "按钮"
-
-#: options
-msgid "Tasten"
-msgstr "键位"
 
 #: options
 msgid "Barrierefreiheit"

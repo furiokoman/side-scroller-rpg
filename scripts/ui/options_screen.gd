@@ -68,7 +68,8 @@ func _tabs() -> Array:
 	var out := []
 	out.append(["general", "Allgemein"])
 	out.append(["sound", "Ton"])
-	out.append(["keys", "Knöpfe" if Gamepad.active or GameInput.touch_ui() else "Tasten"])
+	out.append(["keys", "Touch" if GameInput.touch_device() else "Maus & Tastatur"])
+	out.append(["pad", "Gamepad"])
 	out.append(["access", "Barrierefreiheit"])
 	return out
 
@@ -96,7 +97,7 @@ func _rows() -> Array:
 			rows.append(["volume_sfx", "Effekte", "Schläge, Skills, Menüs", PERCENT, []])
 			rows.append(["muted", "Stumm", "Alles aus"] + on_off)
 		"keys":
-			if GameInput.touch_ui():
+			if GameInput.touch_device():
 				rows.append(["touch_size", "Größe", "Wie groß die Knöpfe sind", [0.85, 1.0, 1.15], ["Klein", "Normal", "Groß"]])
 				rows.append(["touch_opacity", "Sichtbarkeit", "Wie deutlich die Knöpfe zu sehen sind", PERCENT.slice(3), []])
 				rows.append(["touch_mirror", "Seiten tauschen", "Laufen rechts, angreifen links"] + on_off)
@@ -165,14 +166,13 @@ func _set_to(row: Array, i: int) -> void:
 		GameInput.vibrate(60)
 
 
-## Key list of the "keys" tab; empty where it has rows instead (touch).
+## What can be bound on the tabs "keys" and "pad"; empty where the tab has
+## rows instead.
 func _key_actions() -> Array:
-	if tab != "keys" or GameInput.touch_ui():
-		return []
-	if Gamepad.active:
+	if tab == "pad":
 		return KEY_ACTIONS.filter(func(a: String) -> bool:
 			return Gamepad.button_of(a) >= 0 and Gamepad.button_of(a) not in Gamepad.FIXED)
-	return KEY_ACTIONS
+	return KEY_ACTIONS if tab == "keys" and not GameInput.touch_device() else []
 
 
 ## Skills get their name once learned, so nothing is spoiled before.
@@ -189,7 +189,7 @@ func _action_name(action: String) -> String:
 
 func _reset() -> void:
 	if not _key_actions().is_empty():
-		if Gamepad.active:
+		if tab == "pad":
 			Gamepad.actions = Gamepad.default_actions()
 		else:
 			GameInput.reset_keys()
@@ -206,8 +206,7 @@ func _reset() -> void:
 func _start_capture(action: String, slot: int) -> void:
 	capturing = [action, slot]
 	_note = ""
-	if Gamepad.active:
-		Gamepad.capture = _on_button
+	Gamepad.capture = _on_button
 
 
 func stop_capture() -> void:
@@ -216,7 +215,7 @@ func stop_capture() -> void:
 
 
 func _on_button(code: int) -> void:
-	if code == JOY_BUTTON_START:
+	if code == JOY_BUTTON_START or tab != "pad":   # waiting for a key: any button cancels
 		stop_capture()
 		return
 	if code in Gamepad.FIXED or not Gamepad.actions.has(code):
@@ -232,6 +231,8 @@ func _on_key(event: InputEventKey) -> void:
 	if code == KEY_ESCAPE:
 		stop_capture()
 		return
+	if tab == "pad":
+		return   # waiting for a controller button
 	if code == KEY_NONE or code in NOT_BINDABLE:
 		_note = "Diese Taste geht nicht, nimm eine andere"
 		return
@@ -403,7 +404,7 @@ func draw(canvas: Control, vp: Vector2) -> void:
 		_draw_keys(canvas, area)
 	var note := _note
 	if note == "" and not _key_actions().is_empty():
-		note = Lang.t("Knopf wählen und den neuen drücken. %s und %s bleiben fest.") % [Gamepad.label("skill_tree"), Gamepad.label("pause")] if Gamepad.active \
+		note = Lang.t("Knopf wählen und den neuen drücken. %s und %s bleiben fest.") % [Gamepad.label("skill_tree"), Gamepad.label("pause")] if tab == "pad" \
 			else "Taste anklicken und die neue drücken. Esc bleibt Pause."
 	menu._text(Vector2(vp.x * 0.5, vp.y - 66), note, 14, Color(0.8, 0.9, 1.0, 0.9), 3)
 	_button(canvas, "reset", Rect2(vp.x * 0.5 - 232.0, vp.y - 56.0, 220, 42), "Standard", Color(0.85, 0.85, 1.0))
@@ -432,7 +433,7 @@ func _draw_tabs(canvas: Control, vp: Vector2) -> void:
 		canvas.draw_rect(r, Color(ACCENT, 0.3 if on else 0.08))
 		if on:
 			canvas.draw_rect(Rect2(r.position + Vector2(0, 33), Vector2(r.size.x, 3)), GOLD)
-		menu._text(Vector2(r.get_center().x, 76), t[1], 17, Color(1, 1, 1, 1.0 if on else 0.7), 3)
+		menu._fit_text_centered(Vector2(r.get_center().x, 76), t[1], 17, r.size.x - 12.0, Color(1, 1, 1, 1.0 if on else 0.7))
 		x += w
 	if Gamepad.active:
 		menu._text(Vector2(vp.x * 0.5 - w * tabs.size() * 0.5 - 28.0, 76), Gamepad.command_label("prev"), 17, Color(1, 1, 1, 0.8), 3)
@@ -487,7 +488,7 @@ func _draw_keys(canvas: Control, area: Rect2) -> void:
 	for i in actions.size():
 		var action: String = actions[i]
 		var pos := area.position + Vector2(col_w * (i / per_col), h * (i % per_col))
-		var names: Array = [Gamepad.label(action)] if Gamepad.active else GameInput.keys[action].map(GameInput.key_name)
+		var names: Array = [Gamepad.label(action)] if tab == "pad" else GameInput.keys[action].map(GameInput.key_name)
 		var chip_w := 92.0
 		var x := pos.x + col_w - 12.0 - (chip_w + 6.0) * names.size()
 		menu._fit_text(Vector2(pos.x + 10.0, pos.y + h * 0.5 + 5.0), _action_name(action), 16, x - pos.x - 16.0, Color.WHITE)
@@ -504,7 +505,7 @@ func _draw_capture(canvas: Control, vp: Vector2) -> void:
 	var r := Rect2(vp.x * 0.5 - 250.0, vp.y * 0.5 - 70.0, 500, 140)
 	canvas.draw_rect(r, Color(0.06, 0.07, 0.14))
 	canvas.draw_rect(r, GOLD, false, 3.0)
-	var pad := Gamepad.active
+	var pad := tab == "pad"
 	menu._text(Vector2(vp.x * 0.5, r.position.y + 42), _action_name(capturing[0]), 24, GOLD, 5)
 	menu._text(Vector2(vp.x * 0.5, r.position.y + 78), "Drück den neuen Knopf" if pad else "Drück die neue Taste", 19, Color.WHITE, 4)
 	menu._text(Vector2(vp.x * 0.5, r.position.y + 112), _note if _note != "" else Lang.t("%s = abbrechen") % (Gamepad.label("pause") if pad else "Esc"), 15, Color(0.8, 0.85, 0.95), 3)
