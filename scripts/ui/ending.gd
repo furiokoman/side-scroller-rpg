@@ -381,7 +381,7 @@ func _art_fires(vp: Vector2) -> void:
 					var th := 112.0 - 24.0 * (k % 2)
 					_canvas.draw_colored_polygon(PackedVector2Array([Vector2(tx - 19, y + 10), Vector2(tx + 19, y + 10), Vector2(tx, y - th)]), ink)
 		_fire(Vector2(x, y), 1.0)
-		_figure(Vector2(x + 48.0, y + 2.0), 0.95, ink, SkillData.PATHS[["sword", "power", "energy", "technique"][i]].color.darkened(0.15), i == 0)
+		_figure(Vector2(x + 48.0, y + 2.0), 0.95, ink, Color(0.86, 0.88, 1.0) if i == 0 else SkillData.PATHS[["sword", "power", "energy", "technique"][i]].color.darkened(0.15))   # Lihin, Korrag, Sarukh, Ren
 
 
 func _art_lihin(vp: Vector2) -> void:
@@ -392,12 +392,13 @@ func _art_lihin(vp: Vector2) -> void:
 	# The slope she sits on
 	var ink := Color(0.03, 0.03, 0.08)
 	_canvas.draw_colored_polygon(PackedVector2Array([Vector2(0, vp.y * 0.52), Vector2(vp.x * 0.3, vp.y * 0.6), Vector2(vp.x * 0.66, vp.y * 0.74), Vector2(vp.x, vp.y * 0.79), vp, Vector2(0, vp.y)]), ink)
-	# Temple gate
-	var g := Vector2(vp.x * 0.13, vp.y * 0.56)
-	for sx: float in [-52.0, 40.0]:
-		_canvas.draw_rect(Rect2(g.x + sx, g.y - 128, 12, 140), ink)
-	_canvas.draw_rect(Rect2(g.x - 60, g.y - 104, 120, 9), ink)
-	_canvas.draw_colored_polygon(PackedVector2Array([g + Vector2(-82, -138), g + Vector2(82, -138), g + Vector2(64, -122), g + Vector2(-64, -122)]), ink)
+	# The rebuilt roofs of Ascheheim
+	for k in 3:
+		var h := Vector2(vp.x * (0.06 + 0.085 * k), vp.y * (0.535 + 0.02 * k))
+		_canvas.draw_rect(Rect2(h.x - 30, h.y - 42, 60, 60), ink)
+		_canvas.draw_colored_polygon(PackedVector2Array([h + Vector2(-42, -42), h + Vector2(42, -42), h + Vector2(0, -78)]), ink)
+		_canvas.draw_rect(Rect2(h.x - 7, h.y - 26, 14, 15), Color(1.0, 0.8, 0.4, 0.8))
+	_fire(Vector2(vp.x * 0.56, vp.y * 0.71), 1.0)
 	# Lihin, sitting, long pale hair in the wind
 	var p := Vector2(vp.x * 0.45, vp.y * 0.655)
 	var pale := Color(0.86, 0.88, 1.0)

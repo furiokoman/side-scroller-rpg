@@ -17,6 +17,7 @@ const XpOrb := preload("res://scripts/fx/xp_orb.gd")
 const Coop := preload("res://scripts/net/coop.gd")
 const Ending := preload("res://scripts/ui/ending.gd")
 const Tutorial := preload("res://scripts/ui/tutorial.gd")
+const Prologue := preload("res://scripts/world/prologue.gd")
 
 ## Co-op: seconds until a fallen player comes back next to the partner.
 const COOP_WIPE_DELAY := 2.5   # all players down: pause before the stage restarts
@@ -32,6 +33,7 @@ var coop: Node   # scripts/net/coop.gd
 var ending: CanvasLayer   # scripts/ui/ending.gd
 var _ending_due := false   # last boss just fell, the ending is about to open
 var tutorial: CanvasLayer   # scripts/ui/tutorial.gd
+var prologue: Node2D   # scripts/world/prologue.gd, null outside of it
 var _pick_stage := 1      # game over: stage the next run starts at
 var _game_over_title := "GAME OVER"
 var _daily_end: Array = []   # daily stage over: [choice of the confirm button, the other one]
@@ -83,6 +85,7 @@ func _ready() -> void:
 	add_child(ending)
 	ending.finished.connect(_on_ending_finished)
 	menu.ending_requested.connect(func() -> void: ending.open(true))
+	menu.prologue_requested.connect(_start_prologue)
 	menu.coop_host_pressed.connect(func() -> void: Net.host())
 	menu.coop_leave_pressed.connect(func() -> void:
 		Net.leave()
@@ -102,6 +105,9 @@ func _ready() -> void:
 		# Pause menu "Neuer Run": same stage picker as after a death.
 		# (Not in co-op: the host's stage is everyone's stage.)
 		if Net.is_coop():
+			return
+		if StageData.prologue:
+			_finish_prologue(false)
 			return
 		if Challenges.daily_running():
 			_leave_daily()
@@ -130,7 +136,10 @@ func _ready() -> void:
 		_with_difficulty(func() -> void:
 			Challenges.stop_daily()
 			GameState.show_title = false
-			_restart(false, stage)))
+			if GameState.prologue_due():
+				_start_prologue()   # the story begins with it
+			else:
+				_restart(false, stage)))
 	menu.quick_restart_pressed.connect(func() -> void: _restart(false))
 	menu.save_replaced.connect(_on_save_replaced)
 	Gamepad.ui = self
@@ -149,9 +158,16 @@ func _ready() -> void:
 				_on_start_pressed()
 		GameState.ask_difficulty = false
 		return
+	if not StageData.prologue:
+		GameState.learn_all()
 	Music.play_stage(GameState.stage)
 	player.skills.mode_started.connect(func(n: String) -> void: hud.banner(n, "Evolution aktiviert!"))
-
+	if StageData.prologue:
+		prologue = Prologue.new()
+		prologue.main = self
+		prologue.finished.connect(_finish_prologue.bind(true))
+		add_child(prologue)
+		return
 	_story_intro()
 
 
@@ -179,6 +195,7 @@ func _with_difficulty(then: Callable) -> void:
 
 ## Another save (or none): back to the title screen.
 func _to_title() -> void:
+	GameState.stop_prologue()
 	GameState.show_title = true
 	_reload()
 
@@ -189,12 +206,37 @@ func _on_start_pressed() -> void:
 
 func _start_game() -> void:
 	GameState.show_title = false
+	if GameState.prologue_due() and not Net.in_room():
+		_start_prologue()
+		return
+	GameState.learn_all()
 	menu.close()
 	get_tree().paused = false
 	_set_mode(GameMode.PLAYING)
 	Music.play_stage(GameState.stage)
 	Sfx.play("levelup", 1.0)
 	_story_intro()
+
+
+## The prologue has its own map: everything starts over on it.
+func _start_prologue() -> void:
+	GameState.start_prologue()
+	_reload()
+
+
+func _finish_prologue(played: bool) -> void:
+	GameState.finish_prologue(played)
+	_reload()
+
+
+## A full-screen scene of the story covers the game: nothing to play or press.
+func hide_for_scene() -> void:
+	touch.release_all()
+	_release_actions()
+	hud.visible = false
+	touch.set_shown(false)
+	menu.overlay_open = true
+	player.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 ## Chapter card at the start of a stage (same for everyone in co-op).
@@ -225,6 +267,8 @@ func show_memory() -> void:
 ## Pause menu (Esc / II button). Only while actually playing.
 func _set_paused(on: bool) -> void:
 	if on:
+		if prologue != null and prologue.night != null:
+			return
 		if mode not in [GameMode.PLAYING, GameMode.BOSS_WARNING] or get_tree().paused or menu.screen != "":
 			return
 		touch.release_all()
@@ -301,6 +345,8 @@ func _on_skill_learned(id: String) -> void:
 
 func _on_hit_landed(_target: Node, damage: int, crit: bool) -> void:
 	hud.register_hit(damage, crit)
+	if StageData.prologue:
+		return   # straw puppets make no records
 	GameState.stats.combo = maxi(GameState.stats.combo, hud.hits())
 	Achievements.best("combo", hud.hits())
 
@@ -462,7 +508,10 @@ func _start_daily() -> void:
 
 func _leave_daily() -> void:
 	Challenges.stop_daily()
-	_reload()
+	if GameState.prologue_due():
+		_start_prologue()
+	else:
+		_reload()
 
 
 func _reload() -> void:
@@ -616,6 +665,7 @@ func coop_partner_lost() -> void:
 ## Host sends us to its stage.
 func join_stage(st: int) -> void:
 	Challenges.stop_daily()
+	GameState.stop_prologue()
 	GameState.stage = maxi(1, st)
 	GameState.show_title = false
 	Engine.time_scale = 1.0
@@ -711,7 +761,7 @@ func _skill_actions() -> Array:
 
 ## Skilltree overlay (pauses the game). Allowed any time while playing.
 func _open_tree() -> void:
-	if mode not in [GameMode.PLAYING, GameMode.BOSS_WARNING] or get_tree().paused or menu.screen != "":
+	if mode not in [GameMode.PLAYING, GameMode.BOSS_WARNING] or get_tree().paused or menu.screen != "" or menu.overlay_open:
 		return
 	_mode_before_tree = mode
 	_set_mode(GameMode.SKILL_TREE)
@@ -760,13 +810,15 @@ func _ask_new_run() -> void:
 	if Net.is_coop():
 		return
 	_set_paused(true)
+	if StageData.prologue:
+		return
 	if menu.screen == "pause":
 		menu.open("confirm_run")
 
 
 ## Is a menu open, so the controller moves through it instead of playing?
 func pad_menu_open() -> bool:
-	return ending.is_open() or tree.is_open or menu.screen != "" or mode == GameMode.GAME_OVER or not _daily_end.is_empty()
+	return ending.is_open() or (prologue != null and prologue.night != null) or tree.is_open or menu.screen != "" or mode == GameMode.GAME_OVER or not _daily_end.is_empty()
 
 
 ## Menu command from the controller (core/gamepad.gd). true = used here,
@@ -774,6 +826,9 @@ func pad_menu_open() -> bool:
 func pad_command(cmd: String) -> bool:
 	if ending.is_open():
 		ending.pad_command(cmd)
+	elif prologue != null and prologue.night != null:
+		if cmd in ["ok", "start"]:
+			prologue.night.advance()
 	elif tree.is_open:
 		tree.pad_command(cmd)
 	elif menu.screen != "":

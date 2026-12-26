@@ -18,7 +18,7 @@ class_name TutorialData
 ##   core    : belongs to the introduction (the others come much later)
 const STEPS := [
 	{"id": "learn", "when": "run", "core": true, "actions": ["skill_tree"],
-	 "title": "Du hast einen Skill gelernt!", "text": "Öffne den Skilltree, dort siehst du, was noch in dir steckt."},
+	 "title": "Dein Skilltree", "text": "Öffne ihn, dort siehst du, was noch in dir steckt."},
 	{"id": "mastery", "when": "tree", "core": true, "command": "look",
 	 "title": "Alles wächst durch Benutzen", "text": "Jeder Strang steigt mit seiner Meisterung nach oben. Schau dich um."},
 	{"id": "close", "when": "tree", "core": true, "command": "close",
@@ -32,7 +32,7 @@ const STEPS := [
 	{"id": "attack", "when": "fight", "core": true, "actions": ["attack"],
 	 "title": "Kombo", "text": "Dreimal hintereinander drücken: Der letzte Treffer ist der stärkste."},
 	{"id": "skill", "when": "play", "actions": [],
-	 "title": "Neuer Skill: %s", "text": "Kostet Energie, den blauen Balken. Deine Treffer füllen ihn wieder auf."},
+	 "title": "Dein Skill: %s", "text": "Kostet Energie, den blauen Balken. Deine Treffer füllen ihn wieder auf."},
 	{"id": "style", "when": "run", "core": true, "actions": ["switch_style"],
 	 "title": "Schwert oder Faust", "text": "Wechsle den Kampfstil. Was du benutzt, wird mit der Zeit stärker."},
 	{"id": "evolution", "when": "play", "actions": ["ultimate"],

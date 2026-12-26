@@ -64,7 +64,7 @@ func _tick(delta: float) -> void:
 			if not player.inp.is_action_just_pressed(action):
 				continue
 			if not GameState.has_skill(skill):
-				GameFeel.text_popup(player.global_position + Vector2(0, -110), _locked_text(skill), Color(0.8, 0.8, 0.9))
+				GameFeel.text_popup(player.global_position + Vector2(0, -110), "Noch nicht gelernt", Color(0.8, 0.8, 0.9))
 				Sfx.play("no", 1.0)
 				break
 			if float(cooldowns.get(skill, 0.0)) > 0.0:
@@ -402,15 +402,6 @@ func _live_clones() -> int:
 			live.append(c)
 	player.clones = live
 	return live.size()
-
-
-## Why a skill key does nothing yet.
-func _locked_text(skill: String) -> String:
-	var need: Dictionary = SkillData.SKILLS[skill].teach
-	for d: String in need:
-		if d != "level":
-			return Lang.t("Ab %s %d") % [MasteryData.discipline_name(d), int(need[d])]
-	return "Noch nicht gelernt"
 
 
 ## Tops the squad up to the mastery's clone count.

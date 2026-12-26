@@ -53,26 +53,25 @@ const MAGNET_MAX := 330.0
 
 ## Active skills. cost = energy, cd = cooldown in seconds.
 ## Every learned skill has its own button (see SKILL_BUTTONS).
-## teach = {"level" or mastery: level}: learned by itself once all of it is
-## reached, as long as no master teaches it before (GameState.learn_skill).
+## Vael teaches all of them in the prologue (GameState.learn_skill).
 const SKILLS := {
-	"getsuga":      {"name": "Leerenschnitt", "cost": 22.0, "cd": 0.8, "damage": 28, "teach": {"sword": 5}},
+	"getsuga":      {"name": "Leerenschnitt", "cost": 22.0, "cd": 0.8, "damage": 28},
 	# Sonnenlanze: tap = light bolt; hold = charge (no limit), release = beam.
 	# charge_cost is paid when the beam fires; it then drains
 	# drain_base + drain_per_power * power energy per second while it lasts.
 	# Damage: beam_burst * power on ignition, then beam_dps * power per second.
 	"kamehameha":   {"name": "Sonnenlanze", "cost": 8.0, "cd": 0.25, "damage": 10,
 					 "charge_cost": 30.0, "charge_time": 1.0, "beam_burst": 45.0, "beam_dps": 60.0,
-					 "drain_base": 10.0, "drain_per_power": 10.0, "short_beam": 0.45, "teach": {"level": 2}},
+					 "drain_base": 10.0, "drain_per_power": 10.0, "short_beam": 0.45},
 	# Mahlstrom: does not pierce. Pushes the first enemy (and everyone behind
 	# it) and grinds it: `damage` every tick. explode_damage = end explosion,
 	# unlocked by mastery (MasteryData.RAS_EXPLODE_LEVEL). See rasengan_ball.gd.
-	"rasengan":     {"name": "Mahlstrom", "cost": 20.0, "cd": 0.9, "damage": 6, "explode_damage": 30, "teach": {"fist": 5}},
+	"rasengan":     {"name": "Mahlstrom", "cost": 20.0, "cd": 0.9, "damage": 6, "explode_damage": 30},
 	# Clones are full copies of the player, see the CLONE_* rules below.
-	"clones":       {"name": "Schattenwacht", "cost": 30.0, "cd": 6.0, "teach": {"energy_mastery": 15}},
+	"clones":       {"name": "Schattenwacht", "cost": 30.0, "cd": 6.0},
 	# Wille der Wacht (Aura-Schub + Lihins Wille in one): grows with its own mastery,
 	# see MasteryData.haki_radius / MasteryData.haki_stun / MasteryData.haki_edge in MasteryData. Deals no damage.
-	"haoshoku":     {"name": "Wille der Wacht", "cost": 25.0, "cd": 4.0, "teach": {"fist": 15}},
+	"haoshoku":     {"name": "Wille der Wacht", "cost": 25.0, "cd": 4.0},
 }
 
 ## One button per skill: input action, skill id, path.

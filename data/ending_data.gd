@@ -19,10 +19,10 @@ const SCENES := [
 		"Niemand muss mehr im Stein wachen."]},
 	{"art": "fires", "lines": [
 		"In Aurem brennen vier Feuer: im Dorf, am Hafen, in der Wüste und im Wald.",
-		"Vael, Korrag, Sarukh und Ren hüten sie.",
-		"Sie tragen keine Masken mehr."]},
+		"Lihin, Korrag, Sarukh und Ren hüten sie.",
+		"Im Riss blieb nur einer zurück. Niemand spricht seinen Namen."]},
 	{"art": "lihin", "lines": [
-		"Am Hang vor dem Tempel sitzt Lihin im Gras und zählt die neuen Sterne.",
+		"Am Feuer von Ascheheim sitzt Lihin und zählt die neuen Sterne.",
 		"„Morgen beginnt der Unterricht“, sagt sie. „Diesmal mit der ganzen Wahrheit.“"]},
 	{"art": "watch", "lines": [
 		"Die Leere ist nicht tot. Hinter dem Siegel wartet sie, hungrig wie immer.",
@@ -33,8 +33,8 @@ const SCENES := [
 ## Credits: [heading, lines]. The game's name stands above them.
 const CREDITS := [
 	["Die Erste Wächterin", ["Lihin"]],
-	["Die vier Meister", ["Vael  ·  Schwert", "Korrag  ·  Kraft", "Sarukh  ·  Energie", "Ren  ·  Technik"]],
-	["Gegen sie", ["Das Namenlose"]],
+	["Die drei Meister", ["Korrag  ·  Kraft", "Sarukh  ·  Energie", "Ren  ·  Technik"]],
+	["Gegen sie", ["Vael  ·  Schwert", "Das Namenlose"]],
 	["Im Gedenken", ["Imra, Jahr 412", "Tavin, Jahr 980", "und alle Namen an der Wand"]],
 	["Idee und Leitung", ["furiokoman"]],
 	["Programm, Grafik, Musik und Texte", ["Entwickelt mit Claude"]],

@@ -25,6 +25,7 @@ var _moved := 0.0
 var _jumps := 0
 var _hits := 0
 var _style := ""
+var _progress := ""       # lesson: "2 / 6"
 
 
 func _ready() -> void:
@@ -62,8 +63,33 @@ func _reset_counts() -> void:
 	_style = GameState.style
 
 
+# --- lessons of the prologue (scripts/world/prologue.gd decides what and when) ---
+
+## Shows a goal of PrologueData.GOALS until finish_lesson().
+func show_lesson(goal: Dictionary) -> void:
+	_step = goal
+	_progress = ""
+	_done_t = 0.0
+
+
+func lesson_progress(text: String) -> void:
+	_progress = text
+
+
+func finish_lesson() -> void:
+	_done_t = DONE_TIME
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	if StageData.prologue:
+		visible = main.menu.screen == "" and not main.tree.is_open and main.hud.visible
+		if _done_t > 0.0:
+			_done_t -= delta
+			if _done_t <= 0.0:
+				_step = {}
+		_canvas.queue_redraw()
+		return
 	var place := _place()
 	visible = place != ""
 	if not visible:
@@ -196,6 +222,13 @@ func _on_draw() -> void:
 	var vp := _canvas.get_viewport_rect().size
 	if vp.y > vp.x:
 		return   # portrait phone: only the request to rotate it
+	if StageData.prologue:
+		if not _step.is_empty():
+			if _done_t <= 0.0:
+				_highlight("run")
+			var head := tr(_step.title) + ("  ·  " + _progress if _progress != "" else "")
+			_card(vp, main.hud.info_bottom() + 10.0, ["✓"] if _done_t > 0.0 else _caps(_step), head, tr(_step.text), DONE_COLOR if _done_t > 0.0 else COLOR, 1.0)
+		return
 	var place := _place()
 	if _step.is_empty():
 		if _final_t > 0.0 and place == "run":
@@ -227,9 +260,9 @@ func _caps(s: Dictionary) -> Array:
 			return [] if touch else ["Stick"] if Gamepad.active else ["←", "↑", "→"]
 		"close":
 			return ["X"] if touch else [Gamepad.command_label("back") if Gamepad.active else "Tab"]
-	if s.id == "move" and Gamepad.active:
+	if s.actions.has("move_left") and Gamepad.active:
 		return ["Stick"]
-	var actions: Array = [_first_skill()[0]] if s.id == "skill" else s.actions
+	var actions: Array = [_first_skill()[0]] if s.get("id", "") == "skill" else s.actions
 	return actions.map(func(a: String) -> String:
 		return tr(main.touch.button(a).label) if touch else SkillData.key_label(a))
 
@@ -242,12 +275,13 @@ func _highlight(place: String) -> void:
 		if r.has_area():
 			_canvas.draw_rect(r.grow(4.0), glow, false, 3.0)
 		return
-	if _step.id == "skill":
+	var id: String = _step.get("id", "")
+	if id == "skill" or _step.get("bar", false):
 		_canvas.draw_rect(main.hud.ENERGY_BAR.grow(5.0), glow, false, 2.0)
-	elif _step.id == "evolution":
+	elif id == "evolution":
 		_canvas.draw_rect(main.hud.OVERDRIVE_BAR.grow(5.0), glow, false, 2.0)
 	if GameInput.touch_ui():
-		for a: String in ([_first_skill()[0]] if _step.id == "skill" else _step.actions):
+		for a: String in ([_first_skill()[0]] if id == "skill" else _step.actions):
 			var b: Control = main.touch.button(a)
 			_canvas.draw_arc(b.position + b.size * 0.5, b.radius + 7.0 + 3.0 * sin(_t * 6.0), 0.0, TAU, 40, glow, 4.0)
 

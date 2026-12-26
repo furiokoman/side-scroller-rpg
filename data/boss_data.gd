@@ -337,7 +337,7 @@ const BOSSES := [
 		 "mods": ["sealing", "debris"], "phase": 3, "speed": 1.55},
 	 ]},
 	# ------------------------------------------------- Die Ewige Wacht
-	{"id": "glutecho", "name": "Das Glutecho", "title": "Aus Vaels Wachfeuer gestiegen",
+	{"id": "glutecho", "name": "Das Glutecho", "title": "Aus Lihins Wachfeuer gestiegen",
 	 "line": "„Jeder Wächter trägt am Ende …“ Das Echo stockt.",
 	 "body": "rig", "size": Vector2(70, 150), "speed": 280.0, "hp": 1.8,
 	 "look": {"bulk": 1.1, "body": Color(0.25, 0.08, 0.04), "trim": Color(1.0, 0.55, 0.1), "skin": Color(1.0, 0.75, 0.3),

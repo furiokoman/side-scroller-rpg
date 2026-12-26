@@ -969,10 +969,6 @@ msgid "Das Glutecho"
 msgstr "O Eco das Brasas"
 
 #: data/boss_data.gd
-msgid "Aus Vaels Wachfeuer gestiegen"
-msgstr "Surgido da fogueira de Vael"
-
-#: data/boss_data.gd
 msgid "„Jeder Wächter trägt am Ende …“ Das Echo stockt."
 msgstr "“No fim, todo Guardião usa …” O eco hesita."
 
@@ -1157,18 +1153,6 @@ msgid "In Aurem brennen vier Feuer: im Dorf, am Hafen, in der Wüste und im Wald
 msgstr "Em Aurem ardem quatro fogos: na aldeia, no porto, no deserto e na floresta."
 
 #: data/ending_data.gd
-msgid "Vael, Korrag, Sarukh und Ren hüten sie."
-msgstr "Vael, Korrag, Sarukh e Ren cuidam deles."
-
-#: data/ending_data.gd
-msgid "Sie tragen keine Masken mehr."
-msgstr "Eles não usam mais máscaras."
-
-#: data/ending_data.gd
-msgid "Am Hang vor dem Tempel sitzt Lihin im Gras und zählt die neuen Sterne."
-msgstr "Na encosta diante do templo, Lihin conta as novas estrelas sentada na grama."
-
-#: data/ending_data.gd
 msgid "„Morgen beginnt der Unterricht“, sagt sie. „Diesmal mit der ganzen Wahrheit.“"
 msgstr "“As aulas começam amanhã”, diz ela. “Desta vez, com toda a verdade.”"
 
@@ -1183,10 +1167,6 @@ msgstr "Mas agora há alguém diante do selo."
 #: data/ending_data.gd
 msgid "Die Wacht."
 msgstr "A Guarda."
-
-#: data/ending_data.gd
-msgid "Die vier Meister"
-msgstr "Os quatro mestres"
 
 #: data/ending_data.gd
 msgid "Vael  ·  Schwert"
@@ -2809,10 +2789,6 @@ msgid "Wen sie berührt, der verliert sein Gesicht und wird zur Maske."
 msgstr "Quem ele toca perde o rosto e vira máscara."
 
 #: data/story_data.gd
-msgid "Vael, einst Schwertmeister des Ordens, hält hier den ersten Siegelstein."
-msgstr "Vael, antigo mestre de espada da Ordem, guarda aqui a primeira pedra do selo."
-
-#: data/story_data.gd
 msgid "Masken brechen aus den Hütten!"
 msgstr "Máscaras irrompem das cabanas!"
 
@@ -2835,10 +2811,6 @@ msgstr "Atrás destas máscaras já houve vizinhos."
 #: data/story_data.gd
 msgid "Die letzte Welle vor Vael!"
 msgstr "A última onda antes de Vael!"
-
-#: data/story_data.gd
-msgid "Siegelstein 1/4 zurückerobert. Vaels Maske zerfällt."
-msgstr "Pedra do selo 1/4 recuperada. A máscara de Vael se desfaz."
 
 #: data/story_data.gd
 msgid "Im Nebel liegt eine Flotte ohne Gesichter vor Anker."
@@ -3157,10 +3129,6 @@ msgid "Ren: „Als Nächstes stand die junge Wacht auf der Tafel.“"
 msgstr "Ren: “A próxima na tábua era a jovem Guarda.”"
 
 #: data/story_data.gd
-msgid "Vier Meister gingen in den Riss, um ihre Schüler vor dem Stein zu retten."
-msgstr "Quatro mestres entraram na Fenda para salvar seus alunos da pedra."
-
-#: data/story_data.gd
 msgid "Alle vier fielen und wurden zu Masken. Sie wollten Nihil töten."
 msgstr "Os quatro caíram e viraram máscaras. Queriam matar Nihil."
 
@@ -3201,18 +3169,6 @@ msgid "Die Erste Wächterin"
 msgstr "A Primeira Guardiã"
 
 #: data/story_data.gd
-msgid "Unter Nihils Maske liegt Lihin, die Erste Wächterin, Gründerin der Vier Pfade."
-msgstr "Sob a máscara está Lihin, a Primeira Guardiã, fundadora das Quatro Trilhas."
-
-#: data/story_data.gd
-msgid "Vor tausend Jahren schloss sie die Leere in sich ein. Die Steine halten sie fest."
-msgstr "Há mil anos ela trancou o Vazio dentro de si. As pedras a prendem."
-
-#: data/story_data.gd
-msgid "Wer sie befreien will, muss die Pfade meistern. Vael, ohne Maske, prüft als Erster."
-msgstr "Quem quiser libertá-la deve dominar as Trilhas. Vael, sem máscara, é o primeiro."
-
-#: data/story_data.gd
 msgid "Die Leere spürt, was die Wacht vorhat!"
 msgstr "O Vazio sente o que a Guarda planeja!"
 
@@ -3231,14 +3187,6 @@ msgstr "As cinzas formam velhos rivais de treino."
 #: data/story_data.gd
 msgid "Im Stein schlägt etwas gegen die Wand."
 msgstr "Dentro da pedra, algo bate na parede."
-
-#: data/story_data.gd
-msgid "Vael zieht blank. Die Prüfung beginnt!"
-msgstr "Vael desembainha. A prova começa!"
-
-#: data/story_data.gd
-msgid "Prüfung des Schwertes bestanden. Lihins Wille ist frei (1/4)."
-msgstr "Prova da Espada vencida. A vontade de Lihin está livre (1/4)."
 
 #: data/story_data.gd
 msgid "Der erste Stein hielt Lihins Willen. Der zweite hält ihr Herz."
@@ -3361,10 +3309,6 @@ msgid "Jetzt muss die Wacht sie von der Leere trennen, die tausend Jahre an ihr 
 msgstr "Agora é preciso separá-la do Vazio que a roeu por mil anos."
 
 #: data/story_data.gd
-msgid "Die vier Meister halten den Rücken frei. Den Rest muss die Wacht selbst tun."
-msgstr "Os quatro mestres cobrem a retaguarda. O resto cabe à Guarda."
-
-#: data/story_data.gd
 msgid "Die Leere klammert sich an ihre Maske!"
 msgstr "O Vazio se agarra à máscara dela!"
 
@@ -3421,16 +3365,8 @@ msgid "Die Leere probiert Gesichter an."
 msgstr "O Vazio experimenta rostos."
 
 #: data/story_data.gd
-msgid "Sie hat Vaels Haltung gefunden."
-msgstr "Ele encontrou a postura de Vael."
-
-#: data/story_data.gd
 msgid "Tausend Klingen, und niemand, der sie hält!"
 msgstr "Mil lâminas, e ninguém a empunhá-las!"
-
-#: data/story_data.gd
-msgid "Wachfeuer 1/4 entzündet. Vael hält es am Brennen."
-msgstr "Fogueira 1/4 acesa. Vael a mantém viva."
 
 #: data/story_data.gd
 msgid "Die Leere hat den Hafen leergetrunken. Die Schiffe hängen im Nichts."
@@ -3561,10 +3497,6 @@ msgid "Dort wartet die Leere selbst: ohne Maske, ohne Namen, ohne Ende."
 msgstr "Lá espera o próprio Vazio: sem máscara, sem nome, sem fim."
 
 #: data/story_data.gd
-msgid "Lihin geht voran. Diesmal geht niemand allein in den Riss."
-msgstr "Lihin vai na frente. Desta vez ninguém entra sozinho na Fenda."
-
-#: data/story_data.gd
 msgid "Das Namenlose wirft seine letzten Masken!"
 msgstr "O Inominável lança suas últimas máscaras!"
 
@@ -3581,10 +3513,6 @@ msgid "Lihin: „Tausend Jahre hielt ich. Jetzt hält die Wacht.“"
 msgstr "Lihin: “Por mil anos eu resisti. Agora resiste a Guarda.”"
 
 #: data/story_data.gd
-msgid "Die vier Feuer leuchten bis in den Riss."
-msgstr "Os quatro fogos brilham até dentro da Fenda."
-
-#: data/story_data.gd
 msgid "Die Leere selbst stellt sich der Wacht!"
 msgstr "O próprio Vazio enfrenta a Guarda!"
 
@@ -3597,20 +3525,12 @@ msgid "Die Ewige Wacht"
 msgstr "A Guarda Eterna"
 
 #: data/story_data.gd
-msgid "Die Leere drückt gegen das neue Siegel, und Vaels Wachfeuer flackert."
-msgstr "O Vazio empurra o novo selo, e a fogueira de Vael vacila."
-
-#: data/story_data.gd
 msgid "Aus der Glut steigt ein Echo aus Feuer. Es muss fallen, bevor die Glut erlischt."
 msgstr "Das brasas surge um eco de fogo. Ele deve cair antes que elas se apaguem."
 
 #: data/story_data.gd
 msgid "In Ascheheim wird wieder gebaut. Die Leere mag keine neuen Dächer."
 msgstr "Em Lar das Cinzas voltam a construir. O Vazio não gosta de telhados novos."
-
-#: data/story_data.gd
-msgid "Vael hält das Feuer. Den Rest hält die Wacht."
-msgstr "Vael cuida do fogo. A Guarda cuida do resto."
 
 #: data/story_data.gd
 msgid "Die Kinder von Ascheheim spielen „Wächter und Maske“. Heute wird es ernst."
@@ -3633,20 +3553,12 @@ msgid "Die Leere schickt, was sie noch hat."
 msgstr "O Vazio manda o que ainda lhe resta."
 
 #: data/story_data.gd
-msgid "Vaels Feuer wirft lange Schatten."
-msgstr "O fogo de Vael projeta longas sombras."
-
-#: data/story_data.gd
 msgid "Das Dorf steht hinter der Wacht."
 msgstr "A vila está com a Guarda."
 
 #: data/story_data.gd
 msgid "Das Glutecho tritt aus dem Feuer!"
 msgstr "O Eco das Brasas sai do fogo!"
-
-#: data/story_data.gd
-msgid "Vaels Wachfeuer brennt weiter."
-msgstr "A fogueira de Vael continua acesa."
 
 #: data/story_data.gd
 msgid "Nebel zieht in den Hafen, obwohl kein Wind geht."
@@ -3749,10 +3661,6 @@ msgid "Sarukhs Wachfeuer brennt weiter."
 msgstr "A fogueira de Sarukh continua acesa."
 
 #: data/story_data.gd
-msgid "Im Waldtempel lehrt Lihin die nächsten Wächter. Die ganze Wahrheit, von Anfang an."
-msgstr "No Templo da Floresta, Lihin ensina toda a verdade aos novos Guardiões."
-
-#: data/story_data.gd
 msgid "Heute bewegen sich die Schatten wieder von selbst. Der Unterricht wird praktisch."
 msgstr "Hoje as sombras voltam a se mover sozinhas. A aula será prática."
 
@@ -3779,10 +3687,6 @@ msgstr "Os alunos assistem dos telhados."
 #: data/story_data.gd
 msgid "Irrlichter umkreisen das Wachfeuer."
 msgstr "Fogos-fátuos rodeiam a fogueira."
-
-#: data/story_data.gd
-msgid "Lihin nickt der Wacht zu."
-msgstr "Lihin acena com a cabeça para a Guarda."
 
 #: data/story_data.gd
 msgid "Ein Spiegelbild der Wacht tritt ans Feuer!"
@@ -4005,14 +3909,6 @@ msgid "„Ich hatte vergessen, wie Wind sich anfühlt. Er ist lauter, als ich da
 msgstr "“Eu tinha esquecido como é sentir o vento. É mais barulhento do que eu pensava.”"
 
 #: data/story_data.gd
-msgid "Vael, am Wachfeuer"
-msgstr "Vael, junto à fogueira"
-
-#: data/story_data.gd
-msgid "„Erste Lektion, neu: Niemand geht allein. Die alte streiche ich.“"
-msgstr "“Primeira lição, nova: ninguém vai sozinho. A antiga eu risco.”"
-
-#: data/story_data.gd
 msgid "Korrag, am Wachfeuer"
 msgstr "Korrag, junto à fogueira"
 
@@ -4051,10 +3947,6 @@ msgstr "Caderno de aluno, Templo da Floresta"
 #: data/story_data.gd
 msgid "„Heute gelernt: Was das Siegel ist, wer es gebaut hat, und was es gekostet hat.“"
 msgstr "“Hoje aprendi: o que é o selo, quem o construiu e quanto custou.”"
-
-#: data/story_data.gd
-msgid "Lihin, im Unterricht"
-msgstr "Lihin, em aula"
 
 #: data/story_data.gd
 msgid "„Die Leere ist nicht böse. Sie ist hungrig. Das ist schlimmer, aber man kann es verstehen.“"
@@ -4117,10 +4009,6 @@ msgid "Dreimal hintereinander drücken: Der letzte Treffer ist der stärkste."
 msgstr "Aperte três vezes seguidas: o último golpe é o mais forte."
 
 #: data/tutorial_data.gd
-msgid "Neuer Skill: %s"
-msgstr "Nova habilidade: %s"
-
-#: data/tutorial_data.gd
 msgid "Kostet Energie, den blauen Balken. Deine Treffer füllen ihn wieder auf."
 msgstr "Custa energia, a barra azul. Seus golpes a enchem de novo."
 
@@ -4147,14 +4035,6 @@ msgstr "É só isso!"
 #: data/tutorial_data.gd
 msgid "Alle Tasten stehen im Pausenmenü unter „Steuerung“."
 msgstr "Todos os botões estão no menu de pausa, em “Controles”."
-
-#: data/tutorial_data.gd
-msgid "Du hast einen Skill gelernt!"
-msgstr "Você aprendeu uma habilidade!"
-
-#: data/tutorial_data.gd
-msgid "Öffne den Skilltree, dort siehst du, was noch in dir steckt."
-msgstr "Abra a árvore: ela mostra o que mais há em você."
 
 #: data/tutorial_data.gd
 msgid "Alles wächst durch Benutzen"
@@ -4515,10 +4395,6 @@ msgstr "ELIMINADO"
 #: scripts/player/skills.gd
 msgid "BETÄUBT"
 msgstr "ATORDOADO"
-
-#: scripts/player/skills.gd
-msgid "Ab %s %d"
-msgstr "Requer %s %d"
 
 #: scripts/player/skills.gd
 msgid "Noch nicht gelernt"
@@ -6274,3 +6150,327 @@ msgstr "Última faísca!"
 #: scripts/player/skills_links.gd
 msgid "Doppelt!"
 msgstr "Em dobro!"
+
+#: data/boss_data.gd
+msgid "Aus Lihins Wachfeuer gestiegen"
+msgstr "Surgido da fogueira de Lihin"
+
+#: data/ending_data.gd
+msgid "Lihin, Korrag, Sarukh und Ren hüten sie."
+msgstr "Lihin, Korrag, Sarukh e Ren cuidam deles."
+
+#: data/ending_data.gd
+msgid "Im Riss blieb nur einer zurück. Niemand spricht seinen Namen."
+msgstr "Só um ficou para trás na Fenda. Ninguém diz o nome dele."
+
+#: data/ending_data.gd
+msgid "Am Feuer von Ascheheim sitzt Lihin und zählt die neuen Sterne."
+msgstr "Junto ao fogo de Lar das Cinzas, Lihin conta as novas estrelas."
+
+#: data/ending_data.gd
+msgid "Die drei Meister"
+msgstr "Os três mestres"
+
+#: data/enemy_data.gd
+msgid "Strohpuppe"
+msgstr "Boneco de palha"
+
+#: data/prologue_data.gd
+msgid "Die Sonne steht schon über dem Tempel. Die Wacht schläft lange."
+msgstr "O sol já está sobre o templo. A Guarda dorme até tarde."
+
+#: data/prologue_data.gd
+msgid "Ein Wächter wartet nicht auf eine Treppe."
+msgstr "Um Guardião não espera por uma escada."
+
+#: data/prologue_data.gd
+msgid "Und wenn der Boden aufhört, geht es eben ohne ihn weiter."
+msgstr "E onde o chão acaba, segue-se sem ele."
+
+#: data/prologue_data.gd
+msgid "Gut. Beim ersten Mal bin ich hineingefallen."
+msgstr "Bom. Na primeira vez, eu caí lá dentro."
+
+#: data/prologue_data.gd
+msgid "Erste Lektion: Die Klinge schützt."
+msgstr "Primeira lição: a lâmina protege."
+
+#: data/prologue_data.gd
+msgid "Stahl oder Faust, das ist gleich. Hauptsache, es steht jemand davor."
+msgstr "Aço ou punho, tanto faz. O que conta é que alguém fique na frente."
+
+#: data/prologue_data.gd
+msgid "Jetzt ein Schnitt, der nicht beim ersten Gegner aufhört."
+msgstr "Agora, um corte que não para no primeiro inimigo."
+
+#: data/prologue_data.gd
+msgid "Drei auf einmal. Andere brauchen dafür einen ganzen Sommer."
+msgstr "Três de uma vez. Outros levam um verão inteiro."
+
+#: data/prologue_data.gd
+msgid "Ren würde das eleganter erklären. Aber Ren ist nicht hier."
+msgstr "Ren explicaria com mais elegância. Mas Ren não está aqui."
+
+#: data/prologue_data.gd
+msgid "Das Tor war ohnehin alt."
+msgstr "O portão já era velho."
+
+#: data/prologue_data.gd
+msgid "Sarukh lehrt nur das Licht, Korrag nur die Kraft. Die Wacht braucht alles."
+msgstr "Sarukh só ensina luz, Korrag só força. A Guarda precisa de tudo."
+
+#: data/prologue_data.gd
+msgid "Das hat man bis ans Meer gesehen."
+msgstr "Deu para ver isso até do mar."
+
+#: data/prologue_data.gd
+msgid "Wer allein ist, muss eben mehrere sein."
+msgstr "Quem está só precisa ser vários."
+
+#: data/prologue_data.gd
+msgid "Rens Schüler wollen es wissen. Von zwei Seiten."
+msgstr "Os alunos de Ren querem testar. Pelos dois lados."
+
+#: data/prologue_data.gd
+msgid "Sie werden Ren davon erzählen. Ungern."
+msgstr "Eles vão contar isso a Ren. A contragosto."
+
+#: data/prologue_data.gd
+msgid "Manchmal reicht es, nicht zu weichen."
+msgstr "Às vezes basta não ceder."
+
+#: data/prologue_data.gd
+msgid "Jetzt alle Puppen auf einmal."
+msgstr "Agora todos os bonecos de uma vez."
+
+#: data/prologue_data.gd
+msgid "Alle vier Pfade. Das hat seit sehr langer Zeit niemand mehr getragen."
+msgstr "As quatro Trilhas. Há muito tempo ninguém carregava isso."
+
+#: data/prologue_data.gd
+msgid "Genug Stroh. Ein Wächter muss auch gegen einen Wächter bestehen."
+msgstr "Chega de palha. Um Guardião também deve enfrentar outro."
+
+#: data/prologue_data.gd
+msgid "Gut. Stark genug. Fast."
+msgstr "Bom. Forte o bastante. Quase."
+
+#: data/prologue_data.gd
+msgid "Letzte Lektion, morgen: Ein Wächter geht am Ende allein."
+msgstr "Última lição, amanhã: no fim, um Guardião vai sozinho."
+
+#: data/prologue_data.gd
+msgid "Geh zu Vael, er wartet auf dem Übungsplatz."
+msgstr "Vá até Vael, ele espera no pátio de treino."
+
+#: data/prologue_data.gd
+msgid "Spring auf die Stufe. Länger drücken heißt höher springen."
+msgstr "Pule no degrau. Segure por mais tempo para pular mais alto."
+
+#: data/prologue_data.gd
+msgid "Doppelsprung"
+msgstr "Pulo duplo"
+
+#: data/prologue_data.gd
+msgid "In der Luft nochmal drücken: So kommst du auf die Mauer."
+msgstr "Aperte de novo no ar: assim você sobe no muro."
+
+#: data/prologue_data.gd
+msgid "Skills kosten Energie, den blauen Balken. Füll ihn mit Treffern wieder auf."
+msgstr "Habilidades custam energia, a barra azul. Encha-a de novo com golpes."
+
+#: data/prologue_data.gd
+msgid "Stell dich vor die Puppen. Ein Schnitt geht durch alle drei."
+msgstr "Fique diante dos bonecos. Um corte atravessa os três."
+
+#: data/prologue_data.gd
+msgid "Die schwere Puppe steht vor dem Tor. Schieb sie hindurch."
+msgstr "O boneco pesado está diante do portão. Empurre-o através dele."
+
+#: data/prologue_data.gd
+msgid "Kurz antippen: Ein Lichtpfeil trifft die Puppe vor dir."
+msgstr "Toque rápido: uma flecha de luz acerta o boneco à sua frente."
+
+#: data/prologue_data.gd
+msgid "Halten lädt auf, Loslassen feuert. Triff die Puppe hinter dem Tor."
+msgstr "Segure para carregar, solte para disparar. Acerte o boneco atrás do portão."
+
+#: data/prologue_data.gd
+msgid "Ruf deinen Klon. Er kämpft mit, bis er fällt."
+msgstr "Chame seu clone. Ele luta com você até cair."
+
+#: data/prologue_data.gd
+msgid "Rens Schüler"
+msgstr "Os alunos de Ren"
+
+#: data/prologue_data.gd
+msgid "Besiege alle. Dein Klon hält dir den Rücken frei."
+msgstr "Derrote todos. Seu clone protege suas costas."
+
+#: data/prologue_data.gd
+msgid "Lass sie nah herankommen, dann halte mindestens drei auf einmal auf."
+msgstr "Deixe que cheguem perto e detenha pelo menos três de uma vez."
+
+#: data/prologue_data.gd
+msgid "Der Übungskampf"
+msgstr "A luta de treino"
+
+#: data/prologue_data.gd
+msgid "Zeig alles, was du gelernt hast. Leuchtet ein „!“ auf, weich aus."
+msgstr "Mostre tudo o que aprendeu. Se aparecer um “!”, desvie."
+
+#: data/prologue_data.gd
+msgid "Prolog  ·  Der letzte Unterricht"
+msgstr "Prólogo  ·  A última aula"
+
+#: data/prologue_data.gd
+msgid "Der Waldtempel, wenige Tage vor dem Riss."
+msgstr "O Templo da Floresta, poucos dias antes da Fenda."
+
+#: data/prologue_data.gd
+msgid "Überspringen geht jederzeit im Pausenmenü."
+msgstr "Dá para pular a qualquer momento no menu de pausa."
+
+#: data/prologue_data.gd
+msgid "In dieser Nacht verlässt Vael den Tempel. Niemand sieht ihn gehen."
+msgstr "Naquela noite, Vael deixa o templo. Ninguém o vê partir."
+
+#: data/prologue_data.gd
+msgid "Ren folgt seiner Spur. Dann Korrag, dann Sarukh."
+msgstr "Ren segue seu rastro. Depois Korrag, depois Sarukh."
+
+#: data/prologue_data.gd
+msgid "Beim nächsten Neumond reißt über Aurem der Himmel auf."
+msgstr "Na lua nova seguinte, o céu se rasga sobre Aurem."
+
+#: data/prologue_data.gd
+msgid "Die Wacht steht allein davor, so wie Vael es gelehrt hat."
+msgstr "A Guarda está só diante dela, como Vael ensinou."
+
+#: data/story_data.gd
+msgid "Vael, der Lehrer der Wacht, trägt eine Maske und hält den ersten Siegelstein."
+msgstr "Vael, mestre da Guarda, usa uma máscara e guarda a primeira pedra do selo."
+
+#: data/story_data.gd
+msgid "Siegelstein 1/4 zurückerobert. Vael nickt und verschwindet."
+msgstr "Pedra do selo 1/4 recuperada. Vael acena e desaparece."
+
+#: data/story_data.gd
+msgid "Vier Meister gingen in den Riss, um ihre Schüler zu retten. So sagt es Vael."
+msgstr "Quatro mestres entraram na Fenda para salvar seus alunos. É o que diz Vael."
+
+#: data/story_data.gd
+msgid "Unter Nihils Maske liegt Lihin. Seit tausend Jahren trägt sie die Leere in sich."
+msgstr "Sob a máscara de Nihil está Lihin. Há mil anos ela carrega o Vazio em si."
+
+#: data/story_data.gd
+msgid "Nur wer alle vier Pfade beherrscht, kann sie ablösen. Vael wusste das."
+msgstr "Só quem domina as quatro Trilhas pode substituí-la. Vael sabia disso."
+
+#: data/story_data.gd
+msgid "Die Namen auf der Tafel stehen dort in seiner Handschrift."
+msgstr "Os nomes na tábua estão escritos com a letra dele."
+
+#: data/story_data.gd
+msgid "Vael zieht blank. Die letzte Lektion!"
+msgstr "Vael desembainha. A última lição!"
+
+#: data/story_data.gd
+msgid "Vael flieht in den Riss. Lihins Wille ist frei (1/4)."
+msgstr "Vael foge para a Fenda. A vontade de Lihin está livre (1/4)."
+
+#: data/story_data.gd
+msgid "Drei Meister halten den Rücken frei. Den Rest muss die Wacht selbst tun."
+msgstr "Três mestres cobrem a retaguarda. O resto cabe à Guarda."
+
+#: data/story_data.gd
+msgid "Sie hat Vaels Haltung. Er hat sie ihr beigebracht."
+msgstr "Ele tem a postura de Vael. Foi Vael quem ensinou."
+
+#: data/story_data.gd
+msgid "Wachfeuer 1/4 entzündet. Lihin hält es am Brennen."
+msgstr "Fogueira 1/4 acesa. Lihin a mantém viva."
+
+#: data/story_data.gd
+msgid "Ascheheim hütet Lihins Feuer, sie geht voran. Niemand geht allein in den Riss."
+msgstr "Lar das Cinzas cuida do fogo de Lihin; ela vai à frente. Ninguém vai só à Fenda."
+
+#: data/story_data.gd
+msgid "Vael öffnet der Leere die letzte Tür. Dann holt sie ihn."
+msgstr "Vael abre ao Vazio a última porta. Então ele o leva."
+
+#: data/story_data.gd
+msgid "Die Leere drückt gegen das neue Siegel, und Lihins Wachfeuer flackert."
+msgstr "O Vazio empurra o novo selo, e a fogueira de Lihin vacila."
+
+#: data/story_data.gd
+msgid "Lihin hält das Feuer. Den Rest hält die Wacht."
+msgstr "Lihin cuida do fogo. A Guarda cuida do resto."
+
+#: data/story_data.gd
+msgid "Lihins Feuer wirft lange Schatten."
+msgstr "O fogo de Lihin projeta longas sombras."
+
+#: data/story_data.gd
+msgid "Lihins Wachfeuer brennt weiter."
+msgstr "A fogueira de Lihin continua acesa."
+
+#: data/story_data.gd
+msgid "Im Waldtempel lehrt Ren die nächsten Wächter. Die ganze Wahrheit, von Anfang an."
+msgstr "No Templo da Floresta, Ren ensina toda a verdade aos novos Guardiões."
+
+#: data/story_data.gd
+msgid "Ren nickt der Wacht zu."
+msgstr "Ren acena para a Guarda."
+
+#: data/story_data.gd
+msgid "„Die Wacht lernt schnell. Schneller als alle vor ihr. Diesmal könnte es reichen.“"
+msgstr "“A Guarda aprende rápido. Mais que todos antes dela. Desta vez pode bastar.”"
+
+#: data/story_data.gd
+msgid "„Vier Pfade in einem Körper. Bisher hat das nur eine getragen.“"
+msgstr "“Quatro Trilhas em um corpo. Até hoje só uma carregou isso.”"
+
+#: data/story_data.gd
+msgid "Vaels Übungsbuch, letzte Seite"
+msgstr "Livro de exercícios de Vael, última página"
+
+#: data/story_data.gd
+msgid "„Ein Gefäß muss nicht einverstanden sein. Es muss nur halten.“"
+msgstr "“Um recipiente não precisa concordar. Só precisa aguentar.”"
+
+#: data/story_data.gd
+msgid "Lihin, am Wachfeuer"
+msgstr "Lihin, junto à fogueira"
+
+#: data/story_data.gd
+msgid "„Vaels letzte Lektion hieß: allein. Die streiche ich.“"
+msgstr "“A última lição de Vael foi: sozinho. Essa eu risco.”"
+
+#: data/tutorial_data.gd
+msgid "Dein Skilltree"
+msgstr "Suas habilidades"
+
+#: data/tutorial_data.gd
+msgid "Öffne ihn, dort siehst du, was noch in dir steckt."
+msgstr "Abra: ela mostra o que mais há em você."
+
+#: data/tutorial_data.gd
+msgid "Dein Skill: %s"
+msgstr "Sua habilidade: %s"
+
+#: scripts/enemies/straw_puppet.gd
+msgid "ZU SCHWACH"
+msgstr "FRACO DEMAIS"
+
+#: scripts/ui/chronicle.gd
+msgid "Prolog spielen"
+msgstr "Jogar prólogo"
+
+#: scripts/ui/hud.gd
+msgid "PROLOG  ·  %s"
+msgstr "PRÓLOGO  ·  %s"
+
+#: scripts/ui/menu_layer.gd
+msgid "Prolog"
+msgstr "Prólogo"

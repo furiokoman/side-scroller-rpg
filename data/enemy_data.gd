@@ -333,6 +333,16 @@ const TYPES := {
 		"size": Vector2(40, 40),
 		"xp": 3,
 	},
+	# Straw puppet of the prologue (straw_puppet.gd): never breaks.
+	"puppet": {
+		"name": "Strohpuppe",
+		"ai": "puppet",
+		"hp": 1000, "damage": 4, "speed": 0.0,
+		"attack_range": 0.0, "windup": 0.5, "recover": 0.5, "knockback": Vector2.ZERO,
+		"poise": 0, "weight": 1.0,
+		"size": Vector2(44, 96),
+		"xp": 0,
+	},
 	# A boss's double ("split"): looks like it, dies fast (boss_core.gd).
 	"decoy": {
 		"name": "Trugbild",
@@ -393,6 +403,7 @@ const DAMAGE_TYPES := {
 	"thief":    [1.2, 1.0, false, 1.0],
 	"knight":   [0.6, 1.3, false, 1.2],   # void plate
 	"sunorb":   [1.0, 1.0, false, 0.5],   # pure ki
+	"puppet":   [1.0, 1.0, false, 1.0],
 	"shard":    [0.8, 1.4, false, 1.0],   # brittle bone
 }
 ## Bosses bring their own profile and elements (BossData).
