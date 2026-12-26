@@ -50,7 +50,7 @@ var touch_mirror := false      # moving on the right, attacking on the left
 # --- Accessibility ---
 var color_filter := ""         # one of COLOR_FILTERS
 var ui_scale := 1.0            # menus, texts and bars; the world keeps its size
-var shake := 1.0
+var shake := 0.5               # "Wenig": strong builds shake the picture all the time
 var reduce_flashes := false
 var dim_background := false
 var hold_combo := false

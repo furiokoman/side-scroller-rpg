@@ -783,13 +783,13 @@ func _options() -> void:
 	cf.load(st.SAVE_PATH)
 	cf.set_value("general", "language", "de")
 	cf.save(st.SAVE_PATH)
-	st.change("shake", 0.5)
+	st.change("shake", 1.0)
 	inp.reset_keys()
 	pad.actions = pad.default_actions()
-	st.shake = 1.0
+	st.shake = 0.0
 	st._load()
 	inp._register()
-	check(is_equal_approx(st.shake, 0.5) and inp.keys.attack == [KEY_K] and pad.label("jump") == "X", "settings are loaded again")
+	check(is_equal_approx(st.shake, 1.0) and inp.keys.attack == [KEY_K] and pad.label("jump") == "X", "settings are loaded again")
 	cf.load(st.SAVE_PATH)
 	check(cf.get_value("general", "language", "") == "de", "saving keeps other sections")
 	# Holding the attack does the whole combo.
@@ -810,7 +810,7 @@ func _options() -> void:
 	pad.actions = pad.default_actions()
 	for section: String in st.SAVED:
 		st.reset(st.SAVED[section])
-	check(st.shake == 1.0 and not st.hold_combo and inp.keys == inp.BINDINGS, "everything back to standard")
+	check(st.shake == 0.5 and not st.hold_combo and inp.keys == inp.BINDINGS, "everything back to standard")
 
 
 func _key(code: int) -> void:
