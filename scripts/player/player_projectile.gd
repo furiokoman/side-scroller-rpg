@@ -219,13 +219,15 @@ func _draw_getsuga(fade: float) -> void:
 
 
 ## One rift: a thin spindle with ragged edges, `h` half its length, `w` half
-## its width, across direction `a`.
+## its width, across direction `a`. All triangles go out in one draw command:
+## one each made big fights stutter on the Steam Deck.
 func _rift(at: Vector2, h: float, w: float, a: float, col: Color) -> void:
 	var fwd := Vector2.from_angle(a)
 	var up := fwd.orthogonal()
 	const N := 10
 	var prev_l := at + up * -h
 	var prev_r := prev_l
+	var pts := PackedVector2Array()
 	for i in range(1, N + 1):
 		var k := float(i) / N
 		var width := sin(k * PI) * w
@@ -238,11 +240,13 @@ func _rift(at: Vector2, h: float, w: float, a: float, col: Color) -> void:
 		var l := mid - fwd * (width - jag)
 		var rr := mid + fwd * (width + jag)
 		if i > 1:
-			draw_colored_polygon(PackedVector2Array([prev_l, prev_r, rr]), col)
+			pts.append_array([prev_l, prev_r, rr])
 		if i < N:
-			draw_colored_polygon(PackedVector2Array([prev_l, rr, l]), col)
+			pts.append_array([prev_l, rr, l])
 		prev_l = l
 		prev_r = rr
+	var idx := PackedInt32Array(range(pts.size()))
+	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, PackedColorArray([col]))
 
 
 ## Damage type of this projectile: blades cut, light is energy.
