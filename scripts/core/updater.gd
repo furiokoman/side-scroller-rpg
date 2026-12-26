@@ -5,14 +5,18 @@ extends CanvasLayer
 ## publishes the same commit in a version.json next to the build:
 ##   Web:     <game url>/version.json                 (GitHub Pages)
 ##   Android: <release android-latest>/version.json   (GitHub release asset)
+##   PC:      <release pc-latest>/version.json        (GitHub release asset)
 ## When the published commit differs from ours, a button shows while the game
 ## is paused (title, pause menu). The app opens the APK download (it installs
 ## over the old version); the browser re-fetches the game files and reloads.
+## The PC version loads the update by itself and installs it when the game
+## closes; the button only restarts it right away (core/self_update.gd).
 ## Local runs have no build_info.gd and never check.
 
 const BUILD_INFO := "res://build_info.gd"
 const APK_URL := "https://github.com/furiokoman/side-scroller-rpg/releases/download/android-latest/spirit-clash.apk"
 const APK_VERSION_URL := "https://github.com/furiokoman/side-scroller-rpg/releases/download/android-latest/version.json"
+const PC_VERSION_URL := "https://github.com/furiokoman/side-scroller-rpg/releases/download/pc-latest/version.json"
 const CHECK_EVERY := 600.0   # seconds between checks
 
 ## Web: refresh the browser cache for the game files, then reload the page.
@@ -33,6 +37,7 @@ var _wait := 3.0
 var _busy := false
 var _rect := Rect2()
 var _canvas: Control
+var _pc: SelfUpdate   # only in the PC version
 
 
 func _ready() -> void:
@@ -43,9 +48,13 @@ func _ready() -> void:
 		sha = String(info.SHA)
 		build = int(info.BUILD)
 		version = String(info.get_script_constant_map().get("VERSION", ""))
-	if sha == "" or not (OS.has_feature("web") or OS.has_feature("android")):
+	var pc := SelfUpdate.wanted()
+	if sha == "" or not (OS.has_feature("web") or OS.has_feature("android") or pc):
 		set_process(false)
 		return
+	if pc:
+		_pc = SelfUpdate.new()
+		add_child(_pc)
 	_http = HTTPRequest.new()
 	_http.timeout = 15.0
 	add_child(_http)
@@ -64,9 +73,16 @@ func _process(delta: float) -> void:
 	if p and p.get_child(-1) != self:
 		p.move_child.call_deferred(self, -1)
 	_wait -= delta
+	if _pc and available and _pc.state == SelfUpdate.State.IDLE:
+		available = false   # the download failed: check again later
 	if _wait <= 0.0 and not _busy and not available:
 		_wait = CHECK_EVERY
-		_check()
+		if _pc:
+			_pc.clean()
+		if not SteamBridge.on:
+			_check()
+	if _pc and _pc.state == SelfUpdate.State.READY and OS.get_environment("AUREM_UPDATE_URL") != "":
+		start_update()   # update test: nobody there to press the button
 	visible = available and get_tree().paused
 	if visible:
 		_canvas.queue_redraw()
@@ -91,6 +107,9 @@ func _check() -> void:
 		if base == null:
 			return
 		url = String(base) + "version.json"
+	elif _pc:
+		var env := OS.get_environment("AUREM_UPDATE_URL")   # tests/run_update.sh
+		url = env if env != "" else PC_VERSION_URL
 	url += "?t=%d" % Time.get_unix_time_from_system()
 	_busy = _http.request(url) == OK
 
@@ -103,17 +122,29 @@ func _on_checked(result: int, code: int, _headers: PackedStringArray, body: Pack
 	if data is Dictionary:
 		var latest := String(data.get("sha", ""))
 		available = latest != "" and latest != sha
+		if _pc:
+			# Only forward, never back to an older build.
+			var entry = data.get(SelfUpdate.build_name())
+			available = available and int(data.get("build", 0)) > build and entry is Dictionary
+			if available:
+				_pc.download(entry)
 
 
 func _label() -> String:
-	var text := "Neue Version: neu laden" if OS.has_feature("web") else "Update verfügbar: herunterladen"
-	return Lang.t(text) + ("  (%s)" % Gamepad.command_label("alt") if Gamepad.active else "")
+	if _pc and _pc.state == SelfUpdate.State.LOADING:
+		return Lang.t("Update wird geladen: %d %%") % _pc.percent()
+	var text := Lang.t("Update verfügbar: herunterladen")
+	if OS.has_feature("web"):
+		text = Lang.t("Neue Version: neu laden")
+	elif _pc and _pc.state == SelfUpdate.State.READY:
+		text = Lang.t("Neue Version: jetzt neu starten")
+	return text + ("  (%s)" % Gamepad.command_label("alt") if Gamepad.active else "")
 
 
 func _draw_button() -> void:
 	var vp := _canvas.get_viewport_rect().size
 	var font := ThemeDB.fallback_font
-	var text := Lang.t(_label())
+	var text := _label()
 	var size := 22
 	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 40.0
 	_rect = Rect2(vp.x - w - 16.0, 16.0, w, 52.0)
@@ -143,5 +174,11 @@ func _input(event: InputEvent) -> void:
 func start_update() -> void:
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval(RELOAD_JS, true)
+	elif _pc:
+		if _pc.state == SelfUpdate.State.READY:
+			_pc.restart = true
+			Desktop.quit()
+		elif _pc.state == SelfUpdate.State.MANUAL:
+			_pc.open_download_page()
 	else:
 		OS.shell_open(APK_URL)

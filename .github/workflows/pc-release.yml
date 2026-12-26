@@ -8,6 +8,8 @@
 #   https://github.com/furiokoman/side-scroller-rpg/releases/download/pc-latest/aurem-linux.zip
 #   .../aurem-demo-windows.zip and .../aurem-demo-linux.zip
 #   (the free demo, scripts/core/demo.gd)
+#   .../version.json: the PC version reads it and updates itself
+#   (scripts/core/self_update.gd)
 #
 # How this gets to Steam: docs/STEAM.md.
 name: PC build (Windows, Linux)
@@ -82,6 +84,14 @@ jobs:
           test -s build/windows-demo/aurem-demo.exe
           test -x build/linux-demo/aurem-demo.x86_64
 
+      # The same game with an older build number, only for the update test.
+      - name: Export an older build
+        run: |
+          mkdir -p build/older
+          sed -i 's/^const SHA.*/const SHA := "older"/; s/^const BUILD.*/const BUILD := 0/' build_info.gd
+          ~/godot/godot --headless --export-release "Windows" build/older/aurem.exe
+          ~/godot/godot --headless --export-release "Linux" build/older/aurem.x86_64
+
       - name: Start the Linux builds
         run: |
           tests/run_export.sh build/linux/aurem.x86_64
@@ -93,6 +103,15 @@ jobs:
           (cd build/linux && zip -q -r ../aurem-linux.zip .)
           (cd build/windows-demo && zip -q -r ../aurem-demo-windows.zip .)
           (cd build/linux-demo && zip -q -r ../aurem-demo-linux.zip .)
+
+      - name: An older Linux build updates itself
+        run: tests/run_update.sh build/older/aurem.x86_64 build "$GITHUB_SHA" "$GITHUB_RUN_NUMBER"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: older-windows-build
+          path: build/older/aurem.exe
+          retention-days: 1
 
       - uses: actions/upload-artifact@v4
         with:
@@ -119,6 +138,15 @@ jobs:
           7z x -obuild/windows-demo build/aurem-demo-windows.zip > /dev/null
           tests/run_export.sh build/windows-demo/aurem-demo.exe demo
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: older-windows-build
+          path: older
+
+      - name: An older Windows build updates itself
+        shell: bash
+        run: tests/run_update.sh older/aurem.exe build "$GITHUB_SHA" "$GITHUB_RUN_NUMBER"
+
   release:
     if: github.ref == 'refs/heads/main'
     needs: [build, windows]
@@ -126,6 +154,8 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           name: pc-builds
@@ -141,11 +171,14 @@ jobs:
 
           **Windows:** aurem-windows.zip herunterladen, entpacken und aurem.exe starten. Windows warnt beim ersten Start vor einem unbekannten Herausgeber: "Weitere Informationen", dann "Trotzdem ausführen".
 
+          Das Spiel hält sich danach selbst aktuell: Es lädt neue Versionen im Hintergrund und wechselt beim Beenden.
+
           **Linux und Steam Deck:** aurem-linux.zip entpacken und aurem.x86_64 starten. Auf dem Steam Deck im Desktop-Modus als "Steam-fremdes Spiel" hinzufügen.
 
           **Kostenlose Demo:** aurem-demo-windows.zip und aurem-demo-linux.zip. Stage 1 bis 3, Installation genauso. Die Vollversion übernimmt den Fortschritt.
           EOF
+          python3 tools/pc_version.py build "https://github.com/${GITHUB_REPOSITORY}/releases/download/pc-latest" "$GITHUB_SHA" "$GITHUB_RUN_NUMBER"
           gh release delete pc-latest --cleanup-tag --yes || true
           gh release create pc-latest build/aurem-windows.zip build/aurem-linux.zip \
-            build/aurem-demo-windows.zip build/aurem-demo-linux.zip \
+            build/aurem-demo-windows.zip build/aurem-demo-linux.zip build/version.json \
             --target "$GITHUB_SHA" --title "Aurem: Watch of the Four Paths für PC" --notes-file notes.md --latest=false

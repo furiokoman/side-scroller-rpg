@@ -5831,3 +5831,19 @@ msgstr "Nada esquecido"
 #: data/achievement_data.gd
 msgid "Finde alle Erinnerungssplitter"
 msgstr "Encontre todos os fragmentos"
+
+#: scripts/core/updater.gd
+msgid "Update verfügbar: herunterladen"
+msgstr "Atualização disponível: baixar"
+
+#: scripts/core/updater.gd
+msgid "Neue Version: neu laden"
+msgstr "Nova versão: recarregar"
+
+#: scripts/core/updater.gd
+msgid "Neue Version: jetzt neu starten"
+msgstr "Nova versão: reiniciar agora"
+
+#: scripts/core/updater.gd
+msgid "Update wird geladen: %d %%"
+msgstr "Baixando atualização: %d%%"

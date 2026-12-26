@@ -5831,3 +5831,19 @@ msgstr "Nothing Forgotten"
 #: data/achievement_data.gd
 msgid "Finde alle Erinnerungssplitter"
 msgstr "Find every memory shard"
+
+#: scripts/core/updater.gd
+msgid "Update verfügbar: herunterladen"
+msgstr "Update available: download"
+
+#: scripts/core/updater.gd
+msgid "Neue Version: neu laden"
+msgstr "New version: reload"
+
+#: scripts/core/updater.gd
+msgid "Neue Version: jetzt neu starten"
+msgstr "New version: restart now"
+
+#: scripts/core/updater.gd
+msgid "Update wird geladen: %d %%"
+msgstr "Downloading update: %d%%"
