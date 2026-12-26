@@ -6,6 +6,8 @@ extends CanvasLayer
 ##   controls : opened from the pause menu, lists the keys / touch buttons
 ##   chronicle : opened from the pause menu, memories found (chronicle.gd)
 ##   save : take the save to another device as a code (ui/save_transfer.gd)
+##   slots : save slots (ui/slot_screen.gd), from title or pause
+##   difficulty : asked before a new game (ui/difficulty_screen.gd)
 ##   confirm_run : the restart key asks before it ends the run
 ##   achievements : opened from the pause menu, all Errungenschaften in pages
 ##   options : see options_screen.gd, opened from title, pause and controls
@@ -18,6 +20,8 @@ signal restart_pressed
 signal pause_requested
 signal tree_requested
 signal wipe_pressed
+signal slot_chosen(slot: int)
+signal difficulty_chosen(id: String)
 signal ending_requested
 signal quick_restart_pressed
 signal save_replaced
@@ -31,17 +35,22 @@ signal screen_changed(which: String)
 
 const Toast := preload("res://scripts/ui/achievement_toast.gd")
 const ChallengeScreen := preload("res://scripts/ui/challenge_screen.gd")
+const SlotScreen := preload("res://scripts/ui/slot_screen.gd")
+const DifficultyScreen := preload("res://scripts/ui/difficulty_screen.gd")
 const TouchControls := preload("res://scripts/ui/touch_controls.gd")
 const Chronicle := preload("res://scripts/ui/chronicle.gd")
 const SaveTransfer := preload("res://scripts/ui/save_transfer.gd")
 const OptionsScreen := preload("res://scripts/ui/options_screen.gd")
 
-var screen := "":          # "", "title", "pause", "controls", "achievements", "coop", "chronicle", "save", "confirm_run", "options", "reports"
+var screen := "":          # "", "title", "pause", "controls", "achievements", "coop", "chronicle", "save", "confirm_run", "options", "reports", "slots", "difficulty"
 	set(value):
 		screen = value
 		screen_changed.emit(value)
 var _challenges := ChallengeScreen.new(self)
 var _challenges_from := "title"
+var _slots := SlotScreen.new(self)
+var _slots_from := "title"
+var _difficulty := DifficultyScreen.new(self)
 var _chronicle := Chronicle.new()
 var _coop_from := "title"   # where the coop screen was opened from
 var _save_from := "title"   # where the save screen was opened from
@@ -56,7 +65,6 @@ var _paste_note := ""
 var _paste_t := 0.0
 var _t := 0.0
 var _canvas: Control
-var _wipe_armed := 0.0       # >0: next tap on "wipe" really deletes
 var _buttons := {}          # id -> Rect2 (rebuilt every draw)
 var _page := 0               # achievements screen
 var _focus := ""             # button the controller has selected
@@ -87,13 +95,20 @@ func open(which: String) -> void:
 	if which == "save" and screen != "save":
 		_save_from = screen
 		_transfer.reset()
+	if which == "slots":
+		if screen != "slots":
+			_slots_from = screen if screen != "" else "title"
+		_slots.opened()
+	if which == "difficulty":
+		_difficulty.opened()
 	if which == "reports":
 		_reports_from = screen
 		_report_i = 0
 	screen = which
 	_t = 0.0
 	_focus = {"title": "start", "pause": "resume", "controls": "controls_back", "achievements": "ach_next", "challenges": "ch_daily", "coop": "coop_go",
-		"save": "save_copy", "confirm_run": "confirm_no", "chronicle": "chronicle_back", "reports": "reports_back"}.get(which, "")
+		"save": "save_copy", "confirm_run": "confirm_no", "chronicle": "chronicle_back", "reports": "reports_back",
+		"slots": "slot_use_%d" % SaveSlots.current(), "difficulty": "diff_" + DifficultyData.NORMAL}.get(which, "")
 
 
 ## Options screen; "Zurück" leads to the screen it was opened from.
@@ -108,7 +123,7 @@ func close() -> void:
 
 
 func _process(delta: float) -> void:
-	_wipe_armed = maxf(0.0, _wipe_armed - delta)
+	_slots.process(delta)
 	_shared_t = maxf(0.0, _shared_t - delta)
 	_paste_t = maxf(0.0, _paste_t - delta)
 	_copied_t = maxf(0.0, _copied_t - delta)
@@ -201,6 +216,18 @@ func _input(event: InputEvent) -> void:
 					id = b
 			if id != "":
 				get_viewport().set_input_as_handled()
+				_press(id)
+		"slots", "difficulty":
+			if _t < 0.2:
+				return
+			var id: String = _slots.key_choice(event) if screen == "slots" else _difficulty.key_choice(event)
+			for b: String in _buttons:
+				if tap_pos.x >= 0.0 and _buttons[b].has_point(tap_pos):
+					id = b
+			if id != "":
+				get_viewport().set_input_as_handled()
+				if tap_pos.x >= 0.0:
+					_t = 0.0   # one tap can arrive twice (touch + mouse)
 				_press(id)
 		"chronicle":
 			if event.is_action_pressed("pause"):
@@ -310,6 +337,10 @@ func pad_command(cmd: String) -> void:
 					_press("coop_back")
 				"challenges":
 					_press("ch_back")
+				"slots":
+					_press("slot_back")
+				"difficulty":
+					_press("diff_go" if cmd == "start" else "diff_back")
 				"chronicle":
 					_press("chronicle_back")
 				"save", "confirm_run":
@@ -340,11 +371,19 @@ func _press(id: String) -> void:
 	if id.begins_with("ch_"):
 		_challenges.press(id)
 		return
+	if id.begins_with("slot_"):
+		_slots.press(id)
+		return
+	if id.begins_with("diff_"):
+		_difficulty.press(id)
+		return
 	if _transfer.press(id):
 		return
 	match id:
 		"challenges":
 			open("challenges")
+		"slots":
+			open("slots")
 		"start":
 			start_pressed.emit()
 		"resume":
@@ -429,12 +468,6 @@ func _press(id: String) -> void:
 			open(_coop_from)
 		"coop_leave":
 			coop_leave_pressed.emit()
-		"wipe":
-			if _wipe_armed > 0.0:
-				_wipe_armed = 0.0
-				wipe_pressed.emit()
-			else:
-				_wipe_armed = 3.0
 		_:
 			if id.begins_with("act_"):
 				_chronicle.act = int(id.trim_prefix("act_"))
@@ -490,6 +523,10 @@ func _on_draw() -> void:
 		_draw_coop(vp)
 	elif screen == "challenges":
 		_challenges.draw(_canvas, vp)
+	elif screen == "slots":
+		_slots.draw(_canvas, vp)
+	elif screen == "difficulty":
+		_difficulty.draw(_canvas, vp)
 	elif screen == "chronicle":
 		_chronicle.draw(self, _canvas, vp)
 	elif screen == "save":
@@ -521,8 +558,8 @@ func _draw_title(vp: Vector2) -> void:
 
 	if Demo.on():
 		_text(Vector2(vp.x * 0.5, cy - 116), "DEMO", 26, Color(0.6, 0.9, 1.0), 6)
-	if GameState.has_progress():
-		_text(Vector2(vp.x * 0.5, cy + 84), Lang.t("Run %d  ·  Level %d  ·  Rekord: Stage %d") % [GameState.runs, GameState.level, GameState.best_stage], 20, Color(0.6, 1.0, 0.7), 4)
+	if GameState.has_progress() or GameState.difficulty != "":
+		_text(Vector2(vp.x * 0.5, cy + 84), _difficulty_prefix() + Lang.t("Run %d  ·  Level %d  ·  Rekord: Stage %d") % [GameState.runs, GameState.level, GameState.best_stage], 20, Color(0.6, 1.0, 0.7), 4)
 	var a := 0.55 + 0.45 * sin(_t * 4.0)
 	var touch := GameInput.touch_ui()
 	var start_text := "Tippen zum Starten (Vollbild)" if touch else Lang.t("%s / %s / Klick zum Starten") % [SkillData.key_label("attack"), SkillData.key_label("jump")]
@@ -558,6 +595,7 @@ func _draw_title(vp: Vector2) -> void:
 		bx += wide
 	_button("options", Rect2(bx, vp.y * 0.66, ow, 48), Lang.t("Optionen") + ("" if touch or Gamepad.active else " (O)"), Color(0.85, 0.85, 1.0))
 	_save_button(16.0)
+	_slots_button(242.0)
 	if SaveFile.restored:
 		_text(Vector2(vp.x * 0.5, 34.0), "Der Spielstand war beschädigt. Die letzte Sicherung ist geladen.", 17, Color(1.0, 0.8, 0.45), 4)
 	if CrashLog.has_unread():
@@ -573,6 +611,22 @@ func _save_button(x: float) -> void:
 	_canvas.draw_rect(r, Color(0.6, 0.8, 1.0, 0.15))
 	_canvas.draw_rect(r, Color(0.6, 0.8, 1.0, 0.6), false, 2.0)
 	_text(Vector2(r.get_center().x, r.position.y + 24.0), "Spielstand mitnehmen", 15, Color(0.88, 0.94, 1.0, 0.9), 3)
+
+
+## Save slots, next to it.
+func _slots_button(x: float) -> void:
+	var r := Rect2(x, _canvas.get_viewport_rect().size.y - 50.0, 214.0, 36.0)
+	_buttons["slots"] = r
+	_canvas.draw_rect(r, Color(1.0, 0.85, 0.35, 0.15))
+	_canvas.draw_rect(r, Color(1.0, 0.85, 0.35, 0.6), false, 2.0)
+	var label := Lang.t("Spielstände") + ("" if Demo.on() else "  (%d)" % SaveSlots.current())
+	_text(Vector2(r.get_center().x, r.position.y + 24.0), label, 15, Color(1.0, 0.95, 0.85, 0.9), 3)
+
+
+## "Schwer  ·  ", empty before the choice.
+func _difficulty_prefix() -> String:
+	var level := DifficultyData.name_of(DifficultyData.current() if Net.is_guest() else GameState.difficulty)
+	return level + "  ·  " if level != "" else ""
 
 
 func _draw_confirm_run(vp: Vector2) -> void:
@@ -592,7 +646,7 @@ func _draw_pause(vp: Vector2) -> void:
 	var daily := Challenges.daily_running()
 	_text(Vector2(vp.x * 0.5, 56), "PAUSE", 48, Color(1, 0.85, 0.4), 10)
 	var where := Lang.t("Tagesstage") if daily else Lang.t("Stage %d") % GameState.stage
-	_text(Vector2(vp.x * 0.5, 88), where + Lang.t("  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d") % [GameState.level, GameState.runs, GameState.best_stage], 20, Color.WHITE, 4)
+	_text(Vector2(vp.x * 0.5, 88), _difficulty_prefix() + where + Lang.t("  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d") % [GameState.level, GameState.runs, GameState.best_stage], 20, Color.WHITE, 4)
 
 	# Build overview: path levels
 	var x := vp.x * 0.5 - 300.0
@@ -661,14 +715,7 @@ func _draw_pause(vp: Vector2) -> void:
 	_save_button(vp.x - 456.0)
 	if not CrashLog.reports.is_empty():
 		_button("reports", Rect2(16, vp.y - 90, 214, 36), Lang.t("Fehlerberichte (%d)") % CrashLog.reports.size(), Color(1.0, 0.6, 0.4))
-	# Small, out of the way: wipe the saved progress (tap twice).
-	var wr := Rect2(vp.x - 230, vp.y - 50, 214, 36)
-	_buttons["wipe"] = wr
-	var armed := _wipe_armed > 0.0
-	_canvas.draw_rect(wr, Color(0.8, 0.2, 0.2, 0.35 if armed else 0.12))
-	_canvas.draw_rect(wr, Color(1.0, 0.4, 0.4, 0.9 if armed else 0.4), false, 2.0)
-	var wl := "Wirklich alles löschen?" if armed else "Fortschritt löschen"
-	_text(Vector2(wr.get_center().x, wr.position.y + 24), wl, 15, Color(1, 0.85, 0.85, 1.0 if armed else 0.6), 3)
+	_slots_button(vp.x - 230.0)
 
 
 ## Rows of the controls screen: [key / button labels, title, description].

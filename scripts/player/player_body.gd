@@ -228,7 +228,7 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 		Sfx.play("dash")
 		GameFeel.text_popup(global_position + Vector2(0, -100), "Ausgewichen!", Color(1.0, 0.7, 0.3))
 		return false
-	var dmg := float(damage) * (1.0 - clampf(stat("armor"), 0.0, 0.8)) * StageData.mod("hurt")
+	var dmg := float(damage) * (1.0 - clampf(stat("armor"), 0.0, 0.8)) * StageData.mod("hurt") * DifficultyData.val("damage")
 	if GameState.has_perk("energy_mastery", "armor") and energy > stats.max_energy * 0.5:
 		dmg *= 0.9
 	if skills.ssj_stage > 0 and GameState.has_perk("super_saiyan", "armor"):

@@ -185,6 +185,16 @@ und sagt es im Titelbild. Über „Spielstand mitnehmen“ (Titelbild und Pausen
 der Stand als Code kopieren und auf einem anderen Gerät einfügen. Neue Werte in
 `GameState.to_config()` wandern von selbst mit.
 
+**Speicherslots:** „Spielstände“ (Titelbild und Pausenmenü) zeigt vier Plätze, jeder mit eigenem
+Fortschritt (`scripts/core/save_slots.gd`). Platz 1 ist die Datei `save.cfg` von früher, die anderen heißen
+`save_2.cfg` bis `save_4.cfg`. Errungenschaften und Optionen gelten für alle. Die Demo hat einen Platz.
+
+## Schwierigkeitsgrade
+
+Leicht, Mittel, Schwer, Gnadenlos: vor dem ersten Start eines Spielstands gewählt, danach fest. Alle Zahlen
+stehen in `data/difficulty_data.gd`. „Mittel“ ist die Balance, auf die alles andere abgestimmt ist, ältere
+Spielstände laufen darauf weiter. Im Koop gilt der Grad des Gastgebers für alle.
+
 ## Soundeffekte
 
 Fast alle Effekte entstehen per Code (`scripts/core/sfx.gd`). Der Verwandlungsschrei der
@@ -230,7 +240,7 @@ stärker und kommst weiter. **Checkpoints:** Stage 4, 7, 10 … werden freigesch
 erreichst. Nach dem Tod wählst du „Ab Stage N“ (letzter Checkpoint) oder „Ab Stage 1“.
 Auch die aktuelle Stage wird gespeichert: Tab schließen oder Handy sperren beendet den Run nicht. Gespeichert wird lokal
 (`user://save.cfg`, im Browser im Speicher der Seite), also auch nach dem Neuladen.
-Im Pausemenü löscht „Fortschritt löschen“ (zweimal tippen) alles.
+Löschen geht unter „Spielstände“ (zweimal tippen).
 
 ## Demo
 

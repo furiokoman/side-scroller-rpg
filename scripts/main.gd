@@ -35,6 +35,7 @@ var tutorial: CanvasLayer   # scripts/ui/tutorial.gd
 var _pick_stage := 1      # game over: stage the next run starts at
 var _game_over_title := "GAME OVER"
 var _daily_end: Array = []   # daily stage over: [choice of the confirm button, the other one]
+var _after_difficulty := Callable()   # what the chosen difficulty was asked for
 var _coop_down := false   # knocked out in co-op, waiting for the wave to end
 var _wiping := false
 
@@ -115,12 +116,20 @@ func _ready() -> void:
 		_show_game_over())
 	menu.wipe_pressed.connect(func() -> void:
 		GameState.reset()
-		_restart(false))
-	menu.daily_pressed.connect(_start_daily)
+		_to_title())
+	menu.slot_chosen.connect(func(slot: int) -> void:
+		GameState.use_slot(slot)
+		GameState.ask_difficulty = GameState.difficulty == ""
+		_to_title())
+	menu.difficulty_chosen.connect(func(id: String) -> void:
+		GameState.set_difficulty(id)
+		_after_difficulty.call())
+	menu.daily_pressed.connect(func() -> void: _with_difficulty(_start_daily))
 	menu.stage_pressed.connect(func(stage: int) -> void:
-		Challenges.stop_daily()
-		GameState.show_title = false
-		_restart(false, stage))
+		_with_difficulty(func() -> void:
+			Challenges.stop_daily()
+			GameState.show_title = false
+			_restart(false, stage)))
 	menu.quick_restart_pressed.connect(func() -> void: _restart(false))
 	menu.save_replaced.connect(_on_save_replaced)
 	Gamepad.ui = self
@@ -135,6 +144,9 @@ func _ready() -> void:
 			Net.join(Net.url_room)
 		else:
 			menu.open("title")
+			if GameState.ask_difficulty:
+				_on_start_pressed()
+		GameState.ask_difficulty = false
 		return
 	Music.play_stage(GameState.stage)
 	player.skills.mode_started.connect(func(n: String) -> void: hud.banner(n, "Evolution aktiviert!"))
@@ -152,7 +164,27 @@ func _process(delta: float) -> void:
 		_open_tree()
 
 
+## Runs `then`, but asks for the difficulty first if this save has none yet.
+## Guests play the host's difficulty; they are asked when they start alone.
+func _with_difficulty(then: Callable) -> void:
+	if GameState.difficulty != "" or Net.is_guest():
+		then.call()
+		return
+	_after_difficulty = then
+	menu.open("difficulty")
+
+
+## Another save (or none): back to the title screen.
+func _to_title() -> void:
+	GameState.show_title = true
+	_reload()
+
+
 func _on_start_pressed() -> void:
+	_with_difficulty(_start_game)
+
+
+func _start_game() -> void:
 	GameState.show_title = false
 	menu.close()
 	get_tree().paused = false
@@ -199,7 +231,7 @@ func _set_paused(on: bool) -> void:
 		menu.open("pause")
 		Sfx.play("pick", 1.0)
 	else:
-		if menu.screen not in ["pause", "controls", "achievements", "coop", "challenges", "chronicle", "save", "confirm_run", "options"]:
+		if menu.screen not in ["pause", "controls", "achievements", "coop", "challenges", "chronicle", "save", "confirm_run", "options", "slots"]:
 			return
 		menu.close()
 		_freeze_world(false)
@@ -286,12 +318,16 @@ func _on_wave_cleared(_index: int) -> void:
 	coop.host_event({"t": "wclear"})
 	_coop_revive()
 	_vacuum_orbs()
-	var healed := int(WAVE_CLEAR_HEAL * StageData.mod("wave_heal"))
+	var healed := int(_wave_heal() * StageData.mod("wave_heal"))
 	player.heal(healed)
 	hud.banner("GESCHAFFT", Lang.t("+%d HP  ·  Weiter nach rechts →") % healed if healed > 0 else "Weiter nach rechts →")
 	# Proficiency XP only saves on level-ups otherwise; don't lose a
 	# wave's worth of training when the browser tab is closed.
 	GameState.save_progress()
+
+
+func _wave_heal() -> int:
+	return int(WAVE_CLEAR_HEAL * DifficultyData.val("heal"))
 
 
 func _on_boss_warning() -> void:
@@ -603,8 +639,9 @@ func on_wave_cleared_remote() -> void:
 	Achievements.add("waves")
 	_coop_revive()
 	_vacuum_orbs()
-	player.heal(WAVE_CLEAR_HEAL)
-	hud.banner("GESCHAFFT", Lang.t("+%d HP  ·  Weiter nach rechts →") % WAVE_CLEAR_HEAL)
+	var healed := _wave_heal()
+	player.heal(healed)
+	hud.banner("GESCHAFFT", Lang.t("+%d HP  ·  Weiter nach rechts →") % healed if healed > 0 else "Weiter nach rechts →")
 	GameState.save_progress()
 
 

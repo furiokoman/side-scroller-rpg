@@ -87,10 +87,10 @@ Einzutragen unter Steamworks, Anwendung, Steam Cloud:
 | Feld | Wert |
 |---|---|
 | Byte-Kontingent pro Nutzer | 1048576 (1 MB) |
-| Anzahl Dateien pro Nutzer | 10 |
+| Anzahl Dateien pro Nutzer | 20 |
 | Root | `WinAppDataRoaming`, alle Betriebssysteme |
 | Unterordner | `Wardens of Aurem` |
-| Muster | je ein Eintrag: `save.cfg`, `save.cfg.bak`, `achievements.cfg`, `achievements.cfg.bak` |
+| Muster | je ein Eintrag: `save.cfg`, `save.cfg.bak`, `save_2.cfg`, `save_2.cfg.bak`, `save_3.cfg`, `save_3.cfg.bak`, `save_4.cfg`, `save_4.cfg.bak`, `achievements.cfg`, `achievements.cfg.bak` |
 | Root-Override | Linux + SteamOS: `LinuxXdgDataHome`, gleicher Unterordner |
 
 Nicht in die Cloud gehören Einstellungen des Geräts (Auflösung, Vollbild),
@@ -107,7 +107,7 @@ hinzufügt. Sie funktionieren überall: Das Spiel zeigt sie beim Freischalten
 oben am Bildschirm und im Pausenmenü unter „Errungenschaften“. Läuft das Spiel
 über Steam, gehen sie zusätzlich dorthin, und Steam zeigt seine eigene Meldung.
 In der Demo gibt es keine, sie kommen mit dem Spielstand in der Vollversion.
-„Fortschritt löschen“ lässt sie stehen.
+Einen Spielstand zu löschen lässt sie stehen.
 
 Für Steamworks (Statistiken und Erfolge) gibt
 `tools/steam/export_achievements.gd` die Liste mit API-Namen, Namen und Texten

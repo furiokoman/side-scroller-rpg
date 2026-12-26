@@ -5,7 +5,7 @@
 #   tests/run_playtest.sh [Godot binary] [output file]
 #
 # Settings (environment): BUILDS, SKILLS, SEEDS (lists), BOT_FROM, BOT_TO,
-# BOT_TRIES, JOBS. Compare two versions with
+# BOT_TRIES, BOT_DIFFICULTY, JOBS. Compare two versions with
 #   python3 tests/playtest_report.py old.jsonl new.jsonl
 set -u
 GODOT="${1:-${GODOT:-godot}}"

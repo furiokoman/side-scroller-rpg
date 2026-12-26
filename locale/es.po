@@ -4628,13 +4628,89 @@ msgstr "Coop"
 msgid "Steuerung"
 msgstr "Controles"
 
-#: scripts/ui/menu_layer.gd
-msgid "Wirklich alles löschen?"
-msgstr "¿Borrarlo todo de verdad?"
+#: saves
+msgid "Leicht"
+msgstr "Fácil"
 
-#: scripts/ui/menu_layer.gd
-msgid "Fortschritt löschen"
-msgstr "Borrar progreso"
+#: saves
+msgid "Gegner halten weniger aus und treffen schwächer. Für die Story."
+msgstr "Enemigos más débiles y golpes más suaves. Para la historia."
+
+#: saves
+msgid "Mittel"
+msgstr "Medio"
+
+#: saves
+msgid "So ist das Spiel gedacht."
+msgstr "Así está pensado el juego."
+
+#: saves
+msgid "Schwer"
+msgstr "Difícil"
+
+#: saves
+msgid "Gegner halten mehr aus und treffen härter. Bosse sind schneller."
+msgstr "Enemigos más resistentes y golpes más fuertes. Jefes más rápidos."
+
+#: saves
+msgid "Gnadenlos"
+msgstr "Despiadado"
+
+#: saves
+msgid "Jeder Fehler tut weh. Keine Heilung nach den Wellen, mehr Elitegegner."
+msgstr "Cada error duele. Sin curación tras las oleadas, más enemigos de élite."
+
+#: saves
+msgid "SCHWIERIGKEIT"
+msgstr "DIFICULTAD"
+
+#: saves
+msgid "Gilt für diesen Spielstand und lässt sich später nicht mehr ändern."
+msgstr "Vale para esta partida y no se puede cambiar después."
+
+#: saves
+msgid "Spiel beginnen"
+msgstr "Empezar partida"
+
+#: saves
+msgid "Spielstände"
+msgstr "Partidas guardadas"
+
+#: saves
+msgid "Leer"
+msgstr "Vacío"
+
+#: saves
+msgid "Neues Spiel beginnen"
+msgstr "Empezar una partida nueva"
+
+#: saves
+msgid "Stage %d  ·  Rekord: Stage %d  ·  Run %d"
+msgstr "Etapa %d  ·  Récord: Etapa %d  ·  Partida %d"
+
+#: saves
+msgid "%d:%02d Std."
+msgstr "%d:%02d h"
+
+#: saves
+msgid "Level %d"
+msgstr "Nivel %d"
+
+#: saves
+msgid "SPIELSTÄNDE"
+msgstr "PARTIDAS GUARDADAS"
+
+#: saves
+msgid "Jeder Spielstand hat seinen eigenen Fortschritt. Die Errungenschaften gelten für alle."
+msgstr "Cada partida tiene su propio progreso. Los logros valen para todas."
+
+#: saves
+msgid "Geladen ✓"
+msgstr "Cargada ✓"
+
+#: saves
+msgid "Wirklich löschen?"
+msgstr "¿Borrar de verdad?"
 
 #: scripts/ui/menu_layer.gd
 msgid "Stick"

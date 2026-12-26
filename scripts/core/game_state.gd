@@ -54,6 +54,11 @@ const NO_STATS := {"time": 0.0, "kills": 0, "deaths": 0, "bosses": 0, "combo": 0
 var stats := NO_STATS.duplicate()
 ## Tutorial hints already done (ids from TutorialData.STEPS, saved).
 var tutorial: Array = []
+## Chosen before the game starts and fixed from then on: a key of
+## DifficultyData.LEVELS, "" = not asked yet (new game).
+var difficulty := ""
+## Asked for right away on the title screen (new game in an empty slot).
+var ask_difficulty := false
 ## Demo: its last boss is beaten. The full version then starts one stage later.
 var demo_done := false
 
@@ -130,6 +135,7 @@ func reset() -> void:
 	runs = 1
 	best_stage = 1
 	demo_done = false
+	difficulty = ""
 	stage = 1
 	level = 1
 	xp = 0
@@ -148,8 +154,17 @@ func reset() -> void:
 	stats = NO_STATS.duplicate()
 	tutorial = []
 	kills = 0
+	_energy_spent = 0.0
+	_prof_carry = {}
 	build_changed.emit()
 	save_progress()
+
+
+## Fixes the difficulty of this save. Once chosen it stays.
+func set_difficulty(id: String) -> void:
+	if difficulty == "" and DifficultyData.LEVELS.has(id):
+		difficulty = id
+		save_progress()
 
 
 func xp_needed() -> int:
@@ -541,9 +556,40 @@ func set_style(s: String) -> void:
 # Save / load
 # ---------------------------------------------------------------------------
 
-## The demo has its own file, so it can never overwrite the full game.
+## File of the slot in use. The demo has its own, so it can never overwrite
+## the full game.
 func save_path() -> String:
-	return DEMO_SAVE_PATH if Demo.on() else SAVE_PATH
+	return SaveSlots.path(SaveSlots.current())
+
+
+## Puts the running game away and goes on with the one in another slot (a new
+## one if it is empty). The caller reloads the scene.
+func use_slot(slot: int) -> void:
+	if slot == SaveSlots.current():
+		return
+	save_progress()
+	SaveSlots.choose(slot)
+	var cfg := SaveFile.load_cfg(save_path())
+	if cfg:
+		_take_over(cfg)
+	else:
+		reset()
+
+
+## Has the game in this save been started?
+func config_used(cfg: ConfigFile) -> bool:
+	return String(cfg.get_value("meta", "difficulty", "")) != "" or _config_progress(cfg)
+
+
+func _config_progress(cfg: ConfigFile) -> bool:
+	return int(cfg.get_value("progress", "level", 1)) > 1 or int(cfg.get_value("meta", "runs", 1)) > 1 \
+		or not cfg.get_value("progress", "build", {}).is_empty()
+
+
+## Saves from before the choice were played on what is now "Mittel".
+func config_difficulty(cfg: ConfigFile) -> String:
+	var id := String(cfg.get_value("meta", "difficulty", DifficultyData.NORMAL if _config_progress(cfg) else ""))
+	return id if DifficultyData.LEVELS.has(id) else ""
 
 
 func save_progress() -> void:
@@ -564,6 +610,7 @@ func to_config() -> ConfigFile:
 	cfg.set_value("stats", "stats", stats)
 	cfg.set_value("meta", "tutorial", tutorial)
 	cfg.set_value("meta", "demo_done", demo_done)
+	cfg.set_value("meta", "difficulty", difficulty)
 	# Current stage too, so closing the browser tab doesn't end the run.
 	cfg.set_value("progress", "stage", saved_stage())
 	cfg.set_value("progress", "level", level)
@@ -587,7 +634,7 @@ func load_progress() -> void:
 		_apply(cfg)
 		return
 	# First start of the full version: go on where the demo ended.
-	cfg = null if Demo.on() else SaveFile.load_cfg(DEMO_SAVE_PATH)
+	cfg = null if Demo.on() or SaveSlots.any_used() else SaveFile.load_cfg(DEMO_SAVE_PATH)
 	if cfg:
 		_apply(cfg)
 		save_progress()
@@ -599,6 +646,7 @@ func _apply(cfg: ConfigFile) -> void:
 	best_stage = int(cfg.get_value("meta", "best_stage", 1))
 	stage = maxi(1, int(cfg.get_value("progress", "stage", 1)))
 	demo_done = bool(cfg.get_value("meta", "demo_done", false))
+	difficulty = config_difficulty(cfg)
 	if demo_done and not Demo.on():
 		# A finished demo came over (its file or its code): on to the next stage.
 		stage = maxi(stage, Demo.STAGES + 1)
@@ -745,7 +793,8 @@ func has_progress() -> bool:
 # ---------------------------------------------------------------------------
 
 ## The save that was here before a code replaced it (undo_import).
-const BEFORE_IMPORT_PATH := "user://save_before_import.cfg"
+func _before_import() -> String:
+	return SaveSlots.before_import_path(SaveSlots.current())
 
 
 func save_code() -> String:
@@ -793,7 +842,7 @@ func _same_shape(cfg: ConfigFile) -> bool:
 
 ## Replaces the progress with a save from check_code. The old one is kept.
 func import_save(cfg: ConfigFile) -> bool:
-	if SaveFile.save_cfg(to_config(), BEFORE_IMPORT_PATH) != OK:
+	if SaveFile.save_cfg(to_config(), _before_import()) != OK:
 		return false
 	_take_over(cfg)
 	Achievements.merge(cfg.get_value("achievements", "data", {}))   # stay after undo_import
@@ -801,16 +850,16 @@ func import_save(cfg: ConfigFile) -> bool:
 
 
 func can_undo_import() -> bool:
-	return FileAccess.file_exists(BEFORE_IMPORT_PATH)
+	return FileAccess.file_exists(_before_import())
 
 
 func undo_import() -> void:
-	var cfg := SaveFile.load_cfg(BEFORE_IMPORT_PATH)
+	var cfg := SaveFile.load_cfg(_before_import())
 	if cfg:
 		_take_over(cfg)
 		for end: String in ["", ".bak", ".tmp"]:
-			if FileAccess.file_exists(BEFORE_IMPORT_PATH + end):
-				DirAccess.remove_absolute(BEFORE_IMPORT_PATH + end)
+			if FileAccess.file_exists(_before_import() + end):
+				DirAccess.remove_absolute(_before_import() + end)
 
 
 func _take_over(cfg: ConfigFile) -> void:

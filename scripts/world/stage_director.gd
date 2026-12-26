@@ -123,7 +123,7 @@ func _spawn(key: String, side: String) -> void:
 	var e: Enemy = EnemyScript.new()
 	e.setup(key, GameState.enemy_mult())
 	e.theme_tint = EnemyData.enemy_tint(GameState.stage)
-	if forced or randf() < EnemyData.elite_chance(GameState.power_stage()) + StageData.mod("elite_add", 0.0):
+	if forced or randf() < EnemyData.elite_chance(GameState.power_stage()) + StageData.mod("elite_add", 0.0) + _elite_extra():
 		e.make_elite(EnemyData.elite_affixes(GameState.stage).pick_random())
 	var dir := 1.0 if side == "right" else -1.0
 	# Spawn INSIDE the arena near its edge, dropping in from above, so no
@@ -164,6 +164,11 @@ func _spawn(key: String, side: String) -> void:
 		m.died.connect(_on_enemy_died)
 		add_child(m)
 		_alive.append(m)
+
+
+## Difficulty: more or fewer elites, but never any in stage 1.
+func _elite_extra() -> float:
+	return DifficultyData.val("elite_add") if GameState.power_stage() > 1 else 0.0
 
 
 ## Where the scenery of the locked arena lets an enemy of this kind appear:

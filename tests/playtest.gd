@@ -12,6 +12,7 @@ extends SceneTree
 ##   BOT_SKILL   0..1    0 = beginner, 1 = very good (reaction, dodging)
 ##   BOT_SEED    number  same seed = same dice
 ##   BOT_FROM / BOT_TO   first and last stage
+##   BOT_DIFFICULTY  easy | normal | hard | merciless
 ##   BOT_KEEP    1 = go on with the save that is there instead of a fresh one
 ##   BOT_TRIES   gives up on a stage after so many deaths
 ##
@@ -83,6 +84,7 @@ func _run() -> void:
 	var tries := int(_env("BOT_TRIES", "15"))
 	if _env("BOT_KEEP", "") == "":
 		_gs.reset()
+		_gs.set_difficulty(_env("BOT_DIFFICULTY", "normal"))
 		_gs.style = "fist" if _build == "fist" else "sword"
 	_gs.show_title = false
 	_gs.stage = from

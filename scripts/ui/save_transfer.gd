@@ -160,7 +160,8 @@ func draw(vp: Vector2) -> void:
 
 
 func _summary(cfg: ConfigFile) -> String:
-	return Lang.t("Level %d  ·  Stage %d  ·  Rekord: Stage %d  ·  Run %d") % [
+	var level: String = DifficultyData.name_of(GameState.config_difficulty(cfg))
+	return (level + "  ·  " if level != "" else "") + Lang.t("Level %d  ·  Stage %d  ·  Rekord: Stage %d  ·  Run %d") % [
 		int(cfg.get_value("progress", "level", 1)), int(cfg.get_value("progress", "stage", 1)),
 		int(cfg.get_value("meta", "best_stage", 1)), int(cfg.get_value("meta", "runs", 1))]
 
