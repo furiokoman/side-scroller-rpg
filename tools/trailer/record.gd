@@ -105,6 +105,9 @@ func _build(masteries := {}, everything_else := 30) -> void:
 	for id: String in md.PERKS.keys() + sd.SKILLS.keys() + sd.STYLES.keys() + gs.disciplines():
 		gs.prof[id] = md.prof_xp_total(int(masteries.get(id, everything_else)))
 	gs.prof["flight"] = md.prof_xp_total(12)
+	# The strongest path colors the player's glow: gold, because red is the bosses' color.
+	if not masteries.has("energy_mastery"):
+		gs.prof["energy_mastery"] = md.prof_xp_total(everything_else + 30)
 
 
 func _load(stage: int) -> void:
@@ -332,7 +335,7 @@ func _scene_beam() -> void:
 func _scene_whirl() -> void:
 	_build({"rasengan": 60})
 	_zoom = 1.25
-	gs.ras_elements = ["fire", "lightning"]
+	gs.ras_off = ["wind", "water", "earth"]
 	await _load(3)
 	var x := _wave_x(1)
 	_put(x - 420.0)
@@ -730,7 +733,7 @@ func _scene_shot_3() -> void:
 func _scene_shot_4() -> void:
 	_build({"rasengan": 60})
 	_zoom = 1.45
-	gs.ras_elements = ["fire", "lightning"]
+	gs.ras_off = ["wind", "water", "earth"]
 	await _load(3)
 	var x := _wave_x(1)
 	_put(x - 360.0)
@@ -748,8 +751,9 @@ func _scene_shot_5() -> void:
 	_put(_wave_x(0))
 	await _frames(10)
 	main._open_tree()
-	main.tree._selected = "base:super_saiyan"
-	await _frames(20)
+	main.tree._jump("low")
+	main.tree._selected = "base:kamehameha"
+	await _frames(40)
 	await _shots(1, 1)
 
 
@@ -784,7 +788,7 @@ func _scene_shot_7() -> void:
 	var x := _wave_x(2)
 	_put(x - 280.0)
 	for i in 6:
-		_foe(["grunt", "brute", "archer", "duelist"][i % 4], x + 20.0 + i * 80.0, 12.0)
+		_foe("grunt", x + 20.0 + i * 80.0, 12.0)
 	await _frames(20)
 	p.overdrive = 100.0
 	await _tap("ultimate", 40)
