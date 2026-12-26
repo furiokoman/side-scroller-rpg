@@ -11,6 +11,9 @@ extends SceneTree
 ##
 ## No class_name of the game may appear in type hints here: this script
 ## compiles before the autoloads those classes use.
+##
+## The shot_ scenes at the end are the screenshots for the store. They save a
+## row of pictures into TRAILER_SHOTS, make_trailer.py keeps the best one.
 
 const MAIN := "res://scenes/main.tscn"
 const FPS := 60.0
@@ -49,6 +52,9 @@ func _run() -> void:
 	# The music is added in the edit, so the cuts can follow it.
 	var music := root.get_node("Music")
 	music.process_mode = Node.PROCESS_MODE_DISABLED
+	# Everything is unlocked already, so no message covers the picture.
+	for a: Dictionary in load("res://data/achievement_data.gd").LIST:
+		root.get_node("Achievements").done[a.id] = 1
 	var scene := OS.get_environment("TRAILER_SCENE")
 	await call("_scene_" + scene)
 	quit()
@@ -76,6 +82,7 @@ func _keep() -> void:
 	main.hud.visible = _hud_on
 	main.menu.visible = main.menu.screen != ""
 	if _quiet:
+		root.get_node("Challenges")._in_boss = false   # no challenge line under the boss bar
 		main.hud._story_t = 0.0
 		main.hud._banner_t = 0.0
 		main.hud._warning_t = 0.0
@@ -194,6 +201,14 @@ func _frames(n: int) -> void:
 ## The part for the trailer starts here.
 func _mark() -> void:
 	print("TRAILER MARK %d" % _frame)
+
+
+## Saves `count` pictures, one every `every` frames.
+func _shots(count: int, every: int) -> void:
+	for i in count:
+		root.get_texture().get_image().save_png("%s/%s_%02d.png" % [
+			OS.get_environment("TRAILER_SHOTS"), OS.get_environment("TRAILER_SCENE"), i])
+		await _frames(every)
 
 
 func _down(action: String) -> void:
@@ -384,7 +399,6 @@ func _scene_tree() -> void:
 	_build()
 	await _load(1)
 	_put(_wave_x(0))
-	var nodes := ["sword_crit"]
 	var sd: GDScript = load("res://data/skill_data.gd")
 	gs.skill_points = 12
 	var open := []
@@ -396,7 +410,7 @@ func _scene_tree() -> void:
 			gs.build[open[i]] = 1
 	await _frames(10)
 	main._open_tree()
-	nodes = [open[1], open[4], open[7]]
+	var nodes := [open[1], open[4], open[7]]
 	main.tree._selected = nodes[0]
 	await _frames(20)
 	_mark()
@@ -681,3 +695,142 @@ func _scene_title() -> void:
 	for i in 220:
 		p.global_position += Vector2(1.2, -0.5)
 		await _frames(1)
+
+
+# ---------------------------------------------------------------------------
+# Screenshots for the store
+# ---------------------------------------------------------------------------
+
+## Korrag's flood, the player jumps over it, Nebelhafen.
+func _scene_shot_1() -> void:
+	_build()
+	_zoom = 1.4
+	await _load(2)
+	var b: Node = await _boss(520.0, 1)
+	_attack(b, "tide")
+	await _until_near("tide", 200.0)
+	_down("move_right")
+	_down("jump")
+	await _frames(8)
+	await _shots(12, 3)
+
+
+## Sonnenlanze through a whole row of masks, Ascheheim.
+func _scene_shot_2() -> void:
+	_build({"kamehameha": 30})
+	_zoom = 1.35
+	await _load(1)
+	var x := _wave_x(1)
+	_put(x - 330.0)
+	for i in 7:
+		_foe(["grunt", "archer", "grunt", "brute"][i % 4], x - 20.0 + i * 74.0, 9.0)
+	await _frames(10)
+	_down("skill_2")
+	await _frames(26)   # a short charge: a big sun would hide the player
+	_up("skill_2")
+	await _frames(6)
+	_down("skill_2")
+	await _shots(6, 4)
+
+
+## Sonnenform Korona faces Nihil, Himmelsriss.
+func _scene_shot_3() -> void:
+	_build({"super_saiyan": 70})
+	gs.set_evolution("super_saiyan")
+	_zoom = 1.6
+	await _load(5)
+	var b: Node = await _boss(330.0, 1)
+	b.hp = b.max_hp
+	b.facing = -1.0
+	b.process_mode = Node.PROCESS_MODE_DISABLED
+	p.overdrive = 100.0
+	_down("ultimate")
+	await _frames(125)
+	_up("ultimate")
+	await _shots(12, 10)
+
+
+## Mahlstrom with fire and lightning pushes a group, Sonnenfeste.
+func _scene_shot_4() -> void:
+	_build({"rasengan": 60})
+	_zoom = 1.45
+	gs.ras_elements = ["fire", "lightning"]
+	await _load(3)
+	var x := _wave_x(1)
+	_put(x - 360.0)
+	for i in 6:
+		_foe(["grunt", "charger", "grunt", "archer"][i % 4], x - 110.0 + i * 62.0, 12.0)
+	await _frames(26)
+	await _tap("skill_3", 6)
+	await _shots(12, 5)
+
+
+## The skill tree, most of it learned.
+func _scene_shot_5() -> void:
+	_build()
+	await _load(1)
+	_put(_wave_x(0))
+	for u: Dictionary in load("res://data/skill_data.gd").UPGRADES:
+		gs.build[u.id] = int(u.max)
+	for id: String in ["tech_dodge", "power_stun"]:
+		gs.build[id] = 3
+	gs.skill_points = 4
+	await _frames(10)
+	main._open_tree()
+	main.tree._selected = "evo_ssj"
+	await _frames(20)
+	await _shots(1, 1)
+
+
+## Up the sky tower to the Leerenkristall, flyers attack, Waldtempel.
+func _scene_shot_6() -> void:
+	_build()
+	_zoom = 1.15
+	await _load(4)
+	var shard: Vector2 = main.director._layout.shards[0]
+	var near: Array = main.director._layout.platforms.filter(func(q: Rect2) -> bool:
+		return absf(q.get_center().x - shard.x) < 260.0 and q.position.y > shard.y + 100.0 and q.position.y < shard.y + 230.0)
+	var r: Rect2 = near[0]
+	_put(shard.x)
+	for i in 4:
+		var e: Node = _foe("flyer", shard.x + [-330.0, 300.0, 420.0, -430.0][i], 6.0)
+		e.global_position.y = shard.y + [40.0, -10.0, 190.0, 210.0][i]
+	p.global_position = Vector2(r.get_center().x, r.position.y - 40.0)
+	main.camera.global_position = p.global_position
+	main.camera._ground = r.position.y
+	await _frames(50)
+	_down("jump")
+	await _frames(6)
+	await _shots(12, 4)
+
+
+## Schwarzglut with the Schattenwacht in the ruins of act II.
+func _scene_shot_7() -> void:
+	_build({"sword": 60, "getsuga": 60, "clones": 25})
+	gs.set_evolution("bankai")
+	_zoom = 1.4
+	await _load(6)
+	var x := _wave_x(2)
+	_put(x - 280.0)
+	for i in 6:
+		_foe(["grunt", "brute", "archer", "duelist"][i % 4], x + 20.0 + i * 80.0, 12.0)
+	await _frames(20)
+	p.overdrive = 100.0
+	await _tap("ultimate", 40)
+	await _tap("skill_4", 6)
+	await _tap("attack", 0)
+	await _shots(12, 4)
+
+
+## Flutform against the Koloss der Namen, Sonnenfeste.
+func _scene_shot_8() -> void:
+	_build({"fist": 60})
+	gs.set_evolution("gear")
+	gs.style = "fist"
+	_zoom = 1.25
+	await _load(8)
+	var b: Node = await _boss(420.0, 0)
+	p.overdrive = 100.0
+	await _tap("ultimate", 40)
+	_attack(b, "slam")
+	await _shots(14, 6)
