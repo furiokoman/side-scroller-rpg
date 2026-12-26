@@ -57,6 +57,10 @@ Gerät zuletzt benutzt wurde, und zeigt überall die passenden Tastennamen (hier
 | Rechten Stick drücken | Schwert / Faust | |
 | View / Menu | Skilltree / Pause | Schließen |
 
+„Steuerung“ und die Optionen zeigen Maus & Tastatur und Gamepad in zwei Tabs. Das Steam Deck ist ein Gamepad mit
+derselben Belegung. Schickt Steam dort Tasten statt Knöpfe (Tastatur-Vorlage), sieht das Spiel keinen Controller und
+zeigt, wie man auf die Vorlage „Gamepad“ umstellt.
+
 Wird der Controller im Kampf getrennt, pausiert das Spiel. Belegung und Namen: `scripts/core/gamepad.gd`.
 
 ### Optionen und Barrierefreiheit
