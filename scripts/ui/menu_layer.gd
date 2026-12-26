@@ -3,7 +3,8 @@ extends CanvasLayer
 ##   title : shown on first start, tap / J / Space / Enter starts
 ##   pause : Esc or the "II" button (top right); buttons for
 ##           resume, restart and sound on/off; shows the current build.
-##   controls : opened from the pause menu, lists the keys / touch buttons
+##   controls : opened from the pause menu, two tabs: mouse and keyboard (on
+##           phones the touch buttons) and controller
 ##   chronicle : opened from the pause menu, memories found (chronicle.gd)
 ##   save : take the save to another device as a code (ui/save_transfer.gd)
 ##   slots : save slots (ui/slot_screen.gd), from title or pause
@@ -66,6 +67,7 @@ var _paste_t := 0.0
 var _t := 0.0
 var _canvas: Control
 var _buttons := {}          # id -> Rect2 (rebuilt every draw)
+var _controls_tab := "keys"  # controls screen: "keys" or "pad"
 var _page := 0               # achievements screen
 var _focus := ""             # button the controller has selected
 var _pause_btn := Rect2()
@@ -101,6 +103,8 @@ func open(which: String) -> void:
 		_slots.opened()
 	if which == "difficulty":
 		_difficulty.opened()
+	if which == "controls":
+		_controls_tab = "pad" if Gamepad.active else "keys"
 	if which == "reports":
 		_reports_from = screen
 		_report_i = 0
@@ -187,6 +191,10 @@ func _input(event: InputEvent) -> void:
 			if event.is_action_pressed("pause"):
 				get_viewport().set_input_as_handled()
 				_press("controls_back")
+				return
+			if event.is_action_pressed("move_left") or event.is_action_pressed("move_right") or event.is_action_pressed("skill_tree"):
+				get_viewport().set_input_as_handled()
+				_press("tab_keys" if _controls_tab == "pad" else "tab_pad")
 				return
 			if tap_pos.x >= 0.0 and _t >= 0.2:
 				for id: String in _buttons:
@@ -322,6 +330,9 @@ func pad_command(cmd: String) -> void:
 		"alt":
 			if Updater.visible:
 				Updater.start_update()
+		"prev", "next":
+			if screen == "controls":
+				_press("tab_keys" if _controls_tab == "pad" else "tab_pad")
 		"back", "start":
 			match screen:
 				"title":
@@ -399,6 +410,8 @@ func _press(id: String) -> void:
 			tree_requested.emit()
 		"controls":
 			open("controls")
+		"tab_keys", "tab_pad":
+			_controls_tab = id.trim_prefix("tab_")
 		"achievements":
 			_page = 0
 			open("achievements")
@@ -426,7 +439,7 @@ func _press(id: String) -> void:
 		"options":
 			open_options()
 		"rebind":
-			open_options("keys")
+			open_options(_controls_tab)
 		"tutorial":
 			tutorial_pressed.emit()
 		"reports":
@@ -596,6 +609,8 @@ func _draw_title(vp: Vector2) -> void:
 	_button("options", Rect2(bx, vp.y * 0.66, ow, 48), Lang.t("Optionen") + ("" if touch or Gamepad.active else " (O)"), Color(0.85, 0.85, 1.0))
 	_save_button(16.0)
 	_slots_button(242.0)
+	if Gamepad.steam_sends_keys():
+		_draw_steam_hint(vp.x, 60.0)
 	if SaveFile.restored:
 		_text(Vector2(vp.x * 0.5, 34.0), "Der Spielstand war beschädigt. Die letzte Sicherung ist geladen.", 17, Color(1.0, 0.8, 0.45), 4)
 	if CrashLog.has_unread():
@@ -718,13 +733,21 @@ func _draw_pause(vp: Vector2) -> void:
 	_slots_button(vp.x - 230.0)
 
 
+## Steam Deck set to a keyboard layout: how to get the real buttons.
+func _draw_steam_hint(width: float, y: float) -> void:
+	_text(Vector2(width * 0.5, y), "Steam schickt gerade Tasten statt Gamepad-Knöpfe.", 17, Color(1.0, 0.8, 0.45), 4)
+	_text(Vector2(width * 0.5, y + 22.0), "STEAM-Taste, Controller-Einstellungen, Vorlage „Gamepad“ wählen.", 17, Color(1.0, 0.8, 0.45), 4)
+
+
 ## Rows of the controls screen: [key / button labels, title, description].
 ## Only lists what the player can already do, so nothing gets spoiled.
-func _control_rows(touch: bool) -> Array:
+func _control_rows(tab: String) -> Array:
+	var pad := tab == "pad"
+	var touch := not pad and GameInput.touch_device()
 	var rows := []
 	var add := func(actions: Array, touch_label: String, title: String, desc: String) -> void:
 		var caps: Array = [touch_label] if touch else GameInput.key_names(actions).slice(0, 4)   # room for 4 keys
-		if Gamepad.active:
+		if pad:
 			caps = ["Stick"] if actions[0] == "move_left" else ["Stick ↑↓"] if actions.size() > 1 else [Gamepad.label(actions[0])]
 		rows.append([caps, title, desc])
 	var can_fly := GameState.prof_level("flight") >= MasteryData.FLIGHT_LEVEL
@@ -746,13 +769,13 @@ func _control_rows(touch: bool) -> Array:
 	}
 	for b: Array in SkillData.SKILL_BUTTONS:
 		if GameState.has_skill(b[1]):
-			add.call([b[0]], SkillData.key_label(b[0]), SkillData.SKILLS[b[1]].name, descs[b[1]])
+			add.call([b[0]], GameInput.touch_name(b[0]), SkillData.SKILLS[b[1]].name, descs[b[1]])
 	for i in mini(GameState.skill_fusions.size(), SkillData.FUSION_BUTTONS.size()):
 		var action: String = SkillData.FUSION_BUTTONS[i]
-		add.call([action], SkillData.key_label(action), SkillData.fusion_name(GameState.skill_fusions[i]), "Fusionskern")
+		add.call([action], GameInput.touch_name(action), SkillData.fusion_name(GameState.skill_fusions[i]), "Fusionskern")
 	if TouchControls.can_aim_skill():
 		add.call(["fly_up", "fly_down"], "↑  ↓", "Zielen",
-			"Zum Skill halten, Daumen seitlich = schräg" if touch else "Zum Skill halten, auch schräg" if Gamepad.active else Lang.t("Zum Skill halten, mit %s / %s schräg") % [SkillData.key_label("move_left"), SkillData.key_label("move_right")])
+			"Zum Skill halten, Daumen seitlich = schräg" if touch else "Zum Skill halten, auch schräg" if pad else Lang.t("Zum Skill halten, mit %s / %s schräg") % ["move_left", "move_right"].map(func(a: String) -> String: return GameInput.key_name(GameInput.keys[a][0])))
 	if GameState.has_skill("clones"):
 		add.call(["clones_dismiss"], "AUF", "Klone auflösen", "Alle Klone verschwinden")
 	if GameState.evolution != "":
@@ -765,41 +788,64 @@ func _control_rows(touch: bool) -> Array:
 
 	add.call(["skill_tree"], "BAUM", "Skillbaum", "Punkte ausgeben")
 	add.call(["pause"], "II", "Pause", "Menü öffnen")
-	if not touch and not Gamepad.active:   # controller: both are in the pause menu
+	if not touch and not pad:   # controller: both are in the pause menu
 		add.call(["mute"], "", "Ton", "An und aus")
 		add.call(["restart"], "", "Neuer Run", "Ab dem letzten Checkpoint, fragt vorher nach")
 	return rows
 
 
+## Tabs of the controls screen: whatever the player holds is open at first.
+func _draw_controls_tabs(vp: Vector2) -> void:
+	var w := 200.0
+	var x := vp.x * 0.5 - w
+	for t: Array in [["keys", "Touch" if GameInput.touch_device() else "Maus & Tastatur"], ["pad", "Gamepad"]]:
+		var r := Rect2(x + 3.0, 50, w - 6.0, 32)
+		_buttons["tab_" + t[0]] = r
+		var on: bool = t[0] == _controls_tab
+		_canvas.draw_rect(r, Color(0.6, 0.8, 1.0, 0.3 if on else 0.08))
+		if on:
+			_canvas.draw_rect(Rect2(r.position + Vector2(0, 29), Vector2(r.size.x, 3)), Color(1.0, 0.85, 0.4))
+		_fit_text_centered(Vector2(r.get_center().x, 72), t[1], 17, r.size.x - 12.0, Color(1, 1, 1, 1.0 if on else 0.7))
+		x += w
+	if Gamepad.active:
+		_text(Vector2(vp.x * 0.5 - w - 28.0, 72), Gamepad.command_label("prev"), 17, Color(1, 1, 1, 0.8), 3)
+		_text(Vector2(vp.x * 0.5 + w + 28.0, 72), Gamepad.command_label("next"), 17, Color(1, 1, 1, 0.8), 3)
+
+
 ## Controls screen: two columns, key caps on the left of each row.
 func _draw_controls(vp: Vector2) -> void:
 	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.02, 0.02, 0.06, 0.9))
-	_text(Vector2(vp.x * 0.5, 48), "STEUERUNG", 36, Color(1, 0.85, 0.4), 8)
-	var rows := _control_rows(GameInput.touch_ui())
+	_text(Vector2(vp.x * 0.5, 38), "STEUERUNG", 30, Color(1, 0.85, 0.4), 8)
+	_draw_controls_tabs(vp)
+	var pad := _controls_tab == "pad"
+	var touch := not pad and GameInput.touch_device()
+	var rows := _control_rows(_controls_tab)
 	var per_col := ceili(rows.size() / 2.0)
-	var top := 66.0
+	var top := 92.0
+	if Gamepad.steam_sends_keys():
+		_draw_steam_hint(vp.x, 104.0)
+		top += 44.0
 	var bottom := vp.y - 92.0
 	var row_h := minf((bottom - top) / per_col, 56.0)
 	var col_w := minf((vp.x - 48.0) * 0.5, 480.0)
 	var x0 := vp.x * 0.5 - col_w
 	for i in rows.size():
 		var pos := Vector2(x0 + col_w * (i / per_col) + 8.0, top + row_h * (i % per_col))
-		_draw_control_row(pos, col_w - 16.0, row_h, rows[i])
+		_draw_control_row(pos, col_w - 16.0, row_h, rows[i], 94.0 if pad else 84.0 if touch else 146.0)
 	_text(Vector2(vp.x * 0.5, vp.y - 72), "Neue Fähigkeiten stehen hier, sobald du sie kannst.", 14, Color(0.8, 0.85, 1.0, 0.75), 3)
 	# Touch buttons can't be rebound, so there is one button less.
 	var bw := 200.0
 	var bx := vp.x * 0.5 - (bw * 2.0 + 12.0) * 0.5
-	if not GameInput.touch_ui():
+	if not touch:
 		bx -= (bw + 12.0) * 0.5
-		_button("rebind", Rect2(bx + bw + 12.0, vp.y - 60.0, bw, 46), "Knöpfe ändern" if Gamepad.active else "Tasten ändern", Color(0.85, 0.85, 1.0))
+		_button("rebind", Rect2(bx + bw + 12.0, vp.y - 60.0, bw, 46), "Knöpfe ändern" if pad else "Tasten ändern", Color(0.85, 0.85, 1.0))
 	_button("controls_back", Rect2(bx, vp.y - 60.0, bw, 46), "Zurück", Color(0.6, 0.8, 1.0))
 	var tut := "Tutorial überspringen" if GameState.tutorial_running() else "Tutorial wiederholen"
-	_button("tutorial", Rect2(bx + (bw + 12.0) * (1.0 if GameInput.touch_ui() else 2.0), vp.y - 60.0, bw, 46), tut, Color(0.5, 1.0, 0.7))
+	_button("tutorial", Rect2(bx + (bw + 12.0) * (1.0 if touch else 2.0), vp.y - 60.0, bw, 46), tut, Color(0.5, 1.0, 0.7))
 
 
-func _draw_control_row(pos: Vector2, width: float, height: float, row: Array) -> void:
+func _draw_control_row(pos: Vector2, width: float, height: float, row: Array, caps_w: float) -> void:
 	# Touch rows have one short label, keyboard rows up to four keys.
-	var caps_w := 94.0 if Gamepad.active else 84.0 if GameInput.touch_ui() else 146.0
 	var font := ThemeDB.fallback_font
 	var cap_h := minf(height - 6.0, 30.0)
 	var cy := pos.y + height * 0.5

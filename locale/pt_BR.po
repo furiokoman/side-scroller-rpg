@@ -38,6 +38,21 @@ msgid "Knöpfe ändern"
 msgstr "Mudar botões"
 
 #: options
+msgid "Maus & Tastatur"
+msgstr "Mouse e teclado"
+
+msgid "Gamepad"
+msgstr "Controle"
+
+msgid "Touch"
+msgstr "Toque"
+
+msgid "Steam schickt gerade Tasten statt Gamepad-Knöpfe."
+msgstr "O Steam está enviando teclas em vez de botões do controle."
+
+msgid "STEAM-Taste, Controller-Einstellungen, Vorlage „Gamepad“ wählen."
+msgstr "Botão STEAM, configurações do controle, escolha o modelo “Gamepad”."
+
 msgid "Tasten ändern"
 msgstr "Mudar teclas"
 
@@ -72,14 +87,6 @@ msgstr "Som liga / desliga"
 #: options
 msgid "Allgemein"
 msgstr "Geral"
-
-#: options
-msgid "Knöpfe"
-msgstr "Botões"
-
-#: options
-msgid "Tasten"
-msgstr "Teclas"
 
 #: options
 msgid "Barrierefreiheit"

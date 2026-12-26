@@ -507,6 +507,11 @@ func _controller() -> void:
 	check(main.menu._focus == "controls", "down and left reach the controls button")
 	await _pad(JOY_BUTTON_A, 20)
 	check(main.menu.screen == "controls", "A opens the controls screen")
+	check(main.menu._controls_tab == "pad" and main.menu._control_rows("pad")[1][0] == ["A"], "with a controller its tab is open")
+	_check_reach(pad, main.menu._buttons, "controls")
+	await _pad(JOY_BUTTON_LEFT_SHOULDER)
+	check(main.menu._controls_tab == "keys" and "A" in main.menu._control_rows("keys")[0][0], "LB shows the keyboard, with its keys")
+	await _pad(JOY_BUTTON_RIGHT_SHOULDER)
 	await _pad(JOY_BUTTON_B, 20)
 	check(main.menu.screen == "pause", "B goes back")
 	await _stick(Vector2(1, 0))
@@ -569,6 +574,28 @@ func _controller() -> void:
 	Input.parse_input_event(key)
 	await _frames(2)
 	check(not pad.active, "a key switches back to the keyboard")
+	# Steam Deck: its trackpads click, and Steam may send keys only.
+	pad.on_deck = true
+	check(pad.family_of("Microsoft X-Box 360 pad 0") == "deck" and pad.family_of("Sony DualSense") == "playstation", "Deck controls behind Steam's virtual controller")
+	pad._button_seen = false
+	check(pad.steam_sends_keys(), "keys without any button: Steam sends keys")
+	current_scene._set_paused(true)
+	current_scene.menu.open("controls")
+	await _frames(5)
+	current_scene.menu.open("title")
+	await _frames(5)
+	current_scene.menu.open("pause")
+	current_scene._set_paused(false)
+	await _pad(JOY_BUTTON_X)
+	check(pad.active and not pad.steam_sends_keys(), "a button proves it wrong")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	Input.parse_input_event(click)
+	await _frames(2)
+	check(pad.active, "a trackpad click keeps the controller names on the Deck")
+	pad.on_deck = false
+	pad._set_active(false)
 
 
 ## Challenges of a stage: done once, kept in the save, lost by a hit or a skill.
@@ -780,9 +807,14 @@ func _options() -> void:
 	await _key(KEY_ESCAPE)
 	check(main.menu.screen == "options" and inp.keys.attack == [KEY_K], "Esc cancels")
 	# A controller button.
-	await _pad(JOY_BUTTON_DPAD_DOWN)
+	opt._press("key:jump:0")
+	await _pad(JOY_BUTTON_X)
+	check(opt.capturing.is_empty() and pad.label("jump") == "A", "a button cancels waiting for a key")
+	opt._open_tab("pad")
 	await _frames(3)
 	opt._press("key:jump:0")
+	await _key(KEY_Z)
+	check(not opt.capturing.is_empty(), "a key is no controller button")
 	await _pad(JOY_BUTTON_X)
 	check(pad.label("jump") == "X" and pad.label("attack") == "A", "controller buttons swap")
 	opt._press("key:jump:0")
