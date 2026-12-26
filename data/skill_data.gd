@@ -1,23 +1,24 @@
 class_name SkillData
-## The active skills (cost, cooldown, damage), the four paths, the Mahlstrom
+## The active skills (cost, cooldown, damage), the five paths, the Mahlstrom
 ## elements, the evolutions (U) and the fusion cores, as plain data.
 ## What grows by using things (the masteries), and what they unlock, is in
 ## data/mastery_data.gd; how it all hangs together is in data/weave_data.gd.
 
-## The four affinities. Colors are used for cards, auras and the HUD.
+## The five paths. Colors are used for cards, auras and the HUD.
 const GameInputScript := preload("res://scripts/core/game_input.gd")
 
 const PATHS := {
 	"sword":     {"name": "Pfad des Schwertes", "short": "Schwert",  "color": Color(0.85, 0.2, 0.25)},
 	"energy":    {"name": "Pfad der Energie",   "short": "Energie",  "color": Color(1.0, 0.8, 0.2)},
 	"technique": {"name": "Pfad der Technik",   "short": "Technik",  "color": Color(1.0, 0.5, 0.15)},
+	"shadow":    {"name": "Pfad des Schattens", "short": "Schatten", "color": Color(0.68, 0.5, 0.98)},
 	"power":     {"name": "Pfad der Kraft",     "short": "Kraft",    "color": Color(0.35, 0.6, 1.0)},
 }
 
 ## Masteries that make up a path (GameState.path_level).
 const PATH_MASTERIES := {
 	"sword": ["sword", "getsuga"], "energy": ["energy_mastery", "kamehameha"],
-	"technique": ["rasengan", "clones"], "power": ["fist", "haoshoku"],
+	"technique": ["rasengan"], "shadow": ["clones"], "power": ["fist", "haoshoku"],
 }
 
 ## Base values of every stat a mastery can change (player_data.gd holds the
@@ -80,7 +81,7 @@ const SKILL_BUTTONS := [
 	["skill_1", "getsuga", "sword"],
 	["skill_2", "kamehameha", "energy"],
 	["skill_3", "rasengan", "technique"],
-	["skill_4", "clones", "technique"],
+	["skill_4", "clones", "shadow"],
 	["skill_5", "haoshoku", "power"],
 ]
 

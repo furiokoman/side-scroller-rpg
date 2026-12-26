@@ -553,7 +553,7 @@ func _show_demo_end() -> void:
 	if Demo.STORE_URL != "":
 		buttons.append(["store", Lang.t("Zur Vollversion") + ("  (%s)" % Gamepad.command_label("alt") if Gamepad.active else ""), Color(1.0, 0.85, 0.35)])
 	buttons.append(["next", Lang.t("Weiterspielen") + _key("attack"), Color(0.4, 1.0, 0.6)])
-	hud.overlay("DEMO GESCHAFFT!", "Die Vollversion: 25 Bosse, vier Verwandlungen und Koop. Dein Fortschritt kommt mit.", buttons)
+	hud.overlay("DEMO GESCHAFFT!", "Die Vollversion: 25 Bosse, fünf Verwandlungen und Koop. Dein Fortschritt kommt mit.", buttons)
 
 
 func _on_player_died() -> void:

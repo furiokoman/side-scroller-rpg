@@ -1,6 +1,6 @@
-# Aurem: Watch of the Four Paths (Side Scroller RPG)
+# Aurem: Watch of the Five Paths (Side Scroller RPG)
 
-Lineares 2D-Side-Scrolling-Action-RPG im Reich Aurem: vier Pfade, eigene
+Lineares 2D-Side-Scrolling-Action-RPG im Reich Aurem: fünf Pfade, eigene
 Verwandlungen, frei verschmelzbare Skills, solo oder im Online-Koop.
 Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 

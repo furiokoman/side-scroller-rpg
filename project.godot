@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Aurem: Watch of the Four Paths"
+config/name="Aurem: Watch of the Five Paths"
 ; The save folder keeps its first name: without this, a new config/name would
 ; start every player from zero.
 config/use_custom_user_dir=true

@@ -961,8 +961,8 @@ msgid "DAS SIEGEL SCHLIESST SICH"
 msgstr "EL SELLO SE CIERRA"
 
 #: data/boss_data.gd
-msgid "Durchhalten! Die vier Feuer drücken die Leere zurück!"
-msgstr "¡Resistid! ¡Los cuatro fuegos hacen retroceder al Vacío!"
+msgid "Durchhalten! Die fünf Feuer drücken die Leere zurück!"
+msgstr "¡Resistid! ¡Los cinco fuegos hacen retroceder al Vacío!"
 
 #: data/boss_data.gd
 msgid "Das Glutecho"
@@ -1149,8 +1149,8 @@ msgid "Niemand muss mehr im Stein wachen."
 msgstr "Nadie tiene que velar ya dentro de la piedra."
 
 #: data/ending_data.gd
-msgid "In Aurem brennen vier Feuer: im Dorf, am Hafen, in der Wüste und im Wald."
-msgstr "En Aurem arden cuatro fuegos: en la aldea, el puerto, el desierto y el bosque."
+msgid "Fünf Feuer brennen: im Dorf, am Hafen, in der Wüste, im Wald und oben am Siegel."
+msgstr "Arden cinco fuegos: en la aldea, el puerto, el desierto, el bosque y arriba, en el sello."
 
 #: data/ending_data.gd
 msgid "„Morgen beginnt der Unterricht“, sagt sie. „Diesmal mit der ganzen Wahrheit.“"
@@ -1167,6 +1167,9 @@ msgstr "Pero ahora hay alguien ante el sello."
 #: data/ending_data.gd
 msgid "Die Wacht."
 msgstr "La Guardia."
+
+msgid "Die Wacht"
+msgstr "La Guardia"
 
 #: data/ending_data.gd
 msgid "Vael  ·  Schwert"
@@ -2520,9 +2523,15 @@ msgstr "Energía"
 msgid "Pfad der Technik"
 msgstr "Senda de la Técnica"
 
+msgid "Pfad des Schattens"
+msgstr "Senda de la Sombra"
+
 #: data/skill_data.gd
 msgid "Technik"
 msgstr "Técnica"
+
+msgid "Schatten"
+msgstr "Sombra"
 
 #: data/skill_data.gd
 msgid "Pfad der Kraft"
@@ -2849,8 +2858,8 @@ msgid "Korrags Leibgarde!"
 msgstr "¡La escolta de Korrag!"
 
 #: data/story_data.gd
-msgid "Siegelstein 2/4 zurückerobert. Der Nebel lichtet sich."
-msgstr "Piedra del sello 2/4 recuperada. La niebla se disipa."
+msgid "Siegelstein 2/5 zurückerobert. Der Nebel lichtet sich."
+msgstr "Piedra del sello 2/5 recuperada. La niebla se disipa."
 
 #: data/story_data.gd
 msgid "Die Wüstenfestung glüht, doch der Himmel über ihr ist dunkel."
@@ -2889,8 +2898,8 @@ msgid "Sarukhs Wüstengarde!"
 msgstr "¡La guardia del desierto de Sarukh!"
 
 #: data/story_data.gd
-msgid "Siegelstein 3/4 zurückerobert. Die Sonne geht wieder auf."
-msgstr "Piedra del sello 3/4 recuperada. El sol vuelve a salir."
+msgid "Siegelstein 3/5 zurückerobert. Die Sonne geht wieder auf."
+msgstr "Piedra del sello 3/5 recuperada. El sol vuelve a salir."
 
 #: data/story_data.gd
 msgid "Im alten Tempel des Ordens bewegen sich die Schatten von selbst."
@@ -2901,8 +2910,8 @@ msgid "Ren, Meister der Technik, hat seinen Schatten an die Leere verkauft."
 msgstr "Ren, Maestro de la Técnica, vendió su sombra al Vacío."
 
 #: data/story_data.gd
-msgid "Er hütet den vierten und letzten Siegelstein."
-msgstr "Él guarda la cuarta y última piedra del sello."
+msgid "Er hütet den vierten Siegelstein. Über den fünften spricht im Orden niemand."
+msgstr "Él guarda la cuarta piedra del sello. De la quinta nadie habla en la Orden."
 
 #: data/story_data.gd
 msgid "Klingen aus dem Unterholz!"
@@ -2929,16 +2938,16 @@ msgid "Rens Schattenzirkel!"
 msgstr "¡El círculo de sombras de Ren!"
 
 #: data/story_data.gd
-msgid "Siegelstein 4/4 zurückerobert. Der Weg in den Riss ist frei."
-msgstr "Piedra del sello 4/4 recuperada. El camino a la Grieta está abierto."
+msgid "Siegelstein 4/5 zurückerobert. Der Weg in den Riss ist frei."
+msgstr "Piedra del sello 4/5 recuperada. El camino a la Grieta está abierto."
 
 #: data/story_data.gd
-msgid "Alle vier Siegelsteine leuchten. Ihr Licht trägt die Wacht in den Riss hinauf."
-msgstr "Las cuatro piedras brillan. Su luz eleva a la Guardia hasta la Grieta."
+msgid "Vier Siegelsteine leuchten. Ihr Licht trägt die Wacht in den Riss hinauf."
+msgstr "Cuatro piedras brillan. Su luz eleva a la Guardia hasta la Grieta."
 
 #: data/story_data.gd
-msgid "Zwischen schwebenden Ruinen wartet Nihil, der Leere Kaiser."
-msgstr "Entre ruinas flotantes espera Nihil, el Emperador del Vacío."
+msgid "Dort wartet Nihil, der Leere Kaiser. Der fünfte Stein steckt in seinem Thron."
+msgstr "Allí espera Nihil, el Emperador del Vacío. La quinta piedra está en su trono."
 
 #: data/story_data.gd
 msgid "Die Leere formt neue Masken!"
@@ -2961,8 +2970,8 @@ msgid "Nihils Ehrengarde!"
 msgstr "¡La guardia de honor de Nihil!"
 
 #: data/story_data.gd
-msgid "Nihil ist zurückgeworfen. Doch der Riss schließt sich nicht."
-msgstr "Nihil ha sido rechazado. Pero la Grieta no se cierra."
+msgid "Siegelstein 5/5 leuchtet. Doch der Riss schließt sich nicht."
+msgstr "La piedra del sello 5/5 brilla. Pero la Grieta no se cierra."
 
 #: data/story_data.gd
 msgid "Die Echos"
@@ -3225,8 +3234,8 @@ msgid "Korrag krempelt die Ärmel hoch!"
 msgstr "¡Korrag se arremanga!"
 
 #: data/story_data.gd
-msgid "Prüfung der Kraft bestanden. Lihins Herz ist frei (2/4)."
-msgstr "Prueba de la Fuerza superada. El corazón de Lihin es libre (2/4)."
+msgid "Prüfung der Kraft bestanden. Lihins Herz ist frei (2/5)."
+msgstr "Prueba de la Fuerza superada. El corazón de Lihin es libre (2/5)."
 
 #: data/story_data.gd
 msgid "Der dritte Stein hält Lihins Licht. Darum wurde es in Aurem jedes Jahr dunkler."
@@ -3265,12 +3274,12 @@ msgid "Sarukh sammelt die Sonne in den Händen!"
 msgstr "¡Sarukh reúne el sol en sus manos!"
 
 #: data/story_data.gd
-msgid "Prüfung der Energie bestanden. Lihins Licht ist frei (3/4)."
-msgstr "Prueba de la Energía superada. La luz de Lihin es libre (3/4)."
+msgid "Prüfung der Energie bestanden. Lihins Licht ist frei (3/5)."
+msgstr "Prueba de la Energía superada. La luz de Lihin es libre (3/5)."
 
 #: data/story_data.gd
-msgid "Der letzte Stein hält Lihins Schatten: alles, woran sie sich erinnert."
-msgstr "La última piedra guarda la sombra de Lihin: todo lo que ella recuerda."
+msgid "Der vierte Stein hält Lihins Gedächtnis: alles, woran sie sich erinnert."
+msgstr "La cuarta piedra guarda la memoria de Lihin: todo lo que ella recuerda."
 
 #: data/story_data.gd
 msgid "Ren kennt tausend Verstecke. Die Wahrheit liegt im letzten."
@@ -3297,16 +3306,16 @@ msgid "Ein Schatten zeigt vier Schüler, die ein Siegel bauen."
 msgstr "Una sombra muestra a cuatro alumnos construyendo un sello."
 
 #: data/story_data.gd
-msgid "Prüfung der Technik bestanden. Lihins Schatten ist frei (4/4)."
-msgstr "Prueba de la Técnica superada. La sombra de Lihin es libre (4/4)."
+msgid "Prüfung der Technik bestanden. Lihins Gedächtnis ist frei (4/5)."
+msgstr "Prueba de la Técnica superada. La memoria de Lihin es libre (4/5)."
 
 #: data/story_data.gd
-msgid "Wille, Herz, Licht und Schatten sind frei. Nichts hält Lihin mehr im Siegel."
-msgstr "Voluntad, corazón, luz y sombra son libres. Nada retiene ya a Lihin en el sello."
+msgid "Wille, Herz, Licht und Gedächtnis sind frei. Im fünften Stein liegt ihr Schatten."
+msgstr "Voluntad, corazón, luz y memoria son libres. En la quinta piedra está su sombra."
 
 #: data/story_data.gd
-msgid "Jetzt muss die Wacht sie von der Leere trennen, die tausend Jahre an ihr genagt hat."
-msgstr "Ahora hay que separarla del Vacío que la ha roído durante mil años."
+msgid "Er war Lihins eigener Pfad. Nur er kann sie noch von der Leere trennen."
+msgstr "Era la Senda de la propia Lihin. Solo la sombra puede separarla ya del Vacío."
 
 #: data/story_data.gd
 msgid "Die Leere klammert sich an ihre Maske!"
@@ -3333,20 +3342,20 @@ msgid "Die Maske des Kaisers dreht sich zur Wacht!"
 msgstr "¡La máscara del Emperador se vuelve hacia la Guardia!"
 
 #: data/story_data.gd
-msgid "Die Maske fällt. Lihin ist frei, die Leere gesichtslos."
-msgstr "La máscara cae. Lihin es libre y el Vacío no tiene rostro."
+msgid "Lihins Schatten ist frei (5/5). Die Maske der Leere fällt."
+msgstr "La sombra de Lihin es libre (5/5). Cae la máscara del Vacío."
 
 #: data/story_data.gd
 msgid "Ohne Maske kennt die Leere keine Grenze mehr. Der Himmel über Aurem wird schwarz."
 msgstr "Sin máscara, el Vacío no conoce límites. El cielo de Aurem se vuelve negro."
 
 #: data/story_data.gd
-msgid "Lihin: „Ein Siegel aus Opfern bricht. Eines aus den Vier Pfaden kann halten.“"
-msgstr "Lihin: “Un sello de sacrificios se rompe. Uno de las Cuatro Sendas aguantará.”"
+msgid "Lihin: „Ein Siegel aus Opfern bricht. Eines aus den Fünf Pfaden kann halten.“"
+msgstr "Lihin: “Un sello de sacrificios se rompe. Uno de las Cinco Sendas aguantará.”"
 
 #: data/story_data.gd
-msgid "Vier Wachfeuer sollen es tragen. Das erste muss in Ascheheim brennen."
-msgstr "Cuatro hogueras lo sostendrán. La primera debe arder en Cenizal."
+msgid "Fünf Wachfeuer sollen es tragen. Das erste muss in Ascheheim brennen."
+msgstr "Cinco hogueras lo sostendrán. La primera debe arder en Cenizal."
 
 #: data/story_data.gd
 msgid "Die Leere baut Ascheheim falsch nach!"
@@ -3405,8 +3414,8 @@ msgid "Die schwarze Flut richtet sich auf!"
 msgstr "¡La marea negra se alza!"
 
 #: data/story_data.gd
-msgid "Wachfeuer 2/4 entzündet. Korrag hält die Stellung."
-msgstr "Hoguera 2/4 encendida. Korrag mantiene la posición."
+msgid "Wachfeuer 2/5 entzündet. Korrag hält die Stellung."
+msgstr "Hoguera 2/5 encendida. Korrag mantiene la posición."
 
 #: data/story_data.gd
 msgid "Über der Sonnenfeste steht eine schwarze Sonne. Sie wirft Schatten aus Licht."
@@ -3445,16 +3454,16 @@ msgid "Die schwarze Sonne sieht herab!"
 msgstr "¡El sol negro mira hacia abajo!"
 
 #: data/story_data.gd
-msgid "Wachfeuer 3/4 entzündet. Die echte Sonne kehrt zurück."
-msgstr "Hoguera 3/4 encendida. Regresa el sol verdadero."
+msgid "Wachfeuer 3/5 entzündet. Die echte Sonne kehrt zurück."
+msgstr "Hoguera 3/5 encendida. Regresa el sol verdadero."
 
 #: data/story_data.gd
 msgid "Im Waldtempel vergisst die Welt sich selbst. Bäume wissen nicht mehr, wie man steht."
 msgstr "En el Templo del Bosque el mundo se olvida de sí. Los árboles no saben estar en pie."
 
 #: data/story_data.gd
-msgid "Das letzte Wachfeuer braucht eine Erinnerung als Zunder."
-msgstr "La última hoguera necesita un recuerdo como yesca."
+msgid "Das vierte Wachfeuer braucht eine Erinnerung als Zunder."
+msgstr "La cuarta hoguera necesita un recuerdo como yesca."
 
 #: data/story_data.gd
 msgid "Ren gibt seine liebste: den Tag, an dem die junge Wacht zum Orden kam."
@@ -3485,12 +3494,12 @@ msgid "Etwas tritt aus allen Schatten zugleich!"
 msgstr "¡Algo sale de todas las sombras a la vez!"
 
 #: data/story_data.gd
-msgid "Wachfeuer 4/4 entzündet. Das neue Siegel ist bereit."
-msgstr "Hoguera 4/4 encendida. El nuevo sello está listo."
+msgid "Wachfeuer 4/5 entzündet. Das letzte gehört an den Riss."
+msgstr "Hoguera 4/5 encendida. La última debe arder en la Grieta."
 
 #: data/story_data.gd
-msgid "Vier Wachfeuer brennen. Das neue Siegel ist fertig, nur der Riss steht noch offen."
-msgstr "Arden cuatro hogueras. El nuevo sello está listo, solo falta cerrar la Grieta."
+msgid "Vier Wachfeuer brennen. Das fünfte, das des Schattens, gehört oben an den Riss."
+msgstr "Arden cuatro hogueras. La quinta, la de la sombra, debe arder en la Grieta."
 
 #: data/story_data.gd
 msgid "Dort wartet die Leere selbst: ohne Maske, ohne Namen, ohne Ende."
@@ -3517,8 +3526,8 @@ msgid "Die Leere selbst stellt sich der Wacht!"
 msgstr "¡El propio Vacío se enfrenta a la Guardia!"
 
 #: data/story_data.gd
-msgid "Das neue Siegel schließt sich. Über Aurem stehen wieder Sterne."
-msgstr "El nuevo sello se cierra. Vuelve a haber estrellas sobre Aurem."
+msgid "Wachfeuer 5/5 entzündet. Über Aurem stehen wieder Sterne."
+msgstr "Hoguera 5/5 encendida. Vuelve a haber estrellas sobre Aurem."
 
 #: data/story_data.gd
 msgid "Die Ewige Wacht"
@@ -3697,8 +3706,8 @@ msgid "Rens Wachfeuer brennt weiter."
 msgstr "La hoguera de Ren sigue ardiendo."
 
 #: data/story_data.gd
-msgid "Alle vier Feuer brennen. Die Wacht steigt zum Siegel hinauf und sieht nach."
-msgstr "Arden los cuatro fuegos. La Guardia sube hasta el sello para comprobarlo."
+msgid "Alle fünf Feuer brennen. Die Wacht steigt zum Siegel hinauf und sieht nach."
+msgstr "Arden los cinco fuegos. La Guardia sube hasta el sello para comprobarlo."
 
 #: data/story_data.gd
 msgid "Dahinter drückt die Leere. Sie hat sich an die Gestalt des Kaisers erinnert."
@@ -3713,8 +3722,8 @@ msgid "Am Riss formt die Leere einen Thron aus Trümmern."
 msgstr "En la Grieta, el Vacío forma un trono de escombros."
 
 #: data/story_data.gd
-msgid "Von hier oben sieht man ganz Aurem, und vier kleine Lichter darin."
-msgstr "Desde aquí arriba se ve todo Aurem, con cuatro pequeñas luces."
+msgid "Unten in Aurem leuchten vier kleine Feuer. Das fünfte brennt hier oben am Siegel."
+msgstr "Abajo, en Aurem, brillan cuatro pequeños fuegos. El quinto arde aquí, en el sello."
 
 #: data/story_data.gd
 msgid "Die Leere sieht sie auch."
@@ -3733,8 +3742,8 @@ msgid "Das Siegel knirscht, aber es hält."
 msgstr "El sello cruje, pero aguanta."
 
 #: data/story_data.gd
-msgid "Unten brennen vier Feuer."
-msgstr "Abajo arden cuatro fuegos."
+msgid "Unten brennen vier Feuer, hier oben das fünfte."
+msgstr "Abajo arden cuatro fuegos; aquí arriba, el quinto."
 
 #: data/story_data.gd
 msgid "Die Leere setzt sich eine Krone auf!"
@@ -3801,8 +3810,8 @@ msgid "Kinderreim aus Ascheheim"
 msgstr "Canción infantil de Cenizal"
 
 #: data/story_data.gd
-msgid "„Vier Steine hält der Himmel fest, damit er uns in Ruhe lässt.“"
-msgstr "“Cuatro piedras guarda el cielo, para librarnos del desvelo.”"
+msgid "„Fünf Steine hält der Himmel fest, damit er uns in Ruhe lässt.“"
+msgstr "“Cinco piedras guarda el cielo, para librarnos del desvelo.”"
 
 #: data/story_data.gd
 msgid "Korrags Logbuch"
@@ -3885,8 +3894,8 @@ msgid "„Sie lässt sich nicht töten. Aber sie lässt sich tragen. Dann trage 
 msgstr "“No se la puede matar. Pero se la puede llevar dentro. Pues la llevaré yo.”"
 
 #: data/story_data.gd
-msgid "Vier Schüler bauen vier Steine. Keiner von ihnen weint, bis sie fertig sind."
-msgstr "Cuatro alumnos construyen cuatro piedras. Ninguno llora hasta terminar."
+msgid "Vier Schüler bauen vier Steine, Lihin den fünften. Keiner weint, bis sie fertig sind."
+msgstr "Cuatro alumnos construyen cuatro piedras; Lihin, la quinta. Nadie llora hasta terminar."
 
 #: data/story_data.gd
 msgid "„Flickt das Siegel nicht. Wenn es bricht, lasst mich gehen.“ Niemand hat es aufgeschrieben."
@@ -3903,6 +3912,9 @@ msgstr "Un nombre susurrado al revés, una y otra vez, hasta sonar a emperador."
 #: data/story_data.gd
 msgid "Lihin"
 msgstr "Lihin"
+
+msgid "Lihin  ·  Schatten"
+msgstr "Lihin  ·  Sombra"
 
 #: data/story_data.gd
 msgid "„Ich hatte vergessen, wie Wind sich anfühlt. Er ist lauter, als ich dachte.“"
@@ -4285,8 +4297,8 @@ msgid "DEMO GESCHAFFT!"
 msgstr "¡DEMO SUPERADA!"
 
 #: scripts/main.gd
-msgid "Die Vollversion: 25 Bosse, vier Verwandlungen und Koop. Dein Fortschritt kommt mit."
-msgstr "La versión completa: 25 jefes, cuatro transformaciones y coop. Tu progreso se conserva."
+msgid "Die Vollversion: 25 Bosse, fünf Verwandlungen und Koop. Dein Fortschritt kommt mit."
+msgstr "La versión completa: 25 jefes, cinco transformaciones y coop. Tu progreso se conserva."
 
 #: scripts/main.gd
 msgid "Ab Stage %d"
@@ -4576,8 +4588,8 @@ msgstr "Nivel %d  ·  Etapa %d  ·  Récord: Etapa %d  ·  Partida %d"
 msgid "AUREM"
 msgstr "AUREM"
 
-msgid "WATCH OF THE FOUR PATHS"
-msgstr "WATCH OF THE FOUR PATHS"
+msgid "WATCH OF THE FIVE PATHS"
+msgstr "WATCH OF THE FIVE PATHS"
 
 #: scripts/ui/menu_layer.gd
 msgid "DEMO"
@@ -5772,8 +5784,8 @@ msgid "Bringe eine Meisterung auf 100"
 msgstr "Sube una maestría a 100"
 
 #: data/achievement_data.gd
-msgid "Wächter der vier Pfade"
-msgstr "Guardián de los cuatro caminos"
+msgid "Wächter der fünf Pfade"
+msgstr "Guardián de las cinco Sendas"
 
 #: data/achievement_data.gd
 msgid "Bringe fünf Meisterungen auf 100"
@@ -6156,8 +6168,8 @@ msgid "Aus Lihins Wachfeuer gestiegen"
 msgstr "Surgido de la hoguera de Lihin"
 
 #: data/ending_data.gd
-msgid "Lihin, Korrag, Sarukh und Ren hüten sie."
-msgstr "Lihin, Korrag, Sarukh y Ren los cuidan."
+msgid "Lihin, Korrag, Sarukh und Ren hüten vier davon. Das fünfte hütet die Wacht."
+msgstr "Lihin, Korrag, Sarukh y Ren cuidan cuatro. Del quinto se encarga la Guardia."
 
 #: data/ending_data.gd
 msgid "Im Riss blieb nur einer zurück. Niemand spricht seinen Namen."
@@ -6227,6 +6239,9 @@ msgstr "Eso se ha visto hasta en el mar."
 msgid "Wer allein ist, muss eben mehrere sein."
 msgstr "Quien está solo tiene que ser varios."
 
+msgid "Den Pfad des Schattens lehrt hier sonst niemand mehr."
+msgstr "Aquí ya nadie más enseña la Senda de la Sombra."
+
 #: data/prologue_data.gd
 msgid "Rens Schüler wollen es wissen. Von zwei Seiten."
 msgstr "Los alumnos de Ren quieren probar. Por dos lados."
@@ -6244,8 +6259,8 @@ msgid "Jetzt alle Puppen auf einmal."
 msgstr "Ahora todos los muñecos a la vez."
 
 #: data/prologue_data.gd
-msgid "Alle vier Pfade. Das hat seit sehr langer Zeit niemand mehr getragen."
-msgstr "Las cuatro Sendas. Hacía mucho tiempo que nadie cargaba con ellas."
+msgid "Alle fünf Pfade. Das hat seit sehr langer Zeit niemand mehr getragen."
+msgstr "Las cinco Sendas. Hacía mucho tiempo que nadie cargaba con ellas."
 
 #: data/prologue_data.gd
 msgid "Genug Stroh. Ein Wächter muss auch gegen einen Wächter bestehen."
@@ -6352,8 +6367,8 @@ msgid "Vael, der Lehrer der Wacht, trägt eine Maske und hält den ersten Siegel
 msgstr "Vael, maestro de la Guardia, lleva máscara y guarda la primera piedra."
 
 #: data/story_data.gd
-msgid "Siegelstein 1/4 zurückerobert. Vael nickt und verschwindet."
-msgstr "Piedra del sello 1/4 recuperada. Vael asiente y desaparece."
+msgid "Siegelstein 1/5 zurückerobert. Vael nickt und verschwindet."
+msgstr "Piedra del sello 1/5 recuperada. Vael asiente y desaparece."
 
 #: data/story_data.gd
 msgid "Vier Meister gingen in den Riss, um ihre Schüler zu retten. So sagt es Vael."
@@ -6364,8 +6379,8 @@ msgid "Unter Nihils Maske liegt Lihin. Seit tausend Jahren trägt sie die Leere 
 msgstr "Bajo la máscara de Nihil está Lihin. Lleva mil años con el Vacío dentro."
 
 #: data/story_data.gd
-msgid "Nur wer alle vier Pfade beherrscht, kann sie ablösen. Vael wusste das."
-msgstr "Solo quien domine las cuatro Sendas puede relevarla. Vael lo sabía."
+msgid "Nur wer alle fünf Pfade beherrscht, kann sie ablösen. Vael wusste das."
+msgstr "Solo quien domine las cinco Sendas puede relevarla. Vael lo sabía."
 
 #: data/story_data.gd
 msgid "Die Namen auf der Tafel stehen dort in seiner Handschrift."
@@ -6376,8 +6391,8 @@ msgid "Vael zieht blank. Die letzte Lektion!"
 msgstr "Vael desenvaina. ¡La última lección!"
 
 #: data/story_data.gd
-msgid "Vael flieht in den Riss. Lihins Wille ist frei (1/4)."
-msgstr "Vael huye a la Grieta. La voluntad de Lihin es libre (1/4)."
+msgid "Vael flieht in den Riss. Lihins Wille ist frei (1/5)."
+msgstr "Vael huye a la Grieta. La voluntad de Lihin es libre (1/5)."
 
 #: data/story_data.gd
 msgid "Drei Meister halten den Rücken frei. Den Rest muss die Wacht selbst tun."
@@ -6388,8 +6403,8 @@ msgid "Sie hat Vaels Haltung. Er hat sie ihr beigebracht."
 msgstr "Tiene la postura de Vael. Él se la enseñó."
 
 #: data/story_data.gd
-msgid "Wachfeuer 1/4 entzündet. Lihin hält es am Brennen."
-msgstr "Hoguera 1/4 encendida. Lihin la mantiene viva."
+msgid "Wachfeuer 1/5 entzündet. Lihin hält es am Brennen."
+msgstr "Hoguera 1/5 encendida. Lihin la mantiene viva."
 
 #: data/story_data.gd
 msgid "Ascheheim hütet Lihins Feuer, sie geht voran. Niemand geht allein in den Riss."
@@ -6428,8 +6443,8 @@ msgid "„Die Wacht lernt schnell. Schneller als alle vor ihr. Diesmal könnte e
 msgstr "“La Guardia aprende rápido. Más que todos los anteriores. Esta vez podría bastar.”"
 
 #: data/story_data.gd
-msgid "„Vier Pfade in einem Körper. Bisher hat das nur eine getragen.“"
-msgstr "“Cuatro Sendas en un cuerpo. Hasta hoy solo una cargó con ello.”"
+msgid "„Fünf Pfade in einem Körper. Bisher hat das nur eine getragen.“"
+msgstr "“Cinco Sendas en un cuerpo. Hasta hoy solo una cargó con ello.”"
 
 #: data/story_data.gd
 msgid "Vaels Übungsbuch, letzte Seite"

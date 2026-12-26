@@ -325,15 +325,15 @@ func _art_rift(vp: Vector2) -> void:
 			_canvas.draw_colored_polygon(pts, [Color(0.5, 0.25, 0.85, 0.25), Color(0.7, 0.5, 1.0, 0.5), Color(0.03, 0.0, 0.08)][i] * Color(1, 1, 1, minf(1.0, open_w * 4.0)))
 	_hills(vp, 0.72, 90.0, Color(0.08, 0.07, 0.17), 0.6)
 	_hills(vp, 0.8, 70.0, Color(0.04, 0.035, 0.1), 2.8)
-	for i in 4:
-		var x := vp.x * (0.42 + 0.055 * i)
+	for i in 5:
+		var x := vp.x * (0.42 + 0.05 * i)
 		_figure(Vector2(x, _hill_y(vp, 0.8, 70.0, 2.8, x) + 3.0), 0.75, Color(0.015, 0.01, 0.04), SkillData.PATHS[SkillData.PATHS.keys()[i]].color.darkened(0.25), i == 0)
 
 
 func _art_souls(vp: Vector2) -> void:
 	_hills(vp, 0.76, 60.0, Color(0.05, 0.045, 0.12), 1.4)
-	for i in 4:
-		var x := vp.x * (0.23 + 0.18 * i)
+	for i in 5:
+		var x := vp.x * (0.18 + 0.16 * i)
 		var y := _hill_y(vp, 0.76, 60.0, 1.4, x) + 8.0
 		var col: Color = SkillData.PATHS[SkillData.PATHS.keys()[i]].color
 		_canvas.draw_circle(Vector2(x, y - 50.0), 74.0, Color(col, 0.07))
@@ -346,7 +346,7 @@ func _art_souls(vp: Vector2) -> void:
 		var age := _t * 0.55 - i * 0.13
 		if age <= 0.0:
 			continue
-		var x0 := vp.x * (0.23 + 0.18 * (i % 4))
+		var x0 := vp.x * (0.18 + 0.16 * (i % 5))
 		var p := Vector2(x0 + sin(age * 1.5 + s.z) * (12.0 + age * 14.0), vp.y * 0.66 - age * 70.0)
 		var a := clampf(age * 2.0, 0.0, 1.0) * clampf(p.y / 90.0, 0.0, 1.0)
 		_canvas.draw_circle(p, 11.0, Color(1.0, 0.92, 0.7, 0.16 * a))
@@ -382,6 +382,12 @@ func _art_fires(vp: Vector2) -> void:
 					_canvas.draw_colored_polygon(PackedVector2Array([Vector2(tx - 19, y + 10), Vector2(tx + 19, y + 10), Vector2(tx, y - th)]), ink)
 		_fire(Vector2(x, y), 1.0)
 		_figure(Vector2(x + 48.0, y + 2.0), 0.95, ink, Color(0.86, 0.88, 1.0) if i == 0 else SkillData.PATHS[["sword", "power", "energy", "technique"][i]].color.darkened(0.15))   # Lihin, Korrag, Sarukh, Ren
+	# The fifth one, high up at the seal
+	var rock := Vector2(vp.x * 0.5, vp.y * 0.3)
+	_canvas.draw_arc(rock + Vector2(0, -40), 96.0, 0.0, TAU, 48, Color(SkillData.PATHS.shadow.color, 0.35), 3.0)
+	_canvas.draw_colored_polygon(PackedVector2Array([rock + Vector2(-92, 0), rock + Vector2(92, 0), rock + Vector2(34, 34), rock + Vector2(-6, 58), rock + Vector2(-48, 28)]), Color(0.02, 0.015, 0.05))
+	_fire(rock, 0.8)
+	_figure(rock + Vector2(46, 2), 0.8, Color(0.02, 0.015, 0.05), Color(0.85, 0.25, 0.3), true)
 
 
 func _art_lihin(vp: Vector2) -> void:
@@ -415,15 +421,16 @@ func _art_lihin(vp: Vector2) -> void:
 
 
 func _art_watch(vp: Vector2) -> void:
-	# The seal: a quiet ring of light with the four path colors.
+	# The seal: a quiet ring of light with the five path colors, and the
+	# fifth fire below it.
 	var c := Vector2(vp.x * 0.5, vp.y * 0.36)
 	var r := vp.y * 0.24
 	_canvas.draw_circle(c, r, Color(0.02, 0.0, 0.06, 0.75))
-	for i in 4:
+	for i in 5:
 		var col: Color = SkillData.PATHS[SkillData.PATHS.keys()[i]].color
-		var a0 := _clock * 0.12 + i * TAU / 4.0
-		_canvas.draw_arc(c, r, a0, a0 + TAU / 4.0 - 0.08, 28, Color(col, 0.25), 14.0)
-		_canvas.draw_arc(c, r, a0, a0 + TAU / 4.0 - 0.08, 28, col.lightened(0.3), 3.5)
+		var a0 := _clock * 0.12 + i * TAU / 5.0
+		_canvas.draw_arc(c, r, a0, a0 + TAU / 5.0 - 0.08, 28, Color(col, 0.25), 14.0)
+		_canvas.draw_arc(c, r, a0, a0 + TAU / 5.0 - 0.08, 28, col.lightened(0.3), 3.5)
 	_hills(vp, 0.78, 60.0, Color(0.035, 0.03, 0.09), 4.6)
 	var at := Vector2(c.x, _hill_y(vp, 0.78, 60.0, 4.6, c.x) + 4.0)
 	_canvas.draw_circle(at + Vector2(0, -50), 95.0, Color(0.7, 0.75, 1.0, 0.07))

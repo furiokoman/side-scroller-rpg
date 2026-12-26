@@ -588,17 +588,17 @@ func _on_draw() -> void:
 
 func _draw_title(vp: Vector2) -> void:
 	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.03, 0.02, 0.08, 0.72))
-	# Four path colors as light beams behind the title
+	# Five path colors as light beams behind the title
 	var i := 0
 	for p: String in SkillData.PATHS:
 		var c: Color = SkillData.PATHS[p].color
-		var x := vp.x * (0.2 + 0.2 * i) + sin(_t * 1.5 + i) * 30.0
+		var x := vp.x * (0.1 + 0.2 * i) + sin(_t * 1.5 + i) * 30.0
 		_canvas.draw_rect(Rect2(x - 40, 0, 80, vp.y), Color(c, 0.08 + 0.04 * sin(_t * 3.0 + i)))
 		i += 1
 	var cy := vp.y * 0.32
 	var bob := sin(_t * 2.0) * 4.0
 	_text(Vector2(vp.x * 0.5, cy - 24 + bob), "AUREM", 100, Color(1.0, 0.85, 0.35), 12)
-	_text(Vector2(vp.x * 0.5, cy + 18 + bob), "WATCH OF THE FOUR PATHS", 32, Color(1.0, 0.85, 0.35), 8)
+	_text(Vector2(vp.x * 0.5, cy + 18 + bob), "WATCH OF THE FIVE PATHS", 32, Color(1.0, 0.85, 0.35), 8)
 	_text(Vector2(vp.x * 0.5, cy + 52), "Der Riss der Leere", 22, Color(0.9, 0.9, 1.0), 5)
 
 	if Demo.on():
@@ -702,17 +702,17 @@ func _draw_pause(vp: Vector2) -> void:
 	var where := Lang.t("Prolog") if StageData.prologue else Lang.t("Tagesstage") if daily else Lang.t("Stage %d") % GameState.stage
 	_text(Vector2(cx, top + 88), _difficulty_prefix() + where + Lang.t("  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d") % [GameState.level, GameState.runs, GameState.best_stage], 20, Color.WHITE, 4)
 
-	# How far the four paths are trained
+	# How far the five paths are trained
 	var x := cx - 295.0
 	var y := top + 106.0
 	var i := 0
 	for p: String in SkillData.PATHS:
 		var info: Dictionary = SkillData.PATHS[p]
-		var bx := x + i * 150.0
-		_canvas.draw_rect(Rect2(bx, y, 140, 56), Color(info.color, 0.2))
-		_canvas.draw_rect(Rect2(bx, y, 140, 6), info.color)
-		_text(Vector2(bx + 70, y + 28), info.short, 18, Color.WHITE, 3)
-		_text(Vector2(bx + 70, y + 50), Lang.t("Lv %d") % GameState.path_level(p), 16, info.color.lightened(0.3), 3)
+		var bx := x + i * 120.0
+		_canvas.draw_rect(Rect2(bx, y, 110, 56), Color(info.color, 0.2))
+		_canvas.draw_rect(Rect2(bx, y, 110, 6), info.color)
+		_text(Vector2(bx + 55, y + 28), info.short, 18, Color.WHITE, 3)
+		_text(Vector2(bx + 55, y + 50), Lang.t("Lv %d") % GameState.path_level(p), 16, info.color.lightened(0.3), 3)
 		i += 1
 
 	var names: Array[String] = []

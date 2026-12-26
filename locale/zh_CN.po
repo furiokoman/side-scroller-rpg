@@ -961,8 +961,8 @@ msgid "DAS SIEGEL SCHLIESST SICH"
 msgstr "封印正在合拢"
 
 #: data/boss_data.gd
-msgid "Durchhalten! Die vier Feuer drücken die Leere zurück!"
-msgstr "坚持住！四堆篝火正在逼退虚空！"
+msgid "Durchhalten! Die fünf Feuer drücken die Leere zurück!"
+msgstr "坚持住！五堆篝火正在逼退虚空！"
 
 #: data/boss_data.gd
 msgid "Das Glutecho"
@@ -1149,8 +1149,8 @@ msgid "Niemand muss mehr im Stein wachen."
 msgstr "再也没有人需要在石中守望。"
 
 #: data/ending_data.gd
-msgid "In Aurem brennen vier Feuer: im Dorf, am Hafen, in der Wüste und im Wald."
-msgstr "奥瑞姆燃着四堆火：在村庄，在港口，在沙漠，在森林。"
+msgid "Fünf Feuer brennen: im Dorf, am Hafen, in der Wüste, im Wald und oben am Siegel."
+msgstr "五堆火在燃烧：在村庄，在港口，在沙漠，在森林，还有高处的封印旁。"
 
 #: data/ending_data.gd
 msgid "„Morgen beginnt der Unterricht“, sagt sie. „Diesmal mit der ganzen Wahrheit.“"
@@ -1167,6 +1167,9 @@ msgstr "但如今，封印之前站着守护它的人。"
 #: data/ending_data.gd
 msgid "Die Wacht."
 msgstr "守望军。"
+
+msgid "Die Wacht"
+msgstr "守望军"
 
 #: data/ending_data.gd
 msgid "Vael  ·  Schwert"
@@ -2520,9 +2523,15 @@ msgstr "能量"
 msgid "Pfad der Technik"
 msgstr "技之道"
 
+msgid "Pfad des Schattens"
+msgstr "影之道"
+
 #: data/skill_data.gd
 msgid "Technik"
 msgstr "技艺"
+
+msgid "Schatten"
+msgstr "暗影"
 
 #: data/skill_data.gd
 msgid "Pfad der Kraft"
@@ -2849,8 +2858,8 @@ msgid "Korrags Leibgarde!"
 msgstr "科拉格的亲卫队！"
 
 #: data/story_data.gd
-msgid "Siegelstein 2/4 zurückerobert. Der Nebel lichtet sich."
-msgstr "夺回封印石 2/4。迷雾散去。"
+msgid "Siegelstein 2/5 zurückerobert. Der Nebel lichtet sich."
+msgstr "夺回封印石 2/5。迷雾散去。"
 
 #: data/story_data.gd
 msgid "Die Wüstenfestung glüht, doch der Himmel über ihr ist dunkel."
@@ -2889,8 +2898,8 @@ msgid "Sarukhs Wüstengarde!"
 msgstr "萨鲁克的沙漠卫队！"
 
 #: data/story_data.gd
-msgid "Siegelstein 3/4 zurückerobert. Die Sonne geht wieder auf."
-msgstr "夺回封印石 3/4。太阳重新升起。"
+msgid "Siegelstein 3/5 zurückerobert. Die Sonne geht wieder auf."
+msgstr "夺回封印石 3/5。太阳重新升起。"
 
 #: data/story_data.gd
 msgid "Im alten Tempel des Ordens bewegen sich die Schatten von selbst."
@@ -2901,8 +2910,8 @@ msgid "Ren, Meister der Technik, hat seinen Schatten an die Leere verkauft."
 msgstr "莲，技之大师，把自己的影子卖给了虚空。"
 
 #: data/story_data.gd
-msgid "Er hütet den vierten und letzten Siegelstein."
-msgstr "他守着第四块，也是最后一块封印石。"
+msgid "Er hütet den vierten Siegelstein. Über den fünften spricht im Orden niemand."
+msgstr "他守着第四块封印石。至于第五块，教团里无人提起。"
 
 #: data/story_data.gd
 msgid "Klingen aus dem Unterholz!"
@@ -2929,16 +2938,16 @@ msgid "Rens Schattenzirkel!"
 msgstr "莲的暗影小队！"
 
 #: data/story_data.gd
-msgid "Siegelstein 4/4 zurückerobert. Der Weg in den Riss ist frei."
-msgstr "夺回封印石 4/4。通往裂隙的路已打开。"
+msgid "Siegelstein 4/5 zurückerobert. Der Weg in den Riss ist frei."
+msgstr "夺回封印石 4/5。通往裂隙的路已打开。"
 
 #: data/story_data.gd
-msgid "Alle vier Siegelsteine leuchten. Ihr Licht trägt die Wacht in den Riss hinauf."
-msgstr "四块封印石齐放光芒，把守望军托上裂隙。"
+msgid "Vier Siegelsteine leuchten. Ihr Licht trägt die Wacht in den Riss hinauf."
+msgstr "四块封印石放出光芒，把守望军托上裂隙。"
 
 #: data/story_data.gd
-msgid "Zwischen schwebenden Ruinen wartet Nihil, der Leere Kaiser."
-msgstr "在漂浮的废墟之间，虚空皇帝尼希尔正在等待。"
+msgid "Dort wartet Nihil, der Leere Kaiser. Der fünfte Stein steckt in seinem Thron."
+msgstr "虚空皇帝尼希尔在那里等待。第五块石头就嵌在他的王座里。"
 
 #: data/story_data.gd
 msgid "Die Leere formt neue Masken!"
@@ -2961,8 +2970,8 @@ msgid "Nihils Ehrengarde!"
 msgstr "尼希尔的仪仗卫队！"
 
 #: data/story_data.gd
-msgid "Nihil ist zurückgeworfen. Doch der Riss schließt sich nicht."
-msgstr "尼希尔被击退了，但裂隙没有合拢。"
+msgid "Siegelstein 5/5 leuchtet. Doch der Riss schließt sich nicht."
+msgstr "封印石 5/5 亮起。但裂隙没有合拢。"
 
 #: data/story_data.gd
 msgid "Die Echos"
@@ -3225,8 +3234,8 @@ msgid "Korrag krempelt die Ärmel hoch!"
 msgstr "科拉格挽起了袖子！"
 
 #: data/story_data.gd
-msgid "Prüfung der Kraft bestanden. Lihins Herz ist frei (2/4)."
-msgstr "通过力之考验。莉欣的心自由了（2/4）。"
+msgid "Prüfung der Kraft bestanden. Lihins Herz ist frei (2/5)."
+msgstr "通过力之考验。莉欣的心自由了（2/5）。"
 
 #: data/story_data.gd
 msgid "Der dritte Stein hält Lihins Licht. Darum wurde es in Aurem jedes Jahr dunkler."
@@ -3265,12 +3274,12 @@ msgid "Sarukh sammelt die Sonne in den Händen!"
 msgstr "萨鲁克把太阳聚在手中！"
 
 #: data/story_data.gd
-msgid "Prüfung der Energie bestanden. Lihins Licht ist frei (3/4)."
-msgstr "通过能之考验。莉欣的光自由了（3/4）。"
+msgid "Prüfung der Energie bestanden. Lihins Licht ist frei (3/5)."
+msgstr "通过能之考验。莉欣的光自由了（3/5）。"
 
 #: data/story_data.gd
-msgid "Der letzte Stein hält Lihins Schatten: alles, woran sie sich erinnert."
-msgstr "最后一块石头封着莉欣的影子：她记得的一切。"
+msgid "Der vierte Stein hält Lihins Gedächtnis: alles, woran sie sich erinnert."
+msgstr "第四块石头封着莉欣的记忆：她记得的一切。"
 
 #: data/story_data.gd
 msgid "Ren kennt tausend Verstecke. Die Wahrheit liegt im letzten."
@@ -3297,16 +3306,16 @@ msgid "Ein Schatten zeigt vier Schüler, die ein Siegel bauen."
 msgstr "一个影子映出四个学生在建造封印。"
 
 #: data/story_data.gd
-msgid "Prüfung der Technik bestanden. Lihins Schatten ist frei (4/4)."
-msgstr "通过技之考验。莉欣的影子自由了（4/4）。"
+msgid "Prüfung der Technik bestanden. Lihins Gedächtnis ist frei (4/5)."
+msgstr "通过技之考验。莉欣的记忆自由了（4/5）。"
 
 #: data/story_data.gd
-msgid "Wille, Herz, Licht und Schatten sind frei. Nichts hält Lihin mehr im Siegel."
-msgstr "意志、心、光与影都已自由，封印再也留不住莉欣。"
+msgid "Wille, Herz, Licht und Gedächtnis sind frei. Im fünften Stein liegt ihr Schatten."
+msgstr "意志、心、光与记忆都已自由。第五块石头里，是她的影子。"
 
 #: data/story_data.gd
-msgid "Jetzt muss die Wacht sie von der Leere trennen, die tausend Jahre an ihr genagt hat."
-msgstr "现在，守望军必须把她与啃噬她千年的虚空分开。"
+msgid "Er war Lihins eigener Pfad. Nur er kann sie noch von der Leere trennen."
+msgstr "那是莉欣自己的道。如今只有影子能把她与虚空分开。"
 
 #: data/story_data.gd
 msgid "Die Leere klammert sich an ihre Maske!"
@@ -3333,20 +3342,20 @@ msgid "Die Maske des Kaisers dreht sich zur Wacht!"
 msgstr "皇帝的面具转向了守望军！"
 
 #: data/story_data.gd
-msgid "Die Maske fällt. Lihin ist frei, die Leere gesichtslos."
-msgstr "面具落下。莉欣自由了，虚空失去了面孔。"
+msgid "Lihins Schatten ist frei (5/5). Die Maske der Leere fällt."
+msgstr "莉欣的影子自由了（5/5）。虚空的面具落下。"
 
 #: data/story_data.gd
 msgid "Ohne Maske kennt die Leere keine Grenze mehr. Der Himmel über Aurem wird schwarz."
 msgstr "没有了面具，虚空再无边界。奥瑞姆的天空变成漆黑。"
 
 #: data/story_data.gd
-msgid "Lihin: „Ein Siegel aus Opfern bricht. Eines aus den Vier Pfaden kann halten.“"
-msgstr "莉欣：“以牺牲铸成的封印会碎。以四道铸成的，才能长存。”"
+msgid "Lihin: „Ein Siegel aus Opfern bricht. Eines aus den Fünf Pfaden kann halten.“"
+msgstr "莉欣：“以牺牲铸成的封印会碎。以五道铸成的，才能长存。”"
 
 #: data/story_data.gd
-msgid "Vier Wachfeuer sollen es tragen. Das erste muss in Ascheheim brennen."
-msgstr "四堆守望之火将支撑它。第一堆必须在灰烬村燃起。"
+msgid "Fünf Wachfeuer sollen es tragen. Das erste muss in Ascheheim brennen."
+msgstr "五堆守望之火将支撑它。第一堆必须在灰烬村燃起。"
 
 #: data/story_data.gd
 msgid "Die Leere baut Ascheheim falsch nach!"
@@ -3405,8 +3414,8 @@ msgid "Die schwarze Flut richtet sich auf!"
 msgstr "黑潮直立而起！"
 
 #: data/story_data.gd
-msgid "Wachfeuer 2/4 entzündet. Korrag hält die Stellung."
-msgstr "点燃守望之火 2/4。科拉格坚守阵地。"
+msgid "Wachfeuer 2/5 entzündet. Korrag hält die Stellung."
+msgstr "点燃守望之火 2/5。科拉格坚守阵地。"
 
 #: data/story_data.gd
 msgid "Über der Sonnenfeste steht eine schwarze Sonne. Sie wirft Schatten aus Licht."
@@ -3445,16 +3454,16 @@ msgid "Die schwarze Sonne sieht herab!"
 msgstr "黑日俯视着下方！"
 
 #: data/story_data.gd
-msgid "Wachfeuer 3/4 entzündet. Die echte Sonne kehrt zurück."
-msgstr "点燃守望之火 3/4。真正的太阳回来了。"
+msgid "Wachfeuer 3/5 entzündet. Die echte Sonne kehrt zurück."
+msgstr "点燃守望之火 3/5。真正的太阳回来了。"
 
 #: data/story_data.gd
 msgid "Im Waldtempel vergisst die Welt sich selbst. Bäume wissen nicht mehr, wie man steht."
 msgstr "森林神殿里，世界正在遗忘自己。树木忘了如何站立。"
 
 #: data/story_data.gd
-msgid "Das letzte Wachfeuer braucht eine Erinnerung als Zunder."
-msgstr "最后一堆守望之火需要一段记忆作火种。"
+msgid "Das vierte Wachfeuer braucht eine Erinnerung als Zunder."
+msgstr "第四堆守望之火需要一段记忆作火种。"
 
 #: data/story_data.gd
 msgid "Ren gibt seine liebste: den Tag, an dem die junge Wacht zum Orden kam."
@@ -3485,12 +3494,12 @@ msgid "Etwas tritt aus allen Schatten zugleich!"
 msgstr "有什么从所有影子中同时走出！"
 
 #: data/story_data.gd
-msgid "Wachfeuer 4/4 entzündet. Das neue Siegel ist bereit."
-msgstr "点燃守望之火 4/4。新的封印已准备就绪。"
+msgid "Wachfeuer 4/5 entzündet. Das letzte gehört an den Riss."
+msgstr "点燃守望之火 4/5。最后一堆属于裂隙。"
 
 #: data/story_data.gd
-msgid "Vier Wachfeuer brennen. Das neue Siegel ist fertig, nur der Riss steht noch offen."
-msgstr "四堆守望之火在燃烧。新封印已完成，只剩裂隙还开着。"
+msgid "Vier Wachfeuer brennen. Das fünfte, das des Schattens, gehört oben an den Riss."
+msgstr "四堆守望之火在燃烧。第五堆是影之火，属于高处的裂隙。"
 
 #: data/story_data.gd
 msgid "Dort wartet die Leere selbst: ohne Maske, ohne Namen, ohne Ende."
@@ -3517,8 +3526,8 @@ msgid "Die Leere selbst stellt sich der Wacht!"
 msgstr "虚空本身迎战守望军！"
 
 #: data/story_data.gd
-msgid "Das neue Siegel schließt sich. Über Aurem stehen wieder Sterne."
-msgstr "新的封印合拢了。奥瑞姆的夜空又有了星星。"
+msgid "Wachfeuer 5/5 entzündet. Über Aurem stehen wieder Sterne."
+msgstr "点燃守望之火 5/5。奥瑞姆的夜空又有了星星。"
 
 #: data/story_data.gd
 msgid "Die Ewige Wacht"
@@ -3697,8 +3706,8 @@ msgid "Rens Wachfeuer brennt weiter."
 msgstr "莲的守望之火继续燃烧。"
 
 #: data/story_data.gd
-msgid "Alle vier Feuer brennen. Die Wacht steigt zum Siegel hinauf und sieht nach."
-msgstr "四堆火都在燃烧。守望军登上封印查看。"
+msgid "Alle fünf Feuer brennen. Die Wacht steigt zum Siegel hinauf und sieht nach."
+msgstr "五堆火都在燃烧。守望军登上封印查看。"
 
 #: data/story_data.gd
 msgid "Dahinter drückt die Leere. Sie hat sich an die Gestalt des Kaisers erinnert."
@@ -3713,8 +3722,8 @@ msgid "Am Riss formt die Leere einen Thron aus Trümmern."
 msgstr "虚空在裂隙边用碎石堆出一座王座。"
 
 #: data/story_data.gd
-msgid "Von hier oben sieht man ganz Aurem, und vier kleine Lichter darin."
-msgstr "从这里能望见整个奥瑞姆，和其中四点小小的光。"
+msgid "Unten in Aurem leuchten vier kleine Feuer. Das fünfte brennt hier oben am Siegel."
+msgstr "下方的奥瑞姆亮着四点小小的火光。第五堆就在这里，在封印旁燃烧。"
 
 #: data/story_data.gd
 msgid "Die Leere sieht sie auch."
@@ -3733,8 +3742,8 @@ msgid "Das Siegel knirscht, aber es hält."
 msgstr "封印咯吱作响，但撑住了。"
 
 #: data/story_data.gd
-msgid "Unten brennen vier Feuer."
-msgstr "下方燃着四堆火。"
+msgid "Unten brennen vier Feuer, hier oben das fünfte."
+msgstr "下方燃着四堆火，第五堆在这高处。"
 
 #: data/story_data.gd
 msgid "Die Leere setzt sich eine Krone auf!"
@@ -3801,8 +3810,8 @@ msgid "Kinderreim aus Ascheheim"
 msgstr "灰烬村童谣"
 
 #: data/story_data.gd
-msgid "„Vier Steine hält der Himmel fest, damit er uns in Ruhe lässt.“"
-msgstr "“天上牢牢四块石，保佑我们无忧时。”"
+msgid "„Fünf Steine hält der Himmel fest, damit er uns in Ruhe lässt.“"
+msgstr "“天上牢牢五块石，保佑我们无忧时。”"
 
 #: data/story_data.gd
 msgid "Korrags Logbuch"
@@ -3885,8 +3894,8 @@ msgid "„Sie lässt sich nicht töten. Aber sie lässt sich tragen. Dann trage 
 msgstr "“它杀不死，但可以背负。那就由我来背负。”"
 
 #: data/story_data.gd
-msgid "Vier Schüler bauen vier Steine. Keiner von ihnen weint, bis sie fertig sind."
-msgstr "四个学生建造四块石头。完工之前，谁也没有哭。"
+msgid "Vier Schüler bauen vier Steine, Lihin den fünften. Keiner weint, bis sie fertig sind."
+msgstr "四个学生建造四块石头，第五块由莉欣亲手建造。完工之前，谁也没有哭。"
 
 #: data/story_data.gd
 msgid "„Flickt das Siegel nicht. Wenn es bricht, lasst mich gehen.“ Niemand hat es aufgeschrieben."
@@ -3903,6 +3912,9 @@ msgstr "一个名字，一遍遍被倒着低语，直到听起来像个皇帝。
 #: data/story_data.gd
 msgid "Lihin"
 msgstr "莉欣"
+
+msgid "Lihin  ·  Schatten"
+msgstr "莉欣  ·  暗影"
 
 #: data/story_data.gd
 msgid "„Ich hatte vergessen, wie Wind sich anfühlt. Er ist lauter, als ich dachte.“"
@@ -4285,8 +4297,8 @@ msgid "DEMO GESCHAFFT!"
 msgstr "试玩版通关！"
 
 #: scripts/main.gd
-msgid "Die Vollversion: 25 Bosse, vier Verwandlungen und Koop. Dein Fortschritt kommt mit."
-msgstr "完整版：25个首领、四种变身和联机。你的进度会保留。"
+msgid "Die Vollversion: 25 Bosse, fünf Verwandlungen und Koop. Dein Fortschritt kommt mit."
+msgstr "完整版：25个首领、五种变身和联机。你的进度会保留。"
 
 #: scripts/main.gd
 msgid "Ab Stage %d"
@@ -4576,8 +4588,8 @@ msgstr "等级%d  ·  第%d关  ·  最高：第%d关  ·  第%d局"
 msgid "AUREM"
 msgstr "AUREM"
 
-msgid "WATCH OF THE FOUR PATHS"
-msgstr "WATCH OF THE FOUR PATHS"
+msgid "WATCH OF THE FIVE PATHS"
+msgstr "WATCH OF THE FIVE PATHS"
 
 #: scripts/ui/menu_layer.gd
 msgid "DEMO"
@@ -5772,8 +5784,8 @@ msgid "Bringe eine Meisterung auf 100"
 msgstr "将一项熟练度提升到100"
 
 #: data/achievement_data.gd
-msgid "Wächter der vier Pfade"
-msgstr "四道守望者"
+msgid "Wächter der fünf Pfade"
+msgstr "五道守望者"
 
 #: data/achievement_data.gd
 msgid "Bringe fünf Meisterungen auf 100"
@@ -6156,8 +6168,8 @@ msgid "Aus Lihins Wachfeuer gestiegen"
 msgstr "从莉欣的守望之火中诞生"
 
 #: data/ending_data.gd
-msgid "Lihin, Korrag, Sarukh und Ren hüten sie."
-msgstr "莉欣、科拉格、萨鲁克和莲守护着它们。"
+msgid "Lihin, Korrag, Sarukh und Ren hüten vier davon. Das fünfte hütet die Wacht."
+msgstr "莉欣、科拉格、萨鲁克和莲守护其中四堆。第五堆由守望军守护。"
 
 #: data/ending_data.gd
 msgid "Im Riss blieb nur einer zurück. Niemand spricht seinen Namen."
@@ -6227,6 +6239,9 @@ msgstr "这道光，连海边都看得见。"
 msgid "Wer allein ist, muss eben mehrere sein."
 msgstr "孤身一人的话，那就变成好几个。"
 
+msgid "Den Pfad des Schattens lehrt hier sonst niemand mehr."
+msgstr "影之道，这里已经没有别人传授了。"
+
 #: data/prologue_data.gd
 msgid "Rens Schüler wollen es wissen. Von zwei Seiten."
 msgstr "莲的学生们想较量一下。从两边来。"
@@ -6244,8 +6259,8 @@ msgid "Jetzt alle Puppen auf einmal."
 msgstr "现在，所有稻草人一起来。"
 
 #: data/prologue_data.gd
-msgid "Alle vier Pfade. Das hat seit sehr langer Zeit niemand mehr getragen."
-msgstr "四道齐备。已经很久很久没有人承载过了。"
+msgid "Alle fünf Pfade. Das hat seit sehr langer Zeit niemand mehr getragen."
+msgstr "五道齐备。已经很久很久没有人承载过了。"
 
 #: data/prologue_data.gd
 msgid "Genug Stroh. Ein Wächter muss auch gegen einen Wächter bestehen."
@@ -6352,8 +6367,8 @@ msgid "Vael, der Lehrer der Wacht, trägt eine Maske und hält den ersten Siegel
 msgstr "维尔，守望军的老师，戴着面具，守着第一块封印石。"
 
 #: data/story_data.gd
-msgid "Siegelstein 1/4 zurückerobert. Vael nickt und verschwindet."
-msgstr "夺回封印石 1/4。维尔点了点头，消失了。"
+msgid "Siegelstein 1/5 zurückerobert. Vael nickt und verschwindet."
+msgstr "夺回封印石 1/5。维尔点了点头，消失了。"
 
 #: data/story_data.gd
 msgid "Vier Meister gingen in den Riss, um ihre Schüler zu retten. So sagt es Vael."
@@ -6364,8 +6379,8 @@ msgid "Unter Nihils Maske liegt Lihin. Seit tausend Jahren trägt sie die Leere 
 msgstr "尼希尔的面具之下是莉欣。千年来，她一直把虚空封在体内。"
 
 #: data/story_data.gd
-msgid "Nur wer alle vier Pfade beherrscht, kann sie ablösen. Vael wusste das."
-msgstr "只有精通四道的人才能接替她。维尔知道这一点。"
+msgid "Nur wer alle fünf Pfade beherrscht, kann sie ablösen. Vael wusste das."
+msgstr "只有精通五道的人才能接替她。维尔知道这一点。"
 
 #: data/story_data.gd
 msgid "Die Namen auf der Tafel stehen dort in seiner Handschrift."
@@ -6376,8 +6391,8 @@ msgid "Vael zieht blank. Die letzte Lektion!"
 msgstr "维尔拔剑出鞘。最后一课！"
 
 #: data/story_data.gd
-msgid "Vael flieht in den Riss. Lihins Wille ist frei (1/4)."
-msgstr "维尔逃入裂隙。莉欣的意志已获自由（1/4）。"
+msgid "Vael flieht in den Riss. Lihins Wille ist frei (1/5)."
+msgstr "维尔逃入裂隙。莉欣的意志已获自由（1/5）。"
 
 #: data/story_data.gd
 msgid "Drei Meister halten den Rücken frei. Den Rest muss die Wacht selbst tun."
@@ -6388,8 +6403,8 @@ msgid "Sie hat Vaels Haltung. Er hat sie ihr beigebracht."
 msgstr "它有维尔的架势。是他教给它的。"
 
 #: data/story_data.gd
-msgid "Wachfeuer 1/4 entzündet. Lihin hält es am Brennen."
-msgstr "点燃守望之火 1/4。莉欣守着它不灭。"
+msgid "Wachfeuer 1/5 entzündet. Lihin hält es am Brennen."
+msgstr "点燃守望之火 1/5。莉欣守着它不灭。"
 
 #: data/story_data.gd
 msgid "Ascheheim hütet Lihins Feuer, sie geht voran. Niemand geht allein in den Riss."
@@ -6428,8 +6443,8 @@ msgid "„Die Wacht lernt schnell. Schneller als alle vor ihr. Diesmal könnte e
 msgstr "“守望军学得很快，比之前所有人都快。这一次也许够了。”"
 
 #: data/story_data.gd
-msgid "„Vier Pfade in einem Körper. Bisher hat das nur eine getragen.“"
-msgstr "“四道集于一身。至今只有一位女子承载过。”"
+msgid "„Fünf Pfade in einem Körper. Bisher hat das nur eine getragen.“"
+msgstr "“五道集于一身。至今只有一位女子承载过。”"
 
 #: data/story_data.gd
 msgid "Vaels Übungsbuch, letzte Seite"

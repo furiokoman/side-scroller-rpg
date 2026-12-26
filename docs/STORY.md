@@ -1,4 +1,4 @@
-# Aurem: Watch of the Four Paths – Der Riss der Leere
+# Aurem: Watch of the Five Paths – Der Riss der Leere
 
 Die Geschichte des Spiels in vier Akten mit zwanzig Kapiteln und einem endlosen Epilog.
 Eine Stage ist ein Kapitel. Die fünf Regionen wiederholen sich alle fünf Stages, aber jeder
@@ -12,16 +12,19 @@ Das Reich **Aurem** liegt unter dem **Siegel des Himmels**. Hinter dem Siegel is
 Leere**: kein Wesen, sondern ein Hunger. Was sie berührt, verliert sein Gesicht und wird zur
 **Maske**. Das gilt für Menschen, Tiere und sogar Steine.
 
-Über Aurem wacht der **Orden der Vier Pfade**. Seine Krieger heißen **Seelenwächter** und
-folgen den Pfaden **Schwert, Energie, Technik und Kraft** (das sind die vier Skillbäume).
-Jeder Pfad hat einen Großmeister:
+Über Aurem wacht der **Orden der Fünf Pfade**. Seine Krieger heißen **Seelenwächter** und
+folgen den Pfaden **Schwert, Energie, Technik, Schatten und Kraft**. Zu jedem Pfad gehören ein
+Grundskill (Leerenschnitt, Sonnenlanze, Mahlstrom, Schattenwacht, Wille der Wacht) und eine Region.
+Vier Pfade haben einen Großmeister. Der fünfte, der Pfad des Schattens, war Lihins eigener. Er
+verschwand mit ihr, und im Orden spricht niemand mehr darüber:
 
 | Pfad | Großmeister | Region | Siegelstein hält … |
 |---|---|---|---|
 | Schwert | **Vael** | Ascheheim, das Nachtdorf | Lihins **Willen** |
 | Kraft | **Korrag**, Admiral des Ordens | Nebelhafen | Lihins **Herz** |
 | Energie | **Sarukh** | Sonnenfeste in der Wüste | Lihins **Licht** |
-| Technik | **Ren** | Waldtempel, die Schule des Ordens | Lihins **Schatten** (ihre Erinnerung) |
+| Technik | **Ren** | Waldtempel, die Schule des Ordens | Lihins **Gedächtnis** |
+| Schatten | niemand mehr, früher **Lihin** | Himmelsriss, Nihils Thron | Lihins **Schatten** |
 
 Die Helden heißen in allen Texten **„die Wacht“**. Solo ist das der letzte junge Wächter des
 Ordens, im Koop sind es bis zu acht. Kein Text sagt „du“ oder „ihr“, und keine Wendung der
@@ -30,11 +33,11 @@ Geschichte hängt an einer einzelnen Person. So ist die Geschichte solo und im K
 ## Was vor tausend Jahren geschah (im Spiel erst in Akt II und III enthüllt)
 
 Vor tausend Jahren riss der Himmel zum ersten Mal auf. **Lihin**, die erste Seelenwächterin
-und Gründerin der Vier Pfade, konnte die Leere nicht vernichten. Also schloss sie sie in sich
+und Gründerin der Fünf Pfade, konnte die Leere nicht vernichten. Also schloss sie sie in sich
 selbst ein und ließ sich von ihren vier Schülern hinter dem Himmel versiegeln.
 
-Die Schüler bauten vier **Siegelsteine**. Jeder Stein hält einen Teil von Lihin fest: Wille,
-Herz, Licht und Schatten. Die Leere trägt Lihin seitdem wie eine Maske. Aus dieser Maske
+Die Schüler bauten vier **Siegelsteine**, den fünften baute Lihin selbst. Jeder Stein hält einen
+Teil von ihr fest: Wille, Herz, Licht, Gedächtnis und Schatten. Die Leere trägt Lihin seitdem wie eine Maske. Aus dieser Maske
 wurde **Nihil, der Leere Kaiser**. Sein Name ist ihr Name, rückwärts gelesen.
 
 Das Siegel hielt nicht von selbst. Die Leere nagte daran, und der Orden fand nur einen Weg, es
@@ -42,8 +45,8 @@ zu flicken: In jeder Generation ging ein Wächter **in den Stein**, für immer. 
 das „die Stille Wacht“ und verschwieg es seinen Schülern.
 
 **Vael**, Meister des Schwertes, ist der Verräter. Er will die Macht der Leere und braucht dafür
-ein neues **Gefäß**: jemanden, der alle vier Pfade beherrscht und die Leere tragen kann wie einst
-Lihin. Darum schrieb er die Namen auf die Tafel, darum bildete er die Wacht in allen vier Pfaden
+ein neues **Gefäß**: jemanden, der alle fünf Pfade beherrscht und die Leere tragen kann wie einst
+Lihin. Darum schrieb er die Namen auf die Tafel, darum bildete er die Wacht in allen fünf Pfaden
 aus. Korrag, Sarukh und Ren lockte er in den Riss, wo sie zu Masken wurden. Er selbst brach das
 Siegel von innen und setzte sich die Maske freiwillig auf. So entstanden **die Vier Masken**,
 Nihils Herolde.
@@ -64,18 +67,19 @@ Leere, keine Masken und keinen Tod.
 | 3 | Leerenschnitt |
 | 4 | Mahlstrom |
 | 5 | Sonnenlanze, als Pfeil und als Strahl |
-| 6 | Schattenwacht, gegen Rens Schüler |
+| 6 | Schattenwacht, gegen Rens Schüler. Vael sagt, dass diesen Pfad sonst niemand mehr lehrt |
 | 7 | Wille der Wacht |
 | 8 | Übungskampf gegen Vael |
 | 9 | Die Nacht: Vael geht, die drei anderen folgen, der Himmel reißt auf |
 
-Beim zweiten Spielen klingen seine Sätze anders: „Stark genug. Fast.“ „Alle vier Pfade. Das hat seit
+Beim zweiten Spielen klingen seine Sätze anders: „Stark genug. Fast.“ „Alle fünf Pfade. Das hat seit
 sehr langer Zeit niemand mehr getragen.“ „Ein Wächter geht am Ende allein.“
 
 ## Akt I · Der Riss der Leere (Stage 1–5)
 
 In einer Neumondnacht reißt der Himmel über Aurem auf. Die Vier Masken erobern die
-Siegelsteine. Sind alle vier verdorben, steigt Nihil herab. Der Orden ist fast vernichtet,
+vier Siegelsteine in den Regionen. Sind alle verdorben, steigt Nihil herab. Der fünfte steckt in
+seinem Thron. Der Orden ist fast vernichtet,
 übrig ist nur die Wacht. Sie weiß nur, dass die Herolde einmal Wächter waren.
 
 | Kapitel | Region | Boss | Was passiert |
@@ -83,8 +87,8 @@ Siegelsteine. Sind alle vier verdorben, steigt Nihil herab. Der Orden ist fast v
 | 1 | Ascheheim | **Vael**, die Klinge der Leere | Leere regnet auf das Nachtdorf, Nachbarn werden zu Masken. Die Wacht holt den ersten Stein zurück. Vael trägt eine Maske, nickt und verschwindet. |
 | 2 | Nebelhafen | **Korrag**, Admiral der Flut | Eine Flotte ohne Gesichter liegt im Nebel. Der zweite Stein liegt im Bauch des Flaggschiffs. |
 | 3 | Sonnenfeste | **Sarukh**, der Sonnenbrecher | Sarukh trinkt das Licht der Sonne. Nach seinem Fall geht sie wieder auf. |
-| 4 | Waldtempel | **Ren**, Herr der roten Schatten | Im alten Tempel des Ordens bewegen sich die Schatten von selbst. Der vierte Stein öffnet den Weg nach oben. |
-| 5 | Himmelsriss | **Nihil**, der Leere Kaiser | Die Wacht steigt in den Riss und wirft Nihil zurück. Aber der Riss schließt sich nicht. |
+| 4 | Waldtempel | **Ren**, Herr der roten Schatten | Im alten Tempel des Ordens bewegen sich die Schatten von selbst. Der vierte Stein öffnet den Weg nach oben. Über den fünften spricht niemand. |
+| 5 | Himmelsriss | **Nihil**, der Leere Kaiser | Die Wacht steigt in den Riss, wirft Nihil zurück, und der fünfte Stein in seinem Thron leuchtet. Aber der Riss schließt sich nicht. |
 
 **Ende von Akt I:** Die Steine haben Sprünge. Der Sieg war echt, aber er hält nicht.
 
@@ -107,22 +111,22 @@ eine Gefangene.
 
 ## Akt III · Die Erste Wächterin (Stage 11–15)
 
-Unter der Maske liegt Lihin. Um sie zu befreien, müssen die vier Steine nicht gehalten,
+Unter der Maske liegt Lihin. Um sie zu befreien, müssen die fünf Steine nicht gehalten,
 sondern **geöffnet** werden. Die Leere spürt das und wirft alles dagegen.
 
 Die Namen auf der Tafel stehen dort in Vaels Handschrift. Er stellt sich der Wacht, verliert und
 flieht in den Riss. Korrag, Sarukh und Ren sind ihre Masken los, aber noch an den Riss gebunden.
 Sie geben die Steine nicht einfach her: Wer Lihin befreit, steht danach der Leere ohne Siegel gegenüber. Also
 prüfen sie die Wacht mit voller Kraft und ohne Maske. Jede bestandene **Meisterprüfung** öffnet
-einen Stein.
+einen Stein. Den fünften bewacht die Leere selbst.
 
 | Kapitel | Region | Boss | Befreit wird |
 |---|---|---|---|
-| 11 | Ascheheim | **Großmeister Vael**, Meister des Schwertes | Lihins Wille (1/4). Vael ist der Verräter und entkommt. |
-| 12 | Nebelhafen | **Großmeister Korrag**, Meister der Kraft | Lihins Herz (2/4). Korrag holt den Stein selbst aus tausend Faden Tiefe herauf. |
-| 13 | Sonnenfeste | **Großmeister Sarukh**, Meister der Energie | Lihins Licht (3/4). Deshalb wurde es in Aurem jedes Jahr dunkler. |
-| 14 | Waldtempel | **Großmeister Ren**, Meister der Technik | Lihins Schatten (4/4). Im Tempel laufen ihre Erinnerungen frei herum und zeigen den ersten Riss. |
-| 15 | Himmelsriss | **Nihil**, die Maske der Ersten Wächterin | Die Wacht trennt Lihin von der Leere. Die drei Meister halten ihr den Rücken frei. |
+| 11 | Ascheheim | **Großmeister Vael**, Meister des Schwertes | Lihins Wille (1/5). Vael ist der Verräter und entkommt. |
+| 12 | Nebelhafen | **Großmeister Korrag**, Meister der Kraft | Lihins Herz (2/5). Korrag holt den Stein selbst aus tausend Faden Tiefe herauf. |
+| 13 | Sonnenfeste | **Großmeister Sarukh**, Meister der Energie | Lihins Licht (3/5). Deshalb wurde es in Aurem jedes Jahr dunkler. |
+| 14 | Waldtempel | **Großmeister Ren**, Meister der Technik | Lihins Gedächtnis (4/5). Im Tempel laufen ihre Erinnerungen frei herum und zeigen den ersten Riss. |
+| 15 | Himmelsriss | **Nihil**, die Maske der Ersten Wächterin | Lihins Schatten (5/5), ihr eigener Pfad. Mit ihm trennt die Wacht sie von der Leere. Die drei Meister halten ihr den Rücken frei. |
 
 **Ende von Akt III:** Die Maske fällt, Lihin ist frei. Die Leere hat kein Gesicht mehr, und
 damit auch keine Grenze.
@@ -135,17 +139,18 @@ Sonne. Sie probiert Gesichter an und ahmt die Meister nach. Diese **Zerrbilder**
 Sätze der Herolde aus Akt I nach.
 
 Lihin kämpft jetzt an der Seite der Wacht und hat einen Plan: „Ein Siegel aus Opfern bricht.
-Eines aus den Vier Pfaden kann halten.“ Das neue Siegel wird von vier **Wachfeuern** getragen,
+Eines aus den Fünf Pfaden kann halten.“ Das neue Siegel wird von fünf **Wachfeuern** getragen,
 eines pro Region. Niemand geht mehr in den Stein. Stattdessen hütet jemand jedes Feuer: Lihin in
-Ascheheim, Korrag, Sarukh und Ren in ihren Regionen.
+Ascheheim, Korrag, Sarukh und Ren in ihren Regionen. Das fünfte, das des Schattens, brennt oben am
+Riss, und die Wacht hütet es selbst.
 
 | Kapitel | Region | Boss | Wachfeuer |
 |---|---|---|---|
-| 16 | Ascheheim | **Zerrbild von Vael** | 1/4. Vael hat der Leere seine Haltung beigebracht. Lihin hält das Feuer am Brennen. |
-| 17 | Nebelhafen | **Zerrbild von Korrag** | 2/4. Korrag meldet sich, bevor jemand fragt. |
-| 18 | Sonnenfeste | **Zerrbild von Sarukh** | 3/4. Sarukh zündet es mit dem Licht an, das er einst gestohlen hat. |
-| 19 | Waldtempel | **Zerrbild von Ren** | 4/4. Ren gibt als Zunder seine liebste Erinnerung: den Tag, an dem die junge Wacht zum Orden kam. |
-| 20 | Himmelsriss | **Das Namenlose**, die Leere selbst | Vael öffnet der Leere die letzte Tür, und sie verschluckt ihn. Sie nimmt die Gestalt des Kaisers an. Die Wacht schlägt sie zurück, und das neue Siegel schließt sich. |
+| 16 | Ascheheim | **Zerrbild von Vael** | 1/5. Vael hat der Leere seine Haltung beigebracht. Lihin hält das Feuer am Brennen. |
+| 17 | Nebelhafen | **Zerrbild von Korrag** | 2/5. Korrag meldet sich, bevor jemand fragt. |
+| 18 | Sonnenfeste | **Zerrbild von Sarukh** | 3/5. Sarukh zündet es mit dem Licht an, das er einst gestohlen hat. |
+| 19 | Waldtempel | **Zerrbild von Ren** | 4/5. Ren gibt als Zunder seine liebste Erinnerung: den Tag, an dem die junge Wacht zum Orden kam. |
+| 20 | Himmelsriss | **Das Namenlose**, die Leere selbst | 5/5. Vael öffnet der Leere die letzte Tür, und sie verschluckt ihn. Sie nimmt die Gestalt des Kaisers an. Die Wacht schlägt sie zurück, das fünfte Feuer brennt, und das neue Siegel schließt sich. |
 
 **Ende von Akt IV:** Über Aurem stehen zum ersten Mal seit tausend Jahren Sterne.
 
@@ -154,7 +159,7 @@ Ascheheim, Korrag, Sarukh und Ren in ihren Regionen.
 Fällt Das Namenlose zum ersten Mal, folgt statt des üblichen „Stage geschafft“ das Ende
 (`scripts/ui/ending.gd`, Texte in `data/ending_data.gd`): fünf Bilder, der Abspann und eine
 Statistik über alle Runs. Der Riss schließt sich, die Lichter der alten Wächter verlassen die
-Siegelsteine, Lihin und die drei Meister hüten die Feuer, Lihin zählt die neuen Sterne, und die Wacht
+Siegelsteine, Lihin und die drei Meister hüten vier der Feuer, die Wacht das fünfte, Lihin zählt die neuen Sterne, und die Wacht
 steht vor dem Siegel. Danach geht es mit Stage 21 weiter. Jeder sieht das Ende einmal von
 selbst, später jederzeit über die Chronik. Im Koop startet der Gastgeber die nächste Stage.
 
@@ -208,8 +213,8 @@ stärker werden oder mehr Wächter mitbringen.
 - **Zerrbild-Regionen (Akt IV):** Der Himmel ist schwarz, am Horizont glüht es violett, statt
   des Mondes steht eine schwarze Sonne mit hellem Rand, und manche Gebäude hängen kopfüber in
   der Luft. Die Bosse der vier Regionen sind dunkelviolette, zuckende Kopien der Meister.
-- **Wachfeuer:** Ab Akt IV steht in der Boss-Arena von Ascheheim, Nebelhafen, Sonnenfeste und
-  Waldtempel eine Feuerschale mit dem Namen ihres Hüters. In Akt IV ist sie kalt und entzündet
+- **Wachfeuer:** Ab Akt IV steht in jeder Boss-Arena eine Feuerschale mit dem Namen ihres Hüters,
+  am Himmelsriss ist das „Die Wacht“. In Akt IV ist sie kalt und entzündet
   sich, wenn der Boss fällt. In der Ewigen Wacht brennt sie von Anfang an.
 - **Nihils Maske:** In Stage 10 bekommt die Maske ab Phase 2 Risse. In Stage 15 leuchtet statt
   des Leerenkerns ein warmes Licht, Lichtstrahlen brechen aus dem Körper, und in der letzten
