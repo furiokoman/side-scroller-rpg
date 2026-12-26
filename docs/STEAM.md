@@ -10,7 +10,6 @@ Was für Steam im Spiel steckt und was später in Steamworks eingetragen wird.
 |---|---|---|
 | Windows (64 Bit) | `aurem.exe` | Windows 10 und 11 |
 | Linux (64 Bit) | `aurem.x86_64` | Linux und Steam Deck |
-
 | Demo Windows | `aurem-demo.exe` | eigene App-ID |
 | Demo Linux | `aurem-demo.x86_64` | eigene App-ID |
 
@@ -21,6 +20,41 @@ In Steamworks bekommt jedes System ein eigenes Depot und eine Startoption:
 Windows mit `aurem.exe`, Linux + SteamOS mit
 `aurem.x86_64`. Das Steam Deck nimmt dann von selbst den
 Linux-Build und braucht kein Proton.
+
+## Systemanforderungen für die Shopseite
+
+Zum Übertragen in Steamworks, Shopseite, Systemanforderungen (Stand 26.12.2026):
+
+**Windows**
+
+| Feld | Minimum | Empfohlen |
+|---|---|---|
+| Betriebssystem | Windows 10 (64 Bit) | Windows 10 oder 11 (64 Bit) |
+| Prozessor | Zweikern mit 2,5 GHz und SSE4.2, z. B. Intel Core i3-4130 | Vierkern mit 3 GHz, z. B. Intel Core i5-8400 oder AMD Ryzen 5 2600 |
+| Arbeitsspeicher | 4 GB RAM | 8 GB RAM |
+| Grafik | Intel HD Graphics 4400 oder besser, OpenGL 3.3 | NVIDIA GeForce GTX 1050 oder AMD Radeon RX 560 |
+| DirectX | Version 11 | Version 11 |
+| Speicherplatz | 300 MB | 300 MB |
+| Netzwerk | nur für den Online-Koop | nur für den Online-Koop |
+
+**Linux und SteamOS:** Ubuntu 22.04 oder SteamOS 3 (64 Bit), sonst dieselben Werte ohne DirectX.
+
+Woher die Werte kommen:
+
+- **Gemessen** (Version vom 23.12.2026, ohne echte Grafikkarte): `aurem.exe` ist 115 MB
+  groß, die Linux-Datei 86 MB. Ein voller Kampf in 1920 x 1080 brauchte höchstens
+  526 MB Arbeitsspeicher und 87 MB Grafikspeicher. Für Spiellogik und Physik brauchte
+  ein Bild auf einem Serverprozessor mit 2,3 GHz im Schnitt 4 bis 6 ms, in den
+  langsamsten 5 % ab 10 ms (`tests/bench.gd`). Für 60 Bilder pro Sekunde sind 16,7 ms Zeit.
+- **Vorgabe von Godot** für exportierte Spiele mit dem Compatibility-Renderer: mindestens
+  OpenGL 3.3 oder Direct3D 11 und 2 GB RAM, empfohlen vier Kerne mit SSE4.2 und 4 GB RAM.
+  Kann eine Grafikkarte kein OpenGL 3.3, weicht das Spiel unter Windows auf Direct3D 11 aus.
+- **Geschätzt:** die genannten Prozessoren und Grafikkarten, der Aufschlag beim
+  Arbeitsspeicher (Windows braucht selbst viel) und beim Speicherplatz (Reserve für
+  Updates) sowie die Linux-Versionen. Auf echter Hardware wurde keine davon getestet.
+
+Vor der Veröffentlichung der Shopseite einmal auf einem alten Laptop mit Intel-Grafik
+und auf einem Steam Deck gegenprüfen.
 
 ## Kostenlose Demo
 
