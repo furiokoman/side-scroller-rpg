@@ -69,6 +69,11 @@ func boss_hint(text: String) -> void:
 	_boss_hint = text
 
 
+## Something new in the Skilltree the player has not looked at yet
+## (set by main.gd).
+var tree_news := false
+
+
 func banner(title: String, sub: String, seconds := 2.2) -> void:
 	_banner_title = title
 	_banner_sub = sub
@@ -248,8 +253,10 @@ func _on_draw() -> void:
 			if GameState.has_skill(b[1]):
 				slots.append([SkillData.key_label(b[0]), SkillData.SKILLS[b[1]].name, sk.ready_ratio(b[1]) if sk else 1.0, SkillData.PATHS[b[2]].color])
 		if show_list:
-			for i in GameState.skill_fusions.size():
-				var fu: Array = GameState.skill_fusions[i]
+			for i in SkillData.FUSION_BUTTONS.size():
+				var fu := GameState.skill_fusion(i)
+				if fu.is_empty():
+					continue
 				slots.append([SkillData.key_label(SkillData.FUSION_BUTTONS[i]), SkillData.fusion_name(fu), sk.ready_ratio("fusion_%d" % i) if sk else 1.0, SkillData.fusion_color(fu).lightened(0.4)])
 			if GameState.evolution != "":
 				slots.append([SkillData.key_label("ultimate"), sk.mode_name() if sk and sk.mode != "" else SkillData.evo_name(GameState.evolution), player.overdrive / 100.0, Color(1.0, 0.75, 0.2)])
@@ -267,12 +274,9 @@ func _on_draw() -> void:
 			_canvas.draw_rect(Rect2(20, sy + 3 - 16 * ratio, box_w, 16 * ratio), Color(slots[i][3], 0.65))
 			_text(Vector2(20 + box_w * 0.5, sy), slots[i][0], 13, Color.WHITE, true, 3)
 			_text(Vector2(26 + box_w, sy), slots[i][1], 14, col, false, 3)
-		var pts := GameState.skill_points
-		if pts > 0:
+		if tree_news:
 			var blink := 0.65 + 0.35 * sin(_time * 5.0)
-			_text(Vector2(250, y2), (Lang.t("+%d Skillpunkte") if pts > 1 else Lang.t("+%d Skillpunkt")) % pts + ("" if GameInput.touch_ui() else "  [%s]" % SkillData.key_label("skill_tree")), 15, Color(0.5, 1.0, 0.6, blink), false, 4)
-		elif GameState.mastery > 0:
-			_text(Vector2(250, y2), Lang.t("Meisterschaft %d") % GameState.mastery, 14, Color(1.0, 0.85, 0.4), false, 4)
+			_text(Vector2(250, y2), Lang.t("Neu im Skilltree") + ("" if GameInput.touch_ui() else "  [%s]" % SkillData.key_label("skill_tree")), 15, Color(0.5, 1.0, 0.6, blink), false, 4)
 		var mode_y := y2 + 22.0 + slots.size() * 19.0 - 8.0
 		if sk and sk.mode != "":
 			_bar(Rect2(20, mode_y, 220, 6), sk.mode_time / sk.mode_duration, SkillData.MODES[sk.mode].color, -1.0, true)
@@ -407,9 +411,9 @@ func _on_draw() -> void:
 		var a := clampf(12.0 - _time, 0.0, 1.0) * 0.75
 		var help := ""
 		if Gamepad.active:
-			help = Lang.t("Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skillbaum  %s: Pause, alle Tasten unter Steuerung") % ["jump", "dash", "attack", "ultimate", "skill_tree", "pause"].map(SkillData.key_label)
+			help = Lang.t("Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skilltree  %s: Pause, alle Tasten unter Steuerung") % ["jump", "dash", "attack", "ultimate", "skill_tree", "pause"].map(SkillData.key_label)
 		else:
-			help = Lang.t("%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skillbaum") % ["move_left", "move_right", "jump", "dash", "attack", "switch_style", "skill_1", "skill_2", "skill_3", "skill_4", "skill_5", "skill_6", "skill_7", "clones_dismiss", "ultimate", "skill_tree"].map(SkillData.key_label)
+			help = Lang.t("%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skilltree") % ["move_left", "move_right", "jump", "dash", "attack", "switch_style", "skill_1", "skill_2", "skill_3", "skill_4", "skill_5", "skill_6", "skill_7", "clones_dismiss", "ultimate", "skill_tree"].map(SkillData.key_label)
 		var fs := 15
 		while fs > 9 and ThemeDB.fallback_font.get_string_size(help, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > vp.x - 40.0:
 			fs -= 1

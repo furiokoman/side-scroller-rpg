@@ -90,7 +90,7 @@ func _check_hits() -> void:
 		_hit_cd[e] = rehit
 		var dmg := damage * (0.4 if has("rasengan") else 1.0)
 		var kb := Vector2(signf(velocity.x) * (60.0 if has("rasengan") else 320.0), -160.0)
-		player.deal_damage(e, dmg, kb, "skill")
+		_core(func() -> void: player.deal_damage(e, dmg, kb, "skill"))
 		if has("haoshoku") and "stunned" in e:
 			e.stunned = maxf(e.stunned, 0.4 if e.type_key == "boss" else 1.4)
 		if not has("getsuga"):
@@ -108,15 +108,37 @@ func _finish() -> void:
 	_done = true
 	if player == null or split:
 		if player:
-			player.skills.explode(global_position, 70.0, damage * 0.6, _color, 380.0)
+			_core(func() -> void: player.skills.explode(global_position, 70.0, damage * 0.6, _color, 380.0))
 		queue_free()
 		return
-	var skills = player.skills
 	var r := 110.0 + 12.0 * _n
 	if has("haoshoku"):
 		r *= 1.6
 	if _n >= 3:
 		r *= 1.5
+	_core(_finale.bind(r))
+	if _n >= 5:
+		GameFeel.shake(14.0)
+		var pos := global_position
+		var tree := get_tree()
+		hide()
+		await tree.create_timer(0.35, false).timeout
+		if is_instance_valid(player):
+			_core(func() -> void: player.skills.explode(pos, r * 0.8, damage * 0.5, _color.lightened(0.3), 500.0))
+	GameFeel.hitstop(0.08)
+	queue_free()
+
+
+## Everything a core does goes through here, so the shadows of Zwielicht know
+## where the damage comes from.
+func _core(what: Callable) -> void:
+	player.skills.core_hits += 1
+	what.call()
+	player.skills.core_hits -= 1
+
+
+func _finale(r: float) -> void:
+	var skills = player.skills
 	skills.explode(global_position, r, damage * 0.9, _color, 600.0)
 	if has("kamehameha"):
 		var h := 46.0 + 8.0 * _n
@@ -125,18 +147,6 @@ func _finish() -> void:
 	if _n >= 5:
 		for e in _enemies():
 			player.deal_damage(e, damage * 0.6, Vector2(0, -260), "skill")
-		GameFeel.shake(14.0)
-	if _n >= 5:
-		var pos := global_position
-		var dmg := damage * 0.5
-		var col := _color
-		var tree := get_tree()
-		hide()
-		await tree.create_timer(0.35, false).timeout
-		if is_instance_valid(player):
-			player.skills.explode(pos, r * 0.8, dmg, col.lightened(0.3), 500.0)
-	GameFeel.hitstop(0.08)
-	queue_free()
 
 
 func _draw() -> void:

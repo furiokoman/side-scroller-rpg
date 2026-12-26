@@ -24,6 +24,7 @@ const RasenganBall := preload("res://scripts/player/rasengan_ball.gd")
 const BeamFx := preload("res://scripts/fx/beam_fx.gd")
 const RingFx := preload("res://scripts/fx/ring_fx.gd")
 const FusionOrb := preload("res://scripts/player/fusion_orb.gd")
+const GroundPatch := preload("res://scripts/fx/ground_patch.gd")
 
 const SEND_PLAYER_EVERY := 0.05
 const SEND_SNAP_EVERY := 1.0 / 15.0
@@ -233,7 +234,7 @@ func _on_message(m: Dictionary) -> void:
 			if Net.is_host():
 				var e := _host_enemy(int(m.get("id", 0)))
 				var k := String(m.get("k", ""))
-				if e and k in ["stunned", "slowed", "guard_broken"]:
+				if e and k in ["stunned", "slowed", "rooted", "guard_broken"]:
 					e.set(k, maxf(float(e.get(k)), float(m.get("v", 0.0))))
 		"refl":
 			if Net.is_host():
@@ -504,6 +505,14 @@ func _on_fx(m: Dictionary) -> void:
 			r.color = Color.html(String(m.get("c", "ffcc55")))
 			r.thick = bool(m.get("th", false))
 			main.fx.add_child(r)
+		"patch":
+			var g := GroundPatch.new()   # player = null: drawn only
+			g.style = String(m.get("s", "ember"))
+			g.position = pos
+			g.width = float(m.get("w", 60.0))
+			g.lifetime = float(m.get("l", 2.0))
+			g.set_meta("shooter", shooter)
+			main.fx.add_child(g)
 		"orb":
 			var o := FusionOrb.new()
 			o.parts = m.get("parts", ["getsuga", "kamehameha"])

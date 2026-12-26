@@ -4,7 +4,7 @@ class_name TutorialData
 ## player did what it asks for.
 ##
 ## Order = priority: of all hints that fit the moment, the first one shows.
-## (The tree comes first: it only fits once there are points to spend, and a
+## (The Skilltree comes first: it only fits once a skill is learned, and a
 ## player who ignores another hint must still hear about it.)
 ## Rule: never name anything the player hasn't unlocked yet. Skills and forms
 ## are named by the game at runtime (%s in `title`).
@@ -13,19 +13,16 @@ class_name TutorialData
 ##   when    : "run"   between the waves
 ##             "fight" while enemies are there
 ##             "play"  both of them
-##             "tree"  while the skill tree is open
+##             "tree"  while the Skilltree is open
 ##   actions : their buttons are shown (key, controller or touch button)
 ##   core    : belongs to the introduction (the others come much later)
 const STEPS := [
-	# Outside the tree "learn" asks to open it, inside to spend a point.
 	{"id": "learn", "when": "run", "core": true, "actions": ["skill_tree"],
-	 "title": "Du hast Skillpunkte!", "text": "Jedes Level bringt neue. Öffne den Skillbaum und gib sie aus."},
-	{"id": "learn", "when": "tree", "core": true, "command": "learn",
-	 "title": "Lerne deinen ersten Skill", "text": "Leuchtende Felder kannst du lernen. Unten steht, was sie tun."},
-	{"id": "mastery", "when": "tree", "core": true, "command": "mastery",
-	 "title": "Gelernt!", "text": "Skills werden auch durch Benutzen besser. Schau in den Reiter „Meisterung“."},
+	 "title": "Du hast einen Skill gelernt!", "text": "Öffne den Skilltree, dort siehst du, was noch in dir steckt."},
+	{"id": "mastery", "when": "tree", "core": true, "command": "look",
+	 "title": "Alles wächst durch Benutzen", "text": "Jeder Strang steigt mit seiner Meisterung nach oben. Schau dich um."},
 	{"id": "close", "when": "tree", "core": true, "command": "close",
-	 "title": "So wächst dein Baum", "text": "Punkte und Meisterungen öffnen neue Felder. Schließ den Baum und kämpf weiter."},
+	 "title": "Das nächste Symbol lockt", "text": "Es zeigt, was du bald kannst. Schließ den Skilltree und kämpf weiter."},
 	{"id": "move", "when": "run", "core": true, "actions": ["move_left", "move_right"],
 	 "title": "Laufen", "text": "Geh nach rechts, dort warten die ersten Gegner."},
 	{"id": "jump", "when": "run", "core": true, "actions": ["jump"],

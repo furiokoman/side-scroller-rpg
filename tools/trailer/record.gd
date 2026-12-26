@@ -101,15 +101,7 @@ func _build(masteries := {}, everything_else := 30) -> void:
 	gs.tutorial = ["off"]
 	var sd: GDScript = load("res://data/skill_data.gd")
 	var md: GDScript = load("res://data/mastery_data.gd")
-	for u: Dictionary in sd.UPGRADES:
-		var stats: Dictionary = u.get("stats", {})
-		# Klingendruck draws a red ring over the character; dodging by luck
-		# and its popup would only distract.
-		if stats.has("aura_damage") or stats.has("dodge"):
-			continue
-		gs.build[u.id] = int(u.max)
-		if u.kind in ["modifier", "fusion"]:
-			gs.flags[u.flag] = true
+	gs.skills = sd.SKILLS.keys()
 	for id: String in md.PERKS.keys() + sd.SKILLS.keys() + sd.STYLES.keys() + gs.disciplines():
 		gs.prof[id] = md.prof_xp_total(int(masteries.get(id, everything_else)))
 	gs.prof["flight"] = md.prof_xp_total(12)
@@ -394,52 +386,38 @@ func _scene_will() -> void:
 	await _tap("skill_5", 110)
 
 
-## 1.5 s. The skill tree, a node is learned.
+## 1.5 s. The Skilltree, up along the strands.
 func _scene_tree() -> void:
 	_build()
 	await _load(1)
 	_put(_wave_x(0))
-	var sd: GDScript = load("res://data/skill_data.gd")
-	gs.skill_points = 12
-	var open := []
-	for u: Dictionary in sd.UPGRADES:
-		if u.path != "rasengan" and u.kind == "passive" and int(u.max) >= 3 and gs.build.has(u.id):
-			open.append(u.id)
-	for i in open.size():
-		if i % 3 == 1:
-			gs.build[open[i]] = 1
 	await _frames(10)
 	main._open_tree()
-	var nodes := [open[1], open[4], open[7]]
-	main.tree._selected = nodes[0]
+	main.tree._selected = "base:kamehameha"
 	await _frames(20)
 	_mark()
-	for id: String in nodes:
-		main.tree._selected = id
-		await _frames(12)
-		main.tree._press("learn")
-		await _frames(16)
+	for i in 5:
+		main.tree._move("up")
+		await _frames(14)
 	await _frames(60)
 
 
 ## 1.5 s. Three skills are picked and become a fusion core.
 func _scene_fuse() -> void:
-	_build()
-	gs.skill_points = 60
+	_build({"getsuga": 65, "kamehameha": 83, "rasengan": 83})
+	gs.set_skill_fusion(0, [])
 	await _load(1)
 	_put(_wave_x(0))
 	await _frames(10)
 	main._open_tree()
-	main.tree._tab = "fusion"
-	main.tree.scale = Vector2.ONE * 1.9   # the left half, big enough to read
 	await _frames(20)
 	_mark()
 	await _frames(10)
 	for id: String in ["getsuga", "kamehameha", "rasengan"]:
-		main.tree._press("chip_s_" + id)
+		main.tree._tap("base:" + id)
 		await _frames(14)
 	await _frames(8)
-	main.tree._press("fuse_s")
+	main.tree._press("slot_0")
 	await _frames(80)
 
 
@@ -447,9 +425,7 @@ func _scene_fuse() -> void:
 func _scene_core() -> void:
 	_build({"rasengan": 50, "kamehameha": 50})
 	_zoom = 1.2
-	gs.skill_points = 500
-	gs.fuse_skills(["getsuga", "kamehameha", "rasengan", "haoshoku"])
-	gs.skill_points = 0
+	gs.skill_fusions[0] = gs.fusion_key(["getsuga", "kamehameha", "rasengan", "haoshoku"])
 	await _load(3)
 	var x := _wave_x(2)
 	_put(x - 420.0)
@@ -472,7 +448,7 @@ func _scene_core() -> void:
 ## 3 s. Schwarzglut: transform, then ember waves with every swing.
 func _scene_ember() -> void:
 	_build({"sword": 40, "getsuga": 45})
-	gs.set_evolution("bankai")
+	gs.evolution = "bankai"
 	_zoom = 1.4
 	await _load(1)
 	var x := _wave_x(2)
@@ -492,7 +468,7 @@ func _scene_ember() -> void:
 ## 3 s. Sonnenform: held through its stages up to Korona.
 func _scene_sun() -> void:
 	_build({"super_saiyan": 70})
-	gs.set_evolution("super_saiyan")
+	gs.evolution = "super_saiyan"
 	_zoom = 1.7
 	await _load(2)
 	var x := _wave_x(2)
@@ -515,7 +491,7 @@ func _scene_sun() -> void:
 ## 1.5 s. Wurzelwacht.
 func _scene_root() -> void:
 	_build({"fist": 40})
-	gs.set_evolution("sage")
+	gs.evolution = "sage"
 	gs.style = "fist"
 	_zoom = 1.6
 	await _load(4)
@@ -536,7 +512,7 @@ func _scene_root() -> void:
 ## 1.5 s. Flutform.
 func _scene_tide() -> void:
 	_build({"fist": 60})
-	gs.set_evolution("gear")
+	gs.evolution = "gear"
 	gs.style = "fist"
 	_zoom = 1.6
 	await _load(2)
@@ -659,7 +635,7 @@ func _scene_crowd() -> void:
 ## 1.5 s. The fully charged lance meets Nihil.
 func _scene_final() -> void:
 	_build({"kamehameha": 65, "super_saiyan": 70}, 40)
-	gs.set_evolution("super_saiyan")
+	gs.evolution = "super_saiyan"
 	_zoom = 1.2
 	await _load(5)
 	var b: Node = await _boss(640.0, 1)
@@ -736,7 +712,7 @@ func _scene_shot_2() -> void:
 ## Sonnenform Korona faces Nihil, Himmelsriss.
 func _scene_shot_3() -> void:
 	_build({"super_saiyan": 70})
-	gs.set_evolution("super_saiyan")
+	gs.evolution = "super_saiyan"
 	_zoom = 1.6
 	await _load(5)
 	var b: Node = await _boss(330.0, 1)
@@ -767,17 +743,12 @@ func _scene_shot_4() -> void:
 
 ## The skill tree, most of it learned.
 func _scene_shot_5() -> void:
-	_build()
+	_build({}, 60)
 	await _load(1)
 	_put(_wave_x(0))
-	for u: Dictionary in load("res://data/skill_data.gd").UPGRADES:
-		gs.build[u.id] = int(u.max)
-	for id: String in ["tech_dodge", "power_stun"]:
-		gs.build[id] = 3
-	gs.skill_points = 4
 	await _frames(10)
 	main._open_tree()
-	main.tree._selected = "evo_ssj"
+	main.tree._selected = "base:super_saiyan"
 	await _frames(20)
 	await _shots(1, 1)
 
@@ -807,7 +778,7 @@ func _scene_shot_6() -> void:
 ## Schwarzglut with the Schattenwacht in the ruins of act II.
 func _scene_shot_7() -> void:
 	_build({"sword": 60, "getsuga": 60, "clones": 25})
-	gs.set_evolution("bankai")
+	gs.evolution = "bankai"
 	_zoom = 1.4
 	await _load(6)
 	var x := _wave_x(2)
@@ -825,7 +796,7 @@ func _scene_shot_7() -> void:
 ## Flutform against the Koloss der Namen, Sonnenfeste.
 func _scene_shot_8() -> void:
 	_build({"fist": 60})
-	gs.set_evolution("gear")
+	gs.evolution = "gear"
 	gs.style = "fist"
 	_zoom = 1.25
 	await _load(8)

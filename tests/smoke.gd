@@ -31,6 +31,7 @@ var _enemy_data: GDScript
 var _stage_data: GDScript
 var _mastery_data: GDScript
 var _challenge_data: GDScript
+var _weave_data: GDScript
 var _lang: GDScript
 
 
@@ -48,13 +49,14 @@ func _run() -> void:
 	_stage_data = load("res://data/stage_data.gd")
 	_mastery_data = load("res://data/mastery_data.gd")
 	_challenge_data = load("res://data/challenge_data.gd")
+	_weave_data = load("res://data/weave_data.gd")
 	_lang = load("res://scripts/core/lang.gd")
 	root.get_node("Sfx").muted = true
 
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _characters, _error_reports, _options, _achievements]
+	var units: Array[Callable] = [_fresh_player, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _characters, _error_reports, _options, _achievements]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -136,13 +138,13 @@ func _tutorial() -> void:
 	await _tap_until("switch_style", func() -> bool: return _gs.tutorial.has("style"))
 	check(_gs.tutorial.has("style"), "switching the style completes it")
 	_gs.add_xp(_gs.xp_needed())
-	check(await _until(func() -> bool: return hint.call() == "learn", 90), "skill points lead to the tree")
+	check(_gs.learned_actives() == ["kamehameha"], "level 2 teaches the first skill")
+	check(await _until(func() -> bool: return hint.call() == "learn", 90), "the first skill leads to the Skilltree")
 	main._open_tree()
 	await _frames(20)
-	check(main.tutorial._step.when == "tree" and _skill_data.find(main.tree._selected).kind == "active", "the tree opens on a first skill")
-	main.tree._press("learn")
-	check(await _until(func() -> bool: return hint.call() == "mastery", 120), "learning leads to the masteries")
-	main.tree._press("tab_prof")
+	check(main.tree._selected == "base:kamehameha", "the Skilltree opens on the new skill")
+	check(await _until(func() -> bool: return hint.call() == "mastery", 120), "it explains the masteries")
+	main.tree._move("up")
 	check(await _until(func() -> bool: return hint.call() == "close", 120), "then back to the fight")
 	main.tree._press("close")
 	check(not _gs.tutorial_running(), "closing the tree ends the introduction")
@@ -232,9 +234,11 @@ func _all_skills() -> void:
 	var lay: Dictionary = _stage_data.layout(3)
 	main.player.global_position.x = float(lay.waves[0].at) + 10.0
 	await _frames(10)
+	var evos: Array = _gs.learned_evolutions()
+	evos += [_gs.evo_key(evos.slice(0, 2)), _gs.evo_key(evos)]
 	for style: String in _skill_data.STYLES:
 		_gs.set_style(style)
-		for evo: String in _gs.evolution_choices():
+		for evo: String in evos:
 			print("SMOKE   style %s, evolution %s" % [style, evo])
 			_gs.set_evolution(evo)
 			if director._alive.size() < 4:
@@ -264,21 +268,205 @@ func _all_skills() -> void:
 	_godmode = false
 
 
-## Skill tree with all its tabs, pause, controls and co-op screen.
+## What the masteries unlock: skills, evolutions, crossings and fusions.
+func _weave() -> void:
+	print("SMOKE weave")
+	var xp := func(lvl: int) -> int: return _mastery_data.prof_xp_total(lvl)
+	_gs.reset()
+	check(_gs.learned_actives().is_empty() and _gs.disciplines().size() == 4, "a new player has no skill yet")
+	check(not _gs.set_evolution("bankai") and not _gs.set_skill_fusion(0, ["getsuga", "kamehameha"]), "nothing to fuse yet")
+	# Every skill is taught by something, and learning twice changes nothing.
+	for id: String in _skill_data.SKILLS:
+		_gs.reset()
+		var need: Dictionary = _skill_data.SKILLS[id].teach
+		for d: String in need:
+			if d == "level":
+				while _gs.level < int(need[d]):
+					_gs.add_xp(_gs.xp_needed())
+			else:
+				_gs.add_prof(d, xp.call(int(need[d])) + 1)
+		check(_gs.has_skill(id), "%s is taught by %s" % [id, need])
+		_gs.learn_skill(id)
+		check(_gs.skills.count(id) == 1, "%s is learned once" % id)
+	# Skill -> evolution -> its own strand.
+	_gs.reset()
+	_gs.learn_skill("getsuga")
+	_gs.prof.getsuga = xp.call(49)
+	check(not _gs.has_strand("bankai"), "no evolution at mastery 49")
+	_gs.add_prof("getsuga", _mastery_data.prof_xp_for(49) + 1)
+	check(_gs.has_strand("bankai") and _gs.evolution == "bankai", "mastery 50 wakes the evolution and puts it on its button")
+	# Every crossing opens exactly when both strands are there.
+	for i in _weave_data.CROSSINGS.size():
+		var c: Array = _weave_data.CROSSINGS[i]
+		var a: String = _weave_data.STRANDS[c[0]]
+		var b: String = _weave_data.STRANDS[c[1]]
+		_gs.reset()
+		_gs.skills = _skill_data.SKILLS.keys()
+		for mode: String in [a, b]:
+			if _skill_data.MODES.has(mode):
+				_gs.prof[_weave_data.skill_of_evo(mode)] = xp.call(50)
+		_gs.prof[a] = xp.call(int(c[2]))
+		_gs.prof[b] = xp.call(int(c[3]) - 1)
+		check(not _gs.linked(c[4]), "%s stays closed one level before" % c[4])
+		_gs.prof[b] = xp.call(int(c[3]))
+		check(_gs.linked(c[4]), "%s opens" % c[4])
+		check(_gs.can_fuse([a, b]) == _weave_data.is_fusion(i), "%s is a fusion or not" % c[4])
+	# Three parts need all three crossings between them.
+	_gs.reset()
+	_gs.skills = _skill_data.SKILLS.keys()
+	for id: String in ["getsuga", "kamehameha", "clones"]:
+		_gs.prof[id] = xp.call(28)
+	check(_gs.can_fuse(["getsuga", "kamehameha"]) and _gs.can_fuse(["getsuga", "clones"]), "two pairs are open")
+	check(not _gs.can_fuse(["getsuga", "kamehameha", "clones"]), "the third crossing is missing")
+	_gs.prof.kamehameha = xp.call(38)
+	_gs.prof.clones = xp.call(38)
+	check(_gs.set_skill_fusion(0, ["getsuga", "kamehameha", "clones"]), "with it the three fuse")
+	check(_gs.set_skill_fusion(1, ["clones", "kamehameha", "getsuga"]) and _gs.skill_fusion(0).is_empty(), "a fusion sits on one button only")
+	# Elements of the Mahlstrom.
+	_gs.prof.rasengan = xp.call(10)
+	check(_gs.ras_elements() == ["wind", "fire"], "the mastery brings the elements")
+	_gs.toggle_ras_element("fire")
+	_gs.save_progress()
+	_gs.load_progress()
+	check(_gs.ras_elements() == ["wind"], "an element that is switched off stays off")
+	check(_gs.skill_fusion(1).size() == 3 and _gs.skills.size() == 5, "skills and fusions are saved")
+	# More mastery is never worse.
+	var low: Dictionary = _gs.compute_stats()
+	_max_out()
+	var high: Dictionary = _gs.compute_stats()
+	for key: String in ["max_hp", "damage_mult", "crit_chance", "armor"]:
+		check(high[key] > low[key], "%s grows (%s -> %s)" % [key, low[key], high[key]])
+	# Choosing on the screen: two taps and a button.
+	var main := await _load_stage(1)
+	main._open_tree()
+	await _frames(12)
+	main.tree._tap("base:super_saiyan")
+	main.tree._tap("base:gear")
+	check(main.tree.fits(2) and not main.tree.fits(0), "two evolutions fit on their button only")
+	main.tree._press("slot_2")
+	check(_gs.evolution == "gear+super_saiyan", "two taps and a button fuse two evolutions")
+	main.tree._tap("base:rasengan")
+	main.tree._tap("base:haoshoku")
+	main.tree._press("slot_0")
+	check(_gs.skill_fusion(0) == ["haoshoku", "rasengan"], "and two skills")
+	main.tree.close()
+	await _frames(5)
+
+
+## Saves from the old skill tree with its points and nodes.
+func _old_tree() -> void:
+	print("SMOKE old tree")
+	_gs.reset()
+	_gs.level = 31
+	_gs.prof = {"sword": 9000, "kamehameha": _mastery_data.prof_xp_total(60)}
+	var cfg: ConfigFile = _gs.to_config()
+	cfg.set_value("meta", "version", 2)
+	cfg.erase_section_key("progress", "skills")
+	cfg.erase_section_key("progress", "ras_off")
+	cfg.set_value("progress", "skill_points", 7)
+	cfg.set_value("progress", "mastery", {"sword": 12})
+	cfg.set_value("progress", "build", {"kamehameha": 1, "rasengan": 1, "ras_fire": 1, "ras_wind": 1, "evo_bankai": 1, "power_hp": 5})
+	cfg.set_value("progress", "ras_elements", ["fire"])
+	cfg.set_value("progress", "skill_fusions", [["getsuga", "kamehameha"]])
+	cfg.set_value("progress", "evo_fusions", [["bankai", "super_saiyan"]])
+	cfg.set_value("progress", "evolution", "bankai")
+	_gs._take_over(cfg)
+	check(_gs.level == 31 and _gs.prof_level("kamehameha") == 60, "level and masteries stay")
+	check(_gs.learned_actives() == ["getsuga", "kamehameha", "rasengan"], "bought skills are learned (%s)" % [_gs.learned_actives()])
+	check(_gs.has_evolution("bankai") and _gs.evolution == "bankai", "a bought evolution stays")
+	check(_gs.has_evolution("super_saiyan"), "a mastery that is far enough wakes its evolution")
+	check(_gs.ras_elements() == ["fire"] and _gs.ras_element_rank("wind") > 0, "bought elements stay, chosen ones are on")
+	check(_gs.skill_fusion(0) == ["getsuga", "kamehameha"], "a made fusion stays")
+	_gs.save_progress()
+	_gs.load_progress()
+	check(_gs.learned_actives().size() == 3 and _gs.prof_level("getsuga") == 50, "and all of it survives the next start")
+
+
+## Every stage of every evolution, alone against a crowd that hits back.
+func _stages_of_evolutions() -> void:
+	print("SMOKE evolution stages")
+	for lvl: int in [5, 30, 65, 100]:
+		_max_out()
+		for mode: String in _skill_data.MODES:
+			_gs.prof[mode] = _mastery_data.prof_xp_total(lvl)
+		var main := await _load_stage(3)
+		_godmode = true
+		main.player.global_position.x = float(_stage_data.layout(3).waves[0].at) + 10.0
+		await _frames(10)
+		for mode: String in _skill_data.MODES:
+			_gs.set_evolution(mode)
+			if main.director._alive.size() < 4:
+				for key: String in ["grunt", "archer", "brute", "flyer"]:
+					main.director._spawn(key, "right")
+			main.player.overdrive = 100.0
+			await _tap("ultimate", 30)
+			await _until(func() -> bool: return main.player.skills.has_mode(mode), 200)   # Sonnenform charges up first
+			check(main.player.skills.has_mode(mode), "%s runs at mastery %d" % [mode, lvl])
+			for action: String in ["dash", "jump", "jump", "skill_1", "skill_3", "skill_5", "skill_6"]:
+				await _tap(action, 15)
+			await _mash(main, 60)
+			main.player._iframes = 0.0
+			main.player.take_hit(5, Vector2.ZERO)
+			await _frames(10)
+			main.player.skills.power_down()
+			await _frames(10)
+			check(not main.player.skills.has_mode(mode), "%s ends" % mode)
+		_kill_all(main.director)
+		await _frames(20)
+	_godmode = false
+
+
+## A few effects of the evolutions and crossings that can be measured.
+func _links() -> void:
+	print("SMOKE links")
+	_max_out()
+	var main := await _load_stage(3)
+	var p: Node = main.player
+	p.global_position.x = float(_stage_data.layout(3).waves[0].at) + 10.0
+	await _frames(10)
+	_kill_all(main.director)
+	await _frames(20)
+	# Letzter Funke: one deadly hit doesn't kill.
+	_gs.set_evolution("bankai")
+	p.overdrive = 100.0
+	await _tap("ultimate", 30)
+	p.stats.dodge = 0.0
+	p._iframes = 0.0
+	p.hp = 20.0
+	p.take_hit(99999, Vector2.ZERO)
+	check(p.is_alive() and p.hp >= 1.0, "the last spark saves from a deadly hit")
+	p.skills.power_down()
+	p.hp = p.stats.max_hp
+	await _frames(60)
+	# Zwielicht: the clones go into the player and come back out.
+	_gs.set_evolution("dusk")
+	p.overdrive = 100.0
+	await _tap("ultimate", 30)
+	check(p.skills.has_mode("dusk"), "Zwielicht starts")
+	await _tap("skill_4", 20)
+	check(p.skills.squad().is_empty(), "no clones while they are part of the player")
+	p.skills.power_down()
+	await _frames(10)
+	check(not p.skills.has_mode("dusk"), "Zwielicht ends")
+	p.hp = p.stats.max_hp
+
+
+## Skilltree with every symbol, pause, controls and co-op screen.
 func _menus() -> void:
 	print("SMOKE menus")
 	_max_out()
-	_gs.skill_points = 50
 	var main := await _load_stage(1)
 	main._open_tree()
-	check(main.tree.is_open, "skill tree opens")
-	for tab: String in ["tree", "prof", "fusion", "rasengan"]:
-		main.tree._tab = tab
+	check(main.tree.is_open, "Skilltree opens")
+	for view: String in ["low", "high", "all", "all"]:
+		main.tree._press("view_" + view)
 		await _frames(8)
-	main.tree._tab = "prof"
-	for id: String in _gs.disciplines():
-		main.tree._prof_open = id
-		await _frames(3)
+	for id: String in main.tree._nodes:
+		main.tree._tap(id)
+		check(main.tree.describe().title != "", "%s has a description" % id)
+		await _frames(1)
+	var seen: Array = main.tree.progress()
+	check(seen[0] == seen[1], "with every mastery at 100 all symbols are unlocked (%d of %d)" % seen)
 	main.tree.close()
 	await _frames(5)
 	check(not main.tree.is_open and not paused, "skill tree closes and the game goes on")
@@ -290,13 +478,17 @@ func _menus() -> void:
 	main._set_paused(false)
 	await _frames(5)
 	check(not paused, "pause ends")
-	# A fresh save sees a different tree (hidden nodes, locked masteries).
+	# A fresh save sees nothing of the skills and only the teasers of the rest.
 	_gs.reset()
 	main = await _load_stage(1)
 	main._open_tree()
-	for tab: String in ["tree", "prof", "fusion", "rasengan"]:
-		main.tree._tab = tab
+	for view: String in ["low", "high", "all"]:
+		main.tree._press("view_" + view)
 		await _frames(8)
+	check(main.tree.progress()[0] == 0, "a new player has nothing unlocked")
+	for id: String in main.tree._nodes:
+		var strand: String = id.get_slice(":", 1)
+		check(not _skill_data.SKILLS.has(strand) and not _skill_data.MODES.has(strand), "%s stays hidden before its skill is learned" % id)
 	main.tree.close()
 	await _frames(5)
 
@@ -426,9 +618,8 @@ func _demo() -> void:
 	for id: String in _gs.disciplines() + ["kamehameha"]:
 		_gs.add_prof(id, 1000000)
 		check(_gs.prof_level(id) == demo.MAX_MASTERY, "demo: mastery limit of %s" % id)
-	check(_gs.learn("kamehameha"), "demo: skills can be learned")
+	check(_gs.has_skill("kamehameha"), "demo: skills are learned")
 	main._open_tree()
-	main.tree._tab = "prof"
 	await _frames(5)
 	main.tree.close()
 	await _frames(5)
@@ -514,28 +705,30 @@ func _controller() -> void:
 	await _pad(JOY_BUTTON_B, 10)
 	check(not paused and Input.is_action_pressed("move_right"), "B resumes, the held stick runs on")
 	await _stick(Vector2.ZERO)
-	# Skill tree: every tab, every direction.
+	# Skilltree: every view, every direction.
 	await _pad(JOY_BUTTON_BACK, 20)
 	check(main.tree.is_open, "View opens the skill tree")
-	for tab: String in ["prof", "fusion", "rasengan", "tree"]:
-		await _pad(JOY_BUTTON_RIGHT_SHOULDER)
-		check(main.tree._tab == tab, "RB reaches the tab " + tab)
-		for b: int in [JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_LEFT]:
-			await _pad(b)
-		await _pad(JOY_BUTTON_A)
-		if main.tree._prof_open != "":
-			await _pad(JOY_BUTTON_B)
-			check(main.tree.is_open and main.tree._prof_open == "", "B leaves the mastery list first")
+	main.tree._selected = "cross:%d" % _weave_data.between("bankai", "gear")   # nothing for N and M
+	await _pad(JOY_BUTTON_LEFT_SHOULDER)
+	check(_skill_data.SKILLS.has(main.tree._selected.get_slice(":", 1)), "LB jumps to the skills")
+	main.tree._selected = "cross:%d" % _weave_data.between("bankai", "gear")
+	await _pad(JOY_BUTTON_RIGHT_SHOULDER)
+	check(_skill_data.MODES.has(main.tree._selected.get_slice(":", 1)), "RB jumps to the evolutions")
+	for b: int in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT]:
+		await _pad(b)
+	await _pad(JOY_BUTTON_A)
+	_gs.set_skill_fusion(0, [])
+	main.tree._selected = "cross:%d" % _weave_data.between("getsuga", "kamehameha")
+	await _pad(JOY_BUTTON_LEFT_SHOULDER)
+	check(_gs.skill_fusion(0) == ["getsuga", "kamehameha"], "LB puts a fusion on its button")
 	await _pad(JOY_BUTTON_B, 20)
 	check(not main.tree.is_open and not paused, "B closes the skill tree")
 	# Everything the controller can select is reachable.
-	for tab: String in ["tree", "prof", "fusion", "rasengan"]:
-		main._open_tree()
-		main.tree._tab = tab
-		await _frames(3)
-		_check_reach(pad, main.tree._node_rects if main.tree._on_nodes() else main.tree._chips(), tab)
-		main.tree.close()
-		await _frames(3)
+	main._open_tree()
+	await _frames(3)
+	_check_reach(pad, main.tree._nodes, "the Skilltree")
+	main.tree.close()
+	await _frames(3)
 	main._set_paused(true)
 	await _frames(3)
 	_check_reach(pad, main.menu._buttons, "pause")
@@ -582,7 +775,7 @@ func _challenges() -> void:
 	await _boss_fight_start(main, 2)
 	check(ch.live_rows().size() == 2, "the boss fight shows its two challenges")
 	main.player._iframes = 0.0
-	_gs.build.clear()   # nothing dodges or blocks this hit
+	_gs.prof.clear()   # nothing dodges or blocks this hit
 	main.player.refresh_stats()
 	main.player.take_hit(1, Vector2.ZERO)
 	check(not ch.open_now("flawless") and ch.open_now("pure"), "a hit loses only the no-damage challenge")
@@ -941,7 +1134,7 @@ func _saves() -> void:
 	_gs.reset()
 	_gs.level = 29
 	_gs.prof = {"sword": 9000, "fist": 500}
-	_gs.build = {"getsuga": 1}
+	_gs.skills = ["getsuga"]
 	_gs.save_progress()
 	_gs.level = 30
 	_gs.save_progress()
@@ -1287,23 +1480,16 @@ func _max_out() -> void:
 	_gs.show_title = false
 	_gs.level = 150
 	_gs.difficulty = "normal"
-	for u: Dictionary in _skill_data.UPGRADES:
-		_gs.build[u.id] = int(u.max)
-		if u.kind in ["modifier", "fusion"]:
-			_gs.flags[u.flag] = true
-	var ids: Array = _mastery_data.PERKS.keys() + _skill_data.SKILLS.keys() + _skill_data.STYLES.keys() + _gs.disciplines()
-	for id: String in ids:
+	_gs.skills = _skill_data.SKILLS.keys()
+	for id: String in _weave_data.STRANDS:
 		_gs.prof[id] = _mastery_data.prof_xp_total(100)
-	_gs.ras_elements = _skill_data.RAS_ELEMENTS.keys()
-	_gs.skill_points = 500
 	var parts: Array = _skill_data.FUSION_TRAITS.keys()
-	check(_gs.fuse_skills(parts.slice(0, 2)), "two skills fuse into a core")
-	check(_gs.fuse_skills(parts), "all skills fuse into a core")
+	check(_gs.set_skill_fusion(0, parts.slice(0, 2)), "two skills fuse into a core")
+	check(_gs.set_skill_fusion(1, parts), "all skills fuse into a core")
 	var evos: Array = _gs.learned_evolutions()
 	check(evos.size() == _skill_data.MODES.size(), "all evolutions are learned")
-	check(_gs.fuse_evos(evos.slice(0, 2)), "two evolutions fuse")
-	check(_gs.fuse_evos(evos), "all evolutions fuse")
-	_gs.skill_points = 0
+	check(_gs.set_evolution(_gs.evo_key(evos.slice(0, 2))), "two evolutions fuse")
+	check(_gs.set_evolution(_gs.evo_key(evos)), "all evolutions fuse")
 
 
 func _load_stage(stage: int, skip_title := true) -> Node:

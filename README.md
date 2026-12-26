@@ -28,18 +28,18 @@ installiert sie beim Beenden. Alles für Steam steht in [docs/STEAM.md](docs/STE
 | Kombo (Schwert 3 Hiebe, Faust 4 Schläge) | J | ATK |
 | Kampfstil wechseln: Schwert / Faust | Q | STIL oben rechts |
 | Skills (sobald gelernt): Leerenschnitt · Sonnenlanze (halten = Strahl, lädt endlos) · Mahlstrom · Klone · Wille der Wacht | K / L / I / O / P | eigene Buttons 1–5 |
-| Fusionskerne (im Tab „Fusion“ erstellt) | N / M | eigene Buttons 6 / 7 |
+| Fusionskerne (im Skilltree auf die Taste gelegt) | N / M | eigene Buttons 6 / 7 |
 | Alle Klone auflösen | X | AUF oben rechts (nur wenn Klone da sind) |
 | Evolution (bei vollem Overdrive). Sonnenform: U halten = Stufe wählen, im Modus U = nächste Stufe, U halten = abschalten | U | U |
-| Skillbaum öffnen / schließen | Tab | BAUM oben rechts |
-| Im Skillbaum | 1/2/3 = Tabs, Pfeile, Enter/J = lernen, E = Evolution auf U | Tabs und Knoten antippen |
+| Skilltree öffnen / schließen | Tab | BAUM oben rechts |
+| Im Skilltree | Pfeile oder Mausrad, Enter/J = auswählen, N / M / U = Auswahl auf diese Taste, E = Element an/aus, 1/2/3 = Skills / Evolutionen / Überblick | wischen, Symbole antippen, rechts auf eine Taste legen |
 | Pause | Esc | II oben rechts |
 | Ton an/aus | T | im Pausemenü |
-| Neuer Run (Baum bleibt, fragt vorher nach) | R | im Pausemenü |
+| Neuer Run (Skilltree bleibt, fragt vorher nach) | R | im Pausemenü |
 
 ### Tutorial
 
-Neue Spieler bekommen die Steuerung, den Skillbaum und die Meisterungen beim Spielen erklärt. Jeder
+Neue Spieler bekommen die Steuerung, den Skilltree und die Meisterungen beim Spielen erklärt. Jeder
 Hinweis verschwindet, sobald man es gemacht hat. Überspringen oder wiederholen: Pause, dann Steuerung.
 Die Texte stehen in `data/tutorial_data.gd`, die Anzeige in `scripts/ui/tutorial.gd`.
 
@@ -55,7 +55,7 @@ Gerät zuletzt benutzt wurde, und zeigt überall die passenden Tastennamen (hier
 | RB / RT / LB / LT | Leerenschnitt / Sonnenlanze (halten) / Mahlstrom / Wille der Wacht | LB, RB = Reiter wechseln |
 | Steuerkreuz ↑ / ← / → / ↓ | Klone / Fusion 1 / Fusion 2 / Klone auflösen | Auswählen |
 | Rechten Stick drücken | Schwert / Faust | |
-| View / Menu | Skillbaum / Pause | Schließen |
+| View / Menu | Skilltree / Pause | Schließen |
 
 Wird der Controller im Kampf getrennt, pausiert das Spiel. Belegung und Namen: `scripts/core/gamepad.gd`.
 
@@ -77,8 +77,9 @@ Neue Einstellung: Variable in `scripts/core/settings.gd`, Zeile in `scripts/ui/o
 
 ```
 data/player_data.gd        Alle Spieler-Werte + Kombo-Daten (Balancing hier)
-data/skill_data.gd         Pfade, Skills, Skillbaum-Knoten, Mahlstrom-Elemente, Evolutionen, Fusionskerne (neue Knoten hier eintragen)
+data/skill_data.gd         Pfade, Skills, Mahlstrom-Elemente, Evolutionen, Fusionskerne
 data/mastery_data.gd       Meisterungen: was sie freischalten, die XP-Kurve und was jede Stufe bewirkt
+data/weave_data.gd         Skilltree: Stränge, Kreuzungen, Aufbau des Geflechts, Symbole
 data/enemy_data.gd         Gegnerwerte, welche Gegner in welcher Stage auftreten, Aufbau der Wellen
 data/stage_data.gd         Regionen, Titel und Aufbau einer Stage (Map plus Wellen)
 data/boss_data.gd          Die 25 Bosse: Körper, Verhalten, Lebensleisten, Angriffe
@@ -91,6 +92,8 @@ scripts/player/            Spielfigur, Skills, Klone, Projektile
   player_body.gd           Was die Figur tut: Bewegung, Sprung, Flug, Dash, Kombo, Schadensformel, Koop
   player.gd                Wie die Figur aussieht (alles per Code gezeichnet)
   skills_base.gd           Was alle Skills teilen: Kosten, Cooldowns, Zielen, Projektile, Strahlen, Explosionen
+  skills_forms.gd          Was die Stufen von Schwarzglut, Wurzelwacht, Flutform und Zwielicht können
+  skills_links.gd          Was die Kreuzungen im Skilltree bewirken
   skills_evolution.gd      U: Evolutionen, Sonnenform, passive Auren
   skills_kamehameha.gd     Aufladen und Dauerstrahl
   skills.gd                Liest die Tasten; Leerenschnitt, Mahlstrom, Wille der Wacht, Klone, Fusionskerne
@@ -105,7 +108,7 @@ scripts/enemies/           Gegner und Bosse (Schnittstelle: take_hit(damage, kno
   boss_art.gd              Aussehen aller Bosse
 scripts/net/               Koop: Abgleich zwischen Gastgeber und Gästen
 scripts/fx/                Schadenszahlen, Treffer-Funken, Afterimages, Kamera-Shake
-scripts/ui/                HUD, Skillbaum, Menüs, Optionen, Touch-Steuerung
+scripts/ui/                HUD, Skilltree, Menüs, Optionen, Touch-Steuerung
 scripts/world/             Stage-Geometrie, Wellen-Director (Arena-Lock), Parallax-Hintergrund, Besonderheiten der Regionen
 assets/music/              Soundtrack als OGG-Loops (erzeugt von tools/music/generate_music.py)
 assets/fonts/              Symbol-Schrift (Pfeile, Haken) und chinesische Schrift, weil die Web-Version keine Systemschriften hat (chinesisch: tools/fonts/make_chinese_font.py)
@@ -204,7 +207,7 @@ Sonnenform ist eine echte Aufnahme (CC0), Quelle und Lizenz stehen in `assets/sf
 
 Jede Kulisse hat einen eigenen Stage-Track und eine Boss-Version, dazu ein
 Titel-Track. Beim Boss-Alarm blendet die Musik zum Boss-Track über, in Pause
-und Skillbaum wird sie leiser, die Ton-Taste (T) schaltet sie mit aus.
+und Skilltree wird sie leiser, die Ton-Taste (T) schaltet sie mit aus.
 
 | Track | Stil |
 |---|---|
@@ -228,14 +231,14 @@ Titel → **Mit Freunden spielen** (Taste C) → **Link teilen**. Freunde öffne
 - Jeder steuert seine eigene Figur lokal; die anderen werden interpoliert angezeigt (eigene Haarfarbe pro Spielernummer, Namensschild).
 - Der Gastgeber (laut Server: wer am längsten im Raum ist) simuliert die Gegner und schickt 15 Snapshots pro Sekunde.
   Treffer der Gäste gehen als Nachricht an den Gastgeber. Geht der Gastgeber, bestimmt der Server einen neuen und die Stage startet für alle neu.
-- Jeder behält seinen eigenen Fortschritt (Level, Skillbaum, Speicherstand). XP gibt es für jeden Kill.
+- Jeder behält seinen eigenen Fortschritt (Level, Skilltree, Speicherstand). XP gibt es für jeden Kill.
 - Wer fällt, bleibt K.O., bis die anderen die Welle (oder den Boss) schaffen, und steht dann mit halben HP neben ihnen auf. Sind alle K.O., startet die Stage neu.
 - Die Kamera zoomt im Koop pro Spieler etwas weiter raus. Gegnerzahl skaliert nur mit der Stage, nicht mit der Spielerzahl.
 - Code: `scripts/core/net.gd` (Autoload `Net`), `scripts/net/coop.gd` (Sync pro Stage).
 
 ## Fortschritt
 
-Level, Skillpunkte und Skillbaum bleiben erhalten, wenn du stirbst: du bist im nächsten Run
+Level und Skilltree bleiben erhalten, wenn du stirbst: du bist im nächsten Run
 stärker und kommst weiter. **Checkpoints:** Stage 4, 7, 10 … werden freigeschaltet, sobald du sie
 erreichst. Nach dem Tod wählst du „Ab Stage N“ (letzter Checkpoint) oder „Ab Stage 1“.
 Auch die aktuelle Stage wird gespeichert: Tab schließen oder Handy sperren beendet den Run nicht. Gespeichert wird lokal
@@ -267,7 +270,7 @@ Texte, Regeln und Zahlen: `data/challenge_data.gd`. Zählen und Speichern:
 
 ## Errungenschaften
 
-45 Errungenschaften für Story, Kampf, Skills, Meisterungen, Herausforderungen und Koop, in jeder Version des Spiels. Übersicht im
+46 Errungenschaften für Story, Kampf, Skills, Meisterungen, Herausforderungen und Koop, in jeder Version des Spiels. Übersicht im
 Pausenmenü, neue kommen als Eintrag in `data/achievement_data.gd` dazu.
 
 ## Meisterung (Proficiency)
@@ -282,14 +285,8 @@ x1,3 (`PROF_XP_GAIN`): an diesen beiden Werten dreht man das Tempo. Die Fähigke
 `GameState.has_perk(meisterung, schlüssel)` ab. Wachstumswerte zählen in **Schritten** zu 5 Stufen
 (`MasteryData.steps`): „+4 % pro Schritt“ = +0,8 % pro Stufe. Alte Spielstände (Version 1) werden beim
 Laden umgerechnet: eine alte Stufe = fünf neue, nichts Freigeschaltetes geht verloren.
-Im Tab „Meisterung“ zeigt ein Tippen auf eine Meisterung, was sie schon freigeschaltet hat und was als
-Nächstes kommt. Manche Skills erscheinen erst ab einer Meisterungsstufe im Baum
-(Feld `prof` in `SkillData.UPGRADES`, z. B. Leerenschnitt ab Schwertkampf 5, Mahlstrom ab
-Faustkampf 5, Schwarzglut ab Schwertkampf 50, Wurzelwacht ab Energieniveau 30).
-Schattenwacht stehen nicht im Baum: sie sind ab Energieniveau 15 automatisch da
-(Feld `unlock` in `SkillData.SKILLS`). Schwertkampf macht Schwerthiebe pro Schritt 5 % schneller
-(bis +100 %, `MasteryData.sword_speed_bonus`).
-Der Baum zeigt nur, was du gerade erwerben kannst.
+Schwertkampf macht Schwerthiebe pro Schritt 5 % schneller (bis +100 %, `MasteryData.sword_speed_bonus`).
+Wie alles zusammenhängt, zeigt der Skilltree (siehe unten).
 
 **Energieniveau** (`energy_mastery`) wächst mit verbrauchter Energie (1 XP pro 10 Energie, nicht
 in der Sonnenform, wo Skills nichts kosten): +10 max. Energie und +10 % Regeneration pro Schritt, jeder Energieverbrauch
@@ -305,15 +302,14 @@ x0,98 pro Schritt (`SkillData.energy_*`).
 - **Meisterung:** +4 % Tempo (bis x2,5), +6 % Reichweite (unbegrenzt), +4 % Größe (bis x2,5) pro
   Schritt. Ab Stufe 30 explodiert die Kugel am Ende, ab Stufe 55 **Großer Mahlstrom**
   (x1,5 Größe und Schaden), ab 100 **Auge des Sturms** (x2 Größe, x3 Schaden). Formeln: `SkillData.ras_*`.
-- **Eigener Baum** (Tab „Mahlstrom“ im Skillbaum, Taste 4 dort): Dichter Strom (+Schaden),
-  Wirbeltempo (mahlt schneller), Spiralfinale (größere Explosion), Elementfusion (+25 % Schaden ab zwei Elementen)
-  und fünf Elemente, die Farbe und Wirkung ändern (`SkillData.RAS_ELEMENTS`):
+- **Elemente:** die Meisterung bringt fünf Elemente (Stufe 5 bis 25), die Farbe und Wirkung ändern
+  (`SkillData.RAS_ELEMENTS`) und selbst noch zweimal stärker werden. Mit zwei Elementen +25 % Schaden:
   Wind (Schnitt + Blutung, größer, schneller), Feuer (neue Schadensart Feuer, Nachbrennen),
   Blitz (neue Schadensart Blitz, springt auf alle mitgeschobenen Gegner über, Betäubung am Ende),
   Wasser (neue Schadensart Wasser, schiebt Schwere voll, weiter, verlangsamt am Ende),
   Erde (Schlag, bricht Blocks, schiebt sogar Bosse). Schwächen/Resistenzen der Gegner gegen
-  Feuer/Blitz/Wasser: `EnemyData.ELEMENT_TYPES`. Alle gelernten Elemente können gleichzeitig
-  im Mahlstrom sein (im Baum einzeln hinein- und herausnehmen): alle Effekte wirken, die Treffer
+  Feuer/Blitz/Wasser: `EnemyData.ELEMENT_TYPES`. Alle Elemente können gleichzeitig
+  im Mahlstrom sein (im Skilltree einzeln an und aus): alle Effekte wirken, die Treffer
   wechseln der Reihe nach durch die Schadensarten.
 
 ## Wille der Wacht, Aufladen, Fliegen
@@ -350,24 +346,33 @@ x0,98 pro Schritt (`SkillData.energy_*`).
   Zeit, nicht bei Rüstung, Stein und Licht), Schläge brechen Poise und schleudern weiter.
   Die Faust-Reichweite wächst mit der Faustkampf-Meisterung (+3,5 % pro Schritt, bis x2,5,
   die Faust fliegt an einer Kette).
-- **Lebenshunger:** 1 % Lebensraub pro Rang, aber höchstens 4 % der max. HP pro Sekunde.
+- **Schattenwacht (Taste O, ab Energieniveau 15)**: Klone sind echte Kopien der Spielfigur mit deinen Fähigkeiten,
+  gesteuert von einer KI (`scripts/player/clone_brain.gd`). Sie bleiben, bis sie sterben oder du
+  sie mit X auflöst, und Gegner greifen sie an. Ihre Treffer trainieren die Klon-Meisterung:
+  1 Klon, alle 10 Stufen einer mehr (höchstens 8); Leben und Schaden wachsen von 25 % auf 100 %
+  bei Stufe 100. Was sie können, schaltet die Meisterung frei (Sprung 10, Kombo 20, Dash 30,
+  Skills ab 40, alle Skills 70, Fusionskerne und Fliegen 80, Explosion 90, Evolution 100 = exakte Kopie); mit der
+  Stufe reagieren sie schneller, verteilen sich auf die Gegner, helfen dir, weichen aus und
+  zielen. Im Koop sehen alle die Klone (`"pc"`-Nachrichten). Regeln: `SkillData.CLONE_*`.
+- **Lebenshunger:** Lebensraub, aber höchstens 4 % der max. HP pro Sekunde.
 
 ## Fusionen
 
-- **Fusionskern:** 2 bis 5 beliebige gelernte Skills zu einem **neuen** Angriff verschmelzen
+- **Fusionskern:** 2 bis 5 Skills, deren Kreuzungen offen sind, zu einem **neuen** Angriff verschmelzen
   (`fusion_orb.gd`). Er feuert nicht die alten Skills, sondern jeder Teil bringt einen Effekt
   (`SkillData.FUSION_TRAITS`): Leerenschnitt = durchschlägt alles + Klingen, Sonnenlanze = Strahl nach
   vorn und hinten beim Platzen, Mahlstrom = Mehrfachtreffer + Sog, Klone = Kern teilt sich in drei,
   Wille der Wacht = Start-Druckwelle, betäubt, größeres Finale.
-- Preis steigt mit der Zahl der Teile: 6 / 12 / 20 / 30 Punkte, Schaden x1,5 bis x3,0.
-  Bonus ab 3 Teilen (größeres Finale), 4 (Sog), 5 (Allfusion: zweite Explosion, trifft alle).
-  Zwei Plätze (Tasten N / M). Auflösen gibt die Hälfte der Punkte zurück.
-- **U-Fusion:** zwei bis vier gelernte Evolutionen verschmelzen (10 Punkte je weitere Evolution):
-  alle Modi mit allen Effekten. Ohne Evolution macht U nichts (kein allgemeiner Overdrive-Modus mehr).
+- Mehr Teile = mehr Energie und mehr Schaden (x1,5 bis x3,0). Bonus ab 3 Teilen (größeres Finale),
+  4 (Sog), 5 (Allkern: zweite Explosion, trifft alle). Zwei Plätze (Tasten N / M), im Skilltree belegt.
+- **Evolutionen verbinden:** zwei bis fünf Evolutionen, deren Kreuzungen offen sind, laufen auf U
+  gleichzeitig mit allen Effekten. Ohne Evolution macht U nichts.
 - Evolutionen haben eigene Effekte: Schwarzglut (Wellen pro Hieb, Dash ohne Cooldown, der schneidet),
   Sonnenform (siehe unten), Wurzelwacht (verlangsamt Gegner, heilt),
-  Flutform (nachladender Schild, Schockwellen, Dreifachsprung).
-- **Sonnenform** (lernbar ab Energieniveau 45): Skills kosten keine Energie. Eigene Meisterung,
+  Flutform (nachladender Schild, Schockwellen, Dreifachsprung), Zwielicht (die Klone verschmelzen mit
+  dir und wiederholen jeden deiner Angriffe). Jede hat eine eigene Meisterung, die nur in der Verwandlung
+  wächst, mit neuen Stufen bei 25, 60 und 100 (`skills_forms.gd`).
+- **Sonnenform**: Skills kosten keine Energie. Eigene Meisterung,
   die mit jeder Sekunde im Modus wächst: +1 s Dauer pro Schritt (Start 12 s), größere Aura, mehr und
   größere Lichtfunken. Jede Stufe hat einen Lichtring mehr hinter dem Rücken, die letzte eine schwarze Sonne. Zenit ab 25 (+100 % Schaden, schneller), Finsternis ab 100 (+260 %), Korona ab 60 (+180 %,
   die Zeit läuft aber 2,5-mal so schnell ab). U antippen = verwandeln mit Schrei; U halten = aufladen
@@ -409,33 +414,28 @@ Jeder Angriff wird angekündigt (Ausrufezeichen, Leuchten, Warnlinie am Boden):
 Leerensäulen brechen nacheinander aus dem Boden (in Bewegung bleiben), der Strahl
 füllt die Arena auf Kniehöhe (springen), die Flutwelle rollt über den Boden (springen).
 
-## Skillbäume
+## Skilltree
 
-Gegner lassen grüne Essenz-Orbs fallen (spätere Stages geben mehr). Jedes Level gibt
-2 Skillpunkte, jedes 5. Level einen Bonuspunkt. Leveln ist endlos.
-Den Skillbaum kannst du jederzeit öffnen, das Spiel pausiert solange.
+Gegner lassen grüne Essenz-Orbs fallen (spätere Stages geben mehr). Jedes Level
+gibt etwas Schaden und Leben (`SkillData.LEVEL_STATS`), leveln ist endlos. Skillpunkte gibt es nicht:
+alles andere kommt aus den Meisterungen. Den Skilltree kannst du jederzeit öffnen, das Spiel pausiert solange.
 
-4 Bäume (Schwert, Energie, Technik, Kraft) mit je 4 Stufen:
+Der Skilltree ist ein **Geflecht** aus 14 Strängen, einer pro Meisterung (`data/weave_data.gd`,
+`scripts/ui/skill_tree_screen.gd`):
 
-| Stufe | frei ab (Punkte im Baum) | Inhalt |
-|---|---|---|
-| 1 | 0 | erster aktiver Skill + Passiv |
-| 2 | 3 | ein bis zwei Passive (bis Rang 5) |
-| 3 | 8 | weiteres Passiv, dazu Rissschritt bzw. Wille der Wacht |
-| 4 | 15 | Evolution (Schwarzglut, Sonnenform, Wurzelwacht, Flutform) |
+- **Unten** die fünf Grundskills, links Sprung und Energie, rechts Faust und Schwert. **Oben** die fünf
+  Evolutionen. Jeder Strang leuchtet so weit nach oben, wie seine Meisterung reicht.
+- Kreis = Fähigkeit, Kreis mit Ring = Fusion, Raute = Evolution oder eine neue Stufe davon. Namen stehen
+  erst da, wenn etwas freigeschaltet ist. Das nächste Symbol jedes Strangs zeigt schon sein Bild und ab
+  welcher Stufe es kommt.
+- Ein Strang erscheint erst, wenn sein Grundskill gelernt ist, eine Evolution mit Stufe 50 ihres Skills:
+  Leerenschnitt = Schwarzglut, Sonnenlanze = Sonnenform, Mahlstrom = Wurzelwacht, Schattenwacht = Zwielicht,
+  Wille der Wacht = Flutform.
+- **34 Kreuzungen** (`WeaveData.CROSSINGS`) öffnen sich, wenn beide Stränge weit genug sind. 20 davon
+  erlauben eine Fusion, viele bringen zusätzlich einen eigenen Effekt (`skills_links.gd`, im Code
+  `GameState.linked(schlüssel)`). In der Mitte wartet die Fusion aller Skills, ganz oben die aller Evolutionen.
 
-- Der Energie-Baum ist kleiner (Sonnenlanze, Wucht, Sonnenform) und öffnet seine Stufen schon ab
-  1 / 3 / 5 Punkten (`SkillData.TIER_POINTS_OF`). Energie und Regeneration kommen vom Energieniveau.
-- **Synergien** (Baum-Stufe 5, passive Kombis) brauchen je 10 Punkte in zwei Bäumen (Energie-Baum nur 5): Lichtklinge (Schwert +50 % Reichweite), Rissbruch (Dash endet mit Explosion), Springflut.
-- **Schattenwacht (Taste O, automatisch ab Energieniveau 15)**: Klone sind echte Kopien der Spielfigur mit deinem Build,
-  gesteuert von einer KI (`scripts/player/clone_brain.gd`). Sie bleiben, bis sie sterben oder du
-  sie mit X auflöst, und Gegner greifen sie an. Ihre Treffer trainieren die Klon-Meisterung:
-  1 Klon, alle 10 Stufen einer mehr (höchstens 8); Leben und Schaden wachsen von 25 % auf 100 %
-  bei Stufe 100. Was sie können, schaltet die Meisterung frei (Sprung 10, Kombo 20, Dash 30,
-  Skills ab 40, alle Skills 70, Fusionskerne und Fliegen 80, Explosion 90, Evolution 100 = exakte Kopie); mit der
-  Stufe reagieren sie schneller, verteilen sich auf die Gegner, helfen dir, weichen aus und
-  zielen. Im Koop sehen alle die Klone (`"pc"`-Nachrichten). Regeln: `SkillData.CLONE_*`.
-- Mehrere Evolutionen gelernt? Im Baum wählen, welche U auslöst.
-- XP pro Level steigt quadratisch (`SkillData.xp_for_level`): Stage 1 bringt etwa Level 6,
-  der ganze Baum ist in einem durchgehenden Run etwa ab Stage 15 voll.
-- Alles gelernt (100 Ränge): jedes weitere Level gibt **Meisterschaft** (+2 % Schaden, +4 max HP).
+Grundskills lernt man über `GameState.learn_skill(id)`. Solange es keinen Lehrmeister gibt, kommen sie von
+selbst (Feld `teach` in `SkillData.SKILLS`): Sonnenlanze mit Level 2, Leerenschnitt mit Schwertkampf 5,
+Mahlstrom mit Faustkampf 5, Schattenwacht mit Energieniveau 15, Wille der Wacht mit Faustkampf 15.
+Spielstände aus der Zeit der Skillpunkte werden beim Laden umgestellt, Gelerntes bleibt (`GameState._from_tree`).

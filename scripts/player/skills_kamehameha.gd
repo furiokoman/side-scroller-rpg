@@ -147,6 +147,7 @@ func _tick_beam(delta: float, can_act: bool) -> void:
 	var back := _beam_origin(-f, -aim)
 	if twin:
 		_update_beam_fx(_beam_fx_back, back, -f, -aim, length, height)
+	_along_beam(origin, aim_dir(f, aim), length, height, float(s.beam_dps) * _beam_power * _beam_mult, delta)
 	_beam_tick -= delta
 	if _beam_tick <= 0.0:
 		_beam_tick += BEAM_TICK

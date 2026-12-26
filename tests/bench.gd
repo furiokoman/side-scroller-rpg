@@ -27,10 +27,8 @@ func _run() -> void:
 	gs.reset(); gs.show_title = false; gs.level = 150
 	var SD: GDScript = load("res://data/skill_data.gd")
 	var MD: GDScript = load("res://data/mastery_data.gd")
-	for u: Dictionary in SD.UPGRADES:
-		gs.build[u.id] = int(u.max)
-		if u.kind in ["modifier", "fusion"]: gs.flags[u.flag] = true
-	for id: String in MD.PERKS.keys() + SD.SKILLS.keys() + SD.STYLES.keys() + gs.disciplines():
+	gs.skills = SD.SKILLS.keys()
+	for id: String in load("res://data/weave_data.gd").STRANDS:
 		gs.prof[id] = MD.prof_xp_total(100)
 	gs.stage = 12
 	seed(7)
