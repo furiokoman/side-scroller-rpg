@@ -5831,3 +5831,19 @@ msgstr "未曾遗忘"
 #: data/achievement_data.gd
 msgid "Finde alle Erinnerungssplitter"
 msgstr "找到全部记忆碎片"
+
+#: scripts/core/updater.gd
+msgid "Update verfügbar: herunterladen"
+msgstr "有可用更新：下载"
+
+#: scripts/core/updater.gd
+msgid "Neue Version: neu laden"
+msgstr "新版本：重新加载"
+
+#: scripts/core/updater.gd
+msgid "Neue Version: jetzt neu starten"
+msgstr "新版本：立即重启"
+
+#: scripts/core/updater.gd
+msgid "Update wird geladen: %d %%"
+msgstr "正在下载更新：%d%%"

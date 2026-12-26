@@ -16,6 +16,9 @@ Was für Steam im Spiel steckt und was später in Steamworks eingetragen wird.
 Alle liegen im Release `pc-latest`. Der Workflow startet jeden Build einmal
 (Windows auf einem echten Windows) und prüft dabei den Speicherordner.
 
+Außerhalb von Steam hält sich die PC-Version selbst aktuell (`scripts/core/self_update.gd`).
+Liegt das Spiel in einem Steam-Ordner (`steamapps`), ist das aus: Dort aktualisiert Steam.
+
 In Steamworks bekommt jedes System ein eigenes Depot und eine Startoption:
 Windows mit `aurem.exe`, Linux + SteamOS mit
 `aurem.x86_64`. Das Steam Deck nimmt dann von selbst den

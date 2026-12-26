@@ -13,7 +13,8 @@ Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
 
 **PC und Steam Deck:** Der neueste Build liegt im Release
 [pc-latest](https://github.com/furiokoman/side-scroller-rpg/releases/tag/pc-latest) (Windows und Linux). Es startet im
-Vollbild, F11 oder Alt+Enter wechselt zum Fenster. Alles für Steam steht in [docs/STEAM.md](docs/STEAM.md).
+Vollbild, F11 oder Alt+Enter wechselt zum Fenster. Neue Versionen lädt es im Hintergrund und
+installiert sie beim Beenden. Alles für Steam steht in [docs/STEAM.md](docs/STEAM.md).
 
 ## Steuerung
 
