@@ -23,6 +23,8 @@ var _base_bottom := INT_UNSET
 ## Smoothed ground height under the target.
 var _ground := 0.0
 var _frame_y := -80.0
+## How far the target is down in a cellar, smoothed.
+var _down := 0.0
 
 ## World zoom (smaller = more world on screen). Touch layouts render at a
 ## smaller base height, so they need less zoom for the same view.
@@ -95,8 +97,11 @@ func _process(delta: float) -> void:
 		# The lower limit (how much is shown below the ground) moves with it.
 		if _base_bottom == INT_UNSET:
 			_base_bottom = limit_bottom
-		limit_bottom = int(_ground) + _base_bottom
 		var ty: float = target.global_position.y - _ground
+		# Down in a cellar the camera may look deeper.
+		var down := clampf(ty, 0.0, 220.0) if MapGen.hollow_at(target.global_position.x) else 0.0
+		_down = lerpf(_down, down, 1.0 - exp(-5.0 * delta))
+		limit_bottom = int(_ground + _down) + _base_bottom
 		if ty < 0.0:
 			var k := clampf((-ty - 200.0) / 400.0, 0.0, 1.0)
 			goal.y = _ground + lerpf(ty * 0.5 + _frame_y, ty + 20.0, k)

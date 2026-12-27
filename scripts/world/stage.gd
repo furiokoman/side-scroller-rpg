@@ -23,6 +23,18 @@ const Tide := preload("res://scripts/world/tide.gd")
 const MapZone := preload("res://scripts/world/map_zone.gd")
 const RiftWind := preload("res://scripts/world/rift_wind.gd")
 const Foreground := preload("res://scripts/world/foreground.gd")
+const SmallLife := preload("res://scripts/world/small_life.gd")
+## Kinds of ObjectData.
+const OBJECTS := {
+	"log": preload("res://scripts/world/objects/swing_log.gd"),
+	"fruit": preload("res://scripts/world/objects/blast_fruit.gd"),
+	"bell": preload("res://scripts/world/objects/temple_bell.gd"),
+	"mirror": preload("res://scripts/world/objects/sun_mirror.gd"),
+	"crane": preload("res://scripts/world/objects/crane_load.gd"),
+	"crystal": preload("res://scripts/world/objects/rift_crystal.gd"),
+	"vine": preload("res://scripts/world/objects/vine.gd"),
+	"cellar": preload("res://scripts/world/objects/cellar.gd"),
+}
 
 ## Act IV look (StoryData.is_warped): wrong colors, buildings hang upside down.
 var _warped := false
@@ -107,6 +119,16 @@ func _ready() -> void:
 		wf.keeper = StoryData.keeper(GameState.stage)
 		add_child(wf)
 	_build_chunks()
+	var objects: Array = lay.get("objects", [])
+	for i in objects.size():
+		var o: Node2D = OBJECTS[objects[i].kind].new()
+		o.id = i
+		o.look = String(objects[i].look)
+		o.ground = _theme.ground
+		o.edge = _theme.edge
+		o.position = Vector2(float(objects[i].x), float(objects[i].y))
+		add_child(o)
+	add_child(SmallLife.new())
 	var amb := Ambient.new()
 	amb.style = String(_theme.get("skyline", "roofs"))
 	add_child(amb)

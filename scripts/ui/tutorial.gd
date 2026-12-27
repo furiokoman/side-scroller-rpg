@@ -4,6 +4,8 @@ extends CanvasLayer
 ## disappears once the player did it, and what was done stays done
 ## (GameState.tutorial). Skip / repeat: button on the controls screen.
 
+const MapObject := preload("res://scripts/world/objects/map_object.gd")
+
 const COLOR := Color(0.45, 0.9, 1.0)
 const DONE_COLOR := Color(0.5, 1.0, 0.6)
 ## How long a finished hint stays, with a check mark.
@@ -60,6 +62,7 @@ func _reset_counts() -> void:
 	_moved = 0.0
 	_jumps = 0
 	_hits = 0
+	MapObject.uses = 0
 	_style = GameState.style
 
 
@@ -140,8 +143,18 @@ func _watch(delta: float, place: String) -> void:
 		_mark("dash")
 	if _hits >= ATTACK_HITS:
 		_mark("attack")
+	if MapObject.uses > 0:
+		_mark("object")
 	if GameState.style != _style:
 		_mark("style")
+
+
+## Something to hit close by (world/objects)?
+func _object_near() -> bool:
+	for o in get_tree().get_nodes_in_group(MapObject.GROUP):
+		if o.can_use() and o.global_position.distance_to(main.player.global_position) < 300.0:
+			return true
+	return false
 
 
 ## Marks a hint nobody is looking at; the visible one goes through _complete.
@@ -171,6 +184,8 @@ func _fits(s: Dictionary, place: String) -> bool:
 			return GameState.tutorial.has("attack")
 		"skill":
 			return _first_skill().size() > 0
+		"object":
+			return GameState.tutorial.has("attack") and _object_near()
 		"evolution":
 			return GameState.evolution != "" and main.player.skills.mode == "" and main.player.overdrive >= 100.0
 	return true
@@ -192,6 +207,8 @@ func _is_done(s: Dictionary) -> bool:
 			return main.tree.looked_around
 		"skill":
 			return main.player.skills.ready_ratio(_first_skill()[1]) < 1.0
+		"object":
+			return MapObject.uses > 0
 	return false   # "learn": _watch, "close": _on_tree_closed, "evolution": mode_started
 
 

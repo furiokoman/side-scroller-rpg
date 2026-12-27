@@ -68,7 +68,8 @@ func draw_back(b: MeshBrush, idx: int, x0: float, x1: float) -> void:
 	while x < minf(x1, _length - 100.0):
 		# Props stand on real ground, never over a pit or across a step.
 		var gy := MapGen.ground_at(x)
-		if is_finite(gy) and is_equal_approx(gy, MapGen.floor_at(x + 80.0)) and is_equal_approx(gy, MapGen.floor_at(x - 40.0)):
+		if is_finite(gy) and is_equal_approx(gy, MapGen.floor_at(x + 80.0)) and is_equal_approx(gy, MapGen.floor_at(x - 40.0)) \
+				and not MapGen.hollow_at(x + 40.0) and not MapGen.hollow_at(x):
 			_prop(_sky, Vector2(x, gy), rng, ground, edge)
 		x += rng.randf_range(200.0, 460.0)
 	# The bodies belong to the back layer, so the fighters stay in front.

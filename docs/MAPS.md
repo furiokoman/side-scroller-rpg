@@ -102,6 +102,31 @@ Flut, Kräne, Sonnenstrahl und Wind laufen nach `MapClock`: solo nach Spielzeit,
 der Uhrzeit, damit alle dasselbe sehen, ohne dass Daten geschickt werden. Brüchige Stücke
 rechnet jedes Gerät für sich.
 
+## Interaktive Objekte
+
+`data/object_data.gd` stellt sie auf die fertige Karte (Liste `objects`), die Skripte liegen in
+`scripts/world/objects/`. Alles, was auf einen Treffer reagiert, schimmert golden.
+
+| Objekt | Wirkung | Wo vor allem |
+|---|---|---|
+| Glocke | betäubt alle Gegner in der Nähe | Ascheheim, als Ersatz auch anderswo |
+| Kranlast | Schlag auf die Winde lässt die Kiste fallen | Nebelhafen |
+| Sonnenspiegel | wirft einen Lichtstrahl in Schlagrichtung | Sonnenfeste |
+| Stamm an Seilen | schwingt und räumt eine Reihe Gegner ab | Waldtempel |
+| Schwerkraftkristall | hebt Gegner hoch und schmettert sie zu Boden | Himmelsriss |
+| Sprengfrucht, Fass, Glutkrug, Rissblase | explodiert und zündet die Nachbarn | überall |
+| Ranke, Seil | im Sprung greifen, schwingen, mit Sprung loslassen | über Gruben |
+| Rissiger Boden | drei Treffer oder ein starker öffnen einen Keller mit Truhe | zwei pro Karte |
+
+- Objekte schaden nur Gegnern. Der Schaden ist ein Anteil am vollen Leben des Gegners
+  (`ObjectData.SHARE`), Bosse bekommen davon nur 6 Prozent, Elite 60 Prozent.
+- **Koop:** Wer trifft, schickt `obj` mit der Nummer des Objekts. Alle zeigen die Wirkung,
+  Schaden macht nur der Gastgeber. Truhen und Seile hat jeder Spieler für sich.
+- **Angriffe** melden sich über `map_object.strike()`: Schlagkombo, Geschosse, Strahl,
+  Mahlstrom und alles, was `explode()` benutzt. Doppelgänger lösen nichts aus.
+- **Kleinigkeiten** (`scripts/world/small_life.gd`): Gras biegt sich, Laternen schwingen, Krüge
+  zerbrechen und geben etwas Energie, Vögel fliegen auf, Explosionen hinterlassen Spuren.
+
 ## Gegner und Kulisse
 
 - **Auftritt aus der Kulisse** (`stage_director._scenery_spot`): Schützen, Bomber und

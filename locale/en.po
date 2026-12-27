@@ -6489,3 +6489,15 @@ msgstr "PROLOGUE  ·  %s"
 #: scripts/ui/menu_layer.gd
 msgid "Prolog"
 msgstr "Prologue"
+
+#: data/tutorial_data.gd
+msgid "Die Umgebung kämpft mit"
+msgstr "The scenery fights with you"
+
+#: data/tutorial_data.gd
+msgid "Schlag gegen alles, was golden schimmert."
+msgstr "Hit anything with a golden shimmer."
+
+#: scripts/world/objects/cellar.gd
+msgid "Geheimer Fund"
+msgstr "Secret find"

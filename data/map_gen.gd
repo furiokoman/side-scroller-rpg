@@ -27,6 +27,8 @@ class_name MapGen
 ##               "sun" (quicksand, sun beams), "dark", "wind"
 ##   zones       [{kind, x0, x1, y, period?, phase?}] stretches of an arena
 ##               with their own rule: "sand", "sun", "dark" (map_zone.gd)
+##   objects     [{kind, look, x, y}] things that answer to a hit, and the
+##               cellars under the path (object_data.gd)
 ## A platform whose kind starts with "crumble" breaks away under load.
 ##
 ## Heights: y grows downward, the boss arena is 0, the ground stays within
@@ -96,20 +98,23 @@ static func build(stage: int) -> Dictionary:
 	if _cache.has(stage):
 		return _cache[stage]
 	var m := _Builder.new().run(stage)
+	ObjectData.furnish(m, stage, stage)
 	_cache[stage] = m
 	return m
 
 
 ## A map in the style of `stage` from any seed (daily random stage).
 static func build_random(stage: int, seed_value: int, waves: int) -> Dictionary:
-	return _Builder.new().run(stage, seed_value, waves)
+	var m := _Builder.new().run(stage, seed_value, waves)
+	ObjectData.furnish(m, stage, seed_value)
+	return m
 
 
 ## Top of the solid ground at x in the running map; INF over a pit.
 static func ground_at(x: float) -> float:
 	for g: Dictionary in current.get("ground", []):
 		if x >= g.x0 and x < g.x1:
-			return g.y
+			return g.get("lid", g.y)
 	return INF
 
 
@@ -120,12 +125,20 @@ static func floor_at(x: float) -> float:
 	var best_d := INF
 	for g: Dictionary in current.get("ground", []):
 		if x >= g.x0 and x < g.x1:
-			return g.y
+			return g.get("lid", g.y)
 		var d := minf(absf(x - g.x0), absf(x - g.x1))
 		if d < best_d:
 			best_d = d
-			best = g.y
+			best = g.get("lid", g.y)
 	return best
+
+
+## Is there a cellar (ObjectData) under the ground at x?
+static func hollow_at(x: float) -> bool:
+	for g: Dictionary in current.get("ground", []):
+		if x >= g.x0 and x < g.x1:
+			return g.has("lid")
+	return false
 
 
 ## Height below which a fall has ended (the player is put back on the map).
