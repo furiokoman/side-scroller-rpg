@@ -13,6 +13,7 @@ const GROUP := "map_objects"
 const GOLD := Color(1.0, 0.83, 0.4)
 ## Objects further away than this from the camera rest.
 const AWAKE := 1300.0
+const EVERYWHERE := Rect2(-1e6, -1e6, 2e6, 2e6)
 
 ## How often the player here used one (the tutorial watches it).
 static var uses := 0
@@ -65,15 +66,19 @@ func _paint(_b: MeshBrush) -> void:
 
 ## Attack of the player here: everything `touches` (Rect2 -> bool) says yes to.
 ## Clones and the partners' puppets leave the scenery alone.
-static func strike(player: Node, touches: Callable, dir: float, heavy := false) -> void:
+## `reach`: a box around the attack, to pass over the rest quickly.
+static func strike(player: Node, touches: Callable, dir: float, heavy := false, reach := EVERYWHERE) -> void:
 	if player == null or player.is_clone or player.puppet:
 		return
 	_look_around(player)
 	for o in _close:
-		if is_instance_valid(o) and o.can_use() and touches.call(o.hit_rect()):
+		if not is_instance_valid(o) or not o.can_use():
+			continue
+		var hit: Rect2 = o.hit_rect()
+		if reach.intersects(hit) and touches.call(hit):
 			o.struck(signf(dir) if dir != 0.0 else 1.0, heavy)
 	if is_instance_valid(_life):
-		_life.struck(touches, player)
+		_life.struck(touches, player, reach)
 
 
 ## Attacks ask many times per second, so what is close by is only looked up
@@ -96,7 +101,7 @@ static func _look_around(player: Node) -> void:
 
 
 static func strike_rect(player: Node, r: Rect2, dir: float, heavy := false) -> void:
-	strike(player, func(hit: Rect2) -> bool: return hit.intersects(r), dir, heavy)
+	strike(player, func(hit: Rect2) -> bool: return hit.intersects(r), dir, heavy, r)
 
 
 func struck(dir: float, heavy: bool) -> void:
@@ -116,7 +121,7 @@ func foes() -> Array:
 
 
 ## Do we own the enemies? The guests of a co-op game only watch.
-func rules() -> bool:
+static func rules() -> bool:
 	return not Net.is_guest()
 
 
@@ -125,7 +130,7 @@ static func is_boss(e: Node) -> bool:
 
 
 ## share: part of the enemy's full life.
-func hurt(e: Node, share: float, knockback: Vector2) -> void:
+static func hurt(e: Node, share: float, knockback: Vector2) -> void:
 	if not rules():
 		return
 	if is_boss(e):
@@ -135,7 +140,7 @@ func hurt(e: Node, share: float, knockback: Vector2) -> void:
 	e.take_hit(maxi(1, int(e.max_hp * share)), knockback, false)
 
 
-func stun(e: Node, seconds: float) -> void:
+static func stun(e: Node, seconds: float) -> void:
 	if not rules():
 		return
 	if is_boss(e):

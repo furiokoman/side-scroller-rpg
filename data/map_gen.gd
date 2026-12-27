@@ -29,6 +29,12 @@ class_name MapGen
 ##               with their own rule: "sand", "sun", "dark" (map_zone.gd)
 ##   objects     [{kind, look, x, y}] things that answer to a hit, and the
 ##               cellars under the path (object_data.gd)
+##   places      [{kind, x0, x1, y, ...}] the one big place of the map
+##               (scripts/world/places): "fire_tower", "storm_ship",
+##               "mirror_hall", "giant_tree" or "rift_fall"
+##   solids      [Rect2] walls of these places
+## arenas also hold `half`, half their width. A ground piece with `look`
+## is painted by the place it belongs to.
 ## A platform whose kind starts with "crumble" breaks away under load.
 ##
 ## Heights: y grows downward, the boss arena is 0, the ground stays within
@@ -55,27 +61,32 @@ const TOWER_TOP_LIMIT := -1000.0
 const KITS := [
 	# Ascheheim: village streets, house roofs in two floors, collapsed bridges.
 	{"trans": {"walk": 2, "stairs": 3, "bridge": 3, "pit": 1, "cliff": 1},
-	 "templates": {"storey": 3, "scatter": 2, "stack": 1, "open": 1},
+	 "place": "fire_tower",
+	 "templates": {"storey": 3, "scatter": 2, "stack": 1, "open": 1, "terrace": 2},
 	 "w": [220.0, 320.0], "up_w": [150.0, 220.0], "tower_w": [170.0, 220.0], "tiers": 0,
 	 "mechanic": "crumble"},
 	# Nebelhafen: ships with water between them, gangways, masts.
 	{"trans": {"pit": 4, "bridge": 3, "walk": 1, "stairs": 1},
+	 "place": "storm_ship",
 	 "templates": {"storey": 3, "stack": 2, "open": 2, "scatter": 1},
 	 "w": [320.0, 440.0], "up_w": [110.0, 160.0], "tower_w": [130.0, 170.0], "tiers": 1,
 	 "mechanic": "tide"},
 	# Sonnenfeste: walls, big stairs and terraces.
 	{"trans": {"stairs": 4, "cliff": 4, "walk": 1, "pit": 1},
-	 "templates": {"stairs": 3, "stack": 2, "storey": 1, "open": 1},
+	 "place": "mirror_hall",
+	 "templates": {"stairs": 3, "stack": 2, "storey": 1, "open": 1, "terrace": 3},
 	 "w": [180.0, 240.0], "up_w": [170.0, 220.0], "tower_w": [180.0, 230.0], "tiers": 2,
 	 "mechanic": "sun"},
 	# Waldtempel: branches, rope bridges, ravines.
 	{"trans": {"bridge": 4, "cliff": 2, "walk": 2, "pit": 2, "stairs": 1},
-	 "templates": {"scatter": 4, "stairs": 1, "stack": 1},
+	 "place": "giant_tree",
+	 "templates": {"scatter": 4, "stairs": 1, "stack": 1, "terrace": 2},
 	 "w": [130.0, 180.0], "up_w": [120.0, 160.0], "tower_w": [150.0, 190.0], "tiers": 0,
 	 "mechanic": "dark"},
 	# Himmelsriss: floating islands over the abyss.
 	{"trans": {"islands": 5, "pit": 2, "bridge": 1, "cliff": 1},
-	 "templates": {"scatter": 3, "stack": 2, "stairs": 2},
+	 "place": "rift_fall",
+	 "templates": {"scatter": 3, "stack": 2, "stairs": 2, "terrace": 1},
 	 "w": [160.0, 240.0], "up_w": [150.0, 220.0], "tower_w": [170.0, 220.0], "tiers": 1,
 	 "mechanic": "wind"},
 ]
@@ -141,6 +152,27 @@ static func hollow_at(x: float) -> bool:
 	return false
 
 
+## The big place at x ({} = none).
+static func place_at(x: float, margin := 0.0) -> Dictionary:
+	for p: Dictionary in current.get("places", []):
+		if x > p.x0 - margin and x < p.x1 + margin:
+			return p
+	return {}
+
+
+## Free fall through the rift: no ground, but no pit either.
+static func shaft_at(x: float) -> bool:
+	return place_at(x).get("kind", "") == "rift_fall"
+
+
+## Half width of the arena around x.
+static func arena_half(x: float) -> float:
+	for a: Dictionary in current.get("arenas", []):
+		if absf(float(a.x) - x) < 2.0:
+			return a.get("half", ARENA_HALF)
+	return ARENA_HALF
+
+
 ## Height below which a fall has ended (the player is put back on the map).
 static func fall_limit() -> float:
 	return float(current.get("bottom", PIT_DEPTH)) - 120.0
@@ -161,6 +193,8 @@ class _Builder:
 	var shards := []
 	var movers := []
 	var zones := []
+	var places := []
+	var solids := []
 	var _last_dark := true
 	var mechanic := ""
 	## Never two brittle planks in a row.
@@ -236,6 +270,9 @@ class _Builder:
 		var last_t := ""
 		var last_a := ""
 		var towers_left := 1 + (waves - 1) / 3
+		# The big place comes in the second half, once per map.
+		var place: String = kit.place
+		var place_i := clampi(waves / 2 + rng.randi() % 2, 1, waves - 1)
 		for i in waves:
 			var left := waves - i
 			var t := _pick(trans, last_t)
@@ -248,6 +285,16 @@ class _Builder:
 				_tower_piece()
 			_transition(t)
 			last_t = t
+			if i == place_i and place in ["fire_tower", "giant_tree"]:
+				_climb(place)
+			elif i == place_i and place == "rift_fall":
+				_rift_fall()
+			if i == place_i and place == "storm_ship":
+				_ship()
+				continue
+			if i == place_i and place == "mirror_hall":
+				_mirror_hall()
+				continue
 			var a := "open" if (gentle and i == 0) else _pick(templates, last_a)
 			last_a = a
 			_arena(a)
@@ -264,6 +311,7 @@ class _Builder:
 		return {
 			"length": x, "ground": _merged(), "platforms": platforms, "kinds": kinds, "pieces": pieces,
 			"arenas": arenas, "boss_at": boss_at, "shards": shards, "bottom": bottom,
+			"places": places, "solids": solids,
 			"movers": movers, "mechanic": mechanic, "zones": zones,
 			"start": Vector2(140.0, float(ground[0].y)),
 		}
@@ -350,7 +398,7 @@ class _Builder:
 	func _merged() -> Array:
 		var out := []
 		for g: Dictionary in ground:
-			if not out.is_empty() and is_equal_approx(out[-1].x1, g.x0) and is_equal_approx(out[-1].y, g.y):
+			if not out.is_empty() and not g.has("look") and not out[-1].has("look") and is_equal_approx(out[-1].x1, g.x0) and is_equal_approx(out[-1].y, g.y):
 				out[-1].x1 = g.x1
 			else:
 				out.append(g.duplicate())
@@ -488,16 +536,134 @@ class _Builder:
 			side = -side
 			ty -= MapGen.TOWER_STEP + rng.randf_range(-8.0, 6.0)
 
+	# -- the big places (scripts/world/places) -------------------------------
+
+	const CLIMB_W := 640.0
+	const WALL := 40.0
+	const DOOR := 150.0
+
+	## A shaft one climbs inside, in through a door, out over the far wall:
+	## the burning bell tower and the giant tree.
+	func _climb(kind: String) -> void:
+		var x0 := x
+		_flat(CLIMB_W, "climb")
+		var h := 124.0 * 6.0
+		var bounce := []
+		var left := x0 + WALL + 16.0
+		var right := x0 + CLIMB_W - WALL - 16.0
+		if kind == "giant_tree":
+			# Three branches far apart; mushrooms throw you up to the next.
+			h = 860.0
+			for i in 3:
+				var on_left := i % 2 == 1
+				var by := y - 300.0 * i
+				var w := 300.0
+				if i > 0:
+					platforms.append(Rect2(left if on_left else right - w, by, w, 24))
+					kinds.append("branch")
+				# It stands at the inner end, below the gap to the next one.
+				bounce.append(Vector2(x0 + CLIMB_W * 0.5 + (-20.0 if on_left else 20.0) if i > 0 else x0 + CLIMB_W * 0.66, by))
+			platforms.append(Rect2(right - 190.0, y - h, 190.0, 24))
+			kinds.append("branch")
+		else:
+			for i in 6:
+				var w := 190.0
+				var px: float = left if i % 2 == 0 else right - w
+				var brittle := i % 3 == 1 and stage > 1
+				if i == 5:
+					w = 260.0
+					px = right - w
+				platforms.append(Rect2(px, y - 124.0 * (i + 1), w, 22))
+				kinds.append("crumble_plank" if brittle else "plank")
+				# A narrow beam in the middle: a way for those who miss.
+				if i % 2 == 1 and i < 5:
+					platforms.append(Rect2(x0 + CLIMB_W * 0.5 - 45.0, y - 124.0 * i - 62.0, 90.0, 20))
+					kinds.append("plank")
+		solids.append(Rect2(x0, y - h - 90.0, WALL, h + 90.0 - DOOR))
+		solids.append(Rect2(x0 + CLIMB_W - WALL, y - h, WALL, h))
+		places.append({"kind": kind, "x0": x0, "x1": x, "y": y, "h": h, "bounce": bounce, "extra": 14.0})
+		# The way down outside.
+		var ox := x
+		_flat(420.0, "walk_out")
+		for i in 3:
+			platforms.append(Rect2(ox + 20.0 + i * 120.0, y - h + 170.0 + i * 180.0, 120.0, 22))
+			kinds.append("ledge")
+
+	## A chasm so deep that one falls for seconds, between debris, and is
+	## spat out on the other side.
+	func _rift_fall() -> void:
+		var x0 := x
+		var w := 760.0
+		var depth := 3000.0
+		x += w
+		pieces.append({"kind": "shaft", "x0": x0, "x1": x, "y": y})
+		solids.append(Rect2(x0 - 60.0, y + 40.0, 60.0, depth + 900.0))
+		solids.append(Rect2(x, y + 40.0, 60.0, depth + 900.0))
+		var rocks := []
+		var motes := []
+		var dy := 420.0
+		var lane := rng.randi() % 3
+		while dy < depth - 350.0:
+			# One lane is free, the light leads there.
+			var next := clampi(lane + (1 if rng.randf() < 0.5 else -1), 0, 2)
+			if next == lane:
+				next = 1
+			lane = next
+			for l in 3:
+				if l != lane and rng.randf() < 0.8:
+					rocks.append(Vector3(x0 + 127.0 + l * 253.0 + rng.randf_range(-45.0, 45.0), y + dy + rng.randf_range(-50.0, 50.0), rng.randf_range(38.0, 66.0)))
+			for k in 3:
+				motes.append(Vector2(x0 + 127.0 + lane * 253.0, y + dy - 70.0 + k * 70.0))
+			dy += rng.randf_range(300.0, 360.0)
+		places.append({"kind": "rift_fall", "x0": x0, "x1": x, "y": y, "depth": depth, "rocks": rocks, "motes": motes, "extra": 8.0})
+		_flat(300.0, "walk_out")
+
+	## A wave fought on a ship at sea, with a raised deck at both ends.
+	func _ship() -> void:
+		var gap := 170.0
+		x += gap
+		var x0 := x
+		var half := MapGen.ARENA_HALF
+		ground.append({"x0": x, "x1": x + half * 2.0, "y": y, "look": "ship"})
+		x += half * 2.0
+		pieces.append({"kind": "arena", "x0": x0, "x1": x, "y": y, "template": "ship"})
+		arenas.append({"x": x0 + half, "y": y, "half": half})
+		for r: Array in [[20.0, 128.0, 330.0], [1050.0, 128.0, 330.0], [380.0, 262.0, 210.0], [820.0, 262.0, 210.0], [600.0, 392.0, 200.0]]:
+			platforms.append(Rect2(x0 + r[0], y - r[1], r[2], 24))
+			kinds.append("deck")
+		places.append({"kind": "storm_ship", "x0": x0, "x1": x, "y": y, "extra": 0.0})
+		x += gap
+		_flat(220.0, "walk")
+
+	## A wave fought in a hall of mirrors: turn them and the sunbeam wanders.
+	func _mirror_hall() -> void:
+		var x0 := x
+		var half := MapGen.ARENA_HALF
+		_flat(half * 2.0, "arena")
+		pieces[-1]["template"] = "mirrors"
+		arenas.append({"x": x0 + half, "y": y, "half": half})
+		for r: Array in [[90.0, 140.0, 270.0], [1040.0, 140.0, 270.0], [560.0, 266.0, 280.0]]:
+			platforms.append(Rect2(x0 + r[0], y - r[1], r[2], 24))
+			kinds.append("plat")
+		# [x, height of the disc]. The sun comes down on the middle one.
+		places.append({"kind": "mirror_hall", "x0": x0, "x1": x, "y": y, "extra": 0.0,
+			"mirrors": [Vector2(x0 + 700.0, y - 330.0), Vector2(x0 + 225.0, y - 200.0), Vector2(x0 + 1175.0, y - 200.0),
+				Vector2(x0 + 470.0, y - 62.0), Vector2(x0 + 930.0, y - 62.0)]})
+
 	# -- arenas ------------------------------------------------------------
 
 	## Flat ground for one wave, with the region's structures on it. The
 	## structures are one-way: everyone can jump up through them.
 	func _arena(template: String) -> void:
 		var x0 := x
-		var half := MapGen.ARENA_HALF
+		# Close quarters, the usual size, or a wide field.
+		var half: float = [560.0, MapGen.ARENA_HALF, MapGen.ARENA_HALF, 880.0][rng.randi() % 4] if stage > 1 else MapGen.ARENA_HALF
+		if template == "terrace":
+			_terrace()
+			return
 		_flat(half * 2.0, "arena")
 		pieces[-1]["template"] = template
-		arenas.append({"x": x0 + half, "y": y})
+		arenas.append({"x": x0 + half, "y": y, "half": half})
 		_zones(x0, x0 + half * 2.0, arenas.size())
 		var a := x0 + 150.0
 		var b := x0 + half * 2.0 - 150.0
@@ -514,6 +680,31 @@ class _Builder:
 				_scatter(a, b, 0.6 + extra)
 			_:
 				_scatter(a + 120.0, b - 120.0, 0.3 + extra, 420.0)
+
+	## Ground with steps in it: a hollow, a mound or a flight of terraces.
+	func _terrace() -> void:
+		var x0 := x
+		var half := MapGen.ARENA_HALF
+		var base := y
+		var up := 66.0
+		var form: Array = [[-1, 0, -1], [0, -1, 0], [-1, 0, 1], [1, 0, -1]][rng.randi() % 4]
+		if form.has(1) and y + up > MapGen.Y_MAX:
+			form = [-1, 0, -1]
+		var widths := [430.0, 540.0, 430.0]
+		var base_mid := base + up * float(form[1])
+		for i in 3:
+			y = base + up * float(form[i])
+			ground.append({"x0": x, "x1": x + widths[i], "y": y})
+			# One or two storeys on every terrace.
+			var w := rng.randf_range(kit.w[0], minf(kit.w[1], 330.0))
+			var px := x + (float(widths[i]) - w) * rng.randf_range(0.25, 0.75)
+			_plat(Rect2(px, y - 140.0, w, 24), "plat")
+			if rng.randf() < 0.6:
+				var nw := minf(rng.randf_range(kit.up_w[0], kit.up_w[1]), w)
+				_plat(Rect2(px + (w - nw) * rng.randf(), y - 140.0 - _up(), nw, 24), "plat")
+			x += widths[i]
+		pieces.append({"kind": "arena", "x0": x0, "x1": x, "y": base_mid, "template": "terrace"})
+		arenas.append({"x": x0 + half, "y": base_mid, "half": half})
 
 	## The region's rule inside arena number n (1 = first of the stage).
 	func _zones(a: float, b: float, n: int) -> void:

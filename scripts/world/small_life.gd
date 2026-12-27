@@ -84,9 +84,9 @@ func _place(m: Dictionary, rng: RandomNumberGenerator) -> void:
 			_flock(Vector2(r.get_center().x, r.position.y), minf(r.size.x * 0.35, 70.0), rng)
 	for a: Dictionary in m.get("arenas", []):
 		for n in rng.randi_range(1, 3):
-			var x := float(a.x) + rng.randf_range(-600.0, 600.0)
+			var x := float(a.x) + rng.randf_range(-1.0, 1.0) * (float(a.get("half", 700.0)) - 100.0)
 			if not m.get("objects", []).any(func(o: Dictionary) -> bool: return absf(float(o.x) - x) < 80.0):
-				jugs.append({"at": Vector2(x, float(a.y)), "t": -1.0})
+				jugs.append({"at": Vector2(x, MapGen.floor_at(x)), "t": -1.0})
 	for pc: Dictionary in m.get("pieces", []):
 		if pc.kind in ["walk", "tower", "start"] and rng.randf() < 0.45:
 			var x := rng.randf_range(float(pc.x0) + 80.0, float(pc.x1) - 60.0)
@@ -110,7 +110,8 @@ func _grow_grass(m: Dictionary, rng: RandomNumberGenerator) -> void:
 	var brushes := {}
 	var strips: Array = []
 	for g: Dictionary in m.get("ground", []):
-		strips.append([float(g.x0) + 4.0, float(g.x1) - 4.0, float(g.y)])
+		if not g.has("look"):
+			strips.append([float(g.x0) + 4.0, float(g.x1) - 4.0, float(g.y)])
 	if _region == 3:
 		for i in m.platforms.size():
 			if String(m.kinds[i]) in ["plat", "tower", "ledge"]:
@@ -144,15 +145,16 @@ func _grow_grass(m: Dictionary, rng: RandomNumberGenerator) -> void:
 
 # -- what happens to them --------------------------------------------------------
 
-func struck(touches: Callable, player: Node) -> void:
+func struck(touches: Callable, player: Node, reach: Rect2) -> void:
 	for j: Dictionary in _close_jugs:
-		if j.t < 0.0 and touches.call(Rect2(j.at + Vector2(-15, -34), Vector2(30, 34))):
+		var box := Rect2(j.at + Vector2(-15, -34), Vector2(30, 34))
+		if j.t < 0.0 and reach.intersects(box) and touches.call(box):
 			_break(j)
 			player.add_energy(JUG_ENERGY)
 	for l: Dictionary in _close_lanterns:
-		if touches.call(Rect2(l.at + Vector2(-14, 0), Vector2(28, 48))):
+		var box := Rect2(l.at + Vector2(-14, 0), Vector2(28, 48))
+		if reach.intersects(box) and touches.call(box):
 			l.v += player.facing * 6.0
-	_scare(player.global_position, 260.0)
 
 
 ## An explosion at `at`.

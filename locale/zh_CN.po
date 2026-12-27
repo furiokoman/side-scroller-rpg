@@ -6501,3 +6501,15 @@ msgstr "击打一切闪着金光的东西。"
 #: scripts/world/objects/cellar.gd
 msgid "Geheimer Fund"
 msgstr "秘密发现"
+
+#: scripts/world/places/fire_tower.gd
+msgid "DER GLOCKENTURM BRENNT"
+msgstr "钟楼着火了"
+
+#: scripts/world/places/fire_tower.gd
+msgid "Nach oben, bevor das Feuer dich einholt!"
+msgstr "快往上爬,别被火追上!"
+
+#: scripts/world/places/rift_fall.gd
+msgid "Perfekter Fall!"
+msgstr "完美坠落!"

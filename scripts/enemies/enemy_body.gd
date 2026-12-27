@@ -525,7 +525,9 @@ func _physics_process(delta: float) -> void:
 		_think(td)
 
 	_separate_from_others(delta)
+	var walk := velocity.x
 	move_and_slide()
+	_step_up(walk)
 	_keep_in_arena()
 	# Nothing may fly above the highest sky towers.
 	if global_position.y < SKY_LIMIT:
@@ -587,6 +589,15 @@ func _jump(height: float, vx: float) -> void:
 	velocity.y = -minf(sqrt(2.0 * GRAVITY * maxf(height, 60.0)), MAX_JUMP_V)
 	velocity.x = vx
 	_jump_cd = 1.1
+
+
+## A step in the ground (terraces): whoever walks against it jumps up.
+func _step_up(walk: float) -> void:
+	if absf(walk) < 25.0 or not is_on_wall() or not is_on_floor() or ai in [AI.HURT, AI.DEAD] or type_key == "boss":
+		return
+	var up := global_position.y - MapGen.floor_at(global_position.x + signf(walk) * (float(data.size.x) * 0.5 + 16.0))
+	if up > 8.0 and up < 160.0:
+		_jump(up + 34.0, signf(walk) * maxf(absf(walk), 120.0))
 
 
 ## Up onto platforms after the target, down through them (one-way) too.

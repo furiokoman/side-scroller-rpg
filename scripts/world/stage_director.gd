@@ -190,11 +190,11 @@ func _scenery_spot(ai: String) -> Vector2:
 		var cx := r.get_center().x
 		if absf(cx - _arena_center) > _arena_half - 70.0 or String(kinds[i]) != "plat":
 			continue
-		var up := _arena_y - r.position.y
+		var up := MapGen.floor_at(cx) - r.position.y
 		if perch and up > 100.0 and up < 430.0:
 			spots.append(Vector2(cx, r.position.y - 4.0))
 		elif not perch and up > 100.0 and up < 170.0 and r.size.x > 150.0 and absf(cx - px) > 240.0:
-			spots.append(Vector2(cx, _arena_y - 4.0))
+			spots.append(Vector2(cx, MapGen.floor_at(cx) - 4.0))
 	return spots.pick_random() if not spots.is_empty() else none
 
 
@@ -251,8 +251,10 @@ func _lock_arena(center: float, half := -1.0) -> void:
 		view_half = get_viewport_rect().size.x / camera.zoom.x * 0.5
 	# The whole arena fits on screen, so you always see every enemy.
 	# ... and it stays on the flat ground the map built for it.
-	var flat := MapGen.BOSS_HALF if _boss_started else MapGen.ARENA_HALF
-	_arena_half = minf(view_half - 30.0, flat) if half <= 0.0 else half
+	# Only the wide fields of the map are larger, there the camera follows and
+	# arrows point at whoever is out of sight (_draw_arrows).
+	var flat := MapGen.BOSS_HALF if _boss_started else MapGen.arena_half(center)
+	_arena_half = (flat if flat > MapGen.ARENA_HALF and not _boss_started else minf(view_half - 30.0, flat)) if half <= 0.0 else half
 	_arena_y = MapGen.floor_at(center)
 	if Net.is_host() and Net.coop:
 		Net.coop.host_event({"t": "arena", "c": [_arena_center, _arena_half]})
@@ -335,9 +337,33 @@ func add_puppet(e: Enemy) -> void:
 	add_child(e)
 
 
+## Wide arenas: small arrows at the edge of the picture point at the enemies
+## beyond it.
+func _process(_delta: float) -> void:
+	if _in_arena and _arena_half > MapGen.ARENA_HALF:
+		queue_redraw()
+
+
+func _draw_arrows() -> void:
+	if camera == null:
+		return
+	var half: float = get_viewport_rect().size.x / camera.zoom.x * 0.5 - 26.0
+	var mid: Vector2 = camera.get_screen_center_position()
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if not e.has_method("hurtbox_rect") or e.ai == e.AI.DEAD:
+			continue
+		var c: Vector2 = e.hurtbox_rect().get_center()
+		if absf(c.x - mid.x) > half + 40.0:
+			var s := signf(c.x - mid.x)
+			var at := Vector2(mid.x + s * half, c.y)
+			draw_colored_polygon(PackedVector2Array([at + Vector2(s * 16, 0), at + Vector2(-s * 8, -13), at + Vector2(-s * 8, 13)]), Color(1.0, 0.45, 0.35, 0.9))
+
+
 func _draw() -> void:
 	if not _in_arena:
 		return
+	if _arena_half > MapGen.ARENA_HALF:
+		_draw_arrows()
 	# Glowing barrier lines at the arena edges.
 	for x in [_arena_center - _arena_half, _arena_center + _arena_half]:
 		draw_rect(Rect2(x - 3, _arena_y - 900, 6, 900), Color(1.0, 0.75, 0.3, 0.3) if StageData.prologue else Color(0.6, 0.3, 1.0, 0.35))

@@ -6501,3 +6501,15 @@ msgstr "Hit anything with a golden shimmer."
 #: scripts/world/objects/cellar.gd
 msgid "Geheimer Fund"
 msgstr "Secret find"
+
+#: scripts/world/places/fire_tower.gd
+msgid "DER GLOCKENTURM BRENNT"
+msgstr "THE BELL TOWER IS BURNING"
+
+#: scripts/world/places/fire_tower.gd
+msgid "Nach oben, bevor das Feuer dich einholt!"
+msgstr "Climb before the fire catches you!"
+
+#: scripts/world/places/rift_fall.gd
+msgid "Perfekter Fall!"
+msgstr "Perfect fall!"

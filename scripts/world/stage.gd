@@ -33,7 +33,17 @@ const OBJECTS := {
 	"crane": preload("res://scripts/world/objects/crane_load.gd"),
 	"crystal": preload("res://scripts/world/objects/rift_crystal.gd"),
 	"vine": preload("res://scripts/world/objects/vine.gd"),
+	"hall_mirror": preload("res://scripts/world/objects/hall_mirror.gd"),
 	"cellar": preload("res://scripts/world/objects/cellar.gd"),
+}
+
+## The big places (MapGen `places`).
+const PLACES := {
+	"fire_tower": preload("res://scripts/world/places/fire_tower.gd"),
+	"storm_ship": preload("res://scripts/world/places/storm_ship.gd"),
+	"mirror_hall": preload("res://scripts/world/places/mirror_hall.gd"),
+	"giant_tree": preload("res://scripts/world/places/giant_tree.gd"),
+	"rift_fall": preload("res://scripts/world/places/rift_fall.gd"),
 }
 
 ## Act IV look (StoryData.is_warped): wrong colors, buildings hang upside down.
@@ -119,6 +129,14 @@ func _ready() -> void:
 		wf.keeper = StoryData.keeper(GameState.stage)
 		add_child(wf)
 	_build_chunks()
+	for r: Rect2 in lay.get("solids", []):
+		_add_solid(r)
+	for pl: Dictionary in lay.get("places", []):
+		var place: Node2D = PLACES[pl.kind].new()
+		place.place = pl
+		place.ground = _theme.ground
+		place.edge = _theme.edge
+		add_child(place)
 	var objects: Array = lay.get("objects", [])
 	for i in objects.size():
 		var o: Node2D = OBJECTS[objects[i].kind].new()

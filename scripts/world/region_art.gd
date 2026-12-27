@@ -54,7 +54,8 @@ func draw_back(b: MeshBrush, idx: int, x0: float, x1: float) -> void:
 	if idx % 2 == 0 and x0 > 0.0 and x0 < _length - 300.0:
 		var sx := x0 + rng.randf_range(80.0, 400.0)
 		var sg := MapGen.ground_at(sx + 100.0)
-		if is_finite(sg) and is_equal_approx(sg, MapGen.floor_at(sx)) and is_equal_approx(sg, MapGen.floor_at(sx + 230.0)):
+		if is_finite(sg) and is_equal_approx(sg, MapGen.floor_at(sx)) and is_equal_approx(sg, MapGen.floor_at(sx + 230.0)) \
+				and MapGen.place_at(sx, 260.0).is_empty():
 			var sp := Vector2(sx, sg)
 			if _warped and idx % 4 == 0:
 				# Hangs upside down in the sky: mirrored around a line above the ground.
@@ -69,7 +70,7 @@ func draw_back(b: MeshBrush, idx: int, x0: float, x1: float) -> void:
 		# Props stand on real ground, never over a pit or across a step.
 		var gy := MapGen.ground_at(x)
 		if is_finite(gy) and is_equal_approx(gy, MapGen.floor_at(x + 80.0)) and is_equal_approx(gy, MapGen.floor_at(x - 40.0)) \
-				and not MapGen.hollow_at(x + 40.0) and not MapGen.hollow_at(x):
+				and not MapGen.hollow_at(x + 40.0) and not MapGen.hollow_at(x) and MapGen.place_at(x, 90.0).is_empty():
 			_prop(_sky, Vector2(x, gy), rng, ground, edge)
 		x += rng.randf_range(200.0, 460.0)
 	# The bodies belong to the back layer, so the fighters stay in front.
@@ -136,6 +137,8 @@ func _water(a: float, b: float, top: float, deep: float) -> void:
 
 
 func _ground_piece(g: Dictionary, x0: float, x1: float, rng: RandomNumberGenerator) -> void:
+	if g.has("look"):
+		return   # painted by its place
 	var ground: Color = _theme.ground
 	var edge: Color = _theme.edge
 	var a := maxf(g.x0, x0)
@@ -286,7 +289,7 @@ func _support_y(i: int, r: Rect2) -> float:
 ## makes a platform a roof, a deck, a battlement or a branch.
 func _platform_body(i: int, r: Rect2) -> void:
 	var kind: String = _kinds[i] if i < _kinds.size() else "plat"
-	if kind in ["plank", "crumble_plank", "crumble_island", "stone", "island"]:
+	if kind in ["plank", "crumble_plank", "crumble_island", "stone", "island", "branch", "deck"]:
 		return
 	var base := _support_y(i, r)
 	if not is_finite(base):
@@ -488,9 +491,16 @@ func _platform(i: int, r: Rect2, rng: RandomNumberGenerator) -> void:
 		return   # draws itself (crumble_platform.gd)
 	var ground: Color = _theme.ground
 	var edge: Color = _theme.edge
-	if kind == "plank":
-		_plank(r)
-		return
+	match kind:
+		"plank":
+			_plank(r)
+			return
+		"branch":
+			_moss(r, rng)
+			return
+		"deck":
+			_deck(r)
+			return
 	if kind in ["island", "stone"] or not is_finite(_support_y(i, r)):
 		_floating(r, ground, edge, rng)
 		return

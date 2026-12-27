@@ -73,6 +73,15 @@ func rest_ground_y(view: Vector2) -> float:
 	return view.y * 0.5 - center * zoom.y
 
 
+## At the target at once (it was moved over a long way).
+func snap() -> void:
+	_ground = MapGen.floor_at(target.global_position.x)
+	_down = 0.0
+	limit_bottom = int(_ground) + _base_bottom
+	global_position = target.global_position + Vector2(0, _frame_y)
+	reset_smoothing()
+
+
 func add_shake(amount: float) -> void:
 	_shake = minf(_shake + amount, max_shake)
 
@@ -107,6 +116,11 @@ func _process(delta: float) -> void:
 			goal.y = _ground + lerpf(ty * 0.5 + _frame_y, ty + 20.0, k)
 		else:
 			goal.y = _ground + minf(ty, 260.0) + _frame_y
+			if MapGen.shaft_at(target.global_position.x):
+				# Free fall: down with the target, looking ahead.
+				goal.y = target.global_position.y + 60.0
+				limit_bottom = int(goal.y) + 2000
+				global_position.y = lerpf(global_position.y, goal.y, 1.0 - exp(-10.0 * delta))
 		var half_w := get_viewport_rect().size.x / zoom.x * 0.5
 		if clamp_x.y - clamp_x.x <= half_w * 2.0:
 			goal.x = (clamp_x.x + clamp_x.y) * 0.5
