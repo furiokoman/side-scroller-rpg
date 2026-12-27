@@ -1607,6 +1607,11 @@ func _world_map() -> void:
 	check(menu._buttons.has("map_at_2") and not menu._buttons.has("map_at_3"), "what was not reached can't be chosen")
 	menu._press("map_at_3")
 	check(map.stage == 8, "not even by its button")
+	var art: RefCounted = map._art
+	for i in range(3, 5):
+		var over: int = art._puffs.filter(func(p: Array) -> bool: return p[0].distance_to(art.SPOTS[i]) < 90.0).size()
+		check(over >= 3, "clouds hide region %d" % i)
+	check(art._puffs.all(func(p: Array) -> bool: return p[0].distance_to(art.SPOTS[2]) > 90.0), "but not where one has been")
 	menu.pad_command("left")
 	check(map.stage == 7, "one step back along the road")
 	menu.pad_command("prev")
