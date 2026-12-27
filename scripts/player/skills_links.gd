@@ -147,7 +147,7 @@ func on_kill(at: Vector2) -> void:
 	if form_perk("super_saiyan", "frenzy") or form_perk("bankai", "frenzy"):
 		mode_time = minf(mode_time + 0.6, mode_duration)
 	if form_perk("sage", "seeds"):
-		var g := _patch("blossom", Vector2(at.x, MapGen.floor_at(at.x)), 20.0, 7.0)
+		var g := _patch("blossom", Vector2(at.x, MapGen.floor_at(at.x, at.y - 40.0)), 20.0, 7.0)
 		g.heal_share = 0.03
 
 

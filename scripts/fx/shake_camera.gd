@@ -73,13 +73,31 @@ func rest_ground_y(view: Vector2) -> float:
 	return view.y * 0.5 - center * zoom.y
 
 
+## The ground below the target (maps have several floors).
+func _floor() -> float:
+	return MapGen.floor_at(target.global_position.x, target.global_position.y - 40.0)
+
+
 ## At the target at once (it was moved over a long way).
 func snap() -> void:
-	_ground = MapGen.floor_at(target.global_position.x)
+	_ground = _floor()
 	_down = 0.0
 	limit_bottom = int(_ground) + _base_bottom
 	global_position = target.global_position + Vector2(0, _frame_y)
 	reset_smoothing()
+
+
+## Rooms: the picture stays in them as far as it fits.
+func _inside(goal: Vector2, view: Rect2) -> Vector2:
+	var half := get_viewport_rect().size / zoom * 0.5
+	var c := view.get_center()
+	limit_bottom = maxi(limit_bottom, int(view.end.y))
+	goal.x = c.x if view.size.x <= half.x * 2.0 else clampf(goal.x, view.position.x + half.x, view.end.x - half.x)
+	if view.size.y > half.y * 2.0:
+		goal.y = clampf(goal.y, view.position.y + half.y, view.end.y - half.y)
+	else:
+		goal.y = view.end.y - half.y
+	return goal
 
 
 func add_shake(amount: float) -> void:
@@ -102,13 +120,13 @@ func _process(delta: float) -> void:
 		# (and the enemies on it) stays on screen. Higher up (sky towers)
 		# the camera blends over to following fully.
 		# Heights count from the ground around the player (maps go up and down).
-		_ground = lerpf(_ground, MapGen.floor_at(target.global_position.x), 1.0 - exp(-4.0 * delta))
+		_ground = lerpf(_ground, _floor(), 1.0 - exp(-4.0 * delta))
 		# The lower limit (how much is shown below the ground) moves with it.
 		if _base_bottom == INT_UNSET:
 			_base_bottom = limit_bottom
 		var ty: float = target.global_position.y - _ground
 		# Down in a cellar or a tunnel the camera may look deeper.
-		var down := clampf(ty, 0.0, 260.0) if MapGen.hollow_at(target.global_position.x) else 0.0
+		var down := clampf(ty, 0.0, 260.0) if MapGen.hollow_at(target.global_position.x, target.global_position.y - 40.0) else 0.0
 		_down = lerpf(_down, down, 1.0 - exp(-5.0 * delta))
 		limit_bottom = int(_ground + _down) + _base_bottom
 		if ty < 0.0:
@@ -121,11 +139,18 @@ func _process(delta: float) -> void:
 				goal.y = target.global_position.y + 60.0
 				limit_bottom = int(goal.y) + 2000
 				global_position.y = lerpf(global_position.y, goal.y, 1.0 - exp(-10.0 * delta))
+			elif MapGen.current.has("layered") and ty > 0.0:
+				# Falling next to the ground: down with it.
+				goal.y = target.global_position.y + _frame_y
+				limit_bottom = int(target.global_position.y) + _base_bottom
 		var half_w := get_viewport_rect().size.x / zoom.x * 0.5
 		if clamp_x.y - clamp_x.x <= half_w * 2.0:
 			goal.x = (clamp_x.x + clamp_x.y) * 0.5
 		else:
 			goal.x = clampf(goal.x, clamp_x.x + half_w, clamp_x.y - half_w)
+		var view := MapGen.view_at(target.global_position)
+		if view.has_area():
+			goal = _inside(goal, view)
 		global_position = global_position.lerp(goal, 1.0 - exp(-follow_speed * delta))
 
 	_shake = maxf(0.0, _shake - 40.0 * real_dt)

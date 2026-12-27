@@ -52,6 +52,13 @@ func _ready() -> void:
 	add_child(_canvas)
 
 
+## A short black blink (walking through a door).
+var _blink := 0.0
+
+func blink() -> void:
+	_blink = 1.0
+
+
 ## Called by main.gd whenever the player lands a hit.
 func register_hit(_damage: int, _crit: bool) -> void:
 	_hits += 1
@@ -122,6 +129,7 @@ func _process(delta: float) -> void:
 	_banner_t = maxf(0.0, _banner_t - dt)
 	_story_t = maxf(0.0, _story_t - dt)
 	_warning_t = maxf(0.0, _warning_t - dt)
+	_blink = maxf(0.0, _blink - dt * 3.5)
 	if is_instance_valid(player):
 		_hp_trail = move_toward(_hp_trail, player.hp / player.stats.max_hp, dt * 0.5)
 	if is_instance_valid(boss):
@@ -225,6 +233,8 @@ func _draw_overlay_rows(center_x: float, top: float) -> void:
 
 func _on_draw() -> void:
 	var vp := _canvas.get_viewport_rect().size
+	if _blink > 0.0:
+		_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.02, 0.01, 0.04, _blink))
 
 	# --- Player bars (top left) ---
 	if is_instance_valid(player):

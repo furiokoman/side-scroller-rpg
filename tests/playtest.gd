@@ -152,7 +152,7 @@ func _play_stage(attempt: int) -> bool:
 			_choose()
 		in_arena = director._in_arena
 		if not in_arena:
-			var goal: float = director._layout.boss_at if director._next_wave >= waves.size() else waves[director._next_wave].at
+			var goal: Vector2 = director.goal()
 			# Let the orbs arrive and the skills cool down, then go on.
 			if fmod(t, 1.5) < 1.0 / FPS or t < 0.1:
 				travel += _travel(player, goal)
@@ -179,13 +179,11 @@ func _play_stage(attempt: int) -> bool:
 
 
 ## Jumps to the next arena; returns the seconds the way would have taken.
-func _travel(player: Node, goal: float) -> float:
-	var map_gen: GDScript = load("res://data/map_gen.gd")
-	var x := goal + 10.0
-	var way: float = maxf(0.0, x - player.global_position.x)
+func _travel(player: Node, goal: Vector2) -> float:
+	var way: float = minf(4000.0, absf(goal.x - player.global_position.x) + absf(goal.y - player.global_position.y))
 	var secs: float = way / (340.0 * player.stat("move_speed_mult")) * 1.25
 	player.add_energy(secs * player.stats.energy_regen * player.stat("energy_regen_mult"))
-	player.global_position = Vector2(x, map_gen.ground_at(x) - 4.0)
+	player.global_position = goal + Vector2(10.0, -4.0)
 	player.velocity = Vector2.ZERO
 	return secs
 

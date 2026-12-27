@@ -17,6 +17,13 @@ var _bottom := 700.0
 var _ground: Array
 var platforms: Array
 var _kinds: Array
+## Maps with several floors: props are set out once, floor by floor.
+var _layered := false
+var _spots: Array = []     # {x, y, big, seed}
+var _groups := {}
+var _home := {}            # the stage's own theme
+
+const RoomArt := preload("res://scripts/world/room_art.gd")
 
 const WOOD := Color(0.27, 0.21, 0.18)
 const BEAM := Color(0.12, 0.075, 0.08)
@@ -33,6 +40,44 @@ func _init(stage: Node2D) -> void:
 	platforms = stage.platforms
 	_kinds = stage._kinds
 	_sky = String(_theme.get("skyline", "roofs"))
+	_home = _theme
+	_layered = MapGen.current.has("layered")
+	_groups = MapGen.current.get("groups", {})
+	if _layered:
+		_set_out()
+
+
+## Takes the look of the region at this place (`areas`).
+func _use(x: float, y: float) -> void:
+	if (MapGen.current.get("areas", []) as Array).is_empty():
+		return
+	var normal := MapGen.region(GameState.stage)
+	var r := MapGen.region_at(Vector2(x, y), normal)
+	_theme = _home if r == normal else StageData.THEMES[r]
+	_sky = String(_theme.skyline)
+
+
+func _set_out() -> void:
+	for i in _ground.size():
+		var g: Dictionary = _ground[i]
+		if g.has("look") or g.has("own") or g.has("bare") or g.has("skin"):
+			continue
+		var y: float = g.y
+		var rng := _rng(i, 5)
+		var x := float(g.x0) + rng.randf_range(90.0, 260.0)
+		var n := 0
+		while x < float(g.x1) - 90.0:
+			var free := func(half: float) -> bool:
+				var box := Rect2(x - half, y - 150.0, half * 2.0, 140.0)
+				return not MapGen.current.rooms.any(func(o: Dictionary) -> bool: return o.rect.intersects(box)) \
+					and not MapGen.current.solids.any(func(o: Rect2) -> bool: return o.intersects(box)) \
+					and not MapGen.current.places.any(func(o: Dictionary) -> bool: return absf(float(o.y) - y) < 300.0 and o.x1 > x - half and o.x0 < x + half and o.kind != "blaze")
+			if n % 4 == 1 and x < float(g.x1) - 280.0 and free.call(260.0):
+				_spots.append({"x": x, "y": y, "big": true, "seed": rng.randi()})
+			elif free.call(70.0):
+				_spots.append({"x": x, "y": y, "big": false, "seed": rng.randi()})
+			n += 1
+			x += rng.randf_range(200.0, 460.0)
 
 
 func _rng(idx: int, salt: int) -> RandomNumberGenerator:
@@ -51,6 +96,17 @@ func draw_back(b: MeshBrush, idx: int, x0: float, x1: float) -> void:
 	var ground: Color = _theme.ground
 	var edge: Color = _theme.edge
 	var rng := _rng(idx, 5)
+	if _layered:
+		for s: Dictionary in _spots:
+			if s.x >= x0 and s.x < x1:
+				_use(s.x, s.y)
+				rng.seed = s.seed
+				if s.big:
+					_structure(_sky, Vector2(s.x, s.y), rng, _theme.ground, _theme.edge)
+				else:
+					_prop(_sky, Vector2(s.x, s.y), rng, _theme.ground, _theme.edge)
+		_bodies(x0, x1)
+		return
 	if idx % 2 == 0 and x0 > 0.0 and x0 < _length - 300.0:
 		var sx := x0 + rng.randf_range(80.0, 400.0)
 		var sg := MapGen.ground_at(sx + 100.0)
@@ -73,19 +129,46 @@ func draw_back(b: MeshBrush, idx: int, x0: float, x1: float) -> void:
 				and not MapGen.hollow_at(x + 40.0) and not MapGen.hollow_at(x) and MapGen.place_at(x, 90.0).is_empty():
 			_prop(_sky, Vector2(x, gy), rng, ground, edge)
 		x += rng.randf_range(200.0, 460.0)
-	# The bodies belong to the back layer, so the fighters stay in front.
+	_bodies(x0, x1)
+
+
+## The bodies belong to the back layer, so the fighters stay in front.
+func _bodies(x0: float, x1: float) -> void:
 	for i in platforms.size():
 		var pr: Rect2 = platforms[i]
-		if pr.position.x >= x0 and pr.position.x < x1:
+		if pr.position.x >= x0 and pr.position.x < x1 and not _groups.has(i):
+			_use(pr.position.x, pr.position.y)
+			_platform_body(i, pr)
+
+
+## Platforms that come and go together (platform_group.gd).
+func draw_group(b: MeshBrush, members: Array, front: bool) -> void:
+	_ci = b
+	for i: int in members:
+		var pr: Rect2 = platforms[i]
+		_use(pr.position.x, pr.position.y)
+		if front:
+			_platform(i, pr, _rng(i, 7))
+		else:
 			_platform_body(i, pr)
 
 
 func draw_front(b: MeshBrush, idx: int, x0: float, x1: float) -> void:
 	_ci = b
 	var rng := _rng(idx, 6)
-	_pits(x0, x1)
+	if _layered:
+		for p: Dictionary in MapGen.current.pools:
+			if p.x1 > x0 and p.x0 < x1:
+				_use(p.x0, p.y)
+				_pool(p, maxf(p.x0, x0), minf(p.x1, x1))
+		for o: Dictionary in MapGen.current.blocks:
+			_use(o.rect.position.x, o.rect.get_center().y)
+			RoomArt.solid(_ci, o.rect, o.look, _theme.ground, x0, x1)
+	else:
+		_pits(x0, x1)
 	for g: Dictionary in _ground:
 		if g.x1 > x0 and g.x0 < x1:
+			_use(maxf(g.x0, x0), g.y)
 			_ground_piece(g, x0, x1, rng)
 	for f: Dictionary in MapGen.current.get("forks", []):
 		for s: Vector2 in f.slabs:
@@ -93,7 +176,8 @@ func draw_front(b: MeshBrush, idx: int, x0: float, x1: float) -> void:
 				_tunnel_roof(maxf(s.x, x0), minf(s.y, x1), f.y, rng)
 	for i in platforms.size():
 		var pr: Rect2 = platforms[i]
-		if pr.position.x >= x0 and pr.position.x < x1:
+		if pr.position.x >= x0 and pr.position.x < x1 and not _groups.has(i):
+			_use(pr.position.x, pr.position.y)
 			_platform(i, pr, rng)
 
 
@@ -125,6 +209,26 @@ func _pits(x0: float, x1: float) -> void:
 			_ci.draw_rect(Rect2(a, low + 480.0, b - a, deep - low - 480.0), low_c)
 
 
+## What one falls into: water, the void, darkness.
+func _pool(p: Dictionary, a: float, b: float) -> void:
+	var y: float = p.y
+	var deep := float(p.fall) + 500.0
+	var look: String = p.look
+	if look == "":
+		look = "void" if _sky == "ruins" or _warped else ("water" if _sky == "masts" else "dark")
+	match look:
+		"water":
+			_water(a, b, y - 24.0, deep)
+		"none":
+			pass
+		"void":
+			_ci.grad(Rect2(a, y, b - a, 420), Color(0.3, 0.1, 0.5, 0.0), Color(0.45, 0.16, 0.75, 0.7))
+			_ci.draw_rect(Rect2(a, y + 420, b - a, maxf(deep - y - 420, 0)), Color(0.45, 0.16, 0.75, 0.7))
+		_:
+			_ci.grad(Rect2(a, y, b - a, 420), Color(0.03, 0.02, 0.05, 0.0), Color(0.03, 0.02, 0.05, 0.95))
+			_ci.draw_rect(Rect2(a, y + 420, b - a, maxf(deep - y - 420, 0)), Color(0.03, 0.02, 0.05, 0.95))
+
+
 func _water(a: float, b: float, top: float, deep: float) -> void:
 	_ci.grad(Rect2(a, top, b - a, 170), Color(0.13, 0.35, 0.43, 0.82), Color(0.03, 0.1, 0.16, 0.97))
 	_ci.draw_rect(Rect2(a, top + 170, b - a, deep - top - 170), Color(0.03, 0.1, 0.16, 0.97))
@@ -143,12 +247,18 @@ func _water(a: float, b: float, top: float, deep: float) -> void:
 func _ground_piece(g: Dictionary, x0: float, x1: float, rng: RandomNumberGenerator) -> void:
 	if g.has("look"):
 		return   # painted by its place
+	if g.has("skin"):
+		RoomArt.floor_slab(_ci, maxf(g.x0, x0), minf(g.x1, x1), g.y, float(g.get("thick", 900.0)), g.skin, _warped)
+		return
+	if g.has("thick"):
+		_slab_of_earth(g, maxf(g.x0, x0), minf(g.x1, x1), rng)
+		return
 	var ground: Color = _theme.ground
 	var edge: Color = _theme.edge
 	var a := maxf(g.x0, x0)
 	var b := minf(g.x1, x1)
 	var y: float = g.y
-	var deep := _bottom + 400.0
+	var deep := y + 900.0 if _layered else _bottom + 400.0
 	if _sky == "masts" and not _warped and float(g.x1) - float(g.x0) > 420.0 and not g.has("lid"):
 		_jetty(g, a, b, deep, rng)
 	else:
@@ -204,6 +314,26 @@ func _crust(a: float, b: float, y: float, edge: Color, rng: RandomNumberGenerato
 		x += w
 	_ci.draw_rect(Rect2(a, y, b - a, 4), edge.lightened(0.14))
 	_ci.draw_rect(Rect2(a, y + 4, b - a, 2), edge.darkened(0.15))
+
+
+## A floor with another one below it: a piece of rock that hangs in the air.
+func _slab_of_earth(g: Dictionary, a: float, b: float, rng: RandomNumberGenerator) -> void:
+	var ground: Color = _theme.ground
+	var y: float = g.y
+	var h: float = g.thick
+	var c := ground.lightened(0.06)
+	var low := ground.darkened(0.5)
+	_ci.grad(Rect2(a, y, b - a, h), c, low)
+	for i in int((b - a) / 60.0):
+		var rx := minf(rng.randf_range(10, 34), (b - a) * 0.4)
+		_ci.rock(Vector2(rng.randf_range(a + rx, b - rx), y + rng.randf_range(h * 0.4, h * 0.8)), rx, rng.randf_range(7, 14), ground.lightened(0.12), rng)
+	var x := a
+	while x < b - 1.0:
+		var w := minf(rng.randf_range(30, 90), b - x)
+		_ci.draw_colored_polygon(PackedVector2Array([Vector2(x, y + h - 1), Vector2(x + w, y + h - 1), Vector2(x + w * rng.randf_range(0.3, 0.7), y + h + rng.randf_range(8, 40))]), low)
+		x += w
+	_crust(a, b, y, _theme.edge, rng)
+	_tufts(Vector2(a, y), b - a, rng)
 
 
 ## The path over a tunnel, with earth hanging from its underside.
@@ -290,7 +420,7 @@ func _tufts(at: Vector2, width: float, rng: RandomNumberGenerator) -> void:
 func _support_y(i: int, r: Rect2) -> float:
 	var best := INF
 	for k in platforms.size():
-		if k == i:
+		if k == i or _groups.get(k, 0) != _groups.get(i, 0) and _groups.has(k):
 			continue
 		var o: Rect2 = platforms[k]
 		if o.position.y <= r.position.y + 30.0:
@@ -298,7 +428,7 @@ func _support_y(i: int, r: Rect2) -> float:
 		var overlap := minf(o.end.x, r.end.x) - maxf(o.position.x, r.position.x)
 		if overlap >= r.size.x * 0.5:
 			best = minf(best, o.position.y)
-	var gy := MapGen.ground_at(r.get_center().x)
+	var gy := MapGen.ground_at(r.get_center().x, r.position.y + 60.0)
 	if is_finite(gy) and gy > r.position.y:
 		best = minf(best, gy)
 	if best - r.end.y > 300.0:
@@ -469,7 +599,7 @@ func _tree(r: Rect2, base: float, seed_v: int) -> void:
 	var y := r.position.y + 8.0
 	var bark := _void(BARK)
 	var d := bark.darkened(0.3)
-	var root := 34.0 if is_equal_approx(base, MapGen.floor_at(tx)) else 6.0
+	var root := 34.0 if is_equal_approx(base, MapGen.floor_at(tx, base - 10.0)) else 6.0
 	var knee := maxf(base - 30.0, y + 20.0)
 	_ci.draw_polygon(PackedVector2Array([Vector2(tx - 24, y), Vector2(tx + 24, y), Vector2(tx + 27, knee), Vector2(tx - 27, knee)]), PackedColorArray([d, d, bark, bark]))
 	_ci.draw_polygon(PackedVector2Array([Vector2(tx - 27, knee), Vector2(tx + 27, knee), Vector2(tx + 27 + root, base + 2), Vector2(tx - 27 - root, base + 2)]), PackedColorArray([bark, bark, d, d]))

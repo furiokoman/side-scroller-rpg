@@ -24,6 +24,7 @@ const MapZone := preload("res://scripts/world/map_zone.gd")
 const RiftWind := preload("res://scripts/world/rift_wind.gd")
 const Foreground := preload("res://scripts/world/foreground.gd")
 const SmallLife := preload("res://scripts/world/small_life.gd")
+const PlatformGroup := preload("res://scripts/world/platform_group.gd")
 ## Kinds of ObjectData.
 const OBJECTS := {
 	"log": preload("res://scripts/world/objects/swing_log.gd"),
@@ -36,6 +37,9 @@ const OBJECTS := {
 	"hall_mirror": preload("res://scripts/world/objects/hall_mirror.gd"),
 	"cellar": preload("res://scripts/world/objects/cellar.gd"),
 	"secret_wall": preload("res://scripts/world/objects/secret_wall.gd"),
+	"stash": preload("res://scripts/world/objects/stash.gd"),
+	"sand_block": preload("res://scripts/world/objects/sand_block.gd"),
+	"lamp": preload("res://scripts/world/objects/lamp.gd"),
 }
 
 ## The big places (MapGen `places`).
@@ -46,7 +50,20 @@ const PLACES := {
 	"giant_tree": preload("res://scripts/world/places/giant_tree.gd"),
 	"rift_fall": preload("res://scripts/world/places/rift_fall.gd"),
 	"fork": preload("res://scripts/world/places/fork.gd"),
+	"gate": preload("res://scripts/world/places/gate.gd"),
+	"portal": preload("res://scripts/world/places/portal.gd"),
+	"blaze": preload("res://scripts/world/places/blaze.gd"),
+	"ship": preload("res://scripts/world/places/ship.gd"),
+	"boulders": preload("res://scripts/world/places/boulders.gd"),
+	"seals": preload("res://scripts/world/places/seals.gd"),
+	"shatter": preload("res://scripts/world/places/shatter.gd"),
+	"chaser": preload("res://scripts/world/places/chaser.gd"),
+	"rising_water": preload("res://scripts/world/places/rising_water.gd"),
+	"worm": preload("res://scripts/world/places/worm.gd"),
+	"morph": preload("res://scripts/world/places/morph.gd"),
 }
+
+var _layered := false
 
 ## Act IV look (StoryData.is_warped): wrong colors, buildings hang upside down.
 var _warped := false
@@ -54,6 +71,8 @@ var _warped := false
 
 func _ready() -> void:
 	var lay := StageData.layout(GameState.stage)
+	# A copy: the ground of some stages changes while one plays.
+	lay = lay.duplicate(true)
 	MapGen.current = lay
 	length = lay.length
 	platforms = lay.platforms
@@ -61,15 +80,24 @@ func _ready() -> void:
 	_ground = lay.ground
 	_bottom = float(lay.bottom)
 	_theme = StageData.theme(GameState.stage)
+	_layered = lay.has("layered")
 	for g: Dictionary in _ground:
-		_add_solid(Rect2(g.x0, g.y, g.x1 - g.x0, _bottom + 400.0 - float(g.y)))
-	_add_solid(Rect2(-200, -3000, 200, 3000 + _bottom + 400.0))    # left wall
-	_add_solid(Rect2(length, -3000, 200, 3000 + _bottom + 400.0))  # right wall
+		if g.has("own"):
+			continue   # its place brings the collision itself
+		var h: float = g.get("thick", 900.0 if _layered else _bottom + 400.0 - float(g.y))
+		_add_solid(Rect2(g.x0, g.y, g.x1 - g.x0, h))
+	var top := -3000.0
+	for g: Dictionary in _ground:
+		top = minf(top, float(g.y) - 3000.0)
+	_add_solid(Rect2(-200, top, 200, _bottom + 400.0 - top))    # left wall
+	_add_solid(Rect2(length, top, 200, _bottom + 400.0 - top))  # right wall
 	var edge_c: Color = _theme.edge
 	var ground_c: Color = _theme.ground
 	for i in platforms.size():
 		var r: Rect2 = platforms[i]
 		var kind: String = _kinds[i]
+		if lay.get("groups", {}).has(i):
+			continue   # platform_group.gd
 		if kind.begins_with("crumble"):
 			var cp := CrumblePlatform.new()
 			cp.rect = r
@@ -109,6 +137,7 @@ func _ready() -> void:
 		mz.x0 = z.x0
 		mz.x1 = z.x1
 		mz.ground_y = z.y
+		mz.top = float(z.get("top", float(z.y) - 1600.0))
 		mz.period = float(z.get("period", 10.0))
 		mz.phase = float(z.get("phase", 0.0))
 		mz.platforms = platforms
@@ -131,6 +160,16 @@ func _ready() -> void:
 		wf.keeper = StoryData.keeper(GameState.stage)
 		add_child(wf)
 	_build_chunks()
+	MapGen.hidden.clear()
+	var sets := {}
+	for i: int in lay.get("groups", {}):
+		sets.get_or_add(lay.groups[i], []).append(i)
+	for id: int in sets:
+		var g := PlatformGroup.new()
+		g.id = id
+		g.members = sets[id]
+		g.art = _art
+		add_child(g)
 	for r: Rect2 in lay.get("solids", []):
 		_add_solid(r)
 	for pl: Dictionary in lay.get("places", []) + lay.get("forks", []):
@@ -193,12 +232,22 @@ func _draw_ropes(ci: Node2D, x0: float, x1: float, y: float) -> void:
 ## the scenery is.
 const CHUNK := 640.0
 var _art: RegionArt
+const RoomArt := preload("res://scripts/world/room_art.gd")
 
 
 func _build_chunks() -> void:
 	_art = RegionArt.new(self)
 	var x0 := -200.0
 	var i := 0
+	for r: Dictionary in MapGen.current.get("rooms", []):
+		# A room is one picture, behind everything else.
+		var c := Node2D.new()
+		c.z_index = -3
+		c.draw.connect(func() -> void:
+			var b := MeshBrush.new()
+			RoomArt.wall(b, r.rect, r.style, _warped)
+			b.commit(c))
+		add_child(c)
 	while x0 < length + 200.0:
 		# Back layer (structures, props) and front layer (ground, platforms),
 		# so a prop of one chunk never covers a platform of the next.

@@ -186,7 +186,7 @@ func _clamp_to_front() -> void:
 ## thrown straight down bursts there (unless it is grinding someone).
 ## Returns true if the flight ended.
 func _touch_ground() -> bool:
-	var ground := MapGen.ground_at(position.x)
+	var ground := MapGen.ground_at(position.x, position.y - 40.0)
 	var y := ground - minf(radius * 0.6, 40.0)
 	if not is_finite(ground) or position.y < y or position.y > ground + 60.0:
 		return false

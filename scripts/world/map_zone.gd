@@ -12,7 +12,7 @@ const LIGHT_R := 250.0
 
 const DARK_SHADER := """
 shader_type canvas_item;
-uniform vec2 lights[8];
+uniform vec2 lights[16];
 uniform int count = 0;
 uniform float radius = 250.0;
 uniform vec2 span = vec2(0.0, 1000.0);
@@ -32,6 +32,8 @@ var kind := "sand"
 var x0 := 0.0
 var x1 := 0.0
 var ground_y := 0.0
+## Upper end of the darkness.
+var top := -1600.0
 var period := 10.0
 var phase := 0.0
 ## Platforms of the map (shade for the sun beam).
@@ -106,10 +108,13 @@ func _physics_process(delta: float) -> void:
 				for n in get_tree().get_nodes_in_group(g):
 					if pts.size() < 8:
 						pts.append(n.global_position + Vector2(0, -40))
-			while pts.size() < 8:
+			for l in get_tree().get_nodes_in_group("lamps"):
+				if l.lit and pts.size() < 16 and l._awake():
+					pts.append(l.global_position + Vector2(0, -88))
+			while pts.size() < 16:
 				pts.append(Vector2(-99999, -99999))
 			_mat.set_shader_parameter("lights", pts)
-			_mat.set_shader_parameter("count", 8)
+			_mat.set_shader_parameter("count", 16)
 
 
 func _on_sand(n: Node2D) -> bool:
@@ -148,4 +153,4 @@ func _draw() -> void:
 				PackedColorArray([c0, c0, c1, c1]))
 			draw_rect(Rect2(bx - BEAM_W * 0.5, ground_y - 4, BEAM_W, 6), Color(1.0, 0.95, 0.7, 0.7))
 		"dark":
-			draw_rect(Rect2(x0, ground_y - 1600.0, x1 - x0, 2400.0), Color.WHITE)
+			draw_rect(Rect2(x0, top, x1 - x0, ground_y + 800.0 - top), Color.WHITE)
