@@ -19,13 +19,20 @@ var _scale := 1.0
 var _t := 0.0
 var _skyline := "roofs"
 var _warped := false
+## Region this picture belongs to when a stage crosses several (`areas`),
+## -1 = the stage's own, always there.
+var only := -1
+var _shown := 0.0
 
 
 func _ready() -> void:
-	_warped = StoryData.is_warped(GameState.stage)
-	_skyline = String(StageData.theme(GameState.stage).skyline)
+	# Remembered regions keep their true colors, also in Act IV.
+	_warped = StoryData.is_warped(GameState.stage) and only < 0
+	_skyline = String(StageData.theme(GameState.stage).skyline) if only < 0 else String(StageData.THEMES[only].skyline)
 	if not Backdrop.LAYERS.has(_skyline):
 		_skyline = "roofs"
+	if only < 0:
+		_add_regions.call_deferred()
 	_sky = Node2D.new()
 	_sky.draw.connect(_draw_sky)
 	add_child(_sky)
@@ -42,9 +49,31 @@ func _ready() -> void:
 			layer.add_child(_beam)
 
 
+## More pictures on top for the other regions of the map.
+func _add_regions() -> void:
+	var found := []
+	for a: Dictionary in MapGen.current.get("areas", []):
+		if not found.has(a.region):
+			found.append(a.region)
+	for r: int in found:
+		var other: Node2D = get_script().new()
+		other.only = r
+		other.modulate.a = 0.0
+		get_parent().add_child(other)
+		get_parent().move_child(other, get_index() + 1)
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	modulate = Color(0.4, 0.4, 0.4) if Settings.dim_background else Color.WHITE
+	if only >= 0:
+		var at := get_viewport().get_camera_2d()
+		var here := at != null and MapGen.region_at(at.get_screen_center_position(), -1) == only
+		_shown = move_toward(_shown, 1.0 if here else 0.0, delta * 2.0)
+		modulate.a = _shown
+		visible = _shown > 0.0
+		if not visible:
+			return
 	var size := get_viewport_rect().size
 	var cam := get_viewport().get_camera_2d()
 	var center := cam.get_screen_center_position() if cam else Vector2.ZERO
@@ -59,11 +88,14 @@ func _process(delta: float) -> void:
 	# Looking up (sky towers): the far layers sink slower than the near ones.
 	# Counted from the ground here, so hills don't lift the horizon.
 	var ground: float = cam.ground_height() if cam and cam.has_method("ground_height") else 0.0
-	var rise := maxf(0.0, ground - center.y - 150.0) * (cam.zoom.y if cam else 1.0)
+	var rise := maxf(0.0, ground - center.y - 150.0) * (cam.zoom.x if cam else 1.0)
+	# A world on its head, sky and all.
+	scale.y = -1.0 if MapGen.upside != null else 1.0
+	position.y = size.y if MapGen.upside != null else 0.0
 	for i in _layers.size():
 		var factor: float = _defs[i][1]
 		var period := Backdrop.PERIOD * _scale
-		var off := fposmod(center.x * factor + _t * float(_defs[i][2]), period)
+		var off := fposmod((center.x + MapGen.drift) * factor + _t * float(_defs[i][2]), period)
 		_layers[i].scale = Vector2.ONE * _scale
 		_layers[i].position = Vector2(-off, _rest - Backdrop.GROUND * _scale + rise * factor * 0.8)
 	if _beam:

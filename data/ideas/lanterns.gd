@@ -41,6 +41,10 @@ func lay() -> void:
 			mark(far - way * 260.0, fy)
 	var low := base + DROP * (n - 1)
 	var right_out := n % 2 == 1
+	if not right_out:
+		# The rock behind the start ends above the way out.
+		solids[0].size.y = low - 330.0 - solids[0].position.y
+		blocks[0].rect = solids[0]
 	# Undergrowth on both sides, open where one goes on.
 	if n > 1:
 		block(a - 90.0, base + 1.0, a, low - (0.0 if right_out else 330.0))

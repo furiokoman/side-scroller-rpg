@@ -4,6 +4,9 @@ extends SceneTree
 ##
 ##   WALK=1,2,21 godot --headless --fixed-fps 60 --script res://tests/walker.gd
 ##
+## MIX=5,9,2 lays the stage from these ideas instead (numbers of
+## MapGen.IDEAS), SEED=7 with other dice, WAVES=3 with fewer waves.
+##
 ## Prints "WALK <stage> ok <seconds>" once the boss fight begins, "STUCK" with
 ## the place where it got no further otherwise.
 
@@ -37,6 +40,9 @@ func _walk(stage: int) -> bool:
 	gs.show_title = false
 	gs.tutorial = ["off"]
 	gs.stage = stage
+	if OS.get_environment("MIX") != "":
+		var ideas := Array(OS.get_environment("MIX").split(",")).map(func(v: String) -> int: return int(v))
+		_map._cache[stage] = _map.compose(stage, ideas, maxi(1, int(OS.get_environment("SEED"))), maxi(ideas.size(), int(OS.get_environment("WAVES"))))
 	root.get_node("Music").process_mode = Node.PROCESS_MODE_DISABLED
 	change_scene_to_file("res://scenes/main.tscn")
 	for i in 4:
@@ -61,10 +67,11 @@ func _walk(stage: int) -> bool:
 		t += 1.0 / 60.0
 		since += 1.0 / 60.0
 		Engine.time_scale = 1.0   # hit stops run on the real clock, this doesn't
+		p.stats.max_hp = 1000000.0   # it is on level 1 and may not fall
 		p.hp = p.stats.max_hp
 		p.energy = 0.0
 		if d._boss_started:
-			print("WALK %d ok %d s, %d falls" % [stage, int(t), falls])
+			print("WALK %d ok %s %d s, %d falls" % [stage, _map.current.ideas, int(t), falls])
 			return true
 		if d._next_wave != wave or d.in_arena():
 			wave = d._next_wave
@@ -84,26 +91,81 @@ func _walk(stage: int) -> bool:
 		last = p.global_position
 		var goal: Vector2 = d.goal()
 		var j: int = _map.way_index(goal)
-		var i: int = _map.way_index(p.global_position, j)
-		var left := float(absi(j - i)) * 1000.0 + (_map.next_step(p.global_position, goal) as Vector2).distance_to(p.global_position)
+		var left := goal.distance_to(p.global_position)
+		if _i >= 0 and _i < _map.current.path.size():
+			left = float(absi(j - _i)) * 1000.0 + (_map.current.path[_i] as Vector2).distance_to(p.global_position)
+		if _i != _seen:
+			_seen = _i
+			best = INF
 		if left < best - 20.0:
 			best = left
 			since = 0.0
 		if OS.get_environment("TRACE") != "" and fmod(t, 0.2) < 1.0 / 60.0: print("  t %.1f " % t, Vector2i(p.global_position), " ", Vector2i(p.velocity), " ", _vin.held.keys(), " ", p.state)
 		if since > LIMIT or t > 500.0:
-			print("WALK %d STUCK before wave %d at %s, next %s, goal %s, state %d v %s held %s" % [stage, wave + 1, Vector2i(p.global_position), Vector2i(_map.next_step(p.global_position, goal)), Vector2i(goal), p.state, p.velocity, _vin.held])
+			print("WALK %d STUCK %s before wave %d at %s, next %s, goal %s, state %d v %s held %s" % [stage, _map.current.ideas, wave + 1, Vector2i(p.global_position), Vector2i(_target(p, goal)), Vector2i(goal), p.state, p.velocity, _vin.held])
 			for k in p.get_slide_collision_count():
 				var c: Object = p.get_slide_collision(k).get_collider()
 				print("  against ", c, " ", c.get_parent(), " ", p.get_slide_collision(k).get_normal(), " pm ", p.can_process(), " ts ", Engine.time_scale, " dt ", p.get_physics_process_delta_time(), " screen ", main.menu.screen, " tree ", main.tree.visible, " mode ", main.mode, " paused ", paused)
 			return false
+		_try_turning(p, since)
 		for o in get_nodes_in_group("map_objects"):
 			if (o.get("lit") == false or o.get("_press") != null and o.can_use()) and o.global_position.distance_to(p.global_position) < 110.0:
 				o.struck(1.0, false)
-		_steer(p, _map.next_step(p.global_position, goal))
+		_steer(p, _target(p, goal))
 	return false
 
 
-var _aim := Vector2.INF
+## Glass and crystals between two worlds: strikes the nearest one when its
+## next stone lies in the other world, or a gate stays shut.
+func _try_turning(p: Node, since: float) -> void:
+	if fmod(since, 1.0) > 1.0 / 60.0:
+		return
+	var away := false
+	if p.is_on_floor() and _i >= 0 and _i < _map.current.path.size():
+		var to: Vector2 = _map.current.path[_i]
+		for k: int in _map.current.groups:
+			if _map.hidden.has(_map.current.groups[k]) and (_map.current.platforms[k] as Rect2).grow(8.0).has_point(to):
+				away = true
+	var best: Node = null
+	for o in get_nodes_in_group("map_objects"):
+		var fits: bool = o.get("_ring") != null and away or o.get("NOTCHES") != null and since > 1.5
+		if fits and o.has_method("struck") and o.global_position.distance_to(p.global_position) < 700.0:
+			if best == null or o.global_position.distance_to(p.global_position) < best.global_position.distance_to(p.global_position):
+				best = o
+	if best:
+		best.struck(1.0, false)
+
+
+var _i := -1      # number of the point on the way it heads for
+var _last_at := Vector2.INF
+var _stay := 0    # frames it has been heading there
+var _was := -1
+var _seen := -1
+
+## The point to walk to: the next one only counts once it stood on this one.
+func _target(p: Node, goal: Vector2) -> Vector2:
+	var way: Array = _map.current.path
+	var at: Vector2 = p.global_position
+	var j: int = _map.way_index(goal)
+	var lost: bool = _i < 0 or _i >= way.size() or at.distance_to(_last_at) > 250.0
+	_last_at = at
+	_stay = _stay + 1 if _i == _was else 0
+	_was = _i
+	if lost or p.is_on_floor():
+		var near: int = _map.way_index(at, j)
+		if lost or absi(near - j) < absi(_i - j) or _stay > 360 or signi(_i - j) * signi(near - j) < 0:
+			_i = near
+	if _i == j:
+		return goal
+	var next: Vector2 = way[_i + signi(j - _i)]
+	if _map.leads_away(way[_i], next):
+		return way[_i]
+	if p.is_on_floor() and absf(at.x - way[_i].x) < 75.0 and absf(at.y - way[_i].y) < 70.0:
+		_i += signi(j - _i)
+		return goal if _i == j else way[_i]
+	return way[_i]
+
+
 var _hold := 0.0
 var _wait := 0.0
 

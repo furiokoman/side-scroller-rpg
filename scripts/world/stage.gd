@@ -40,6 +40,9 @@ const OBJECTS := {
 	"stash": preload("res://scripts/world/objects/stash.gd"),
 	"sand_block": preload("res://scripts/world/objects/sand_block.gd"),
 	"lamp": preload("res://scripts/world/objects/lamp.gd"),
+	"prism": preload("res://scripts/world/objects/prism.gd"),
+	"turn_gate": preload("res://scripts/world/objects/turn_gate.gd"),
+	"shift": preload("res://scripts/world/objects/shift.gd"),
 }
 
 ## The big places (MapGen `places`).
@@ -61,6 +64,19 @@ const PLACES := {
 	"rising_water": preload("res://scripts/world/places/rising_water.gd"),
 	"worm": preload("res://scripts/world/places/worm.gd"),
 	"morph": preload("res://scripts/world/places/morph.gd"),
+	"pagoda": preload("res://scripts/world/places/pagoda.gd"),
+	"trial": preload("res://scripts/world/places/trial.gd"),
+	"lift": preload("res://scripts/world/places/lift.gd"),
+	"tower_wall": preload("res://scripts/world/places/tower_wall.gd"),
+	"sun_lock": preload("res://scripts/world/places/sun_lock.gd"),
+	"flicker": preload("res://scripts/world/places/flicker.gd"),
+	"two_worlds": preload("res://scripts/world/places/two_worlds.gd"),
+	"upside": preload("res://scripts/world/places/upside.gd"),
+	"voyage": preload("res://scripts/world/places/voyage.gd"),
+	"airship": preload("res://scripts/world/places/airship.gd"),
+	"black_sun": preload("res://scripts/world/places/black_sun.gd"),
+	"vanishing": preload("res://scripts/world/places/vanishing.gd"),
+	"beacon": preload("res://scripts/world/places/beacon.gd"),
 }
 
 var _layered := false
@@ -161,6 +177,8 @@ func _ready() -> void:
 		add_child(wf)
 	_build_chunks()
 	MapGen.hidden.clear()
+	MapGen.trial = {}
+	MapGen.upside = null
 	var sets := {}
 	for i: int in lay.get("groups", {}):
 		sets.get_or_add(lay.groups[i], []).append(i)

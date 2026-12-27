@@ -26,7 +26,7 @@ func _process(_delta: float) -> void:
 	var room: float = size.y - cam.rest_ground_y(size)
 	var up: float = maxf(0.0, cam.ground_height() - center.y - 130.0)
 	modulate.a = clampf(1.0 - up / 160.0, 0.0, 1.0)
-	visible = modulate.a > 0.0 and not MapGen.shaft_at(center.x) and not MapGen.indoors(center + Vector2(0, 60)) and not Settings.dim_background
+	visible = modulate.a > 0.0 and not MapGen.shaft_at(center.x) and not MapGen.indoors(center + Vector2(0, 60)) and not Settings.dim_background and MapGen.upside == null
 	if not visible:
 		return
 	var k := clampf(room * 0.8 / FULL, 0.4, 1.3)

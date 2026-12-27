@@ -22,7 +22,7 @@ func _build() -> void:
 	if place.has("lock"):
 		add_to_group("gate_%s" % place.lock)
 	_was_open = is_open()
-	if _look != "rift":
+	if _look != "rift" and _look != "turn":
 		_layer(-1, _paint_frame)
 	_art = _layer(-1, _paint_way)
 
@@ -104,6 +104,13 @@ func _paint_way(b: MeshBrush) -> void:
 		for i in 5:
 			var k := fmod(_t * 0.5 + i * 0.2, 1.0)
 			b.draw_circle(Vector2(m + sin(i * 2.1) * 26.0 * (1.0 - k), y - 92 + cos(i * 1.7) * 60.0 * (1.0 - k)), 3.0, Color(0.9, 0.75, 1.0, k))
+		return
+	if _look == "turn":
+		# The stair goes on behind the tower.
+		if is_open():
+			b.grad(Rect2(m - 40, y - 190, 120, 190), Color(1.0, 0.9, 0.6, 0.0), Color(1.0, 0.86, 0.5, 0.45))
+			for i in 3:
+				b.draw_polyline(PackedVector2Array([Vector2(m - 26 + i * 22, y - 96), Vector2(m - 12 + i * 22, y - 80), Vector2(m - 26 + i * 22, y - 64)]), Color(1.0, 0.95, 0.75, 0.9), 5.0)
 		return
 	var open_now := is_open()
 	var hole := Color(0.05, 0.03, 0.06)

@@ -82,7 +82,11 @@ func _place(m: Dictionary, rng: RandomNumberGenerator) -> void:
 			jugs.append({"at": Vector2(rng.randf_range(r.position.x + 20.0, r.end.x - 20.0), r.position.y), "t": -1.0})
 		elif rng.randf() < 0.16:
 			_flock(Vector2(r.get_center().x, r.position.y), minf(r.size.x * 0.35, 70.0), rng)
+	var seen := []           # halls that are fought in more than once
 	for a: Dictionary in m.get("arenas", []):
+		if seen.has(Vector2(a.x, a.y)):
+			continue
+		seen.append(Vector2(a.x, a.y))
 		for n in rng.randi_range(1, 3):
 			var x := float(a.x) + rng.randf_range(-1.0, 1.0) * (float(a.get("half", 700.0)) - 100.0)
 			if not m.get("objects", []).any(func(o: Dictionary) -> bool: return absf(float(o.x) - x) < 80.0):

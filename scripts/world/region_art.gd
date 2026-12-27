@@ -440,7 +440,7 @@ func _support_y(i: int, r: Rect2) -> float:
 ## makes a platform a roof, a deck, a battlement or a branch.
 func _platform_body(i: int, r: Rect2) -> void:
 	var kind: String = _kinds[i] if i < _kinds.size() else "plat"
-	if kind in ["plank", "crumble_plank", "crumble_island", "stone", "island", "branch", "deck"]:
+	if kind in ["plank", "crumble_plank", "crumble_island", "stone", "island", "branch", "deck", "shade"]:
 		return
 	var base := _support_y(i, r)
 	if not is_finite(base):
@@ -652,6 +652,9 @@ func _platform(i: int, r: Rect2, rng: RandomNumberGenerator) -> void:
 		"deck":
 			_deck(r)
 			return
+		"shade":
+			_shade(r, _support_y(i, r))
+			return
 	if kind in ["island", "stone"] or not is_finite(_support_y(i, r)):
 		_floating(r, ground, edge, rng)
 		return
@@ -661,6 +664,21 @@ func _platform(i: int, r: Rect2, rng: RandomNumberGenerator) -> void:
 		"towers": _battlement(r)
 		"pines": _moss(r, rng)
 		_: _slab(r, ground, edge, rng)
+
+
+## A cloth on poles (places/black_sun.gd: shade).
+func _shade(r: Rect2, base: float) -> void:
+	var wood := Color(0.4, 0.28, 0.2)
+	if is_finite(base):
+		for px: float in [r.position.x + 12.0, r.end.x - 20.0]:
+			_ci.grad(Rect2(px, r.position.y, 8, base - r.position.y), wood, wood.darkened(0.4))
+	var n := maxi(3, int(r.size.x / 42.0))
+	var w := r.size.x / n
+	for k in n:
+		var c := Color(0.72, 0.3, 0.26) if k % 2 == 0 else Color(0.86, 0.7, 0.48)
+		_ci.grad(Rect2(r.position.x + k * w, r.position.y, w + 0.5, 20), c, c.darkened(0.25))
+		_ci.draw_colored_polygon(PackedVector2Array([Vector2(r.position.x + k * w, r.position.y + 20), Vector2(r.position.x + (k + 1) * w, r.position.y + 20), Vector2(r.position.x + (k + 0.5) * w, r.position.y + 36)]), c.darkened(0.3))
+	_ci.draw_rect(Rect2(r.position, Vector2(r.size.x, 4)), Color(1.0, 0.9, 0.7))
 
 
 func _plank(r: Rect2) -> void:

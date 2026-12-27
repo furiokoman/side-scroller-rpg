@@ -169,6 +169,8 @@ static func compose(stage: int, ideas: Array, seed_value: int, waves: int) -> Di
 		var n: int = (waves - done) / (ideas.size() - i)
 		b.setup(stage, seed_value if story else seed_value + i * 977, n, Vector2.ZERO)
 		b.lay()
+		if (b.path[-1] as Vector2).distance_to(b.leave) > 30.0:
+			b.path.append(b.leave)
 		if not story and b.turns and dice.randf() < 0.5:
 			b.mirror()
 		b.finish()
@@ -178,7 +180,7 @@ static func compose(stage: int, ideas: Array, seed_value: int, waves: int) -> Di
 		b.shift(Vector2(at - box.position.x, -b.leave.y))
 		at += box.size.x + APART
 		for p: Dictionary in b.places:
-			for key in ["after", "until"]:
+			for key in ["after", "until", "from_wave"]:
 				if p.has(key):
 					p[key] = int(p[key]) + done
 			if p.has("groups"):
@@ -193,7 +195,7 @@ static func compose(stage: int, ideas: Array, seed_value: int, waves: int) -> Di
 			m["start"] = b.enter + Vector2(140.0 if b.start_dir > 0 else -140.0, 0.0)
 		done += n
 		if b.closing:
-			_boss_end(b, m)
+			_boss_end(b, m, done)
 		for key: String in MapBuilder.LISTS:
 			(m[key] as Array).append_array(b.get(key))
 		m.kinds.append_array(b.kinds)
@@ -223,7 +225,7 @@ static func compose(stage: int, ideas: Array, seed_value: int, waves: int) -> Di
 
 
 ## The way on and the ground of the boss.
-static func _boss_end(b: MapBuilder, m: Dictionary) -> void:
+static func _boss_end(b: MapBuilder, m: Dictionary, waves: int) -> void:
 	if is_finite(b.boss_here):
 		m["boss_at"] = b.boss_here
 		return
@@ -232,7 +234,7 @@ static func _boss_end(b: MapBuilder, m: Dictionary) -> void:
 	if b.door_out:
 		var box := b.bounds()
 		from = box.end.x + 700.0 if dir > 0.0 else box.position.x - 700.0
-		m.places.append(_rift(b.leave, Vector2(from + dir * 130.0, 0.0), b.arenas.size()))
+		m.places.append(_rift(b.leave, Vector2(from + dir * 130.0, 0.0), waves))
 		b.block(minf(from, from - dir * 200.0), -1500.0, maxf(from, from - dir * 200.0), 700.0)
 	var whole := 260.0 + BOSS_HALF * 2.0
 	b.ground.append({"x0": minf(from, from + dir * whole), "x1": maxf(from, from + dir * whole), "y": 0.0})
@@ -299,6 +301,12 @@ static var eye_y := 0.0
 static var cleared := 0
 ## Ids of the platform groups that are away right now.
 static var hidden := {}
+## The trial that is running: {rule, place} (places/trial.gd), {} = none.
+static var trial := {}
+## The stretch that stands on its head (places/upside.gd), null = none.
+static var upside: Node = null
+## How far the backdrop has rushed past a sailing ship (places/voyage.gd).
+static var drift := 0.0
 ## How far above the asking height a floor may lie and still be "the floor".
 const REACH := 130.0
 
@@ -431,10 +439,27 @@ static func next_step(at: Vector2, goal: Vector2) -> Vector2:
 	var next: Vector2 = way[i + signi(j - i)]
 	if leads_away(way[i], next):
 		return way[i]   # through the door that stands there
+	# In the air over the point, and the next is no higher: already there.
+	if absf(at.x - way[i].x) < 95.0 and at.y < way[i].y and at.y > way[i].y - 220.0 and next.y > way[i].y - 110.0:
+		return next
 	# Between two points the way goes on, not back.
 	if at.distance_to(way[i]) < 70.0 or at.distance_to(next) < (way[i] as Vector2).distance_to(next):
 		return next
 	return way[i]
+
+
+## Writing in the world stays readable: height factor for its transform.
+static func text_y() -> float:
+	return -1.0 if upside != null else 1.0
+
+
+## Up and down on the controls follow the screen, also when it is turned over.
+static func down_key(inp: Object) -> String:
+	return "fly_up" if upside != null and inp == Input else "fly_down"
+
+
+static func up_key(inp: Object) -> String:
+	return "fly_down" if upside != null and inp == Input else "fly_up"
 
 
 ## The room at a place the camera stays in, an empty box = none.

@@ -69,8 +69,8 @@ func ground_height() -> float:
 ## backdrop puts its horizon there.
 func rest_ground_y(view: Vector2) -> float:
 	var below := float(limit_bottom if _base_bottom == INT_UNSET else _base_bottom)
-	var center := minf(_frame_y, below - view.y / zoom.y * 0.5)
-	return view.y * 0.5 - center * zoom.y
+	var center := minf(_frame_y, below - view.y / zoom.x * 0.5)
+	return view.y * 0.5 - center * zoom.x
 
 
 ## The ground below the target (maps have several floors).
@@ -89,7 +89,7 @@ func snap() -> void:
 
 ## Rooms: the picture stays in them as far as it fits.
 func _inside(goal: Vector2, view: Rect2) -> Vector2:
-	var half := get_viewport_rect().size / zoom * 0.5
+	var half := get_viewport_rect().size / zoom.x * 0.5
 	var c := view.get_center()
 	limit_bottom = maxi(limit_bottom, int(view.end.y))
 	goal.x = c.x if view.size.x <= half.x * 2.0 else clampf(goal.x, view.position.x + half.x, view.end.x - half.x)
@@ -110,8 +110,9 @@ func _process(delta: float) -> void:
 	_last_us = now
 
 	var zg := _goal_zoom()
-	if absf(zoom.x - zg) > 0.001:
-		zoom = Vector2.ONE * lerpf(zoom.x, zg, 1.0 - exp(-2.0 * real_dt))
+	var side := -1.0 if MapGen.upside != null else 1.0
+	if absf(zoom.x - zg) > 0.001 or signf(zoom.y) != side:
+		zoom = Vector2(1.0, side) * lerpf(zoom.x, zg, 1.0 - exp(-2.0 * real_dt))
 	if target:
 		var facing: float = target.get("facing") if target.get("facing") != null else 1.0
 		_look = lerpf(_look, facing * look_ahead, 1.0 - exp(-3.0 * delta))
@@ -151,6 +152,10 @@ func _process(delta: float) -> void:
 		var view := MapGen.view_at(target.global_position)
 		if view.has_area():
 			goal = _inside(goal, view)
+		if side < 0.0:
+			# The lower limit is of no use in a picture that is turned over.
+			goal.y = minf(goal.y, limit_bottom - get_viewport_rect().size.y / zoom.x * 0.5)
+			limit_bottom = 10000000
 		global_position = global_position.lerp(goal, 1.0 - exp(-follow_speed * delta))
 
 	_shake = maxf(0.0, _shake - 40.0 * real_dt)

@@ -339,6 +339,9 @@ func _tick_self(delta: float) -> void:
 		_lifesteal_pool = minf(_lifesteal_pool + stats.max_hp * LIFESTEAL_PER_SEC * delta, stats.max_hp * LIFESTEAL_PER_SEC)
 
 	_tick_timers(delta)
+	if not MapGen.trial.is_empty():
+		# Trial of calm: how long one has stood still.
+		set_meta("still", float(get_meta("still", 0.0)) + delta if absf(velocity.x) < 20.0 and is_on_floor() and state != State.ATTACK else maxf(0.0, float(get_meta("still", 0.0)) - delta * 2.0))
 
 	if state != State.NORMAL:
 		_let_go()
@@ -429,7 +432,7 @@ func _state_hang() -> bool:
 		velocity.x = clampf(swing.x * 1.15, -720.0, 720.0)
 		_air_jumps_left = maxi(_air_jumps_left, 1)
 		return false
-	if inp.is_action_just_pressed("fly_down") or inp.is_action_just_pressed("dash") or _attack_wanted() or charging:
+	if inp.is_action_just_pressed(MapGen.down_key(inp)) or inp.is_action_just_pressed("dash") or _attack_wanted() or charging:
 		_let_go()
 		velocity = swing
 		return false
@@ -656,7 +659,7 @@ var _drop_t := 0.0
 func _handle_drop(delta: float) -> void:
 	if is_clone:
 		return
-	if inp.is_action_just_pressed("fly_down") and not charging and not _platforms_below().is_empty():
+	if inp.is_action_just_pressed(MapGen.down_key(inp)) and not charging and not _platforms_below().is_empty():
 		_drop_wait = DROP_DELAY
 	if _drop_wait < 0.0:
 		return
@@ -664,7 +667,7 @@ func _handle_drop(delta: float) -> void:
 		_drop_wait = -1.0
 		return
 	_drop_wait -= delta
-	if _drop_wait <= 0.0 or not inp.is_action_pressed("fly_down"):
+	if _drop_wait <= 0.0 or not inp.is_action_pressed(MapGen.down_key(inp)):
 		_drop_wait = -1.0
 		_drop_through()
 
@@ -708,7 +711,7 @@ func _handle_flight(delta: float) -> void:
 	if lvl < MasteryData.FLIGHT_LEVEL:
 		flying = false
 		return
-	var v_axis: float = inp.get_axis("fly_up", "fly_down")
+	var v_axis: float = inp.get_axis(MapGen.up_key(inp), MapGen.down_key(inp))
 	# Up starts flying (also from the ground); landing ends it. While flying
 	# without input you hover in place.
 	if v_axis < 0.0:
@@ -943,6 +946,8 @@ func _deal_damage(target: Node, base: float, knockback: Vector2, source := "mele
 		# Clones are not powered up by the Sonnenform.
 		mult -= skills.ssj_bonus("damage_mult")
 	var dmg: float = base * mult * StageData.mod("damage")
+	if not MapGen.trial.is_empty():
+		dmg *= MapGen.trial.place.worth(self)
 	if source == "skill" and energy >= stats.max_energy * 0.8 and GameState.has_perk("energy_mastery", "surplus"):
 		dmg *= 1.2
 	if skills and skills.ssj_stage > 0 and hp < stats.max_hp * 0.3 and GameState.has_perk("super_saiyan", "rage"):
