@@ -87,6 +87,10 @@ func draw_front(b: MeshBrush, idx: int, x0: float, x1: float) -> void:
 	for g: Dictionary in _ground:
 		if g.x1 > x0 and g.x0 < x1:
 			_ground_piece(g, x0, x1, rng)
+	for f: Dictionary in MapGen.current.get("forks", []):
+		for s: Vector2 in f.slabs:
+			if s.y > x0 and s.x < x1:
+				_tunnel_roof(maxf(s.x, x0), minf(s.y, x1), f.y, rng)
 	for i in platforms.size():
 		var pr: Rect2 = platforms[i]
 		if pr.position.x >= x0 and pr.position.x < x1:
@@ -145,7 +149,7 @@ func _ground_piece(g: Dictionary, x0: float, x1: float, rng: RandomNumberGenerat
 	var b := minf(g.x1, x1)
 	var y: float = g.y
 	var deep := _bottom + 400.0
-	if _sky == "masts" and not _warped and float(g.x1) - float(g.x0) > 420.0:
+	if _sky == "masts" and not _warped and float(g.x1) - float(g.x0) > 420.0 and not g.has("lid"):
 		_jetty(g, a, b, deep, rng)
 	else:
 		_soil(a, b, y, deep, ground, edge, rng)
@@ -184,7 +188,10 @@ func _soil(a: float, b: float, y: float, deep: float, ground: Color, edge: Color
 				var q := Vector2(clampf(p.x + rng.randf_range(-19, 19), a, b), p.y + rng.randf_range(9, 21))
 				_ci.draw_line(p, q, Color(0.24, 0.17, 0.11), 6.5 - k)
 				p = q
-	# The crust
+	_crust(a, b, y, edge, rng)
+
+
+func _crust(a: float, b: float, y: float, edge: Color, rng: RandomNumberGenerator) -> void:
 	var x := a
 	while x < b - 1.0:
 		var w := minf(rng.randf_range(34, 72), b - x)
@@ -197,6 +204,20 @@ func _soil(a: float, b: float, y: float, deep: float, ground: Color, edge: Color
 		x += w
 	_ci.draw_rect(Rect2(a, y, b - a, 4), edge.lightened(0.14))
 	_ci.draw_rect(Rect2(a, y + 4, b - a, 2), edge.darkened(0.15))
+
+
+## The path over a tunnel, with earth hanging from its underside.
+func _tunnel_roof(a: float, b: float, y: float, rng: RandomNumberGenerator) -> void:
+	var ground: Color = _theme.ground
+	var low := y + MapGen.SLAB
+	_ci.grad(Rect2(a, y, b - a, MapGen.SLAB), ground.darkened(0.05), ground.darkened(0.45))
+	var x := a
+	while x < b - 1.0:
+		var w := minf(rng.randf_range(26, 70), b - x)
+		_ci.draw_colored_polygon(PackedVector2Array([Vector2(x, low - 1), Vector2(x + w, low - 1), Vector2(x + w * rng.randf_range(0.3, 0.7), low + rng.randf_range(4, 17))]), ground.darkened(0.45))
+		x += w
+	_crust(a, b, y, _theme.edge, rng)
+	_tufts(Vector2(a, y), b - a, rng)
 
 
 ## Nebelhafen: planks on posts over the water, held by a stone pier at each end.

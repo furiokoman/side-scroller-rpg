@@ -6513,3 +6513,11 @@ msgstr "Climb before the fire catches you!"
 #: scripts/world/places/rift_fall.gd
 msgid "Perfekter Fall!"
 msgstr "Perfect fall!"
+
+#: scripts/world/places/fork.gd
+msgid "Perfekter Lauf!"
+msgstr "Perfect run!"
+
+#: scripts/world/objects/treasure.gd
+msgid "Meisterung wächst"
+msgstr "Mastery grows"

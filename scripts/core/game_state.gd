@@ -44,6 +44,9 @@ var best_stage := 1
 var challenges := {}
 ## Erinnerungssplitter found so far (StoryData.memory_id).
 var memories: Array = []
+## Secrets found per stage: {"7": bits}, one bit per entry of
+## ObjectData.secrets().
+var secrets := {}
 ## Scenes of the prologue (PrologueData.SCENES) already done.
 var prologue := 0
 ## Has the ending (stage 20) been shown?
@@ -152,6 +155,7 @@ func reset() -> void:
 	skill_fusions = [[], []]
 	ras_off = []
 	memories = []
+	secrets = {}
 	ending_seen = false
 	stats = NO_STATS.duplicate()
 	tutorial = []
@@ -533,6 +537,7 @@ func to_config() -> ConfigFile:
 	cfg.set_value("meta", "runs", runs)
 	cfg.set_value("meta", "best_stage", best_stage)
 	cfg.set_value("story", "memories", memories)
+	cfg.set_value("story", "secrets", secrets)
 	cfg.set_value("story", "ending_seen", ending_seen)
 	cfg.set_value("story", "prologue", prologue)
 	cfg.set_value("stats", "stats", stats)
@@ -626,6 +631,12 @@ func _apply(cfg: ConfigFile) -> void:
 	for m in cfg.get_value("story", "memories", []):
 		if (m is int or m is float) and not memories.has(int(m)):
 			memories.append(int(m))
+	secrets = {}
+	var found: Variant = cfg.get_value("story", "secrets", {})
+	if found is Dictionary:
+		for s: Variant in found:
+			if found[s] is int or found[s] is float:
+				secrets[str(s)] = int(found[s])
 	ending_seen = bool(cfg.get_value("story", "ending_seen", false))
 	# Whoever played before there was a prologue goes on without it.
 	prologue = int(cfg.get_value("story", "prologue", PrologueData.SCENES.size() if has_progress() else 0))
@@ -684,6 +695,37 @@ func find_memory() -> Array:
 		memories.append(StoryData.memory_id(m[0], m[1]))
 		save_progress()
 	return m
+
+
+## Secret number `no` of the running stage. true: found for the first time.
+func find_secret(no: int) -> bool:
+	if no < 0 or Challenges.daily_running() or StageData.prologue:
+		return false
+	var bits := int(secrets.get(str(stage), 0))
+	if bits & (1 << no):
+		return false
+	secrets[str(stage)] = bits | (1 << no)
+	save_progress()
+	return true
+
+
+## How many secrets of a stage were found.
+func secrets_found(st: int) -> int:
+	var bits := int(secrets.get(str(st), 0))
+	var n := 0
+	while bits > 0:
+		n += bits & 1
+		bits >>= 1
+	return n
+
+
+## The mastery that is the furthest, "" = none left to raise.
+func best_mastery() -> String:
+	var best := ""
+	for id: String in prof:
+		if not prof_capped(id) and prof_level(id) < 100 and (best == "" or int(prof[id]) > int(prof[best])):
+			best = id
+	return best
 
 
 ## The ending can be watched again (also by whoever got past it before it

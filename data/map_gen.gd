@@ -32,7 +32,10 @@ class_name MapGen
 ##   places      [{kind, x0, x1, y, ...}] the one big place of the map
 ##               (scripts/world/places): "fire_tower", "storm_ship",
 ##               "mirror_hall", "giant_tree" or "rift_fall"
-##   solids      [Rect2] walls of these places
+##   solids      [Rect2] walls of these places, and the path over a tunnel
+##   forks       [{x0, x1, y, ...}] stretches with three ways to go: over the
+##               roofs, along the path, through a tunnel below (_fork,
+##               scripts/world/places/fork.gd)
 ## arenas also hold `half`, half their width. A ground piece with `look`
 ## is painted by the place it belongs to.
 ## A platform whose kind starts with "crumble" breaks away under load.
@@ -52,6 +55,10 @@ const PIT_DEPTH := 700.0
 const STEP := [112.0, 126.0]
 const TOWER_STEP := 128.0
 const TOWER_TOP_LIMIT := -1000.0
+## Tunnels: from the path down to their floor, and how thick the path over
+## them is.
+const DEEP := 270.0
+const SLAB := 56.0
 
 ## What each region builds with (index = region, see StageData.THEMES).
 ##   trans     : transitions and how often they come up
@@ -144,7 +151,7 @@ static func floor_at(x: float) -> float:
 	return best
 
 
-## Is there a cellar (ObjectData) under the ground at x?
+## Is there a cellar (ObjectData) or a tunnel under the ground at x?
 static func hollow_at(x: float) -> bool:
 	for g: Dictionary in current.get("ground", []):
 		if x >= g.x0 and x < g.x1:
@@ -195,6 +202,7 @@ class _Builder:
 	var zones := []
 	var places := []
 	var solids := []
+	var forks := []
 	var _last_dark := true
 	var mechanic := ""
 	## Never two brittle planks in a row.
@@ -273,8 +281,11 @@ class _Builder:
 		# The big place comes in the second half, once per map.
 		var place: String = kit.place
 		var place_i := clampi(waves / 2 + rng.randi() % 2, 1, waves - 1)
+		var fork_at := _fork_spots(waves, place_i, seed_value)
 		for i in waves:
 			var left := waves - i
+			if fork_at.has(i):
+				_fork(i)
 			var t := _pick(trans, last_t)
 			if gentle:
 				t = ["walk", "stairs", "walk", "bridge"][i % 4]
@@ -311,7 +322,7 @@ class _Builder:
 		return {
 			"length": x, "ground": _merged(), "platforms": platforms, "kinds": kinds, "pieces": pieces,
 			"arenas": arenas, "boss_at": boss_at, "shards": shards, "bottom": bottom,
-			"places": places, "solids": solids,
+			"places": places, "solids": solids, "forks": forks,
 			"movers": movers, "mechanic": mechanic, "zones": zones,
 			"start": Vector2(140.0, float(ground[0].y)),
 		}
@@ -535,6 +546,98 @@ class _Builder:
 			px += side * rng.randf_range(150.0, 190.0)
 			side = -side
 			ty -= MapGen.TOWER_STEP + rng.randf_range(-8.0, 6.0)
+
+	# -- three ways to go ----------------------------------------------------
+
+	## The forks have their own dice.
+	var _fork_rng := RandomNumberGenerator.new()
+
+	## Before which waves the path splits: once per map, twice in long ones,
+	## never right before the big place.
+	func _fork_spots(waves: int, place_i: int, seed_value: int) -> Array:
+		_fork_rng.seed = (stage * 4801 + 7) if seed_value < 0 else seed_value * 17 + 3
+		var spots := range(1, waves).filter(func(i: int) -> bool: return i != place_i)
+		var first: int = spots[_fork_rng.randi() % maxi(1, spots.size() / 2)]
+		if waves < 6:
+			return [first]
+		var rest := spots.filter(func(i: int) -> bool: return absi(i - first) > 1)
+		return [first, rest[_fork_rng.randi() % rest.size()]]
+
+	const ROOM_W := ObjectData.ROOM_W
+	const HOLE_W := 180.0
+	const EXIT_W := 230.0
+
+	## Above: a run over the roofs, light gates throw you from one to the next.
+	## Middle: the plain path. Below: a tunnel with jets, and next to one of
+	## its ends a walled-up treasure room (ObjectData adds the wall).
+	func _fork(i: int) -> void:
+		var r := _fork_rng
+		var x0 := x
+		var tunnel := r.randf_range(1050.0, 1250.0)
+		var room_left := r.randf() < 0.5
+		_flat(300.0, "fork")
+		var room := x
+		if room_left:
+			_under(ROOM_W, true)
+		var hole := x
+		_under(HOLE_W, false)
+		var tunnel_x := x
+		_under(tunnel, true)
+		var out := x
+		_under(EXIT_W, false)
+		# Steps up, and planks over the shaft: the path goes on across them.
+		for s: Rect2 in [Rect2(out, y + 180.0, 85.0, 18.0), Rect2(out + EXIT_W - 85.0, y + 90.0, 85.0, 18.0), Rect2(out, y, EXIT_W, 20.0)]:
+			platforms.append(s)
+			kinds.append("plank")
+		if not room_left:
+			room = x
+			_under(ROOM_W, true)
+		_flat(300.0, "fork")
+		var vents := []
+		if stage > 1:
+			for k in 3:
+				vents.append(tunnel_x + tunnel * (0.2 + 0.3 * k) + r.randf_range(-40.0, 40.0))
+		var low := []
+		for k in 6:
+			low.append(Vector2(tunnel_x + tunnel * (0.08 + 0.168 * k), y + MapGen.DEEP - 46.0 - 50.0 * float(k % 2)))
+
+		# The upper route.
+		var kind := "island" if MapGen.region(stage) == 4 else "tower"
+		for s: Rect2 in [Rect2(x0 + 30.0, y - 130.0, 150.0, 24.0), Rect2(x0 + 200.0, y - 255.0, 150.0, 24.0)]:
+			platforms.append(s)
+			kinds.append(kind)
+		var gates := []
+		var high := []
+		var px := x0 + 390.0
+		var py := y - 375.0
+		while true:
+			var w := r.randf_range(190.0, 240.0)
+			var last := px + w > x - 260.0
+			if last:
+				w = maxf(180.0, x - 40.0 - px)
+			platforms.append(Rect2(px, py, w, 24.0))
+			kinds.append(kind)
+			if last:
+				break
+			gates.append(Vector2(px + w - 26.0, py - 56.0))
+			var gap := r.randf_range(270.0, 330.0)
+			var ny := clampf(py + r.randf_range(-50.0, 60.0), y - 440.0, y - 340.0)
+			for k in 3:
+				var u := 0.25 + 0.25 * k
+				high.append(Vector2(px + w + gap * u, lerpf(py, ny, u) - 60.0 - sin(u * PI) * 70.0))
+			px += w + gap
+			py = ny
+		pieces.append({"kind": "route", "x0": x0, "x1": x, "y": y})
+		forks.append({"kind": "fork", "n": i, "x0": x0, "x1": x, "y": y, "hole": hole, "tunnel": tunnel_x, "out": out,
+			"room": room, "room_left": room_left, "vents": vents, "gates": gates, "high": high, "low": low,
+			"slabs": [Vector2(room - (7.0 if room_left else 0.0), room + ROOM_W + (0.0 if room_left else 7.0)), Vector2(tunnel_x, tunnel_x + tunnel)]})
+
+	## Ground with a tunnel in it; `roofed`: the path goes on above.
+	func _under(w: float, roofed: bool) -> void:
+		ground.append({"x0": x, "x1": x + w, "y": y + MapGen.DEEP, "lid": y})
+		if roofed:
+			solids.append(Rect2(x, y, w, MapGen.SLAB))
+		x += w
 
 	# -- the big places (scripts/world/places) -------------------------------
 

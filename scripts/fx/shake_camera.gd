@@ -107,8 +107,8 @@ func _process(delta: float) -> void:
 		if _base_bottom == INT_UNSET:
 			_base_bottom = limit_bottom
 		var ty: float = target.global_position.y - _ground
-		# Down in a cellar the camera may look deeper.
-		var down := clampf(ty, 0.0, 220.0) if MapGen.hollow_at(target.global_position.x) else 0.0
+		# Down in a cellar or a tunnel the camera may look deeper.
+		var down := clampf(ty, 0.0, 260.0) if MapGen.hollow_at(target.global_position.x) else 0.0
 		_down = lerpf(_down, down, 1.0 - exp(-5.0 * delta))
 		limit_bottom = int(_ground + _down) + _base_bottom
 		if ty < 0.0:

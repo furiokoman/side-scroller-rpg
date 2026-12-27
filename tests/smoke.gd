@@ -56,7 +56,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _characters, _error_reports, _options, _achievements, _map_objects, _places, _arenas]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _characters, _error_reports, _options, _achievements, _map_objects, _places, _forks, _arenas]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -1901,6 +1901,84 @@ func _bounce_to(p: Node, from: Vector2, goal: Vector2) -> bool:
 				Input.action_release("move_right")
 				return true
 	return false
+
+
+## Where the path splits: every one of the three ways can be gone, and the
+## walled-up room keeps its treasure for the first visit.
+func _forks() -> void:
+	print("SMOKE forks")
+	_max_out()
+	var secrets: GDScript = load("res://data/object_data.gd")
+	for stage in range(1, 6):
+		_gs.level = 1
+		_gs.prof = {"sword": 500}
+		_gs.secrets = {}
+		_gs.memories = []
+		var main := await _load_stage(stage)
+		_godmode = true
+		main.director.set_physics_process(false)
+		var lay: Dictionary = _stage_data.layout(stage)
+		var f: Dictionary = lay.forks[0]
+		var p: Node = main.player
+		# Above: always to the right, one jump at every light gate.
+		p.global_position = Vector2(f.gates[0].x - 140.0, f.gates[0].y + 50.0)
+		await _frames(10)
+		Input.action_press("move_right")
+		var low := false
+		var hold := 0
+		for i in 900:
+			await _frames(1)
+			hold -= 1
+			if hold == 0:
+				Input.action_release("jump")
+			for g: Vector2 in f.gates:
+				if p.is_on_floor() and absf(p.global_position.x - g.x) < 14.0:
+					Input.action_press("jump")
+					hold = 24
+			low = low or p.global_position.y > f.y - 200.0
+			if low or p.global_position.x > f.x1 - 200.0:
+				break
+		Input.action_release("jump")
+		check(not low and p.global_position.x > f.x1 - 200.0, "stage %d: the upper way can be run" % stage)
+		# Below: through the hole, along the tunnel, up the steps.
+		p.global_position = Vector2(f.hole - 60.0, f.y - 4.0)
+		p.velocity = Vector2.ZERO
+		check(await _until(func() -> bool: return p.global_position.x > f.out - 60.0, 700) and p.global_position.y > f.y + 200.0,
+			"stage %d: the tunnel can be walked" % stage)
+		Input.action_release("move_right")
+		p.global_position = Vector2(f.out + 115.0, f.y + 266.0)
+		await _frames(10)
+		for r: Rect2 in lay.platforms.filter(func(q: Rect2) -> bool: return q.position.x >= f.out - 1.0 and q.end.x <= f.out + 231.0 and q.position.y > f.y - 5.0):
+			check(await _hop(p, r), "stage %d: the way out of the tunnel (height %d)" % [stage, int(f.y - r.position.y)])
+		# The middle: over the hole and the slab.
+		p.global_position = Vector2(f.tunnel + 200.0, f.y - 4.0)
+		await _frames(20)
+		check(absf(p.global_position.y - f.y) < 6.0, "stage %d: the path carries over the tunnel" % stage)
+		# The walled-up room.
+		var wall: Node = get_nodes_in_group("map_objects").filter(func(o: Node) -> bool: return o.has_method("chest"))[0]
+		var out: float = 1.0 if f.room_left else -1.0
+		p.global_position = wall.global_position + Vector2(out * 90.0, -4.0)
+		var key := "move_left" if f.room_left else "move_right"
+		Input.action_press(key)
+		await _frames(60)
+		check((p.global_position.x - wall.global_position.x) * out > 0.0, "stage %d: the wall is in the way" % stage)
+		for i in 3:
+			await _frames(20)
+			wall.struck(-out, false)
+		check(wall.is_open(), "stage %d: three hits break the wall" % stage)
+		var xp: int = _gs.prof.sword
+		check(await _until(func() -> bool: return wall._opened, 200), "stage %d: the way to the treasure is free" % stage)
+		Input.action_release(key)
+		check(_gs.secrets_found(stage) == 1, "stage %d: the secret counts" % stage)
+		check(_gs.memories.size() == 1 or _gs.prof.sword > xp, "stage %d: a memory or a push for a mastery" % stage)
+		check(not _gs.find_secret(secrets.secrets(lay).find(wall.id)), "stage %d: but only once" % stage)
+	# It is saved, and a new game forgets it.
+	var cfg: ConfigFile = _gs.to_config()
+	_gs.reset()
+	check(_gs.secrets_found(5) == 0, "a new game has found nothing")
+	_gs._apply(cfg)
+	check(_gs.secrets_found(5) == 1, "found secrets are saved")
+	_godmode = false
 
 
 ## Arenas come in several widths, some with steps, and enemies get up them.

@@ -2,6 +2,7 @@ extends "res://scripts/world/objects/map_object.gd"
 ## A cracked slab in the path with a room below it. Three hits break it, a
 ## strong one does it at once. Down there waits a chest.
 
+const Treasure := preload("res://scripts/world/objects/treasure.gd")
 const HITS := 3
 const THICK := 24.0
 
@@ -85,14 +86,7 @@ func _tick(delta: float) -> void:
 ## Every player of a co-op game opens the chest on their own screen.
 func _open(player: Node) -> void:
 	_opened = true
-	Sfx.play("levelup", 1.2)
-	GameFeel.hit_spark(global_position + _chest() + Vector2(0, -30), 0.0, GOLD, 2.0)
-	GameFeel.text_popup(global_position + _chest() + Vector2(0, -70), "Geheimer Fund", GOLD)
-	player.heal(player.stats.max_hp * 0.3)
-	player.add_energy(player.stats.max_energy)
-	var main := get_tree().current_scene
-	if main and main.has_method("_on_xp_collected"):
-		main._on_xp_collected(int(round(14.0 * GameState.enemy_mult())))
+	Treasure.give(player, global_position + _chest(), id, false)
 
 
 ## The room: only seen once the slab is gone.
@@ -121,19 +115,7 @@ func _paint(b: MeshBrush) -> void:
 	# The step for the way out (its collision: ObjectData._cellar).
 	b.grad(Rect2(0, d * 0.5, 70, 13), wall.lightened(0.4), wall.lightened(0.12))
 	b.draw_line(Vector2(4, d * 0.5 + 34), Vector2(52, d * 0.5 + 12), wall.lightened(0.15), 6.0)
-	# The chest.
-	var c := _chest()
-	var wood := Color(0.45, 0.26, 0.15)
-	b.glow(c + Vector2(0, -20), 74, 60, Color(GOLD, 0.35 + 0.25 * float(_opened)))
-	b.grad(Rect2(c.x - 27, c.y - 27, 54, 27), wood, wood.darkened(0.35))
-	var lift := minf(_open_t * 5.0, 1.0) * 17.0
-	if _opened:
-		b.draw_rect(Rect2(c.x - 24, c.y - 27 - lift, 48, lift), Color(0.12, 0.07, 0.05))
-		b.glow(c + Vector2(0, -30), 60, 46, Color(1, 0.9, 0.5, 0.8 * (1.0 - minf(_open_t, 0.8))))
-	b.draw_colored_polygon(PackedVector2Array([Vector2(c.x - 29, c.y - 27 - lift), Vector2(c.x - 22, c.y - 40 - lift), Vector2(c.x + 22, c.y - 40 - lift), Vector2(c.x + 29, c.y - 27 - lift)]), wood.lightened(0.12))
-	for s: float in [-20.0, 14.0]:
-		b.draw_rect(Rect2(c.x + s, c.y - 27, 6, 27), GOLD.darkened(0.3))
-	b.draw_rect(Rect2(c.x - 5, c.y - 30, 10, 12), GOLD)
+	Treasure.paint(b, _chest(), _opened, _open_t)
 
 
 func _paint_slab() -> void:
