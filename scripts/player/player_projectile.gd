@@ -106,10 +106,11 @@ func _rect() -> Rect2:
 func _check_hits() -> void:
 	if player == null:
 		return
-	if Engine.get_physics_frames() % 2 == 1:
-		pass   # the scenery stands still: every other frame will do
+	if (Engine.get_physics_frames() + get_instance_id()) % 3 != 0:
+		pass   # the scenery stands still: every third frame will do
 	elif style == "getsuga":
-		MapObject.strike(player, _getsuga_touches, velocity.x, true)
+		var h := (MasteryData.GETSUGA_BASE_HALF_HEIGHT + 15.0) * size_scale
+		MapObject.strike(player, _getsuga_touches, velocity.x, true, Rect2(global_position - Vector2(h, h), Vector2(h, h) * 2.0))
 	else:
 		MapObject.strike_rect(player, _rect(), velocity.x, style in ["tide_wave", "air_ball"])
 	for e in get_tree().get_nodes_in_group("enemies"):

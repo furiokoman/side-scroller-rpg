@@ -53,18 +53,23 @@ static func furnish(m: Dictionary, stage: int, seed_value: int) -> void:
 	m["objects"] = objects
 	for i in m.arenas.size():
 		var c := float(m.arenas[i].x)
-		var y := float(m.arenas[i].y)
+		var reach := float(m.arenas[i].half) - 140.0
+		if m.places.any(func(p: Dictionary) -> bool: return p.kind == "mirror_hall" and c > p.x0 and c < p.x1):
+			continue   # its mirrors are enough
 		# Always something, and every other arena the region's big object.
 		if i % 2 == 1 or rng.randf() < 0.45:
 			var kind := String(kit.main if rng.randf() < 0.75 else kit.other)
-			if not _put(m, kind, kit, c, y, 560.0, rng):
-				_put(m, String(kit.other if kind == kit.main else kit.main), kit, c, y, 560.0, rng)
+			if not _put(m, kind, kit, c, reach, rng):
+				_put(m, String(kit.other if kind == kit.main else kit.main), kit, c, reach, rng)
 		if i % 2 == 0 or rng.randf() < 0.45:
-			_fruits(m, kit, c, y, 560.0, rng)
+			_fruits(m, kit, c, reach, rng)
 	# Two of them for the boss, one on each side.
 	for side: float in [-1.0, 1.0]:
-		if not _put(m, String(kit.main), kit, float(m.boss_at) + side * 560.0, 0.0, 200.0, rng):
-			_fruits(m, kit, float(m.boss_at) + side * 560.0, 0.0, 200.0, rng)
+		if not _put(m, String(kit.main), kit, float(m.boss_at) + side * 560.0, 200.0, rng):
+			_fruits(m, kit, float(m.boss_at) + side * 560.0, 200.0, rng)
+	for p: Dictionary in m.places:
+		for v: Vector2 in p.get("mirrors", []):
+			objects.append({"kind": "hall_mirror", "look": "", "x": v.x, "y": v.y})
 	var spots: Array = []
 	for pc: Dictionary in m.pieces:
 		if pc.kind in ["pit", "bridge"] and kit.rope != "" and rng.randf() < float(kit.rope_share):
@@ -80,25 +85,36 @@ static func furnish(m: Dictionary, stage: int, seed_value: int) -> void:
 
 
 ## Somewhere around c where the object has room. false = nowhere.
-static func _put(m: Dictionary, kind: String, kit: Dictionary, c: float, y: float, reach: float, rng: RandomNumberGenerator) -> bool:
+static func _put(m: Dictionary, kind: String, kit: Dictionary, c: float, reach: float, rng: RandomNumberGenerator) -> bool:
 	var room: Vector2 = ROOM[kind]
 	for attempt in 24:
 		var x := c + rng.randf_range(-reach, reach)
-		if _free(m, x, y, room):
-			m.objects.append({"kind": kind, "look": kit.fruit if kind == "fruit" else "", "x": roundf(x), "y": y})
+		var gy := _level(m, x, room.x)
+		if is_finite(gy) and _free(m, x, gy, room):
+			m.objects.append({"kind": kind, "look": kit.fruit if kind == "fruit" else "", "x": roundf(x), "y": gy})
 			return true
 	return false
 
 
 ## One to three blast fruits close enough to set each other off.
-static func _fruits(m: Dictionary, kit: Dictionary, c: float, y: float, reach: float, rng: RandomNumberGenerator) -> void:
-	if not _put(m, "fruit", kit, c, y, reach, rng):
+static func _fruits(m: Dictionary, kit: Dictionary, c: float, reach: float, rng: RandomNumberGenerator) -> void:
+	if not _put(m, "fruit", kit, c, reach, rng):
 		return
 	var x: float = m.objects[-1].x
 	for i in rng.randi_range(0, 2):
 		x += rng.randf_range(80.0, 125.0)
-		if absf(x - c) <= reach and _free(m, x, y, ROOM.fruit):
+		var y := _level(m, x, 26.0)
+		if is_finite(y) and absf(x - c) <= reach and _free(m, x, y, ROOM.fruit):
 			m.objects.append({"kind": "fruit", "look": kit.fruit, "x": roundf(x), "y": y})
+
+
+## Height of the ground under something of this half width, INF where it is
+## not level.
+static func _level(m: Dictionary, x: float, half: float) -> float:
+	for g: Dictionary in m.ground:
+		if x - half >= g.x0 and x + half <= g.x1:
+			return g.y
+	return INF
 
 
 static func _free(m: Dictionary, x: float, y: float, room: Vector2) -> bool:

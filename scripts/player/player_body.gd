@@ -603,7 +603,7 @@ func _handle_jump() -> void:
 			skills.on_jump(true)
 			train("flight", MasteryData.FLIGHT_XP_AIR_JUMP)
 	# Releasing jump early = shorter jump.
-	if inp.is_action_just_released("jump") and velocity.y < 0.0:
+	if inp.is_action_just_released("jump") and velocity.y < 0.0 and not _thrown:
 		velocity.y *= M.jump_cut
 
 
@@ -715,8 +715,25 @@ func _handle_flight(delta: float) -> void:
 		train("flight", 1)
 
 
+## Thrown up by the map (mushrooms, the rift): letting go of the jump button
+## doesn't shorten it.
+var _thrown := false
+
+func throw_up(v: Vector2) -> void:
+	_let_go()
+	flying = false
+	velocity = v
+	_thrown = true
+	_jump_buffer = 0.0
+	_air_dashes = 0
+	_air_jumps_left = M.air_jumps
+	_apex_y = global_position.y
+	_squash = Vector2(0.7, 1.35)
+
+
 func _do_jump(strength: float) -> void:
 	flying = false
+	_thrown = false
 	velocity.y = M.jump_velocity * strength * MasteryData.flight_jump_mult(GameState.prof_level("flight"))
 	_jump_buffer = 0.0
 	_coyote = 0.0
@@ -769,7 +786,7 @@ func _check_fall() -> void:
 				and is_finite(MapGen.ground_at(global_position.x - 50.0)) and is_finite(MapGen.ground_at(global_position.x + 50.0)):
 			_safe_pos = global_position
 			_has_safe = true
-	if global_position.y < MapGen.fall_limit():
+	if global_position.y < MapGen.fall_limit() or (not is_clone and MapGen.shaft_at(global_position.x)):
 		return
 	var back := _safe_pos if _has_safe else Vector2(global_position.x, MapGen.floor_at(global_position.x))
 	global_position = back + Vector2(0, -4)
@@ -790,6 +807,8 @@ var _apex_y := 0.0            # highest point since the last landing
 func _after_move() -> void:
 	_check_fall()
 	var on_floor := is_on_floor()
+	if on_floor or velocity.y > 0.0:
+		_thrown = false
 	if on_floor and not _was_on_floor:
 		_squash = Vector2(1.3, 0.75)  # landing squash
 		if global_position.y - _apex_y > IMPACT_FALL and GameState.has_perk("flight", "impact"):

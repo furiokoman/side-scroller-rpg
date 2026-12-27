@@ -6501,3 +6501,15 @@ msgstr "Golpea todo lo que tenga un brillo dorado."
 #: scripts/world/objects/cellar.gd
 msgid "Geheimer Fund"
 msgstr "Hallazgo secreto"
+
+#: scripts/world/places/fire_tower.gd
+msgid "DER GLOCKENTURM BRENNT"
+msgstr "EL CAMPANARIO ESTÁ EN LLAMAS"
+
+#: scripts/world/places/fire_tower.gd
+msgid "Nach oben, bevor das Feuer dich einholt!"
+msgstr "¡Sube antes de que te alcance el fuego!"
+
+#: scripts/world/places/rift_fall.gd
+msgid "Perfekter Fall!"
+msgstr "¡Caída perfecta!"

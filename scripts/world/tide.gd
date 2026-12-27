@@ -87,6 +87,8 @@ func _physics_process(delta: float) -> void:
 
 ## The boss arena stays dry: that fight has its own rules.
 func _dry(x: float) -> bool:
+	if MapGen.place_at(x, 60.0).get("kind", "") == "storm_ship":
+		return true   # the ship rides on it
 	return absf(x - float(MapGen.current.get("boss_at", INF))) < MapGen.BOSS_HALF + 60.0
 
 
@@ -104,7 +106,7 @@ func _draw() -> void:
 		var b := minf(float(g.x1), cx + half)
 		# The boss arena is the last stretch of the map.
 		b = minf(b, float(MapGen.current.get("boss_at", INF)) - MapGen.BOSS_HALF - 60.0)
-		if b <= a:
+		if b <= a or g.has("look"):
 			continue
 		var gy: float = g.y
 		if _level <= 0.0:

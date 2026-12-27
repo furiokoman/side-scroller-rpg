@@ -102,6 +102,27 @@ Flut, Kräne, Sonnenstrahl und Wind laufen nach `MapClock`: solo nach Spielzeit,
 der Uhrzeit, damit alle dasselbe sehen, ohne dass Daten geschickt werden. Brüchige Stücke
 rechnet jedes Gerät für sich.
 
+## Große Orte
+
+Jede Karte hat in der zweiten Hälfte einen großen Ort (`MapGen` Liste `places`, Skripte in
+`scripts/world/places/`). Welcher, bestimmt die Region:
+
+| Region | Ort | Was passiert |
+|---|---|---|
+| Ascheheim | Glockenturm | innen hinauf, das Feuer steigt hinterher, am Ende stürzt die Glocke ab |
+| Nebelhafen | Schiff im Sturm | eine Welle an Deck, Brecher fegen über alle, die unten stehen |
+| Sonnenfeste | Spiegelsaal | eine Welle, Treffer drehen die Spiegel und lenken den Strahl auf Gegner |
+| Waldtempel | Riesenbaum | durch den hohlen Stamm, Pilze schleudern nach oben |
+| Himmelsriss | Freier Fall | Sekunden im Sturz zwischen Trümmern, eine Lichtspur zeigt den Weg |
+
+- Feuer, Brecher und Felsen kosten nur etwas Leben und töten nie. Kein Ort kann versperrt sein.
+- Mauern stehen in `solids`, Bodenstücke mit `look` malt der Ort selbst.
+- `extra` ist die Zeit in Sekunden, die der Ort beim Eilmarsch zusätzlich gibt.
+
+**Arenen** sind 1120, 1400 oder 1760 Pixel breit (`half`), dazu kommt die Vorlage „Terrassen“ mit
+Stufen im Boden. In den breiten folgt die Kamera, und Pfeile zeigen auf Gegner außerhalb des
+Bildes. Gegner springen Stufen hinauf (`enemy_body._step_up`).
+
 ## Interaktive Objekte
 
 `data/object_data.gd` stellt sie auf die fertige Karte (Liste `objects`), die Skripte liegen in

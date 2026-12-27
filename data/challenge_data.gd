@@ -66,6 +66,8 @@ static func par_time(stage: int) -> float:
 		enemies += (w.enemies as Array).size()
 	var t := float(lay.length) / PAR_RUN_SPEED + enemies * PAR_PER_ENEMY \
 		+ PAR_BOSS + PAR_PER_BAR * (BossData.for_stage(stage).bars as Array).size()
+	for p: Dictionary in lay.get("places", []):
+		t += float(p.extra)   # a climb or a long fall takes longer than its width says
 	return roundf(t / 10.0) * 10.0
 
 

@@ -56,7 +56,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _characters, _error_reports, _options, _achievements, _map_objects]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _characters, _error_reports, _options, _achievements, _map_objects, _places, _arenas]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -1699,15 +1699,17 @@ func _map_objects() -> void:
 		var kinds: Array = _stage_data.layout(stage).objects
 		for o in objects:
 			var kind: String = kinds[o.id].kind
-			if tried.has(kind) or kind == "cellar":
+			if tried.has(kind) or kind in ["cellar", "hall_mirror"]:
 				continue
 			tried[kind] = true
 			await _try_object(main, o, kind)
 		if stage == 1:
 			await _try_cellar(main, objects.filter(func(o: Node) -> bool: return kinds[o.id].kind == "cellar")[0])
+		if not tried.has("vine") and kinds.any(func(o: Dictionary) -> bool: return o.kind == "vine"):
+			tried["vine"] = true
 			await _try_rope(main)
 		_godmode = false
-	for kind in ["log", "fruit", "bell", "mirror", "crane", "crystal"]:
+	for kind in ["log", "fruit", "bell", "mirror", "crane", "crystal", "vine"]:
 		check(tried.has(kind), "%s stands in one of the first five stages" % kind)
 
 
@@ -1778,7 +1780,177 @@ func _try_rope(main: Node) -> void:
 		await _tap("jump", 1)
 		check(p.hang == null and p.velocity.y < -300.0, "jumping lets go")
 		return
-	check(false, "stage 1 has a rope")
+	check(false, "the rope is there")
+
+
+## The five big places, each crossed the way a player does.
+func _places() -> void:
+	print("SMOKE big places")
+	_max_out()
+	for stage in range(1, 6):
+		_gs.level = 1
+		_gs.prof.clear()
+		var main := await _load_stage(stage)
+		_godmode = true
+		main.director.set_physics_process(false)
+		var place: Dictionary = _stage_data.layout(stage).places[0]
+		var p: Node = main.player
+		match place.kind:
+			"fire_tower":
+				p.global_position = Vector2(place.x0 - 60.0, place.y - 4.0)
+				Input.action_press("move_right")
+				await _until(func() -> bool: return p.global_position.x > place.x0 + 300.0, 120)
+				Input.action_release("move_right")
+				check(p.global_position.x > place.x0 + 300.0, "the door of the bell tower is open")
+				var steps: Array = _stage_data.layout(stage).platforms.filter(func(r: Rect2) -> bool:
+					return r.position.x > place.x0 and r.end.x < place.x1 and r.size.x >= 190.0)
+				steps.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.y > b.position.y)
+				check(steps.size() == 6, "the bell tower has six floors")
+				for r: Rect2 in steps:
+					check(await _hop(p, r), "the bell tower can be climbed (height %d)" % int(place.y - r.position.y))
+				Input.action_press("move_right")
+				check(await _until(func() -> bool: return p.global_position.x > place.x1 + 40.0 and p.is_on_floor(), 300), "and left at the top")
+				Input.action_release("move_right")
+			"giant_tree":
+				p.global_position = Vector2(place.x0 - 60.0, place.y - 4.0)
+				for k in 3:
+					var goal: Vector2 = place.bounce[k + 1] if k < 2 else Vector2(place.x1 - 120.0, place.y - place.h)
+					check(await _bounce_to(p, place.bounce[k], goal), "mushroom %d throws up to the next branch" % (k + 1))
+				Input.action_press("move_right")
+				check(await _until(func() -> bool: return p.global_position.x > place.x1 + 40.0 and p.is_on_floor(), 400), "the way out of the giant tree is open")
+				Input.action_release("move_right")
+			"rift_fall":
+				p.global_position = Vector2(place.x0 - 60.0, place.y - 4.0)
+				Input.action_press("move_right")
+				await _until(func() -> bool: return p.global_position.y > place.y + 200.0, 200)
+				Input.action_release("move_right")
+				check(p.global_position.y > place.y + 200.0, "one can jump into the rift")
+				check(await _until(func() -> bool: return p.global_position.x > place.x1 and p.is_on_floor(), 700), "and comes out on the other side")
+			"storm_ship":
+				p.global_position = Vector2(place.x0 + 700.0, place.y - 4.0)
+				check(await _until(func() -> bool: return p.velocity.y < -250.0, 800), "a breaker sweeps the deck")
+			"mirror_hall":
+				var e: Node = load("res://scripts/enemies/enemy.gd").new()
+				e.setup("brute", 50.0)
+				e.position = Vector2(place.x0 + 250.0, place.y - 4.0)
+				e.arena = Vector2(place.x0, place.x1)
+				main.director.add_child(e)
+				e.rooted = 60.0
+				p.global_position = Vector2(place.x0 + 500.0, place.y - 4.0)
+				await _frames(20)
+				var hp: float = e.hp
+				check(await _until(func() -> bool: return e.hp < hp, 90), "the sunbeam burns enemies")
+				var hall: Node
+				for c in main.find_children("*", "Node2D", true, false):
+					if c.has_method("_trace"):
+						hall = c
+				for o in get_nodes_in_group("map_objects"):
+					if o.has_method("aim"):
+						for turn in 3:
+							o.struck(1.0, false)
+							await _frames(26)
+							check(hall._path.size() >= 3, "the beam goes somewhere, however the mirrors stand")
+		_godmode = false
+
+
+## Jumps (twice if need be) onto a platform.
+func _hop(p: Node, r: Rect2) -> bool:
+	for attempt in 6:
+		var goal := clampf(p.global_position.x, r.position.x + 40.0, r.end.x - 40.0)
+		var twice := false
+		Input.action_press("jump")
+		for i in 90:
+			var d: float = goal - p.global_position.x
+			Input.action_release("move_left")
+			Input.action_release("move_right")
+			if absf(d) > 14.0:
+				Input.action_press("move_right" if d > 0.0 else "move_left")
+			if not twice and p.velocity.y > -60.0 and i > 8 and p.global_position.y > r.position.y - 20.0:
+				twice = true
+				Input.action_release("jump")
+				await _frames(1)
+				Input.action_press("jump")
+			await _frames(1)
+			if i > 8 and p.is_on_floor():
+				break
+		Input.action_release("jump")
+		Input.action_release("move_left")
+		Input.action_release("move_right")
+		if absf(p.global_position.y - r.position.y) < 6.0:
+			return true
+	return false
+
+
+## Onto the mushroom at `from`, then steers to `goal` above.
+func _bounce_to(p: Node, from: Vector2, goal: Vector2) -> bool:
+	for attempt in 4:
+		var thrown := false
+		for i in 260:
+			var to: float = (goal.x if thrown else from.x) - p.global_position.x
+			Input.action_release("move_left")
+			Input.action_release("move_right")
+			if absf(to) > 12.0:
+				Input.action_press("move_right" if to > 0.0 else "move_left")
+			elif not thrown and p.is_on_floor():
+				_tap("jump", 0)
+			await _frames(1)
+			if p.velocity.y < -1000.0:
+				thrown = true
+			if thrown and p.global_position.y < goal.y - 2.0 and absf(to) < 60.0:
+				Input.action_release("move_left")
+				Input.action_release("move_right")
+				return true
+	return false
+
+
+## Arenas come in several widths, some with steps, and enemies get up them.
+func _arenas() -> void:
+	print("SMOKE arenas")
+	_max_out()
+	var map_gen: GDScript = load("res://data/map_gen.gd")
+	var seen := {}
+	for stage in range(2, 21):
+		var m: Dictionary = map_gen.build(stage)
+		check(m.places.size() == 1, "stage %d has its big place" % stage)
+		for i in m.arenas.size():
+			var a: Dictionary = m.arenas[i]
+			var kind := "%d" % int(a.half)
+			for pc: Dictionary in m.pieces:
+				if pc.get("template", "") == "terrace" and a.x > pc.x0 and a.x < pc.x1:
+					kind = "terrace"
+			if seen.has(kind):
+				continue
+			seen[kind] = true
+			var main := await _load_stage(stage)
+			_godmode = true
+			main.director._next_wave = i
+			main.player.global_position = _on_ground(float(a.x) + 5.0)
+			check(await _until(func() -> bool: return main.director._in_arena, 60), "stage %d arena %d locks" % [stage, i + 1])
+			check(main.director._arena_half <= float(a.half), "it fits the ground")
+			if kind == "terrace":
+				var e: Node = load("res://scripts/enemies/enemy.gd").new()
+				e.setup("grunt", 50.0)
+				var left: float = map_gen.floor_at(float(a.x) - 400.0)
+				var low_left: bool = left > float(a.y)
+				e.position = _on_ground(float(a.x) + (-400.0 if low_left else 0.0))
+				e.arena = Vector2(a.x - 690.0, a.x + 690.0)
+				main.director.add_child(e)
+				var goal := _on_ground(float(a.x) + (0.0 if low_left else -520.0))
+				var start: float = e.position.y
+				var up := false
+				for t in 500:
+					main.player.global_position = goal
+					main.player.velocity = Vector2.ZERO
+					await _frames(1)
+					if e.is_on_floor() and absf(e.global_position.y - goal.y) < 8.0:
+						up = true
+						break
+				check(up or absf(start - goal.y) < 8.0, "enemies climb the steps")
+			else:
+				await _mash(main, 150)
+			_godmode = false
+	for kind in ["560", "700", "880", "terrace"]:
+		check(seen.has(kind), "arenas of the kind %s exist" % kind)
 
 
 # ---------------------------------------------------------------------------
