@@ -4260,9 +4260,6 @@ msgstr "WAVE %d / %d"
 msgid "GESCHAFFT"
 msgstr "CLEARED"
 
-#: scripts/main.gd
-msgid "+%d HP  ·  Weiter nach rechts →"
-msgstr "+%d HP  ·  Keep going right →"
 
 #: scripts/main.gd
 msgid "NÄCHSTE LEBENSLEISTE"
@@ -6541,3 +6538,135 @@ msgstr "Secrets: %d of %d"
 #: scripts/ui/world_map.gd
 msgid "Erinnerungen dieses Akts: %d von %d"
 msgstr "Memories of this act: %d of %d"
+
+#: scripts/main.gd
+msgid "+%d HP  ·  %s"
+msgstr "+%d HP  ·  %s"
+
+#: scripts/world/places/rising_water.gd
+msgid "DAS WASSER STEIGT"
+msgstr "THE WATER RISES"
+
+#: scripts/world/places/rising_water.gd
+msgid "Jeder Sprung ist ein Schwimmzug"
+msgstr "Every jump is a stroke"
+
+#: scripts/world/places/trial.gd
+msgid "PRÜFUNG DER LUFT"
+msgstr "TRIAL OF AIR"
+
+#: scripts/world/places/trial.gd
+msgid "Treffer aus der Luft sind stärker"
+msgstr "Hits from the air are stronger"
+
+#: scripts/world/places/trial.gd
+msgid "PRÜFUNG DES LICHTS"
+msgstr "TRIAL OF LIGHT"
+
+#: scripts/world/places/trial.gd
+msgid "Kämpfe im wandernden Lichtkreis"
+msgstr "Fight inside the wandering light"
+
+#: scripts/world/places/trial.gd
+msgid "PRÜFUNG DER KETTE"
+msgstr "TRIAL OF THE CHAIN"
+
+#: scripts/world/places/trial.gd
+msgid "Jeder Treffer in Folge ist stärker"
+msgstr "Every hit in a row is stronger"
+
+#: scripts/world/places/trial.gd
+msgid "PRÜFUNG DER RUHE"
+msgstr "TRIAL OF CALM"
+
+#: scripts/world/places/trial.gd
+msgid "Steh kurz still, dann schlag zu"
+msgstr "Stand still for a moment, then strike"
+
+#: scripts/world/places/trial.gd
+msgid "PRÜFUNG DES DONNERS"
+msgstr "TRIAL OF THUNDER"
+
+#: scripts/world/places/trial.gd
+msgid "Der Blitz trifft auch deine Gegner"
+msgstr "Lightning strikes your enemies too"
+
+#: scripts/world/places/trial.gd
+msgid "PRÜFUNG DER EILE"
+msgstr "TRIAL OF HASTE"
+
+#: scripts/world/places/trial.gd
+msgid "Je schneller der Sieg, desto mehr Heilung"
+msgstr "The faster you win, the more you heal"
+
+#: scripts/world/stage_director.gd
+msgid "Gleich geht es weiter"
+msgstr "More is coming"
+
+#: scripts/world/stage_director.gd
+msgid "Weiter durch das Tor"
+msgstr "Go through the gate"
+
+#: scripts/world/stage_director.gd
+msgid "Weiter nach oben ↑"
+msgstr "Keep going up ↑"
+
+#: scripts/world/stage_director.gd
+msgid "Weiter nach unten ↓"
+msgstr "Keep going down ↓"
+
+#: scripts/world/stage_director.gd
+msgid "← Weiter nach links"
+msgstr "← Keep going left"
+
+#: scripts/world/stage_director.gd
+msgid "Klettere nach oben ↑"
+msgstr "Climb up ↑"
+
+#: scripts/world/stage_director.gd
+msgid "Spring nach unten ↓"
+msgstr "Jump down ↓"
+
+#: scripts/world/stage_director.gd
+msgid "← Lauf nach links"
+msgstr "← Run left"
+
+#: scripts/world/places/black_sun.gd
+msgid "DIE SCHWARZE SONNE"
+msgstr "THE BLACK SUN"
+
+#: scripts/world/places/black_sun.gd
+msgid "Such Schatten, wenn sie ihr Auge öffnet"
+msgstr "Find shade when it opens its eye"
+
+#: scripts/world/places/two_worlds.gd
+msgid "ZWEI WELTEN"
+msgstr "TWO WORLDS"
+
+#: scripts/world/places/two_worlds.gd
+msgid "Schlag einen Kristall, um zu wechseln"
+msgstr "Strike a crystal to switch"
+
+#: scripts/world/places/sun_lock.gd
+msgid "DAS TOR DES LICHTS"
+msgstr "THE GATE OF LIGHT"
+
+#: scripts/world/places/sun_lock.gd
+msgid "Dreh das Glas mit einem Schlag"
+msgstr "Strike the glass to turn it"
+
+#: scripts/world/places/vanishing.gd
+msgid "DER WALD VERGISST"
+msgstr "THE FOREST FORGETS"
+
+#: scripts/world/places/vanishing.gd
+msgid "Folge den Glühwürmchen"
+msgstr "Follow the fireflies"
+
+#: scripts/world/places/gate.gd
+msgid "DIE SCHWARZE NACHT"
+msgstr "THE BLACK NIGHT"
+
+#: scripts/world/places/gate.gd
+msgid "Entzünde jede Lampe mit einem Schlag"
+msgstr "Light every lamp with a strike"

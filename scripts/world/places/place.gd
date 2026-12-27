@@ -61,6 +61,18 @@ func _sting(p: Node, share: float) -> void:
 	p.hp = maxf(1.0, p.hp - p.stats.max_hp * share)
 
 
+## Explains the rule of the place once, in a banner.
+var _told := false
+
+func _tell(title: String, line: String) -> void:
+	if _told:
+		return
+	_told = true
+	var main := get_tree().current_scene
+	if main and main.get("hud"):
+		main.hud.banner(title, line, 3.0)
+
+
 ## Fire, water or light that belongs to nothing solid.
 static func _flame(b: MeshBrush, at: Vector2, w: float, h: float, c: Color, lean: float) -> void:
 	b.draw_polygon(PackedVector2Array([at + Vector2(-w, 0), at + Vector2(w, 0), at + Vector2(lean, -h)]),

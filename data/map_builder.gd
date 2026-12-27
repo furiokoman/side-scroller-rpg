@@ -19,54 +19,32 @@ var zones := []
 var places := []
 var solids := []
 var forks := []
-var _last_dark := true
 var mechanic := ""
 ## Never two brittle planks in a row.
 var _last_plank_sound := true
-var warped := false
 var act := 1
 
-## What this map is built from: the region's kit, bent by the act.
-var trans := {}
+## Structures of the arenas and how often they come up: the region's kit,
+## bent by the act.
 var templates := {}
-## Act II: the bridges have lost planks.
-var gap_add := 0.0
 
-## The same region is a different place in every act:
-##   II  Die Echos: ruined. More pits and broken bridges, wider gaps.
-##   III Die Erste Wächterin: the masters' test grounds. Orderly, built
-##       stairs and towers, hardly a pit.
-##   IV  Das Namenlose: the ground is torn apart, islands everywhere.
-##   Ewige Wacht: every map borrows pieces from a second region.
+##   II  Die Echos: ruined, everything scattered.
+##   III Die Erste Wächterin: the masters' test grounds, orderly and built.
+##   Ewige Wacht: every map borrows from a second region.
 func _act_variant() -> void:
-	trans = (kit.trans as Dictionary).duplicate()
 	templates = (kit.templates as Dictionary).duplicate()
 	if StoryData.is_eternal(stage):
 		var other: Dictionary = MapGen.KITS[(MapGen.region(stage) + 1 + rng.randi() % 4) % 5]
-		for k: String in other.trans:
-			trans[k] = float(trans.get(k, 0)) + float(other.trans[k]) * 0.6
 		for k: String in other.templates:
 			templates[k] = float(templates.get(k, 0)) + float(other.templates[k]) * 0.6
 		return
 	match act:
 		2:
-			for k in ["pit", "bridge"]:
-				trans[k] = float(trans.get(k, 0)) * 1.5 + 1.5
-			trans["walk"] = float(trans.get("walk", 0)) * 0.5
 			templates["scatter"] = float(templates.get("scatter", 0)) + 2.0
-			gap_add = 30.0
 		3:
-			for k in ["pit", "bridge", "islands", "cliff"]:
-				if trans.has(k):
-					trans[k] = float(trans[k]) * 0.4
-			trans["stairs"] = float(trans.get("stairs", 0)) + 3.0
-			trans["walk"] = float(trans.get("walk", 0)) + 2.0
 			templates["stack"] = float(templates.get("stack", 0)) + 3.0
 			templates["stairs"] = float(templates.get("stairs", 0)) + 2.0
 			templates["scatter"] = float(templates.get("scatter", 0)) * 0.4
-		4:
-			trans["islands"] = float(trans.get("islands", 0)) + 4.0
-			trans["walk"] = float(trans.get("walk", 0)) * 0.4
 
 ## _pick works with whole weights.
 func _whole(table: Dictionary) -> void:
@@ -125,10 +103,8 @@ func setup(st: int, seed_value: int, waves: int, origin: Vector2) -> void:
 	kit = MapGen.KITS[MapGen.region(st)]
 	mechanic = String(kit.mechanic)
 	act = StoryData.act(st)
-	warped = StoryData.is_warped(st)
 	_act_variant()
 	if act != 1:
-		_whole(trans)
 		_whole(templates)
 
 
@@ -242,7 +218,7 @@ func fill(template: String, a: float, b: float, gy: float) -> void:
 var _last_fill := ""
 
 func fill_any(a: float, b: float, gy: float) -> void:
-	_last_fill = _pick(templates.merged({"terrace": 0}, true), _last_fill)
+	_last_fill = _pick(templates, _last_fill)
 	fill(_last_fill, a, b, gy)
 
 
@@ -438,22 +414,7 @@ func _merged() -> Array:
 			out.append(g.duplicate())
 	return out
 
-# -- transitions -------------------------------------------------------
-
-func _transition(kind: String) -> void:
-	match kind:
-		"stairs":
-			_stairs(rng.randi_range(2, 4), _dir(256.0))
-		"cliff":
-			_cliff()
-		"pit":
-			_pit()
-		"bridge":
-			_bridge()
-		"islands":
-			_islands()
-		_:
-			_flat(rng.randf_range(280.0, 440.0), "walk")
+# -- changes of height --------------------------------------------------
 
 func _stairs(n: int, dir: float) -> void:
 	var x0 := x
@@ -463,118 +424,6 @@ func _stairs(n: int, dir: float) -> void:
 		mark(x + 90.0, y)
 		x += 150.0
 	pieces.append({"kind": "stairs", "x0": x0, "x1": x, "y": y})
-
-## A wall of 170-250 px. Upward there are ledges to climb it; downward
-## it is a drop.
-func _cliff() -> void:
-	var h := rng.randf_range(170.0, 250.0)
-	var dir := _dir(h)
-	var x0 := x
-	_flat(240.0, "walk")
-	if dir < 0.0:
-		var steps := 2 if h > 200.0 else 1
-		for i in steps:
-			var ly := y - h * float(i + 1) / float(steps + 1)
-			_plat(Rect2(x - 170.0 - (steps - 1 - i) * 150.0, ly, 140.0, 24), "ledge")
-			mark(x - 100.0 - (steps - 1 - i) * 150.0, ly)
-	y += dir * h
-	ground.append({"x0": x, "x1": x + 220.0, "y": y})
-	if dir > 0.0:
-		# Ledges on the high side's wall, for the way back up.
-		_plat(Rect2(x + 30.0, y - h * 0.5, 140.0, 24), "ledge")
-	mark(x + 120.0, y)
-	x += 220.0
-	pieces.append({"kind": "cliff", "x0": x0, "x1": x, "y": y})
-
-## A gap in the ground. Wide ones have a stepping stone.
-func _pit() -> void:
-	var w := rng.randf_range(220.0, 380.0)
-	var x0 := x
-	if mechanic == "tide" and stage > 2 and rng.randf() < 0.6:
-		# A wide stretch of water, crossed on a crane platform.
-		w = rng.randf_range(460.0, 620.0)
-		movers.append({"rect": Rect2(x + 40.0, y, 140.0, 22), "travel": Vector2(w - 220.0, 0.0),
-			"period": rng.randf_range(5.0, 7.0), "phase": rng.randf()})
-	elif w > 270.0:
-		_plat(Rect2(x + w * 0.5 - 55.0, y + rng.randf_range(-20.0, 30.0), 110.0, 24), "stone")
-	x += w
-	pieces.append({"kind": "pit", "x0": x0, "x1": x, "y": y})
-	var dy: float = [0.0, 0.0, -64.0, 64.0][rng.randi() % 4]
-	if y + dy >= MapGen.Y_MIN and y + dy <= MapGen.Y_MAX:
-		y += dy
-	_flat(180.0, "walk")
-
-## A long pit with a broken bridge: planks with gaps between them.
-func _bridge() -> void:
-	var w := rng.randf_range(520.0, 780.0)
-	var x0 := x
-	var px := x + rng.randf_range(10.0, 50.0)
-	while px < x + w - 60.0:
-		var pw := rng.randf_range(110.0, 170.0)
-		pw = minf(pw, x + w - px)
-		var sag := sin((px + pw * 0.5 - x) / w * PI) * 26.0
-		_plat(Rect2(px, y + sag, pw, 20), "plank")
-		mark(px + pw * 0.5, y + sag)
-		px += pw + rng.randf_range(60.0, 115.0) + gap_add
-	x += w
-	pieces.append({"kind": "bridge", "x0": x0, "x1": x, "y": y})
-	_flat(160.0, "walk")
-
-## No ground at all for a long way, only islands at changing heights.
-func _islands() -> void:
-	var w := rng.randf_range(720.0, 1050.0)
-	var x0 := x
-	var px := x + rng.randf_range(70.0, 110.0)
-	var iy := y
-	var lift := false
-	while px < x + w - 120.0:
-		var pw := rng.randf_range(130.0, 200.0)
-		iy = clampf(iy + rng.randf_range(-80.0, 80.0), y - 150.0, y + 60.0)
-		if mechanic == "wind" and not lift and px > x + w * 0.3 and rng.randf() < 0.5:
-			# One island of the stretch drifts up and down.
-			lift = true
-			movers.append({"rect": Rect2(px, iy, pw, 24), "travel": Vector2(0.0, -80.0),
-				"period": rng.randf_range(4.0, 6.0), "phase": rng.randf(), "look": "island"})
-		else:
-			_plat(Rect2(px, iy, pw, 24), "island")
-		mark(px + pw * 0.5, iy)
-		px += pw + rng.randf_range(90.0, 150.0)
-	x += w
-	pieces.append({"kind": "pit", "x0": x0, "x1": x, "y": y})
-	_flat(180.0, "walk")
-
-## Stairs back to height 0 for the boss.
-func _level_out() -> void:
-	if absf(y) < 1.0:
-		return
-	var n := int(ceilf(absf(y) / 64.0))
-	var step := -y / float(n)
-	var x0 := x
-	for i in n:
-		y = 0.0 if i == n - 1 else y + step
-		ground.append({"x0": x, "x1": x + 150.0, "y": y})
-		mark(x + 90.0, y)
-		x += 150.0
-	pieces.append({"kind": "stairs", "x0": x0, "x1": x, "y": y})
-
-## Sky tower: zigzag stairs of platforms far above the ground, a
-## Leerenkristall on top.
-func _tower_piece() -> void:
-	var x0 := x
-	_flat(620.0, "tower")
-	var tiers := 6 + mini(stage / 3, 2) + int(kit.tiers) + (1 if warped else 0)
-	var ty := y - rng.randf_range(130.0, 146.0)
-	var side := 1.0
-	var px := x0 + 200.0
-	for i in tiers:
-		var w := rng.randf_range(kit.tower_w[0], kit.tower_w[1])
-		_plat(Rect2(px, ty, w, 24), "tower")
-		if i == tiers - 1 or ty - MapGen.TOWER_STEP < MapGen.TOWER_TOP_LIMIT:
-			shards.append(Vector2(px + w * 0.5, ty - 40.0))
-			break
-		px += side * rng.randf_range(150.0, 190.0)
-		side = -side
-		ty -= MapGen.TOWER_STEP + rng.randf_range(-8.0, 6.0)
 
 # -- three ways to go ----------------------------------------------------
 
@@ -783,78 +632,6 @@ func _mirror_hall() -> void:
 			Vector2(x0 + 470.0, y - 62.0), Vector2(x0 + 930.0, y - 62.0)]})
 
 # -- arenas ------------------------------------------------------------
-
-## Flat ground for one wave, with the region's structures on it. The
-## structures are one-way: everyone can jump up through them.
-func _arena(template: String) -> void:
-	var x0 := x
-	# Close quarters, the usual size, or a wide field.
-	var half: float = [560.0, MapGen.ARENA_HALF, MapGen.ARENA_HALF, 880.0][rng.randi() % 4] if stage > 1 else MapGen.ARENA_HALF
-	if template == "terrace":
-		_terrace()
-		return
-	_flat(half * 2.0, "arena")
-	pieces[-1]["template"] = template
-	arenas.append({"x": x0 + half, "y": y, "half": half})
-	_zones(x0, x0 + half * 2.0, arenas.size())
-	var a := x0 + 150.0
-	var b := x0 + half * 2.0 - 150.0
-	# Act IV: more debris in the air. Act III: the masters keep it tidy.
-	var extra := 0.25 if warped else (-0.15 if act == 3 else 0.0)
-	match template:
-		"storey":
-			_storey(a, b, extra)
-		"stack":
-			_stack((a + b) * 0.5, a, b)
-		"stairs":
-			_flight(a, b)
-		"scatter":
-			_scatter(a, b, 0.6 + extra)
-		_:
-			_scatter(a + 120.0, b - 120.0, 0.3 + extra, 420.0)
-
-## Ground with steps in it: a hollow, a mound or a flight of terraces.
-func _terrace() -> void:
-	var x0 := x
-	var half := MapGen.ARENA_HALF
-	var base := y
-	var up := 66.0
-	var form: Array = [[-1, 0, -1], [0, -1, 0], [-1, 0, 1], [1, 0, -1]][rng.randi() % 4]
-	if form.has(1) and y + up > MapGen.Y_MAX:
-		form = [-1, 0, -1]
-	var widths := [430.0, 540.0, 430.0]
-	var base_mid := base + up * float(form[1])
-	for i in 3:
-		y = base + up * float(form[i])
-		ground.append({"x0": x, "x1": x + widths[i], "y": y})
-		# One or two storeys on every terrace.
-		var w := rng.randf_range(kit.w[0], minf(kit.w[1], 330.0))
-		var px := x + (float(widths[i]) - w) * rng.randf_range(0.25, 0.75)
-		_plat(Rect2(px, y - 140.0, w, 24), "plat")
-		if rng.randf() < 0.6:
-			var nw := minf(rng.randf_range(kit.up_w[0], kit.up_w[1]), w)
-			_plat(Rect2(px + (w - nw) * rng.randf(), y - 140.0 - _up(), nw, 24), "plat")
-		x += widths[i]
-	pieces.append({"kind": "arena", "x0": x0, "x1": x, "y": base_mid, "template": "terrace"})
-	arenas.append({"x": x0 + half, "y": base_mid, "half": half})
-
-## The region's rule inside arena number n (1 = first of the stage).
-func _zones(a: float, b: float, n: int) -> void:
-	match mechanic:
-		"sun":
-			if rng.randf() < 0.65:
-				var w := rng.randf_range(260.0, 400.0)
-				var sx := rng.randf_range(a + 180.0, b - 180.0 - w)
-				zones.append({"kind": "sand", "x0": sx, "x1": sx + w, "y": y})
-			if n > 1 and rng.randf() < 0.6:
-				zones.append({"kind": "sun", "x0": a + 60.0, "x1": b - 60.0, "y": y,
-					"period": rng.randf_range(9.0, 12.0), "phase": rng.randf()})
-		"dark":
-			# Never the first arena, never two in a row.
-			var dark := n > 1 and not _last_dark and rng.randf() < 0.7
-			if dark:
-				zones.append({"kind": "dark", "x0": a - 80.0, "x1": b + 80.0, "y": y})
-			_last_dark = dark
 
 func _up() -> float:
 	return rng.randf_range(MapGen.STEP[0], MapGen.STEP[1])

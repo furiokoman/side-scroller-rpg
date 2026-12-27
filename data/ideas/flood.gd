@@ -23,7 +23,8 @@ func lay() -> void:
 			ground_at(a, a + W - hole, up, {"skin": "stone", "thick": 70.0})
 		else:
 			ground_at(a + hole, a + W, up, {"skin": "stone", "thick": 70.0})
-		var c := a + W * 0.5 + (-60.0 if right else 60.0)
+		# In the middle of the floor, clear of the hole one came up through.
+		var c := a + W * 0.5 + (0.0 if i == 0 else hole * (0.5 if right else -0.5))
 		arena(c, fy, 620.0, {"bare": true})
 		mark(c, fy)
 		fill(["storey", "scatter", "stack"][(i + (0 if story else rng.randi() % 3)) % 3], a + 300.0, a + W - 300.0, fy)

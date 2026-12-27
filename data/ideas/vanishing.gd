@@ -51,6 +51,8 @@ func _trail(i: int) -> void:
 	place("vanishing", a, x, y, {"steps": steps, "trail": trail})
 	if i % 2 == 0:
 		shard(a + 40.0 + 195.0 * 3 + 67.0, y - 400.0)
+	else:
+		object("vine", a + 235.0, y, "vine")
 	_flat(180.0, "bare")
 
 

@@ -12,7 +12,8 @@ const REACH := 900.0
 const STEP := 24.0
 
 var _tick := 0.0
-var _covers: Array = []      # boxes that throw shade
+var _all: Array = []         # boxes that throw shade
+var _covers: Array = []      # those around the camera
 var _light: Node2D
 var _sun: Node2D
 var _warned := false
@@ -21,7 +22,7 @@ var _warned := false
 func _build() -> void:
 	for r: Rect2 in MapGen.current.platforms + MapGen.current.get("solids", []):
 		if r.end.x > x0 and r.position.x < x1:
-			_covers.append(r)
+			_all.append(r)
 	_sun = _layer(-60, _paint_sun)
 	_light = _layer(6, _paint_light)
 
@@ -48,6 +49,10 @@ func _physics_process(delta: float) -> void:
 		return
 	MapClock.tick(delta)
 	_t += delta
+	var cam := get_viewport().get_camera_2d()
+	if cam:
+		var mid := cam.get_screen_center_position().x
+		_covers = _all.filter(func(r: Rect2) -> bool: return r.end.x > mid - 1300.0 and r.position.x < mid + 1300.0)
 	var p := _me()
 	var k := _phase()
 	_sun.queue_redraw()
@@ -62,6 +67,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if not _warned:
 		_warned = true
+		_tell("DIE SCHWARZE SONNE", "Such Schatten, wenn sie ihr Auge öffnet")
 		Sfx.play("warning", 0.5)
 	if k < 0.0:
 		return

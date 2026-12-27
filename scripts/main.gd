@@ -381,7 +381,7 @@ func _on_wave_cleared(_index: int) -> void:
 	_vacuum_orbs()
 	var healed := int(_wave_heal() * StageData.mod("wave_heal"))
 	player.heal(healed)
-	hud.banner("GESCHAFFT", "+%d HP  ·  %s" % [healed, Lang.t(director.way_text())] if healed > 0 else director.way_text())
+	hud.banner("GESCHAFFT", Lang.t("+%d HP  ·  %s") % [healed, Lang.t(director.way_text())] if healed > 0 else director.way_text())
 	# Proficiency XP only saves on level-ups otherwise; don't lose a
 	# wave's worth of training when the browser tab is closed.
 	GameState.save_progress()
@@ -698,7 +698,7 @@ func on_wave_cleared_remote() -> void:
 	_vacuum_orbs()
 	var healed := _wave_heal()
 	player.heal(healed)
-	hud.banner("GESCHAFFT", "+%d HP  ·  %s" % [healed, Lang.t(director.way_text())] if healed > 0 else director.way_text())
+	hud.banner("GESCHAFFT", Lang.t("+%d HP  ·  %s") % [healed, Lang.t(director.way_text())] if healed > 0 else director.way_text())
 	GameState.save_progress()
 
 

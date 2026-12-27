@@ -26,6 +26,10 @@ func _physics_process(delta: float) -> void:
 	if s != _seen:
 		_seen = s
 		_art.queue_redraw()
+	if not _done and s != 2 and MapGen.cleared == int(place.after) and _me() != null:
+		_t += delta
+		if _t > 3.5:
+			_tell("DAS TOR DES LICHTS", "Dreh das Glas mit einem Schlag")
 	if not _done and s == 2 and MapGen.cleared >= int(place.after):
 		_done = true
 		get_tree().call_group("gate_sun_%s" % place.lock, "open")

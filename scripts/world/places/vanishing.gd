@@ -38,6 +38,8 @@ func _physics_process(delta: float) -> void:
 	if delta <= 0.0 or not _awake():
 		return
 	_t += delta
+	if _flies and _me() != null:
+		_tell("DER WALD VERGISST", "Folge den Glühwürmchen")
 	var who := get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("remote_player") + get_tree().get_nodes_in_group("enemies")
 	var moved := false
 	for i in _boxes.size():

@@ -118,7 +118,8 @@ func _walk(stage: int) -> bool:
 ## Glass and crystals between two worlds: strikes the nearest one when its
 ## next stone lies in the other world, or a gate stays shut.
 func _try_turning(p: Node, since: float) -> void:
-	if fmod(since, 1.0) > 1.0 / 60.0:
+	_rest -= 1.0 / 60.0
+	if _rest > 0.0:
 		return
 	var away := false
 	if p.is_on_floor() and _i >= 0 and _i < _map.current.path.size():
@@ -133,9 +134,11 @@ func _try_turning(p: Node, since: float) -> void:
 			if best == null or o.global_position.distance_to(p.global_position) < best.global_position.distance_to(p.global_position):
 				best = o
 	if best:
+		_rest = 1.0
 		best.struck(1.0, false)
 
 
+var _rest := 0.0
 var _i := -1      # number of the point on the way it heads for
 var _last_at := Vector2.INF
 var _stay := 0    # frames it has been heading there

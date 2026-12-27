@@ -47,6 +47,7 @@ func _water(i: int) -> void:
 			plat(x + 285.0, y - 40.0, 110.0, "plank")
 			mark(x + 135.0, y + 10.0)
 			mark(x + 340.0, y - 40.0)
+			object("vine", x + 235.0, y, "rope")   # torn off some mast
 	x += w
 
 

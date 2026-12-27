@@ -1,47 +1,47 @@
 class_name MapGen
-## Map generator: every stage gets its own map, built from pieces.
+## Map generator. Every story stage has an IDEA of its own (data/ideas): a
+## tower to climb, ships to jump between, a hall that changes. From stage 21
+## on and in the daily stage three different ideas are mixed, each with a
+## share of the waves, joined by tears in the air. The stage number is the
+## seed, so host and guests of a co-op game build the same map.
 ##
-## A map is a chain of ARENAS (flat ground where a wave is fought, filled
-## with the region's structures) joined by TRANSITIONS (stairs, cliffs,
-## pits, bridges, island hops, sky towers) that change the height of the
-## ground. The stage number is the seed: stage 7 is always the same map,
-## and a different one than stage 2. The host and the guests of a co-op
-## game build the same map from the same number.
-##
-## The result (build) is plain data; stage.gd turns it into collision and
-## art, stage_director.gd places the waves on it:
-##   length      total width
-##   ground      [{x0, x1, y}] solid ground from left to right. A gap between
-##               two entries is a pit.
+## An idea extends MapBuilder and lays its stretch with lay(); compose() joins
+## the stretches and puts the boss at the end. The result is plain data;
+## stage.gd turns it into collision and art, stage_director.gd places the
+## waves on it. See docs/MAPS.md for how to write an idea.
+##   ideas       numbers of the ideas it is made of (from 1)
+##   length      total width; bottom: where every fall ends at the latest
+##   ground      [{x0, x1, y}] solid ground, several floors above each other.
+##               thick: height of the slab, skin: floor of a room, look: painted
+##               by its place, own: collision by its place, too, gone: not
+##               there right now, lid: a tunnel below
 ##   platforms   [Rect2] one-way platforms (jump up through, stand on)
-##   kinds       [String] one per platform, for the art: "plat" (part of an
-##               arena structure), "ledge", "stone", "plank", "island", "tower"
-##   pieces      [{kind, x0, x1}] what was built where (art and debugging)
-##   arenas      [{x, y}] center and ground height of every wave arena
-##   boss_at     center of the boss arena (its ground is always at y = 0, so
-##               the boss code can keep thinking in absolute heights)
+##   kinds       [String] one per platform, for the art; "crumble..." breaks
+##               away under load
+##   groups      {platform: group} platforms that come and go together
+##               (platform_group.gd)
+##   pieces      [{kind, x0, x1, y}] what was built where (art, small life)
+##   arenas      [{x, y, half}] center, floor and half width of every wave's
+##               arena; bare: no extra objects in it
+##   free        [[from, to]] waves whose arenas can be fought in any order
+##   path        [Vector2] the way through, point by point: hint arrows, the
+##               rescue after a fall, the test walker (tests/walker.gd)
+##   boss_at     center of the boss arena (its ground is always at y = 0)
 ##   start       where the players begin
-##   shards      [Vector2] Leerenkristalle on the sky towers
+##   rooms, blocks, solids   far walls, painted rock, all solid boxes
+##   views       [Rect2] the camera stays inside while the player is
+##   areas       [{x0, x1, region}] stretches that look like another region
+##   pools       [{x0, x1, y, look, fall}] water or void; a fall ends at `fall`
+##   shards      [Vector2] Leerenkristalle
 ##   movers      [{rect, travel, period, phase}] moving platforms
-##   mechanic    the region's own rule: "crumble" (brittle roofs), "tide",
-##               "sun" (quicksand, sun beams), "dark", "wind"
-##   zones       [{kind, x0, x1, y, period?, phase?}] stretches of an arena
-##               with their own rule: "sand", "sun", "dark" (map_zone.gd)
-##   objects     [{kind, look, x, y}] things that answer to a hit, and the
-##               cellars under the path (object_data.gd)
-##   places      [{kind, x0, x1, y, ...}] the one big place of the map
-##               (scripts/world/places): "fire_tower", "storm_ship",
-##               "mirror_hall", "giant_tree" or "rift_fall"
-##   solids      [Rect2] walls of these places, and the path over a tunnel
-##   forks       [{x0, x1, y, ...}] stretches with three ways to go: over the
-##               roofs, along the path, through a tunnel below (_fork,
-##               scripts/world/places/fork.gd)
-## arenas also hold `half`, half their width. A ground piece with `look`
-## is painted by the place it belongs to.
-## A platform whose kind starts with "crumble" breaks away under load.
+##   mechanic    "tide" or "wind" over the whole map, "" = none
+##   zones       [{kind, x0, x1, y}] "sand", "sun", "dark" (map_zone.gd)
+##   objects     [{kind, look, x, y}] things that answer to a hit (object_data.gd)
+##   places      [{kind, x0, x1, y, ...}] everything with a script of its own
+##               (scripts/world/places): gates, doors, ships, rules
+##   forks       [{x0, x1, y, ...}] stretches with three ways (_fork, fork.gd)
 ##
-## Heights: y grows downward, the boss arena is 0, the ground stays within
-## about +-260 of it.
+## Heights: y grows downward.
 
 ## Half width of the flat ground of a wave arena / the boss arena.
 const ARENA_HALF := 700.0
@@ -53,48 +53,34 @@ const Y_MAX := 260.0
 const PIT_DEPTH := 700.0
 ## A step up must stay well below the single-jump height (~150 px).
 const STEP := [112.0, 126.0]
-const TOWER_STEP := 128.0
-const TOWER_TOP_LIMIT := -1000.0
 ## Tunnels: from the path down to their floor, and how thick the path over
 ## them is.
 const DEEP := 270.0
 const SLAB := 56.0
 
 ## What each region builds with (index = region, see StageData.THEMES).
-##   trans     : transitions and how often they come up
 ##   templates : arena structures and how often they come up
 ##   w / up_w  : width of a structure's base / of the levels above it
-##   tower_w   : width of sky tower tiers, tiers: extra tiers
 const KITS := [
 	# Ascheheim: village streets, house roofs in two floors, collapsed bridges.
-	{"trans": {"walk": 2, "stairs": 3, "bridge": 3, "pit": 1, "cliff": 1},
-	 "place": "fire_tower",
-	 "templates": {"storey": 3, "scatter": 2, "stack": 1, "open": 1, "terrace": 2},
-	 "w": [220.0, 320.0], "up_w": [150.0, 220.0], "tower_w": [170.0, 220.0], "tiers": 0,
+	{"templates": {"storey": 3, "scatter": 2, "stack": 1, "open": 1},
+	 "w": [220.0, 320.0], "up_w": [150.0, 220.0],
 	 "mechanic": "crumble"},
 	# Nebelhafen: ships with water between them, gangways, masts.
-	{"trans": {"pit": 4, "bridge": 3, "walk": 1, "stairs": 1},
-	 "place": "storm_ship",
-	 "templates": {"storey": 3, "stack": 2, "open": 2, "scatter": 1},
-	 "w": [320.0, 440.0], "up_w": [110.0, 160.0], "tower_w": [130.0, 170.0], "tiers": 1,
+	{"templates": {"storey": 3, "stack": 2, "open": 2, "scatter": 1},
+	 "w": [320.0, 440.0], "up_w": [110.0, 160.0],
 	 "mechanic": "tide"},
 	# Sonnenfeste: walls, big stairs and terraces.
-	{"trans": {"stairs": 4, "cliff": 4, "walk": 1, "pit": 1},
-	 "place": "mirror_hall",
-	 "templates": {"stairs": 3, "stack": 2, "storey": 1, "open": 1, "terrace": 3},
-	 "w": [180.0, 240.0], "up_w": [170.0, 220.0], "tower_w": [180.0, 230.0], "tiers": 2,
+	{"templates": {"stairs": 3, "stack": 2, "storey": 1, "open": 1},
+	 "w": [180.0, 240.0], "up_w": [170.0, 220.0],
 	 "mechanic": "sun"},
 	# Waldtempel: branches, rope bridges, ravines.
-	{"trans": {"bridge": 4, "cliff": 2, "walk": 2, "pit": 2, "stairs": 1},
-	 "place": "giant_tree",
-	 "templates": {"scatter": 4, "stairs": 1, "stack": 1, "terrace": 2},
-	 "w": [130.0, 180.0], "up_w": [120.0, 160.0], "tower_w": [150.0, 190.0], "tiers": 0,
+	{"templates": {"scatter": 4, "stairs": 1, "stack": 1},
+	 "w": [130.0, 180.0], "up_w": [120.0, 160.0],
 	 "mechanic": "dark"},
 	# Himmelsriss: floating islands over the abyss.
-	{"trans": {"islands": 5, "pit": 2, "bridge": 1, "cliff": 1},
-	 "place": "rift_fall",
-	 "templates": {"scatter": 3, "stack": 2, "stairs": 2, "terrace": 1},
-	 "w": [160.0, 240.0], "up_w": [150.0, 220.0], "tower_w": [170.0, 220.0], "tiers": 1,
+	{"templates": {"scatter": 3, "stack": 2, "stairs": 2},
+	 "w": [160.0, 240.0], "up_w": [150.0, 220.0],
 	 "mechanic": "wind"},
 ]
 
@@ -174,7 +160,7 @@ static func compose(stage: int, ideas: Array, seed_value: int, waves: int) -> Di
 		if not story and b.turns and dice.randf() < 0.5:
 			b.mirror()
 		b.finish()
-		assert(b.arenas.size() == n, "%s: %d arenas for %d waves" % [IDEAS[int(ideas[i]) - 1], b.arenas.size(), n])
+		assert(b.arenas.size() == n)
 		# The boss code thinks in heights around 0.
 		var box := b.bounds()
 		b.shift(Vector2(at - box.position.x, -b.leave.y))

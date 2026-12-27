@@ -34,6 +34,10 @@ func _show(quiet: bool) -> void:
 
 
 func _process(delta: float) -> void:
+	if not _told and _me() != null:
+		_t += delta
+		if _t >= 4.0:
+			_tell("ZWEI WELTEN", "Schlag einen Kristall, um zu wechseln")
 	var want := 1.0 if _dark else 0.0
 	if _a == want and _flash <= 0.0:
 		return
