@@ -17,6 +17,7 @@ enum State { NORMAL, DASH, ATTACK, HURT, DEAD }
 
 const Afterimage := preload("res://scripts/fx/afterimage.gd")
 const SkillRunner := preload("res://scripts/player/skills.gd")
+const MapObject := preload("res://scripts/world/objects/map_object.gd")
 const ENEMY_LAYER := 1 << 2  # physics layer 3 "enemies"
 
 const M := PlayerData.MOVEMENT
@@ -77,6 +78,7 @@ var _iframes := 0.0
 var _coyote := 0.0
 var _jump_buffer := 0.0
 var _air_jumps_left := 0
+var _scenery_hit := false   # this swing already hit the things on the map
 var _was_on_floor := true
 
 # --- dash ---
@@ -338,6 +340,8 @@ func _tick_self(delta: float) -> void:
 
 	_tick_timers(delta)
 
+	if state != State.NORMAL:
+		_let_go()
 	match state:
 		State.NORMAL:
 			_state_normal(delta)
@@ -361,6 +365,8 @@ func _tick_self(delta: float) -> void:
 # ---------------------------------------------------------------------------
 
 func _state_normal(delta: float) -> void:
+	if hang and _state_hang():
+		return
 	var dir: float = inp.get_axis("move_left", "move_right")
 	if dir != 0.0:
 		facing = signf(dir)   # also while charging: turn to aim
@@ -382,6 +388,54 @@ func _state_normal(delta: float) -> void:
 	elif _attack_wanted() and not charging:
 		# (A clone may have been in the fourth punch when the style changed.)
 		_start_attack(0 if _since_attack > C.combo_reset or _combo_index >= _combo().size() else _combo_index)
+
+
+## Rope the player holds on to (world/objects/vine.gd), or null.
+var hang: Node2D
+
+
+func can_hang() -> bool:
+	return hang == null and state == State.NORMAL and not is_on_floor() and not flying and not charging and not is_clone
+
+
+func grab_rope(rope: Node2D) -> void:
+	hang = rope
+	_air_dashes = 0
+	_jump_buffer = 0.0
+	Sfx.play("swing", 0.7)
+
+
+func _let_go() -> void:
+	if hang:
+		hang.let_go()
+		hang = null
+
+
+## Swinging. false = let go, the normal state goes on this frame.
+func _state_hang() -> bool:
+	if not is_instance_valid(hang):
+		hang = null
+		return false
+	var dir: float = inp.get_axis("move_left", "move_right")
+	if dir != 0.0:
+		facing = signf(dir)
+	hang.pump(dir)
+	var swing: Vector2 = hang.swing()
+	velocity = Vector2.ZERO
+	if _jump_buffer > 0.0:
+		_let_go()
+		_do_jump(1.0)
+		skills.on_jump(false)
+		velocity.x = clampf(swing.x * 1.15, -720.0, 720.0)
+		_air_jumps_left = maxi(_air_jumps_left, 1)
+		return false
+	if inp.is_action_just_pressed("fly_down") or inp.is_action_just_pressed("dash") or _attack_wanted() or charging:
+		_let_go()
+		velocity = swing
+		return false
+	global_position = global_position.lerp(hang.grip() + Vector2(0, 84), 0.6)
+	_apex_y = global_position.y
+	return true
 
 
 func _state_hurt(delta: float) -> void:
@@ -763,6 +817,7 @@ func _start_attack(index: int) -> void:
 	_attack_time = 0.0
 	_attack_queued = false
 	_hit_this_swing.clear()
+	_scenery_hit = false
 	state = State.ATTACK
 	velocity.x = facing * float(move.lunge)
 	if not is_on_floor() and velocity.y > 0.0:
@@ -790,6 +845,10 @@ func _check_hits(move: Dictionary) -> void:
 	query.collide_with_areas = false
 	query.collide_with_bodies = true
 
+	if not _scenery_hit:
+		_scenery_hit = true
+		var push: float = facing if center.x != 0.0 else inp.get_axis("move_left", "move_right")
+		MapObject.strike_rect(self, Rect2(global_position + center - size * 0.5, size), push if push != 0.0 else facing, finisher)
 	for result in get_world_2d().direct_space_state.intersect_shape(query, 16):
 		var target: Node = result.collider
 		if target in _hit_this_swing or not target.has_method("take_hit"):

@@ -16,6 +16,7 @@ signal mode_started(mode_name: String)
 signal mode_ended
 
 const PlayerProjectile := preload("res://scripts/player/player_projectile.gd")
+const MapObject := preload("res://scripts/world/objects/map_object.gd")
 const CloneBrain := preload("res://scripts/player/clone_brain.gd")
 ## Loaded at runtime: player.tscn preloads this script (no cycle).
 const PLAYER_SCENE := "res://scenes/player.tscn"
@@ -210,6 +211,11 @@ func _beam_hits(origin: Vector2, f: float, angle: float, length: float, height: 
 			hits += 1
 			if burn > 0.0 and e.has_method("apply_burn"):
 				e.apply_burn(burn, 2.5)
+	var lit := func(r: Rect2) -> bool:
+		var rel := r.get_center() - origin
+		var half := (absf(d.y) * r.size.x + absf(d.x) * r.size.y) * 0.5
+		return rel.dot(d) >= 0.0 and rel.dot(d) <= length and absf(rel.cross(d)) <= height * 0.5 + half
+	MapObject.strike(player, lit, d.x, height > 60.0)
 	if hits > 0:
 		on_lance_hit(minf(hits, 3) * 0.6)
 
@@ -262,7 +268,12 @@ func explode(center: Vector2, radius: float, dmg: float, color: Color, push := 4
 		if c.distance_to(center) <= r + 20.0:
 			var dir: float = signf(c.x - center.x) if c.x != center.x else player.facing
 			player.deal_damage(e, dmg, Vector2(dir * push, -220.0), "skill")
+	var blast := func(hit: Rect2) -> bool:
+		return hit.get_center().distance_to(center) <= r + 20.0 or hit.has_point(center)
+	MapObject.strike(player, blast, player.facing, not soft)
 	if not soft:
+		for life in get_tree().get_nodes_in_group("small_life"):
+			life.blast(center, r)
 		Sfx.play("explosion")
 	var ring := RingFx.new()
 	ring.position = center

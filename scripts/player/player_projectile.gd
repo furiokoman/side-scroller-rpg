@@ -10,6 +10,8 @@ extends Node2D
 ##   shadow      : shadow of a clone rushing at an enemy (Zwielicht)
 ##   tide_wave   : huge wave of the Flutform's last stage
 
+const MapObject := preload("res://scripts/world/objects/map_object.gd")
+
 var player            # owner, provides deal_damage()
 var style := "shot"
 var velocity := Vector2.ZERO
@@ -104,6 +106,12 @@ func _rect() -> Rect2:
 func _check_hits() -> void:
 	if player == null:
 		return
+	if Engine.get_physics_frames() % 2 == 1:
+		pass   # the scenery stands still: every other frame will do
+	elif style == "getsuga":
+		MapObject.strike(player, _getsuga_touches, velocity.x, true)
+	else:
+		MapObject.strike_rect(player, _rect(), velocity.x, style in ["tide_wave", "air_ball"])
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e in _hit or not e.has_method("hurtbox_rect") or e.ai == e.AI.DEAD:
 			continue

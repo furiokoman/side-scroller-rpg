@@ -56,7 +56,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _characters, _error_reports, _options, _achievements]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _characters, _error_reports, _options, _achievements, _map_objects]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -1682,6 +1682,103 @@ func _boss(stage: int) -> void:
 	main._restart(true)
 	await _frames(10)
 	check(_gs.stage == stage + 1, "stage %d leads to stage %d" % [stage, stage + 1])
+
+
+## Everything on the map that answers to a hit does what it should, in every
+## region, and the cellar and the ropes work.
+func _map_objects() -> void:
+	print("SMOKE map objects")
+	_max_out()
+	var tried := {}
+	for stage in range(1, 6):
+		var main := await _load_stage(stage)
+		_godmode = true
+		main.director.set_physics_process(false)
+		var objects := get_nodes_in_group("map_objects")
+		check(objects.size() >= 5, "stage %d has things to hit" % stage)
+		var kinds: Array = _stage_data.layout(stage).objects
+		for o in objects:
+			var kind: String = kinds[o.id].kind
+			if tried.has(kind) or kind == "cellar":
+				continue
+			tried[kind] = true
+			await _try_object(main, o, kind)
+		if stage == 1:
+			await _try_cellar(main, objects.filter(func(o: Node) -> bool: return kinds[o.id].kind == "cellar")[0])
+			await _try_rope(main)
+		_godmode = false
+	for kind in ["log", "fruit", "bell", "mirror", "crane", "crystal"]:
+		check(tried.has(kind), "%s stands in one of the first five stages" % kind)
+
+
+func _try_object(main: Node, o: Node, kind: String) -> void:
+	# An enemy next to it, and the player's blow from the other side.
+	var e: Node = load("res://scripts/enemies/enemy.gd").new()
+	e.setup("brute", 50.0)
+	e.position = o.global_position + Vector2(5.0 if kind == "crane" else 60.0, -4.0)
+	e.arena = Vector2(o.global_position.x - 500.0, o.global_position.x + 500.0)
+	main.director.add_child(e)
+	e.rooted = 9.0
+	main.player.global_position = o.global_position + Vector2(-700.0, -300.0)
+	await _frames(3)
+	var hp: float = e.hp
+	var hit: Rect2 = o.hit_rect()
+	main.player.global_position = Vector2(hit.position.x - 20.0, o.global_position.y - 4.0)
+	main.player.velocity = Vector2.ZERO
+	main.player.facing = 1.0
+	await _frames(2)
+	Input.action_press("attack")
+	var used := await _until(func() -> bool: return not o.can_use(), 30)
+	Input.action_release("attack")
+	check(used, "%s: a blow sets it off" % kind)
+	# (The blow itself may reach the enemy too, so a share is asked for.)
+	if kind == "bell":
+		check(await _until(func() -> bool: return is_instance_valid(e) and e.stunned > 1.0, 30), "the bell stuns")
+	else:
+		check(await _until(func() -> bool: return not is_instance_valid(e) or e.hp < hp - e.max_hp * 0.12, 150), "%s: hurts the enemy beside it" % kind)
+	if is_instance_valid(e):
+		e.queue_free()
+	await _frames(5)
+
+
+func _try_cellar(main: Node, o: Node) -> void:
+	var p: Node = main.player
+	p.global_position = o.global_position + Vector2(125.0, -4.0)
+	await _frames(20)
+	check(absf(p.global_position.y - o.global_position.y) < 6.0, "the slab over a cellar carries")
+	for i in 3:
+		o.struck(1.0, false)
+		await _frames(20)
+	check(o.is_open(), "three hits break it")
+	await _frames(40)
+	check(p.global_position.y > o.global_position.y + 100.0, "the way down is free")
+	Input.action_press("move_right")
+	check(await _until(func() -> bool: return o._opened, 120), "the chest opens")
+	Input.action_release("move_right")
+	# A partner in co-op hit something: the same thing happens here.
+	for f in get_nodes_in_group("map_objects"):
+		if f.look == "pot" and f.can_use():
+			main.coop._on_message({"t": "obj", "i": f.id, "d": 1.0, "h": false})
+			check(not f.can_use(), "a partner's blow counts here too")
+			break
+
+
+func _try_rope(main: Node) -> void:
+	var p: Node = main.player
+	for c in main.find_children("*", "Node2D", true, false):
+		if not c.has_method("grip"):
+			continue
+		p.global_position = c.grip() + Vector2(-20.0, 80.0)
+		p.velocity = Vector2(200.0, 0.0)
+		check(await _until(func() -> bool: return p.hang == c, 10), "a jump at a rope holds on")
+		Input.action_press("move_right")
+		await _frames(30)
+		Input.action_release("move_right")
+		check(p.hang == c and p.global_position.y < c.global_position.y, "it carries")
+		await _tap("jump", 1)
+		check(p.hang == null and p.velocity.y < -300.0, "jumping lets go")
+		return
+	check(false, "stage 1 has a rope")
 
 
 # ---------------------------------------------------------------------------

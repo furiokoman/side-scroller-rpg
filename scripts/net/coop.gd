@@ -12,6 +12,8 @@ extends Node
 ##     who applies it with their own dodge / armor.
 ##   * kills -> "kill": the guest plays the death and gets the XP itself.
 ##   * skill visuals of the partner -> "fx" (drawn only, no damage).
+##   * something on the map was hit -> "obj": everyone runs its effect, only
+##     the host's hurts enemies (world/objects/map_object.gd).
 ##   * arena walls / banners / boss warning -> "arena", "wave", "bwarn".
 ## Each player keeps their own progress (level, tree, mastery).
 
@@ -279,6 +281,10 @@ func _on_message(m: Dictionary) -> void:
 		"wclear":
 			if Net.is_guest():
 				main.on_wave_cleared_remote()
+		"obj":
+			for o in get_tree().get_nodes_in_group("map_objects"):
+				if o.id == int(m.get("i", -1)):
+					o.trigger(signf(float(m.get("d", 1.0))), bool(m.get("h", false)))
 		"fx":
 			_on_fx(m)
 		"wipe":

@@ -12,6 +12,8 @@ extends Node2D
 ## Elements (SkillData.RAS_ELEMENTS) change color, damage
 ## type and add effects. player == null: drawn only (partner's screen).
 
+const MapObject := preload("res://scripts/world/objects/map_object.gd")
+
 var player                  # owner (deal_damage, skills.explode); null = visual only
 var dir := Vector2.RIGHT
 var speed := 420.0
@@ -77,6 +79,7 @@ func _physics_process(delta: float) -> void:
 	if dir.y > 0.0 and _touch_ground():
 		return
 	_push(factor)
+	MapObject.strike(player, _touches_ball, dir.x, true)
 	if pull and player:
 		_pull_ahead()
 	if player:
