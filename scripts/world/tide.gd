@@ -72,7 +72,7 @@ func _physics_process(delta: float) -> void:
 	for p in get_tree().get_nodes_in_group("player"):
 		if not p.is_alive():
 			continue
-		var gy := MapGen.ground_at(p.global_position.x)
+		var gy := MapGen.ground_at(p.global_position.x, p.global_position.y - 40.0)
 		if is_finite(gy) and not _dry(p.global_position.x) and absf(p.global_position.y - gy + depth * 0.5) < depth * 0.5 + 20.0:
 			p.env_slow_t = 0.2
 			if hurt and p.hp > 1.0:
@@ -80,14 +80,14 @@ func _physics_process(delta: float) -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if not (e is CharacterBody2D) or e.get("slowed") == null:
 			continue
-		var gy2 := MapGen.ground_at(e.global_position.x)
+		var gy2 := MapGen.ground_at(e.global_position.x, e.global_position.y - 40.0)
 		if is_finite(gy2) and not _dry(e.global_position.x) and absf(e.global_position.y - gy2 + depth * 0.5) < depth * 0.5 + 20.0 and e.is_on_floor():
 			e.slowed = maxf(e.slowed, 0.3)
 
 
 ## The boss arena stays dry: that fight has its own rules.
 func _dry(x: float) -> bool:
-	if MapGen.place_at(x, 60.0).get("kind", "") == "storm_ship":
+	if MapGen.place_at(x, 60.0).get("kind", "") in ["storm_ship", "ship"]:
 		return true   # the ship rides on it
 	return absf(x - float(MapGen.current.get("boss_at", INF))) < MapGen.BOSS_HALF + 60.0
 
@@ -104,8 +104,12 @@ func _draw() -> void:
 	for g: Dictionary in MapGen.current.get("ground", []):
 		var a := maxf(float(g.x0), cx - half)
 		var b := minf(float(g.x1), cx + half)
-		# The boss arena is the last stretch of the map.
-		b = minf(b, float(MapGen.current.get("boss_at", INF)) - MapGen.BOSS_HALF - 60.0)
+		# The boss arena is the last stretch of the map, at one of its ends.
+		var boss := float(MapGen.current.get("boss_at", INF))
+		if a < boss:
+			b = minf(b, boss - MapGen.BOSS_HALF - 60.0)
+		else:
+			a = maxf(a, boss + MapGen.BOSS_HALF + 60.0)
 		if b <= a or g.has("look"):
 			continue
 		var gy: float = g.get("lid", g.y)

@@ -56,7 +56,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas, _mixes]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -1054,8 +1054,7 @@ func _daily_stage() -> void:
 		_stage_data.daily = d
 		main = await _load_stage(d.look)
 		_godmode = true
-		main.director._next_wave = 1
-		main.player.global_position = _on_ground(float(d.layout.waves[1].at) + 10.0)
+		await _to_wave(main, 1)
 		await _mash(main, 160)
 		await _boss_fight_start(main, d.look)
 		await _mash(main, 100)
@@ -1109,7 +1108,7 @@ func _boss_fight_start(main: Node, stage: int) -> void:
 			_kill_all(director)   # again and again: some leave little ones behind
 			return not director._in_arena, 600):
 		check(false, "the wave before the boss clears")
-	main.player.global_position = _on_ground(float(lay.boss_at) + 10.0)
+	main.player.global_position = Vector2(float(lay.boss_at) + 10.0, -4.0)
 	main.player._iframes = 999.0
 	if not await _until(func() -> bool: return is_instance_valid(main.hud.boss), 600):
 		check(false, "boss appears")
@@ -1710,14 +1709,13 @@ func _boss(stage: int) -> void:
 	var lay: Dictionary = _stage_data.layout(stage)
 	check(not (lay.waves as Array).is_empty(), "stage %d has waves" % stage)
 	# The last wave, as the map generator planned it.
-	director._next_wave = lay.waves.size() - 1
-	main.player.global_position = _on_ground(float(lay.waves.back().at) + 10.0)
+	await _to_wave(main, lay.waves.size() - 1)
 	await _mash(main, 200)
 	_kill_all(director)
 	if not await _until(func() -> bool: return not director._in_arena, 600):
 		check(false, "stage %d: last wave clears" % stage)
 	# Boss.
-	main.player.global_position = _on_ground(float(lay.boss_at) + 10.0)
+	main.player.global_position = Vector2(float(lay.boss_at) + 10.0, -4.0)
 	if not await _until(func() -> bool: return is_instance_valid(main.hud.boss), 600):
 		check(false, "stage %d: boss appears" % stage)
 		_godmode = false
@@ -1749,27 +1747,33 @@ func _map_objects() -> void:
 	print("SMOKE map objects")
 	_max_out()
 	var tried := {}
-	for stage in range(1, 6):
+	var wanted := ["log", "fruit", "bell", "mirror", "crane", "crystal", "vine"]
+	for stage in range(1, 21):
+		var there: Array = _stage_data.layout(stage).objects.map(func(o: Dictionary) -> String: return o.kind)
+		if stage > 1 and not wanted.any(func(k: String) -> bool: return there.has(k) and not tried.has(k)):
+			continue
 		var main := await _load_stage(stage)
 		_godmode = true
 		main.director.set_physics_process(false)
 		var objects := get_nodes_in_group("map_objects")
-		check(objects.size() >= 5, "stage %d has things to hit" % stage)
+		check(not objects.is_empty(), "stage %d has things to hit" % stage)
 		var kinds: Array = _stage_data.layout(stage).objects
 		for o in objects:
 			var kind: String = kinds[o.id].kind
-			if tried.has(kind) or kind in ["cellar", "hall_mirror", "secret_wall"]:
+			if tried.has(kind) or not kind in wanted or kind == "vine":
 				continue
 			tried[kind] = true
 			await _try_object(main, o, kind)
-		if stage == 1:
-			await _try_cellar(main, objects.filter(func(o: Node) -> bool: return kinds[o.id].kind == "cellar")[0])
+		var cellars := objects.filter(func(o: Node) -> bool: return kinds[o.id].kind == "cellar")
+		if not tried.has("cellar") and not cellars.is_empty():
+			tried["cellar"] = true
+			await _try_cellar(main, cellars[0])
 		if not tried.has("vine") and kinds.any(func(o: Dictionary) -> bool: return o.kind == "vine"):
 			tried["vine"] = true
 			await _try_rope(main)
 		_godmode = false
-	for kind in ["log", "fruit", "bell", "mirror", "crane", "crystal", "vine"]:
-		check(tried.has(kind), "%s stands in one of the first five stages" % kind)
+	for kind: String in wanted + ["cellar"]:
+		check(tried.has(kind), "%s stands in one of the story stages" % kind)
 
 
 func _try_object(main: Node, o: Node, kind: String) -> void:
@@ -1842,17 +1846,23 @@ func _try_rope(main: Node) -> void:
 	check(false, "the rope is there")
 
 
-## The five big places, each crossed the way a player does.
+## The five big places, each in the one story stage that has it, crossed the
+## way a player does.
 func _places() -> void:
 	print("SMOKE big places")
 	_max_out()
-	for stage in range(1, 6):
+	for home: Array in [[1, "fire_tower"], [2, "storm_ship"], [5, "rift_fall"], [13, "mirror_hall"], [19, "giant_tree"]]:
+		var stage: int = home[0]
 		_gs.level = 1
 		_gs.prof.clear()
 		var main := await _load_stage(stage)
 		_godmode = true
 		main.director.set_physics_process(false)
-		var place: Dictionary = _stage_data.layout(stage).places[0]
+		var found: Array = _stage_data.layout(stage).places.filter(func(q: Dictionary) -> bool: return q.kind == home[1])
+		check(found.size() == 1, "stage %d has its %s" % home)
+		if found.is_empty():
+			continue
+		var place: Dictionary = found[0]
 		var p: Node = main.player
 		match place.kind:
 			"fire_tower":
@@ -1968,7 +1978,7 @@ func _forks() -> void:
 	print("SMOKE forks")
 	_max_out()
 	var secrets: GDScript = load("res://data/object_data.gd")
-	for stage in range(1, 6):
+	for stage: int in [18]:
 		_gs.level = 1
 		_gs.prof = {"sword": 500}
 		_gs.secrets = {}
@@ -2034,60 +2044,105 @@ func _forks() -> void:
 	# It is saved, and a new game forgets it.
 	var cfg: ConfigFile = _gs.to_config()
 	_gs.reset()
-	check(_gs.secrets_found(5) == 0, "a new game has found nothing")
+	check(_gs.secrets_found(18) == 0, "a new game has found nothing")
 	_gs._apply(cfg)
-	check(_gs.secrets_found(5) == 1, "found secrets are saved")
+	check(_gs.secrets_found(18) == 1, "found secrets are saved")
 	_godmode = false
 
 
-## Arenas come in several widths, some with steps, and enemies get up them.
+## Every stage has its own idea, arenas of many widths, and enemies get up
+## the steps in them.
 func _arenas() -> void:
 	print("SMOKE arenas")
 	_max_out()
 	var map_gen: GDScript = load("res://data/map_gen.gd")
 	var seen := {}
-	for stage in range(2, 21):
+	for stage in range(1, 21):
 		var m: Dictionary = map_gen.build(stage)
-		check(m.places.size() == 1, "stage %d has its big place" % stage)
+		check(m.ideas == [stage], "stage %d has its own idea" % stage)
 		for i in m.arenas.size():
 			var a: Dictionary = m.arenas[i]
-			var kind := "%d" % int(a.half)
-			for pc: Dictionary in m.pieces:
-				if pc.get("template", "") == "terrace" and a.x > pc.x0 and a.x < pc.x1:
-					kind = "terrace"
+			var kind := int(a.half) / 60
 			if seen.has(kind):
 				continue
 			seen[kind] = true
 			var main := await _load_stage(stage)
 			_godmode = true
-			main.director._next_wave = i
-			main.player.global_position = _on_ground(float(a.x) + 5.0)
-			check(await _until(func() -> bool: return main.director._in_arena, 60), "stage %d arena %d locks" % [stage, i + 1])
+			await _to_wave(main, i)
+			check(await _until(func() -> bool: return main.director._in_arena, 90), "stage %d arena %d locks" % [stage, i + 1])
 			check(main.director._arena_half <= float(a.half), "it fits the ground")
-			if kind == "terrace":
-				var e: Node = load("res://scripts/enemies/enemy.gd").new()
-				e.setup("grunt", 50.0)
-				var left: float = map_gen.floor_at(float(a.x) - 400.0)
-				var low_left: bool = left > float(a.y)
-				e.position = _on_ground(float(a.x) + (-400.0 if low_left else 0.0))
-				e.arena = Vector2(a.x - 690.0, a.x + 690.0)
-				main.director.add_child(e)
-				var goal := _on_ground(float(a.x) + (0.0 if low_left else -520.0))
-				var start: float = e.position.y
-				var up := false
-				for t in 500:
-					main.player.global_position = goal
-					main.player.velocity = Vector2.ZERO
-					await _frames(1)
-					if e.is_on_floor() and absf(e.global_position.y - goal.y) < 8.0:
-						up = true
-						break
-				check(up or absf(start - goal.y) < 8.0, "enemies climb the steps")
-			else:
-				await _mash(main, 150)
+			await _mash(main, 150)
 			_godmode = false
-	for kind in ["560", "700", "880", "terrace"]:
-		check(seen.has(kind), "arenas of the kind %s exist" % kind)
+	check(seen.size() >= 4, "arenas come in several widths")
+	# Up a step in the ground.
+	var hall := await _load_stage(14)
+	_godmode = true
+	hall.director.set_physics_process(false)
+	var arena: Dictionary = map_gen.current.arenas[1]
+	var foe: Node = load("res://scripts/enemies/enemy.gd").new()
+	foe.setup("grunt", 50.0)
+	foe.position = Vector2(float(arena.x) - 300.0, float(arena.y) + 20.0)
+	foe.arena = Vector2(arena.x - 590.0, arena.x + 590.0)
+	hall.director.add_child(foe)
+	var goal := Vector2(float(arena.x) + 260.0, float(arena.y) - 68.0)
+	var up := false
+	for t in 500:
+		hall.player.global_position = goal
+		hall.player.velocity = Vector2.ZERO
+		await _frames(1)
+		if foe.is_on_floor() and foe.global_position.y < goal.y + 12.0:
+			up = true
+			break
+	check(up, "enemies climb a step")
+	_godmode = false
+
+
+## The generator: every idea with few and many waves, both ways round, and
+## many mixes of three. The way through is all there, step by step.
+func _mixes() -> void:
+	print("SMOKE mixes")
+	var map_gen: GDScript = load("res://data/map_gen.gd")
+	var ideas: int = map_gen.IDEAS.size()
+	for i in ideas:
+		for n in [1, 2, 5, 9]:
+			for dice in [3, 4, 8]:
+				_check_map(map_gen.compose(21 + (i + n) % 5, [i + 1], dice * 7 + n, n), n, "%s, %d waves" % [map_gen.IDEAS[i], n])
+	var known := {}
+	for k in 60:
+		var three: Array = map_gen.mix(k * 37 + 5)
+		check(three.size() == 3 and three[0] != three[1] and three[1] != three[2] and three[0] != three[2], "three different ideas")
+		known[three] = true
+		var waves := 4 + k % 6
+		_check_map(map_gen.compose(21 + k % 5, three, k * 37 + 5, waves), waves, "mix %s" % str(three))
+	check(known.size() > 50, "the mixes differ")
+	check(map_gen.build_random(3, 77, 6) == map_gen.build_random(3, 77, 6), "the same dice give the same map")
+
+
+func _check_map(m: Dictionary, waves: int, what: String) -> void:
+	var bad := []
+	if m.arenas.size() != waves:
+		bad.append("%d arenas" % m.arenas.size())
+	for p: Vector2 in [m.start] + m.path:
+		var held := false
+		for g: Dictionary in m.ground:
+			held = held or p.x >= g.x0 - 1.0 and p.x <= g.x1 + 1.0 and absf(float(g.get("lid", g.y)) - p.y) < 3.0
+		var steps: Array = m.platforms + m.movers.map(func(o: Dictionary) -> Rect2: return (o.rect as Rect2).merge(Rect2(o.rect.position + o.travel, o.rect.size)).grow(30.0))
+		for q: Dictionary in m.places:
+			steps += q.get("steps", []) + q.get("decks", []) + q.get("bounce", []).map(func(v: Vector2) -> Rect2: return Rect2(v - Vector2(60, 3), Vector2(120, 6)))
+		steps += m.solids.map(func(r: Rect2) -> Rect2: return Rect2(r.position, Vector2(r.size.x, 1.0)))
+		held = held or steps.any(func(r: Rect2) -> bool: return r.grow(3.0).has_point(p))
+		if not held:
+			bad.append("nothing to stand on at %s" % p)
+		for r: Rect2 in m.solids:
+			if r.grow(-4.0).has_point(p + Vector2(0, -40)):
+				bad.append("rock at %s" % p)
+	for a: Dictionary in m.arenas:
+		for side: float in [-1.0, 0.0, 1.0]:
+			var x: float = a.x + side * (float(a.half) - 40.0)
+			if not m.ground.any(func(g: Dictionary) -> bool: return x >= g.x0 and x <= g.x1 and absf(float(g.get("lid", g.y)) - float(a.y)) < 130.0) \
+					and not m.platforms.any(func(r: Rect2) -> bool: return x >= r.position.x and x <= r.end.x and absf(r.position.y - float(a.y)) < 70.0):
+				bad.append("arena at %d without ground" % int(a.x))
+	check(bad.is_empty(), "%s: %s" % [what, bad.slice(0, 4)])
 
 
 # ---------------------------------------------------------------------------
@@ -2227,9 +2282,19 @@ func _kill_all(director: Node) -> void:
 					e.take_hit(999999, Vector2.ZERO, false)
 
 
-func _on_ground(x: float) -> Vector2:
+## Puts the player where wave i is fought, with the waves before it won.
+func _to_wave(main: Node, i: int) -> void:
 	var map_gen: GDScript = load("res://data/map_gen.gd")
-	return Vector2(x, map_gen.ground_at(x) - 4.0)
+	var a: Dictionary = map_gen.current.arenas[i]
+	main.director._next_wave = i
+	map_gen.cleared = i
+	# Some ground only arrives now (a ship that comes alongside).
+	for t in 260:
+		main.player.global_position = Vector2(float(a.x) + 10.0, float(a.y) - 4.0)
+		main.player.velocity = Vector2.ZERO
+		await _frames(1)
+		if main.player.is_on_floor():
+			break
 
 
 func _release_all() -> void:

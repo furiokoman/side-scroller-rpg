@@ -4260,9 +4260,6 @@ msgstr "第%d波 / 共%d波"
 msgid "GESCHAFFT"
 msgstr "完成"
 
-#: scripts/main.gd
-msgid "+%d HP  ·  Weiter nach rechts →"
-msgstr "+%dHP  ·  继续向右 →"
 
 #: scripts/main.gd
 msgid "NÄCHSTE LEBENSLEISTE"
@@ -6541,3 +6538,135 @@ msgstr "秘密：%d / %d"
 #: scripts/ui/world_map.gd
 msgid "Erinnerungen dieses Akts: %d von %d"
 msgstr "本幕的记忆：%d / %d"
+
+#: scripts/main.gd
+msgid "+%d HP  ·  %s"
+msgstr "+%d HP  ·  %s"
+
+#: scripts/world/places/rising_water.gd
+msgid "DAS WASSER STEIGT"
+msgstr "水位上升"
+
+#: scripts/world/places/rising_water.gd
+msgid "Jeder Sprung ist ein Schwimmzug"
+msgstr "每次跳跃就是划一次水"
+
+#: scripts/world/places/trial.gd
+msgid "PRÜFUNG DER LUFT"
+msgstr "空之试炼"
+
+#: scripts/world/places/trial.gd
+msgid "Treffer aus der Luft sind stärker"
+msgstr "空中攻击更强"
+
+#: scripts/world/places/trial.gd
+msgid "PRÜFUNG DES LICHTS"
+msgstr "光之试炼"
+
+#: scripts/world/places/trial.gd
+msgid "Kämpfe im wandernden Lichtkreis"
+msgstr "在移动的光圈中战斗"
+
+#: scripts/world/places/trial.gd
+msgid "PRÜFUNG DER KETTE"
+msgstr "连击试炼"
+
+#: scripts/world/places/trial.gd
+msgid "Jeder Treffer in Folge ist stärker"
+msgstr "连续命中越来越强"
+
+#: scripts/world/places/trial.gd
+msgid "PRÜFUNG DER RUHE"
+msgstr "静之试炼"
+
+#: scripts/world/places/trial.gd
+msgid "Steh kurz still, dann schlag zu"
+msgstr "静立片刻，然后出击"
+
+#: scripts/world/places/trial.gd
+msgid "PRÜFUNG DES DONNERS"
+msgstr "雷之试炼"
+
+#: scripts/world/places/trial.gd
+msgid "Der Blitz trifft auch deine Gegner"
+msgstr "闪电也会击中敌人"
+
+#: scripts/world/places/trial.gd
+msgid "PRÜFUNG DER EILE"
+msgstr "速之试炼"
+
+#: scripts/world/places/trial.gd
+msgid "Je schneller der Sieg, desto mehr Heilung"
+msgstr "胜利越快，恢复越多"
+
+#: scripts/world/stage_director.gd
+msgid "Gleich geht es weiter"
+msgstr "马上继续"
+
+#: scripts/world/stage_director.gd
+msgid "Weiter durch das Tor"
+msgstr "穿过传送门前进"
+
+#: scripts/world/stage_director.gd
+msgid "Weiter nach oben ↑"
+msgstr "继续向上 ↑"
+
+#: scripts/world/stage_director.gd
+msgid "Weiter nach unten ↓"
+msgstr "继续向下 ↓"
+
+#: scripts/world/stage_director.gd
+msgid "← Weiter nach links"
+msgstr "← 继续向左"
+
+#: scripts/world/stage_director.gd
+msgid "Klettere nach oben ↑"
+msgstr "向上攀登 ↑"
+
+#: scripts/world/stage_director.gd
+msgid "Spring nach unten ↓"
+msgstr "向下跳 ↓"
+
+#: scripts/world/stage_director.gd
+msgid "← Lauf nach links"
+msgstr "← 向左跑"
+
+#: scripts/world/places/black_sun.gd
+msgid "DIE SCHWARZE SONNE"
+msgstr "黑日"
+
+#: scripts/world/places/black_sun.gd
+msgid "Such Schatten, wenn sie ihr Auge öffnet"
+msgstr "它睁眼时，躲进阴影"
+
+#: scripts/world/places/two_worlds.gd
+msgid "ZWEI WELTEN"
+msgstr "两个世界"
+
+#: scripts/world/places/two_worlds.gd
+msgid "Schlag einen Kristall, um zu wechseln"
+msgstr "击打水晶即可切换"
+
+#: scripts/world/places/sun_lock.gd
+msgid "DAS TOR DES LICHTS"
+msgstr "光之门"
+
+#: scripts/world/places/sun_lock.gd
+msgid "Dreh das Glas mit einem Schlag"
+msgstr "击打玻璃使它转动"
+
+#: scripts/world/places/vanishing.gd
+msgid "DER WALD VERGISST"
+msgstr "森林在遗忘"
+
+#: scripts/world/places/vanishing.gd
+msgid "Folge den Glühwürmchen"
+msgstr "跟着小小的光点走"
+
+#: scripts/world/places/gate.gd
+msgid "DIE SCHWARZE NACHT"
+msgstr "黑夜"
+
+#: scripts/world/places/gate.gd
+msgid "Entzünde jede Lampe mit einem Schlag"
+msgstr "击打每盏灯，把它点亮"

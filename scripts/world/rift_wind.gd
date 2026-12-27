@@ -56,13 +56,13 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 	if f == 0.0:
 		return
-	var boss_x := float(MapGen.current.get("boss_at", INF)) - MapGen.BOSS_HALF - 60.0
+	var boss_x := float(MapGen.current.get("boss_at", INF))
 	for p in get_tree().get_nodes_in_group("player"):
-		if p.global_position.x < boss_x:
+		if absf(p.global_position.x - boss_x) > MapGen.BOSS_HALF + 60.0:
 			p.env_push = f * PUSH
 			p.env_push_t = 0.1
 	for e in get_tree().get_nodes_in_group("enemies"):
-		if e is CharacterBody2D and e.get("slowed") != null and e.global_position.x < boss_x:
+		if e is CharacterBody2D and e.get("slowed") != null and absf(e.global_position.x - boss_x) > MapGen.BOSS_HALF + 60.0:
 			e.global_position.x += f * PUSH * 0.45 * delta
 
 

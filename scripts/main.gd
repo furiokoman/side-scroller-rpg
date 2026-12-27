@@ -50,7 +50,6 @@ func _ready() -> void:
 	director.player = player
 	director.camera = camera
 	var lay: Dictionary = StageData.layout(GameState.stage)
-	MapGen.current = lay
 	camera.limit_right = int(lay.length) + 40
 	# Players start on the map's first piece of ground, at its height.
 	player.global_position = Vector2(lay.start)
@@ -246,9 +245,9 @@ func _story_intro() -> void:
 		var rules := []
 		for rule: Dictionary in [ChallengeData.HARD[d.hard], ChallengeData.TWIST[d.twist]]:
 			rules.append("%s: %s" % [Lang.t(rule.name), Lang.t(rule.desc)])
-		hud.story(Lang.t("Tagesstage %s  ·  %s") % [ChallengeData.day_text(d.day), Lang.t(StageData.theme(GameState.stage).name)], rules + ["Lauf nach rechts →"], 9.0)
+		hud.story(Lang.t("Tagesstage %s  ·  %s") % [ChallengeData.day_text(d.day), Lang.t(StageData.theme(GameState.stage).name)], rules + [director.start_text()], 9.0)
 		return
-	hud.story(StageData.chapter_title(GameState.stage), StageData.story_intro(GameState.stage) + [Lang.t("Lauf nach rechts →")], 9.0)
+	hud.story(StageData.chapter_title(GameState.stage), StageData.story_intro(GameState.stage) + [Lang.t(director.start_text())], 9.0)
 
 
 ## Erinnerungssplitter from a Leerenkristall. Only the player who took the
@@ -366,7 +365,7 @@ func _on_enemy_killed(e: Enemy) -> void:
 
 func _on_wave_started(index: int, total: int) -> void:
 	show_wave(index, total)
-	coop.host_event({"t": "wave", "i": index, "n": total})
+	coop.host_event({"t": "wave", "i": index, "n": total, "a": director.arena_index()})
 
 
 ## Also called on a guest, so everyone reads it in their own language.
@@ -377,12 +376,12 @@ func show_wave(index: int, total: int) -> void:
 
 func _on_wave_cleared(_index: int) -> void:
 	Achievements.add("waves")
-	coop.host_event({"t": "wclear"})
+	coop.host_event({"t": "wclear", "n": MapGen.cleared})
 	_coop_revive()
 	_vacuum_orbs()
 	var healed := int(_wave_heal() * StageData.mod("wave_heal"))
 	player.heal(healed)
-	hud.banner("GESCHAFFT", Lang.t("+%d HP  ·  Weiter nach rechts →") % healed if healed > 0 else "Weiter nach rechts →")
+	hud.banner("GESCHAFFT", Lang.t("+%d HP  ·  %s") % [healed, Lang.t(director.way_text())] if healed > 0 else director.way_text())
 	# Proficiency XP only saves on level-ups otherwise; don't lose a
 	# wave's worth of training when the browser tab is closed.
 	GameState.save_progress()
@@ -699,7 +698,7 @@ func on_wave_cleared_remote() -> void:
 	_vacuum_orbs()
 	var healed := _wave_heal()
 	player.heal(healed)
-	hud.banner("GESCHAFFT", Lang.t("+%d HP  ·  Weiter nach rechts →") % healed if healed > 0 else "Weiter nach rechts →")
+	hud.banner("GESCHAFFT", Lang.t("+%d HP  ·  %s") % [healed, Lang.t(director.way_text())] if healed > 0 else director.way_text())
 	GameState.save_progress()
 
 

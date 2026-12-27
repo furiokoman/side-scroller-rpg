@@ -4260,9 +4260,6 @@ msgstr "ONDA %d / %d"
 msgid "GESCHAFFT"
 msgstr "CONCLUÍDA"
 
-#: scripts/main.gd
-msgid "+%d HP  ·  Weiter nach rechts →"
-msgstr "+%d HP  ·  Siga para a direita →"
 
 #: scripts/main.gd
 msgid "NÄCHSTE LEBENSLEISTE"
@@ -6541,3 +6538,135 @@ msgstr "Segredos: %d de %d"
 #: scripts/ui/world_map.gd
 msgid "Erinnerungen dieses Akts: %d von %d"
 msgstr "Memórias deste ato: %d de %d"
+
+#: scripts/main.gd
+msgid "+%d HP  ·  %s"
+msgstr "+%d HP  ·  %s"
+
+#: scripts/world/places/rising_water.gd
+msgid "DAS WASSER STEIGT"
+msgstr "A ÁGUA SOBE"
+
+#: scripts/world/places/rising_water.gd
+msgid "Jeder Sprung ist ein Schwimmzug"
+msgstr "Cada pulo é uma braçada"
+
+#: scripts/world/places/trial.gd
+msgid "PRÜFUNG DER LUFT"
+msgstr "PROVA DO AR"
+
+#: scripts/world/places/trial.gd
+msgid "Treffer aus der Luft sind stärker"
+msgstr "Golpes no ar são mais fortes"
+
+#: scripts/world/places/trial.gd
+msgid "PRÜFUNG DES LICHTS"
+msgstr "PROVA DA LUZ"
+
+#: scripts/world/places/trial.gd
+msgid "Kämpfe im wandernden Lichtkreis"
+msgstr "Lute dentro da luz errante"
+
+#: scripts/world/places/trial.gd
+msgid "PRÜFUNG DER KETTE"
+msgstr "PROVA DA CORRENTE"
+
+#: scripts/world/places/trial.gd
+msgid "Jeder Treffer in Folge ist stärker"
+msgstr "Cada golpe seguido é mais forte"
+
+#: scripts/world/places/trial.gd
+msgid "PRÜFUNG DER RUHE"
+msgstr "PROVA DA CALMA"
+
+#: scripts/world/places/trial.gd
+msgid "Steh kurz still, dann schlag zu"
+msgstr "Fique parado um instante e golpeie"
+
+#: scripts/world/places/trial.gd
+msgid "PRÜFUNG DES DONNERS"
+msgstr "PROVA DO TROVÃO"
+
+#: scripts/world/places/trial.gd
+msgid "Der Blitz trifft auch deine Gegner"
+msgstr "O raio também atinge seus inimigos"
+
+#: scripts/world/places/trial.gd
+msgid "PRÜFUNG DER EILE"
+msgstr "PROVA DA PRESSA"
+
+#: scripts/world/places/trial.gd
+msgid "Je schneller der Sieg, desto mehr Heilung"
+msgstr "Quanto antes vencer, mais você cura"
+
+#: scripts/world/stage_director.gd
+msgid "Gleich geht es weiter"
+msgstr "Já vai continuar"
+
+#: scripts/world/stage_director.gd
+msgid "Weiter durch das Tor"
+msgstr "Siga pelo portal"
+
+#: scripts/world/stage_director.gd
+msgid "Weiter nach oben ↑"
+msgstr "Continue para cima ↑"
+
+#: scripts/world/stage_director.gd
+msgid "Weiter nach unten ↓"
+msgstr "Continue para baixo ↓"
+
+#: scripts/world/stage_director.gd
+msgid "← Weiter nach links"
+msgstr "← Continue para a esquerda"
+
+#: scripts/world/stage_director.gd
+msgid "Klettere nach oben ↑"
+msgstr "Suba ↑"
+
+#: scripts/world/stage_director.gd
+msgid "Spring nach unten ↓"
+msgstr "Pule para baixo ↓"
+
+#: scripts/world/stage_director.gd
+msgid "← Lauf nach links"
+msgstr "← Corra para a esquerda"
+
+#: scripts/world/places/black_sun.gd
+msgid "DIE SCHWARZE SONNE"
+msgstr "O SOL NEGRO"
+
+#: scripts/world/places/black_sun.gd
+msgid "Such Schatten, wenn sie ihr Auge öffnet"
+msgstr "Busque sombra quando ele abrir o olho"
+
+#: scripts/world/places/two_worlds.gd
+msgid "ZWEI WELTEN"
+msgstr "DOIS MUNDOS"
+
+#: scripts/world/places/two_worlds.gd
+msgid "Schlag einen Kristall, um zu wechseln"
+msgstr "Golpeie um cristal para trocar"
+
+#: scripts/world/places/sun_lock.gd
+msgid "DAS TOR DES LICHTS"
+msgstr "O PORTÃO DA LUZ"
+
+#: scripts/world/places/sun_lock.gd
+msgid "Dreh das Glas mit einem Schlag"
+msgstr "Golpeie o vidro para girá-lo"
+
+#: scripts/world/places/vanishing.gd
+msgid "DER WALD VERGISST"
+msgstr "A FLORESTA ESQUECE"
+
+#: scripts/world/places/vanishing.gd
+msgid "Folge den Glühwürmchen"
+msgstr "Siga os vaga-lumes"
+
+#: scripts/world/places/gate.gd
+msgid "DIE SCHWARZE NACHT"
+msgstr "A NOITE NEGRA"
+
+#: scripts/world/places/gate.gd
+msgid "Entzünde jede Lampe mit einem Schlag"
+msgstr "Acenda cada lâmpada com um golpe"

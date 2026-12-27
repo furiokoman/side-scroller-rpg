@@ -1,8 +1,9 @@
 extends Node2D
-## Runs the stage from StageData.layout: when the player walks past a wave
-## point, the arena locks (walls + camera), enemies spawn from the sides,
-## and the arena opens again once all of them are dead. After the last wave
-## the boss arena starts with a warning.
+## Runs the stage from StageData.layout: when a player comes into an arena,
+## it locks (walls + camera), enemies spawn from the sides, and it opens again
+## once all of them are dead. After the last wave the boss arena starts with a
+## warning. Arenas come one after the other, but a stretch of the map may leave
+## the order to the player (`free`).
 
 signal wave_started(index: int, total: int)
 signal wave_cleared(index: int)
@@ -32,31 +33,44 @@ var _boss_started := false
 var _arena_y := 0.0
 var _boss_warning_t := -1.0
 var _layout: Dictionary
+## Arenas (index) that have been fought in.
+var _done := {}
+var _arena_i := -1
+## A breather before another wave in the same arena.
+var _rest := 0.0
+## How long our own player has been missing in the locked arena.
+var _late := 0.0
+var _guide_t := 0.0
+var _guide_to := Vector2.INF
 
 
 func _ready() -> void:
 	_layout = StageData.layout(GameState.stage)
+	MapGen.cleared = 0
+	z_index = 5
 
 
 func _physics_process(delta: float) -> void:
 	if delta <= 0.0 or not is_instance_valid(player):
 		return
 	_update_camera_clamp()
+	MapGen.eye_y = (_arena_y if _in_arena else player.global_position.y) - 40.0
+	_guide(delta)
+	_fetch_player(delta)
 	if Net.is_guest() or StageData.prologue:
 		return   # co-op: the host runs waves and bosses, we mirror them
 	var waves: Array = _layout.waves
-	# Co-op: whoever is further ahead triggers the next wave.
-	var lead_x: float = player.global_position.x
-	for r in get_tree().get_nodes_in_group("remote_player"):
-		lead_x = maxf(lead_x, r.global_position.x)
-
-	# Trigger the next wave / boss when the player reaches its position.
-	if not _in_arena:
+	# Co-op: whoever gets there first triggers the next wave.
+	_rest = maxf(0.0, _rest - delta)
+	if not _in_arena and _rest <= 0.0:
+		var here: Array = [player] + get_tree().get_nodes_in_group("remote_player")
 		if _next_wave < waves.size():
-			var w: Dictionary = waves[_next_wave]
-			if lead_x >= w.at:
-				_start_wave(_next_wave)
-		elif not _boss_started and lead_x >= _layout.boss_at:
+			for i: int in open_arenas():
+				var a: Dictionary = _layout.arenas[i]
+				if here.any(func(p: Node2D) -> bool: return _reached(p, a)):
+					_start_wave(_next_wave, i)
+					break
+		elif not _boss_started and here.any(func(p: Node2D) -> bool: return _reached(p, {"x": _layout.boss_at, "y": 0.0, "half": 500.0})):
 			_start_boss()
 
 	# Staggered spawning
@@ -75,14 +89,36 @@ func _physics_process(delta: float) -> void:
 
 	# Wave cleared?
 	if _in_arena and not _boss_started and _spawn_queue.is_empty() and _alive.is_empty():
+		MapGen.cleared = _next_wave
 		_unlock_arena()
+		_rest = 1.6
 		wave_cleared.emit(_next_wave - 1)
 
 
-func _start_wave(index: int) -> void:
+## Numbers of the arenas whose turn it is.
+func open_arenas() -> Array:
+	for f: Array in _layout.get("free", []):
+		if _next_wave >= f[0] and _next_wave < f[1]:
+			return range(f[0], f[1]).filter(func(i: int) -> bool: return not _done.has(i))
+	return [_next_wave] if _next_wave < _layout.arenas.size() else []
+
+
+## Is this player inside that arena, on its floor or above it?
+func _reached(p: Node2D, a: Dictionary) -> bool:
+	var at := p.global_position
+	var near := minf(float(a.half) * 0.55, 330.0)
+	if absf(at.x - float(a.x)) > near or at.y > float(a.y) + 140.0:
+		return false
+	return not _layout.has("layered") or absf(at.y - float(a.y)) < 140.0 or absf(MapGen.floor_at(at.x, at.y - 40.0) - float(a.y)) < 140.0
+
+
+func _start_wave(index: int, arena_i: int) -> void:
 	var w: Dictionary = _layout.waves[index]
 	_next_wave = index + 1
-	_lock_arena(w.at)
+	_done[arena_i] = true
+	_arena_i = arena_i
+	var place: Dictionary = _layout.arenas[arena_i]
+	_lock_arena(float(place.x), float(place.y))
 	var side: String = w.side
 	var i := 0
 	for key: String in w.enemies:
@@ -97,7 +133,7 @@ func _start_wave(index: int) -> void:
 
 func _start_boss() -> void:
 	_boss_started = true
-	_lock_arena(_layout.boss_at)
+	_lock_arena(float(_layout.boss_at), 0.0)
 	_boss_warning_t = BOSS_WARNING_TIME
 	boss_warning.emit()
 
@@ -187,14 +223,16 @@ func _scenery_spot(ai: String) -> Vector2:
 	var spots: Array[Vector2] = []
 	for i in plats.size():
 		var r: Rect2 = plats[i]
-		var cx := r.get_center().x
-		if absf(cx - _arena_center) > _arena_half - 70.0 or String(kinds[i]) != "plat":
+		if MapGen.hidden.has(_layout.get("groups", {}).get(i, -1)):
 			continue
-		var up := MapGen.floor_at(cx) - r.position.y
+		var cx := r.get_center().x
+		if absf(cx - _arena_center) > _arena_half - 70.0 or String(kinds[i]) != "plat" or absf(_arena_y - 230.0 - r.position.y) > 230.0:
+			continue
+		var up := _arena_y - r.position.y
 		if perch and up > 100.0 and up < 430.0:
 			spots.append(Vector2(cx, r.position.y - 4.0))
 		elif not perch and up > 100.0 and up < 170.0 and r.size.x > 150.0 and absf(cx - px) > 240.0:
-			spots.append(Vector2(cx, MapGen.floor_at(cx) - 4.0))
+			spots.append(Vector2(cx, _arena_y - 4.0))
 	return spots.pick_random() if not spots.is_empty() else none
 
 
@@ -242,7 +280,7 @@ func _on_enemy_died(e: Enemy) -> void:
 # Arena lock
 # ---------------------------------------------------------------------------
 
-func _lock_arena(center: float, half := -1.0) -> void:
+func _lock_arena(center: float, floor_y: float, half := -1.0) -> void:
 	_unlock_walls()
 	_in_arena = true
 	_arena_center = center
@@ -255,30 +293,41 @@ func _lock_arena(center: float, half := -1.0) -> void:
 	# arrows point at whoever is out of sight (_draw_arrows).
 	var flat := MapGen.BOSS_HALF if _boss_started else MapGen.arena_half(center)
 	_arena_half = (flat if flat > MapGen.ARENA_HALF and not _boss_started else minf(view_half - 30.0, flat)) if half <= 0.0 else half
-	_arena_y = MapGen.floor_at(center)
+	_arena_y = floor_y
+	_late = 0.0
 	if Net.is_host() and Net.coop:
-		Net.coop.host_event({"t": "arena", "c": [_arena_center, _arena_half]})
+		Net.coop.host_event({"t": "arena", "c": net_arena()})
 	# One-way walls: they only block from the inside. In co-op, players who
 	# were still outside when the wave started can walk in, but nobody can
 	# walk out again.
+	var tall := _headroom() if _layout.has("layered") else 3000.0
 	for x in [center - _arena_half, center + _arena_half]:
 		var wall := StaticBody2D.new()
 		wall.collision_layer = ARENA_WALL_LAYER
 		wall.collision_mask = 0
 		var shape := CollisionShape2D.new()
 		var rect := RectangleShape2D.new()
-		rect.size = Vector2(3000, 40)
+		rect.size = Vector2(tall, 40)
 		shape.shape = rect
 		shape.one_way_collision = true
 		shape.one_way_collision_margin = 24.0
 		# Solid side (local up) faces the arena center.
 		shape.rotation = PI * 0.5 if x < center else -PI * 0.5
-		wall.position = Vector2(x + (20.0 if x > center else -20.0), _arena_y - 1500)
+		wall.position = Vector2(x + (20.0 if x > center else -20.0), _arena_y + 40.0 - tall * 0.5)
 		wall.add_child(shape)
 		add_child(wall)
 		_walls.append(wall)
 	_update_camera_clamp()
 	queue_redraw()
+
+
+## How high the walls of the locked arena go: to the floor above it.
+func _headroom() -> float:
+	var h := 3000.0
+	for g: Dictionary in _layout.ground:
+		if g.y < _arena_y - 250.0 and g.x1 > _arena_center - _arena_half and g.x0 < _arena_center + _arena_half and not g.has("gone"):
+			h = minf(h, _arena_y - float(g.y))
+	return h
 
 
 ## The camera stays inside the arena only while our own player is in it, so
@@ -287,8 +336,114 @@ func _update_camera_clamp() -> void:
 	if not camera:
 		return
 	var inside := _in_arena and is_instance_valid(player) \
-		and absf(player.global_position.x - _arena_center) <= _arena_half + 10.0
+		and absf(player.global_position.x - _arena_center) <= _arena_half + 10.0 \
+		and (not _layout.has("layered") or absf(player.global_position.y - _arena_y + 300.0) < 900.0)
 	camera.clamp_x = Vector2(_arena_center - _arena_half, _arena_center + _arena_half) if inside else Vector2(-INF, INF)
+
+
+func _missing() -> bool:
+	var p := player.global_position
+	return absf(p.x - _arena_center) > _arena_half + 30.0 or p.y > _arena_y + 200.0 or p.y < _arena_y - 1500.0 \
+		or (absf(p.y - _arena_y) > 200.0 and absf(MapGen.floor_at(p.x, p.y - 40.0) - _arena_y) > 200.0)
+
+
+## Maps with doors and floors: whoever isn't there when the fight starts can't
+## always walk in, so they are brought.
+func _fetch_player(delta: float) -> void:
+	if not _in_arena or not _layout.has("layered") or not player.is_alive() or not _missing():
+		_late = 0.0
+		return
+	_late += delta
+	if _late < (2.5 if Net.is_coop() else 5.0):
+		return
+	_late = 0.0
+	GameFeel.hit_spark(player.global_position + Vector2(0, -40), 0.0, Color(0.7, 0.5, 1.0), 2.0)
+	player.global_position = Vector2(_arena_center, _arena_y - 6.0)
+	player.velocity = Vector2.ZERO
+	GameFeel.hit_spark(player.global_position + Vector2(0, -40), 0.0, Color(0.7, 0.5, 1.0), 2.0)
+	camera.snap()
+
+
+# ---------------------------------------------------------------------------
+# The way on
+# ---------------------------------------------------------------------------
+
+## Where it goes on: the next arena, the boss.
+func goal() -> Vector2:
+	var next := open_arenas()
+	if next.is_empty():
+		return Vector2(float(_layout.boss_at), 0.0)
+	var best := Vector2.INF
+	for i: int in next:
+		var a := Vector2(float(_layout.arenas[i].x), float(_layout.arenas[i].y))
+		if not best.is_finite() or a.distance_squared_to(player.global_position) < best.distance_squared_to(player.global_position):
+			best = a
+	return best
+
+
+## "Weiter nach rechts →" and so on, for the banner after a wave.
+func way_text() -> String:
+	if not _layout.has("layered"):
+		return "Weiter nach rechts →"
+	var from := player.global_position
+	var to := goal()
+	if from.distance_to(to) < 420.0 and not open_arenas().is_empty():
+		return "Gleich geht es weiter"
+	var j := MapGen.way_index(to)
+	var i := MapGen.way_index(from, j)
+	var way: Array = _layout.path
+	var at := from
+	var k := i
+	while k != j and at.distance_to(from) < 700.0:
+		var was: Vector2 = way[k]
+		k += signi(j - i)
+		if MapGen.leads_away(was, way[k]):
+			return "Weiter durch das Tor"
+		at = way[k]
+	var d := at - from
+	if absf(d.y) > absf(d.x) * 0.8:
+		return "Weiter nach oben ↑" if d.y < 0.0 else "Weiter nach unten ↓"
+	return "Weiter nach rechts →" if d.x > 0.0 else "← Weiter nach links"
+
+
+## First line of what to do, on the chapter card.
+func start_text() -> String:
+	var way: Array = _layout.get("path", [])
+	if not _layout.has("layered") or way.size() < 4:
+		return "Lauf nach rechts →"
+	var d: Vector2 = way[mini(6, way.size() - 1)] - Vector2(_layout.start)
+	if absf(d.y) > absf(d.x) * 1.2:
+		return "Klettere nach oben ↑" if d.y < 0.0 else "Spring nach unten ↓"
+	return "Lauf nach rechts →" if d.x > 0.0 else "← Lauf nach links"
+
+
+## Whoever hasn't moved on for a while sees a small light that flies ahead.
+func _guide(delta: float) -> void:
+	if not _layout.has("layered") or StageData.prologue:
+		return
+	if _in_arena or not player.is_alive():
+		_guide_t = 0.0
+		return
+	_guide_t += delta
+	if _guide_t > 3.0:
+		_guide_to = MapGen.next_step(player.global_position, goal())
+		queue_redraw()
+
+
+func _draw_guide() -> void:
+	if _in_arena or _guide_t < 3.0 or not _guide_to.is_finite():
+		return
+	var from := player.global_position + Vector2(0, -60)
+	var d := _guide_to + Vector2(0, -60) - from
+	if d.length() < 60.0:
+		return
+	d = d.normalized()
+	var side := d.orthogonal()
+	for i in 3:
+		var k := fmod(_guide_t * 0.7 + i / 3.0, 1.0)
+		var at := from + d * (70.0 + 70.0 * k)
+		var c := Color(1.0, 0.86, 0.5, sin(k * PI) * 0.75)
+		draw_polyline(PackedVector2Array([at - d * 9.0 + side * 9.0, at, at - d * 9.0 - side * 9.0]), c, 3.5, true)
 
 
 ## Is a wave or boss going on right now?
@@ -316,15 +471,40 @@ func _unlock_walls() -> void:
 # Online co-op
 # ---------------------------------------------------------------------------
 
-## [center, half] of the locked arena, [] when free.
+## [center, half, height] of the locked arena, [] when free.
 func net_arena() -> Array:
-	return [_arena_center, _arena_half] if _in_arena else []
+	return [_arena_center, _arena_half, _arena_y] if _in_arena else []
+
+
+func arena_index() -> int:
+	return _arena_i
+
+
+## [waves cleared, waves begun, arenas fought in] for a guest who joins now.
+func net_run() -> Array:
+	return [MapGen.cleared, _next_wave, _done.keys()]
+
+
+func net_set_run(a: Array) -> void:
+	if a.size() < 3:
+		return
+	MapGen.cleared = int(a[0])
+	_next_wave = int(a[1])
+	for i in a[2]:
+		_done[int(i)] = true
+
+
+## Guest: wave number `n` has begun in this arena.
+func net_wave(n: int, arena_i: int) -> void:
+	_next_wave = n
+	if arena_i >= 0:
+		_done[arena_i] = true
 
 
 ## Guest: walls as the host has them.
 func net_set_arena(a: Array) -> void:
-	if a.size() >= 2:
-		_lock_arena(float(a[0]), float(a[1]))
+	if a.size() >= 3:
+		_lock_arena(float(a[0]), float(a[2]), float(a[1]))
 	elif _in_arena:
 		_unlock_arena()
 
@@ -340,7 +520,7 @@ func add_puppet(e: Enemy) -> void:
 ## Wide arenas: small arrows at the edge of the picture point at the enemies
 ## beyond it.
 func _process(_delta: float) -> void:
-	if _in_arena and _arena_half > MapGen.ARENA_HALF:
+	if _in_arena and (_arena_half > MapGen.ARENA_HALF or _layout.has("layered")):
 		queue_redraw()
 
 
@@ -360,11 +540,15 @@ func _draw_arrows() -> void:
 
 
 func _draw() -> void:
+	_draw_guide()
 	if not _in_arena:
 		return
 	if _arena_half > MapGen.ARENA_HALF:
 		_draw_arrows()
-	# Glowing barrier lines at the arena edges.
+	# Glowing barrier lines at the arena edges, up to the next floor.
+	var tall := 900.0
+	if _layout.has("layered"):
+		tall = 440.0
 	for x in [_arena_center - _arena_half, _arena_center + _arena_half]:
-		draw_rect(Rect2(x - 3, _arena_y - 900, 6, 900), Color(1.0, 0.75, 0.3, 0.3) if StageData.prologue else Color(0.6, 0.3, 1.0, 0.35))
-		draw_rect(Rect2(x - 1, _arena_y - 900, 2, 900), Color(0.9, 0.8, 1.0, 0.6))
+		draw_rect(Rect2(x - 3, _arena_y - tall, 6, tall), Color(1.0, 0.75, 0.3, 0.3) if StageData.prologue else Color(0.6, 0.3, 1.0, 0.35))
+		draw_rect(Rect2(x - 1, _arena_y - tall, 2, tall), Color(0.9, 0.8, 1.0, 0.6))

@@ -187,7 +187,8 @@ func _on_message(m: Dictionary) -> void:
 		"hello":
 			if Net.is_host():
 				Net.send({"t": "welcome", "an": int(m.get("von", 0)), "stage": GameState.stage, "df": DifficultyData.current(),
-					"x": main.player.global_position.x, "arena": main.director.net_arena()})
+					"x": main.player.global_position.x, "y": main.player.global_position.y,
+					"arena": main.director.net_arena(), "run": main.director.net_run()})
 			else:
 				_host_difficulty(m)
 				if not _welcomed:
@@ -201,8 +202,10 @@ func _on_message(m: Dictionary) -> void:
 					main.join_stage(st)
 					return
 				var hx := float(m.get("x", 0.0))
-				if absf(hx - main.player.global_position.x) > 900.0:
-					main.player.global_position = Vector2(hx - 80.0, MapGen.floor_at(hx - 80.0) - 40.0)
+				var hy := float(m.get("y", main.player.global_position.y))
+				main.director.net_set_run(m.get("run", []))
+				if absf(hx - main.player.global_position.x) > 900.0 or absf(hy - main.player.global_position.y) > 500.0:
+					main.player.global_position = Vector2(hx, MapGen.floor_at(hx, hy - 40.0) - 40.0)
 				main.director.net_set_arena(m.get("arena", []))
 		"snap":
 			if Net.is_guest():
@@ -268,6 +271,7 @@ func _on_message(m: Dictionary) -> void:
 				main.director.net_set_arena(m.get("c", []))
 		"wave":
 			if Net.is_guest():
+				main.director.net_wave(int(m.get("i", 1)), int(m.get("a", -1)))
 				main.show_wave(int(m.get("i", 1)), int(m.get("n", 1)))
 		"bwarn":
 			if Net.is_guest():
@@ -280,6 +284,7 @@ func _on_message(m: Dictionary) -> void:
 				main.next_stage_remote()
 		"wclear":
 			if Net.is_guest():
+				MapGen.cleared = int(m.get("n", MapGen.cleared + 1))
 				main.on_wave_cleared_remote()
 		"obj":
 			for o in get_tree().get_nodes_in_group("map_objects"):

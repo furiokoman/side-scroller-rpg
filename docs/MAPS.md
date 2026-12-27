@@ -1,37 +1,59 @@
 # Mapgenerator
 
-Jede Stage hat ihre eigene Map. Die Stage-Nummer ist der Startwert des Generators: Stage 7 ist
-immer dieselbe Map, aber eine andere als Stage 2. Im Koop bauen alle Spieler dieselbe Map aus
-derselben Nummer.
+Jede der 20 Story-Stages ist nach einer **eigenen Idee** gebaut. Ab Stage 21 und in der täglichen
+Stage mischt der Generator drei verschiedene Ideen. Das ergibt 20 × 19 × 18 = 6.840 Reihenfolgen,
+in fünf Regionen also 34.200 Grundkarten, dazu die Würfel in jeder Idee. Die Stage-Nummer ist der
+Startwert: Im Koop bauen alle Spieler dieselbe Map aus derselben Nummer.
 
-Code: `data/map_gen.gd` (Generator), `scripts/world/stage.gd` (Kollision und Grafik).
+Code: `data/map_gen.gd` (Generator, Beschreibung der Daten), `data/map_builder.gd` (Bausteine),
+`data/ideas/*.gd` (eine Datei pro Idee), `scripts/world/stage.gd` (Kollision und Grafik).
 
-## Aufbau einer Map
+## Die 20 Ideen
 
-Eine Map ist eine Kette aus **Arenen** und **Übergängen**.
+| Stage | Datei | Idee |
+|---|---|---|
+| 1 | `village` | durch brennende Häuser, über Dächer und Keller |
+| 2 | `fleet` | von Schiff zu Schiff, jedes sinkt nach seiner Welle |
+| 3 | `ascent` | Terrasse über Terrasse hinauf, Tore und rollende Felsen |
+| 4 | `doors` | ein Tempel voller Türen, Reihenfolge der Räume frei |
+| 5 | `plunge` | Felsplatten im Riss, die nach der Welle wegbrechen |
+| 6 | `chase` | von rechts nach links, die Maske jagt hinterher |
+| 7 | `flood` | ein Turm, in dem das Wasser steigt und den Spieler hinaufträgt |
+| 8 | `sands` | Dünen und Kammern unter dem Sand, ein Wurm |
+| 9 | `lanterns` | hinab durch die Dunkelheit, Lampen öffnen die Tore |
+| 10 | `hall` | ein einziger Saal, der sich nach jeder Welle verwandelt |
+| 11 | `trials` | eine Pagode, jedes Stockwerk mit eigener Prüfung |
+| 12 | `lift` | ein Aufzug in die Tiefe mit Halt an Seitenhöhlen |
+| 13 | `helix` | eine Treppe um den Turm, Glas lenkt Licht auf die Tore |
+| 14 | `memories` | Stücke aus allen Regionen, die Bauten springen zwischen zwei Tagen |
+| 15 | `two_worlds` | zwei Welten am selben Ort, Kristalle schalten um |
+| 16 | `upside_down` | Tore stellen die Welt auf den Kopf |
+| 17 | `voyage` | fliegende Schiffe, das nächste legt an, wenn eine Mannschaft besiegt ist |
+| 18 | `black_sun` | ihr Auge verbrennt alles, was nicht im Schatten steht |
+| 19 | `vanishing` | Boden gibt es nur in der Nähe des Spielers, Glühwürmchen zeigen den Weg |
+| 20 | `last_climb` | der Berg durch alle fünf Regionen, ein Wachfeuer auf jeder Terrasse |
 
-- **Arena:** ebener Boden, auf dem eine Welle gekämpft wird, gefüllt mit den Bauten der
-  Region. Die Bauten sind die Plattformen: Man steht auf dem Dach, dem Deck, der Zinne oder
-  dem Ast. Von unten springt man hindurch.
-- **Übergang:** verändert die Höhe des Bodens oder unterbricht ihn.
-- **Boss-Arena:** immer am Ende, breit und eben.
+## Eine Idee schreiben
 
-Der Boden liegt nicht mehr überall auf derselben Höhe. Er steigt und fällt um bis zu etwa
-260 Pixel.
+Eine Idee erweitert `MapBuilder` und baut in `lay()` von (`x`, `y`) aus ihre Strecke mit `n` Wellen:
 
-### Übergänge
+- `begin()` am Anfang, `end_right()` am Ende (oder `leave`, `out_dir`, `door_out` selbst setzen).
+- Genau `n` mal `arena()`. `bare` heißt: keine Zufallsobjekte darin.
+- `mark()` setzt Punkte entlang des Wegs, in der Reihenfolge, in der man sie geht. Hinweispfeile,
+  Rettung nach einem Sturz und der Testläufer folgen ihnen.
+- Alles mit eigener Regel ist ein `place()` mit einem Skript in `scripts/world/places/`
+  (eingetragen in `stage.gd`). `after` und `until` zählen gewonnene Wellen der Idee, `MapGen.compose`
+  rechnet sie um.
+- `story` ist wahr in der Story-Stage. Sonst gehört Abwechslung aus `rng` dazu, und die Idee muss mit
+  1 bis 9 Wellen, in jeder Region und gespiegelt funktionieren (`turns = false`, wenn nicht).
+- Fallen und Gefahren kosten Leben, töten aber nie. Regeln gelten möglichst auch für Gegner.
 
-| Baustein | Was er ist |
-|---|---|
-| Weg | ein kurzes ebenes Stück |
-| Treppe | zwei bis vier Stufen nach oben oder unten |
-| Klippe | eine Wand von 170 bis 250 Pixeln, nach oben mit Simsen zum Klettern |
-| Grube | eine Lücke im Boden, breite Gruben haben einen Trittstein |
-| Brücke | eine lange Grube mit einer zerbrochenen Brücke aus einzelnen Planken |
-| Inseln | gar kein Boden, nur schwebende Inseln in wechselnder Höhe |
-| Himmelsturm | Plattformen im Zickzack weit nach oben, oben ein Leerenkristall |
+Im Mix verbindet ein Riss in der Luft zwei Strecken (`portal`, Aussehen `rift`). Die Boss-Arena liegt
+immer auf Höhe 0. Plattformen mit `groups` kommen und gehen zusammen (`platform_group.gd`).
 
 ### Arena-Bauten
+
+Was in den Arenen steht (`MapBuilder.fill`):
 
 | Vorlage | Was sie ist |
 |---|---|
@@ -43,17 +65,17 @@ Der Boden liegt nicht mehr überall auf derselben Höhe. Er steigt und fällt um
 
 ## Baukasten pro Region
 
-Jede Region bevorzugt andere Bausteine und baut sie in anderen Maßen (`MapGen.KITS`).
+Jede Region baut dieselben Vorlagen in anderen Maßen und Häufigkeiten (`MapGen.KITS`).
 
-| Region | Übergänge | Arenen | Die Plattformen sind |
-|---|---|---|---|
-| Ascheheim | Treppen, zerbrochene Brücken | Etagen, verstreute Häuser | Hausdächer mit Fenstern und Türen darunter |
-| Nebelhafen | Wasser zwischen den Schiffen, Stege | lange Decks, Masten | Schiffsdecks mit Rumpf, Krähennester am Mast |
-| Sonnenfeste | Treppen und Klippen | Aufgänge, Stapel | Zinnen auf Sandsteinmauern mit Torbögen |
-| Waldtempel | Hängebrücken, Schluchten | viele kleine Bauten | Äste an dicken Stämmen |
-| Himmelsriss | Inselketten über dem Abgrund | verstreut, Stapel | Platten auf zerbrochenen Säulen, schwebende Felsen |
+| Region | Arenen | Die Plattformen sind |
+|---|---|---|
+| Ascheheim | Etagen, verstreute Häuser | Hausdächer mit Fenstern und Türen darunter |
+| Nebelhafen | lange Decks, Masten | Schiffsdecks mit Rumpf, Krähennester am Mast |
+| Sonnenfeste | Aufgänge, Stapel | Zinnen auf Sandsteinmauern mit Torbögen |
+| Waldtempel | viele kleine Bauten | Äste an dicken Stämmen |
+| Himmelsriss | verstreut, Stapel | Platten auf zerbrochenen Säulen, schwebende Felsen |
 
-Dieselbe Vorlage und derselbe Übergang kommen nie zweimal hintereinander.
+Dieselbe Vorlage kommt nie zweimal hintereinander.
 
 ## Regeln im Spiel
 
@@ -62,18 +84,19 @@ Dieselbe Vorlage und derselbe Übergang kommen nie zweimal hintereinander.
 - **Arenen:** Die Arena-Wände stehen auf dem ebenen Boden der Arena. Gegner können eine Arena
   nicht verlassen und deshalb auch nicht in Gruben fallen.
 - **Boss-Arena:** liegt immer auf Höhe 0.
-- **Akte:** In Akt III stehen weniger Bauten in den Arenen. In Akt IV sind es mehr, und die
-  Himmelstürme sind eine Etage höher.
 
 ## Prüfung
 
-Ein Skript baut die Maps für Stage 1 bis 45 und prüft: Jedes Stück Boden und jede Plattform
-ist vom Start aus erreichbar, jede Arena ist eben, der Boss steht auf Höhe 0, der Boden
-bleibt im erlaubten Band, und jede Map hat mindestens einen Leerenkristall.
+- `tests/smoke.gd`, Einheit `_mixes`: jede Idee mit 1, 2, 5 und 9 Wellen und 60 Mischungen. Unter jedem
+  Punkt des Wegs ist etwas zum Stehen, nirgends steckt er im Fels, jede Arena hat Boden.
+- `tests/walker.gd` läuft Karten wirklich durch, nur mit Laufen und Springen:
+  `WALK=1,2,21 godot --headless --fixed-fps 60 --script res://tests/walker.gd`, mit `MIX=5,9,2` eine
+  bestimmte Mischung.
 
 ## Besonderheiten der Regionen
 
-Jede Region bekommt eine eigene Regel (`mechanic` im Baukasten). Sie gilt für Spieler und Gegner.
+Diese Regeln stecken in einzelnen Ideen (Flut in `fleet`, Wind in `plunge`, Sand in `sands`) und
+gelten für Spieler und Gegner.
 
 - **Ascheheim, brüchige Dächer** (`scripts/world/crumble_platform.gd`): Ein Teil der oberen
   Stockwerke und der Brückenplanken hat Risse. Wer gut eine halbe Sekunde darauf steht, bricht
@@ -104,7 +127,7 @@ rechnet jedes Gerät für sich.
 
 ## Drei Wege (Gabelungen)
 
-Einmal pro Karte (ab 6 Wellen zweimal) teilt sich der Weg vor einer Welle (`MapGen._fork`, Liste
+In Stage 18 teilt sich der Weg vor einer Welle (`MapBuilder._fork`, Liste
 `forks`, Skript `scripts/world/places/fork.gd`). Zwei Schilder zeigen nach oben und unten.
 
 | Weg | Was dort ist |
@@ -135,24 +158,22 @@ Licht des Akts legt `map_art.gd` darüber. Bei „Blitze verringern“ steht all
 
 ## Große Orte
 
-Jede Karte hat in der zweiten Hälfte einen großen Ort (`MapGen` Liste `places`, Skripte in
-`scripts/world/places/`). Welcher, bestimmt die Region:
+Fünf Orte gibt es nur in je einer Story-Stage (`places`, Skripte in `scripts/world/places/`):
 
-| Region | Ort | Was passiert |
+| Stage | Ort | Was passiert |
 |---|---|---|
-| Ascheheim | Glockenturm | innen hinauf, das Feuer steigt hinterher, am Ende stürzt die Glocke ab |
-| Nebelhafen | Schiff im Sturm | eine Welle an Deck, Brecher fegen über alle, die unten stehen |
-| Sonnenfeste | Spiegelsaal | eine Welle, Treffer drehen die Spiegel und lenken den Strahl auf Gegner |
-| Waldtempel | Riesenbaum | durch den hohlen Stamm, Pilze schleudern nach oben |
-| Himmelsriss | Freier Fall | Sekunden im Sturz zwischen Trümmern, eine Lichtspur zeigt den Weg |
+| 1 | Glockenturm | innen hinauf, das Feuer steigt hinterher, am Ende stürzt die Glocke ab |
+| 2 | Schiff im Sturm | eine Welle an Deck, Brecher fegen über alle, die unten stehen |
+| 13 | Spiegelsaal | eine Welle, Treffer drehen die Spiegel und lenken den Strahl auf Gegner |
+| 19 | Riesenbaum | durch den hohlen Stamm, Pilze schleudern nach oben |
+| 5 | Freier Fall | Sekunden im Sturz zwischen Trümmern, eine Lichtspur zeigt den Weg |
 
 - Feuer, Brecher und Felsen kosten nur etwas Leben und töten nie. Kein Ort kann versperrt sein.
 - Mauern stehen in `solids`, Bodenstücke mit `look` malt der Ort selbst.
 - `extra` ist die Zeit in Sekunden, die der Ort beim Eilmarsch zusätzlich gibt.
 
-**Arenen** sind 1120, 1400 oder 1760 Pixel breit (`half`), dazu kommt die Vorlage „Terrassen“ mit
-Stufen im Boden. In den breiten folgt die Kamera, und Pfeile zeigen auf Gegner außerhalb des
-Bildes. Gegner springen Stufen hinauf (`enemy_body._step_up`).
+**Arenen** sind verschieden breit (`half`). In den breiten folgt die Kamera, und Pfeile zeigen auf
+Gegner außerhalb des Bildes. Gegner springen Stufen hinauf (`enemy_body._step_up`).
 
 ## Interaktive Objekte
 
@@ -168,7 +189,7 @@ Bildes. Gegner springen Stufen hinauf (`enemy_body._step_up`).
 | Schwerkraftkristall | hebt Gegner hoch und schmettert sie zu Boden | Himmelsriss |
 | Sprengfrucht, Fass, Glutkrug, Rissblase | explodiert und zündet die Nachbarn | überall |
 | Ranke, Seil | im Sprung greifen, schwingen, mit Sprung loslassen | über Gruben |
-| Rissiger Boden | drei Treffer oder ein starker öffnen einen Keller mit Truhe | zwei pro Karte |
+| Rissiger Boden | drei Treffer oder ein starker öffnen einen Keller mit Truhe | wo der Weg flach ist |
 
 - Objekte schaden nur Gegnern. Der Schaden ist ein Anteil am vollen Leben des Gegners
   (`ObjectData.SHARE`), Bosse bekommen davon nur 6 Prozent, Elite 60 Prozent.
@@ -193,16 +214,8 @@ Bildes. Gegner springen Stufen hinauf (`enemy_body._step_up`).
 
 ## Akte
 
-Dieselbe Region ist in jedem Akt ein anderer Ort (`_Builder._act_variant`):
-
-- **Akt I:** der Baukasten der Region, wie oben beschrieben.
-- **Akt II, Die Echos:** zerstört. Mehr Gruben und Brücken, den Brücken fehlen Planken, mehr
-  verstreute Trümmer in den Arenen, in Ascheheim mehr brüchige Dächer.
-- **Akt III, Die Erste Wächterin:** Prüfungsgelände der Meister. Geordnet, viele Treppen und
-  hohe Bauten, kaum Gruben.
-- **Akt IV, Das Namenlose:** Der Boden ist zerrissen, überall Inselstrecken, mehr Trümmer in
-  der Luft, höhere Himmelstürme.
-- **Ewige Wacht (ab Stage 21):** Jede Karte leiht sich Stücke aus einer zweiten Region.
+Der Akt ändert, was in den Arenen steht (`MapBuilder._act_variant`): Akt II verstreute Trümmer, Akt III
+geordnete hohe Bauten, Ewige Wacht Stücke aus einer zweiten Region.
 
 ## Aussehen
 

@@ -171,7 +171,7 @@ func beam_at(origin: Vector2, f: float, length: float, height: float, dmg: float
 
 ## Aim from the current input (see `aim`).
 func read_aim() -> float:
-	var v := signf(player.inp.get_axis("fly_down", "fly_up"))
+	var v := signf(player.inp.get_axis(MapGen.down_key(player.inp), MapGen.up_key(player.inp)))
 	if v == 0.0:
 		return 0.0
 	if player.inp.is_action_pressed("move_left") or player.inp.is_action_pressed("move_right"):

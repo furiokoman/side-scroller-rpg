@@ -119,8 +119,10 @@ func _draw() -> void:
 		var label := "%s · LV %d" % [Lang.t(EnemyData.ELITE_AFFIXES.get(affix, "Elite")), level()]
 		var font := ThemeDB.fallback_font
 		var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
-		draw_string_outline(font, Vector2(-w * 0.5, -data.size.y - 30), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color(0, 0, 0, 0.7))
-		draw_string(font, Vector2(-w * 0.5, -data.size.y - 30), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.85, 0.3))
+		_upright(Vector2(-w * 0.5, -data.size.y - 30))
+		draw_string_outline(font, Vector2.ZERO, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, 3, Color(0, 0, 0, 0.7))
+		draw_string(font, Vector2.ZERO, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.85, 0.3))
+		draw_set_transform(Vector2.ZERO)
 
 	# Inside a Standartenträger's aura: small golden arrows rising.
 	if _buffed > 0.0 and ai != AI.DEAD:
@@ -162,5 +164,12 @@ func _draw() -> void:
 		if not elite:   # elites carry it in their name tag
 			var lv := Lang.t("LV %d") % level()
 			var lw := ThemeDB.fallback_font.get_string_size(lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-			draw_string_outline(ThemeDB.fallback_font, Vector2(-lw * 0.5, y - 5), lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3, Color(0, 0, 0, 0.7 * a))
-			draw_string(ThemeDB.fallback_font, Vector2(-lw * 0.5, y - 5), lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, a))
+			_upright(Vector2(-lw * 0.5, y - 5))
+			draw_string_outline(ThemeDB.fallback_font, Vector2.ZERO, lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3, Color(0, 0, 0, 0.7 * a))
+			draw_string(ThemeDB.fallback_font, Vector2.ZERO, lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, a))
+			draw_set_transform(Vector2.ZERO)
+
+
+## Writing at a place over the head, readable in a world on its head too.
+func _upright(at: Vector2) -> void:
+	draw_set_transform(at, 0.0, Vector2(1.0, MapGen.text_y()))

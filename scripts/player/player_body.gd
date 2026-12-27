@@ -339,6 +339,9 @@ func _tick_self(delta: float) -> void:
 		_lifesteal_pool = minf(_lifesteal_pool + stats.max_hp * LIFESTEAL_PER_SEC * delta, stats.max_hp * LIFESTEAL_PER_SEC)
 
 	_tick_timers(delta)
+	if not MapGen.trial.is_empty():
+		# Trial of calm: how long one has stood still.
+		set_meta("still", float(get_meta("still", 0.0)) + delta if absf(velocity.x) < 20.0 and is_on_floor() and state != State.ATTACK else maxf(0.0, float(get_meta("still", 0.0)) - delta * 2.0))
 
 	if state != State.NORMAL:
 		_let_go()
@@ -429,7 +432,7 @@ func _state_hang() -> bool:
 		velocity.x = clampf(swing.x * 1.15, -720.0, 720.0)
 		_air_jumps_left = maxi(_air_jumps_left, 1)
 		return false
-	if inp.is_action_just_pressed("fly_down") or inp.is_action_just_pressed("dash") or _attack_wanted() or charging:
+	if inp.is_action_just_pressed(MapGen.down_key(inp)) or inp.is_action_just_pressed("dash") or _attack_wanted() or charging:
 		_let_go()
 		velocity = swing
 		return false
@@ -536,11 +539,14 @@ var env_slow_t := 0.0
 ## Wind of the map: added to the running speed while env_push_t runs.
 var env_push := 0.0
 var env_push_t := 0.0
+## Under water (a flooded tower): one sinks slowly and every jump is a stroke.
+var env_water_t := 0.0
 
 
 func _tick_timers(delta: float) -> void:
 	env_slow_t = maxf(0.0, env_slow_t - delta)
 	env_push_t = maxf(0.0, env_push_t - delta)
+	env_water_t = maxf(0.0, env_water_t - delta)
 	_coyote -= delta
 	_jump_buffer -= delta
 	_dash_cooldown -= delta
@@ -582,12 +588,15 @@ func _apply_horizontal(dir: float, delta: float) -> void:
 
 
 func _apply_gravity(delta: float, gravity_scale: float) -> void:
-	if global_position.y < FLIGHT_CEILING and velocity.y < 0.0:
+	if velocity.y < 0.0 and global_position.y < _ceiling():
 		velocity.y = 0.0
 	if not is_on_floor() and not flying:
 		var g: float = M.gravity * gravity_scale * StageData.mod("gravity")
 		if state == State.ATTACK and velocity.y < 0.0:
 			velocity.y *= 0.9  # damp upward motion during air attacks
+		if env_water_t > 0.0:
+			velocity.y = minf(velocity.y + g * 0.4 * delta, 190.0)
+			return
 		velocity.y = minf(velocity.y + g * delta, M.max_fall_speed)
 
 
@@ -597,6 +606,8 @@ func _handle_jump() -> void:
 			_do_jump(1.0)
 			skills.on_jump(false)
 			train("flight", MasteryData.FLIGHT_XP_JUMP)
+		elif env_water_t > 0.0:
+			_do_jump(0.62)
 		elif _air_jumps_left > 0:
 			_air_jumps_left -= 1
 			_do_jump(0.9)
@@ -648,7 +659,7 @@ var _drop_t := 0.0
 func _handle_drop(delta: float) -> void:
 	if is_clone:
 		return
-	if inp.is_action_just_pressed("fly_down") and not charging and not _platforms_below().is_empty():
+	if inp.is_action_just_pressed(MapGen.down_key(inp)) and not charging and not _platforms_below().is_empty():
 		_drop_wait = DROP_DELAY
 	if _drop_wait < 0.0:
 		return
@@ -656,7 +667,7 @@ func _handle_drop(delta: float) -> void:
 		_drop_wait = -1.0
 		return
 	_drop_wait -= delta
-	if _drop_wait <= 0.0 or not inp.is_action_pressed("fly_down"):
+	if _drop_wait <= 0.0 or not inp.is_action_pressed(MapGen.down_key(inp)):
 		_drop_wait = -1.0
 		_drop_through()
 
@@ -685,6 +696,12 @@ func _end_drop() -> void:
 ## fly_down) fly freely at flight speed, up to FLIGHT_CEILING; without
 ## input you hover until you land.
 const FLIGHT_CEILING := -1150.0
+
+## Counted from the floor below, maps have several.
+func _ceiling() -> float:
+	return FLIGHT_CEILING + (MapGen.floor_at(global_position.x, global_position.y - 40.0) if MapGen.current.has("layered") else 0.0)
+
+
 var flying := false
 var _flight_xp := 0.0
 
@@ -694,7 +711,7 @@ func _handle_flight(delta: float) -> void:
 	if lvl < MasteryData.FLIGHT_LEVEL:
 		flying = false
 		return
-	var v_axis: float = inp.get_axis("fly_up", "fly_down")
+	var v_axis: float = inp.get_axis(MapGen.up_key(inp), MapGen.down_key(inp))
 	# Up starts flying (also from the ground); landing ends it. While flying
 	# without input you hover in place.
 	if v_axis < 0.0:
@@ -705,8 +722,9 @@ func _handle_flight(delta: float) -> void:
 		return
 	var speed := MasteryData.flight_speed(lvl) * (1.5 if GameState.has_perk("flight", "master") else 1.0)
 	velocity.y = move_toward(velocity.y, v_axis * speed * (1.4 if v_axis > 0.0 else 1.0), 2600.0 * delta)
-	if global_position.y <= FLIGHT_CEILING and velocity.y < 0.0:
-		global_position.y = FLIGHT_CEILING
+	var top := _ceiling()
+	if global_position.y <= top and velocity.y < 0.0:
+		global_position.y = maxf(global_position.y, top - 40.0)
 		velocity.y = 0.0
 	# Flying also trains the mastery a little.
 	_flight_xp += delta
@@ -781,14 +799,16 @@ func _check_fall() -> void:
 	if is_on_floor() and state != State.DEAD:
 		# Only real ground counts (not a plank over the pit), a step back
 		# from the edge.
-		var gy := MapGen.ground_at(global_position.x)
+		var gy := MapGen.ground_at(global_position.x, global_position.y - 40.0)
 		if is_finite(gy) and absf(gy - global_position.y) < 6.0 \
-				and is_finite(MapGen.ground_at(global_position.x - 50.0)) and is_finite(MapGen.ground_at(global_position.x + 50.0)):
+				and absf(MapGen.ground_at(global_position.x - 50.0, gy - 40.0) - gy) < 130.0 and absf(MapGen.ground_at(global_position.x + 50.0, gy - 40.0) - gy) < 130.0:
 			_safe_pos = global_position
 			_has_safe = true
-	if global_position.y < MapGen.fall_limit() or (not is_clone and MapGen.shaft_at(global_position.x)):
+	if not MapGen.fallen(global_position) or (not is_clone and MapGen.shaft_at(global_position.x)):
 		return
 	var back := _safe_pos if _has_safe else Vector2(global_position.x, MapGen.floor_at(global_position.x))
+	if MapGen.current.has("layered") and (not _has_safe or absf(MapGen.ground_at(back.x, back.y - 40.0) - back.y) > 6.0):
+		back = MapGen.rescue(back)   # the ground one stood on is gone
 	global_position = back + Vector2(0, -4)
 	velocity = Vector2.ZERO
 	if state != State.DEAD:
@@ -926,6 +946,8 @@ func _deal_damage(target: Node, base: float, knockback: Vector2, source := "mele
 		# Clones are not powered up by the Sonnenform.
 		mult -= skills.ssj_bonus("damage_mult")
 	var dmg: float = base * mult * StageData.mod("damage")
+	if not MapGen.trial.is_empty():
+		dmg *= MapGen.trial.place.worth(self)
 	if source == "skill" and energy >= stats.max_energy * 0.8 and GameState.has_perk("energy_mastery", "surplus"):
 		dmg *= 1.2
 	if skills and skills.ssj_stage > 0 and hp < stats.max_hp * 0.3 and GameState.has_perk("super_saiyan", "rage"):

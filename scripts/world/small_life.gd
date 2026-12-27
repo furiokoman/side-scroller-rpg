@@ -74,7 +74,7 @@ func _place(m: Dictionary, rng: RandomNumberGenerator) -> void:
 	var kinds: Array = m.kinds
 	for i in m.platforms.size():
 		var r: Rect2 = m.platforms[i]
-		if not String(kinds[i]) in ["plat", "tower"]:
+		if not String(kinds[i]) in ["plat", "tower"] or m.get("groups", {}).has(i):
 			continue
 		if r.size.x > 150.0 and rng.randf() < 0.3:
 			lanterns.append({"at": Vector2(r.position.x + r.size.x * rng.randf_range(0.2, 0.8), r.end.y + 6.0), "a": 0.0, "v": 0.0})
@@ -82,15 +82,19 @@ func _place(m: Dictionary, rng: RandomNumberGenerator) -> void:
 			jugs.append({"at": Vector2(rng.randf_range(r.position.x + 20.0, r.end.x - 20.0), r.position.y), "t": -1.0})
 		elif rng.randf() < 0.16:
 			_flock(Vector2(r.get_center().x, r.position.y), minf(r.size.x * 0.35, 70.0), rng)
+	var seen := []           # halls that are fought in more than once
 	for a: Dictionary in m.get("arenas", []):
+		if seen.has(Vector2(a.x, a.y)):
+			continue
+		seen.append(Vector2(a.x, a.y))
 		for n in rng.randi_range(1, 3):
 			var x := float(a.x) + rng.randf_range(-1.0, 1.0) * (float(a.get("half", 700.0)) - 100.0)
 			if not m.get("objects", []).any(func(o: Dictionary) -> bool: return absf(float(o.x) - x) < 80.0):
-				jugs.append({"at": Vector2(x, MapGen.floor_at(x)), "t": -1.0})
+				jugs.append({"at": Vector2(x, MapGen.floor_at(x, float(a.y) - 10.0)), "t": -1.0})
 	for pc: Dictionary in m.get("pieces", []):
 		if pc.kind in ["walk", "tower", "start"] and rng.randf() < 0.45:
 			var x := rng.randf_range(float(pc.x0) + 80.0, float(pc.x1) - 60.0)
-			_flock(Vector2(x, MapGen.floor_at(x)), 60.0, rng)
+			_flock(Vector2(x, MapGen.floor_at(x, float(pc.y) - 10.0)), 60.0, rng)
 
 
 func _flock(at: Vector2, spread: float, rng: RandomNumberGenerator) -> void:
@@ -110,7 +114,7 @@ func _grow_grass(m: Dictionary, rng: RandomNumberGenerator) -> void:
 	var brushes := {}
 	var strips: Array = []
 	for g: Dictionary in m.get("ground", []):
-		if not g.has("look"):
+		if not g.has("look") and not g.has("skin") and not g.has("own"):
 			strips.append([float(g.x0) + 4.0, float(g.x1) - 4.0, float(g.y)])
 	if _region == 3:
 		for i in m.platforms.size():
@@ -157,6 +161,15 @@ func struck(touches: Callable, player: Node, reach: Rect2) -> void:
 			l.v += player.facing * 6.0
 
 
+## A piece of the map breaks away with everything on it.
+func sweep(r: Rect2) -> void:
+	for list: Array in [jugs, lanterns, birds]:
+		for i in range(list.size() - 1, -1, -1):
+			if r.has_point(list[i].at):
+				list.remove_at(i)
+	_look_around()
+
+
 ## An explosion at `at`.
 func blast(at: Vector2, radius: float) -> void:
 	for j: Dictionary in jugs:
@@ -167,8 +180,8 @@ func blast(at: Vector2, radius: float) -> void:
 		if d.length() < radius * 2.2:
 			l.v += signf(d.x) * 7.0
 	_scare(at, radius * 3.0)
-	var gy := MapGen.ground_at(at.x)
-	if is_finite(gy) and absf(gy - at.y) < radius * 0.8 and not MapGen.hollow_at(at.x):
+	var gy := MapGen.ground_at(at.x, at.y - 20.0)
+	if is_finite(gy) and absf(gy - at.y) < radius * 0.8 and not MapGen.hollow_at(at.x, at.y - 20.0):
 		if marks.size() >= MARKS:
 			marks.pop_front()
 		marks.append({"at": Vector2(at.x, gy), "r": minf(radius, 190.0), "t": 0.0})

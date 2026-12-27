@@ -46,8 +46,10 @@ func _draw() -> void:
 		var font := ThemeDB.fallback_font
 		var tag := Lang.t("Spieler %d  %s") % [net_owner, puppet_name]
 		var w := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
-		draw_string_outline(font, Vector2(-w * 0.5, -112), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.8))
-		draw_string(font, Vector2(-w * 0.5, -112), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, _player_hair(net_owner).lightened(0.3))
+		draw_set_transform(Vector2(-w * 0.5, -112), 0.0, Vector2(1.0, MapGen.text_y()))
+		draw_string_outline(font, Vector2.ZERO, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.8))
+		draw_string(font, Vector2.ZERO, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, _player_hair(net_owner).lightened(0.3))
+		draw_set_transform(Vector2.ZERO)
 		var hpw := 40.0 * clampf(hp / maxf(1.0, float(stats.get("max_hp", 100.0))), 0.0, 1.0)
 		draw_rect(Rect2(-20, -106, 40, 4), Color(0, 0, 0, 0.6))
 		draw_rect(Rect2(-20, -106, hpw, 4), Color(0.4, 1.0, 0.5))

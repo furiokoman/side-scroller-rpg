@@ -530,8 +530,9 @@ func _physics_process(delta: float) -> void:
 	_step_up(walk)
 	_keep_in_arena()
 	# Nothing may fly above the highest sky towers.
-	if global_position.y < SKY_LIMIT:
-		global_position.y = SKY_LIMIT
+	var sky := SKY_LIMIT + (MapGen.floor_at(global_position.x) if MapGen.current.has("layered") else 0.0)
+	if global_position.y < sky:
+		global_position.y = sky
 		velocity.y = maxf(velocity.y, 0.0)
 	queue_redraw()
 
@@ -956,7 +957,7 @@ func _puppet_tick(delta: float) -> void:
 		_death_t += delta
 		velocity.y = minf(velocity.y + GRAVITY * delta, 1200.0)
 		position += velocity * delta
-		var gy := MapGen.floor_at(position.x)
+		var gy := MapGen.floor_at(position.x, position.y - 40.0)
 		if position.y > gy:
 			position.y = gy
 			velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
