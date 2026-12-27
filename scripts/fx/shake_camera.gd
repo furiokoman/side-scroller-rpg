@@ -58,6 +58,19 @@ func _goal_zoom() -> float:
 	return base_zoom * k / Settings.ui_scale
 
 
+## Ground height the camera is framed on right now (world).
+func ground_height() -> float:
+	return _ground
+
+
+## Where that ground lies on the screen while the player stands on it. The
+## backdrop puts its horizon there.
+func rest_ground_y(view: Vector2) -> float:
+	var below := float(limit_bottom if _base_bottom == INT_UNSET else _base_bottom)
+	var center := minf(_frame_y, below - view.y / zoom.y * 0.5)
+	return view.y * 0.5 - center * zoom.y
+
+
 func add_shake(amount: float) -> void:
 	_shake = minf(_shake + amount, max_shake)
 

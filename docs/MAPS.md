@@ -127,6 +127,22 @@ Dieselbe Region ist in jedem Akt ein anderer Ort (`_Builder._act_variant`):
   der Luft, höhere Himmelstürme.
 - **Ewige Wacht (ab Stage 21):** Jede Karte leiht sich Stücke aus einer zweiten Region.
 
+## Aussehen
+
+- **Hintergrund** (`scripts/world/backdrop_art.gd`): Jede Region hat ihr eigenes gemaltes
+  Panorama aus drei bis sechs Schichten: Aschenberg und Nachtdorf, Meer mit Leuchtturm und
+  Flotte, Dünen mit Steinkönigen und Festung, tiefer Wald mit Tempel, zerrissene Inseln mit
+  Stücken aus ganz Aurem. `parallax_background.gd` verschiebt die Schichten nur noch.
+- **Welt** (`scripts/world/region_art.gd`): Boden, Gruben, Häuser, Schiffe, Mauern, Bäume und
+  Säulen. Die Oberkante ist immer genau da, wo die Kollision ist.
+- **Vordergrund** (`scripts/world/foreground.gd`): dunkle Formen vor der Kamera, nie höher als
+  der Boden. Die Option „Dunkler Hintergrund“ schaltet sie ab.
+- **Akte:** Akt II ist matt und rußig, Akt III klar und hell, Akt IV violett mit schwarzer
+  Sonne (`parallax_background._tone`).
+- **Leistung:** Alles, was sich nicht bewegt, wird mit `MeshBrush` zu einem einzigen Netz pro
+  Abschnitt. Ein Bild braucht so etwa 35 statt 150 bis 200 Zeichenaufrufe. Neue Kulisse also
+  immer mit dem Pinsel zeichnen, nie direkt auf den Knoten.
+
 ## Noch offen
 
 Balance der Regeln (Flut, Sonnenstrahl, Wind) nach echtem Spielen, Test am Handy und im Koop.

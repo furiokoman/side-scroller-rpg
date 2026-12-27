@@ -148,4 +148,4 @@ func _draw() -> void:
 				PackedColorArray([c0, c0, c1, c1]))
 			draw_rect(Rect2(bx - BEAM_W * 0.5, ground_y - 4, BEAM_W, 6), Color(1.0, 0.95, 0.7, 0.7))
 		"dark":
-			draw_rect(Rect2(x0, ground_y - 1600.0, x1 - x0, 1700.0), Color.WHITE)
+			draw_rect(Rect2(x0, ground_y - 1600.0, x1 - x0, 2400.0), Color.WHITE)
