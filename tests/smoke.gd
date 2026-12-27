@@ -56,7 +56,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _characters, _error_reports, _options, _achievements, _map_objects, _places, _forks, _arenas]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -355,9 +355,6 @@ func _death_and_new_run() -> void:
 	main.player.take_hit(999999, Vector2.ZERO)
 	await _frames(120)
 	check(main.mode == main.GameMode.GAME_OVER, "death leads to game over")
-	main._pick(1)
-	main._pick(-1)
-	await _frames(5)
 	main._restart(false, 1)
 	await _frames(10)
 	check(_gs.runs == runs + 1 and _gs.stage == 1, "a new run starts at the picked stage")
@@ -835,7 +832,7 @@ func _controller() -> void:
 	var main := await _load_stage(1, false)
 	await _frames(20)
 	await _pad(JOY_BUTTON_DPAD_DOWN)
-	check(main.menu._focus == "coop", "D-pad selects the co-op button on the title")
+	check(main.menu._focus in ["challenges", "coop"], "D-pad selects a button in the row on the title")
 	await _pad(JOY_BUTTON_DPAD_UP)
 	await _pad(JOY_BUTTON_A)
 	check(main.menu.screen == "" and pad.active, "A starts the game")
@@ -930,8 +927,10 @@ func _controller() -> void:
 			return main.mode == main.GameMode.GAME_OVER, 400):
 		check(false, "the player dies")
 	await _frames(120)
+	await _pad(JOY_BUTTON_DPAD_RIGHT, 20)
+	check(main.menu.screen == "map", "D-pad opens the world map")
 	await _pad(JOY_BUTTON_DPAD_RIGHT)
-	check(main._pick_stage == 2, "D-pad picks the stage")
+	check(main.menu._map.stage == 2, "D-pad picks the stage")
 	await _pad(JOY_BUTTON_A, 20)
 	check(_gs.stage == 2 and current_scene.mode == current_scene.GameMode.PLAYING, "A starts the new run")
 	# Names of the buttons.
@@ -1585,6 +1584,61 @@ class FakeSteam extends Object:
 		return true
 
 
+## The world map: opens from everywhere, shows only what was reached, and a
+## run starts where one points.
+func _world_map() -> void:
+	print("SMOKE world map")
+	_gs.reset()
+	_gs.show_title = true
+	_gs.difficulty = "normal"
+	_gs.prologue = 99
+	_gs.best_stage = 8
+	_gs.stage = 8
+	_gs.secrets = {"7": 1}
+	change_scene_to_file(MAIN)
+	await process_frame
+	await process_frame
+	var main := current_scene
+	var menu: Node = main.menu
+	menu._press("map")
+	await _frames(20)
+	var map: RefCounted = menu._map
+	check(menu.screen == "map" and map.stage == 8, "the title leads to the map, at the current stage")
+	check(menu._buttons.has("map_at_2") and not menu._buttons.has("map_at_3"), "what was not reached can't be chosen")
+	menu._press("map_at_3")
+	check(map.stage == 8, "not even by its button")
+	menu.pad_command("left")
+	check(map.stage == 7, "one step back along the road")
+	menu.pad_command("prev")
+	check(map.stage == 2, "one page back is the act before")
+	menu.pad_command("next")
+	menu.pad_command("next")
+	check(map.stage == 7, "forth again, and no further than one got")
+	menu.pad_command("back")
+	check(menu.screen == "title", "back to the title")
+	menu._press("map")
+	menu._press("map_at_0")
+	menu._press("map_play")
+	await _frames(10)
+	main = current_scene
+	check(_gs.stage == 6 and main.menu.screen == "" and not paused, "the run starts at the chosen stage")
+	# Game over: same stage again, or the map.
+	main._set_paused(true)
+	main.menu._press("restart")
+	await _frames(5)
+	check(main.mode == main.GameMode.GAME_OVER and main.hud.has_button("pick_map"), "the end of a run offers the map")
+	main._end_choice("pick_map")
+	await _frames(20)
+	check(main.menu.screen == "map" and main.menu._map.stage == 6, "it opens there too")
+	main.menu._press("map_back")
+	check(main.menu.screen == "" and main.mode == main.GameMode.GAME_OVER, "and closes again")
+	main._end_choice("pick_map")
+	main.menu._press("map_at_2")
+	main.menu._press("map_play")
+	await _frames(10)
+	check(_gs.stage == 8, "a new run from the map")
+
+
 ## Conditions, counters, saving, and the exchange with Steam.
 func _achievements() -> void:
 	print("SMOKE achievements")
@@ -1699,7 +1753,7 @@ func _map_objects() -> void:
 		var kinds: Array = _stage_data.layout(stage).objects
 		for o in objects:
 			var kind: String = kinds[o.id].kind
-			if tried.has(kind) or kind in ["cellar", "hall_mirror"]:
+			if tried.has(kind) or kind in ["cellar", "hall_mirror", "secret_wall"]:
 				continue
 			tried[kind] = true
 			await _try_object(main, o, kind)

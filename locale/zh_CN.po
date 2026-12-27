@@ -6521,3 +6521,23 @@ msgstr "完美奔跑！"
 #: scripts/world/objects/treasure.gd
 msgid "Meisterung wächst"
 msgstr "熟练度提升"
+
+#: scripts/ui/world_map.gd
+msgid "Weltkarte"
+msgstr "世界地图"
+
+#: scripts/ui/world_map.gd
+msgid "Boss: %s"
+msgstr "首领：%s"
+
+#: scripts/ui/world_map.gd
+msgid "Boss noch nicht besiegt"
+msgstr "首领尚未击败"
+
+#: scripts/ui/world_map.gd
+msgid "Geheimnisse: %d von %d"
+msgstr "秘密：%d / %d"
+
+#: scripts/ui/world_map.gd
+msgid "Erinnerungen dieses Akts: %d von %d"
+msgstr "本幕的记忆：%d / %d"
