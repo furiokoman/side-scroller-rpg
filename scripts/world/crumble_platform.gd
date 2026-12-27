@@ -13,6 +13,8 @@ var body_color := Color(0.4, 0.3, 0.3)
 var edge_color := Color(0.6, 0.5, 0.5)
 ## Floating rock instead of a roof: a tapering underside.
 var island := false
+## Tiled roof of a house (RegionArt draws the house below).
+var roof := false
 
 var _shape: CollisionShape2D
 var _load := 0.0
@@ -93,6 +95,12 @@ func _draw() -> void:
 	else:
 		draw_rect(Rect2(off + Vector2(0, 6), size + Vector2(0, 8)), Color(body_color.darkened(0.3), a))
 	draw_rect(Rect2(off, size), Color(body_color, a))
+	if roof:
+		# Loose tiles, paler than the ones that hold.
+		var tx := 6.0
+		while tx < size.x - 4.0:
+			draw_rect(Rect2(off + Vector2(tx, 7), Vector2(6, size.y + 1)), Color(edge_color.darkened(0.25), a))
+			tx += 13.0
 	draw_rect(Rect2(off, Vector2(size.x, 5)), Color(edge_color, a))
 	# Cracks: this is how a brittle roof is told from a sound one.
 	var crack := Color(0.08, 0.05, 0.06, 0.85 * a)
