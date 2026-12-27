@@ -73,7 +73,7 @@ func _physics_process(delta: float) -> void:
 		if not p.is_alive():
 			continue
 		var gy := MapGen.ground_at(p.global_position.x)
-		if is_finite(gy) and not _dry(p.global_position.x) and p.global_position.y > gy - depth + 20.0:
+		if is_finite(gy) and not _dry(p.global_position.x) and absf(p.global_position.y - gy + depth * 0.5) < depth * 0.5 + 20.0:
 			p.env_slow_t = 0.2
 			if hurt and p.hp > 1.0:
 				p.hp = maxf(1.0, p.hp - p.stats.max_hp * DAMAGE * 0.5)
@@ -81,7 +81,7 @@ func _physics_process(delta: float) -> void:
 		if not (e is CharacterBody2D) or e.get("slowed") == null:
 			continue
 		var gy2 := MapGen.ground_at(e.global_position.x)
-		if is_finite(gy2) and not _dry(e.global_position.x) and e.global_position.y > gy2 - depth + 20.0 and e.is_on_floor():
+		if is_finite(gy2) and not _dry(e.global_position.x) and absf(e.global_position.y - gy2 + depth * 0.5) < depth * 0.5 + 20.0 and e.is_on_floor():
 			e.slowed = maxf(e.slowed, 0.3)
 
 
@@ -108,7 +108,7 @@ func _draw() -> void:
 		b = minf(b, float(MapGen.current.get("boss_at", INF)) - MapGen.BOSS_HALF - 60.0)
 		if b <= a or g.has("look"):
 			continue
-		var gy: float = g.y
+		var gy: float = g.get("lid", g.y)
 		if _level <= 0.0:
 			# Warning: thin ripples creep over the ground.
 			var wx := ceilf(a / 60.0) * 60.0

@@ -27,6 +27,8 @@ const CRYSTAL_RADIUS := 330.0
 const VINE_ROPE := 290.0
 const CELLAR_W := 250.0
 const CELLAR_DEPTH := 172.0
+## Treasure room next to a tunnel (MapGen._fork).
+const ROOM_W := 340.0
 
 ## Free room an object needs: half width, height above the ground.
 const ROOM := {
@@ -82,6 +84,16 @@ static func furnish(m: Dictionary, stage: int, seed_value: int) -> void:
 		if spots.is_empty():
 			break
 		_cellar(m, spots.pop_at(rng.randi() % spots.size()))
+	for f: Dictionary in m.forks:
+		# The wall stands in the door, on the side of the shaft next to it.
+		objects.append({"kind": "secret_wall", "look": "left" if f.room_left else "right",
+			"x": float(f.room) + (ROOM_W if f.room_left else 0.0), "y": float(f.y) + MapGen.DEEP})
+
+
+## Ids of the objects that hide a treasure. Their order is what the save
+## counts found secrets by (GameState.find_secret).
+static func secrets(m: Dictionary) -> Array:
+	return range(m.objects.size()).filter(func(i: int) -> bool: return m.objects[i].kind in ["cellar", "secret_wall"])
 
 
 ## Somewhere around c where the object has room. false = nowhere.

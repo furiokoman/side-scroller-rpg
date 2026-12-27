@@ -6513,3 +6513,11 @@ msgstr "快往上爬,别被火追上!"
 #: scripts/world/places/rift_fall.gd
 msgid "Perfekter Fall!"
 msgstr "完美坠落!"
+
+#: scripts/world/places/fork.gd
+msgid "Perfekter Lauf!"
+msgstr "完美奔跑！"
+
+#: scripts/world/objects/treasure.gd
+msgid "Meisterung wächst"
+msgstr "熟练度提升"

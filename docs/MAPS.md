@@ -102,6 +102,25 @@ Flut, Kräne, Sonnenstrahl und Wind laufen nach `MapClock`: solo nach Spielzeit,
 der Uhrzeit, damit alle dasselbe sehen, ohne dass Daten geschickt werden. Brüchige Stücke
 rechnet jedes Gerät für sich.
 
+## Drei Wege (Gabelungen)
+
+Einmal pro Karte (ab 6 Wellen zweimal) teilt sich der Weg vor einer Welle (`MapGen._fork`, Liste
+`forks`, Skript `scripts/world/places/fork.gd`). Zwei Schilder zeigen nach oben und unten.
+
+| Weg | Was dort ist |
+|---|---|
+| Oben | Lichttore geben für eine Sekunde Tempo, ein Sprung trägt dann bis zum nächsten Dach. Schnellster Weg, alle Lichter = "Perfekter Lauf!" (XP) |
+| Mitte | der normale Weg, über das Loch springen oder hineinfallen |
+| Unten | Tunnel mit Düsen (5 % Leben, nie tödlich), Lichter geben Energie, am Rand eine zugemauerte Schatzkammer |
+
+- Die Wellen bleiben auf dem Hauptweg, alle drei Wege treffen sich davor wieder. Im Koop verpasst
+  deshalb niemand einen Kampf, egal wer wo läuft.
+- Tunnel sind Bodenstücke mit `lid` (Höhe des Wegs darüber) wie die Keller; `ground_at()` nennt den
+  Weg, `hollow_at()` ist wahr.
+- Geheimnisse = Keller und Schatzkammern (`ObjectData.secrets`). Gefundene stehen je Stage als Bits in
+  `GameState.secrets` und werden gespeichert. Die Kammer gibt beim ersten Mal eine Erinnerung oder
+  Meisterungs-Erfahrung, danach nur noch Leben, Energie und XP. Die tägliche Stage zählt nicht.
+
 ## Große Orte
 
 Jede Karte hat in der zweiten Hälfte einen großen Ort (`MapGen` Liste `places`, Skripte in

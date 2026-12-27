@@ -35,6 +35,7 @@ const OBJECTS := {
 	"vine": preload("res://scripts/world/objects/vine.gd"),
 	"hall_mirror": preload("res://scripts/world/objects/hall_mirror.gd"),
 	"cellar": preload("res://scripts/world/objects/cellar.gd"),
+	"secret_wall": preload("res://scripts/world/objects/secret_wall.gd"),
 }
 
 ## The big places (MapGen `places`).
@@ -44,6 +45,7 @@ const PLACES := {
 	"mirror_hall": preload("res://scripts/world/places/mirror_hall.gd"),
 	"giant_tree": preload("res://scripts/world/places/giant_tree.gd"),
 	"rift_fall": preload("res://scripts/world/places/rift_fall.gd"),
+	"fork": preload("res://scripts/world/places/fork.gd"),
 }
 
 ## Act IV look (StoryData.is_warped): wrong colors, buildings hang upside down.
@@ -131,7 +133,7 @@ func _ready() -> void:
 	_build_chunks()
 	for r: Rect2 in lay.get("solids", []):
 		_add_solid(r)
-	for pl: Dictionary in lay.get("places", []):
+	for pl: Dictionary in lay.get("places", []) + lay.get("forks", []):
 		var place: Node2D = PLACES[pl.kind].new()
 		place.place = pl
 		place.ground = _theme.ground
