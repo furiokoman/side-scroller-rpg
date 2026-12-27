@@ -6521,3 +6521,23 @@ msgstr "Perfect run!"
 #: scripts/world/objects/treasure.gd
 msgid "Meisterung wächst"
 msgstr "Mastery grows"
+
+#: scripts/ui/world_map.gd
+msgid "Weltkarte"
+msgstr "World map"
+
+#: scripts/ui/world_map.gd
+msgid "Boss: %s"
+msgstr "Boss: %s"
+
+#: scripts/ui/world_map.gd
+msgid "Boss noch nicht besiegt"
+msgstr "Boss not beaten yet"
+
+#: scripts/ui/world_map.gd
+msgid "Geheimnisse: %d von %d"
+msgstr "Secrets: %d of %d"
+
+#: scripts/ui/world_map.gd
+msgid "Erinnerungen dieses Akts: %d von %d"
+msgstr "Memories of this act: %d of %d"

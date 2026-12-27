@@ -121,6 +121,13 @@ Einmal pro Karte (ab 6 Wellen zweimal) teilt sich der Weg vor einer Welle (`MapG
   `GameState.secrets` und werden gespeichert. Die Kammer gibt beim ersten Mal eine Erinnerung oder
   Meisterungs-Erfahrung, danach nur noch Leben, Energie und XP. Die tägliche Stage zählt nicht.
 
+## Weltkarte
+
+`scripts/ui/world_map.gd` (Bild: `map_art.gd`) ist die Stageauswahl: Titel (Taste M), Pausenmenü und
+Game Over. Eine Seite pro Akt, ein Punkt pro Stage. Unter Wolken liegt, was noch nicht erreicht ist
+(ohne Namen, nichts wird verraten). Rechts steht, was in der Stage noch fehlt: Boss, Geheimnisse,
+Herausforderungen, Erinnerungen, Bestzeit. Ab Akt IV zeigt die Karte die Wachfeuer.
+
 ## Große Orte
 
 Jede Karte hat in der zweiten Hälfte einen großen Ort (`MapGen` Liste `places`, Skripte in

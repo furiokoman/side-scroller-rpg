@@ -43,13 +43,16 @@ const TouchControls := preload("res://scripts/ui/touch_controls.gd")
 const Chronicle := preload("res://scripts/ui/chronicle.gd")
 const SaveTransfer := preload("res://scripts/ui/save_transfer.gd")
 const OptionsScreen := preload("res://scripts/ui/options_screen.gd")
+const WorldMap := preload("res://scripts/ui/world_map.gd")
 
-var screen := "":          # "", "title", "pause", "controls", "achievements", "coop", "chronicle", "save", "confirm_run", "options", "reports", "slots", "difficulty"
+var screen := "":          # "", "title", "pause", "controls", "achievements", "coop", "chronicle", "save", "confirm_run", "options", "reports", "slots", "difficulty", "map"
 	set(value):
 		screen = value
 		screen_changed.emit(value)
 var _challenges := ChallengeScreen.new(self)
 var _challenges_from := "title"
+var _map := WorldMap.new(self)
+var _map_from := "title"      # "" = the game over screen
 var _slots := SlotScreen.new(self)
 var _slots_from := "title"
 var _difficulty := DifficultyScreen.new(self)
@@ -100,6 +103,9 @@ func open(which: String) -> void:
 	if which == "challenges" and screen != "challenges":
 		_challenges_from = screen if screen != "" else "title"
 		_challenges.opened()
+	if which == "map" and screen != "map":
+		_map_from = screen
+		_map.opened()
 	if which == "save" and screen != "save":
 		_save_from = screen
 		_transfer.reset()
@@ -132,8 +138,16 @@ func close() -> void:
 	screen = ""
 
 
+func map_back() -> void:
+	if _map_from == "":
+		close()
+	else:
+		open(_map_from)
+
+
 func _process(delta: float) -> void:
 	_slots.process(delta)
+	_map.process(delta)
 	_shared_t = maxf(0.0, _shared_t - delta)
 	_paste_t = maxf(0.0, _paste_t - delta)
 	_copied_t = maxf(0.0, _copied_t - delta)
@@ -172,6 +186,10 @@ func _input(event: InputEvent) -> void:
 			if event is InputEventKey and event.pressed and event.physical_keycode == KEY_H:
 				get_viewport().set_input_as_handled()
 				_press("challenges")
+				return
+			if event is InputEventKey and event.pressed and event.physical_keycode == KEY_M:
+				get_viewport().set_input_as_handled()
+				_press("map")
 				return
 			var go: bool = tap_pos.x >= 0.0 or event.is_action_pressed("attack") or event.is_action_pressed("jump") \
 				or (event is InputEventKey and event.pressed and event.physical_keycode == KEY_ENTER)
@@ -231,10 +249,10 @@ func _input(event: InputEvent) -> void:
 			if id != "":
 				get_viewport().set_input_as_handled()
 				_press(id)
-		"slots", "difficulty":
+		"slots", "difficulty", "map":
 			if _t < 0.2:
 				return
-			var id: String = _slots.key_choice(event) if screen == "slots" else _difficulty.key_choice(event)
+			var id: String = {"slots": _slots, "difficulty": _difficulty, "map": _map}[screen].key_choice(event)
 			for b: String in _buttons:
 				if tap_pos.x >= 0.0 and _buttons[b].has_point(tap_pos):
 					id = b
@@ -322,6 +340,9 @@ func pad_command(cmd: String) -> void:
 		return
 	if screen == "options":
 		options.pad_command(cmd)
+		return
+	if screen == "map":
+		_map.pad_command(cmd)
 		return
 	match cmd:
 		"up", "down", "left", "right":
@@ -412,6 +433,9 @@ func _press(id: String) -> void:
 	if id.begins_with("ch_"):
 		_challenges.press(id)
 		return
+	if id.begins_with("map_"):
+		_map.press(id)
+		return
 	if id.begins_with("slot_"):
 		_slots.press(id)
 		return
@@ -423,6 +447,8 @@ func _press(id: String) -> void:
 	match id:
 		"challenges":
 			open("challenges")
+		"map":
+			open("map")
 		"slots":
 			open("slots")
 		"start":
@@ -572,6 +598,8 @@ func _on_draw() -> void:
 		_slots.draw(_canvas, vp)
 	elif screen == "difficulty":
 		_difficulty.draw(_canvas, vp)
+	elif screen == "map":
+		_map.draw(_canvas, vp)
 	elif screen == "chronicle":
 		_chronicle.draw(self, _canvas, vp)
 	elif screen == "save":
@@ -582,7 +610,7 @@ func _on_draw() -> void:
 		options.draw(_canvas, vp)
 	elif screen == "reports":
 		_draw_reports(vp)
-	if Gamepad.active and _buttons.has(_pad_focus()):
+	if Gamepad.active and screen != "map" and _buttons.has(_pad_focus()):
 		Gamepad.draw_focus(_canvas, _buttons[_pad_focus()])
 
 
@@ -628,11 +656,14 @@ func _draw_title(vp: Vector2) -> void:
 	for k in lines.size():
 		_text(Vector2(vp.x * 0.5, vp.y * 0.81 + k * 26), lines[k], 18, Color(0.85, 0.85, 0.95, 0.85), 4)
 	# Online co-op and challenges
-	var cw := 300.0
+	var count := 2.0 if Demo.on() else 3.0
+	var ow := minf(190.0, (vp.x - 60.0) * 0.21)
+	var cw := minf(300.0, (vp.x - 40.0 - ow) / count - 12.0)
 	_button("language", Rect2(16, 16, 190, 40), Lang.button_label(), Color(0.85, 0.85, 1.0))
-	var ow := 190.0
 	var wide := cw + 12.0
-	var bx := vp.x * 0.5 - (wide * (1.0 if Demo.on() else 2.0) + ow) * 0.5
+	var bx := vp.x * 0.5 - (wide * count + ow) * 0.5
+	_button("map", Rect2(bx, vp.y * 0.66, cw, 48), Lang.t("Weltkarte") + ("" if touch or Gamepad.active else " (M)"), Color(0.6, 1.0, 0.75))
+	bx += wide
 	_button("challenges", Rect2(bx, vp.y * 0.66, cw, 48), Lang.t("Herausforderungen") + ("" if touch or Gamepad.active else " (H)"), Color(1.0, 0.85, 0.35))
 	bx += wide
 	if not Demo.on():   # no co-op in the demo
@@ -753,7 +784,7 @@ func _draw_pause_list(vp: Vector2, area: Rect2, daily: bool) -> void:
 	var prologue := StageData.prologue
 	if not Demo.on() and not daily and not prologue:   # none of them has co-op
 		list.append(["coop", Lang.t("Koop") + (" ✓" if Net.is_coop() else ""), Color(0.5, 0.8, 1.0)])
-	list.append_array([["challenges", "Herausforderungen", Color(1.0, 0.85, 0.35)],
+	list.append_array([["map", "Weltkarte", Color(0.6, 1.0, 0.75)], ["challenges", "Herausforderungen", Color(1.0, 0.85, 0.35)],
 		["achievements", "Errungenschaften", Toast.GOLD],
 		["chronicle", "Chronik", Color(0.7, 0.85, 1.0)],
 		["controls", "Steuerung", Color(0.85, 0.85, 1.0)],
@@ -761,7 +792,7 @@ func _draw_pause_list(vp: Vector2, area: Rect2, daily: bool) -> void:
 		["sound", "Ton: aus" if Sfx.muted else "Ton: an", Color(0.6, 0.8, 1.0)],
 		["restart", "Überspringen" if prologue else "Zur Story" if daily else "Neuer Run", Color(1.0, 0.45, 0.4)]])
 	if prologue:   # both belong to the story after it
-		list = list.filter(func(b: Array) -> bool: return not b[0] in ["challenges", "chronicle"])
+		list = list.filter(func(b: Array) -> bool: return not b[0] in ["map", "challenges", "chronicle"])
 	if Desktop.on:
 		list.append(["quit", "Beenden", Color(1.0, 0.45, 0.4)])
 	var step := minf(area.size.y / list.size(), 58.0)

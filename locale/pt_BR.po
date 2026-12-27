@@ -6521,3 +6521,23 @@ msgstr "Corrida perfeita!"
 #: scripts/world/objects/treasure.gd
 msgid "Meisterung wächst"
 msgstr "A maestria cresce"
+
+#: scripts/ui/world_map.gd
+msgid "Weltkarte"
+msgstr "Mapa do mundo"
+
+#: scripts/ui/world_map.gd
+msgid "Boss: %s"
+msgstr "Chefe: %s"
+
+#: scripts/ui/world_map.gd
+msgid "Boss noch nicht besiegt"
+msgstr "Chefe ainda não vencido"
+
+#: scripts/ui/world_map.gd
+msgid "Geheimnisse: %d von %d"
+msgstr "Segredos: %d de %d"
+
+#: scripts/ui/world_map.gd
+msgid "Erinnerungen dieses Akts: %d von %d"
+msgstr "Memórias deste ato: %d de %d"

@@ -575,23 +575,15 @@ func _on_player_died() -> void:
 	_show_game_over()
 
 
-## Game over: pick the stage the next run starts at (any stage reached so far).
+## Game over: on from the same stage, or choose another one on the world map.
 func _show_game_over() -> void:
 	var buttons := []
 	if GameState.best_stage > 1:
-		buttons.append(["pick_prev", "◀" + _key("move_left"), Color(0.6, 0.8, 1.0), 90.0])
 		buttons.append(["pick_go", Lang.t("Ab Stage %d") % _pick_stage + _key("attack"), Color(0.4, 1.0, 0.6), 260.0])
-		buttons.append(["pick_next", "▶" + _key("move_right"), Color(0.6, 0.8, 1.0), 90.0])
+		buttons.append(["pick_map", Lang.t("Weltkarte") + _key("move_right"), Color(0.6, 0.8, 1.0), 260.0])
 	else:
 		buttons.append(["pick_go", Lang.t("Neuer Run") + _key("attack"), Color(0.4, 1.0, 0.6)])
 	hud.overlay(_game_over_title, Lang.t("Stage %d erreicht  ·  Level %d und Skilltree bleiben  ·  Start: %s") % [GameState.best_stage, GameState.level, StageData.stage_title(_pick_stage)], buttons)
-
-
-func _pick(delta_stage: int) -> void:
-	var n := GameState.best_stage
-	_pick_stage = wrapi(_pick_stage - 1 + delta_stage, 0, n) + 1
-	Sfx.play("pick", 1.2)
-	_show_game_over()
 
 
 # ---------------------------------------------------------------------------
@@ -838,7 +830,7 @@ func pad_command(cmd: String) -> bool:
 			_end_choice({"ok": _daily_end[0], "start": _daily_end[0], "back": _daily_end[1]}.get(cmd, ""))
 	elif mode == GameMode.GAME_OVER:
 		if _mode_time > 1.5:
-			_end_choice({"left": "pick_prev", "right": "pick_next", "ok": "pick_go", "start": "pick_go"}.get(cmd, ""))
+			_end_choice({"left": "pick_map", "right": "pick_map", "ok": "pick_go", "start": "pick_go"}.get(cmd, ""))
 	elif mode == GameMode.VICTORY and _mode_time > 1.5 and cmd in ["ok", "start"]:
 		_end_choice("next")
 	elif mode == GameMode.VICTORY and cmd == "alt" and hud.has_button("store"):
@@ -861,7 +853,7 @@ func _key(action: String) -> String:
 	return "  (%s)" % SkillData.key_label(action)
 
 
-## Game over / stage clear: tap a button, or J / Leertaste; A / D pick the stage.
+## Game over / stage clear: tap a button, or J / Leertaste; A / D open the world map.
 func _end_screen_input(event: InputEvent) -> void:
 	var tap := Vector2(-1, -1)
 	if event is InputEventScreenTouch and event.pressed:
@@ -878,10 +870,8 @@ func _end_screen_input(event: InputEvent) -> void:
 			choice = _daily_end[0]
 	elif event.is_action_pressed("attack") or event.is_action_pressed("jump"):
 		choice = "next" if mode == GameMode.VICTORY else "pick_go"
-	elif mode == GameMode.GAME_OVER and event.is_action_pressed("move_left"):
-		choice = "pick_prev"
-	elif mode == GameMode.GAME_OVER and event.is_action_pressed("move_right"):
-		choice = "pick_next"
+	elif mode == GameMode.GAME_OVER and (event.is_action_pressed("move_left") or event.is_action_pressed("move_right")):
+		choice = "pick_map"
 	_end_choice(choice)
 
 
@@ -905,10 +895,10 @@ func _end_choice(choice: String) -> void:
 			_restart(true)
 		"store":
 			OS.shell_open(Demo.STORE_URL)
-		"pick_prev":
-			_pick(-1)
-		"pick_next":
-			_pick(1)
+		"pick_map":
+			if GameState.best_stage > 1:
+				Sfx.play("pick", 1.2)
+				menu.open("map")
 		"pick_go":
 			_restart(false, _pick_stage)
 
