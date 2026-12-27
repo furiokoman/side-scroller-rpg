@@ -128,6 +128,11 @@ Game Over. Eine Seite pro Akt, ein Punkt pro Stage. Unter Wolken liegt, was noch
 (ohne Namen, nichts wird verraten). Rechts steht, was in der Stage noch fehlt: Boss, Geheimnisse,
 Herausforderungen, Erinnerungen, Bestzeit. Ab Akt IV zeigt die Karte die Wachfeuer.
 
+Die Insel ist ein Bild (`assets/map/aurem.webp`). `tools/map/make_world_map.py` malt es aus einem
+Höhenfeld mit Licht und Schatten, dazu die Wolke (`cloud.webp`). Umrisse und Marker (`LANDS`, `SPOTS`)
+stehen dort und in `map_art.gd`, beide müssen gleich bleiben. Straße, Wolken, Rauch, Leuchtturm und das
+Licht des Akts legt `map_art.gd` darüber. Bei „Blitze verringern“ steht alles still.
+
 ## Große Orte
 
 Jede Karte hat in der zweiten Hälfte einen großen Ort (`MapGen` Liste `places`, Skripte in
