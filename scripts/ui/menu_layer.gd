@@ -12,6 +12,7 @@ extends CanvasLayer
 ##   confirm_run : the restart key asks before it ends the run
 ##   achievements : opened from the pause menu, all Errungenschaften in pages
 ##   options : see options_screen.gd, opened from title, pause and controls
+##   versus : room of the versus mode (ui/versus_screen.gd)
 ##   reports : saved error reports (core/crash_log.gd), from title or pause
 ## Controller: main.gd passes menu commands on to pad_command().
 
@@ -30,6 +31,8 @@ signal save_replaced
 signal tutorial_pressed
 signal coop_host_pressed
 signal coop_leave_pressed
+signal versus_leave_pressed
+signal versus_end_pressed
 ## Challenge screen: today's random stage / a story stage from its start.
 signal daily_pressed
 signal stage_pressed(stage: int)
@@ -44,8 +47,9 @@ const Chronicle := preload("res://scripts/ui/chronicle.gd")
 const SaveTransfer := preload("res://scripts/ui/save_transfer.gd")
 const OptionsScreen := preload("res://scripts/ui/options_screen.gd")
 const WorldMap := preload("res://scripts/ui/world_map.gd")
+const VersusScreen := preload("res://scripts/ui/versus_screen.gd")
 
-var screen := "":          # "", "title", "pause", "controls", "achievements", "coop", "chronicle", "save", "confirm_run", "options", "reports", "slots", "difficulty", "map"
+var screen := "":          # "", "title", "pause", "controls", "achievements", "coop", "chronicle", "save", "confirm_run", "options", "reports", "slots", "difficulty", "map", "versus"
 	set(value):
 		screen = value
 		screen_changed.emit(value)
@@ -56,6 +60,7 @@ var _map_from := "title"      # "" = the game over screen
 var _slots := SlotScreen.new(self)
 var _slots_from := "title"
 var _difficulty := DifficultyScreen.new(self)
+var _versus := VersusScreen.new(self)
 var _chronicle := Chronicle.new()
 var _coop_from := "title"   # where the coop screen was opened from
 var _save_from := "title"   # where the save screen was opened from
@@ -115,6 +120,8 @@ func open(which: String) -> void:
 		_slots.opened()
 	if which == "difficulty":
 		_difficulty.opened()
+	if which == "versus":
+		_versus.opened()
 	if which == "controls":
 		_controls_tab = "pad" if Gamepad.active else "keys"
 	if which == "reports":
@@ -124,7 +131,7 @@ func open(which: String) -> void:
 	_t = 0.0
 	_focus = {"title": "start", "pause": "resume", "controls": "controls_back", "achievements": "ach_next", "challenges": "ch_daily", "coop": "coop_go",
 		"save": "save_copy", "confirm_run": "confirm_no", "chronicle": "chronicle_back", "reports": "reports_back",
-		"slots": "slot_use_%d" % SaveSlots.current(), "difficulty": "diff_" + DifficultyData.NORMAL}.get(which, "")
+		"slots": "slot_use_%d" % SaveSlots.current(), "difficulty": "diff_" + DifficultyData.NORMAL, "versus": "vs_start"}.get(which, "")
 
 
 ## Options screen; "Zurück" leads to the screen it was opened from.
@@ -182,6 +189,10 @@ func _input(event: InputEvent) -> void:
 			if event is InputEventKey and event.pressed and event.physical_keycode == KEY_C:
 				get_viewport().set_input_as_handled()
 				_press("coop")
+				return
+			if event is InputEventKey and event.pressed and event.physical_keycode == KEY_V:
+				get_viewport().set_input_as_handled()
+				_press("versus")
 				return
 			if event is InputEventKey and event.pressed and event.physical_keycode == KEY_H:
 				get_viewport().set_input_as_handled()
@@ -249,17 +260,17 @@ func _input(event: InputEvent) -> void:
 			if id != "":
 				get_viewport().set_input_as_handled()
 				_press(id)
-		"slots", "difficulty", "map":
+		"slots", "difficulty", "map", "versus":
 			if _t < 0.2:
 				return
-			var id: String = {"slots": _slots, "difficulty": _difficulty, "map": _map}[screen].key_choice(event)
+			var id: String = {"slots": _slots, "difficulty": _difficulty, "map": _map, "versus": _versus}[screen].key_choice(event)
 			for b: String in _buttons:
 				if tap_pos.x >= 0.0 and _buttons[b].has_point(tap_pos):
 					id = b
 			if id != "":
 				get_viewport().set_input_as_handled()
 				if tap_pos.x >= 0.0:
-					_t = 0.0   # one tap can arrive twice (touch + mouse)
+					_t = 0.0 if screen != "versus" else 0.1   # one tap can arrive twice (touch + mouse)
 				_press(id)
 		"chronicle":
 			if event.is_action_pressed("pause"):
@@ -379,6 +390,8 @@ func pad_command(cmd: String) -> void:
 					_press("slot_back")
 				"difficulty":
 					_press("diff_go" if cmd == "start" else "diff_back")
+				"versus":
+					_press("vs_start" if cmd == "start" and _buttons.has("vs_start") else "vs_back")
 				"chronicle":
 					_press("chronicle_back")
 				"save", "confirm_run":
@@ -397,6 +410,8 @@ func _pause_step(cmd: String) -> String:
 			"up", "down":
 				return _pause_list[posmod(i + (1 if cmd == "down" else -1), _pause_list.size())]
 			"right":
+				if _pause_side.is_empty():
+					return at
 				_pause_at = at
 				return _pause_side[0]
 		return at
@@ -427,7 +442,7 @@ func _pad_focus() -> String:
 
 
 func _press(id: String) -> void:
-	if id == "coop" and (Demo.on() or Challenges.daily_running() or StageData.prologue):
+	if id in ["coop", "versus"] and (Demo.on() or Challenges.daily_running() or StageData.prologue):
 		return   # co-op is part of the full version
 	Sfx.play("pick", 1.0)
 	if id.begins_with("ch_"):
@@ -438,6 +453,9 @@ func _press(id: String) -> void:
 		return
 	if id.begins_with("slot_"):
 		_slots.press(id)
+		return
+	if id.begins_with("vs_"):
+		_versus.press(id)
 		return
 	if id.begins_with("diff_"):
 		_difficulty.press(id)
@@ -515,6 +533,9 @@ func _press(id: String) -> void:
 			CrashLog.remove(_report_i)
 			_report_i = clampi(_report_i, 0, maxi(0, CrashLog.reports.size() - 1))
 			_copied_t = 0.0
+		"versus":
+			Versus.enter()
+			open("versus")
 		"coop":
 			if not Net.in_room() and Net.state != Net.State.CONNECTING:
 				coop_host_pressed.emit()
@@ -600,6 +621,8 @@ func _on_draw() -> void:
 		_difficulty.draw(_canvas, vp)
 	elif screen == "map":
 		_map.draw(_canvas, vp)
+	elif screen == "versus":
+		_versus.draw(_canvas, vp)
 	elif screen == "chronicle":
 		_chronicle.draw(self, _canvas, vp)
 	elif screen == "save":
@@ -656,7 +679,7 @@ func _draw_title(vp: Vector2) -> void:
 	for k in lines.size():
 		_text(Vector2(vp.x * 0.5, vp.y * 0.81 + k * 26), lines[k], 18, Color(0.85, 0.85, 0.95, 0.85), 4)
 	# Online co-op and challenges
-	var count := 2.0 if Demo.on() else 3.0
+	var count := 2.0 if Demo.on() else 4.0
 	var ow := minf(190.0, (vp.x - 60.0) * 0.21)
 	var cw := minf(300.0, (vp.x - 40.0 - ow) / count - 12.0)
 	_button("language", Rect2(16, 16, 190, 40), Lang.button_label(), Color(0.85, 0.85, 1.0))
@@ -668,6 +691,8 @@ func _draw_title(vp: Vector2) -> void:
 	bx += wide
 	if not Demo.on():   # no co-op in the demo
 		_button("coop", Rect2(bx, vp.y * 0.66, cw, 48), Lang.t("Mit Freunden spielen") + ("" if touch or Gamepad.active else " (C)"), Color(0.5, 0.8, 1.0))
+		bx += wide
+		_button("versus", Rect2(bx, vp.y * 0.66, cw, 48), Lang.t("Versus") + ("" if touch or Gamepad.active else " (V)"), Color(1.0, 0.55, 0.45))
 		bx += wide
 	_button("options", Rect2(bx, vp.y * 0.66, ow, 48), Lang.t("Optionen") + ("" if touch or Gamepad.active else " (O)"), Color(0.85, 0.85, 1.0))
 	_save_button(16.0)
@@ -724,6 +749,11 @@ func _draw_pause(vp: Vector2) -> void:
 	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.01, 0.01, 0.03, 0.85))
 	var daily := Challenges.daily_running()
 	var col_w := minf(250.0, vp.x * 0.245)
+	if VersusData.on():
+		_pause_side = []
+		_draw_pause_list(vp, Rect2(vp.x * 0.06, 12.0, col_w, vp.y - 24.0), false)
+		_versus.draw_pause(_canvas, vp)
+		return
 	var side_w := minf(900.0, vp.x - col_w - 48.0)
 	var left := (vp.x - col_w - 24.0 - side_w) * 0.5
 	var cx := left + col_w + 24.0 + side_w * 0.5
@@ -793,7 +823,9 @@ func _draw_pause_list(vp: Vector2, area: Rect2, daily: bool) -> void:
 		["restart", "Überspringen" if prologue else "Zur Story" if daily else "Neuer Run", Color(1.0, 0.45, 0.4)]])
 	if prologue:   # both belong to the story after it
 		list = list.filter(func(b: Array) -> bool: return not b[0] in ["map", "challenges", "chronicle"])
-	if Desktop.on:
+	if VersusData.on():
+		list = _versus.pause_list()
+	elif Desktop.on:
 		list.append(["quit", "Beenden", Color(1.0, 0.45, 0.4)])
 	var step := minf(area.size.y / list.size(), 58.0)
 	var gap := minf(10.0, step * 0.13)
@@ -829,6 +861,7 @@ func _control_rows(tab: String) -> Array:
 	if can_fly:
 		add.call(["fly_up", "fly_down"], "↑  ↓", "Fliegen", "Hoch und runter, Landen beendet den Flug")
 	add.call(["dash"], "DASH", "Dash", "Schnell ausweichen, auch in der Luft")
+	add.call(["guard"], "BLOCK", "Blocken", "Nur im Versus, im letzten Moment = Parade")
 	add.call(["attack"], "ATK", "Kombo", "Mehrmals drücken für die 3er-Kombo")
 	add.call(["switch_style"], "STIL", "Stil wechseln", "Schwert oder Faust")
 
@@ -1002,13 +1035,13 @@ func _draw_achievement(r: Rect2, a: Dictionary) -> void:
 ## Co-op screen: room code, invite link, share button, connection state.
 func _draw_coop(vp: Vector2) -> void:
 	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.02, 0.03, 0.08, 0.85))
-	_text(Vector2(vp.x * 0.5, 70), Lang.t("KOOP  ·  BIS %d SPIELER") % Net.MAX_PLAYERS, 46, Color(0.6, 0.85, 1.0), 8)
+	_text(Vector2(vp.x * 0.5, 70), Lang.t("KOOP  ·  BIS %d SPIELER") % Net.COOP_PLAYERS, 46, Color(0.6, 0.85, 1.0), 8)
 	var st := Net.status_text()
 	_text(Vector2(vp.x * 0.5, 108), st, 20, Color(1, 1, 1, 0.9), 4)
 	var bw := 220.0
 	var by := vp.y - 90.0
 	if Net.in_room():
-		_text(Vector2(vp.x * 0.5, 160), Lang.t("Schick deinen Freunden diesen Link (Spieler %d von max. %d):") % [Net.spieler, Net.MAX_PLAYERS], 20, Color(0.85, 0.85, 0.95), 4)
+		_text(Vector2(vp.x * 0.5, 160), Lang.t("Schick deinen Freunden diesen Link (Spieler %d von max. %d):") % [Net.spieler, Net.COOP_PLAYERS], 20, Color(0.85, 0.85, 0.95), 4)
 		_text(Vector2(vp.x * 0.5, 214), Net.code, 54, Color(1.0, 0.85, 0.35), 8)
 		var link := Net.invite_link()
 		var fs := 18

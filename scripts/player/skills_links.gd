@@ -115,7 +115,7 @@ func on_melee_hit(target: Node, finisher: bool, dmg: int, first: bool) -> void:
 	if (fist or shared) and finisher and GameState.has_perk("fist", "stun"):
 		target.stunned = maxf(target.stunned, 1.0)
 	if first and ((fist and GameState.has_perk("fist", "master")) or (finisher and (fist or shared) and GameState.has_perk("fist", "shock"))):
-		explode(at, 100.0, 10.0 * GameState.prof_mult(GameState.style), Color(1.0, 0.75, 0.4), 300.0, true)
+		explode(at, 100.0, 10.0 * GameState.prof_mult(player.my_style()), Color(1.0, 0.75, 0.4), 300.0, true)
 	if fist:
 		if first and finisher and _linked("will_fist"):
 			small_will(at, 150.0)
@@ -227,6 +227,7 @@ func small_ball(pos: Vector2, dir: Vector2, share: float) -> void:
 ## A small pressure wave: stuns and pushes, no damage.
 func small_will(center: Vector2, radius: float) -> void:
 	var lvl := GameState.prof_level("haoshoku")
+	hit_tag = "haoshoku"
 	for e in alive_enemies():
 		var c: Vector2 = e.hurtbox_rect().get_center()
 		if c.distance_to(center) > radius:
@@ -238,6 +239,7 @@ func small_will(center: Vector2, radius: float) -> void:
 		if grip > 0.0:
 			e.stunned = maxf(e.stunned, (0.3 if e.type_key == "boss" else 0.8) * grip)
 			e.shove(Vector2(signf(c.x - center.x) * 260.0, -120.0) * grip)
+	hit_tag = ""
 	var ring := RingFx.new()
 	ring.position = center
 	ring.radius = radius

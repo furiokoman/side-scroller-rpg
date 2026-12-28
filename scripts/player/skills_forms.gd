@@ -157,13 +157,13 @@ func tide_blast(at: Vector2, strength: float) -> void:
 		for e in alive_enemies():
 			if e.hurtbox_rect().get_center().distance_to(at) < radius + 20.0:
 				e.slowed = maxf(e.slowed, 2.0)
-	explode(at, radius, 18.0 * strength * GameState.prof_mult(GameState.style), Color(0.35, 0.7, 1.0), -350.0 if pull else 600.0, strength < 1.0)
+	explode(at, radius, 18.0 * strength * GameState.prof_mult(player.my_style()), Color(0.35, 0.7, 1.0), -350.0 if pull else 600.0, strength < 1.0)
 
 
 ## Schwarzglut: the wave(s) of one swing.
 func ember_swing(index: int) -> void:
 	var f: float = player.facing
-	var dmg := (10.0 + index * 4.0) * GameState.prof_mult(GameState.style)
+	var dmg := (10.0 + index * 4.0) * GameState.prof_mult(player.my_style())
 	for a: float in ([0.0, 0.22, -0.22] if form_stage("bankai") >= 3 else [0.0]):
 		var p := _projectile("bankai_wave", player.global_position + Vector2(f * 40.0, -50.0), aim_dir(f, a) * 900.0, dmg * (1.0 if a == 0.0 else 0.6), true, 0.5)
 		p.splits = GameState.has_perk("bankai", "split")
@@ -199,7 +199,7 @@ func on_hurt(amount: int) -> void:
 # ---------------------------------------------------------------------------
 
 func shadow_count() -> int:
-	return MasteryData.clone_count(GameState.prof_level("clones"))
+	return 3 if VersusData.on() else MasteryData.clone_count(GameState.prof_level("clones"))
 
 
 ## Every hit of the player is written down for the shadows.

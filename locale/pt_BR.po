@@ -6706,3 +6706,355 @@ msgstr "A NOITE NEGRA"
 #: scripts/world/places/gate.gd
 msgid "Entzünde jede Lampe mit einem Schlag"
 msgstr "Acenda cada lâmpada com um golpe"
+
+#: scripts/core/net.gd
+msgid "Raum %s  ·  %d Spieler"
+msgstr "Sala %s  ·  %d jogadores"
+
+#: scripts/ui/menu_layer.gd
+msgid "Blocken"
+msgstr "Bloquear"
+
+#: scripts/ui/menu_layer.gd
+msgid "Nur im Versus, im letzten Moment = Parade"
+msgstr "Só no Versus, no último momento = aparar"
+
+#: scripts/ui/options_screen.gd
+msgid "Blocken (Versus)"
+msgstr "Bloquear (Versus)"
+
+#: scripts/ui/versus_screen.gd
+msgid "Spiel"
+msgstr "Partida"
+
+#: scripts/ui/versus_screen.gd
+msgid "Kräfte"
+msgstr "Poderes"
+
+#: scripts/ui/versus_screen.gd
+msgid "Dein Kämpfer"
+msgstr "Seu lutador"
+
+#: scripts/ui/versus_screen.gd
+msgid "Verlassen"
+msgstr "Sair"
+
+#: scripts/ui/versus_screen.gd
+msgid "Freunde einladen"
+msgstr "Convidar amigos"
+
+#: scripts/ui/versus_screen.gd
+msgid "Los geht's"
+msgstr "Vamos lá"
+
+#: scripts/ui/versus_screen.gd
+msgid "  (Enter)"
+msgstr "  (Enter)"
+
+#: scripts/ui/versus_screen.gd
+msgid "%s geht nur mit %d Spielern"
+msgstr "%s só funciona com %d jogadores"
+
+#: scripts/ui/versus_screen.gd
+msgid "Es läuft gerade ein Kampf. Beim nächsten bist du dabei."
+msgstr "Há uma luta em andamento. Você entra na próxima."
+
+#: scripts/ui/versus_screen.gd
+msgid "  ·  Der Gastgeber startet"
+msgstr "  ·  O anfitrião começa"
+
+#: scripts/ui/versus_screen.gd
+msgid "%s  ·  %s Spieler"
+msgstr "%s  ·  %s jogadores"
+
+#: scripts/ui/versus_screen.gd
+msgid "Andere Map"
+msgstr "Outro mapa"
+
+#: scripts/ui/versus_screen.gd
+msgid "Du"
+msgstr "Você"
+
+#: scripts/ui/versus_screen.gd
+msgid "Spieler %d"
+msgstr "Jogador %d"
+
+#: scripts/ui/versus_screen.gd
+msgid "Gilt für alle. 100 % = Meisterung 100, 0 % = ohne diese Kraft."
+msgstr "Vale para todos. 100 % = Maestria 100, 0 % = sem este poder."
+
+#: scripts/ui/versus_screen.gd
+msgid "Alle %d %%"
+msgstr "Tudo %d %%"
+
+#: scripts/ui/versus_screen.gd
+msgid "Stil"
+msgstr "Estilo"
+
+#: scripts/ui/versus_screen.gd
+msgid "Deine zwei Wachten: halte %s und blocke, dann richtet diese Kraft nichts aus."
+msgstr "Suas duas guardas: segure %s para bloquear e esse poder não fará nada."
+
+#: scripts/ui/versus_screen.gd
+msgid "Kampf beenden"
+msgstr "Encerrar a luta"
+
+#: scripts/ui/versus_screen.gd
+msgid "Versus verlassen"
+msgstr "Sair do Versus"
+
+#: scripts/ui/versus_screen.gd
+msgid "Der Kampf läuft weiter, du bist angreifbar."
+msgstr "A luta continua, você pode ser atingido."
+
+#: scripts/versus/guard.gd
+msgid "HALTUNG GEBROCHEN"
+msgstr "POSTURA QUEBRADA"
+
+#: scripts/versus/match.gd
+msgid "%s BESIEGT"
+msgstr "%s: DERROTADO"
+
+#: scripts/versus/match.gd
+msgid "KÄMPFT!"
+msgstr "LUTEM!"
+
+#: scripts/versus/match.gd
+msgid "RUNDE AN %s"
+msgstr "RODADA PARA %s"
+
+#: scripts/versus/match.gd
+msgid "UNENTSCHIEDEN"
+msgstr "EMPATE"
+
+#: scripts/versus/versus_hud.gd
+msgid "Warte auf Mitspieler ..."
+msgstr "Esperando jogadores ..."
+
+#: scripts/versus/versus_hud.gd
+msgid "Ausgeschieden, du schaust zu"
+msgstr "Eliminado, agora você assiste"
+
+#: scripts/versus/versus_hud.gd
+msgid "Zurück in %d"
+msgstr "De volta em %d"
+
+#: scripts/versus/versus_hud.gd
+msgid "Noch %d"
+msgstr "Restam %d"
+
+#: scripts/versus/versus_hud.gd
+msgid "%s ist gefallen"
+msgstr "%s caiu"
+
+#: scripts/versus/versus_hud.gd
+msgid "HALTUNG"
+msgstr "POSTURA"
+
+#: scripts/versus/versus_hud.gd
+msgid "Zwei Wachten für die nächste Runde"
+msgstr "Duas guardas para a próxima rodada"
+
+#: scripts/versus/versus_hud.gd
+msgid "TEAM %s GEWINNT"
+msgstr "O TIME %s VENCE"
+
+#: scripts/versus/versus_hud.gd
+msgid "DU GEWINNST"
+msgstr "VOCÊ VENCEU"
+
+#: scripts/versus/versus_hud.gd
+msgid "%s GEWINNT"
+msgstr "%s VENCE"
+
+#: scripts/versus/versus_hud.gd
+msgid "Siege"
+msgstr "Vitórias"
+
+#: scripts/versus/versus_hud.gd
+msgid "Gefallen"
+msgstr "Quedas"
+
+#: scripts/versus/versus_hud.gd
+msgid "Zurück zur Aufstellung in %d"
+msgstr "Volta à sala em %d"
+
+#: data/versus_data.gd
+msgid "Duell"
+msgstr "Duelo"
+
+#: data/versus_data.gd
+msgid "Einer gegen einen. Wer zuerst drei Runden gewinnt."
+msgstr "Um contra um. Vence quem ganhar três rodadas."
+
+#: data/versus_data.gd
+msgid "Alle gegen alle"
+msgstr "Todos contra todos"
+
+#: data/versus_data.gd
+msgid "Fünf Minuten, die meisten Siege zählen."
+msgstr "Cinco minutos, contam as vitórias."
+
+#: data/versus_data.gd
+msgid "Wachfeuer"
+msgstr "Fogueiras"
+
+#: data/versus_data.gd
+msgid "Zwei Teams halten fünf Feuer. Jedes gehaltene Feuer bringt Punkte."
+msgstr "Dois times, cinco fogueiras. Cada fogueira tomada dá pontos."
+
+#: data/versus_data.gd
+msgid "Letzte Wacht"
+msgstr "Última Guarda"
+
+#: data/versus_data.gd
+msgid "Ein Leben. Der Riss frisst die Karte von außen auf."
+msgstr "Uma vida. A Fenda devora o mapa de fora para dentro."
+
+#: data/versus_data.gd
+msgid "Sonne"
+msgstr "Sol"
+
+#: data/versus_data.gd
+msgid "Mond"
+msgstr "Lua"
+
+#: data/versus_data.gd
+msgid "Klingenwacht"
+msgstr "Guarda da Lâmina"
+
+#: data/versus_data.gd
+msgid "Der Leerenschnitt zersplittert an deinem Block"
+msgstr "O Corte do Vazio se parte no seu bloqueio"
+
+#: data/versus_data.gd
+msgid "Spiegelwacht"
+msgstr "Guarda do Espelho"
+
+#: data/versus_data.gd
+msgid "Dein Block wirft die Sonnenlanze zurück"
+msgstr "Seu bloqueio devolve a Lança Solar"
+
+#: data/versus_data.gd
+msgid "Wurzelstand"
+msgstr "Postura da Raiz"
+
+#: data/versus_data.gd
+msgid "Der Mahlstrom schiebt dich nicht und löst sich auf"
+msgstr "O Turbilhão não empurra você e se desfaz"
+
+#: data/versus_data.gd
+msgid "Klarer Blick"
+msgstr "Olhar Claro"
+
+#: data/versus_data.gd
+msgid "Du erkennst Klone, dein Block löst sie auf"
+msgstr "Você reconhece clones e seu bloqueio os desfaz"
+
+#: data/versus_data.gd
+msgid "Ruhiger Geist"
+msgstr "Mente Calma"
+
+#: data/versus_data.gd
+msgid "Wille der Wacht betäubt dich nicht, auch ohne Block"
+msgstr "A Vontade da Guarda não atordoa você, nem sem bloquear"
+
+#: data/versus_maps.gd
+msgid "2 bis 4"
+msgstr "2 a 4"
+
+#: data/versus_maps.gd
+msgid "4 bis 8"
+msgstr "4 a 8"
+
+#: data/versus_maps.gd
+msgid "8 bis 12"
+msgstr "8 a 12"
+
+#: data/versus_maps.gd
+msgid "Dorfplatz"
+msgstr "Praça da Vila"
+
+#: data/versus_maps.gd
+msgid "Zwei Dächer, die unter dir wegbrechen"
+msgstr "Dois telhados que cedem sob você"
+
+#: data/versus_maps.gd
+msgid "Sturmdeck"
+msgstr "Convés da Tormenta"
+
+#: data/versus_maps.gd
+msgid "Brecher spülen alle weg, die unten stehen"
+msgstr "As ondas varrem quem está embaixo"
+
+#: data/versus_maps.gd
+msgid "Throntreppe"
+msgstr "Escada do Trono"
+
+#: data/versus_maps.gd
+msgid "Wer oben steht, füllt den Overdrive schneller"
+msgstr "Quem fica no topo enche o Overdrive mais rápido"
+
+#: data/versus_maps.gd
+msgid "Spiegelsaal"
+msgstr "Salão dos Espelhos"
+
+#: data/versus_maps.gd
+msgid "Schlag einen Spiegel, und er wirft einen Lichtstrahl"
+msgstr "Acerte um espelho e ele lança um raio de luz"
+
+#: data/versus_maps.gd
+msgid "Tempel der Türen"
+msgstr "Templo das Portas"
+
+#: data/versus_maps.gd
+msgid "Türen führen jede Minute woandershin"
+msgstr "As portas mudam de destino a cada minuto"
+
+#: data/versus_maps.gd
+msgid "Sinkende Flotte"
+msgstr "Frota Afundando"
+
+#: data/versus_maps.gd
+msgid "Drei Schiffe, eins davon sinkt immer wieder"
+msgstr "Três navios, um deles sempre afunda"
+
+#: data/versus_maps.gd
+msgid "Glockenstadt"
+msgstr "Cidade dos Sinos"
+
+#: data/versus_maps.gd
+msgid "Gassen und Dächer, eine Glocke betäubt alle in der Nähe"
+msgstr "Becos e telhados, um sino atordoa quem está perto"
+
+#: data/versus_maps.gd
+msgid "Riesenbaum"
+msgstr "Árvore Gigante"
+
+#: data/versus_maps.gd
+msgid "Pilze schleudern dich in die Krone"
+msgstr "Cogumelos lançam você até a copa"
+
+#: data/versus_maps.gd
+msgid "Zerbrochener Himmel"
+msgstr "Céu Partido"
+
+#: data/versus_maps.gd
+msgid "Inseln, Wind und Risse, die den Rand verbinden"
+msgstr "Ilhas, vento e fendas que ligam as bordas"
+
+#: scripts/ui/menu_layer.gd
+msgid "Versus"
+msgstr "Versus"
+
+#: scripts/versus/match.gd
+msgid "Bot %d"
+msgstr "Bot %d"
+
+#: scripts/ui/versus_screen.gd
+msgid "Bots: %d"
+msgstr "Bots: %d"
+
+#: scripts/ui/versus_screen.gd
+msgid "Fusion"
+msgstr "Fusão"

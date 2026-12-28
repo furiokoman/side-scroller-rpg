@@ -38,9 +38,9 @@ func _ready() -> void:
 
 func _stood_on() -> bool:
 	var top := rect.position.y
-	for group in ["player", "enemies"]:
+	for group in ["player", "bots", "remote_player", "enemies"]:
 		for n in get_tree().get_nodes_in_group(group):
-			if not (n is CharacterBody2D) or not n.is_on_floor():
+			if not (n is CharacterBody2D) or not (n.puppet_floor if n.get("puppet") else n.is_on_floor()):
 				continue
 			var p: Vector2 = n.global_position
 			if absf(p.y - top) < 5.0 and p.x > rect.position.x - 6.0 and p.x < rect.end.x + 6.0:

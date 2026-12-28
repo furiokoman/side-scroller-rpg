@@ -38,6 +38,7 @@ const BUTTONS := {
 	JOY_BUTTON_DPAD_RIGHT: ["skill_7", "right"],
 	JOY_BUTTON_DPAD_DOWN: ["clones_dismiss", "down"],
 	JOY_BUTTON_RIGHT_STICK: ["switch_style", ""],
+	JOY_BUTTON_LEFT_STICK: ["guard", ""],
 	JOY_BUTTON_BACK: ["skill_tree", "tree"],
 	JOY_BUTTON_START: ["pause", "start"],
 }
@@ -52,16 +53,16 @@ static var actions: Dictionary = default_actions()
 const NAMES := {
 	"xbox": {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
 		JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB", TRIGGER_L: "LT", TRIGGER_R: "RT",
-		JOY_BUTTON_RIGHT_STICK: "RS", JOY_BUTTON_BACK: "View", JOY_BUTTON_START: "Menu"},
+		JOY_BUTTON_LEFT_STICK: "LS", JOY_BUTTON_RIGHT_STICK: "RS", JOY_BUTTON_BACK: "View", JOY_BUTTON_START: "Menu"},
 	"playstation": {JOY_BUTTON_A: "✕", JOY_BUTTON_B: "○", JOY_BUTTON_X: "□", JOY_BUTTON_Y: "△",
 		JOY_BUTTON_LEFT_SHOULDER: "L1", JOY_BUTTON_RIGHT_SHOULDER: "R1", TRIGGER_L: "L2", TRIGGER_R: "R2",
-		JOY_BUTTON_RIGHT_STICK: "R3", JOY_BUTTON_BACK: "Share", JOY_BUTTON_START: "Options"},
+		JOY_BUTTON_LEFT_STICK: "L3", JOY_BUTTON_RIGHT_STICK: "R3", JOY_BUTTON_BACK: "Share", JOY_BUTTON_START: "Options"},
 	"nintendo": {JOY_BUTTON_A: "B", JOY_BUTTON_B: "A", JOY_BUTTON_X: "Y", JOY_BUTTON_Y: "X",
 		JOY_BUTTON_LEFT_SHOULDER: "L", JOY_BUTTON_RIGHT_SHOULDER: "R", TRIGGER_L: "ZL", TRIGGER_R: "ZR",
-		JOY_BUTTON_RIGHT_STICK: "R3", JOY_BUTTON_BACK: "-", JOY_BUTTON_START: "+"},
+		JOY_BUTTON_LEFT_STICK: "L3", JOY_BUTTON_RIGHT_STICK: "R3", JOY_BUTTON_BACK: "-", JOY_BUTTON_START: "+"},
 	"deck": {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
 		JOY_BUTTON_LEFT_SHOULDER: "L1", JOY_BUTTON_RIGHT_SHOULDER: "R1", TRIGGER_L: "L2", TRIGGER_R: "R2",
-		JOY_BUTTON_RIGHT_STICK: "R3", JOY_BUTTON_BACK: "View", JOY_BUTTON_START: "Menu"},
+		JOY_BUTTON_LEFT_STICK: "L3", JOY_BUTTON_RIGHT_STICK: "R3", JOY_BUTTON_BACK: "View", JOY_BUTTON_START: "Menu"},
 }
 const DPAD_NAMES := {
 	JOY_BUTTON_DPAD_UP: "✚↑", JOY_BUTTON_DPAD_DOWN: "✚↓",
@@ -139,9 +140,16 @@ static func label(action: String) -> String:
 	if STICK_NAMES.has(action):
 		return STICK_NAMES[action]
 	for code: int in actions:
-		if actions[code] == action:
+		if in_use(code) == action:
 			return _button_name(code)
 	return ""
+
+
+## What a button does right now. In a match blocking has to lie under a finger,
+## so it trades places with Wille der Wacht (left trigger as shipped).
+static func in_use(code: int) -> String:
+	var a: String = actions[code]
+	return {"guard": "skill_5", "skill_5": "guard"}.get(a, a) if VersusData.on() else a
 
 
 static func default_actions() -> Dictionary:
@@ -295,7 +303,7 @@ func _down(code: int) -> void:
 			_nav_button = true
 			_nav_t = REPEAT_FIRST
 		return
-	_held[code] = actions[code]
+	_held[code] = in_use(code)
 	Input.action_press(_held[code])
 
 

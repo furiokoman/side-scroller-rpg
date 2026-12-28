@@ -27,6 +27,10 @@ const RasenganBall := preload("res://scripts/player/rasengan_ball.gd")
 const GroundPatch := preload("res://scripts/fx/ground_patch.gd")
 const Afterimage := preload("res://scripts/fx/afterimage.gd")
 
+## What is dealing damage right now, for the damage table of the versus mode
+## (VersusData.HITS). "" = nothing in particular.
+var hit_tag := ""
+
 var player  # the Player (untyped: we use its script API)
 
 ## Active evolution mode ("" = none) and its remaining time. With a fused
@@ -193,6 +197,8 @@ static func aim_dir(f: float, a: float) -> Vector2:
 func _send_fx(d: Dictionary) -> void:
 	if player.is_clone:
 		d["cl"] = player.clone_id
+	if player.guard:
+		d["fi"] = player.fighter
 	Net.fx(d)
 
 
@@ -228,7 +234,9 @@ func _beam_hits(origin: Vector2, f: float, angle: float, length: float, height: 
 ## Instant beam (fusion cores): one hit, then fades.
 ## angle: elevation (0 = straight ahead, PI/2 = straight up).
 func _beam(origin: Vector2, f: float, length: float, height: float, dmg: float, color: Color, core: Color, sound := true, angle := 0.0, used: Array = ["kamehameha"]) -> void:
+	hit_tag = "lance_tick"   # (cores have their own, see core_hits)
 	_beam_hits(origin, f, angle, length, height, dmg, 400.0, 0.0, used)
+	hit_tag = ""
 	if sound:
 		Sfx.play("beam")
 	_send_fx({"k": "beam", "x": roundf(origin.x), "y": roundf(origin.y), "f": f, "len": roundf(length), "h": roundf(height),
@@ -254,6 +262,8 @@ func _projectile(style: String, pos: Vector2, vel: Vector2, dmg: float, pierce: 
 	p.pierce = pierce
 	p.lifetime = life
 	p.player = player
+	if player.guard:
+		p.owner_color = Versus.match_node.color_of(player.fighter)
 	p.set_meta("shooter", player.get_instance_id())
 	GameFeel.fx_root.add_child(p)
 	var m := {"k": "proj", "s": style, "x": roundf(pos.x), "y": roundf(pos.y), "vx": roundf(vel.x), "vy": roundf(vel.y), "l": life}
@@ -268,11 +278,15 @@ func explode(center: Vector2, radius: float, dmg: float, color: Color, push := 4
 	if player.is_clone:
 		GameFeel.quiet += 1
 	var r := radius
+	var was_tag := hit_tag
+	if hit_tag == "":
+		hit_tag = "blast"
 	for e in alive_enemies():
 		var c: Vector2 = e.hurtbox_rect().get_center()
 		if c.distance_to(center) <= r + 20.0:
 			var dir: float = signf(c.x - center.x) if c.x != center.x else player.facing
 			player.deal_damage(e, dmg, Vector2(dir * push, -220.0), "skill", false, "", used)
+	hit_tag = was_tag
 	var blast := func(hit: Rect2) -> bool:
 		return hit.get_center().distance_to(center) <= r + 20.0 or hit.has_point(center)
 	MapObject.strike(player, blast, player.facing, not soft)
@@ -298,7 +312,7 @@ func explode_later(delay: float, center: Vector2, radius: float, dmg: float, col
 
 func alive_enemies() -> Array:
 	var out := []
-	for e in get_tree().get_nodes_in_group("enemies"):
+	for e in player.foes():
 		if e.has_method("hurtbox_rect") and e.ai != e.AI.DEAD:
 			out.append(e)
 	return out

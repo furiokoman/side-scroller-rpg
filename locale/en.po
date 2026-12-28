@@ -6706,3 +6706,355 @@ msgstr "THE BLACK NIGHT"
 #: scripts/world/places/gate.gd
 msgid "Entzünde jede Lampe mit einem Schlag"
 msgstr "Light every lamp with a strike"
+
+#: scripts/core/net.gd
+msgid "Raum %s  ·  %d Spieler"
+msgstr "Room %s  ·  %d players"
+
+#: scripts/ui/menu_layer.gd
+msgid "Blocken"
+msgstr "Block"
+
+#: scripts/ui/menu_layer.gd
+msgid "Nur im Versus, im letzten Moment = Parade"
+msgstr "Versus only, at the last moment = parry"
+
+#: scripts/ui/options_screen.gd
+msgid "Blocken (Versus)"
+msgstr "Block (Versus)"
+
+#: scripts/ui/versus_screen.gd
+msgid "Spiel"
+msgstr "Match"
+
+#: scripts/ui/versus_screen.gd
+msgid "Kräfte"
+msgstr "Powers"
+
+#: scripts/ui/versus_screen.gd
+msgid "Dein Kämpfer"
+msgstr "Your Fighter"
+
+#: scripts/ui/versus_screen.gd
+msgid "Verlassen"
+msgstr "Leave"
+
+#: scripts/ui/versus_screen.gd
+msgid "Freunde einladen"
+msgstr "Invite friends"
+
+#: scripts/ui/versus_screen.gd
+msgid "Los geht's"
+msgstr "Let's go"
+
+#: scripts/ui/versus_screen.gd
+msgid "  (Enter)"
+msgstr "  (Enter)"
+
+#: scripts/ui/versus_screen.gd
+msgid "%s geht nur mit %d Spielern"
+msgstr "%s only works with %d players"
+
+#: scripts/ui/versus_screen.gd
+msgid "Es läuft gerade ein Kampf. Beim nächsten bist du dabei."
+msgstr "A match is running. You join the next one."
+
+#: scripts/ui/versus_screen.gd
+msgid "  ·  Der Gastgeber startet"
+msgstr "  ·  The host starts"
+
+#: scripts/ui/versus_screen.gd
+msgid "%s  ·  %s Spieler"
+msgstr "%s  ·  %s players"
+
+#: scripts/ui/versus_screen.gd
+msgid "Andere Map"
+msgstr "Other map"
+
+#: scripts/ui/versus_screen.gd
+msgid "Du"
+msgstr "You"
+
+#: scripts/ui/versus_screen.gd
+msgid "Spieler %d"
+msgstr "Player %d"
+
+#: scripts/ui/versus_screen.gd
+msgid "Gilt für alle. 100 % = Meisterung 100, 0 % = ohne diese Kraft."
+msgstr "Counts for everyone. 100 % = Mastery 100, 0 % = without this power."
+
+#: scripts/ui/versus_screen.gd
+msgid "Alle %d %%"
+msgstr "All %d %%"
+
+#: scripts/ui/versus_screen.gd
+msgid "Stil"
+msgstr "Style"
+
+#: scripts/ui/versus_screen.gd
+msgid "Deine zwei Wachten: halte %s und blocke, dann richtet diese Kraft nichts aus."
+msgstr "Your two Wards: hold %s to block, and this power does nothing to you."
+
+#: scripts/ui/versus_screen.gd
+msgid "Kampf beenden"
+msgstr "End the match"
+
+#: scripts/ui/versus_screen.gd
+msgid "Versus verlassen"
+msgstr "Leave Versus"
+
+#: scripts/ui/versus_screen.gd
+msgid "Der Kampf läuft weiter, du bist angreifbar."
+msgstr "The match goes on, you can be hit."
+
+#: scripts/versus/guard.gd
+msgid "HALTUNG GEBROCHEN"
+msgstr "POISE BROKEN"
+
+#: scripts/versus/match.gd
+msgid "%s BESIEGT"
+msgstr "%s DEFEATED"
+
+#: scripts/versus/match.gd
+msgid "KÄMPFT!"
+msgstr "FIGHT!"
+
+#: scripts/versus/match.gd
+msgid "RUNDE AN %s"
+msgstr "ROUND TO %s"
+
+#: scripts/versus/match.gd
+msgid "UNENTSCHIEDEN"
+msgstr "DRAW"
+
+#: scripts/versus/versus_hud.gd
+msgid "Warte auf Mitspieler ..."
+msgstr "Waiting for players ..."
+
+#: scripts/versus/versus_hud.gd
+msgid "Ausgeschieden, du schaust zu"
+msgstr "You are out, now watching"
+
+#: scripts/versus/versus_hud.gd
+msgid "Zurück in %d"
+msgstr "Back in %d"
+
+#: scripts/versus/versus_hud.gd
+msgid "Noch %d"
+msgstr "%d left"
+
+#: scripts/versus/versus_hud.gd
+msgid "%s ist gefallen"
+msgstr "%s has fallen"
+
+#: scripts/versus/versus_hud.gd
+msgid "HALTUNG"
+msgstr "POISE"
+
+#: scripts/versus/versus_hud.gd
+msgid "Zwei Wachten für die nächste Runde"
+msgstr "Two Wards for the next round"
+
+#: scripts/versus/versus_hud.gd
+msgid "TEAM %s GEWINNT"
+msgstr "TEAM %s WINS"
+
+#: scripts/versus/versus_hud.gd
+msgid "DU GEWINNST"
+msgstr "YOU WIN"
+
+#: scripts/versus/versus_hud.gd
+msgid "%s GEWINNT"
+msgstr "%s WINS"
+
+#: scripts/versus/versus_hud.gd
+msgid "Siege"
+msgstr "Wins"
+
+#: scripts/versus/versus_hud.gd
+msgid "Gefallen"
+msgstr "Falls"
+
+#: scripts/versus/versus_hud.gd
+msgid "Zurück zur Aufstellung in %d"
+msgstr "Back to the lobby in %d"
+
+#: data/versus_data.gd
+msgid "Duell"
+msgstr "Duel"
+
+#: data/versus_data.gd
+msgid "Einer gegen einen. Wer zuerst drei Runden gewinnt."
+msgstr "One against one. First to win three rounds."
+
+#: data/versus_data.gd
+msgid "Alle gegen alle"
+msgstr "Free for all"
+
+#: data/versus_data.gd
+msgid "Fünf Minuten, die meisten Siege zählen."
+msgstr "Five minutes, most wins count."
+
+#: data/versus_data.gd
+msgid "Wachfeuer"
+msgstr "Watchfires"
+
+#: data/versus_data.gd
+msgid "Zwei Teams halten fünf Feuer. Jedes gehaltene Feuer bringt Punkte."
+msgstr "Two teams hold five fires. Every fire held brings points."
+
+#: data/versus_data.gd
+msgid "Letzte Wacht"
+msgstr "Last Watch"
+
+#: data/versus_data.gd
+msgid "Ein Leben. Der Riss frisst die Karte von außen auf."
+msgstr "One life. The Rift eats the map from the outside in."
+
+#: data/versus_data.gd
+msgid "Sonne"
+msgstr "Sun"
+
+#: data/versus_data.gd
+msgid "Mond"
+msgstr "Moon"
+
+#: data/versus_data.gd
+msgid "Klingenwacht"
+msgstr "Blade Ward"
+
+#: data/versus_data.gd
+msgid "Der Leerenschnitt zersplittert an deinem Block"
+msgstr "The Void Slash shatters on your block"
+
+#: data/versus_data.gd
+msgid "Spiegelwacht"
+msgstr "Mirror Ward"
+
+#: data/versus_data.gd
+msgid "Dein Block wirft die Sonnenlanze zurück"
+msgstr "Your block throws the Sun Lance back"
+
+#: data/versus_data.gd
+msgid "Wurzelstand"
+msgstr "Root Stance"
+
+#: data/versus_data.gd
+msgid "Der Mahlstrom schiebt dich nicht und löst sich auf"
+msgstr "The Maelstrom can't push you and fades"
+
+#: data/versus_data.gd
+msgid "Klarer Blick"
+msgstr "Clear Sight"
+
+#: data/versus_data.gd
+msgid "Du erkennst Klone, dein Block löst sie auf"
+msgstr "You can tell clones, your block dispels them"
+
+#: data/versus_data.gd
+msgid "Ruhiger Geist"
+msgstr "Calm Mind"
+
+#: data/versus_data.gd
+msgid "Wille der Wacht betäubt dich nicht, auch ohne Block"
+msgstr "Will of the Watch can't stun you, even without a block"
+
+#: data/versus_maps.gd
+msgid "2 bis 4"
+msgstr "2 to 4"
+
+#: data/versus_maps.gd
+msgid "4 bis 8"
+msgstr "4 to 8"
+
+#: data/versus_maps.gd
+msgid "8 bis 12"
+msgstr "8 to 12"
+
+#: data/versus_maps.gd
+msgid "Dorfplatz"
+msgstr "Village Square"
+
+#: data/versus_maps.gd
+msgid "Zwei Dächer, die unter dir wegbrechen"
+msgstr "Two roofs that break away under you"
+
+#: data/versus_maps.gd
+msgid "Sturmdeck"
+msgstr "Storm Deck"
+
+#: data/versus_maps.gd
+msgid "Brecher spülen alle weg, die unten stehen"
+msgstr "Breakers sweep away everyone standing low"
+
+#: data/versus_maps.gd
+msgid "Throntreppe"
+msgstr "Throne Stairs"
+
+#: data/versus_maps.gd
+msgid "Wer oben steht, füllt den Overdrive schneller"
+msgstr "Whoever stands on top fills Overdrive faster"
+
+#: data/versus_maps.gd
+msgid "Spiegelsaal"
+msgstr "Hall of Mirrors"
+
+#: data/versus_maps.gd
+msgid "Schlag einen Spiegel, und er wirft einen Lichtstrahl"
+msgstr "Hit a mirror and it throws a beam of light"
+
+#: data/versus_maps.gd
+msgid "Tempel der Türen"
+msgstr "Temple of Doors"
+
+#: data/versus_maps.gd
+msgid "Türen führen jede Minute woandershin"
+msgstr "The doors lead elsewhere every minute"
+
+#: data/versus_maps.gd
+msgid "Sinkende Flotte"
+msgstr "Sinking Fleet"
+
+#: data/versus_maps.gd
+msgid "Drei Schiffe, eins davon sinkt immer wieder"
+msgstr "Three ships, one of them keeps sinking"
+
+#: data/versus_maps.gd
+msgid "Glockenstadt"
+msgstr "City of Bells"
+
+#: data/versus_maps.gd
+msgid "Gassen und Dächer, eine Glocke betäubt alle in der Nähe"
+msgstr "Alleys and roofs, a bell stuns everyone nearby"
+
+#: data/versus_maps.gd
+msgid "Riesenbaum"
+msgstr "Giant Tree"
+
+#: data/versus_maps.gd
+msgid "Pilze schleudern dich in die Krone"
+msgstr "Mushrooms fling you up into the crown"
+
+#: data/versus_maps.gd
+msgid "Zerbrochener Himmel"
+msgstr "Broken Sky"
+
+#: data/versus_maps.gd
+msgid "Inseln, Wind und Risse, die den Rand verbinden"
+msgstr "Islands, wind and rifts that join the edges"
+
+#: scripts/ui/menu_layer.gd
+msgid "Versus"
+msgstr "Versus"
+
+#: scripts/versus/match.gd
+msgid "Bot %d"
+msgstr "Bot %d"
+
+#: scripts/ui/versus_screen.gd
+msgid "Bots: %d"
+msgstr "Bots: %d"
+
+#: scripts/ui/versus_screen.gd
+msgid "Fusion"
+msgstr "Fusion"

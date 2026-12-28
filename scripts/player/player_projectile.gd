@@ -28,6 +28,8 @@ var tick_rate := 0.0     # > 0: multi-hit on everything it touches
 var size_scale := 1.0
 var tier := 0
 var bankai := false
+## Versus: color of the fighter it belongs to, alpha 0 = its own colors.
+var owner_color := Color(0, 0, 0, 0)
 ## Mastery abilities (MasteryData): fly back once at the end, throw enemy
 ## projectiles back, break blocks, chase the nearest enemy.
 var returns := false
@@ -80,7 +82,7 @@ func _physics_process(delta: float) -> void:
 func _steer(delta: float) -> void:
 	var best := Vector2.ZERO
 	var best_d := 700.0 if seeks_all_around else 420.0
-	for e in get_tree().get_nodes_in_group("enemies"):
+	for e in player.foes():
 		if not e.has_method("hurtbox_rect") or e.ai == e.AI.DEAD:
 			continue
 		var to: Vector2 = e.hurtbox_rect().get_center() - global_position
@@ -118,7 +120,7 @@ func _check_hits() -> void:
 		MapObject.strike(player, _getsuga_touches, velocity.x, true, Rect2(global_position - Vector2(h, h), Vector2(h, h) * 2.0))
 	else:
 		MapObject.strike_rect(player, _rect(), velocity.x, style in ["tide_wave", "air_ball"])
-	for e in get_tree().get_nodes_in_group("enemies"):
+	for e in player.foes():
 		if e in _hit or not e.has_method("hurtbox_rect") or e.ai == e.AI.DEAD:
 			continue
 		var touches := _getsuga_touches(e.hurtbox_rect()) if style == "getsuga" else _rect().intersects(e.hurtbox_rect())
@@ -131,7 +133,10 @@ func _check_hits() -> void:
 			if breaks_guard and "guard_broken" in e and not e.wards_off(used, player.is_clone):
 				e.guard_broken = maxf(e.guard_broken, 1.5)
 				e.wear_ward(DefenseData.WEAR_BREAKER, false)
-			if player.deal_damage(e, damage, kb, "skill", false, _damage_kind(), used) <= 0 and not used.is_empty():
+			player.skills.hit_tag = style
+			var done: int = player.deal_damage(e, damage, kb, "skill", false, _damage_kind(), used)
+			player.skills.hit_tag = ""
+			if done <= 0 and not used.is_empty() and not VersusData.on():
 				_finish()   # shatters on the ward
 				return
 			if style == "ki":
@@ -259,6 +264,9 @@ func _draw_getsuga(fade: float) -> void:
 	var cols: Array = MasteryData.getsuga_colors(tier, bankai)
 	var rim: Color = cols[0]
 	var inside: Color = cols[1]
+	if owner_color.a > 0.0:
+		rim = owner_color
+		inside = inside.lerp(owner_color, 0.25)
 	var h := MasteryData.GETSUGA_BASE_HALF_HEIGHT * size_scale
 	var w := 11.0 * size_scale
 	var ang := velocity.angle() if velocity != Vector2.ZERO else 0.0

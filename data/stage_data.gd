@@ -128,6 +128,8 @@ static func theme(stage: int) -> Dictionary:
 ## arena) plus the waves that are fought in its arenas. Same stage = same
 ## layout.
 static func layout(stage: int) -> Dictionary:
+	if VersusData.on():
+		return VersusMaps.layout(VersusData.running.map)
 	if prologue:
 		return PrologueData.layout()
 	if not daily.is_empty():

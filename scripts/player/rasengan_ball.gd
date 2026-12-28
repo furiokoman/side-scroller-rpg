@@ -137,7 +137,7 @@ func _touches_ball(r: Rect2) -> bool:
 ## ball outwards, so _caught[0] is the one that takes the damage.
 func _collect() -> void:
 	_caught.clear()
-	var all := get_tree().get_nodes_in_group("enemies")
+	var all: Array = player.foes() if player else get_tree().get_nodes_in_group("enemies")
 	var rest: Array = []
 	for e in all:
 		if not _alive(e):
@@ -219,7 +219,7 @@ func _push(factor: float) -> void:
 
 ## Sog: enemies in front of the ball are dragged toward it.
 func _pull_ahead() -> void:
-	for e in get_tree().get_nodes_in_group("enemies"):
+	for e in player.foes():
 		if e in _caught or not _alive(e) or _is_boss(e) or _warded(e):
 			continue
 		var to: Vector2 = global_position - e.hurtbox_rect().get_center()
@@ -241,7 +241,10 @@ func _hit_front() -> void:
 	if not elements.is_empty():
 		kind = String(SkillData.RAS_ELEMENTS[elements[_next_element % elements.size()]].kind)
 		_next_element += 1
-	if player.deal_damage(front, damage, kb, "skill", false, kind, USED) <= 0 or not _alive(front):
+	player.skills.hit_tag = "mahlstrom"
+	var done: int = player.deal_damage(front, damage, kb, "skill", false, kind, USED)
+	player.skills.hit_tag = ""
+	if (done <= 0 and not VersusData.on()) or not _alive(front):
 		return
 	if has_element("fire") and front.has_method("apply_burn"):
 		var fire: Dictionary = SkillData.RAS_ELEMENTS.fire

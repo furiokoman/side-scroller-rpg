@@ -24,7 +24,7 @@ func _tick_ultimate(delta: float, can_act: bool) -> void:
 	if player.inp.is_action_just_pressed("ultimate"):
 		_u_open = true
 		_u_held = 0.0
-		if mode == "" and not "super_saiyan" in SkillData.evo_parts(GameState.evolution):
+		if mode == "" and not "super_saiyan" in SkillData.evo_parts(player.my_evolution()):
 			# Other evolutions: transform right away.
 			_u_open = false
 			if can_act:
@@ -63,7 +63,7 @@ func _ssj_max() -> int:
 
 
 func _can_transform(quiet: bool) -> bool:
-	if GameState.evolution == "":
+	if player.my_evolution() == "":
 		if not quiet:
 			GameFeel.text_popup(player.global_position + Vector2(0, -110), "Noch keine Evolution", Color(1.0, 0.8, 0.4))
 			Sfx.play("no", 1.0)
@@ -167,7 +167,7 @@ func mode_name() -> String:
 func _try_ultimate(ssj := 1) -> void:
 	if mode != "" or not _can_transform(false):
 		return
-	modes = SkillData.evo_parts(GameState.evolution)
+	modes = SkillData.evo_parts(player.my_evolution())
 	if player.is_clone:
 		modes.erase("super_saiyan")   # Marcel: Sonnenform doesn't power up clones
 		modes.erase("dusk")

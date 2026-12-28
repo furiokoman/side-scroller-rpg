@@ -68,6 +68,14 @@ var overdrive := 0.0
 var shield := 0.0             # absorbs damage first (Flutform mode)
 var skills: Node              # SkillRunner
 
+# --- versus mode (scripts/versus) ---
+## Number of this fighter in the match, 0 = story.
+var fighter := 0
+## Defence of a fighter (scripts/versus/guard.gd), null in the story.
+var guard: Node2D
+## What this fighter chose; empty = whatever GameState says (bots differ).
+var setup: Dictionary = {}
+
 ## Practice fights of the prologue: hits hurt, but nobody falls.
 var undying := false
 
@@ -107,6 +115,8 @@ var _hitbox_shape := RectangleShape2D.new()
 func _ready() -> void:
 	if is_clone:
 		add_to_group("clone_puppets" if puppet else "clones")
+	elif not setup.is_empty() and not puppet:
+		add_to_group("bots")
 	else:
 		add_to_group("remote_player" if puppet else "player")
 	add_to_group("targets")   # what enemies attack (players, partners, clones)
@@ -136,7 +146,9 @@ func train(id: String, amount: int) -> void:
 func refresh_stats() -> void:
 	var old_max: float = stats.get("max_hp", 0.0)
 	stats = GameState.compute_stats()
-	if is_clone:
+	if is_clone and VersusData.on():
+		stats.max_hp = VersusData.LIFE * VersusData.CLONE_LIFE
+	elif is_clone:
 		stats.max_hp *= clone_power
 		stats.damage_mult *= clone_power
 	if old_max > 0.0 and stats.max_hp > old_max:
@@ -174,12 +186,38 @@ func fist_reach() -> float:
 	return MasteryData.fist_reach(GameState.prof_level("fist"))
 
 
+# What this fighter plays with (all bots of a match share one GameState).
+func my_style() -> String:
+	return setup.get("style", GameState.style)
+
+
+func my_evolution() -> String:
+	return setup.get("evo", GameState.evolution)
+
+
+func my_fusion(slot: int) -> Array:
+	if setup.is_empty():
+		return GameState.skill_fusion(slot)
+	return setup.get("fusion", []) if slot == 0 else []
+
+
+## Everyone this player can hit: the enemies, in a match the opponents.
+func foes() -> Array:
+	if VersusData.on() and is_instance_valid(Versus.match_node):
+		return Versus.match_node.foes_of(self)
+	return get_tree().get_nodes_in_group("enemies")
+
+
 ## Swing speed: build and mode, plus Schwertkampf mastery for the sword.
 func attack_speed() -> float:
 	if puppet:
 		return puppet_attack_speed
-	var bonus := 0.0 if is_fist() else MasteryData.sword_speed_bonus(GameState.prof_level("sword"))
-	if is_fist() and GameState.has_perk("fist", "gatling"):
+	return attack_speed_of(is_fist())
+
+
+func attack_speed_of(fist: bool) -> float:
+	var bonus := 0.0 if fist else MasteryData.sword_speed_bonus(GameState.prof_level("sword"))
+	if fist and GameState.has_perk("fist", "gatling"):
 		bonus += 0.3
 	return stat("attack_speed") + bonus
 
@@ -193,7 +231,7 @@ var puppet_shadows := 1
 
 
 func is_fist() -> bool:
-	return (puppet_style if puppet else GameState.style) == "fist"
+	return (puppet_style if puppet else my_style()) == "fist"
 
 
 func _floor() -> bool:
@@ -202,12 +240,15 @@ func _floor() -> bool:
 
 ## Sword <-> fist (Q / touch "STIL").
 func switch_style() -> void:
-	GameState.set_style("sword" if is_fist() else "fist")
+	if setup.is_empty():
+		GameState.set_style("sword" if is_fist() else "fist")
+	else:
+		setup.style = "sword" if is_fist() else "fist"
 	skills.on_style_switch()
 	_combo_index = 0
 	_since_attack = 99.0
 	Sfx.play("pick", 1.4 if is_fist() else 0.9)
-	GameFeel.text_popup(global_position + Vector2(0, -115), SkillData.STYLES[GameState.style].name, SkillData.STYLES[GameState.style].color)
+	GameFeel.text_popup(global_position + Vector2(0, -115), SkillData.STYLES[my_style()].name, SkillData.STYLES[my_style()].color)
 
 
 ## Hurtbox used by enemies and projectiles (feet at the origin).
@@ -221,8 +262,8 @@ func is_alive() -> bool:
 
 ## Called by enemies / projectiles. Returns true if the hit connected.
 func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
-	if state == State.DEAD or invulnerable or _iframes > 0.0:
-		return false
+	if state == State.DEAD or invulnerable or _iframes > 0.0 or VersusData.on():
+		return false   # (in a match hits go through guard.gd)
 	if puppet:
 		# Host side: an enemy hit the partner. They apply it on their side
 		# (with their own dodge / armor / shield).
@@ -326,7 +367,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if delta <= 0.0:
 		return  # hitstop
-	if is_clone:
+	if is_clone or not setup.is_empty():
 		GameFeel.quiet += 1
 		_tick_self(delta)
 		GameFeel.quiet -= 1
@@ -339,6 +380,8 @@ func _tick_self(delta: float) -> void:
 		_lifesteal_pool = minf(_lifesteal_pool + stats.max_hp * LIFESTEAL_PER_SEC * delta, stats.max_hp * LIFESTEAL_PER_SEC)
 
 	_tick_timers(delta)
+	if guard:
+		guard.tick(delta)
 	if not MapGen.trial.is_empty():
 		# Trial of calm: how long one has stood still.
 		set_meta("still", float(get_meta("still", 0.0)) + delta if absf(velocity.x) < 20.0 and is_on_floor() and state != State.ATTACK else maxf(0.0, float(get_meta("still", 0.0)) - delta * 2.0))
@@ -358,6 +401,8 @@ func _tick_self(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0.0, M.ground_friction * delta)
 			_apply_gravity(delta, 1.0)
 
+	if guard:
+		guard.shape_velocity()
 	move_and_slide()
 	_after_move()
 	queue_redraw()
@@ -373,16 +418,23 @@ func _state_normal(delta: float) -> void:
 	var dir: float = inp.get_axis("move_left", "move_right")
 	if dir != 0.0:
 		facing = signf(dir)   # also while charging: turn to aim
-	if charging:
+	if charging or (guard and guard.helpless()):
 		dir = 0.0
 
 	_apply_horizontal(dir, delta)
 	_apply_gravity(delta, 0.3 if charging else 1.0)
 	_handle_drop(delta)
+	if guard and guard.helpless():
+		return
 	if not charging:
 		_handle_jump()
 		_handle_flight(delta)
 
+	if guard and guard.active:
+		# Behind the block: no swings, but a dash gets one out of it.
+		if inp.is_action_just_pressed("dash"):
+			_try_dash(inp.get_axis("move_left", "move_right"))
+		return
 	if inp.is_action_just_pressed("switch_style") and not charging:
 		switch_style()
 	if inp.is_action_just_pressed("dash") and not skills.powering_up():
@@ -482,12 +534,14 @@ func _spawn_afterimage() -> void:
 ## Rissschritt: the dash cuts every enemy it passes through.
 func _dash_cut() -> void:
 	var r := Rect2(global_position + Vector2(-30, -84), Vector2(60, 84))
-	for e in get_tree().get_nodes_in_group("enemies"):
+	skills.hit_tag = "dash"
+	for e in foes():
 		if e in _dash_hit or not e.has_method("hurtbox_rect") or e.ai == e.AI.DEAD:
 			continue
 		if r.intersects(e.hurtbox_rect()):
 			_dash_hit.append(e)
 			deal_damage(e, 14.0, Vector2(_dash_dir * 120.0, -80.0), "skill")
+	skills.hit_tag = ""
 
 
 func _state_attack(delta: float) -> void:
@@ -575,6 +629,8 @@ func _apply_horizontal(dir: float, delta: float) -> void:
 	var target: float = dir * M.run_speed * stat("move_speed_mult")
 	if env_slow_t > 0.0 and is_on_floor():
 		target *= ENV_SLOW
+	if guard:
+		target *= guard.speed_mult()
 	if env_push_t > 0.0:
 		target += env_push
 	var rate: float
@@ -699,7 +755,7 @@ const FLIGHT_CEILING := -1150.0
 
 ## Counted from the floor below, maps have several.
 func _ceiling() -> float:
-	return FLIGHT_CEILING + (MapGen.floor_at(global_position.x, global_position.y - 40.0) if MapGen.current.has("layered") else 0.0)
+	return float(MapGen.current.get("ceiling", FLIGHT_CEILING)) + (MapGen.floor_at(global_position.x, global_position.y - 40.0) if MapGen.current.has("layered") else 0.0)
 
 
 var flying := false
@@ -809,6 +865,8 @@ func _check_fall() -> void:
 	var back := _safe_pos if _has_safe else Vector2(global_position.x, MapGen.floor_at(global_position.x))
 	if MapGen.current.has("layered") and (not _has_safe or absf(MapGen.ground_at(back.x, back.y - 40.0) - back.y) > 6.0):
 		back = MapGen.rescue(back)   # the ground one stood on is gone
+	if guard:
+		back = Versus.match_node.after_fall(back)
 	global_position = back + Vector2(0, -4)
 	velocity = Vector2.ZERO
 	if state != State.DEAD:
@@ -888,8 +946,13 @@ func _check_hits(move: Dictionary) -> void:
 		_scenery_hit = true
 		var push: float = facing if center.x != 0.0 else inp.get_axis("move_left", "move_right")
 		MapObject.strike_rect(self, Rect2(global_position + center - size * 0.5, size), push if push != 0.0 else facing, finisher)
-	for result in get_world_2d().direct_space_state.intersect_shape(query, 16):
-		var target: Node = result.collider
+	var touched: Array = []
+	if VersusData.on():
+		var box := Rect2(global_position + center - size * 0.5, size)
+		touched = foes().filter(func(e: Node) -> bool: return box.intersects(e.hurtbox_rect()))
+	else:
+		touched = get_world_2d().direct_space_state.intersect_shape(query, 16).map(func(r: Dictionary) -> Node: return r.collider)
+	for target: Node in touched:
 		if target in _hit_this_swing or not target.has_method("take_hit"):
 			continue
 		_hit_this_swing.append(target)
@@ -897,7 +960,7 @@ func _check_hits(move: Dictionary) -> void:
 		var push_dir := facing
 		if center.x == 0.0:
 			push_dir = signf(target.global_position.x - global_position.x)
-		var base_dmg: float = float(move.damage) * GameState.prof_mult(GameState.style)
+		var base_dmg: float = float(move.damage) * GameState.prof_mult(my_style())
 		if not is_fist() and GameState.has_perk("sword", "master"):
 			base_dmg *= 1.5
 		if is_fist() and "guard_broken" in target and GameState.has_perk("fist", "breaker"):
@@ -907,7 +970,7 @@ func _check_hits(move: Dictionary) -> void:
 		var dmg: int = deal_damage(target, base_dmg, Vector2(kb.x * push_dir, kb.y), "melee", finisher, "blunt" if is_fist() else "cut")
 		if dmg <= 0:
 			continue
-		train(GameState.style, MasteryData.PROF_XP_HIT)
+		train(my_style(), MasteryData.PROF_XP_HIT)
 		skills.on_melee_hit(target, finisher, dmg, _hit_this_swing.size() == 1)
 		# Game feel: freeze, shake, spark.
 		GameFeel.hitstop(float(move.hitstop))
@@ -943,6 +1006,8 @@ func _deal_damage(target: Node, base: float, knockback: Vector2, source := "mele
 		return 0
 	if "ai" in target and target.ai == target.AI.DEAD:
 		return 0
+	if VersusData.on():
+		return Versus.match_node.strike(self, target, base, knockback, source, finisher)
 	var can_ward := target.has_method("wards_off")
 	if can_ward and target.wards_off(used, is_clone):
 		target.ward_hit(used, is_clone)
@@ -1051,7 +1116,7 @@ func _net_state() -> Dictionary:
 	return {
 		"t": "p", "x": roundf(global_position.x), "y": roundf(global_position.y),
 		"vx": roundf(velocity.x), "vy": roundf(velocity.y), "f": facing, "s": int(state),
-		"ci": _combo_index, "at": snappedf(_attack_time, 0.01), "st": GameState.style,
+		"ci": _combo_index, "at": snappedf(_attack_time, 0.01), "st": my_style(),
 		"pa": GameState.dominant_path(), "pl": GameState.path_level(GameState.dominant_path()),
 		"m": skills.modes, "ct": snappedf(skills.charge_t, 0.01), "ca": snappedf(skills.charge_amount, 0.01), "cs": skills.charge_skill,
 		"fl": flying, "og": is_on_floor(), "hp": roundf(hp), "mhp": roundf(stats.max_hp),
@@ -1145,7 +1210,7 @@ func vanish() -> void:
 	if not puppet:
 		Sfx.play("dash", 1.6)
 		if Net.is_coop():
-			Net.send({"t": "pcx", "cl": clone_id})
+			Net.send({"t": "pcx", "cl": clone_id, "fi": fighter})
 		if is_instance_valid(clone_owner):
 			clone_owner.clones.erase(self)
 	_remove_shots()

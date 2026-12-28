@@ -191,6 +191,8 @@ func _bar(rect: Rect2, ratio: float, color: Color, trail := -1.0, glow := false,
 
 
 func _stage_label() -> String:
+	if VersusData.on():
+		return ""   # versus_hud.gd has the clock there
 	if StageData.prologue:
 		return Lang.t("PROLOG  ·  %s") % Lang.t(StageData.theme(GameState.stage).name)
 	if Challenges.daily_running():
@@ -254,8 +256,9 @@ func _on_draw() -> void:
 	# --- Level / XP + skill slots ---
 	if is_instance_valid(player):
 		var y2 := 92.0
-		_text(Vector2(20, y2), Lang.t("LV %d") % GameState.level, 16, Color(0.6, 1.0, 0.75), false, 4)
-		_bar(Rect2(64, y2 - 10, 176, 8), 1.0 if GameState.level_capped() else float(GameState.xp) / float(GameState.xp_needed()), Color(0.4, 1.0, 0.65))
+		if not VersusData.on():
+			_text(Vector2(20, y2), Lang.t("LV %d") % GameState.level, 16, Color(0.6, 1.0, 0.75), false, 4)
+			_bar(Rect2(64, y2 - 10, 176, 8), 1.0 if GameState.level_capped() else float(GameState.xp) / float(GameState.xp_needed()), Color(0.4, 1.0, 0.65))
 		var sk = player.skills
 		var slots := []
 		# On touch every skill has its own button with name + cooldown, so
@@ -309,7 +312,7 @@ func _on_draw() -> void:
 	var stage_w := ThemeDB.fallback_font.get_string_size(stage_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 	# Big texts (Settings.ui_scale): keep right of the HP bar.
 	_text(Vector2(maxf(vp.x * 0.5, 334.0 + stage_w * 0.5), 28), stage_text, 18, Color(1, 1, 1, 0.7), true, 4)
-	if Net.in_room():
+	if Net.in_room() and not VersusData.on():
 		var col := Color(0.5, 1.0, 0.6, 0.8) if Net.is_coop() else Color(1.0, 0.85, 0.4, 0.8)
 		_text(Vector2(vp.x * 0.5, 92 if is_instance_valid(boss) else 50), Net.status_text(), 14, col, true, 3)
 
@@ -422,7 +425,7 @@ func _on_draw() -> void:
 			_draw_overlay_rows(vp.x * 0.5, by + 78.0)
 
 	# --- Controls help (keyboard / controller, first seconds) ---
-	if not GameInput.touch_ui() and _time < 12.0 and not GameState.tutorial_running() and not StageData.prologue:
+	if not GameInput.touch_ui() and _time < 12.0 and not VersusData.on() and not GameState.tutorial_running() and not StageData.prologue:
 		var a := clampf(12.0 - _time, 0.0, 1.0) * 0.75
 		var help := ""
 		if Gamepad.active:

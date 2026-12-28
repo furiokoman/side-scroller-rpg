@@ -51,6 +51,8 @@ func _process(delta: float) -> void:
 	if _dirty and _wait <= 0.0:
 		_dirty = false
 		_wait = CHECK_EVERY
+		if VersusData.on():
+			return   # GameState is borrowed
 		_check(false)
 
 
@@ -60,12 +62,14 @@ func touch() -> void:
 
 
 func add(stat: String, amount := 1) -> void:
+	if VersusData.on():
+		return
 	stats[stat] = int(stats.get(stat, 0)) + amount
 	touch()
 
 
 func best(stat: String, value: int) -> void:
-	if value > int(stats.get(stat, 0)):
+	if not VersusData.on() and value > int(stats.get(stat, 0)):
 		stats[stat] = value
 		touch()
 

@@ -2,6 +2,10 @@ extends "res://scripts/player/skills_evolution.gd"
 ## Sonnenlanze: charging without a time limit, the light bolt on a tap, and
 ## the sustained beam with its mastery forms.
 
+## How long the last lance was charged (real seconds).
+var lance_seconds := 0.0
+
+
 ## Strength of the current charge: 0.35 at the start, 1.0 after one
 ## second, then keeps growing (+0.65 per second, no limit). Mastery makes
 ## the seconds count faster (MasteryData.kame_charge_rate).
@@ -43,6 +47,7 @@ func _cancel_charge() -> void:
 func _release_charge() -> void:
 	var t := charge_t
 	var power := charge_power()
+	lance_seconds = t
 	charge_t = -1.0
 	player.charging = false
 	if t < 0.25 or not _can_afford_beam():
@@ -80,6 +85,7 @@ func _start_beam(power: float) -> void:
 	player.train("kamehameha", MasteryData.PROF_XP_SKILL + int(power))
 	# Ignition: one heavy hit, then damage over time while it lasts.
 	var burst := float(s.beam_burst) * power * _beam_mult
+	hit_tag = "lance"
 	_beam_hits(origin, f, aim, length, height, burst, 400.0)
 	_beam_fx = _new_beam_fx()
 	_update_beam_fx(_beam_fx, origin, f, aim, length, height)
@@ -87,10 +93,12 @@ func _start_beam(power: float) -> void:
 	if GameState.has_perk("kamehameha", "twin"):
 		# Opposite direction = other facing, mirrored elevation.
 		var back := _beam_origin(-f, -aim)
+		hit_tag = "lance_tick"
 		_beam_hits(back, -f, -aim, length, height, burst * 0.5, 400.0)
 		_beam_fx_back = _new_beam_fx()
 		_update_beam_fx(_beam_fx_back, back, -f, -aim, length, height)
 		_send_beam(back, -f, -aim, length, height, true)
+	hit_tag = ""
 	if GameState.has_perk("kamehameha", "blast"):
 		explode(player.global_position + Vector2(0, -44), 170.0, 15.0 * GameState.prof_mult("kamehameha"), MasteryData.kame_colors(_beam_tier)[0], 800.0, true, ["kamehameha"])
 	# Bigger charge = deeper, heavier sound and more shake.
@@ -154,9 +162,11 @@ func _tick_beam(delta: float, can_act: bool) -> void:
 		var dps := float(s.beam_dps) * _beam_power * _beam_mult
 		# Nachglühen (mastery): enemies keep burning after the beam.
 		var burn: float = dps * 0.2 * player.stat("damage_mult") if GameState.has_perk("kamehameha", "burn") else 0.0
+		hit_tag = "lance_tick"
 		_beam_hits(origin, f, aim, length, height, dps * BEAM_TICK, 120.0, burn)
 		if twin:
 			_beam_hits(back, -f, -aim, length, height, dps * BEAM_TICK * 0.5, 120.0, burn * 0.5)
+		hit_tag = ""
 	_beam_net -= delta
 	if _beam_net <= 0.0:
 		_beam_net = 0.12

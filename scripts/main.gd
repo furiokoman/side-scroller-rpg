@@ -15,6 +15,7 @@ enum GameMode { MENU, PLAYING, SKILL_TREE, BOSS_WARNING, GAME_OVER, VICTORY }
 
 const XpOrb := preload("res://scripts/fx/xp_orb.gd")
 const Coop := preload("res://scripts/net/coop.gd")
+const VersusMatch := preload("res://scripts/versus/match.gd")
 const Ending := preload("res://scripts/ui/ending.gd")
 const Tutorial := preload("res://scripts/ui/tutorial.gd")
 const Prologue := preload("res://scripts/world/prologue.gd")
@@ -55,9 +56,10 @@ func _ready() -> void:
 	player.global_position = Vector2(lay.start)
 	camera.global_position = player.global_position
 
-	Challenges.begin_stage(player, director)
+	if not VersusData.on():
+		Challenges.begin_stage(player, director)
+		player.died.connect(_on_player_died)
 	player.hit_landed.connect(_on_hit_landed)
-	player.died.connect(_on_player_died)
 	director.wave_started.connect(_on_wave_started)
 	director.wave_cleared.connect(_on_wave_cleared)
 	director.boss_warning.connect(_on_boss_warning)
@@ -67,7 +69,7 @@ func _ready() -> void:
 	GameState.build_changed.connect(func() -> void: player.refresh_stats())
 	GameState.prof_up.connect(_on_prof_up)
 	GameState.skill_learned.connect(_on_skill_learned)
-	coop = Coop.new()
+	coop = VersusMatch.new() if VersusData.on() else Coop.new()
 	coop.name = "Coop"
 	coop.main = self
 	add_child(coop)
@@ -89,6 +91,10 @@ func _ready() -> void:
 	menu.coop_leave_pressed.connect(func() -> void:
 		Net.leave()
 		restart_stage_solo())
+	menu.versus_leave_pressed.connect(func() -> void:
+		Versus.leave()
+		Versus.end())
+	menu.versus_end_pressed.connect(func() -> void: coop.stop())
 	Net.partner_changed.connect(_on_partner_for_menu)
 	menu.tree_requested.connect(func() -> void:
 		_set_paused(false)
@@ -147,9 +153,13 @@ func _ready() -> void:
 		_set_mode(GameMode.MENU)
 		get_tree().paused = true
 		Music.play("title")
-		if Net.url_room != "" and not Net.in_room() and not Demo.on():
+		if Versus.open:
+			menu.open("versus")
+		elif Net.url_room != "" and not Net.in_room() and not Demo.on():
 			# Opened through a friend's invite link: join their room.
-			menu.open("coop")
+			if Net.url_versus:
+				Versus.enter()
+			menu.open("versus" if Net.url_versus else "coop")
 			Net.join(Net.url_room)
 		else:
 			menu.open("title")
@@ -161,6 +171,8 @@ func _ready() -> void:
 		GameState.learn_all()
 	Music.play_stage(GameState.stage)
 	player.skills.mode_started.connect(func(n: String) -> void: hud.banner(n, "Evolution aktiviert!"))
+	if VersusData.on():
+		return   # match.gd takes it from here
 	if StageData.prologue:
 		prologue = Prologue.new()
 		prologue.main = self
@@ -176,7 +188,7 @@ func _process(delta: float) -> void:
 		GameState.stats.time += delta
 	# Polled (not an event) so the touch "BAUM" button works too. Short guard
 	# so the key that closed the tree doesn't reopen it in the same frame.
-	if Input.is_action_just_pressed("skill_tree") and Time.get_ticks_msec() - _tree_closed_at > 300:
+	if not VersusData.on() and Input.is_action_just_pressed("skill_tree") and Time.get_ticks_msec() - _tree_closed_at > 300:
 		_open_tree()
 	hud.tree_news = tree.news != ""
 	touch.tree_news = hud.tree_news
@@ -277,14 +289,14 @@ func _set_paused(on: bool) -> void:
 		menu.open("pause")
 		Sfx.play("pick", 1.0)
 	else:
-		if menu.screen not in ["pause", "controls", "achievements", "coop", "challenges", "chronicle", "save", "confirm_run", "options", "slots"]:
+		if menu.screen not in ["pause", "controls", "achievements", "coop", "challenges", "chronicle", "save", "confirm_run", "options", "slots", "versus"]:
 			return
 		menu.close()
 		_freeze_world(false)
 
 
 func _release_actions() -> void:
-	for a in ["move_left", "move_right", "attack", "jump", "dash", "ultimate", "switch_style", "skill_6", "skill_7"] + _skill_actions():
+	for a in ["move_left", "move_right", "attack", "jump", "dash", "guard", "ultimate", "switch_style", "skill_6", "skill_7"] + _skill_actions():
 		Input.action_release(a)
 	Gamepad.release_all()
 
@@ -344,7 +356,7 @@ func _on_skill_learned(id: String) -> void:
 
 func _on_hit_landed(_target: Node, damage: int, crit: bool) -> void:
 	hud.register_hit(damage, crit)
-	if StageData.prologue:
+	if StageData.prologue or VersusData.on():
 		return   # straw puppets make no records
 	GameState.stats.combo = maxi(GameState.stats.combo, hud.hits())
 	Achievements.best("combo", hud.hits())
@@ -592,6 +604,8 @@ func _show_game_over() -> void:
 ## The world keeps running in co-op (the partner is still playing): menus
 ## only freeze and protect your own character.
 func _freeze_world(on: bool) -> void:
+	if VersusData.on() and Net.is_coop():
+		return   # match.gd holds the own figure still, and it can be hit
 	if Net.is_coop():
 		get_tree().paused = false
 		player.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
@@ -704,7 +718,7 @@ func on_wave_cleared_remote() -> void:
 
 ## Guest via invite link: start playing as soon as the room is joined.
 func _on_partner_for_menu(present: bool) -> void:
-	if present and mode == GameMode.MENU and menu.screen == "coop":
+	if present and mode == GameMode.MENU and menu.screen == "coop" and not Versus.open:
 		_on_start_pressed()
 
 
@@ -752,7 +766,7 @@ func _skill_actions() -> Array:
 
 ## Skilltree overlay (pauses the game). Allowed any time while playing.
 func _open_tree() -> void:
-	if mode not in [GameMode.PLAYING, GameMode.BOSS_WARNING] or get_tree().paused or menu.screen != "" or menu.overlay_open:
+	if VersusData.on() or mode not in [GameMode.PLAYING, GameMode.BOSS_WARNING] or get_tree().paused or menu.screen != "" or menu.overlay_open:
 		return
 	_mode_before_tree = mode
 	_set_mode(GameMode.SKILL_TREE)
@@ -798,7 +812,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Restart key: asks first, a slip of the finger must not end the run.
 ## (Not in co-op: the host's stage is everyone's stage.)
 func _ask_new_run() -> void:
-	if Net.is_coop():
+	if Net.is_coop() or VersusData.on():
 		return
 	_set_paused(true)
 	if StageData.prologue:
@@ -834,6 +848,8 @@ func pad_command(cmd: String) -> bool:
 		_end_choice("next")
 	elif mode == GameMode.VICTORY and cmd == "alt" and hud.has_button("store"):
 		_end_choice("store")
+	elif VersusData.on() and coop.hud.pad_command(cmd):
+		pass
 	elif cmd == "start":
 		_set_paused(true)
 	elif cmd == "tree":

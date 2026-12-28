@@ -22,6 +22,8 @@ const RIGHT_BUTTONS := [
 	# Fusion slots 6 / 7 (only shown when a fusion sits there).
 	["skill_6", "6", 30.0, Color(0.8, 0.9, 1.0), Vector2(-440, -126)],
 	["skill_7", "7", 30.0, Color(0.8, 0.9, 1.0), Vector2(-502, -50)],
+	# Versus only: block and parry.
+	["guard", "BLOCK", 32.0, Color(0.75, 0.88, 1.0), Vector2(-152, -216)],
 	# Top right, next to the pause button (positive y = from the top).
 	["skill_tree", "BAUM", 26.0, Color(1.0, 0.85, 0.35), Vector2(-104, 36)],
 	["switch_style", "STIL", 26.0, Color(1.0, 0.6, 0.35), Vector2(-166, 36)],
@@ -139,7 +141,11 @@ func _process(_delta: float) -> void:
 			b.visible = can_fly or can_aim or player.can_drop()
 	for b in _right:
 		var a: String = b.action
-		if a == "ultimate":
+		if a == "guard":
+			b.visible = VersusData.on()
+			if b.visible and player.guard:
+				b.set_state("", player.guard.posture / VersusData.POSTURE, false)
+		elif a == "ultimate":
 			b.visible = GameState.evolution != ""
 			var label := SkillData.evo_name(GameState.evolution)
 			if sk.ssj_stage > 0:
@@ -158,6 +164,7 @@ func _process(_delta: float) -> void:
 			if b.visible:
 				b.set_state(SkillData.FUSION_SHORT.get(f.size(), "Kern"), sk.ready_ratio("fusion_%d" % i), false)
 		elif a == "skill_tree":
+			b.visible = not VersusData.on()
 			b.set_state("NEU" if tree_news else "", 1.0, tree_news)
 		elif a.begins_with("skill_"):
 			var skill := _skill_for(a)

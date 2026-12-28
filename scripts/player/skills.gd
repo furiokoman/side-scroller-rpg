@@ -36,7 +36,7 @@ func _tick(delta: float) -> void:
 	_tick_passives(delta)
 
 	var can_act: bool = (player.state == player.State.NORMAL or player.state == player.State.ATTACK) \
-		and not powering_up()
+		and not powering_up() and not (player.guard and (player.guard.active or player.guard.helpless()))
 	# Beam charging (Sonnenlanze): no time limit,
 	# release the button to fire. Getting hit (player.charging cleared,
 	# HURT state) breaks the charge without firing.
@@ -76,7 +76,7 @@ func _tick(delta: float) -> void:
 					GameFeel.text_popup(player.global_position + Vector2(0, -110), "Die Klone sind schon in dir", Color(0.75, 0.73, 1.0))
 					Sfx.play("no", 1.0)
 					break
-				if _live_clones() >= MasteryData.clone_count(GameState.prof_level("clones")):
+				if _live_clones() >= clone_limit():
 					GameFeel.text_popup(player.global_position + Vector2(0, -110), "Alle Klone sind da", Color(0.9, 0.9, 1.0))
 					Sfx.play("no", 1.0)
 					break
@@ -115,7 +115,7 @@ func _use(id: String, button_skill: String) -> void:
 
 ## Fusion slot i (keys 7 / 8): launches the fusion core (fusion_orb.gd).
 func _use_fusion(i: int) -> void:
-	var parts := GameState.skill_fusion(i)
+	var parts: Array = player.my_fusion(i)
 	if parts.is_empty():
 		GameFeel.text_popup(player.global_position + Vector2(0, -110), Lang.t("Keine Fusion auf %s") % SkillData.key_label(SkillData.FUSION_BUTTONS[i]), Color(0.8, 0.8, 0.9))
 		Sfx.play("no", 1.0)
@@ -210,6 +210,8 @@ func _fire_getsuga(s: Dictionary, mult: float) -> void:
 		size *= float(MasteryData.GETSUGA_BANKAI.size)
 		reach *= float(MasteryData.GETSUGA_BANKAI.range)
 		dmg *= float(MasteryData.GETSUGA_BANKAI.damage)
+	if player.guard:
+		size *= VersusData.SLASH_SIZE
 	var origin: Vector2 = player.global_position + Vector2(0, -48.0) + dir * 30.0
 	_getsuga_wave(origin, dir, dmg, reach, size, tier, bankai)
 	if GameState.has_perk("getsuga", "twin"):
@@ -319,6 +321,7 @@ func _haoshoku(echo := false) -> void:
 	var hits := 0       # enemies in range
 	var gripped := 0    # enemies that felt it
 	var knocked := 0
+	hit_tag = "haoshoku"
 	for e in alive_enemies():
 		var c: Vector2 = e.hurtbox_rect().get_center()
 		if c.distance_to(center) > radius:
@@ -355,6 +358,7 @@ func _haoshoku(echo := false) -> void:
 		e.shove(kb * grip)
 		if hits <= 4:
 			GameFeel.text_popup(popup_at, "BETÄUBT", Color(0.6, 0.92, 1.0))
+	hit_tag = ""
 	# Aura part: reflect enemy projectiles, short invulnerability.
 	for p in get_tree().get_nodes_in_group("enemy_projectiles"):
 		if p.global_position.distance_to(center) < radius + 40.0:
@@ -400,6 +404,11 @@ func _haki_echo() -> void:
 # clone mastery (SkillData.clone_*).
 # ---------------------------------------------------------------------------
 
+func clone_limit() -> int:
+	var n := MasteryData.clone_count(GameState.prof_level("clones"))
+	return mini(n, VersusData.MAX_CLONES) if VersusData.on() else n
+
+
 func _live_clones() -> int:
 	var live := []
 	for c in player.clones:
@@ -412,7 +421,7 @@ func _live_clones() -> int:
 ## Tops the squad up to the mastery's clone count.
 func _summon_clones() -> void:
 	var lvl := GameState.prof_level("clones")
-	var n := MasteryData.clone_count(lvl) - _live_clones()
+	var n := clone_limit() - _live_clones()
 	if n <= 0:
 		return
 	Sfx.play("dash", 1.4)
@@ -424,6 +433,8 @@ func _spawn_clone() -> void:
 	var c: Node = load(PLAYER_SCENE).instantiate()
 	c.is_clone = true
 	c.clone_owner = player
+	c.fighter = player.fighter
+	c.setup = player.setup
 	c.clone_power = MasteryData.clone_power(GameState.prof_level("clones"))
 	_next_clone_id += 1
 	c.clone_id = _next_clone_id
@@ -437,6 +448,8 @@ func _spawn_clone() -> void:
 	c.position = player.global_position + Vector2(side * player.facing * (45.0 + 25.0 * (k / 2)), -2.0)
 	player.get_parent().add_child(c)
 	player.clones.append(c)
+	if VersusData.on():
+		Versus.match_node.add_guard(c)
 	GameFeel.hit_spark(c.global_position + Vector2(0, -44), 0.0, Color(1, 1, 1, 0.85), 1.8)
 
 

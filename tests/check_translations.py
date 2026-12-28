@@ -34,6 +34,8 @@ x-box 360 pad
 SAVE1.
 LB
 RB
+LS
+VERSUS
 LT
 RT
 RS
