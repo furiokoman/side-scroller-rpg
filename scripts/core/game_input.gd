@@ -18,6 +18,7 @@ const BINDINGS := {
 	"fly_down":   [KEY_S, KEY_DOWN],   # on a platform: drop through it
 	"dash":       [KEY_SHIFT],
 	"attack":     [KEY_J],
+	"guard":      [KEY_E],         # versus mode: block and parry
 	# One key per skill (shown via SkillData.key_label)
 	"skill_1":    [KEY_K],
 	"skill_2":    [KEY_L],
@@ -52,7 +53,7 @@ const KEY_NAMES := {
 
 
 ## What the touch buttons are called where it isn't the end of the action name.
-const TOUCH_NAMES := {"ultimate": "U", "skill_tree": "BAUM"}
+const TOUCH_NAMES := {"ultimate": "U", "skill_tree": "BAUM", "guard": "BLOCK"}
 
 
 ## Is the player using the touch buttons right now? (A phone or Steam Deck

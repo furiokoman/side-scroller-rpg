@@ -55,6 +55,8 @@ func _physics_process(delta: float) -> void:
 		return
 	_update_camera_clamp()
 	MapGen.eye_y = (_arena_y if _in_arena else player.global_position.y) - 40.0
+	if VersusData.on():
+		return
 	_guide(delta)
 	_fetch_player(delta)
 	if Net.is_guest() or StageData.prologue:

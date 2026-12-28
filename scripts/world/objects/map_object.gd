@@ -116,13 +116,15 @@ func struck(dir: float, heavy: bool) -> void:
 
 ## Everyone who can be hit, with the center of their body.
 func foes() -> Array:
+	if VersusData.on():   # every device looks after its own fighters
+		return Versus.match_node.own_figures() if is_instance_valid(Versus.match_node) else []
 	return get_tree().get_nodes_in_group("enemies").filter(func(e: Node) -> bool:
 		return e.has_method("hurtbox_rect") and e.has_method("shove") and e.ai != e.AI.DEAD)
 
 
 ## Do we own the enemies? The guests of a co-op game only watch.
 static func rules() -> bool:
-	return not Net.is_guest()
+	return VersusData.on() or not Net.is_guest()
 
 
 static func is_boss(e: Node) -> bool:

@@ -76,7 +76,7 @@ func _physics_process(delta: float) -> void:
 func _steer(delta: float) -> void:
 	var best := Vector2.ZERO
 	var best_d := 700.0 if seeks_all_around else 420.0
-	for e in get_tree().get_nodes_in_group("enemies"):
+	for e in player.foes():
 		if not e.has_method("hurtbox_rect") or e.ai == e.AI.DEAD:
 			continue
 		var to: Vector2 = e.hurtbox_rect().get_center() - global_position
@@ -113,7 +113,7 @@ func _check_hits() -> void:
 		MapObject.strike(player, _getsuga_touches, velocity.x, true, Rect2(global_position - Vector2(h, h), Vector2(h, h) * 2.0))
 	else:
 		MapObject.strike_rect(player, _rect(), velocity.x, style in ["tide_wave", "air_ball"])
-	for e in get_tree().get_nodes_in_group("enemies"):
+	for e in player.foes():
 		if e in _hit or not e.has_method("hurtbox_rect") or e.ai == e.AI.DEAD:
 			continue
 		var touches := _getsuga_touches(e.hurtbox_rect()) if style == "getsuga" else _rect().intersects(e.hurtbox_rect())
@@ -125,7 +125,9 @@ func _check_hits() -> void:
 				kb = velocity.normalized() * 300.0 * (1.0 + 0.25 * tier)
 			if breaks_guard and "guard_broken" in e:
 				e.guard_broken = maxf(e.guard_broken, 1.5)
+			player.skills.hit_tag = style
 			player.deal_damage(e, damage, kb, "skill", false, _damage_kind())
+			player.skills.hit_tag = ""
 			if style == "ki":
 				player.skills.on_lance_hit(2.0)
 			if splits:

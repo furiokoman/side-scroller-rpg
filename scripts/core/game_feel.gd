@@ -41,8 +41,8 @@ var _sparks: Array[Node] = []
 ## Freezes gameplay for `duration` seconds (real time). Overlapping calls
 ## extend the freeze instead of stacking it.
 func hitstop(duration: float) -> void:
-	if quiet > 0:
-		return
+	if quiet > 0 or VersusData.on():
+		return   # (a match goes on for everyone else)
 	var now := Time.get_ticks_msec()
 	if duration < HITSTOP_BIG and (now < _hitstop_until_ms or now - _hitstop_end_ms < HITSTOP_GAP_MS):
 		return

@@ -53,7 +53,7 @@ func _ready() -> void:
 	Net.partner_changed.connect(_on_partner_changed)
 	Net.peer_left.connect(_on_peer_left)
 	Net.host_changed.connect(_on_host_changed)
-	if Net.is_coop():
+	if Net.is_coop() and not Versus.open:
 		_hello()
 
 
@@ -86,6 +86,8 @@ func _hello() -> void:
 
 
 func _on_partner_changed(present: bool) -> void:
+	if Versus.open:
+		return
 	if present:
 		main.hud.banner("MITSPIELER DA", Lang.t("Koop läuft  ·  Raum %s") % Net.code)
 		Sfx.play("levelup", 1.2)
@@ -102,12 +104,14 @@ func _on_partner_changed(present: bool) -> void:
 ## The host left: the server named a new one. The old host ran the enemies,
 ## so everyone starts the stage over under the new host.
 func _on_host_changed(_id: int) -> void:
-	if Net.partner and main.mode != main.GameMode.MENU:
+	if Net.partner and not Versus.open and main.mode != main.GameMode.MENU:
 		main.hud.banner("NEUER GASTGEBER", "Die Stage startet neu")
 		main.restart_stage_solo()
 
 
 func _on_peer_left(id: int) -> void:
+	if Versus.open:
+		return
 	var r = remotes.get(id)
 	if is_instance_valid(r):
 		r.queue_free()
@@ -118,7 +122,7 @@ func _on_peer_left(id: int) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not Net.is_coop():
+	if not Net.is_coop() or Versus.open:
 		return
 	_was_guest = Net.is_guest()
 	_send_p -= delta
@@ -173,6 +177,8 @@ func on_enemy_killed(e: Enemy) -> void:
 # ---------------------------------------------------------------------------
 
 func _on_message(m: Dictionary) -> void:
+	if Versus.open and not VersusData.on():
+		return   # the room belongs to the versus mode (versus.gd)
 	match String(m.get("t", "")):
 		"p":
 			_on_partner_state(m)

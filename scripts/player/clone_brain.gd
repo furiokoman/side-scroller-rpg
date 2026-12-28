@@ -177,7 +177,7 @@ func _decide(owner_p) -> void:
 
 func _enemies() -> Array:
 	var out := []
-	for e in get_tree().get_nodes_in_group("enemies"):
+	for e in clone.foes():
 		if e.has_method("hurtbox_rect") and "ai" in e and e.ai != e.AI.DEAD and not e.is_queued_for_deletion():
 			out.append(e)
 	return out
@@ -379,12 +379,12 @@ func _use_skill(e: Node, dx: float, dy: float) -> bool:
 	# moment (in line, worth it).
 	var picky := smarts >= 0.4
 	# Evolution (U) once the bar is full.
-	if _can("evolution") and clone.overdrive >= 100.0 and sk.mode == "" and SkillData.evo_parts(GameState.evolution).any(func(m: String) -> bool: return not m in ["super_saiyan", "dusk"]) and adx < 320.0:
+	if _can("evolution") and clone.overdrive >= 100.0 and sk.mode == "" and SkillData.evo_parts(clone.my_evolution()).any(func(m: String) -> bool: return not m in ["super_saiyan", "dusk"]) and adx < 320.0:
 		_tap("ultimate")
 		return true
 	if _can("fusion"):
-		for i in GameState.skill_fusions.size():
-			if not GameState.skill_fusion(i).is_empty() and _ready_to("fusion_%d" % i) and adx < 520.0 and absf(dy) < 80.0 and clone.energy > 40.0:
+		for i in SkillData.FUSION_BUTTONS.size():
+			if not clone.my_fusion(i).is_empty() and _ready_to("fusion_%d" % i) and adx < 520.0 and absf(dy) < 80.0 and clone.energy > 40.0:
 				_face(e)
 				if _facing_ok(dx):
 					_tap(SkillData.FUSION_BUTTONS[i])

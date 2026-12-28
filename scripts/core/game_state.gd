@@ -180,7 +180,7 @@ func xp_needed() -> int:
 ## Adds XP and returns how many levels were gained. Every level makes the
 ## player a bit stronger (SkillData.LEVEL_STATS).
 func add_xp(amount: int) -> int:
-	if level_capped():
+	if level_capped() or VersusData.on():
 		return 0
 	xp += amount
 	var gained := 0
@@ -324,6 +324,8 @@ func compute_stats() -> Dictionary:
 		s[key] += float(grown[key])
 	s.magnet = minf(s.magnet, SkillData.MAGNET_MAX)
 	s.dodge = minf(s.dodge, 0.5)
+	if VersusData.on():
+		VersusData.level_stats(s)
 	return s
 
 
@@ -345,6 +347,8 @@ func prof_progress(id: String) -> float:
 
 ## Has the mastery of `id` unlocked this ability (MasteryData.PERKS)?
 func has_perk(id: String, key: String) -> bool:
+	if VersusData.on() and key in VersusData.OFF_PERKS:
+		return false
 	var need := MasteryData.perk_level(id, key)
 	return need >= 0 and prof_level(id) >= need
 
@@ -354,7 +358,7 @@ func prof_mult(id: String) -> float:
 
 
 func add_prof(id: String, amount: int) -> void:
-	if prof_capped(id) or StageData.prologue:   # straw puppets train nobody
+	if prof_capped(id) or StageData.prologue or VersusData.on():   # straw puppets train nobody
 		return
 	var before := prof_level(id)
 	var gain := amount * MasteryData.PROF_XP_GAIN + float(_prof_carry.get(id, 0.0))
@@ -378,6 +382,8 @@ func disciplines() -> Array:
 
 ## Energy was spent (skills, beams): trains Energieniveau.
 func spend_energy(amount: float) -> void:
+	if VersusData.on():
+		return
 	_energy_spent += amount
 	if _energy_spent >= MasteryData.ENERGY_PER_XP:
 		var n := int(_energy_spent / MasteryData.ENERGY_PER_XP)
@@ -524,6 +530,8 @@ func config_difficulty(cfg: ConfigFile) -> String:
 
 
 func save_progress() -> void:
+	if VersusData.on():
+		return   # everything here is borrowed (Versus.begin)
 	var err := SaveFile.save_cfg(to_config(), save_path())
 	if err != OK:
 		push_warning("Speichern fehlgeschlagen: %d" % err)

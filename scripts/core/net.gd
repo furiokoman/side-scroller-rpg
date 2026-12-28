@@ -26,7 +26,10 @@ signal peer_joined(id: int)
 signal peer_left(id: int)
 signal host_changed(id: int)
 
-const MAX_PLAYERS := 8
+## The relay lets twelve in (versus mode). The co-op is made for eight: its
+## host turns everyone after that away.
+const MAX_PLAYERS := 12
+const COOP_PLAYERS := 8
 
 const RELAY_URL := "wss://spiel.tail2d6d06.ts.net/ws"
 const GAME_URL := "https://furiokoman.github.io/side-scroller-rpg/"
@@ -47,6 +50,8 @@ var error_text := ""
 var rtt_ms := 0.0
 ## Room code from the page URL (?raum=CODE), read once at startup.
 var url_room := ""
+## The link leads to a versus room (&vs=1).
+var url_versus := false
 
 ## The stage's co-op sync node (scripts/net/coop.gd), set while a stage runs.
 var coop: Node
@@ -63,16 +68,19 @@ func _ready() -> void:
 	if env != "":
 		_url = env
 	url_room = _read_url_room()
+	url_versus = _read_url("vs", "SPIRIT_VS") == "1"
 
 
 func _read_url_room() -> String:
-	var raw := ""
-	if OS.has_feature("web"):
-		var v = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('raum') || ''", true)
-		raw = String(v) if v != null else ""
-	else:
-		raw = OS.get_environment("SPIRIT_RAUM")
-	return raw.strip_edges().to_upper().left(8)
+	return _read_url("raum", "SPIRIT_RAUM").strip_edges().to_upper().left(8)
+
+
+## A value from the page URL (test builds: from the environment).
+func _read_url(key: String, env: String) -> String:
+	if not OS.has_feature("web"):
+		return OS.get_environment(env)
+	var v = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('%s') || ''" % key, true)
+	return String(v) if v != null else ""
 
 
 ## Sends a skill visual to the partner (no-op when alone).
@@ -126,7 +134,7 @@ func invite_link() -> String:
 		var v = JavaScriptBridge.eval("window.location.origin + window.location.pathname", true)
 		if v != null and String(v) != "":
 			base = String(v)
-	return "%s?raum=%s" % [base, code]
+	return "%s?raum=%s%s" % [base, code, "&vs=1" if Versus.open else ""]
 
 
 func host() -> void:
@@ -229,6 +237,12 @@ func _on_msg(m: Dictionary) -> void:
 			if _ws:
 				_ws.close()
 			_ws = null
+		"voll":   # from a co-op host, see _add_peer
+			if int(m.get("von", 0)) == host_id and int(m.get("an", 0)) == spieler:
+				_fail(Lang.t("Raum ist schon voll (max. %d)") % COOP_PLAYERS)
+				if _ws:
+					_ws.close()
+				_ws = null
 		_:
 			if m.has("an") and int(m.an) != spieler:
 				return   # addressed to another player
@@ -246,6 +260,8 @@ func _add_peer(id: int) -> void:
 	if not peers.has(id):
 		peers[id] = true
 		peer_joined.emit(id)
+		if is_host() and not Versus.open and peers.size() >= COOP_PLAYERS:
+			send({"t": "voll", "an": id})
 		status_changed.emit()
 
 
@@ -296,6 +312,8 @@ func status_text() -> String:
 		State.CONNECTING:
 			return "Verbinde mit Koop-Server ..."
 		State.ROOM:
+			if Versus.open:
+				return Lang.t("Raum %s  ·  %d Spieler") % [code, player_count()]
 			if partner:
 				return Lang.t("Koop: %d Spieler (Raum %s, %d ms)") % [player_count(), code, int(rtt_ms)]
 			return Lang.t("Raum %s: warte auf Mitspieler ...") % code
