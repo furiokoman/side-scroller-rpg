@@ -267,7 +267,7 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 		died.emit()
 		if is_clone:
 			if is_instance_valid(clone_owner) and GameState.has_perk("clones", "burst"):
-				skills.explode(global_position + Vector2(0, -44), 150.0, 30.0 * GameState.prof_mult("clones"), Color(0.8, 0.86, 1.0))
+				skills.explode(global_position + Vector2(0, -44), 150.0, 30.0 * GameState.prof_mult("clones"), Color(0.8, 0.86, 1.0), 450.0, false, ["clones"])
 			vanish()
 		return true
 	state = State.HURT
@@ -902,6 +902,7 @@ func _check_hits(move: Dictionary) -> void:
 			base_dmg *= 1.5
 		if is_fist() and "guard_broken" in target and GameState.has_perk("fist", "breaker"):
 			target.guard_broken = maxf(target.guard_broken, 1.0)
+			target.wear_ward(DefenseData.WEAR_BREAKER, false)
 		base_dmg *= skills.melee_mult()
 		var dmg: int = deal_damage(target, base_dmg, Vector2(kb.x * push_dir, kb.y), "melee", finisher, "blunt" if is_fist() else "cut")
 		if dmg <= 0:
@@ -920,13 +921,15 @@ func _check_hits(move: Dictionary) -> void:
 ## kind: "cut" (blades), "blunt" (fists), "energy" (ki), the Mahlstrom
 ## elements "fire" / "lightning" / "water", or "" (untyped);
 ## enemies resist or are weak to each type (EnemyData.DAMAGE_TYPES).
-func deal_damage(target: Node, base: float, knockback: Vector2, source := "melee", finisher := false, kind := "") -> int:
+## used: the base skills this hit is made of (SkillData.SKILLS ids). An enemy
+## that wards all of them takes nothing, and the result is 0 (DefenseData).
+func deal_damage(target: Node, base: float, knockback: Vector2, source := "melee", finisher := false, kind := "", used: Array = []) -> int:
 	if not is_clone:
-		return _deal_damage(target, base, knockback, source, finisher, kind)
+		return _deal_damage(target, base, knockback, source, finisher, kind, used)
 	# Clones: quiet (no freeze / shake per hit), and every hit trains the
 	# clone mastery.
 	GameFeel.quiet += 1
-	var n := _deal_damage(target, base, knockback, source, finisher, kind)
+	var n := _deal_damage(target, base, knockback, source, finisher, kind, used)
 	GameFeel.quiet -= 1
 	# The squad shares one hit's worth of XP, so eight clones don't train
 	# eight times as fast as one.
@@ -935,10 +938,14 @@ func deal_damage(target: Node, base: float, knockback: Vector2, source := "melee
 	return n
 
 
-func _deal_damage(target: Node, base: float, knockback: Vector2, source := "melee", finisher := false, kind := "") -> int:
+func _deal_damage(target: Node, base: float, knockback: Vector2, source := "melee", finisher := false, kind := "", used: Array = []) -> int:
 	if not is_instance_valid(target) or not target.has_method("take_hit"):
 		return 0
 	if "ai" in target and target.ai == target.AI.DEAD:
+		return 0
+	var can_ward := target.has_method("wards_off")
+	if can_ward and target.wards_off(used, is_clone):
+		target.ward_hit(used, is_clone)
 		return 0
 	var crit: bool = randf() < stat("crit_chance")
 	var mult: float = stat("damage_mult")
@@ -983,6 +990,12 @@ func _deal_damage(target: Node, base: float, knockback: Vector2, source := "mele
 	if kind == "blunt" and "_poise_left" in target:
 		target._poise_left -= amount * 0.6 * type_mult
 	target.take_hit(amount, kb, crit)
+	if can_ward:
+		if source == "melee" and not is_clone:
+			target.wear_ward((DefenseData.WEAR_FINISHER if finisher else DefenseData.WEAR_SWING) + (DefenseData.WEAR_BREAKER if armor_break else 0.0), false)
+		else:
+			target.wear_ward((DefenseData.WEAR_SKILL if not used.is_empty() else DefenseData.WEAR_SWING) * (DefenseData.WEAR_CLONE if is_clone else 1.0))
+		target.study(used, amount, is_clone)
 	if skills:
 		skills.on_damage(target, amount)
 	# Cut hits make fleshy enemies bleed.
