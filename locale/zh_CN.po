@@ -7058,3 +7058,7 @@ msgstr "电脑：%d"
 #: scripts/ui/versus_screen.gd
 msgid "Fusion"
 msgstr "融合"
+
+#: scripts/ui/versus_screen.gd
+msgid "%d ms direkt"
+msgstr "%d 毫秒 直连"

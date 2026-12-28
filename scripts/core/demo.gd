@@ -29,7 +29,7 @@ static func on() -> bool:
 		_checked = true
 		_on = OS.has_feature("demo") or OS.get_environment("SPIRIT_DEMO") == "1"
 		if not _on and OS.has_feature("web"):
-			_on = JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('demo') === '1'", true) == true
+			_on = str(JavaScriptBridge.eval("new URLSearchParams(window.location.search).get('demo') || ''", true)) == "1"
 	return _on
 
 

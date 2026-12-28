@@ -50,6 +50,15 @@ allen den Stand. Geht er, zählt der nächste weiter, nur die Bots verschwinden.
 Skills sehen einen Gegenspieler wie einen Gegner (`rival.gd`). Wer einen neuen Skill schreibt, fragt deshalb
 `player.foes()` statt der Gruppe `enemies` und setzt `hit_tag`, wenn der Treffer in `HITS` einen eigenen Wert haben soll.
 
+## Direkte Verbindung (`scripts/net/direct.gd`)
+
+Im Browser verbinden sich je zwei Spieler zusätzlich direkt miteinander (WebRTC). Der Relay-Server stellt sie nur
+einander vor (`rtc`), danach laufen alle Nachrichten eines Kampfs ohne Umweg. Klappt es zwischen zweien nicht, geht es
+zwischen ihnen über den Relay weiter. Im Raum steht unter jedem Namen die Zeit für hin und zurück, mit „direkt“, wenn
+die Abkürzung steht. Die eigene Adresse erfährt jedes Gerät von öffentlichen STUN-Servern (Google, Cloudflare), und
+Spieler im selben Raum sehen gegenseitig ihre IP-Adresse. Android-App und PC-Version haben kein WebRTC und bleiben
+beim Relay.
+
 ## Maps (`data/versus_maps.gd`)
 
 Neun Maps mit festem Aufbau und je einer Besonderheit. Was sich bewegt, rechnet `arena.gd` aus der Uhr des Kampfs und
