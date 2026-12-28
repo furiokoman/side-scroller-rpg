@@ -36,4 +36,4 @@ func _draw() -> void:
 		var dir := Vector2.from_angle(r.x)
 		var start := dir * (8.0 + 40.0 * k) * _size
 		var end := start + dir * 28.0 * r.y * (1.0 - k) * _size
-		draw_line(start, end, Color(_color, a), 3.0 * (1.0 - k) + 1.0)
+		Ink.line(self, start, end, Color(_color, a), 3.0 * (1.0 - k) + 1.0)

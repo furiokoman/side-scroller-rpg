@@ -375,6 +375,13 @@ func _physics_process(delta: float) -> void:
 	_tick_self(delta)
 
 
+func _redraw() -> void:
+	if GameFeel.light and (is_clone or puppet or not setup.is_empty()) and (Engine.get_physics_frames() + get_instance_id()) % 2 == 0:
+		return
+	if GameFeel.on_screen(global_position, 320.0):
+		queue_redraw()
+
+
 func _tick_self(delta: float) -> void:
 	if stats.has("max_hp"):
 		_lifesteal_pool = minf(_lifesteal_pool + stats.max_hp * LIFESTEAL_PER_SEC * delta, stats.max_hp * LIFESTEAL_PER_SEC)
@@ -405,7 +412,7 @@ func _tick_self(delta: float) -> void:
 		guard.shape_velocity()
 	move_and_slide()
 	_after_move()
-	queue_redraw()
+	_redraw()
 
 
 # ---------------------------------------------------------------------------
@@ -521,7 +528,7 @@ func _state_dash(delta: float) -> void:
 
 ## Ghost image left behind by a dash.
 func _spawn_afterimage() -> void:
-	if not GameFeel.fx_root:
+	if not GameFeel.fx_root or GameFeel.light or not GameFeel.on_screen(global_position, 300.0):
 		return
 	var a := Afterimage.new()
 	a.facing = facing
@@ -1195,7 +1202,7 @@ func _puppet_tick(delta: float) -> void:
 	_squash = _squash.lerp(Vector2.ONE, 0.2)
 	if state == State.DASH and fmod(_anim, D.afterimage_every * 2.0) < delta:
 		_spawn_afterimage()
-	queue_redraw()
+	_redraw()
 
 
 # ---------------------------------------------------------------------------

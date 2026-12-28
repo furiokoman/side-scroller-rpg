@@ -18,6 +18,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	visible = not GameFeel.light
+	if not visible:
+		return
 	_t += delta
 	var drift := _drift()
 	for i in _p.size():

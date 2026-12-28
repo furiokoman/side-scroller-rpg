@@ -33,6 +33,13 @@ const STUN := {"melee": 0.2, "getsuga": 0.28, "ki": 0.08, "lance": 0.25, "lance_
 const FROM_COOP := ["fx", "obj"]
 const MODE_BITS := ["bankai", "super_saiyan", "sage", "dusk", "gear"]
 const EFFECT_EVERY := 80             # ms between two effects on the same figure
+## Below this many pictures per second for SLOW_TIME seconds the device saves
+## on effects for the rest of the match (GameFeel.light).
+const SLOW_FPS := 45.0
+const SLOW_TIME := 2.0
+## A device that is behind may catch up this many steps per picture. More, and
+## the steps themselves take so long that it never gets out of it again.
+const MAX_STEPS := 4
 
 ## load -> count -> fight -> (pause -> count -> fight)* -> end
 var phase := "load"
@@ -60,6 +67,8 @@ var taken := {}
 
 var _ready_ids := {}
 var _state_t := 0.0
+var _slow_t := 0.0
+var _steps_before := 8
 var _caps := {}
 var _effect_at := {}
 var _respawn := {}         # fighter -> seconds
@@ -98,13 +107,24 @@ func _ready() -> void:
 	_place_all()
 	_ready_ids[Versus.my_id()] = true
 	Net.send({"t": "vready"})
+	_steps_before = Engine.max_physics_steps_per_frame
+	Engine.max_physics_steps_per_frame = MAX_STEPS
 
 
 func _exit_tree() -> void:
+	Engine.max_physics_steps_per_frame = _steps_before
+	GameFeel.light = false
+	Settings.save_pixels = false
 	if Net.message.is_connected(_on_message):
 		Net.message.disconnect(_on_message)
 	if Net.peer_left.is_connected(_on_peer_left):
 		Net.peer_left.disconnect(_on_peer_left)
+
+
+## Milliseconds of the game, not of the clock on the wall: a device that lags
+## (or a test that runs faster) counts the same.
+static func _now() -> int:
+	return int(Engine.get_physics_frames() * 1000.0 / Engine.physics_ticks_per_second)
 
 
 func me() -> int:
@@ -213,13 +233,15 @@ func own_figures() -> Array:
 	return _rivals_of(0).filter(func(r: Node) -> bool: return not r.figure.puppet)
 
 
+## The same list for everyone who asks in this frame: don't change it.
 func _rivals_of(by: int) -> Array:
-	var frame := Engine.get_physics_frames()
+	# (Figures disappear between two frames, never within one.)
+	var frame := Engine.get_physics_frames() * 2 if Engine.is_in_physics_frame() else -2 - Engine.get_process_frames()
 	if frame != _rivals_frame:
 		_rivals_frame = frame
 		_rivals.clear()
 	if _rivals.has(by):
-		return _rivals[by].filter(func(r: Variant) -> bool: return is_instance_valid(r))
+		return _rivals[by]
 	var out := []
 	if phase == "fight":
 		for p in all_figures():
@@ -238,6 +260,27 @@ func _rivals_of(by: int) -> Array:
 			out.append(r)
 	_rivals[by] = out
 	return out
+
+
+var _threats_frame := -1
+var _threats: Array = []
+
+
+## What flies around: [node, fighter it belongs to, its player, place, velocity].
+## Looked up once per frame for all bots.
+func threats() -> Array:
+	var frame := Engine.get_physics_frames()
+	if frame == _threats_frame:
+		return _threats
+	_threats_frame = frame
+	_threats = []
+	for n in main.fx.get_children():
+		if not ("player" in n) or n.player == null:
+			continue
+		var v: Vector2 = n.velocity if "velocity" in n else (n.dir * n.speed if "dir" in n else Vector2.ZERO)
+		if v != Vector2.ZERO:
+			_threats.append([n, n.player.fighter, n.player, n.global_position, v])
+	return _threats
 
 
 # ---------------------------------------------------------------------------
@@ -308,7 +351,7 @@ func raw_hit(rival: Node, n: int, kb: Vector2) -> void:
 ## What the same attack may still take from this opponent.
 func _capped(by: int, rival: Node, tag: String, share: float, mult: float) -> float:
 	var key := "%d:%d:%s" % [by, rival.figure.get_instance_id(), V.SAME.get(tag, tag)]
-	var now := Time.get_ticks_msec()
+	var now := _now()
 	var c: Array = _caps.get(key, [0, 0.0])
 	if now - int(c[0]) > V.CAP_TIME * 1000.0:
 		c = [now, 0.0]
@@ -344,7 +387,7 @@ func effect(rival: Node, what: String, seconds: float, dir := Vector2.ZERO, kind
 		_credit(p, rival.by)
 		return
 	var key := "%d:%s" % [p.get_instance_id(), what]
-	var now := Time.get_ticks_msec()
+	var now := _now()
 	if now - int(_effect_at.get(key, -1000)) < EFFECT_EVERY:
 		return
 	_effect_at[key] = now
@@ -448,7 +491,7 @@ func _figure(id: int, clone: int) -> Node:
 
 func _credit(p: Node, by: int) -> void:
 	if by != 0 and not p.is_clone and not same_side(by, p.fighter):
-		p.set_meta("last_hit", [by, Time.get_ticks_msec()])
+		p.set_meta("last_hit", [by, _now()])
 
 
 ## Losreißen: whoever stands close is pushed away.
@@ -490,7 +533,7 @@ func _on_died(id: int) -> void:
 	if p.skills.mode != "":
 		p.skills._end_mode()
 	var last: Array = p.get_meta("last_hit", [0, -100000])
-	var by: int = last[0] if Time.get_ticks_msec() - int(last[1]) < CREDIT_TIME * 1000.0 else 0
+	var by: int = last[0] if _now() - int(last[1]) < CREDIT_TIME * 1000.0 else 0
 	p.remove_meta("last_hit")
 	Net.send({"t": "vd", "v": id, "by": by})
 	_note_fall(id, by)
@@ -639,6 +682,16 @@ func _physics_process(delta: float) -> void:
 		_host(delta)
 	elif phase == "end" and phase_t > END_TIME + 3.0:
 		Versus.end()   # the host's last word got lost
+
+
+func _process(delta: float) -> void:
+	if phase != "fight" or GameFeel.light:
+		return
+	# (delta can be long after a hiccup: one alone doesn't count for much.)
+	_slow_t = maxf(0.0, _slow_t + (minf(delta, 0.1) if delta > 1.0 / SLOW_FPS else -2.0 * delta))
+	if _slow_t > SLOW_TIME:
+		GameFeel.light = true
+		Settings.save_pixels = true
 
 
 ## Nobody moves before the start and after the end.

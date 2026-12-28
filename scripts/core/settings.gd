@@ -174,21 +174,32 @@ func _apply_scale() -> void:
 	_apply_render_height()
 
 
+## A match on a device that can't keep up (GameFeel.light) draws no more lines
+## than this: phones have screens far finer than such a fight can use.
+const SAVE_LINES := 720
+var save_pixels := false:
+	set(v):
+		if v != save_pixels:
+			save_pixels = v
+			_apply_render_height()
+
+
 ## Lower resolution in fullscreen: draws the picture smaller and lets the
 ## graphics card enlarge it. Godot's own "viewport" stretch mode can only draw
 ## at the layout size, so this sets the size right at the rendering server.
 ## The layout, mouse and camera notice nothing. Godot undoes it whenever the
 ## window changes, so it runs again then (size_changed).
 func _apply_render_height() -> void:
-	if not has_window():
-		return
 	var root := get_tree().root
 	var full := Vector2(root.size)
-	var on := fullscreen and render_height > 0 and render_height < root.size.y
+	var lines := render_height if has_window() and fullscreen and render_height > 0 else root.size.y
+	if save_pixels:
+		lines = mini(lines, SAVE_LINES)
+	var on := lines < root.size.y
 	if not on and not _render_lowered:
 		return
 	_render_lowered = on
-	var k := render_height / full.y if on else 1.0
+	var k := lines / full.y if on else 1.0
 	var rid := root.get_viewport_rid()
 	RenderingServer.viewport_set_size(rid, roundi(full.x * k), roundi(full.y * k))
 	RenderingServer.viewport_set_global_canvas_transform(rid, root.get_stretch_transform().scaled(Vector2.ONE * k))

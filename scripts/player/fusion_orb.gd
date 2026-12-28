@@ -58,7 +58,8 @@ func _physics_process(delta: float) -> void:
 	_check_hits()
 	if _t >= lifetime:
 		_finish()
-	queue_redraw()
+	if GameFeel.on_screen(global_position, radius * 3.0):
+		queue_redraw()
 
 
 func _enemies() -> Array:
@@ -155,11 +156,11 @@ func _draw() -> void:
 	var spin := _t * 9.0
 	var d := signf(velocity.x) if velocity.x != 0.0 else 1.0
 	# Trail + glow
-	draw_line(Vector2(-d * radius * 2.2, 0), Vector2.ZERO, Color(_color, 0.3 * fade), radius * 1.2)
-	draw_circle(Vector2.ZERO, radius * 1.5, Color(_color, 0.15 * fade))
+	Ink.line(self, Vector2(-d * radius * 2.2, 0), Vector2.ZERO, Color(_color, 0.3 * fade), radius * 1.2)
+	Ink.disc(self, Vector2.ZERO, radius * 1.5, Color(_color, 0.15 * fade))
 	if has("haoshoku"):
 		draw_arc(Vector2.ZERO, radius * 1.35, 0, TAU, 24, Color(0.6, 0.92, 1.0, 0.8 * fade), 6.0)
-	draw_circle(Vector2.ZERO, radius, Color(_color, 0.75 * fade))
+	Ink.disc(self, Vector2.ZERO, radius, Color(_color, 0.75 * fade))
 	# One rotating ring segment per part, in that part's colour.
 	var seg := TAU / _n
 	for i in _n:
@@ -175,5 +176,5 @@ func _draw() -> void:
 			var a := spin * 1.4 + i * PI
 			var p := Vector2.from_angle(a) * (radius + 18.0)
 			var out := Vector2.from_angle(a)
-			draw_colored_polygon(PackedVector2Array([p - out.orthogonal() * 17.0, p + out * 5.0, p + out.orthogonal() * 17.0, p - out * 5.0]), Color(0.75, 0.55, 1.0, 0.95 * fade))
-	draw_circle(Vector2.ZERO, radius * 0.35, Color(1, 1, 1, 0.95 * fade))
+			Ink.poly(self, PackedVector2Array([p - out.orthogonal() * 17.0, p + out * 5.0, p + out.orthogonal() * 17.0, p - out * 5.0]), Color(0.75, 0.55, 1.0, 0.95 * fade))
+	Ink.disc(self, Vector2.ZERO, radius * 0.35, Color(1, 1, 1, 0.95 * fade))
