@@ -69,7 +69,7 @@ func _pull(delta: float) -> void:
 	var reach := 150.0 + 25.0 * _n
 	var force := 900.0 if has("rasengan") else 600.0
 	for e in _enemies():
-		if e.type_key == "boss":
+		if e.type_key == "boss" or e.wards_off(parts):
 			continue
 		var c: Vector2 = e.hurtbox_rect().get_center()
 		var d := global_position - c
@@ -90,8 +90,9 @@ func _check_hits() -> void:
 		_hit_cd[e] = rehit
 		var dmg := damage * (0.4 if has("rasengan") else 1.0)
 		var kb := Vector2(signf(velocity.x) * (60.0 if has("rasengan") else 320.0), -160.0)
-		_core(func() -> void: player.deal_damage(e, dmg, kb, "skill"))
-		if has("haoshoku") and "stunned" in e:
+		var stopped: bool = e.wards_off(parts, player.is_clone)
+		_core(func() -> void: player.deal_damage(e, dmg, kb, "skill", false, "", parts))
+		if has("haoshoku") and not stopped and "stunned" in e:
 			e.stunned = maxf(e.stunned, 0.4 if e.type_key == "boss" else 1.4)
 		if not has("getsuga"):
 			if has("rasengan"):
@@ -108,7 +109,7 @@ func _finish() -> void:
 	_done = true
 	if player == null or split:
 		if player:
-			_core(func() -> void: player.skills.explode(global_position, 70.0, damage * 0.6, _color, 380.0))
+			_core(func() -> void: player.skills.explode(global_position, 70.0, damage * 0.6, _color, 380.0, false, parts))
 		queue_free()
 		return
 	var r := 110.0 + 12.0 * _n
@@ -124,7 +125,7 @@ func _finish() -> void:
 		hide()
 		await tree.create_timer(0.35, false).timeout
 		if is_instance_valid(player):
-			_core(func() -> void: player.skills.explode(pos, r * 0.8, damage * 0.5, _color.lightened(0.3), 500.0))
+			_core(func() -> void: player.skills.explode(pos, r * 0.8, damage * 0.5, _color.lightened(0.3), 500.0, false, parts))
 	GameFeel.hitstop(0.08)
 	queue_free()
 
@@ -139,14 +140,14 @@ func _core(what: Callable) -> void:
 
 func _finale(r: float) -> void:
 	var skills = player.skills
-	skills.explode(global_position, r, damage * 0.9, _color, 600.0)
+	skills.explode(global_position, r, damage * 0.9, _color, 600.0, false, parts)
 	if has("kamehameha"):
 		var h := 46.0 + 8.0 * _n
 		for f in [1.0, -1.0]:
-			skills.beam_at(global_position, f, 1000.0, h, damage * 1.1, Color(1.0, 0.78, 0.28), _color.lightened(0.6))
+			skills.beam_at(global_position, f, 1000.0, h, damage * 1.1, Color(1.0, 0.78, 0.28), _color.lightened(0.6), parts)
 	if _n >= 5:
 		for e in _enemies():
-			player.deal_damage(e, damage * 0.6, Vector2(0, -260), "skill")
+			player.deal_damage(e, damage * 0.6, Vector2(0, -260), "skill", false, "", parts)
 
 
 func _draw() -> void:

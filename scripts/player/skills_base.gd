@@ -158,6 +158,10 @@ func _note_use() -> void:
 		Challenges.skill_used()
 
 
+## The base skill behind every pressure wave (Player.deal_damage: used).
+const WILL := ["haoshoku"]
+
+
 func _set_cooldown(skill: String, base: float) -> void:
 	var cd := base * (1.0 - clampf(player.stat("cooldown_reduction"), 0.0, 0.6))
 	cooldowns[skill] = cd
@@ -165,8 +169,8 @@ func _set_cooldown(skill: String, base: float) -> void:
 
 
 ## Beam from any point (used by fusion cores).
-func beam_at(origin: Vector2, f: float, length: float, height: float, dmg: float, color: Color, core: Color) -> void:
-	_beam(origin, f, length, height, dmg, color, core)
+func beam_at(origin: Vector2, f: float, length: float, height: float, dmg: float, color: Color, core: Color, used: Array) -> void:
+	_beam(origin, f, length, height, dmg, color, core, true, 0.0, used)
 
 
 ## Aim from the current input (see `aim`).
@@ -194,7 +198,7 @@ func _send_fx(d: Dictionary) -> void:
 
 ## Damage every enemy inside a beam (energy damage). burn = damage per second
 ## of the fire it leaves on them.
-func _beam_hits(origin: Vector2, f: float, angle: float, length: float, height: float, dmg: float, push: float, burn := 0.0) -> void:
+func _beam_hits(origin: Vector2, f: float, angle: float, length: float, height: float, dmg: float, push: float, burn := 0.0, used: Array = ["kamehameha"]) -> void:
 	var d := aim_dir(f, angle)
 	var hits := 0
 	for e in alive_enemies():
@@ -207,7 +211,8 @@ func _beam_hits(origin: Vector2, f: float, angle: float, length: float, height: 
 		var across := (absf(d.y) * hb.size.x + absf(d.x) * hb.size.y) * 0.5
 		if along >= -reach and along <= length + reach and side <= height * 0.5 + across:
 			var kb := d * push + Vector2(0, -push * 0.375 * cos(angle))
-			player.deal_damage(e, dmg, kb, "skill", false, "energy")
+			if player.deal_damage(e, dmg, kb, "skill", false, "energy", used) <= 0:
+				continue
 			hits += 1
 			if burn > 0.0 and e.has_method("apply_burn"):
 				e.apply_burn(burn, 2.5)
@@ -222,8 +227,8 @@ func _beam_hits(origin: Vector2, f: float, angle: float, length: float, height: 
 
 ## Instant beam (fusion cores): one hit, then fades.
 ## angle: elevation (0 = straight ahead, PI/2 = straight up).
-func _beam(origin: Vector2, f: float, length: float, height: float, dmg: float, color: Color, core: Color, sound := true, angle := 0.0) -> void:
-	_beam_hits(origin, f, angle, length, height, dmg, 400.0)
+func _beam(origin: Vector2, f: float, length: float, height: float, dmg: float, color: Color, core: Color, sound := true, angle := 0.0, used: Array = ["kamehameha"]) -> void:
+	_beam_hits(origin, f, angle, length, height, dmg, 400.0, 0.0, used)
 	if sound:
 		Sfx.play("beam")
 	_send_fx({"k": "beam", "x": roundf(origin.x), "y": roundf(origin.y), "f": f, "len": roundf(length), "h": roundf(height),
@@ -258,8 +263,8 @@ func _projectile(style: String, pos: Vector2, vel: Vector2, dmg: float, pierce: 
 
 
 ## Area damage around `center`, pushing enemies outward. soft = frequent small
-## waves: no explosion sound, hardly any shake.
-func explode(center: Vector2, radius: float, dmg: float, color: Color, push := 450.0, soft := false) -> void:
+## waves: no explosion sound, hardly any shake. used = see Player.deal_damage.
+func explode(center: Vector2, radius: float, dmg: float, color: Color, push := 450.0, soft := false, used: Array = []) -> void:
 	if player.is_clone:
 		GameFeel.quiet += 1
 	var r := radius
@@ -267,7 +272,7 @@ func explode(center: Vector2, radius: float, dmg: float, color: Color, push := 4
 		var c: Vector2 = e.hurtbox_rect().get_center()
 		if c.distance_to(center) <= r + 20.0:
 			var dir: float = signf(c.x - center.x) if c.x != center.x else player.facing
-			player.deal_damage(e, dmg, Vector2(dir * push, -220.0), "skill")
+			player.deal_damage(e, dmg, Vector2(dir * push, -220.0), "skill", false, "", used)
 	var blast := func(hit: Rect2) -> bool:
 		return hit.get_center().distance_to(center) <= r + 20.0 or hit.has_point(center)
 	MapObject.strike(player, blast, player.facing, not soft)
@@ -286,9 +291,9 @@ func explode(center: Vector2, radius: float, dmg: float, color: Color, push := 4
 		GameFeel.quiet -= 1
 
 
-func explode_later(delay: float, center: Vector2, radius: float, dmg: float, color: Color) -> void:
+func explode_later(delay: float, center: Vector2, radius: float, dmg: float, color: Color, used: Array = []) -> void:
 	await get_tree().create_timer(delay, false).timeout
-	explode(center, radius, dmg, color)
+	explode(center, radius, dmg, color, 450.0, false, used)
 
 
 func alive_enemies() -> Array:

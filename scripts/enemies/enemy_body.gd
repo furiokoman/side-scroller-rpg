@@ -65,6 +65,10 @@ var guard_broken := 0.0:
 		if net_puppet and not _net_applying and v > guard_broken + 0.05:
 			_net_effect("guard_broken", v)
 		guard_broken = v
+## Skills this enemy stops completely (DefenseData). > 0 `ward_open`: broken,
+## seconds until they are back.
+var wards: Array = []
+var ward_open := 0.0
 ## Ignores gravity while true (flying bosses).
 var hovering := false
 
@@ -76,6 +80,11 @@ var _anim := 0.0
 var _attack_hit := false
 var _death_t := 0.0
 var player  # the Player node (untyped: we call its custom methods)
+
+var _ward_left := 0.0        # points until the wards break
+var _ward_cd := 0.0
+var _ward_hit := 0.0         # just stopped something (draw)
+var _mirror_cd := 0.0
 
 # --- online co-op ---
 ## Same id on host and guest (the host hands them out).
@@ -136,6 +145,8 @@ func make_elite(a: String) -> void:
 		d.poise = float(d.poise) + 60.0
 	data = d
 	display_name = "%s (%s)" % [Lang.t(display_name), Lang.t(EnemyData.ELITE_AFFIXES[a])]
+	if is_inside_tree():
+		_choose_wards()   # made an elite later: better chances
 
 
 ## Movement speed with slow / elite affix.
@@ -187,6 +198,8 @@ func _ready() -> void:
 		_net_target = position
 	elif net_id == 0:
 		net_id = Net.new_id()
+	if not net_puppet:
+		_choose_wards()
 	_set_ai(AI.CHASE)
 
 
@@ -272,6 +285,108 @@ func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 		_set_ai(AI.HURT)
 	else:
 		velocity.x += knockback.x / (data.weight * 3.0)
+
+
+# ---------------------------------------------------------------------------
+# Wards: defences against the player's skills (DefenseData)
+# ---------------------------------------------------------------------------
+
+func _choose_wards() -> void:
+	wards = DefenseData.roll(type_key, level() - GameState.level, elite, GameState.power_stage())
+	_ward_left = _ward_points()
+
+
+func _ward_points() -> float:
+	return DefenseData.POINTS_ELITE if elite else DefenseData.POINTS
+
+
+func _ward_open_time() -> float:
+	return DefenseData.OPEN_TIME
+
+
+## Would a hit be stopped? used = the skills it is made of.
+func wards_off(used: Array, by_clone := false) -> bool:
+	return ward_open <= 0.0 and ai != AI.DEAD and not is_buried() and DefenseData.stops(wards, used, by_clone)
+
+
+## A hit was stopped: show it. The mirror throws light back.
+func ward_hit(used: Array, by_clone := false) -> void:
+	_ward_hit = 1.0
+	if _type_popup <= 0.0:
+		_type_popup = 0.8
+		var by: String = "clones" if by_clone and "clones" in wards else (String(used[0]) if used.size() == 1 else "")
+		var c: Color = WardSign.color(by) if by != "" else Color(0.85, 0.9, 1.0)
+		GameFeel.text_popup(global_position + Vector2(0, -data.size.y - 46), DefenseData.WARDS.get(by, DefenseData.DENIED), c.lightened(0.3))
+		Sfx.play("swing", 1.6)
+	if "kamehameha" in used and "kamehameha" in wards and _mirror_cd <= 0.0:
+		_mirror_cd = DefenseData.MIRROR_EVERY
+		if net_puppet:
+			Net.send({"t": "mirror", "id": net_id})
+		else:
+			mirror_light()
+
+
+## Sends some of the light back at the player.
+func mirror_light() -> void:
+	if not is_instance_valid(player) or ai == AI.DEAD:
+		return
+	var from := global_position + Vector2(0, -data.size.y * 0.5)
+	var dir: Vector2 = (player.global_position + Vector2(0, -44) - from).normalized()
+	var p := EnemyProjectile.new()
+	p.style = "ray"
+	p.velocity = dir * 620.0
+	p.damage = maxi(1, int(round(damage() * DefenseData.MIRROR_DAMAGE)))
+	p.knockback = Vector2(signf(dir.x) * 180.0, -100.0)
+	p.lifetime = 1.8
+	p.position = from + dir * data.size.x * 0.5
+	get_parent().add_child(p)
+
+
+## Something else hit: the wards wear down and break. steady = comes many
+## times a second (beams, whirls, clones) and counts now and then only.
+func wear_ward(points: float, steady := true) -> void:
+	if wards.is_empty() or ward_open > 0.0 or ai == AI.DEAD:
+		return
+	if steady:
+		if _ward_cd > 0.0:
+			return
+		_ward_cd = DefenseData.WEAR_REST
+	if net_puppet:
+		Net.send({"t": "wear", "id": net_id, "n": points})
+		return
+	_ward_left -= points
+	if _ward_left <= 0.0:
+		_ward_left = _ward_points()
+		ward_open = _ward_open_time()
+		_show_ward_break()
+
+
+func _show_ward_break() -> void:
+	GameFeel.text_popup(global_position + Vector2(0, -data.size.y - 64), "ABWEHR GEBROCHEN", Color(1.0, 0.9, 0.55))
+	GameFeel.hit_spark(global_position + Vector2(0, -data.size.y * 0.5), facing, Color(0.9, 0.95, 1.0), 2.0)
+	Sfx.play("crit", 0.7)
+
+
+## Damage a skill did, for those who learn from it (bosses).
+func study(_used: Array, _amount: int, _by_clone: bool) -> void:
+	pass
+
+
+func _tick_wards(delta: float) -> void:
+	_ward_cd = maxf(0.0, _ward_cd - delta)
+	_ward_hit = maxf(0.0, _ward_hit - delta * 4.0)
+	_mirror_cd = maxf(0.0, _mirror_cd - delta)
+	ward_open = maxf(0.0, ward_open - delta)
+
+
+func _draw_ward_light() -> void:
+	if not wards.is_empty() and ward_open <= 0.0 and not is_buried():
+		WardSign.guard(self, Vector2(0, -data.size.y * 0.5), data.size.y * 0.62, wards, _anim, _ward_hit)
+
+
+func _draw_ward_signs(y: float, size: float) -> void:
+	if not wards.is_empty() and not is_buried():
+		WardSign.row(self, Vector2(0, y), wards, size, ward_open / _ward_open_time(), 1.0, MapGen.text_y())
 
 
 ## Damage profile [cut mult, blunt mult, bleeds] (EnemyData.DAMAGE_TYPES).
@@ -481,6 +596,7 @@ func _physics_process(delta: float) -> void:
 	_type_popup = maxf(0.0, _type_popup - delta)
 	_buffed = maxf(0.0, _buffed - delta)
 	_log_t = maxf(0.0, _log_t - delta)
+	_tick_wards(delta)
 	_tick_bleed(delta)
 	_tick_burn(delta)
 
@@ -890,6 +1006,7 @@ func net_state() -> Dictionary:
 		"sl": snappedf(slowed, 0.1), "ro": snappedf(rooted, 0.1), "gb": snappedf(guard_broken, 0.1), "hv": hovering,
 		"e": affix, "lm": snappedf(level_mult, 0.001), "og": is_on_floor(),
 		"an": snappedf(_aim_ang, 0.01), "bf": _buffed > 0.0, "cr": _carry > 0.0, "mv": _move,
+		"wd": wards, "wo": snappedf(ward_open, 0.1),
 		"lt": snappedf(_log_t, 0.1), "lx": roundf(_log_pos.x), "ly": roundf(_log_pos.y),
 	}
 
@@ -924,6 +1041,11 @@ func net_apply(d: Dictionary) -> void:
 	_move = int(d.get("mv", 0))
 	_log_t = float(d.get("lt", 0.0))
 	_log_pos = Vector2(float(d.get("lx", 0)), float(d.get("ly", 0)))
+	wards = d.get("wd", [])
+	var open := float(d.get("wo", 0.0))
+	if open > 0.0 and ward_open <= 0.0 and _spawn_t > 0.5:
+		_show_ward_break()
+	ward_open = open
 	_net_applying = false
 
 
@@ -946,6 +1068,7 @@ func _puppet_tick(delta: float) -> void:
 	_anim += delta
 	_spawn_t += delta
 	_type_popup = maxf(0.0, _type_popup - delta)
+	_tick_wards(delta)
 	_tick_bleed(delta)
 	_tick_burn(delta)
 	_jump_cd = maxf(0.0, _jump_cd - delta)

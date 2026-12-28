@@ -56,7 +56,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas, _mixes]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas, _mixes]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -1562,6 +1562,93 @@ func _difficulties() -> void:
 	check(hp[0] < hp[1] and hp[1] < hp[2] and hp[2] < hp[3], "enemies hold more on higher difficulties %s" % [hp])
 	check(hurt[0] < hurt[1] and hurt[1] < hurt[2] and hurt[2] < hurt[3], "and hit harder %s" % [hurt])
 	_gs.reset()
+
+
+## Wards: what is warded does nothing, everything else breaks it, and bosses
+## learn the skill that is used too often.
+func _wards() -> void:
+	print("SMOKE wards")
+	var dd: GDScript = load("res://data/defense_data.gd")
+	for key: String in dd.TYPES:
+		check(_enemy_data.TYPES.has(key), "wards of %s belong to an enemy" % key)
+	for def: Dictionary in load("res://data/boss_data.gd").BOSSES:
+		check(dd.BOSSES.has(def.id) and dd.BOSSES[def.id].size() <= def.bars.size(), "boss %s has its wards" % def.id)
+	check(dd.chance(0, -30.0) == 0.0 and dd.chance(0, 0.0) > 0.5 and dd.chance(1, 30.0) == 1.0, "the gap between the levels decides")
+	check(dd.roll("knight", 50.0, true, 1).is_empty(), "no wards in the first stage")
+	check(dd.boss_wards("namenlos", 2, -40.0, 20).size() == 1 and dd.boss_wards("namenlos", 2, 20.0, 20).size() == 3, "bosses keep one, or all of them")
+	_max_out()
+	var main := await _load_stage(7)
+	_godmode = true
+	var director: Node = main.director
+	var p: Node = main.player
+	p.global_position.x = float(_stage_data.layout(7).waves[0].at) + 10.0
+	await _frames(10)
+	director._spawn_queue.clear()
+	_kill_all(director)
+	await _frames(60)
+	var sk: Node = p.skills
+	for skill: String in dd.WARDS:
+		var e: Node = director.spawn_minion("brute", p.global_position.x + 200.0, 500.0)
+		await _frames(50)
+		e.wards = [skill]
+		e.ward_open = 0.0
+		e._ward_left = dd.POINTS
+		var hp: float = e.hp
+		check(p.deal_damage(e, 50.0, Vector2.ZERO, "skill", false, "", [skill]) == 0 and e.hp == hp, "%s is stopped" % skill)
+		check(p.deal_damage(e, 50.0, Vector2.ZERO, "skill", false, "", [skill, "other"]) > 0, "a core with another part gets through")
+		check(e.ward_open > 0.0, "and breaks the ward")
+		check(p.deal_damage(e, 50.0, Vector2.ZERO, "skill", false, "", [skill]) > 0, "broken: %s hits" % skill)
+		e.ward_open = 0.0
+		e._ward_left = dd.POINTS
+		for i in 3:
+			check(p.deal_damage(e, 1.0, Vector2.ZERO) > 0, "a swing is never warded")
+		check(e.ward_open > 0.0, "swings break it too")
+		await _frames(15)   # echoes of the swings (multi hit)
+		# The real thing, with the ward held up.
+		e.stunned = 0.0
+		e._bleed_t = 0.0
+		e._burn_t = 0.0
+		e.velocity = Vector2.ZERO
+		e._mirror_cd = 0.0
+		e.rooted = 10.0          # out of reach of the auras around the player
+		e.global_position.x = p.global_position.x + 220.0
+		hp = e.hp
+		var x: float = e.global_position.x
+		for i in 70:
+			e.ward_open = 0.0
+			e._ward_left = 1000.0
+			p.energy = p.stats.max_energy
+			p.facing = 1.0
+			if i == 5:
+				match skill:
+					"clones":
+						sk._projectile("shadow", p.global_position + Vector2(40, -50), Vector2(700, 0), 20.0, false, 1.0)
+					"kamehameha":
+						sk._beam(p.global_position + Vector2(0, -48), 1.0, 900.0, 40.0, 50.0, Color.WHITE, Color.WHITE)
+					_:
+						sk._fire(skill, 1.0)
+			await physics_frame
+		check(e.hp == hp and e.stunned <= 0.0, "%s does nothing to its ward (%s HP, stun %s)" % [skill, e.hp - hp, e.stunned])
+		if skill == "rasengan":
+			check(absf(e.global_position.x - x) < 200.0, "and doesn't push")
+		if skill == "kamehameha":
+			check(e._mirror_cd > 0.0 or not get_nodes_in_group("enemy_projectiles").is_empty(), "the light comes back")
+		_kill_all(director)
+		await _frames(60)
+	director._spawn_boss()
+	await _frames(100)
+	var boss: Node = main.hud.boss
+	boss.wards = ["getsuga"]
+	boss._bar_wards = ["getsuga"]
+	boss.study(["rasengan"], int(boss.max_hp * 0.6), false)
+	check("rasengan" in boss.wards and "getsuga" in boss.wards, "a boss learns the skill that hits too often")
+	var copy: Dictionary = boss.net_state()
+	boss.net_apply(copy)
+	check(boss.wards.size() == 2, "co-op guests see the same wards")
+	boss._learn_t = 0.01
+	await _frames(5)
+	check(boss.wards == ["getsuga"], "and forgets it again")
+	_godmode = false
 
 
 ## Stands in for the GodotSteam add-on.

@@ -733,6 +733,9 @@ func _draw() -> void:
 		draw_arc(Vector2(0, -sz.y * 0.5), sz.y * 0.62, -PI * 0.5 - 1.0, -PI * 0.5 + 1.0, 16, Color(0.9, 0.85, 0.7, 0.45 * a), 5.0)
 
 	BossArt.draw(self, f, breathe, white, a)
+	if ai != AI.DEAD and _shift_t <= 0.0:
+		_draw_ward_light()
+		_draw_ward_signs(-sz.y - 86.0, 28.0)
 
 	# Telegraphs
 	if ai == AI.WINDUP:

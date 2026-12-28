@@ -8,7 +8,8 @@ extends Node2D
 ## "crescent" (sword wave), "phantom" (afterimage rushing along the ground
 ## after a warning), "snare" (marked ground that slows and hurts),
 ## "hook" (chain hook: its knockback drags the target to the thrower),
-## "glass" (splinters lying on the ground), "splinter" (flying glass).
+## "glass" (splinters lying on the ground), "splinter" (flying glass),
+## "ray" (light thrown back by a ward against the Sonnenlanze).
 
 var velocity := Vector2.ZERO
 var damage := 5
@@ -250,6 +251,12 @@ func _draw() -> void:
 			draw_circle(Vector2.ZERO, 10.0, c)
 			draw_circle(Vector2.ZERO, 5.0, Color(1, 0.9, 0.9))
 			draw_line(Vector2.ZERO, Vector2(-d * 30.0, 0), Color(c, 0.4), 8.0)
+		"ray":
+			var way := velocity.normalized()
+			var c := Color(1.0, 0.8, 0.3) * tint
+			draw_line(-way * 46.0, way * 16.0, Color(c, 0.35), 14.0)
+			draw_line(-way * 30.0, way * 18.0, c, 7.0)
+			draw_line(-way * 16.0, way * 16.0, Color(1, 1, 0.92), 3.0)
 		"cero":
 			var c := Color(0.95, 0.15, 0.3) * tint
 			var pulse := 1.0 + sin(_t * 25.0) * 0.08

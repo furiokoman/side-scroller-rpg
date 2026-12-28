@@ -137,6 +137,12 @@ var _mt := {}                  # timers of the mods
 var _dark: Node2D
 var _dmg_k := 1.0
 var _dive_v := Vector2.ZERO
+## Wards against skills (DefenseData): what this bar always wards, how much
+## damage every skill did lately, and the one the boss has learned.
+var _bar_wards: Array = []
+var _studied := {}
+var _learned := ""
+var _learn_t := 0.0
 var _final := false
 
 
@@ -209,6 +215,9 @@ func _apply_bar(i: int) -> void:
 		if m.begins_with("split:"):
 			_split_n = int(m.get_slice(":", 1))
 	_mt.clear()
+	if not net_puppet:
+		_choose_wards()
+	_studied.clear()
 	_sync_dark()
 	if net_puppet or decoy:
 		return
@@ -523,6 +532,73 @@ func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 		_drink_dmg += amount
 
 
+# --- wards: what the bar brings along, and what the boss learns ---
+
+func _choose_wards() -> void:
+	_bar_wards = DefenseData.boss_wards(String(def.get("id", "")), bar_i, level() - GameState.level, GameState.power_stage())
+	_learned = ""
+	wards = _bar_wards.duplicate()
+	ward_open = 0.0
+	_ward_left = _ward_points()
+
+
+func _ward_points() -> float:
+	return DefenseData.POINTS if decoy else DefenseData.POINTS_BOSS
+
+
+func _ward_open_time() -> float:
+	return DefenseData.OPEN_TIME_BOSS
+
+
+func wards_off(used: Array, by_clone := false) -> bool:
+	return _shift_t <= 0.0 and not _submerged() and super.wards_off(used, by_clone)
+
+
+## Whoever keeps using one skill teaches it to the boss.
+func study(used: Array, amount: int, by_clone: bool) -> void:
+	if decoy or def.get("id", "") not in DefenseData.BOSSES or GameState.power_stage() < DefenseData.LEARN_FROM:
+		return
+	var by: Array = ["clones"] if by_clone else used
+	for skill: String in by:
+		if skill in wards:
+			continue
+		_studied[skill] = float(_studied.get(skill, 0.0)) + float(amount) / by.size()
+		if _studied[skill] >= max_hp * DefenseData.learn_share(level() - GameState.level):
+			_studied.erase(skill)
+			if net_puppet:
+				Net.send({"t": "learn", "id": net_id, "k": skill})
+			else:
+				learn(skill)
+			return
+
+
+## From now on (for a while) this skill is warded too. Only one at a time.
+func learn(skill: String) -> void:
+	if not DefenseData.WARDS.has(skill) or skill in wards or ai == AI.DEAD:
+		return
+	_learned = skill
+	_learn_t = DefenseData.LEARN_TIME
+	wards = _bar_wards.duplicate()
+	if wards.size() < DefenseData.MAX_WARDS:
+		wards.append(skill)
+	GameFeel.text_popup(global_position + Vector2(0, -data.size.y - 110), Lang.t("DAZUGELERNT: %s") % SkillData.short_name(skill), WardSign.color(skill).lightened(0.3))
+	Sfx.play("warning", 1.4)
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e is Boss and e.decoy and e.ai != AI.DEAD:
+			e.wards = wards.duplicate()   # or the sign gives the real one away
+
+
+func _tick_learning(delta: float) -> void:
+	for skill: String in _studied:
+		_studied[skill] = maxf(0.0, float(_studied[skill]) - max_hp * DefenseData.LEARN_FADE * delta)
+	if _learned == "":
+		return
+	_learn_t -= delta
+	if _learn_t <= 0.0:
+		_learned = ""
+		wards = _bar_wards.duplicate()
+
+
 func _start_quick(atk: String) -> void:
 	_attack = atk
 	_last_attack = atk
@@ -550,6 +626,7 @@ func _count(key: String) -> int:
 
 ## Rules of the current bar that run by themselves.
 func _tick_mods(delta: float) -> void:
+	_tick_learning(delta)
 	_since_hit += delta
 	_evade_t = maxf(0.0, _evade_t - delta)
 	_escape_cd = maxf(0.0, _escape_cd - delta)

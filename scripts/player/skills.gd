@@ -144,7 +144,7 @@ func _use_fusion(i: int) -> void:
 	if parts.has("haoshoku"):
 		var center: Vector2 = player.global_position + Vector2(0, -44)
 		core_hits += 1
-		explode(center, 140.0, dmg * 0.3, SkillData.FUSION_TRAITS.haoshoku.color, 600.0)
+		explode(center, 140.0, dmg * 0.3, SkillData.FUSION_TRAITS.haoshoku.color, 600.0, false, parts)
 		core_hits -= 1
 		for p in get_tree().get_nodes_in_group("enemy_projectiles"):
 			if p.global_position.distance_to(center) < 220.0:
@@ -325,6 +325,9 @@ func _haoshoku(echo := false) -> void:
 			continue
 		hits += 1
 		e._hp_bar = 2.5   # shows its level
+		if e.wards_off(WILL, player.is_clone):
+			e.ward_hit(WILL, player.is_clone)
+			continue
 		var popup_at: Vector2 = e.global_position + Vector2(0, -e.data.size.y - 46)
 		var edge := MasteryData.haki_edge(GameState.level, lvl, e.level())
 		var grip := MasteryData.haki_grip(edge) * strength
@@ -333,6 +336,7 @@ func _haoshoku(echo := false) -> void:
 				GameFeel.text_popup(popup_at, "ZU STARK", Color(0.65, 0.68, 0.75))
 			continue
 		gripped += 1
+		e.wear_ward(DefenseData.WEAR_SKILL, false)
 		var boss: bool = e.type_key == "boss"
 		var dir: float = signf(c.x - center.x) if c.x != center.x else player.facing
 		var kb := Vector2(dir * (120.0 if boss else 520.0), -200.0)
@@ -341,6 +345,7 @@ func _haoshoku(echo := false) -> void:
 			e.slowed = maxf(e.slowed, 3.0 * grip)
 		if GameState.has_perk("haoshoku", "breaker"):
 			e.guard_broken = maxf(e.guard_broken, 3.0 * grip)
+			e.wear_ward(DefenseData.WEAR_BREAKER, false)
 		if not boss and randf() < MasteryData.haki_ko_chance(edge) * strength:
 			# Knocked out: enough to get through every damage reduction.
 			knocked += 1
