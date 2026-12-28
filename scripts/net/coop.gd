@@ -468,7 +468,7 @@ func _on_fx(m: Dictionary) -> void:
 	# A partner's clone fired it: mark it, so it vanishes with the clone.
 	var shooter := 0
 	if m.has("cl"):
-		var rc = remote_clones.get("%d:%d" % [int(m.get("von", 0)), int(m.get("cl", 0))])
+		var rc = remote_clones.get("%d:%d" % [int(m.get("fi", m.get("von", 0))), int(m.get("cl", 0))])
 		if is_instance_valid(rc):
 			shooter = rc.get_instance_id()
 	var pos := Vector2(float(m.get("x", 0)), float(m.get("y", 0)))
@@ -485,6 +485,8 @@ func _on_fx(m: Dictionary) -> void:
 			p.bankai = bool(m.get("bk", false))
 			p.set_meta("shooter", shooter)
 			p.returns = bool(m.get("rt", false))
+			if VersusData.on():
+				p.owner_color = Versus.match_node.color_of(int(m.get("fi", 0)))
 			main.fx.add_child(p)   # player = null: drawn only
 		"ras":
 			var rb := RasenganBall.new()   # player = null: drawn only

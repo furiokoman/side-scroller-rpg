@@ -34,6 +34,8 @@ const TOUCH_ZOOM := 0.7
 ## bigger group fits on screen.
 const COOP_ZOOM_PER_PLAYER := 0.05
 const COOP_ZOOM_MIN := 0.8
+## Versus: see the others early.
+const VERSUS_ZOOM := 0.86
 
 var base_zoom := DESKTOP_ZOOM
 
@@ -55,7 +57,9 @@ func _ready() -> void:
 
 func _goal_zoom() -> float:
 	var k := 1.0
-	if Net.is_coop():
+	if VersusData.on():
+		k = VERSUS_ZOOM
+	elif Net.is_coop():
 		k = maxf(COOP_ZOOM_MIN, 1.0 - COOP_ZOOM_PER_PLAYER * (Net.player_count() - 1))
 	return base_zoom * k / Settings.ui_scale
 
@@ -82,6 +86,8 @@ func _floor() -> float:
 func snap() -> void:
 	_ground = _floor()
 	_down = 0.0
+	if _base_bottom == INT_UNSET:
+		_base_bottom = limit_bottom
 	limit_bottom = int(_ground) + _base_bottom
 	global_position = target.global_position + Vector2(0, _frame_y)
 	reset_smoothing()

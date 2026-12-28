@@ -158,7 +158,7 @@ func _ready() -> void:
 		mz.phase = float(z.get("phase", 0.0))
 		mz.platforms = platforms
 		add_child(mz)
-	_warped = StoryData.is_warped(GameState.stage)
+	_warped = StoryData.is_warped(GameState.stage) and not VersusData.on()
 	if _warped:
 		# Act IV: the void's bad copy of the region. Dark ground, sick edge.
 		_theme = _theme.duplicate()
@@ -168,7 +168,7 @@ func _ready() -> void:
 		var shard := SkyShard.new()
 		shard.position = v
 		add_child(shard)
-	var fire := StoryData.watchfire(GameState.stage)
+	var fire := StoryData.watchfire(GameState.stage) if not VersusData.on() else ""
 	if fire != "":
 		var wf := Watchfire.new()
 		wf.position = Vector2(float(lay.boss_at), 0.0)

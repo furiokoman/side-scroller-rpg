@@ -25,15 +25,16 @@ const LIFE := 1000.0
 ## Player level and mastery at 100 %.
 const LEVEL := 50
 
+## harm: factor for all damage; with many opponents one falls too fast otherwise.
 const MODES := {
 	"duel": {"name": "Duell", "desc": "Einer gegen einen. Wer zuerst drei Runden gewinnt.", "min": 2, "max": 2,
-		"sizes": ["small", "medium"], "color": Color(1.0, 0.55, 0.45)},
+		"sizes": ["small", "medium"], "harm": 1.0, "color": Color(1.0, 0.55, 0.45)},
 	"all": {"name": "Alle gegen alle", "desc": "Fünf Minuten, die meisten Siege zählen.", "min": 3, "max": 12,
-		"sizes": ["small", "medium", "large"], "color": Color(1.0, 0.85, 0.35)},
+		"sizes": ["small", "medium", "large"], "harm": 0.8, "color": Color(1.0, 0.85, 0.35)},
 	"fires": {"name": "Wachfeuer", "desc": "Zwei Teams halten fünf Feuer. Jedes gehaltene Feuer bringt Punkte.", "min": 4, "max": 12,
-		"sizes": ["medium", "large"], "color": Color(0.55, 0.85, 1.0)},
+		"sizes": ["medium", "large"], "harm": 0.85, "color": Color(0.55, 0.85, 1.0)},
 	"last": {"name": "Letzte Wacht", "desc": "Ein Leben. Der Riss frisst die Karte von außen auf.", "min": 4, "max": 12,
-		"sizes": ["medium", "large"], "color": Color(0.75, 0.55, 1.0)},
+		"sizes": ["medium", "large"], "harm": 0.6, "color": Color(0.75, 0.55, 1.0)},
 }
 
 const DUEL_WINS := 3
@@ -79,13 +80,13 @@ const MAX_CLONES := 2
 ## What a hit takes at 100 %, as a share of the full life, and at most this much
 ## from the same attack within CAP_TIME. (A full combo is `melee` in total.)
 const HITS := {
-	"melee": [0.10, 1.0],
-	"getsuga": [0.10, 0.16],
+	"melee": [0.15, 1.0],
+	"getsuga": [0.08, 0.12],
 	"ki": [0.012, 0.08],
 	"lance": [0.10, 0.40],           # the first hit, x lance_power
 	"lance_tick": [0.018, 0.40],
 	"mahlstrom": [0.012, 0.15],
-	"core": [0.14, 0.33],
+	"core": [0.09, 0.20],
 	"blast": [0.03, 0.08],
 	"sword_wave": [0.012, 0.04],
 	"bankai_wave": [0.02, 0.10],
@@ -95,9 +96,12 @@ const HITS := {
 	"dash": [0.02, 0.04],
 	"skill": [0.025, 0.08],          # everything else
 	"raw": [0.02, 0.06],
-	"map": [0.12, 0.25],
+	"map": [0.08, 0.16],
 }
 const CAP_TIME := 1.5
+## The Leerenschnitt is smaller than in the story: with twelve players one has to
+## see who stands where, and be able to jump over it.
+const SLASH_SIZE := 0.55
 ## Hits that count as the same attack for the cap.
 const SAME := {"lance_tick": "lance"}
 ## Hits of a clone.

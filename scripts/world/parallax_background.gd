@@ -27,7 +27,7 @@ var _shown := 0.0
 
 func _ready() -> void:
 	# Remembered regions keep their true colors, also in Act IV.
-	_warped = StoryData.is_warped(GameState.stage) and only < 0
+	_warped = StoryData.is_warped(GameState.stage) and only < 0 and not VersusData.on()
 	_skyline = String(StageData.theme(GameState.stage).skyline) if only < 0 else String(StageData.THEMES[only].skyline)
 	if not Backdrop.LAYERS.has(_skyline):
 		_skyline = "roofs"

@@ -174,9 +174,6 @@ func _draw_bottom(vp: Vector2) -> void:
 	elif _menu._shared_t > 0.0:
 		line = "Link kopiert / geteilt"
 		c = Color(0.5, 1.0, 0.6)
-	elif Versus.notice != "":
-		line = Versus.notice
-		c = Color(1.0, 0.75, 0.4)
 	elif not Versus.fits():
 		line = Lang.t("%s geht nur mit %d Spielern") % [Lang.t(V.MODES[Versus.room.mode].name), V.MODES[Versus.room.mode].max]
 		c = Color(1.0, 0.75, 0.4)

@@ -27,9 +27,6 @@ var setups := {}
 var mine := VersusData.DEFAULT_SETUP.duplicate(true)
 ## The host's match runs without us (joined in the middle of it).
 var match_runs := false
-## Shown in the lobby after a match: [title, [[name, score], ...]].
-var last_result := []
-var notice := ""
 var match_node: Node      # match.gd while a match runs
 
 var _kept := {}
@@ -80,7 +77,6 @@ func fits() -> bool:
 
 func enter() -> void:
 	open = true
-	notice = ""
 	setups[my_id()] = mine
 	if Net.is_coop():
 		_say_hi()
@@ -90,7 +86,6 @@ func leave() -> void:
 	open = false
 	match_runs = false
 	setups.clear()
-	last_result = []
 	if Net.in_room() or Net.state == Net.State.CONNECTING:
 		Net.leave()
 
@@ -152,13 +147,10 @@ func _on_peer_joined(id: int) -> void:
 	changed.emit()
 
 
-## The old host is gone. A running match ends (it counted the score).
+## The old host is gone. A running match goes on without its bots: everyone
+## knows the score, and the new host counts from there (match.gd).
 func _on_new_host() -> void:
-	match_runs = false
-	if VersusData.on():
-		notice = "Der Gastgeber ist weg"
-		end()
-	elif open:
+	if open:
 		send_lobby()
 	changed.emit()
 
@@ -261,8 +253,6 @@ func begin(run: Dictionary) -> void:
 		if f.id == my_id():
 			me = f.setup
 	VersusData.running = run
-	last_result = []
-	notice = ""
 	GameState.stage = int(VersusMaps.MAPS[run.map].stage)
 	GameState.level = VersusData.LEVEL
 	GameState.xp = 0

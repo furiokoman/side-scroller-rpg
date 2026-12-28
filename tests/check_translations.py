@@ -34,6 +34,12 @@ x-box 360 pad
 SAVE1.
 LB
 RB
+LS
+Versus
+VERSUS
+Fusion
+Bot %d
+Bots: %d
 LT
 RT
 RS

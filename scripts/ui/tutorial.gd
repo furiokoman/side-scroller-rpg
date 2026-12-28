@@ -117,6 +117,8 @@ func _process(delta: float) -> void:
 
 ## Where the player is: "run", "fight", "tree" or "" (menu, game over).
 func _place() -> String:
+	if VersusData.on():
+		return ""
 	if main.tree.is_open:
 		return "tree"
 	if main.menu.screen != "" or not main.mode in [main.GameMode.PLAYING, main.GameMode.BOSS_WARNING]:

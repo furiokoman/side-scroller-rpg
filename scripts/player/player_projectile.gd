@@ -24,6 +24,8 @@ var tick_rate := 0.0     # > 0: multi-hit on everything it touches
 var size_scale := 1.0
 var tier := 0
 var bankai := false
+## Versus: color of the fighter it belongs to, alpha 0 = its own colors.
+var owner_color := Color(0, 0, 0, 0)
 ## Mastery abilities (MasteryData): fly back once at the end, throw enemy
 ## projectiles back, break blocks, chase the nearest enemy.
 var returns := false
@@ -253,6 +255,9 @@ func _draw_getsuga(fade: float) -> void:
 	var cols: Array = MasteryData.getsuga_colors(tier, bankai)
 	var rim: Color = cols[0]
 	var inside: Color = cols[1]
+	if owner_color.a > 0.0:
+		rim = owner_color
+		inside = inside.lerp(owner_color, 0.25)
 	var h := MasteryData.GETSUGA_BASE_HALF_HEIGHT * size_scale
 	var w := 11.0 * size_scale
 	var ang := velocity.angle() if velocity != Vector2.ZERO else 0.0

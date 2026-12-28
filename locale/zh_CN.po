@@ -6670,3 +6670,339 @@ msgstr "黑夜"
 #: scripts/world/places/gate.gd
 msgid "Entzünde jede Lampe mit einem Schlag"
 msgstr "击打每盏灯，把它点亮"
+
+#: scripts/core/net.gd
+msgid "Raum %s  ·  %d Spieler"
+msgstr "房间 %s  ·  %d 名玩家"
+
+#: scripts/ui/menu_layer.gd
+msgid "Blocken"
+msgstr "格挡"
+
+#: scripts/ui/menu_layer.gd
+msgid "Nur im Versus, im letzten Moment = Parade"
+msgstr "仅限对战，最后一刻按下 = 弹反"
+
+#: scripts/ui/options_screen.gd
+msgid "Blocken (Versus)"
+msgstr "格挡（对战）"
+
+#: scripts/ui/versus_screen.gd
+msgid "Spiel"
+msgstr "对局"
+
+#: scripts/ui/versus_screen.gd
+msgid "Kräfte"
+msgstr "能力"
+
+#: scripts/ui/versus_screen.gd
+msgid "Dein Kämpfer"
+msgstr "你的角色"
+
+#: scripts/ui/versus_screen.gd
+msgid "Verlassen"
+msgstr "离开"
+
+#: scripts/ui/versus_screen.gd
+msgid "Freunde einladen"
+msgstr "邀请好友"
+
+#: scripts/ui/versus_screen.gd
+msgid "Los geht's"
+msgstr "开始"
+
+#: scripts/ui/versus_screen.gd
+msgid "  (Enter)"
+msgstr "  （回车）"
+
+#: scripts/ui/versus_screen.gd
+msgid "%s geht nur mit %d Spielern"
+msgstr "%s 只能 %d 人游玩"
+
+#: scripts/ui/versus_screen.gd
+msgid "Es läuft gerade ein Kampf. Beim nächsten bist du dabei."
+msgstr "对局正在进行，下一局你就能加入。"
+
+#: scripts/ui/versus_screen.gd
+msgid "  ·  Der Gastgeber startet"
+msgstr "  ·  由房主开始"
+
+#: scripts/ui/versus_screen.gd
+msgid "%s  ·  %s Spieler"
+msgstr "%s  ·  %s 人"
+
+#: scripts/ui/versus_screen.gd
+msgid "Andere Map"
+msgstr "换张地图"
+
+#: scripts/ui/versus_screen.gd
+msgid "Du"
+msgstr "你"
+
+#: scripts/ui/versus_screen.gd
+msgid "Spieler %d"
+msgstr "玩家 %d"
+
+#: scripts/ui/versus_screen.gd
+msgid "Gilt für alle. 100 % = Meisterung 100, 0 % = ohne diese Kraft."
+msgstr "对所有人生效。100 % = 熟练度 100，0 % = 没有该能力。"
+
+#: scripts/ui/versus_screen.gd
+msgid "Alle %d %%"
+msgstr "全部 %d %%"
+
+#: scripts/ui/versus_screen.gd
+msgid "Stil"
+msgstr "风格"
+
+#: scripts/ui/versus_screen.gd
+msgid "Deine zwei Wachten: halte %s und blocke, dann richtet diese Kraft nichts aus."
+msgstr "你的两种守势：按住 %s 格挡，对应的能力就伤不到你。"
+
+#: scripts/ui/versus_screen.gd
+msgid "Kampf beenden"
+msgstr "结束对局"
+
+#: scripts/ui/versus_screen.gd
+msgid "Versus verlassen"
+msgstr "退出对战"
+
+#: scripts/ui/versus_screen.gd
+msgid "Der Kampf läuft weiter, du bist angreifbar."
+msgstr "对局仍在继续，你会受到攻击。"
+
+#: scripts/versus/guard.gd
+msgid "HALTUNG GEBROCHEN"
+msgstr "架势崩溃"
+
+#: scripts/versus/match.gd
+msgid "%s BESIEGT"
+msgstr "击败 %s"
+
+#: scripts/versus/match.gd
+msgid "KÄMPFT!"
+msgstr "开战！"
+
+#: scripts/versus/match.gd
+msgid "RUNDE AN %s"
+msgstr "%s 赢下本回合"
+
+#: scripts/versus/match.gd
+msgid "UNENTSCHIEDEN"
+msgstr "平局"
+
+#: scripts/versus/versus_hud.gd
+msgid "Warte auf Mitspieler ..."
+msgstr "正在等待其他玩家 ..."
+
+#: scripts/versus/versus_hud.gd
+msgid "Ausgeschieden, du schaust zu"
+msgstr "你已出局，正在观战"
+
+#: scripts/versus/versus_hud.gd
+msgid "Zurück in %d"
+msgstr "%d 秒后复活"
+
+#: scripts/versus/versus_hud.gd
+msgid "Noch %d"
+msgstr "剩余 %d 人"
+
+#: scripts/versus/versus_hud.gd
+msgid "%s ist gefallen"
+msgstr "%s 倒下了"
+
+#: scripts/versus/versus_hud.gd
+msgid "HALTUNG"
+msgstr "架势"
+
+#: scripts/versus/versus_hud.gd
+msgid "Zwei Wachten für die nächste Runde"
+msgstr "为下一回合选两种守势"
+
+#: scripts/versus/versus_hud.gd
+msgid "TEAM %s GEWINNT"
+msgstr "%s 队获胜"
+
+#: scripts/versus/versus_hud.gd
+msgid "DU GEWINNST"
+msgstr "你赢了"
+
+#: scripts/versus/versus_hud.gd
+msgid "%s GEWINNT"
+msgstr "%s 获胜"
+
+#: scripts/versus/versus_hud.gd
+msgid "Siege"
+msgstr "胜"
+
+#: scripts/versus/versus_hud.gd
+msgid "Gefallen"
+msgstr "倒下"
+
+#: scripts/versus/versus_hud.gd
+msgid "Zurück zur Aufstellung in %d"
+msgstr "%d 秒后返回房间"
+
+#: data/versus_data.gd
+msgid "Duell"
+msgstr "决斗"
+
+#: data/versus_data.gd
+msgid "Einer gegen einen. Wer zuerst drei Runden gewinnt."
+msgstr "一对一，先赢三回合者胜。"
+
+#: data/versus_data.gd
+msgid "Alle gegen alle"
+msgstr "大乱斗"
+
+#: data/versus_data.gd
+msgid "Fünf Minuten, die meisten Siege zählen."
+msgstr "五分钟，胜场最多者获胜。"
+
+#: data/versus_data.gd
+msgid "Wachfeuer"
+msgstr "守望之火"
+
+#: data/versus_data.gd
+msgid "Zwei Teams halten fünf Feuer. Jedes gehaltene Feuer bringt Punkte."
+msgstr "两队争夺五处火焰，占住的火焰会持续得分。"
+
+#: data/versus_data.gd
+msgid "Letzte Wacht"
+msgstr "最后的守望"
+
+#: data/versus_data.gd
+msgid "Ein Leben. Der Riss frisst die Karte von außen auf."
+msgstr "只有一条命，裂隙会从外向内吞掉地图。"
+
+#: data/versus_data.gd
+msgid "Sonne"
+msgstr "太阳"
+
+#: data/versus_data.gd
+msgid "Mond"
+msgstr "月亮"
+
+#: data/versus_data.gd
+msgid "Klingenwacht"
+msgstr "剑之守势"
+
+#: data/versus_data.gd
+msgid "Der Leerenschnitt zersplittert an deinem Block"
+msgstr "虚空斩会在你的格挡上碎裂"
+
+#: data/versus_data.gd
+msgid "Spiegelwacht"
+msgstr "镜之守势"
+
+#: data/versus_data.gd
+msgid "Dein Block wirft die Sonnenlanze zurück"
+msgstr "你的格挡会反射太阳之枪"
+
+#: data/versus_data.gd
+msgid "Wurzelstand"
+msgstr "根之守势"
+
+#: data/versus_data.gd
+msgid "Der Mahlstrom schiebt dich nicht und löst sich auf"
+msgstr "漩流推不动你，还会消散"
+
+#: data/versus_data.gd
+msgid "Klarer Blick"
+msgstr "明目"
+
+#: data/versus_data.gd
+msgid "Du erkennst Klone, dein Block löst sie auf"
+msgstr "你能认出分身，格挡会让它们消失"
+
+#: data/versus_data.gd
+msgid "Ruhiger Geist"
+msgstr "静心"
+
+#: data/versus_data.gd
+msgid "Wille der Wacht betäubt dich nicht, auch ohne Block"
+msgstr "即使不格挡，守望意志也无法击晕你"
+
+#: data/versus_maps.gd
+msgid "2 bis 4"
+msgstr "2 到 4"
+
+#: data/versus_maps.gd
+msgid "4 bis 8"
+msgstr "4 到 8"
+
+#: data/versus_maps.gd
+msgid "8 bis 12"
+msgstr "8 到 12"
+
+#: data/versus_maps.gd
+msgid "Dorfplatz"
+msgstr "村庄广场"
+
+#: data/versus_maps.gd
+msgid "Zwei Dächer, die unter dir wegbrechen"
+msgstr "两座会在脚下塌掉的屋顶"
+
+#: data/versus_maps.gd
+msgid "Sturmdeck"
+msgstr "风暴甲板"
+
+#: data/versus_maps.gd
+msgid "Brecher spülen alle weg, die unten stehen"
+msgstr "巨浪会冲走站在低处的人"
+
+#: data/versus_maps.gd
+msgid "Throntreppe"
+msgstr "王座阶梯"
+
+#: data/versus_maps.gd
+msgid "Wer oben steht, füllt den Overdrive schneller"
+msgstr "站在最高处的人 Overdrive 积攒更快"
+
+#: data/versus_maps.gd
+msgid "Spiegelsaal"
+msgstr "镜厅"
+
+#: data/versus_maps.gd
+msgid "Schlag einen Spiegel, und er wirft einen Lichtstrahl"
+msgstr "击打镜子，它会射出一道光"
+
+#: data/versus_maps.gd
+msgid "Tempel der Türen"
+msgstr "万门神殿"
+
+#: data/versus_maps.gd
+msgid "Türen führen jede Minute woandershin"
+msgstr "每过一分钟，门就通向别处"
+
+#: data/versus_maps.gd
+msgid "Sinkende Flotte"
+msgstr "沉没舰队"
+
+#: data/versus_maps.gd
+msgid "Drei Schiffe, eins davon sinkt immer wieder"
+msgstr "三艘船，总有一艘在下沉"
+
+#: data/versus_maps.gd
+msgid "Glockenstadt"
+msgstr "钟之城"
+
+#: data/versus_maps.gd
+msgid "Gassen und Dächer, eine Glocke betäubt alle in der Nähe"
+msgstr "小巷与屋顶，钟声会击晕附近所有人"
+
+#: data/versus_maps.gd
+msgid "Riesenbaum"
+msgstr "巨树"
+
+#: data/versus_maps.gd
+msgid "Pilze schleudern dich in die Krone"
+msgstr "蘑菇会把你弹上树冠"
+
+#: data/versus_maps.gd
+msgid "Zerbrochener Himmel"
+msgstr "破碎天空"
+
+#: data/versus_maps.gd
+msgid "Inseln, Wind und Risse, die den Rand verbinden"
+msgstr "岛屿、狂风，还有连接两端的裂隙"

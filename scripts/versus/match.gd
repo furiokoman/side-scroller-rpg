@@ -66,6 +66,8 @@ var _respawn := {}         # fighter -> seconds
 var _rivals_frame := -1
 var _rivals := {}          # attacker -> rivals this frame
 var _idle := CloneBrain.VirtualInput.new()
+## Presses the buttons for the own fighter (autoplay), null = the player does.
+var _auto: Node
 var _watch: Node2D         # whom we look at when we are out
 var _lay: Dictionary
 
@@ -275,6 +277,7 @@ func strike(attacker: Node, rival: Node, _base: float, kb: Vector2, source: Stri
 		mult *= V.FORM_BONUS
 	if attacker.is_clone:
 		mult *= V.CLONE_PART * V.power_mult("clones")
+	mult *= float(V.mode().harm)
 	share = _capped(attacker.get_instance_id(), rival, tag, share * mult, mult)
 	if share <= 0.0:
 		return 0
@@ -483,6 +486,7 @@ func _on_died(id: int) -> void:
 	var p = figures[id]
 	p.skills.dismiss_clones()
 	p.charging = false
+	p.flying = false
 	if p.skills.mode != "":
 		p.skills._end_mode()
 	var last: Array = p.get_meta("last_hit", [0, -100000])
@@ -643,7 +647,20 @@ func _hold_still() -> void:
 	if not is_instance_valid(p):
 		return
 	var free: bool = phase in ["fight", "pause"] and main.menu.screen == ""
-	p.inp = Input if free else _idle
+	if _auto:
+		p.inp = _auto.vin
+	else:
+		p.inp = Input if free else _idle
+
+
+## The own fighter is played like a bot, too (tests).
+func autoplay() -> void:
+	if _auto:
+		return
+	_auto = BotBrain.new()
+	_auto.name = "Brain"
+	_auto.match_node = self
+	main.player.add_child(_auto)
 
 
 func _set_phase(name: String) -> void:
@@ -931,12 +948,16 @@ func _on_peer_left(id: int) -> void:
 	if not fighters.has(id):
 		return
 	main.hud.banner(Lang.t("SPIELER %d IST WEG") % id, "", 1.6)
-	fighters[id].gone = true
-	fighters[id].out = true
-	var p = figures.get(id)
-	if is_instance_valid(p):
-		p.queue_free()
-	figures.erase(id)
+	# With the host its bots go, too. Whoever is host now counts on.
+	for f: int in fighters:
+		if fighters[f].owner != id:
+			continue
+		fighters[f].gone = true
+		fighters[f].out = true
+		var p = figures.get(f)
+		if is_instance_valid(p):
+			p.queue_free()
+		figures.erase(f)
 
 
 # ---------------------------------------------------------------------------

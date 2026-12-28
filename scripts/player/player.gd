@@ -5,6 +5,9 @@ extends "res://scripts/player/player_body.gd"
 ## combo, damage, co-op) is in player_body.gd.
 
 
+const VersusHud := preload("res://scripts/versus/versus_hud.gd")
+
+
 ## Current sword angle in radians (0 = pointing forward).
 func _sword_angle() -> float:
 	if state != State.ATTACK:
@@ -35,24 +38,33 @@ func _player_hair(id: int) -> Color:
 	return PLAYER_HAIR[clampi(id - 1, 0, PLAYER_HAIR.size() - 1)]
 
 
+## What tells the players apart: hair and name.
+func _own_color() -> Color:
+	if guard:
+		return Versus.match_node.color_of(fighter)
+	return _player_hair(net_owner if puppet else (Net.spieler if Net.in_room() else 1))
+
+
 func _draw() -> void:
 	if is_clone:
 		# Small HP bar over every clone (yours and the partner's).
 		var cw := 32.0 * clampf(hp / maxf(1.0, float(stats.get("max_hp", 100.0))), 0.0, 1.0)
 		draw_rect(Rect2(-16, -104, 32, 3), Color(0, 0, 0, 0.5))
 		draw_rect(Rect2(-16, -104, cw, 3), Color(0.85, 0.9, 1.0))
-	elif puppet:
-		# Name tag over the partner.
+	elif puppet or (guard and self != Versus.match_node.main.player):
+		# Name tag over the partner (versus: over everyone else).
 		var font := ThemeDB.fallback_font
-		var tag := Lang.t("Spieler %d  %s") % [net_owner, puppet_name]
+		var tag: String = Versus.match_node.name_of(fighter) if guard else Lang.t("Spieler %d  %s") % [net_owner, puppet_name]
 		var w := font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
 		draw_set_transform(Vector2(-w * 0.5, -112), 0.0, Vector2(1.0, MapGen.text_y()))
 		draw_string_outline(font, Vector2.ZERO, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.8))
-		draw_string(font, Vector2.ZERO, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, _player_hair(net_owner).lightened(0.3))
+		draw_string(font, Vector2.ZERO, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, _own_color().lightened(0.3))
 		draw_set_transform(Vector2.ZERO)
 		var hpw := 40.0 * clampf(hp / maxf(1.0, float(stats.get("max_hp", 100.0))), 0.0, 1.0)
 		draw_rect(Rect2(-20, -106, 40, 4), Color(0, 0, 0, 0.6))
 		draw_rect(Rect2(-20, -106, hpw, 4), Color(0.4, 1.0, 0.5))
+		if guard and VersusData.teams():
+			VersusHud.team_sign(self, Versus.match_node.fighters[fighter].team, Vector2(-w * 0.5 - 14.0, -117), 9.0)
 	var f := facing
 	# Blink while invulnerable after a hit.
 	var blinking: bool = _iframes > 0.0 and state != State.HURT
@@ -115,7 +127,7 @@ func _draw() -> void:
 		coat = Color(0.9, 0.3, 0.3)
 	var trim := Color(0.80, 0.66, 0.36)
 	var skin := Color(1.0, 0.82, 0.66)
-	var hair := _player_hair(net_owner if puppet else (Net.spieler if Net.in_room() else 1))
+	var hair := _own_color()
 	var scarf := Color(0.9, 0.2, 0.25)
 	if path == "technique":
 		scarf = Color(0.35, 0.75, 0.45)

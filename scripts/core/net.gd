@@ -1,7 +1,8 @@
 extends Node
-## Autoload "Net": online co-op for two players through the room relay.
+## Autoload "Net": online play through the room relay: co-op for up
+## to eight, versus for up to twelve players.
 ##
-## The relay (wss://…/ws?v=2, protocol 2) keeps up to 8 clients in a room
+## The relay (wss://…/ws?v=2, protocol 2) keeps up to 12 clients in a room
 ## and forwards every JSON message to everyone else in it, with "von" (the
 ## sender's number) set by the server; "an": n sends to one player only.
 ## Server messages:
@@ -41,7 +42,7 @@ enum State { OFF, CONNECTING, ROOM, ERROR }
 
 var state := State.OFF
 var code := ""
-var spieler := 0              # our player number (1..8)
+var spieler := 0              # our player number (1..12)
 var host_id := 0              # player number of the host
 var partner := false          # anyone else in the room
 var others := 0               # other players in the room (server count)
