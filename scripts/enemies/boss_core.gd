@@ -138,11 +138,10 @@ var _dark: Node2D
 var _dmg_k := 1.0
 var _dive_v := Vector2.ZERO
 ## Wards against skills (DefenseData): what this bar always wards, how much
-## damage every skill did lately, and the one the boss has learned.
+## damage every skill did lately, and what the boss has learned (seconds left).
 var _bar_wards: Array = []
 var _studied := {}
-var _learned := ""
-var _learn_t := 0.0
+var _learned := {}
 var _final := false
 
 
@@ -536,9 +535,8 @@ func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 
 func _choose_wards() -> void:
 	_bar_wards = DefenseData.boss_wards(String(def.get("id", "")), bar_i, level() - GameState.level, GameState.power_stage())
-	_learned = ""
-	wards = _bar_wards.duplicate()
 	ward_open = 0.0
+	_know()
 	_ward_left = _ward_points()
 
 
@@ -572,15 +570,22 @@ func study(used: Array, amount: int, by_clone: bool) -> void:
 			return
 
 
-## From now on (for a while) this skill is warded too. Only one at a time.
+## What is warded now: the wards of the bar and everything learned.
+func _know() -> void:
+	wards = _bar_wards.duplicate()
+	for skill: String in _learned:
+		if not skill in wards and wards.size() < DefenseData.MAX_WARDS:
+			wards.append(skill)
+
+
+## From now on (for a while) this skill is warded too.
 func learn(skill: String) -> void:
 	if not DefenseData.WARDS.has(skill) or skill in wards or ai == AI.DEAD:
 		return
-	_learned = skill
-	_learn_t = DefenseData.LEARN_TIME
-	wards = _bar_wards.duplicate()
-	if wards.size() < DefenseData.MAX_WARDS:
-		wards.append(skill)
+	if wards.size() >= DefenseData.MAX_WARDS:
+		return
+	_learned[skill] = DefenseData.LEARN_TIME
+	_know()
 	GameFeel.text_popup(global_position + Vector2(0, -data.size.y - 110), Lang.t("DAZUGELERNT: %s") % SkillData.short_name(skill), WardSign.color(skill).lightened(0.3))
 	Sfx.play("warning", 1.4)
 	for e in get_tree().get_nodes_in_group("enemies"):
@@ -591,12 +596,11 @@ func learn(skill: String) -> void:
 func _tick_learning(delta: float) -> void:
 	for skill: String in _studied:
 		_studied[skill] = maxf(0.0, float(_studied[skill]) - max_hp * DefenseData.LEARN_FADE * delta)
-	if _learned == "":
-		return
-	_learn_t -= delta
-	if _learn_t <= 0.0:
-		_learned = ""
-		wards = _bar_wards.duplicate()
+	for skill: String in _learned.keys():
+		_learned[skill] -= delta
+		if _learned[skill] <= 0.0:
+			_learned.erase(skill)
+			_know()
 
 
 func _start_quick(atk: String) -> void:

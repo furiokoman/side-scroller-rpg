@@ -98,29 +98,35 @@ const CHANCE_NEXT := 0.3     # less for every further one
 const CHANCE_ELITE := 0.25
 
 ## What it takes to break a ward, in points. A swing counts 1, the end of a
-## combo 2, a hit of another skill 3 (at most one hit every WEAR_REST).
+## combo 2, a hit of another skill 3 (at most one hit every WEAR_REST). Clones
+## hardly count: a squad of eight would keep everything open all the time.
 const POINTS := 3.0
 const POINTS_ELITE := 5.0
-const POINTS_BOSS := 10.0
+const POINTS_BOSS := 18.0
 const WEAR_SWING := 1.0
 const WEAR_FINISHER := 2.0
 const WEAR_SKILL := 3.0
 const WEAR_BREAKER := 2.0    # extra for abilities that break blocks
-const WEAR_REST := 0.25
+const WEAR_CLONE := 0.3
+const WEAR_REST := 0.4
 ## Seconds a broken ward stays open.
 const OPEN_TIME := 5.0
-const OPEN_TIME_BOSS := 6.0
+const OPEN_TIME_BOSS := 4.0
 
 ## Kamehameha ward: throws light back at most this often.
 const MIRROR_EVERY := 1.4
 const MIRROR_DAMAGE := 0.6
 
-## Bosses learn from this stage on: a skill that took this share of a life bar
-## (own level: the middle of the two) is warded for a while.
+## Bosses count as this many levels higher than they are, so that a player far
+## above them still meets some resistance.
+const BOSS_BONUS := 15.0
+## They learn from this stage on: a skill that took this share of a life bar
+## (far below the player: WEAK, far above: STRONG) is warded for a while.
+## They can know several at a time, MAX_WARDS with the fixed ones.
 const LEARN_FROM := 6
-const LEARN_SHARE_WEAK := 0.55
-const LEARN_SHARE_STRONG := 0.2
-const LEARN_TIME := 15.0
+const LEARN_SHARE_WEAK := 0.4
+const LEARN_SHARE_STRONG := 0.12
+const LEARN_TIME := 20.0
 ## The memory of a boss fades by this share of the bar per second.
 const LEARN_FADE := 0.01
 const MAX_WARDS := 4
@@ -157,13 +163,13 @@ static func boss_wards(id: String, bar: int, gap: float, stage: int) -> Array:
 	var all: Array = bars[mini(bar, bars.size() - 1)]
 	if all.is_empty():
 		return []
-	var n := ceili(all.size() * minf(strength(gap) * CHANCE * DifficultyData.val("wits"), 1.0))
+	var n := ceili(all.size() * minf(strength(gap + BOSS_BONUS) * CHANCE * DifficultyData.val("wits"), 1.0))
 	return all.slice(0, clampi(n, 1, 1 if stage <= EASY_UNTIL else all.size()))
 
 
 ## Share of a life bar one skill may take before the boss has learned it.
 static func learn_share(gap: float) -> float:
-	return lerpf(LEARN_SHARE_WEAK, LEARN_SHARE_STRONG, strength(gap))
+	return lerpf(LEARN_SHARE_WEAK, LEARN_SHARE_STRONG, strength(gap + BOSS_BONUS))
 
 
 ## Do these wards stop a hit? used = the base skills it is made of (empty =

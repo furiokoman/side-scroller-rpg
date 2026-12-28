@@ -1575,7 +1575,7 @@ func _wards() -> void:
 		check(dd.BOSSES.has(def.id) and dd.BOSSES[def.id].size() <= def.bars.size(), "boss %s has its wards" % def.id)
 	check(dd.chance(0, -30.0) == 0.0 and dd.chance(0, 0.0) > 0.5 and dd.chance(1, 30.0) == 1.0, "the gap between the levels decides")
 	check(dd.roll("knight", 50.0, true, 1).is_empty(), "no wards in the first stage")
-	check(dd.boss_wards("namenlos", 2, -40.0, 20).size() == 1 and dd.boss_wards("namenlos", 2, 20.0, 20).size() == 3, "bosses keep one, or all of them")
+	check(dd.boss_wards("namenlos", 2, -50.0, 20).size() == 1 and dd.boss_wards("namenlos", 2, 20.0, 20).size() == 3, "bosses keep one, or all of them")
 	_max_out()
 	var main := await _load_stage(7)
 	_godmode = true
@@ -1645,7 +1645,7 @@ func _wards() -> void:
 	var copy: Dictionary = boss.net_state()
 	boss.net_apply(copy)
 	check(boss.wards.size() == 2, "co-op guests see the same wards")
-	boss._learn_t = 0.01
+	boss._learned["rasengan"] = 0.01
 	await _frames(5)
 	check(boss.wards == ["getsuga"], "and forgets it again")
 	_godmode = false

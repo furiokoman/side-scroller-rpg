@@ -994,7 +994,7 @@ func _deal_damage(target: Node, base: float, knockback: Vector2, source := "mele
 		if source == "melee" and not is_clone:
 			target.wear_ward((DefenseData.WEAR_FINISHER if finisher else DefenseData.WEAR_SWING) + (DefenseData.WEAR_BREAKER if armor_break else 0.0), false)
 		else:
-			target.wear_ward(DefenseData.WEAR_SKILL if not used.is_empty() else DefenseData.WEAR_SWING)
+			target.wear_ward((DefenseData.WEAR_SKILL if not used.is_empty() else DefenseData.WEAR_SWING) * (DefenseData.WEAR_CLONE if is_clone else 1.0))
 		target.study(used, amount, is_clone)
 	if skills:
 		skills.on_damage(target, amount)
