@@ -215,6 +215,9 @@ func _flush_echo() -> void:
 	var sum := 0.0
 	for e in _echo:
 		if is_instance_valid(e) and e.ai != e.AI.DEAD:
+			if e.wards_off(["clones"]):
+				e.ward_hit(["clones"])
+				continue
 			var n := maxi(1, int(round(_echo[e])))
 			sum += n
 			e.take_hit(n, Vector2.ZERO, false)

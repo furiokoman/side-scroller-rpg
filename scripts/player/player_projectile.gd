@@ -10,6 +10,10 @@ extends Node2D
 ##   shadow      : shadow of a clone rushing at an enemy (Zwielicht)
 ##   tide_wave   : huge wave of the Flutform's last stage
 
+## The base skill behind a style (Player.deal_damage). The others belong to
+## swings and evolutions.
+const USED := {"getsuga": ["getsuga"], "ki": ["kamehameha"], "shadow": ["clones"]}
+
 const MapObject := preload("res://scripts/world/objects/map_object.gd")
 
 var player            # owner, provides deal_damage()
@@ -108,6 +112,7 @@ func _rect() -> Rect2:
 func _check_hits() -> void:
 	if player == null:
 		return
+	var used: Array = USED.get(style, [])
 	if (Engine.get_physics_frames() + get_instance_id()) % 3 != 0:
 		pass   # the scenery stands still: every third frame will do
 	elif style == "getsuga":
@@ -125,11 +130,15 @@ func _check_hits() -> void:
 			if style == "getsuga":
 				# Pushed only in the direction of the shot.
 				kb = velocity.normalized() * 300.0 * (1.0 + 0.25 * tier)
-			if breaks_guard and "guard_broken" in e:
+			if breaks_guard and "guard_broken" in e and not e.wards_off(used, player.is_clone):
 				e.guard_broken = maxf(e.guard_broken, 1.5)
+				e.wear_ward(DefenseData.WEAR_BREAKER, false)
 			player.skills.hit_tag = style
-			player.deal_damage(e, damage, kb, "skill", false, _damage_kind())
+			var done: int = player.deal_damage(e, damage, kb, "skill", false, _damage_kind(), used)
 			player.skills.hit_tag = ""
+			if done <= 0 and not used.is_empty() and not VersusData.on():
+				_finish()   # shatters on the ward
+				return
 			if style == "ki":
 				player.skills.on_lance_hit(2.0)
 			if splits:
@@ -160,7 +169,7 @@ func _getsuga_touches(hb: Rect2) -> bool:
 
 func _finish() -> void:
 	if explode_damage > 0.0 and player:
-		player.skills.explode(global_position, 95.0, explode_damage, Color(1.0, 0.85, 0.5))
+		player.skills.explode(global_position, 95.0, explode_damage, Color(1.0, 0.85, 0.5), 450.0, false, USED.get(style, []))
 		explode_damage = 0.0
 	else:
 		GameFeel.hit_spark(global_position, signf(velocity.x), _color(), 0.8)

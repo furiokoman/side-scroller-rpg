@@ -85,3 +85,21 @@ func damage_type_mult(_kind: String) -> float:
 ## everyone and knocks nobody out (MasteryData.haki_edge = 0).
 func level() -> int:
 	return GameState.level + int(ceil(MasteryData.haki_bonus(GameState.prof_level("haoshoku"))))
+
+
+## The wards of enemies (DefenseData). Players defend themselves with guard.gd,
+## on the device that plays them.
+func wards_off(_used: Array, _by_clone := false) -> bool:
+	return false
+
+
+func ward_hit(_used: Array, _by_clone := false) -> void:
+	pass
+
+
+func wear_ward(_amount: float, _share := true) -> void:
+	pass
+
+
+func study(_used: Array, _amount: int, _by_clone := false) -> void:
+	pass

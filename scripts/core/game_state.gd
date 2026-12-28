@@ -283,6 +283,8 @@ func crossing_open(i: int) -> bool:
 
 ## How far a path is trained: 0..100 and beyond (for auras).
 func path_level(path: String) -> int:
+	if path == "":
+		return 0   # nothing trained yet (dominant_path)
 	var sum := 0
 	for id: String in SkillData.PATH_MASTERIES[path]:
 		sum += prof_level(id)

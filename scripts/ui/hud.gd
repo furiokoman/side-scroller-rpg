@@ -338,6 +338,9 @@ func _on_draw() -> void:
 				Color(0, 0, 0, 0.7))
 			_canvas.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -4), c + Vector2(4, 0), c + Vector2(0, 4), c + Vector2(-4, 0)]),
 				BOSS_BAR_COLORS[clampi(i, 0, BOSS_BAR_COLORS.size() - 1)] if on else Color(0.3, 0.28, 0.33))
+		# What it wards off right now, left of its name.
+		var signs: Array = boss.wards
+		WardSign.row(_canvas, Vector2(bx + 11.0 + (signs.size() - 1) * 11.2, 37), signs, 20.0, boss.ward_open / DefenseData.OPEN_TIME_BOSS)
 		if _boss_hint != "":
 			_text(Vector2(bx + w * 0.5, 74), _boss_hint, 12, Color(1.0, 0.9, 0.6, 0.85), true, 3)
 		_draw_live_challenges(Vector2(bx + w * 0.5, 92 if _boss_hint != "" else 74))

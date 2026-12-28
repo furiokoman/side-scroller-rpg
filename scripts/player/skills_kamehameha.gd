@@ -100,7 +100,7 @@ func _start_beam(power: float) -> void:
 		_send_beam(back, -f, -aim, length, height, true)
 	hit_tag = ""
 	if GameState.has_perk("kamehameha", "blast"):
-		explode(player.global_position + Vector2(0, -44), 170.0, 15.0 * GameState.prof_mult("kamehameha"), MasteryData.kame_colors(_beam_tier)[0], 800.0, true)
+		explode(player.global_position + Vector2(0, -44), 170.0, 15.0 * GameState.prof_mult("kamehameha"), MasteryData.kame_colors(_beam_tier)[0], 800.0, true, ["kamehameha"])
 	# Bigger charge = deeper, heavier sound and more shake.
 	Sfx.play("beam", clampf(1.25 - 0.12 * power, 0.45, 1.25))
 	if power >= 2.0 or _beam_tier >= 2:

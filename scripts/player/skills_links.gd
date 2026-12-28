@@ -44,7 +44,7 @@ func on_dash(from: Vector2) -> void:
 func on_dash_end(from: Vector2) -> void:
 	var at: Vector2 = player.global_position
 	if GameState.linked("rift_break"):
-		explode(at + Vector2(player.facing * 40.0, -45.0), 130.0, 30.0 * GameState.prof_mult("getsuga"), Color(0.5, 0.8, 1.0))
+		explode(at + Vector2(player.facing * 40.0, -45.0), 130.0, 30.0 * GameState.prof_mult("getsuga"), Color(0.5, 0.8, 1.0), 450.0, false, ["getsuga", "rasengan"])
 	if form_perk("bankai", "trail"):
 		ember_trail(from, at)
 
@@ -54,7 +54,7 @@ func _shadow_strike(at: Vector2) -> void:
 	for e in alive_enemies():
 		var c: Vector2 = e.hurtbox_rect().get_center()
 		if absf(c.x - at.x) < 120.0 and absf(c.y - at.y + 44.0) < 80.0:
-			player.deal_damage(e, 18.0 * GameState.prof_mult("clones"), Vector2(signf(c.x - at.x) * 180.0, -80.0), "skill", false, "cut")
+			player.deal_damage(e, 18.0 * GameState.prof_mult("clones"), Vector2(signf(c.x - at.x) * 180.0, -80.0), "skill", false, "cut", ["clones"])
 	GameFeel.hit_spark(at + Vector2(0, -45), 0.0, Color(0.7, 0.68, 1.0), 1.4)
 
 
@@ -192,7 +192,7 @@ func _along_beam(origin: Vector2, dir: Vector2, length: float, height: float, dp
 			var rel: Vector2 = e.hurtbox_rect().get_center() - origin
 			var along := rel.dot(dir)
 			var off := rel - dir * along
-			if along > 0.0 and along < length and off.length() > height * 0.4 and off.length() < height * 0.5 + 190.0 and e.type_key != "boss":
+			if along > 0.0 and along < length and off.length() > height * 0.4 and off.length() < height * 0.5 + 190.0 and e.type_key != "boss" and not e.wards_off(["kamehameha", "rasengan"], player.is_clone):
 				e.rasengan_push(-off.normalized() * 240.0)
 	_mirror_t -= delta
 	if _mirror_t > 0.0 or not _linked("mirror_sun"):
@@ -231,6 +231,9 @@ func small_will(center: Vector2, radius: float) -> void:
 	for e in alive_enemies():
 		var c: Vector2 = e.hurtbox_rect().get_center()
 		if c.distance_to(center) > radius:
+			continue
+		if e.wards_off(WILL, player.is_clone):
+			e.ward_hit(WILL, player.is_clone)
 			continue
 		var grip := MasteryData.haki_grip(MasteryData.haki_edge(GameState.level, lvl, e.level()))
 		if grip > 0.0:

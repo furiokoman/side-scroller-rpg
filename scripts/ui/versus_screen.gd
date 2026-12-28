@@ -324,7 +324,7 @@ func _draw_me(a: Rect2) -> void:
 		_canvas.draw_rect(r, Color(d.color, 0.28 if on else 0.06))
 		_canvas.draw_rect(r, Color(d.color, 1.0 if on else 0.35), false, 3.0 if on else 1.5)
 		var mid := r.get_center().y
-		Guard.sign_of(_canvas, id, Vector2(r.position.x + 28.0, mid), 9.0, d.color)
+		Guard.sign_of(_canvas, id, Vector2(r.position.x + 28.0, mid), 24.0)
 		_menu._fit_text(Vector2(r.position.x + 56.0, mid + 6.0), d.name, 18, 150.0, Color.WHITE)
 		_menu._fit_text(Vector2(r.position.x + 216.0, mid + 6.0), d.desc, 15, a.size.x - 270.0, Color(0.9, 0.92, 1.0, 1.0 if on else 0.75))
 		if on:

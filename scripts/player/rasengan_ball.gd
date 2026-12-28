@@ -32,6 +32,7 @@ var explode_twice := false
 ## Bannstrudel (crossing) stuns, Fangwurzeln (Wurzelwacht) root what it lets go.
 var stuns := false
 var roots := false
+const USED := ["rasengan"]
 const PULL_RANGE := 190.0
 const PULL_SPEED := 260.0
 
@@ -101,6 +102,8 @@ func _push_factor() -> float:
 	var e = _caught[0]
 	if not is_instance_valid(e):
 		return 1.0
+	if _warded(e):
+		return 0.0   # stands like a rock
 	if _is_boss(e):
 		if has_element("earth"):
 			return minf(float(SkillData.RAS_ELEMENTS.earth.boss_push) + 0.1 * _rank("earth"), 0.8)
@@ -112,6 +115,11 @@ func _push_factor() -> float:
 
 static func _is_boss(e) -> bool:
 	return String(e.data.get("ai", "")) == "boss"
+
+
+## Somebody who wards the Mahlstrom: not moved, not ground down.
+func _warded(e) -> bool:
+	return e.wards_off(USED, player != null and player.is_clone)
 
 
 func _alive(e) -> bool:
@@ -173,7 +181,7 @@ func _clamp_to_front() -> void:
 	if _caught.is_empty():
 		return
 	var e = _caught[0]
-	if e.net_puppet and not _is_boss(e):
+	if e.net_puppet and not _is_boss(e) and not _warded(e):
 		return
 	# Sunk in by 65 % of its radius at most.
 	var over := radius * 0.35 - _near_edge(e)
@@ -204,7 +212,7 @@ func _push(factor: float) -> void:
 		return
 	var v := dir * speed * factor
 	for e in _caught:
-		if _is_boss(e) and not has_element("earth"):
+		if _warded(e) or (_is_boss(e) and not has_element("earth")):
 			continue
 		e.rasengan_push(v)
 
@@ -212,7 +220,7 @@ func _push(factor: float) -> void:
 ## Sog: enemies in front of the ball are dragged toward it.
 func _pull_ahead() -> void:
 	for e in player.foes():
-		if e in _caught or not _alive(e) or _is_boss(e):
+		if e in _caught or not _alive(e) or _is_boss(e) or _warded(e):
 			continue
 		var to: Vector2 = global_position - e.hurtbox_rect().get_center()
 		if to.length() < radius + PULL_RANGE and to.dot(dir) < 0.0:
@@ -234,9 +242,9 @@ func _hit_front() -> void:
 		kind = String(SkillData.RAS_ELEMENTS[elements[_next_element % elements.size()]].kind)
 		_next_element += 1
 	player.skills.hit_tag = "mahlstrom"
-	player.deal_damage(front, damage, kb, "skill", false, kind)
+	var done: int = player.deal_damage(front, damage, kb, "skill", false, kind, USED)
 	player.skills.hit_tag = ""
-	if not _alive(front):
+	if (done <= 0 and not VersusData.on()) or not _alive(front):
 		return
 	if has_element("fire") and front.has_method("apply_burn"):
 		var fire: Dictionary = SkillData.RAS_ELEMENTS.fire
@@ -244,12 +252,13 @@ func _hit_front() -> void:
 		front.apply_burn(dps * player.stat("damage_mult"), 3.0)
 	if has_element("earth") and "guard_broken" in front:
 		front.guard_broken = maxf(front.guard_broken, 0.5)
+		front.wear_ward(DefenseData.WEAR_BREAKER)
 	if has_element("lightning"):
 		var li: Dictionary = SkillData.RAS_ELEMENTS.lightning
 		var part := damage * (float(li.chain) + float(li.chain_rank) * (_rank("lightning") - 1))
 		for i in range(1, _caught.size()):
 			if _alive(_caught[i]):
-				player.deal_damage(_caught[i], part, dir * 20.0, "skill", false, "lightning")
+				player.deal_damage(_caught[i], part, dir * 20.0, "skill", false, "lightning", USED)
 
 
 func _finish() -> void:
@@ -258,7 +267,7 @@ func _finish() -> void:
 	_done = true
 	if player:
 		for e in _ever:
-			if not _alive(e):
+			if not _alive(e) or _warded(e):
 				continue
 			if has_element("lightning"):
 				e.stunned = maxf(e.stunned, float(SkillData.RAS_ELEMENTS.lightning.stun) + 0.25 * (_rank("lightning") - 1))
@@ -269,9 +278,9 @@ func _finish() -> void:
 			if has_element("water"):
 				e.slowed = maxf(e.slowed, float(SkillData.RAS_ELEMENTS.water.slow) + 1.0 * (_rank("water") - 1))
 		if explode_damage > 0.0:
-			player.skills.explode(global_position, explode_radius, explode_damage, _color)
+			player.skills.explode(global_position, explode_radius, explode_damage, _color, 450.0, false, USED)
 			if explode_twice:
-				player.skills.explode_later(0.25, global_position, explode_radius * 1.4, explode_damage * 0.6, _color)
+				player.skills.explode_later(0.25, global_position, explode_radius * 1.4, explode_damage * 0.6, _color, USED)
 		else:
 			GameFeel.hit_spark(global_position, signf(dir.x), _color, 1.0)
 	queue_free()

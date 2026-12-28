@@ -245,7 +245,7 @@ func _draw_guard() -> void:
 	for i in g.wards.size():
 		var at := Vector2(356.0 + i * 26.0, 79)
 		_canvas.draw_circle(at, 11.0, Color(0, 0, 0, 0.6))
-		g.sign_of(_canvas, g.wards[i], at, 6.0, V.WARDS[g.wards[i]].color)
+		g.sign_of(_canvas, g.wards[i], at, 17.0)
 
 
 func _draw_choice(vp: Vector2) -> void:
@@ -265,7 +265,7 @@ func _draw_choice(vp: Vector2) -> void:
 		_canvas.draw_rect(r, Color(d.color, 1.0 if on else 0.35), false, 3.0 if on else 1.5)
 		if Gamepad.active and i == _at:
 			_canvas.draw_rect(r.grow(4), Color.WHITE, false, 2.0)
-		load("res://scripts/versus/guard.gd").sign_of(_canvas, id, r.position + Vector2(w * 0.5, 20), 9.0, Color(d.color, 1.0 if on else 0.55))
+		load("res://scripts/versus/guard.gd").sign_of(_canvas, id, r.position + Vector2(w * 0.5, 20), 24.0, 1.0 if on else 0.5)
 		_text(r.position + Vector2(w * 0.5, 50), d.name, 14, Color(1, 1, 1, 1.0 if on else 0.6), true, 3)
 
 

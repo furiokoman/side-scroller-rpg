@@ -329,11 +329,8 @@ func _process(delta: float) -> void:
 
 
 func _draw() -> void:
-	# The two Wachten: small signs turning slowly around the belt. Seen by all.
-	for i in wards.size():
-		var a := _t * 0.9 + i * PI
-		var at := Vector2(cos(a) * 30.0, -44.0 + sin(a) * 7.0)
-		sign_of(self, wards[i], at, 5.0, Color(V.WARDS[wards[i]].color, 0.95 if sin(a) > 0.0 else 0.4))
+	# The two Wachten over the name, for everyone to see.
+	WardSign.row(self, Vector2(0, -140), wards.map(func(w: String) -> String: return V.WARDS[w].kind), 19.0, 0.0, 0.9, MapGen.text_y())
 	if active:
 		var f: float = player.facing
 		var full := posture / V.POSTURE
@@ -352,30 +349,14 @@ func _draw() -> void:
 	if _broken > 0.0:
 		for i in 3:
 			var a := _t * 5.0 + i * TAU / 3.0
-			sign_of(self, "", Vector2(cos(a) * 20.0, -100.0 + sin(a) * 5.0), 4.0, Color(1.0, 0.85, 0.4))
+			draw_circle(Vector2(cos(a) * 20.0, -100.0 + sin(a) * 5.0), 4.0, Color(1.0, 0.85, 0.4))
 	if _parry_fx > 0.0:
 		var k := 1.0 - _parry_fx / 0.35
 		var calm := 0.4 if Settings.reduce_flashes else 1.0
 		draw_arc(Vector2(0, -44), 24.0 + 50.0 * k, 0, TAU, 30, Color(1.0, 0.95, 0.7, (1.0 - k) * calm), 6.0 * (1.0 - k) + 1.0)
 
 
-## The signs of the Wachten, told apart by shape and not only by color.
-static func sign_of(ci: CanvasItem, id: String, at: Vector2, r: float, c: Color) -> void:
-	match id:
-		"blade":
-			ci.draw_line(at + Vector2(-r, r), at + Vector2(r, -r), c, r * 0.45)
-			ci.draw_line(at + Vector2(-r * 0.9, 0), at + Vector2(0, r * 0.9), c, r * 0.35)
-		"mirror":
-			ci.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -r * 1.2), at + Vector2(r * 0.85, 0), at + Vector2(0, r * 1.2), at + Vector2(-r * 0.85, 0)]), c)
-		"root":
-			ci.draw_line(at + Vector2(0, -r), at + Vector2(0, r * 0.2), c, r * 0.4)
-			for s: float in [-1.0, 0.0, 1.0]:
-				ci.draw_line(at + Vector2(0, 0), at + Vector2(s * r, r * 1.1), c, r * 0.35)
-		"clear":
-			ci.draw_arc(at, r, 0, TAU, 14, c, r * 0.35)
-			ci.draw_circle(at, r * 0.4, c)
-		"calm":
-			for k in 2:
-				ci.draw_polyline(PackedVector2Array([at + Vector2(-r, -r * 0.4 + k * r), at + Vector2(-r * 0.35, -r * 0.8 + k * r), at + Vector2(r * 0.35, -r * 0.1 + k * r), at + Vector2(r, -r * 0.5 + k * r)]), c, r * 0.35)
-		_:
-			ci.draw_circle(at, r, c)
+## The sign of a Wacht: the shield enemies carry for the same ward (WardSign),
+## so what one has learned in the story counts here.
+static func sign_of(ci: CanvasItem, id: String, at: Vector2, size: float, alpha := 1.0) -> void:
+	WardSign.row(ci, at, [V.WARDS[id].kind], size, 0.0, alpha, MapGen.text_y())

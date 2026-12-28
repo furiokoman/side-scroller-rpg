@@ -134,13 +134,14 @@ const STUN_MAX := 0.6
 const STUN_FREE := 1.5
 const BREAK_FREE_COST := 50.0
 
-## The five Wachten. `kind`: whose attack it stops without any loss.
+## The five Wachten. `kind`: whose attack it stops without any loss. Colors and
+## signs are those of the skills, as on enemies with wards (WardSign).
 const WARDS := {
-	"blade": {"name": "Klingenwacht", "kind": "getsuga", "color": Color(0.75, 0.6, 1.0), "desc": "Der Leerenschnitt zersplittert an deinem Block"},
-	"mirror": {"name": "Spiegelwacht", "kind": "kamehameha", "color": Color(1.0, 0.86, 0.4), "desc": "Dein Block wirft die Sonnenlanze zurück"},
-	"root": {"name": "Wurzelstand", "kind": "rasengan", "color": Color(0.5, 0.9, 0.55), "desc": "Der Mahlstrom schiebt dich nicht und löst sich auf"},
-	"clear": {"name": "Klarer Blick", "kind": "clones", "color": Color(0.85, 0.9, 1.0), "desc": "Du erkennst Klone, dein Block löst sie auf"},
-	"calm": {"name": "Ruhiger Geist", "kind": "haoshoku", "color": Color(0.5, 0.95, 0.95), "desc": "Wille der Wacht betäubt dich nicht, auch ohne Block"},
+	"blade": {"name": "Klingenwacht", "kind": "getsuga", "color": Color("a67bff"), "desc": "Der Leerenschnitt zersplittert an deinem Block"},
+	"mirror": {"name": "Spiegelwacht", "kind": "kamehameha", "color": Color("ffc93d"), "desc": "Dein Block wirft die Sonnenlanze zurück"},
+	"root": {"name": "Wurzelstand", "kind": "rasengan", "color": Color("3fdcb5"), "desc": "Der Mahlstrom schiebt dich nicht und löst sich auf"},
+	"clear": {"name": "Klarer Blick", "kind": "clones", "color": Color("c3cdf2"), "desc": "Du erkennst Klone, dein Block löst sie auf"},
+	"calm": {"name": "Ruhiger Geist", "kind": "haoshoku", "color": Color("4aa6ff"), "desc": "Wille der Wacht betäubt dich nicht, auch ohne Block"},
 }
 const REFLECT := 0.5                 # of the lance goes back
 

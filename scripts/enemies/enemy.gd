@@ -115,6 +115,9 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * 1.15)
 	EnemyArt.draw(self, bob, lean, body, accent, mask, alpha)
 	draw_set_transform(Vector2.ZERO)
+	if ai != AI.DEAD:
+		_draw_ward_light()
+		_draw_ward_signs(-data.size.y - (66.0 if elite else 56.0), 26.0)
 	if elite and ai != AI.DEAD:
 		var label := "%s · LV %d" % [Lang.t(EnemyData.ELITE_AFFIXES.get(affix, "Elite")), level()]
 		var font := ThemeDB.fallback_font
