@@ -299,7 +299,7 @@ func strike(attacker: Node, rival: Node, _base: float, kb: Vector2, source: Stri
 func raw_hit(rival: Node, n: int, kb: Vector2) -> void:
 	var tag := "map" if rival.by == 0 else "raw"
 	var share := clampf(n / V.LIFE, 0.0, V.HITS[tag][0])
-	share = _capped(rival.by, rival, tag, share, 1.0)
+	share = _capped(rival.by, rival, tag, share * float(V.mode().harm), float(V.mode().harm))
 	if share > 0.0:
 		_deliver(rival.by, rival.figure, {"g": tag, "f": KIND_OF.get(tag, ""), "s": share, "kx": kb.x, "ky": kb.y,
 			"x": rival.figure.global_position.x - signf(kb.x) * 30.0, "st": 0.25 if tag == "map" else 0.0})
