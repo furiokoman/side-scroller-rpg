@@ -57,6 +57,9 @@ var url_versus := false
 ## The stage's co-op sync node (scripts/net/coop.gd), set while a stage runs.
 var coop: Node
 
+## Short cuts between two players of a versus room (scripts/net/direct.gd).
+var direct: Node
+
 var _ws: WebSocketPeer
 var _ping_t := 0.0
 var _next_id := 1
@@ -68,6 +71,8 @@ func _ready() -> void:
 	var env := OS.get_environment("SPIRIT_RELAY")   # tests: local relay
 	if env != "":
 		_url = env
+	direct = preload("res://scripts/net/direct.gd").new()
+	add_child(direct)
 	url_room = _read_url_room()
 	url_versus = _read_url("vs", "SPIRIT_VS") == "1"
 
@@ -181,7 +186,36 @@ func send(msg: Dictionary) -> void:
 	if not is_coop() or _ws == null:
 		return
 	msg["von"] = spieler
-	_ws.send_text(JSON.stringify(msg))
+	if direct.links.is_empty() or not msg.t in direct.TYPES:
+		_ws.send_text(JSON.stringify(msg))
+		return
+	# Directly to whom that works, the relay takes it to the others.
+	var packet := JSON.stringify(msg).to_utf8_buffer()
+	var left := [int(msg.an)] if msg.has("an") else peers.keys()
+	var all := left.size()
+	left = left.filter(func(id: int) -> bool: return not direct.send_to(id, msg, packet))
+	if left.size() == all:
+		_ws.send_text(packet.get_string_from_utf8())
+		return
+	for id: int in left:
+		msg["an"] = id
+		_ws.send_text(JSON.stringify(msg))
+
+
+## A message that came past the relay.
+func receive_direct(m: Dictionary) -> void:
+	if state == State.ROOM and peers.has(int(m.von)) and int(m.get("an", spieler)) == spieler:
+		_hand_out(m)
+
+
+func _hand_out(m: Dictionary) -> void:
+	match String(m.get("t", "")):
+		"rtc":
+			direct.on_message(m)
+		"vping", "vpong":
+			direct.on_ping(m)
+		_:
+			message.emit(m)
 
 
 func _process(delta: float) -> void:
@@ -252,7 +286,7 @@ func _on_msg(m: Dictionary) -> void:
 				if not peers.has(von):
 					_add_peer(von)
 					_set_partner(true)
-			message.emit(m)
+			_hand_out(m)
 
 
 func _add_peer(id: int) -> void:

@@ -7058,3 +7058,7 @@ msgstr "Bots: %d"
 #: scripts/ui/versus_screen.gd
 msgid "Fusion"
 msgstr "Fusão"
+
+#: scripts/ui/versus_screen.gd
+msgid "%d ms direkt"
+msgstr "%d ms direto"

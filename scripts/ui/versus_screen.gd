@@ -245,6 +245,9 @@ func _draw_room(a: Rect2) -> void:
 		var c: Color = V.COLORS[(int(ids[n]) - 1) % V.COLORS.size()]
 		_canvas.draw_circle(at + Vector2(0, -6), 8.0, c)
 		_menu._fit_text_centered(at + Vector2(0, 17), Lang.t("Du") if ids[n] == Versus.my_id() else Lang.t("Spieler %d") % ids[n], 13, pw - 4.0, Color.WHITE)
+		if Net.direct.ping.has(ids[n]):
+			var near: bool = Net.direct.ready_to(ids[n])
+			_menu._fit_text_centered(at + Vector2(0, 32), (Lang.t("%d ms direkt") if near else "%d ms") % int(Net.direct.ping[ids[n]]), 12, pw - 4.0, Color(0.6, 1.0, 0.65) if near else Color(0.8, 0.8, 0.85))
 
 
 func _draw_powers(a: Rect2) -> void:
