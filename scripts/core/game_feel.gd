@@ -33,6 +33,9 @@ const HITSTOP_BIG := 0.07
 ## Floating numbers / sparks alive at once; the oldest go first.
 const MAX_NUMBERS := 18
 const MAX_SPARKS := 24
+## Set by a match on a device that can't keep up (match.gd): fewer effects, and
+## the other figures change their pose only every second step.
+var light := false
 
 var _numbers: Array[Node] = []
 var _sparks: Array[Node] = []
@@ -69,8 +72,26 @@ func shake(strength: float) -> void:
 		camera.add_shake(strength * Settings.shake)
 
 
+var _view := Rect2()
+var _view_frame := -1
+
+
+## Is something at `pos` (up to `reach` px around it) in the picture? What
+## nobody sees isn't drawn anew every frame: with twelve fighters on a wide map
+## that is most of it, and drawing is what phones are slowest at.
+func on_screen(pos: Vector2, reach := 100.0) -> bool:
+	var frame := Engine.get_process_frames()
+	if frame != _view_frame:
+		_view_frame = frame
+		var vp := get_viewport()
+		# (A little more than the picture: the camera moves on after this.)
+		_view = (vp.get_canvas_transform().affine_inverse() * vp.get_visible_rect()).grow(60.0)
+	return pos.x > _view.position.x - reach and pos.x < _view.end.x + reach \
+		and pos.y > _view.position.y - reach and pos.y < _view.end.y + reach
+
+
 func damage_number(pos: Vector2, amount: int, crit := false, color := Color.WHITE) -> void:
-	if not fx_root:
+	if not fx_root or not on_screen(pos):
 		return
 	var n := DamageNumber.new()
 	n.setup(amount, crit, color)
@@ -80,7 +101,7 @@ func damage_number(pos: Vector2, amount: int, crit := false, color := Color.WHIT
 
 ## Floating text (e.g. "Ausgewichen!", "Keine Energie!").
 func text_popup(pos: Vector2, text: String, color := Color.WHITE) -> void:
-	if not fx_root or quiet > 0:
+	if not fx_root or quiet > 0 or not on_screen(pos, 300.0):
 		return
 	var n := DamageNumber.new()
 	n.setup_text(Lang.t(text), color)
@@ -89,7 +110,7 @@ func text_popup(pos: Vector2, text: String, color := Color.WHITE) -> void:
 
 
 func hit_spark(pos: Vector2, direction: float, color := Color.WHITE, size := 1.0) -> void:
-	if not fx_root:
+	if not fx_root or not on_screen(pos):
 		return
 	var s := HitSpark.new()
 	s.setup(direction, color, size)
@@ -106,6 +127,8 @@ func _add_capped(node: Node, list: Array[Node], cap: int) -> void:
 			list.remove_at(i)
 		else:
 			i += 1
+	if light:
+		cap /= 3
 	while list.size() >= cap:
 		list.pop_front().queue_free()
 	list.append(node)

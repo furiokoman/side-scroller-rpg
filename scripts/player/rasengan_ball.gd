@@ -91,7 +91,8 @@ func _physics_process(delta: float) -> void:
 	if _travel >= range_px or _t >= _max_time():
 		_finish()
 		return
-	queue_redraw()
+	if GameFeel.on_screen(global_position, radius * 3.0):
+		queue_redraw()
 
 
 ## Speed factor of the push: heavy enemies slow it, bosses stop it
@@ -296,8 +297,8 @@ func _draw() -> void:
 	var spin := _t * (30.0 if _grind <= 0.0 else 42.0)
 	var fade := clampf((_max_time() - _t) / 0.15, 0.0, 1.0)
 	# A whirl seen from above: long arms winding out of a dark eye.
-	draw_circle(Vector2.ZERO, r * 1.2, Color(c, 0.14 * fade))
-	draw_circle(Vector2.ZERO, r * 0.95, Color(c.darkened(0.55), 0.75 * fade))
+	Ink.disc(self, Vector2.ZERO, r * 1.2, Color(c, 0.14 * fade))
+	Ink.disc(self, Vector2.ZERO, r * 0.95, Color(c.darkened(0.55), 0.75 * fade))
 	const ARMS := 5
 	for i in ARMS:
 		# With several elements every arm shows one element's color.
@@ -311,7 +312,7 @@ func _draw() -> void:
 		draw_polyline(pts.slice(4), Color(sc, 0.55 * fade), maxf(2.0, r * 0.1))
 		draw_polyline(pts.slice(0, 6), Color(sc, 0.95 * fade), maxf(3.0, r * 0.2))
 	draw_arc(Vector2.ZERO, r * 0.32, 0, TAU, 20, Color(c.lightened(0.7), fade), maxf(2.0, r * 0.08))
-	draw_circle(Vector2.ZERO, r * 0.28, Color(0.02, 0.07, 0.1, fade))
+	Ink.disc(self, Vector2.ZERO, r * 0.28, Color(0.02, 0.07, 0.1, fade))
 	for el: String in elements:
 		_draw_element(el, r, spin, fade)
 	# Grinding: sparks flying off the front
@@ -319,7 +320,7 @@ func _draw() -> void:
 		for i in 4:
 			var a := atan2(dir.y, dir.x) + PI + randf_range(-1.2, 1.2)
 			var p := dir * r * 0.9
-			draw_line(p, p + Vector2(cos(a), sin(a)) * randf_range(r * 0.4, r * 1.0), Color(c.lightened(0.6), 0.9), 2.0)
+			Ink.line(self, p, p + Vector2(cos(a), sin(a)) * randf_range(r * 0.4, r * 1.0), Color(c.lightened(0.6), 0.9), 2.0)
 
 
 func _draw_element(el: String, r: float, spin: float, fade: float) -> void:
@@ -335,8 +336,8 @@ func _draw_element(el: String, r: float, spin: float, fade: float) -> void:
 			for i in 6:
 				var a := atan2(-dir.y, -dir.x) + (i - 2.5) * 0.35
 				var l := r * (0.9 + 0.5 * absf(sin(_t * 18.0 + i * 1.7)))
-				draw_line(Vector2(cos(a), sin(a)) * r * 0.6, Vector2(cos(a), sin(a)) * (r + l), Color(ec, 0.65 * fade), maxf(3.0, r * 0.22))
-			draw_circle(Vector2.ZERO, r * 0.5, Color(1.0, 0.8, 0.3, 0.5 * fade))
+				Ink.line(self, Vector2(cos(a), sin(a)) * r * 0.6, Vector2(cos(a), sin(a)) * (r + l), Color(ec, 0.65 * fade), maxf(3.0, r * 0.22))
+			Ink.disc(self, Vector2.ZERO, r * 0.5, Color(1.0, 0.8, 0.3, 0.5 * fade))
 		"lightning":
 			# Zigzag arcs jumping off the surface.
 			for i in 3:
@@ -352,11 +353,11 @@ func _draw_element(el: String, r: float, spin: float, fade: float) -> void:
 			draw_arc(Vector2.ZERO, r * 1.15, 0.0, TAU, 24, Color(ec, 0.5 * fade), maxf(2.0, r * 0.12))
 			for i in 5:
 				var a := -spin * 0.6 + i * TAU / 5.0
-				draw_circle(Vector2(cos(a), sin(a)) * r * 1.3, maxf(2.5, r * 0.12), Color(ec.lightened(0.3), 0.8 * fade))
+				Ink.disc(self, Vector2(cos(a), sin(a)) * r * 1.3, maxf(2.5, r * 0.12), Color(ec.lightened(0.3), 0.8 * fade))
 		"earth":
 			# Rock chunks orbiting the ball.
 			for i in 4:
 				var a := spin * 0.5 + i * TAU / 4.0
 				var p := Vector2(cos(a), sin(a)) * r * 1.2
 				var s := maxf(4.0, r * 0.22)
-				draw_colored_polygon(PackedVector2Array([p + Vector2(-s, -s * 0.6), p + Vector2(s * 0.8, -s), p + Vector2(s, s * 0.7), p + Vector2(-s * 0.7, s)]), Color(ec, 0.9 * fade))
+				Ink.poly(self, PackedVector2Array([p + Vector2(-s, -s * 0.6), p + Vector2(s * 0.8, -s), p + Vector2(s, s * 0.7), p + Vector2(-s * 0.7, s)]), Color(ec, 0.9 * fade))

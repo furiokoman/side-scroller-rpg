@@ -56,25 +56,25 @@ func _draw() -> void:
 	var body := length - start
 	var x0 := start if facing > 0 else -length
 	var glow: float = GLOW[clampi(tier, 0, GLOW.size() - 1)]
-	draw_rect(Rect2(x0, -h * glow * 0.5, body, h * glow), Color(color, 0.22 * a))
+	Ink.rect(self, Rect2(x0, -h * glow * 0.5, body, h * glow), Color(color, 0.22 * a))
 	if tier >= 1:
-		draw_rect(Rect2(x0, -h * glow * 0.35, body, h * glow * 0.7), Color(color, 0.2 * a))
-	draw_rect(Rect2(x0, -h * 0.5, body, h), Color(color, 0.8 * a))
-	draw_rect(Rect2(x0, -h * 0.18, body, h * 0.36), Color(core, a))
+		Ink.rect(self, Rect2(x0, -h * glow * 0.35, body, h * glow * 0.7), Color(color, 0.2 * a))
+	Ink.rect(self, Rect2(x0, -h * 0.5, body, h), Color(color, 0.8 * a))
+	Ink.rect(self, Rect2(x0, -h * 0.18, body, h * 0.36), Color(core, a))
 	# Tip: the shaft runs out in a long point
 	var tip_len := h * 1.6
 	var end := facing * length
-	draw_colored_polygon(PackedVector2Array([Vector2(end, -h * 0.95), Vector2(end + facing * tip_len, 0), Vector2(end, h * 0.95)]), Color(color, 0.8 * a))
-	draw_colored_polygon(PackedVector2Array([Vector2(end, -h * 0.4), Vector2(end + facing * tip_len * 0.75, 0), Vector2(end, h * 0.4)]), Color(core, a))
+	Ink.poly(self, PackedVector2Array([Vector2(end, -h * 0.95), Vector2(end + facing * tip_len, 0), Vector2(end, h * 0.95)]), Color(color, 0.8 * a))
+	Ink.poly(self, PackedVector2Array([Vector2(end, -h * 0.4), Vector2(end + facing * tip_len * 0.75, 0), Vector2(end, h * 0.4)]), Color(core, a))
 	# Sun at the grip
 	var grip := Vector2(facing * start, 0)
 	var n := 10 + 2 * tier
 	for i in n:
 		var d := Vector2.from_angle(_anim * 2.0 + i * TAU / n)
 		var ln := ball * (1.35 if i % 2 == 0 else 1.15)
-		draw_colored_polygon(PackedVector2Array([grip + d * ball * 0.7 + d.orthogonal() * ball * 0.14, grip + d * ln, grip + d * ball * 0.7 - d.orthogonal() * ball * 0.14]), Color(color, 0.75 * a))
-	draw_circle(grip, ball * 0.85, Color(color, 0.75 * a))
-	draw_circle(grip, ball * 0.45, Color(core, 0.9 * a))
+		Ink.poly(self, PackedVector2Array([grip + d * ball * 0.7 + d.orthogonal() * ball * 0.14, grip + d * ln, grip + d * ball * 0.7 - d.orthogonal() * ball * 0.14]), Color(color, 0.75 * a))
+	Ink.disc(self, grip, ball * 0.85, Color(color, 0.75 * a))
+	Ink.disc(self, grip, ball * 0.45, Color(core, 0.9 * a))
 	if tier >= 1:
 		_draw_heads(h, a, start)
 	if tier >= 2:
@@ -102,4 +102,4 @@ func _draw_rays(h: float, a: float, start: float) -> void:
 		for i in n:
 			var x := start + (i + 0.5) * seg
 			var ln := h * (0.35 + 0.25 * sin(_anim * 9.0 + i * 1.9 + side))
-			draw_colored_polygon(PackedVector2Array([Vector2(facing * (x - seg * 0.16), side * h * 0.5), Vector2(facing * (x + seg * 0.3), side * (h * 0.5 + ln)), Vector2(facing * (x + seg * 0.16), side * h * 0.5)]), Color(color.lightened(0.3), 0.7 * a))
+			Ink.poly(self, PackedVector2Array([Vector2(facing * (x - seg * 0.16), side * h * 0.5), Vector2(facing * (x + seg * 0.3), side * (h * 0.5 + ln)), Vector2(facing * (x + seg * 0.16), side * h * 0.5)]), Color(color.lightened(0.3), 0.7 * a))

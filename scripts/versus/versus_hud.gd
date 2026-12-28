@@ -7,6 +7,8 @@ const V := preload("res://data/versus_data.gd")
 var match_node
 
 var _canvas: Control
+var _arrows: Control       # moves with the picture, so it is drawn every frame
+var _redraw_t := 0.0
 var _t := 0.0
 var _result := false
 var _buttons := {}
@@ -18,6 +20,9 @@ func _ready() -> void:
 	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_canvas.draw.connect(_on_draw)
+	_arrows = _canvas.duplicate(0)
+	_arrows.draw.connect(_draw_arrows)
+	add_child(_arrows)
 	add_child(_canvas)
 
 
@@ -28,7 +33,12 @@ func show_result() -> void:
 func _process(delta: float) -> void:
 	_t += delta
 	visible = match_node.main.menu.screen == ""
-	_canvas.queue_redraw()
+	_arrows.queue_redraw()
+	# The rest hardly changes, and texts are slow to draw.
+	_redraw_t -= delta
+	if _redraw_t <= 0.0:
+		_redraw_t = 0.1 if not _result else 0.03
+		_canvas.queue_redraw()
 
 
 ## The two Wachten while one is down: tap or key 1..5 changes them.
@@ -116,7 +126,6 @@ func _on_draw() -> void:
 	if _result:
 		_draw_result(vp)
 		return
-	_draw_arrows(vp)
 	_draw_guard()
 	match String(m.phase):
 		"load":
@@ -205,9 +214,10 @@ func _draw_feed(vp: Vector2) -> void:
 
 
 ## At the edge of the screen: where the others are.
-func _draw_arrows(vp: Vector2) -> void:
+func _draw_arrows() -> void:
+	var vp := _arrows.get_viewport_rect().size
 	var m = match_node
-	if not is_instance_valid(m.main.player):
+	if _result or not is_instance_valid(m.main.player):
 		return
 	var xf := get_viewport().get_canvas_transform()
 	var box := Rect2(Vector2.ZERO, vp).grow_individual(-34, -110, -34, -70)
@@ -221,15 +231,15 @@ func _draw_arrows(vp: Vector2) -> void:
 		var q := Vector2(clampf(at.x, box.position.x, box.end.x), clampf(at.y, box.position.y, box.end.y))
 		var d := (at - q).normalized()
 		var c: Color = Color(m.color_of(id), 0.8)
-		_canvas.draw_colored_polygon(PackedVector2Array([q + d * 14.0, q + d.orthogonal() * 8.0 - d * 6.0, q - d.orthogonal() * 8.0 - d * 6.0]), c)
+		Ink.poly(_arrows, PackedVector2Array([q + d * 14.0, q + d.orthogonal() * 8.0 - d * 6.0, q - d.orthogonal() * 8.0 - d * 6.0]), c)
 	if m.mode() == "fires":
 		for i in m.fires.size():
 			var at: Vector2 = xf * (m.arena.fire_at(i) + Vector2(0, -100))
 			if at.x > 0.0 and at.x < vp.x:
 				continue
 			var q := Vector2(22.0 if at.x < 0.0 else vp.x - 22.0, clampf(at.y, 150.0, vp.y - 130.0) + (i - 2) * 6.0)
-			_canvas.draw_circle(q, 9.0, Color(0, 0, 0, 0.55))
-			_canvas.draw_circle(q, 6.5, V.TEAMS[m.fires[i][0]].color if m.fires[i][0] >= 0 else Color(0.7, 0.7, 0.75))
+			Ink.disc(_arrows, q, 9.0, Color(0, 0, 0, 0.55))
+			Ink.disc(_arrows, q, 6.5, V.TEAMS[m.fires[i][0]].color if m.fires[i][0] >= 0 else Color(0.7, 0.7, 0.75))
 
 
 ## Haltung under the own bars (HUD: ENERGY / OVERDRIVE above it).

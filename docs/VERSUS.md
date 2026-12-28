@@ -64,6 +64,17 @@ beim Relay.
 Neun Maps mit festem Aufbau und je einer Besonderheit. Was sich bewegt, rechnet `arena.gd` aus der Uhr des Kampfs und
 dem Startwert aus, darum sehen es alle gleich, ohne Nachricht. Eine Map braucht genug `spawns`, von links nach rechts.
 
+## Tempo
+
+Zwölf Kämpfer sind für Handys viel, gebremst hat vor allem das Zeichnen. Darum:
+
+- Was sich bewegt, zeichnet mit `Ink` (`scripts/fx/ink.gd`) statt mit `draw_circle`, `draw_line` oder
+  `draw_colored_polygon`: So gehen viele Formen zusammen an die Grafikkarte.
+- Was außerhalb des Bildes ist, wird nicht neu gezeichnet (`GameFeel.on_screen`).
+- Bots teilen sich die Listen der Gegner und der Geschosse (`_rivals_of`, `threats`), sie gelten für ein Bild.
+- Schafft ein Gerät 2 Sekunden lang keine 45 Bilder pro Sekunde, spart es bis zum Ende des Kampfs an Effekten
+  und zeichnet höchstens 720 Zeilen (`GameFeel.light`, `Settings.save_pixels`).
+
 ## Testen
 
 ```

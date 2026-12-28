@@ -324,7 +324,7 @@ func _process(delta: float) -> void:
 	_flash = maxf(0.0, _flash - delta)
 	_parry_fx = maxf(0.0, _parry_fx - delta)
 	visible = player != null and player.is_alive() and not player.is_clone
-	if visible:
+	if visible and GameFeel.on_screen(player.global_position, 160.0):
 		queue_redraw()
 
 
@@ -349,7 +349,7 @@ func _draw() -> void:
 	if _broken > 0.0:
 		for i in 3:
 			var a := _t * 5.0 + i * TAU / 3.0
-			draw_circle(Vector2(cos(a) * 20.0, -100.0 + sin(a) * 5.0), 4.0, Color(1.0, 0.85, 0.4))
+			Ink.disc(self, Vector2(cos(a) * 20.0, -100.0 + sin(a) * 5.0), 4.0, Color(1.0, 0.85, 0.4))
 	if _parry_fx > 0.0:
 		var k := 1.0 - _parry_fx / 0.35
 		var calm := 0.4 if Settings.reduce_flashes else 1.0

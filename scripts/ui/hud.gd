@@ -10,6 +10,7 @@ var _hits := 0
 var _hit_timer := 0.0
 var _pop := 0.0
 var _canvas: Control
+var _redraw_t := 0.0
 var _time := 0.0
 
 var _banner_title := ""
@@ -137,7 +138,11 @@ func _process(delta: float) -> void:
 			_boss_bar = boss.bar_i
 			_boss_trail = 1.0
 		_boss_trail = move_toward(_boss_trail, boss.hp / boss.max_hp, dt * 0.4)
-	_canvas.queue_redraw()
+	# A match has enough to draw as it is: 20 times per second will do.
+	_redraw_t -= dt
+	if _redraw_t <= 0.0 or not VersusData.on():
+		_redraw_t = 0.05
+		_canvas.queue_redraw()
 
 
 func banner_shown() -> bool:

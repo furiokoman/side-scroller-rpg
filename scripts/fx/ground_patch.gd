@@ -51,18 +51,18 @@ func _draw() -> void:
 	var fade := clampf((lifetime - _t) / 0.4, 0.0, 1.0)
 	match style:
 		"ember":
-			draw_line(Vector2(-width * 0.5, 0), Vector2(width * 0.5, 0), Color(1.0, 0.45, 0.12, 0.5 * fade), 6.0)
+			Ink.line(self, Vector2(-width * 0.5, 0), Vector2(width * 0.5, 0), Color(1.0, 0.45, 0.12, 0.5 * fade), 6.0)
 			for i in int(width / 14.0) + 1:
 				var x := -width * 0.5 + i * 14.0
 				var h := 10.0 + 9.0 * absf(sin(_t * 7.0 + i * 1.9))
-				draw_colored_polygon(PackedVector2Array([Vector2(x - 6, 0), Vector2(x + 1.5, -h * fade), Vector2(x + 7, 0)]), Color(1.0, 0.5 + 0.2 * sin(i * 2.3), 0.15, 0.8 * fade))
+				Ink.poly(self, PackedVector2Array([Vector2(x - 6, 0), Vector2(x + 1.5, -h * fade), Vector2(x + 7, 0)]), Color(1.0, 0.5 + 0.2 * sin(i * 2.3), 0.15, 0.8 * fade))
 		"blossom":
 			var grow := minf(_t * 3.0, 1.0)
-			draw_line(Vector2.ZERO, Vector2(0, -14.0 * grow), Color(0.4, 0.75, 0.3, fade), 3.0)
+			Ink.line(self, Vector2.ZERO, Vector2(0, -14.0 * grow), Color(0.4, 0.75, 0.3, fade), 3.0)
 			for i in 5:
 				var a := i * TAU / 5.0 + sin(_t * 1.5) * 0.2
-				draw_circle(Vector2(0, -16.0 * grow) + Vector2.from_angle(a) * 5.0 * grow, 4.0 * grow, Color(0.75, 1.0, 0.6, fade))
-			draw_circle(Vector2(0, -16.0 * grow), 3.0 * grow, Color(1.0, 0.95, 0.5, fade))
+				Ink.disc(self, Vector2(0, -16.0 * grow) + Vector2.from_angle(a) * 5.0 * grow, 4.0 * grow, Color(0.75, 1.0, 0.6, fade))
+			Ink.disc(self, Vector2(0, -16.0 * grow), 3.0 * grow, Color(1.0, 0.95, 0.5, fade))
 		"roots":
 			var up := sin(clampf(_t / lifetime, 0.0, 1.0) * PI)
 			for i in 5:

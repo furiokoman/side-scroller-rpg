@@ -199,24 +199,20 @@ func _defend() -> void:
 	if clone.state != clone.State.NORMAL and clone.state != clone.State.ATTACK:
 		return
 	var here: Vector2 = clone.global_position
-	for e in _enemies():
+	for e in clone.foes():
 		var f = e.figure
 		var d: Vector2 = here - f.global_position
+		if absf(d.x) > 900.0 or absf(d.y) > 160.0 or not f.is_alive():
+			continue
 		if f.state == f.State.ATTACK and absf(d.x) < 150.0 and absf(d.y) < 100.0 and signf(d.x) == signf(f.facing):
 			_answer("%d:%d" % [e.get_instance_id(), f._combo_index], 0.42, d.x, 0.9)
-		elif f.skills.charge_t > 0.25 and absf(d.y) < 160.0 and absf(d.x) < 900.0:
+		elif f.skills.charge_t > 0.25 and absf(d.y) < 160.0:
 			_answer("%d:beam" % e.get_instance_id(), 0.9, d.x, 2.5)
-	for n in match_node.main.fx.get_children():
-		if not ("player" in n) or n.player == clone:
-			continue
-		var v: Vector2 = n.velocity if "velocity" in n else (n.dir * n.speed if "dir" in n else Vector2.ZERO)
-		if v == Vector2.ZERO:
-			continue
-		if n.player != null and match_node.same_side(n.player.fighter, clone.fighter):
-			continue
-		var to: Vector2 = here + Vector2(0, -44) - n.global_position
-		if to.length() < 230.0 and v.dot(to) > 0.0:
-			_answer(str(n.get_instance_id()), 0.55, to.x, 3.0)
+	var chest := here + Vector2(0, -44)
+	for t: Array in match_node.threats():
+		var to: Vector2 = chest - t[3]
+		if to.length_squared() < 230.0 * 230.0 and t[4].dot(to) > 0.0 and t[2] != clone and not match_node.same_side(t[1], clone.fighter):
+			_answer(str(t[0].get_instance_id()), 0.55, to.x, 3.0)
 
 
 ## from: which side it comes from (sign), again: seconds until the same attack

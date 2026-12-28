@@ -75,7 +75,8 @@ func _physics_process(delta: float) -> void:
 			_hit.clear()
 		else:
 			_finish()
-	queue_redraw()
+	if GameFeel.on_screen(global_position, 260.0 * maxf(1.0, size_scale)):
+		queue_redraw()
 
 
 ## Homing light bolts bend toward the nearest enemy ahead of them.
@@ -120,11 +121,12 @@ func _check_hits() -> void:
 		MapObject.strike(player, _getsuga_touches, velocity.x, true, Rect2(global_position - Vector2(h, h), Vector2(h, h) * 2.0))
 	else:
 		MapObject.strike_rect(player, _rect(), velocity.x, style in ["tide_wave", "air_ball"])
+	var box := _rect()
 	for e in player.foes():
-		if e in _hit or not e.has_method("hurtbox_rect") or e.ai == e.AI.DEAD:
+		if not e.has_method("hurtbox_rect"):
 			continue
-		var touches := _getsuga_touches(e.hurtbox_rect()) if style == "getsuga" else _rect().intersects(e.hurtbox_rect())
-		if touches:
+		var touches := _getsuga_touches(e.hurtbox_rect()) if style == "getsuga" else box.intersects(e.hurtbox_rect())
+		if touches and e.ai != e.AI.DEAD and not e in _hit:
 			_hit.append(e)
 			var kb := Vector2(signf(velocity.x) * (60.0 if tick_rate > 0.0 else 260.0), -100.0 if tick_rate > 0.0 else -140.0)
 			if style == "getsuga":
@@ -156,6 +158,8 @@ func _check_hits() -> void:
 func _getsuga_touches(hb: Rect2) -> bool:
 	var half := MasteryData.GETSUGA_BASE_HALF_HEIGHT * size_scale
 	var r := 15.0 * size_scale
+	if not hb.grow(half + r).has_point(global_position):
+		return false   # nearly always: too far away for the long look
 	var dir := velocity.normalized() if velocity != Vector2.ZERO else Vector2.RIGHT
 	var across := dir.orthogonal()
 	var n := int(ceil(half * 2.0 / r)) + 1
@@ -203,7 +207,7 @@ func _draw() -> void:
 		"getsuga":
 			_draw_getsuga(fade)
 		"air_ball":
-			draw_circle(Vector2.ZERO, 26.0, Color(c, 0.25 * fade))
+			Ink.disc(self, Vector2.ZERO, 26.0, Color(c, 0.25 * fade))
 			for i in 3:
 				draw_arc(Vector2.ZERO, 26.0 - i * 7.0, _t * 14.0 + i * 2.1, _t * 14.0 + i * 2.1 + 3.6, 14, Color(1, 1, 1, 0.8 * fade), 3.0)
 		"bankai_wave":
@@ -212,8 +216,8 @@ func _draw() -> void:
 				var k := i - 2
 				var at := Vector2(-d * (absf(k) * 13.0) + d * 8.0, k * 19.0 + sin(_t * 30.0 + i) * 2.0)
 				var pts := PackedVector2Array([at + Vector2(d * 17.0, 0), at + Vector2(0, -7), at + Vector2(-d * 13.0, 0), at + Vector2(0, 7)])
-				draw_line(at, at - Vector2(d * 34.0, 0), Color(c, 0.3 * fade), 9.0)
-				draw_colored_polygon(pts, Color(0.16, 0.1, 0.1, 0.95 * fade))
+				Ink.line(self, at, at - Vector2(d * 34.0, 0), Color(c, 0.3 * fade), 9.0)
+				Ink.poly(self, pts, Color(0.16, 0.1, 0.1, 0.95 * fade))
 				pts.append(pts[0])
 				draw_polyline(pts, Color(c, fade), 2.5)
 		"shadow":
@@ -221,9 +225,9 @@ func _draw() -> void:
 			for i in 3:
 				var o := Vector2(-d * i * 16.0, 0)
 				var a := (0.85 - i * 0.28) * fade
-				draw_colored_polygon(PackedVector2Array([o + Vector2(d * 14, -20), o + Vector2(d * 2, -22), o + Vector2(-d * 18, 24), o + Vector2(-d * 4, 26)]), Color(0.12, 0.1, 0.24, a))
-				draw_circle(o + Vector2(d * 13, -30), 10.0, Color(0.12, 0.1, 0.24, a))
-			draw_line(Vector2(d * 6, -8), Vector2(d * 46, -14), Color(c, fade), 4.0)
+				Ink.poly(self, PackedVector2Array([o + Vector2(d * 14, -20), o + Vector2(d * 2, -22), o + Vector2(-d * 18, 24), o + Vector2(-d * 4, 26)]), Color(0.12, 0.1, 0.24, a))
+				Ink.disc(self, o + Vector2(d * 13, -30), 10.0, Color(0.12, 0.1, 0.24, a))
+			Ink.line(self, Vector2(d * 6, -8), Vector2(d * 46, -14), Color(c, fade), 4.0)
 		"tide_wave":
 			# A wall of water with a curling crest
 			var pts := PackedVector2Array()
@@ -233,10 +237,10 @@ func _draw() -> void:
 			for at: Vector2 in [Vector2(58, -112), Vector2(68, -92), Vector2(52, -99), Vector2(40, -80)]:
 				pts.append(Vector2(d * at.x, at.y))
 			pts.append(Vector2(d * 46, 70))
-			draw_colored_polygon(pts, Color(c, 0.5 * fade))
+			Ink.poly(self, pts, Color(c, 0.5 * fade))
 			draw_polyline(pts.slice(0, 12), Color(0.9, 0.98, 1.0, 0.95 * fade), 5.0)
 			for i in 6:
-				draw_circle(Vector2(d * (30.0 + 9.0 * sin(i * 2.7 + _t * 9.0)), -110.0 + i * 30.0), 5.0, Color(1, 1, 1, 0.7 * fade))
+				Ink.disc(self, Vector2(d * (30.0 + 9.0 * sin(i * 2.7 + _t * 9.0)), -110.0 + i * 30.0), 5.0, Color(1, 1, 1, 0.7 * fade))
 		"sword_wave":
 			# A gust: three thin lines bent like a drawn bow.
 			for i in 3:
@@ -247,13 +251,13 @@ func _draw() -> void:
 			# Bolt of light
 			var dirv := velocity.normalized() if velocity != Vector2.ZERO else Vector2(d, 0)
 			var side := dirv.orthogonal()
-			draw_line(-dirv * 34.0, Vector2.ZERO, Color(c, 0.4), 7.0)
-			draw_colored_polygon(PackedVector2Array([dirv * 18.0, side * 6.0, -dirv * 14.0, -side * 6.0]), Color(c, 0.95))
-			draw_colored_polygon(PackedVector2Array([dirv * 14.0, side * 2.5, -dirv * 8.0, -side * 2.5]), Color(1, 1, 1, 0.95))
+			Ink.line(self, -dirv * 34.0, Vector2.ZERO, Color(c, 0.4), 7.0)
+			Ink.poly(self, PackedVector2Array([dirv * 18.0, side * 6.0, -dirv * 14.0, -side * 6.0]), Color(c, 0.95))
+			Ink.poly(self, PackedVector2Array([dirv * 14.0, side * 2.5, -dirv * 8.0, -side * 2.5]), Color(1, 1, 1, 0.95))
 		_:
-			draw_line(Vector2(-d * 30.0, 0), Vector2.ZERO, Color(c, 0.4), 10.0)
-			draw_circle(Vector2.ZERO, 11.0, Color(c, 0.5))
-			draw_circle(Vector2.ZERO, 6.0, Color(1, 1, 1, 0.95))
+			Ink.line(self, Vector2(-d * 30.0, 0), Vector2.ZERO, Color(c, 0.4), 10.0)
+			Ink.disc(self, Vector2.ZERO, 11.0, Color(c, 0.5))
+			Ink.disc(self, Vector2.ZERO, 6.0, Color(1, 1, 1, 0.95))
 
 
 ## Leerenschnitt look: a jagged rift in the air across the flight direction.
@@ -283,38 +287,51 @@ func _draw_getsuga(fade: float) -> void:
 	for i in 6:
 		var k := fmod(_t * 3.0 + i * 0.29, 1.0)
 		var at := (Vector2.from_angle(ang).orthogonal() * (i - 2.5) * h * 0.32) + back * k * 60.0 * size_scale
-		draw_circle(at, (1.0 - k) * 3.5 * size_scale, Color(rim.lightened(0.3), (1.0 - k) * fade))
+		Ink.disc(self, at, (1.0 - k) * 3.5 * size_scale, Color(rim.lightened(0.3), (1.0 - k) * fade))
+
+
+static var _rift_shape: ArrayMesh
 
 
 ## One rift: a thin spindle with ragged edges, `h` half its length, `w` half
-## its width, across direction `a`. All triangles go out in one draw command:
-## one each made big fights stutter on the Steam Deck.
+## its width, across direction `a`. The shape is built once and only stretched
+## and turned: a new one for each of them every frame made big fights stutter.
 func _rift(at: Vector2, h: float, w: float, a: float, col: Color) -> void:
+	if _rift_shape == null:
+		_rift_shape = _build_rift()
 	var fwd := Vector2.from_angle(a)
-	var up := fwd.orthogonal()
+	draw_mesh(_rift_shape, null, Transform2D(fwd * w, fwd.orthogonal() * h, at), col)
+
+
+## x = along the flight in half widths, y = across it in half lengths.
+static func _build_rift() -> ArrayMesh:
 	const N := 10
-	var prev_l := at + up * -h
+	var prev_l := Vector2(-1.6, -1.0)
 	var prev_r := prev_l
 	var pts := PackedVector2Array()
 	for i in range(1, N + 1):
 		var k := float(i) / N
-		var width := sin(k * PI) * w
+		var width := sin(k * PI)
 		var jag := (0.35 if i % 2 == 0 else -0.2) * width
 		# Bent a little against the flight, so it reads as moving
-		var mid := at + up * lerpf(-h, h, k) - fwd * (1.0 - sin(k * PI)) * w * 1.6
+		var mid := Vector2(-(1.0 - sin(k * PI)) * 1.6, lerpf(-1.0, 1.0, k))
 		if i == N:
 			width = 0.0
 			jag = 0.0
-		var l := mid - fwd * (width - jag)
-		var rr := mid + fwd * (width + jag)
+		var l := mid - Vector2(width - jag, 0)
+		var rr := mid + Vector2(width + jag, 0)
 		if i > 1:
 			pts.append_array([prev_l, prev_r, rr])
 		if i < N:
 			pts.append_array([prev_l, rr, l])
 		prev_l = l
 		prev_r = rr
-	var idx := PackedInt32Array(range(pts.size()))
-	RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), idx, pts, PackedColorArray([col]))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = pts
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, Mesh.ARRAY_FLAG_USE_2D_VERTICES)
+	return mesh
 
 
 ## Damage type of this projectile: blades cut, light is energy.
