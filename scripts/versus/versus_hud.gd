@@ -156,12 +156,14 @@ func _draw_top(vp: Vector2) -> void:
 			for i in 2:
 				var side := -1.0 if i == 0 else 1.0
 				var c: Color = V.TEAMS[i].color
-				var bar := Rect2(x + (60.0 if i == 1 else -220.0), 22, 160, 14)
+				# On narrow screens shorter, so they stay clear of the own bars.
+				var bw := minf(160.0, x - 60.0 - 372.0)
+				var bar := Rect2(x + (60.0 if i == 1 else -60.0 - bw), 22, bw, 14)
 				_canvas.draw_rect(bar.grow(2), Color(0, 0, 0, 0.6))
-				var w: float = 160.0 * clampf(m.team_points[i] / V.FIRES_GOAL, 0.0, 1.0)
-				_canvas.draw_rect(Rect2(bar.position.x + (160.0 - w if i == 0 else 0.0), 22, w, 14), c)
+				var w: float = bw * clampf(m.team_points[i] / V.FIRES_GOAL, 0.0, 1.0)
+				_canvas.draw_rect(Rect2(bar.position.x + (bw - w if i == 0 else 0.0), 22, w, 14), c)
 				_text(Vector2(x + side * 78.0, 34), str(int(m.team_points[i])), 13, Color.WHITE, true, 4)
-				team_sign(_canvas, i, Vector2(x + side * 238.0, 29), 12.0)
+				team_sign(_canvas, i, Vector2(x + side * (78.0 + bw), 29), 12.0)
 			for i in m.fires.size():
 				var at := Vector2(x + (i - (m.fires.size() - 1) * 0.5) * 30.0, 58)
 				var f: Array = m.fires[i]
@@ -237,13 +239,13 @@ func _draw_guard() -> void:
 		return
 	var g = p.guard
 	var full: float = g.posture / V.POSTURE
-	var r := Rect2(20, 77, 240, 6)
+	var r := Rect2(20, 81, 240, 6)
 	_canvas.draw_rect(r.grow(2), Color(0, 0, 0, 0.6))
 	var c := Color(1.0, 0.45, 0.35).lerp(Color(0.75, 0.88, 1.0), clampf(full * 1.4, 0.0, 1.0))
 	_canvas.draw_rect(Rect2(r.position, Vector2(r.size.x * full, r.size.y)), c)
-	_text(Vector2(268, 84), "HALTUNG", 12, Color(0.8, 0.9, 1.0), false, 3)
+	_text(Vector2(268, 90), "HALTUNG", 12, Color(0.8, 0.9, 1.0), false, 3)
 	for i in g.wards.size():
-		var at := Vector2(356.0 + i * 26.0, 79)
+		var at := Vector2(356.0 + i * 26.0, 82)
 		_canvas.draw_circle(at, 11.0, Color(0, 0, 0, 0.6))
 		g.sign_of(_canvas, g.wards[i], at, 17.0)
 

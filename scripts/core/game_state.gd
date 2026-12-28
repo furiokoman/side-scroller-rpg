@@ -229,6 +229,8 @@ func has_skill(skill: String) -> bool:
 ## Every base skill at once and without a word: whoever plays without the
 ## prologue (skipped, co-op, an older save) has them too.
 func learn_all() -> void:
+	if VersusData.on():
+		return   # the host has chosen them
 	var missing := SkillData.SKILLS.keys().filter(func(id: String) -> bool: return not has_skill(id))
 	if missing.is_empty():
 		return
@@ -249,6 +251,8 @@ func learned_evolutions() -> Array:
 
 
 func has_evolution(mode: String) -> bool:
+	if VersusData.on():
+		return mode in VersusData.evolutions(VersusData.running.powers)
 	var skill := WeaveData.skill_of_evo(mode)
 	return has_skill(skill) and prof_level(skill) >= WeaveData.EVO_LEVEL
 

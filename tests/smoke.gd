@@ -56,7 +56,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas, _mixes]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas, _mixes, _versus_room, _versus_defence, _versus_modes, _versus_maps]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -2230,6 +2230,178 @@ func _check_map(m: Dictionary, waves: int, what: String) -> void:
 					and not m.platforms.any(func(r: Rect2) -> bool: return x >= r.position.x and x <= r.end.x and absf(r.position.y - float(a.y)) < 70.0):
 				bad.append("arena at %d without ground" % int(a.x))
 	check(bad.is_empty(), "%s: %s" % [what, bad.slice(0, 4)])
+
+
+## Starts a match of the versus mode, everyone else is a bot. Returns it when
+## the fight has begun.
+func _versus(mode: String, map: String, bots: int, powers := {}) -> Node:
+	var vs := root.get_node("Versus")
+	var data: GDScript = load("res://data/versus_data.gd")
+	vs.enter()
+	vs.room = {"mode": mode, "map": map, "powers": data.full_powers(), "bots": bots, "bot_level": 1}
+	vs.room.powers.merge(powers, true)
+	vs.start()
+	await _frames(5)
+	var m: Node = vs.match_node
+	check(m != null and m.fighters.size() == bots + 1, "versus %s on %s starts with everyone" % [mode, map])
+	await _until(func() -> bool: return m.fighting(), 600)
+	return m
+
+
+## Sets one up, plays, and the story is as it was before.
+func _versus_room() -> void:
+	print("SMOKE versus room")
+	_max_out()
+	_gs.level = 37
+	_gs.save_progress()
+	var prof: Dictionary = _gs.prof.duplicate()
+	_gs.show_title = true
+	var main := await _load_stage(4, false)
+	var vs := root.get_node("Versus")
+	var kept: Array = [vs.room.duplicate(true), vs.mine.duplicate(true)]
+	await _frames(30)
+	await _key(KEY_V)
+	check(main.menu.screen == "versus" and vs.open, "the versus screen opens from the title")
+	for page: String in ["powers", "me", "room"]:
+		main.menu._versus._page = page
+		await _frames(3)
+	vs.set_room("mode", "duel")
+	check(vs.room.map in load("res://data/versus_data.gd").maps_for("duel") and vs.bot_count() == 1, "a duel has a fitting map and an opponent")
+	vs.set_power("rasengan", 0)
+	vs.set_power("getsuga", 50)
+	vs.pick_ward("calm")
+	vs.start()
+	await _frames(5)
+	var m: Node = vs.match_node
+	check(m != null and _gs.level != 37 and not _gs.has_skill("rasengan") and _gs.prof_level("getsuga") == 50, "the powers are as the host has set them")
+	check("calm" in m.main.player.guard.wards, "the chosen Wacht is worn")
+	_gs.add_xp(1000)
+	m.autoplay()
+	await _frames(400)
+	m.main._set_paused(true)
+	await _frames(5)
+	check(paused and m.main.menu.screen == "pause", "with bots alone the match can be paused")
+	m.main._set_paused(false)
+	m.stop()
+	await _frames(20)
+	vs.end()
+	await _frames(10)
+	check(current_scene.menu.screen == "versus" and vs.match_node == null, "after the match one is back in the room")
+	check(_gs.level == 37 and _gs.stage == 4 and _gs.prof.hash() == prof.hash(), "the story is as it was")
+	vs.leave()
+	vs.room = kept[0]
+	vs.mine = kept[1]
+	vs._save()
+
+
+## Block, parry, Wachten, breaking free.
+func _versus_defence() -> void:
+	print("SMOKE versus defence")
+	_max_out()
+	await _load_stage(1)
+	var m := await _versus("duel", "square", 1)
+	var p: Node = m.main.player
+	var foe: Node = m.figures[101]
+	foe.get_node("Brain").process_mode = Node.PROCESS_MODE_DISABLED
+	foe.inp = m._idle
+	p.guard.wards = ["blade", "mirror"]
+	await _until(func() -> bool: return p.is_on_floor(), 200)
+	p.facing = 1.0
+	var hit := func(kind: String, side: float, share := 0.1) -> Dictionary:
+		p.hp = p.stats.max_hp
+		p._iframes = 0.0
+		p.state = p.State.NORMAL
+		return p.guard.receive({"g": "skill", "f": kind, "s": share, "kx": 0.0, "ky": 0.0, "x": p.global_position.x + side * 80.0, "st": 0.1})
+	check(hit.call("", 1.0).r == "hit", "without a block a hit lands")
+	await _frames(60)
+	Input.action_press("guard")
+	await _frames(4)
+	check(hit.call("", 1.0).r == "parry", "a block at the last moment is a parry")
+	await _frames(40)
+	check(p.guard.active, "holding the key blocks")
+	var r: Dictionary = hit.call("", 1.0)
+	check(r.r == "block" and r.d < 50 and r.d > 0, "a block takes most of a hit")
+	check(hit.call("", -1.0).r == "hit", "a block does not cover the back")
+	await _frames(60)
+	check(hit.call("getsuga", 1.0).r == "ward" and hit.call("rasengan", 1.0).r == "block", "a Wacht stops its skill and no other")
+	var broke := false
+	for i in 8:
+		broke = broke or hit.call("", 1.0).r == "break"
+	check(broke and not p.guard.active, "the Haltung breaks under many hits")
+	Input.action_release("guard")
+	await _until(func() -> bool: return not p.guard.helpless(), 200)
+	p.guard.wards = ["calm", "root"]
+	p.guard.effect("stun", 0.5, Vector2.ZERO, "haoshoku")
+	check(p.state != p.State.HURT, "Ruhiger Geist can't be stunned by Wille der Wacht")
+	p.guard._free = 0.0
+	p.overdrive = 100.0
+	hit.call("", -1.0)
+	p.guard.effect("stun", 0.5, Vector2.ZERO, "")
+	await _tap("guard", 1)
+	check(p.state == p.State.NORMAL and p.overdrive < 90.0, "one can break free of a combo")
+	# A fall, and the next round.
+	await _frames(60)
+	hit.call("", -1.0, 0.8)
+	for i in 6:
+		p._iframes = 0.0
+		p.guard.receive({"g": "skill", "f": "", "s": 0.8, "kx": 0.0, "ky": 0.0, "x": p.global_position.x - 80.0, "st": 0.0})
+	check(not p.is_alive(), "life can run out")
+	await _frames(5)
+	check(m.phase == "pause" and m.fighters[101].wins == 1, "the opponent wins the round")
+	await _until(func() -> bool: return m.fighting(), 600)
+	check(p.is_alive() and p.hp == p.stats.max_hp and m.round_no == 2, "the next round starts fresh")
+	root.get_node("Versus").end()
+	await _frames(10)
+	root.get_node("Versus").leave()
+
+
+## All four modes with bots alone, to their end.
+func _versus_modes() -> void:
+	print("SMOKE versus modes")
+	_max_out()
+	await _load_stage(1)
+	for a: Array in [["duel", "storm", 1], ["all", "bells", 11], ["fires", "fleet", 7], ["last", "tree", 5]]:
+		var m := await _versus(a[0], a[1], a[2])
+		m.autoplay()
+		await _frames(420)
+		if is_instance_valid(m) and m.fighting():
+			if a[0] == "fires":
+				check(m.team_points[0] + m.team_points[1] > 0.0, "fires bring points")
+			m.clock = 10000.0   # time is up
+			if a[0] == "duel":
+				m.fighters[1].wins = 2
+				m.fighters[101].wins = 2
+				m.figures[1].hp = 900.0
+				m.figures[101].hp = 100.0
+			await _until(func() -> bool: return m.phase == "end", 1200)
+		check(m.phase == "end", "versus %s comes to an end" % a[0])
+		await _frames(30)
+		root.get_node("Versus").end()
+		await _frames(10)
+	root.get_node("Versus").leave()
+
+
+## Every map: one starts on the ground, inside, and the bots get along.
+func _versus_maps() -> void:
+	print("SMOKE versus maps")
+	_max_out()
+	await _load_stage(1)
+	for map: String in load("res://data/versus_maps.gd").MAPS:
+		var m := await _versus("all", map, 3)
+		var gen: GDScript = load("res://data/map_gen.gd")
+		for at: Vector2 in m._lay.spawns:
+			check(at.x > 0.0 and at.x < gen.current.length and absf(gen.floor_at(at.x, at.y - 40.0) - at.y) < 6.0, "%s: a start at %s stands on the ground" % [map, at])
+		m.autoplay()
+		var from: Vector2 = m.main.player.global_position
+		var way := 0.0
+		for i in 30:
+			await _frames(10)
+			way += m.main.player.global_position.distance_to(from)
+			from = m.main.player.global_position
+		check(way > 100.0, "%s: the fighters move" % map)
+		root.get_node("Versus").end()
+		await _frames(10)
+	root.get_node("Versus").leave()
 
 
 # ---------------------------------------------------------------------------

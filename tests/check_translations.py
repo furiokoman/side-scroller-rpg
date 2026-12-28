@@ -36,7 +36,6 @@ LB
 RB
 LS
 VERSUS
-Fusion
 LT
 RT
 RS

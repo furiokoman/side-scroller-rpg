@@ -34,7 +34,7 @@ const MODES := {
 	"fires": {"name": "Wachfeuer", "desc": "Zwei Teams halten fünf Feuer. Jedes gehaltene Feuer bringt Punkte.", "min": 4, "max": 12,
 		"sizes": ["medium", "large"], "harm": 0.85, "color": Color(0.55, 0.85, 1.0)},
 	"last": {"name": "Letzte Wacht", "desc": "Ein Leben. Der Riss frisst die Karte von außen auf.", "min": 4, "max": 12,
-		"sizes": ["medium", "large"], "harm": 0.6, "color": Color(0.75, 0.55, 1.0)},
+		"sizes": ["medium", "large"], "harm": 0.4, "color": Color(0.75, 0.55, 1.0)},
 }
 
 const DUEL_WINS := 3

@@ -7054,3 +7054,7 @@ msgstr "电脑 %d"
 #: scripts/ui/versus_screen.gd
 msgid "Bots: %d"
 msgstr "电脑：%d"
+
+#: scripts/ui/versus_screen.gd
+msgid "Fusion"
+msgstr "融合"

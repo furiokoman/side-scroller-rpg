@@ -117,6 +117,7 @@ scripts/enemies/           Gegner und Bosse (Schnittstelle: take_hit(damage, kno
   boss.gd                  Klasse Boss: die 41 Angriffe
   boss_art.gd              Aussehen aller Bosse
 scripts/net/               Koop: Abgleich zwischen Gastgeber und Gästen
+scripts/versus/            Versus: Kampf, Verteidigung, Bots, Maps in Bewegung, Anzeige (siehe docs/VERSUS.md)
 scripts/fx/                Schadenszahlen, Treffer-Funken, Afterimages, Kamera-Shake
 scripts/ui/                HUD, Skilltree, Menüs, Optionen, Touch-Steuerung
 scripts/world/             Stage-Geometrie, Wellen-Director (Arena-Lock), Parallax-Hintergrund, Besonderheiten der Regionen
@@ -245,6 +246,14 @@ Titel → **Mit Freunden spielen** (Taste C) → **Link teilen**. Freunde öffne
 - Wer fällt, bleibt K.O., bis die anderen die Welle (oder den Boss) schaffen, und steht dann mit halben HP neben ihnen auf. Sind alle K.O., startet die Stage neu.
 - Die Kamera zoomt im Koop pro Spieler etwas weiter raus. Gegnerzahl skaliert nur mit der Stage, nicht mit der Spielerzahl.
 - Code: `scripts/core/net.gd` (Autoload `Net`), `scripts/net/coop.gd` (Sync pro Stage).
+
+## Versus (bis 12 Spieler)
+
+Spieler gegen Spieler, im Titel über „Versus“ (V): Duell, Alle gegen alle, Wachfeuer und Letzte Wacht auf
+neun eigenen Maps in drei Größen. Alle sind gleich stark, der Gastgeber stellt jede Kraft von 0 bis 200 % ein.
+Freie Plätze füllen Bots, man kann also auch allein üben. Verteidigt wird mit **E** (Touch BLOCK, Controller linker
+Stick gedrückt): halten = blocken, im letzten Moment = Parade, dazu zwei von fünf Wachten gegen einzelne Skills.
+Der eigene Fortschritt bleibt unberührt. Alles Weitere in [docs/VERSUS.md](docs/VERSUS.md).
 
 ## Fortschritt
 

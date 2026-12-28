@@ -680,6 +680,8 @@ func _set_phase(name: String) -> void:
 			_show_round()
 		"end":
 			hud.show_result()
+			main.touch.release_all()
+			main.touch.visible = false
 			Sfx.play("victory" if _i_won() else "gameover", 1.0)
 
 

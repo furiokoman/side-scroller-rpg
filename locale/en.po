@@ -7054,3 +7054,7 @@ msgstr "Bot %d"
 #: scripts/ui/versus_screen.gd
 msgid "Bots: %d"
 msgstr "Bots: %d"
+
+#: scripts/ui/versus_screen.gd
+msgid "Fusion"
+msgstr "Fusion"
