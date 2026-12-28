@@ -28,9 +28,9 @@ const LEVEL := 50
 ## harm: factor for all damage; with many opponents one falls too fast otherwise.
 const MODES := {
 	"duel": {"name": "Duell", "desc": "Einer gegen einen. Wer zuerst drei Runden gewinnt.", "min": 2, "max": 2,
-		"sizes": ["small", "medium"], "harm": 1.0, "color": Color(1.0, 0.55, 0.45)},
+		"sizes": ["small", "medium"], "harm": 0.42, "color": Color(1.0, 0.55, 0.45)},
 	"all": {"name": "Alle gegen alle", "desc": "Fünf Minuten, die meisten Siege zählen.", "min": 3, "max": 12,
-		"sizes": ["small", "medium", "large"], "harm": 0.8, "color": Color(1.0, 0.85, 0.35)},
+		"sizes": ["small", "medium", "large"], "harm": 0.42, "color": Color(1.0, 0.85, 0.35)},
 	"fires": {"name": "Wachfeuer", "desc": "Zwei Teams halten fünf Feuer. Jedes gehaltene Feuer bringt Punkte.", "min": 4, "max": 12,
 		"sizes": ["medium", "large"], "harm": 0.85, "color": Color(0.55, 0.85, 1.0)},
 	"last": {"name": "Letzte Wacht", "desc": "Ein Leben. Der Riss frisst die Karte von außen auf.", "min": 4, "max": 12,
