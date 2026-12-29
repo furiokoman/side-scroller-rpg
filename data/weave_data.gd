@@ -9,9 +9,8 @@ class_name WeaveData
 ## draws all this is scripts/ui/skill_tree_screen.gd.
 ##
 ## Nothing here is bought. A crossing opens by itself once both masteries
-## reach its levels (GameState.linked). Between two base skills or two
-## evolutions it also allows to fuse them; a fusion of more parts needs every
-## crossing between its parts.
+## reach its levels (GameState.linked). Between two evolutions it also allows
+## to fuse them; a fusion of more parts needs every crossing between its parts.
 
 ## Strands by number. The numbers are only used by the layout below.
 const STRANDS := ["getsuga", "kamehameha", "rasengan", "clones", "haoshoku",
@@ -96,7 +95,7 @@ static func crossing(key: String) -> int:
 	return int(_by_key.get(key, -1))
 
 
-## Crossing between two base skills or two evolutions, by id (-1 = none).
+## Crossing between two strands, by id (-1 = none).
 static func between(a: String, b: String) -> int:
 	var x := STRANDS.find(a)
 	var y := STRANDS.find(b)
@@ -109,7 +108,7 @@ static func between(a: String, b: String) -> int:
 
 ## Does this crossing allow a fusion? (The others only give their effect.)
 static func is_fusion(i: int) -> bool:
-	return int(CROSSINGS[i][0]) < EVO and int(CROSSINGS[i][1]) < EVO
+	return range(BASE, EVO).has(int(CROSSINGS[i][0])) and range(BASE, EVO).has(int(CROSSINGS[i][1]))
 
 
 ## Base skill whose mastery wakes this evolution.
@@ -125,7 +124,7 @@ static func skill_of_evo(mode: String) -> String:
 const WIDTH := 1226.0
 const STEP := 132.0          # distance between two strands
 const CROSS_H := 120.0       # height of a row of crossings
-const MID_H := 430.0         # between the two floors: the Allkern
+const MID_H := 290.0         # between the two floors
 
 ## Pieces between two rows of crossings: [from level, up to level, height].
 const FLOOR_1 := [[0, 14, 240], [14, 28, 290], [28, 38, 230], [38, 65, 370], [65, 83, 240], [83, 99.5, 130]]
@@ -143,8 +142,7 @@ const START := [10, 11, 0, 1, 2, 3, 4, 12, 13]
 static var _layout := {}
 
 
-## {"height", "all" (y of the Allkern), "evo" (y where the evolutions start),
-##  "top" (point where everything meets), "lines": per strand its points from
+## {"height", "evo" (y where the evolutions start), "top" (point where everything meets), "lines": per strand its points from
 ##  the bottom up, "crossings": index -> point}
 ## A point: {"at": Vector2} and one of "base", "perk" (index), "cross" (index).
 static func layout() -> Dictionary:
@@ -172,7 +170,6 @@ static func _build() -> Dictionary:
 	state.y -= 30.0
 	_floor(FLOOR_1, OUTER_1, false, order, lines, crossings, state)
 	_ends(order, lines, state.y, true)
-	var all_y: float = state.y - 165.0
 	var evo_y: float = state.y - MID_H + 90.0
 	for i in order.size():
 		if order[i] < BASE:
@@ -181,7 +178,7 @@ static func _build() -> Dictionary:
 	state.y = evo_y - 40.0
 	_floor(FLOOR_2, OUTER_2, true, order, lines, crossings, state)
 	_ends(order, lines, state.y, false)
-	return {"height": height, "all": all_y, "evo": evo_y, "top": Vector2(_x(4), 95.0), "lines": lines, "crossings": crossings}
+	return {"height": height, "evo": evo_y, "top": Vector2(_x(4), 95.0), "lines": lines, "crossings": crossings}
 
 
 static func _inner(slot: int) -> bool:

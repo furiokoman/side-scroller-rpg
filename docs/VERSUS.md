@@ -26,7 +26,7 @@ Verbindung geht es mit Bots trotzdem.
   einzelne Schläge (`CLONES_ROOM`). Der Gastgeber kann bis zu vier erlauben und das Können auf „Geübt“ oder
   „Meister“ stellen (`CLONE_LEVELS`, Klonmeisterung 0, 50, 100). Code fragt dafür `GameState.clone_level()`, nicht
   `prof_level("clones")`. Der Prozentwert der Schattenwacht ändert nur den Schaden der Klone.
-- **Kämpfer:** Jeder wählt Stil, Verwandlung, eine Fusion und zwei Wachten.
+- **Kämpfer:** Jeder wählt Stil, Verwandlung und zwei Wachten.
 - **Fortschritt:** Für die Dauer eines Kampfs leiht sich `Versus.begin` die Felder aus `BORROWED` von GameState,
   `Versus.end` legt sie zurück. Gespeichert und trainiert wird im Kampf nichts.
 

@@ -11,13 +11,13 @@ const PERCENT := [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
 ## Actions on the key screen, in reading order. "pause" is missing on purpose:
 ## Esc always works, also to get out of here.
 const KEY_ACTIONS := ["move_left", "move_right", "fly_up", "fly_down", "jump", "dash", "attack", "guard",
-	"switch_style", "skill_1", "skill_2", "skill_3", "skill_4", "skill_5", "skill_6", "skill_7",
+	"switch_style", "skill_1", "skill_2", "skill_3", "skill_4", "skill_5",
 	"clones_dismiss", "ultimate", "skill_tree", "mute", "restart"]
 const ACTION_NAMES := {
 	"move_left": "Nach links", "move_right": "Nach rechts",
 	"fly_up": "Nach oben / zielen", "fly_down": "Nach unten / fallen",
 	"jump": "Springen", "dash": "Dash", "attack": "Kombo", "guard": "Blocken", "switch_style": "Stil wechseln",
-	"skill_6": "Fusion 1", "skill_7": "Fusion 2", "ultimate": "Evolution",
+	"ultimate": "Evolution",
 	"skill_tree": "Skilltree", "mute": "Ton an / aus", "restart": "Neuer Run",
 }
 ## Keys that can't be bound: Esc is pause, the others belong to the system.
@@ -223,7 +223,7 @@ func _on_button(code: int) -> void:
 	var action: String = capturing[0]
 	var other: String = Gamepad.actions[code]
 	Gamepad.rebind(action, code)
-	_bound(action, other, Gamepad.label(action), Gamepad.label(other))
+	_bound(action, other if other != "" else action, Gamepad.label(action), Gamepad.label(other))
 
 
 func _on_key(event: InputEventKey) -> void:

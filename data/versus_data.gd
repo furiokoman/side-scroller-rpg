@@ -92,7 +92,6 @@ const HITS := {
 	"lance": [0.10, 0.40],           # the first hit, x lance_power
 	"lance_tick": [0.018, 0.40],
 	"mahlstrom": [0.012, 0.15],
-	"core": [0.09, 0.20],
 	"blast": [0.03, 0.08],
 	"sword_wave": [0.012, 0.04],
 	"bankai_wave": [0.02, 0.10],
@@ -158,7 +157,7 @@ const WARDS := {
 const REFLECT := 0.5                 # of the lance goes back
 
 ## What everybody starts with.
-const DEFAULT_SETUP := {"style": "sword", "evo": "bankai", "fusion": ["getsuga", "kamehameha"], "wards": ["blade", "mirror"]}
+const DEFAULT_SETUP := {"style": "sword", "evo": "bankai", "wards": ["blade", "mirror"]}
 
 
 static func on() -> bool:
@@ -229,7 +228,7 @@ static func clean_powers(d: Variant) -> Dictionary:
 	return out
 
 
-## A setup from a message or a file: {style, evo, fusion, wards}, repaired where
+## A setup from a message or a file: {style, evo, wards}, repaired where
 ## something is unknown or its power is switched off.
 static func clean_setup(d: Variant, powers := {}) -> Dictionary:
 	var s := DEFAULT_SETUP.duplicate(true)
@@ -239,16 +238,8 @@ static func clean_setup(d: Variant, powers := {}) -> Dictionary:
 		s.style = str(d.style)
 	var evo := str(d.get("evo", s.evo))
 	s.evo = evo if evo in evolutions(powers) else ("" if evolutions(powers).is_empty() else evolutions(powers)[0])
-	var parts := []
-	var wish: Variant = d.get("fusion", s.fusion)
-	for p: Variant in (wish if wish is Array else []):
-		if SkillData.FUSION_TRAITS.has(str(p)) and not parts.has(str(p)) and int(powers.get(str(p), 100)) > 0:
-			parts.append(str(p))
-	parts = parts.slice(0, 2)
-	parts.sort()
-	s.fusion = parts if parts.size() == 2 else []
 	var wards := []
-	wish = d.get("wards", s.wards)
+	var wish: Variant = d.get("wards", s.wards)
 	for w: Variant in (wish if wish is Array else []):
 		if WARDS.has(str(w)) and not wards.has(str(w)):
 			wards.append(str(w))

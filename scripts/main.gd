@@ -300,7 +300,7 @@ func _set_paused(on: bool) -> void:
 
 
 func _release_actions() -> void:
-	for a in ["move_left", "move_right", "attack", "jump", "dash", "guard", "ultimate", "switch_style", "skill_6", "skill_7"] + _skill_actions():
+	for a in ["move_left", "move_right", "attack", "jump", "dash", "guard", "ultimate", "switch_style"] + _skill_actions():
 		Input.action_release(a)
 	Gamepad.release_all()
 
@@ -324,6 +324,9 @@ func _on_prof_up(id: String, new_level: int) -> void:
 	var from := Lang.t("%s Stufe %d: %s")
 	for i in MasteryData.PERKS[id].size():
 		var m: Dictionary = MasteryData.PERKS[id][i]
+		if m.has("element") and new_level > int(m.lvl) and new_level in MasteryData.element_levels(int(m.lvl)):
+			hud.banner(Lang.t(m.name).to_upper(), Lang.t("Stufe %d von 3") % GameState.ras_element_rank(m.element), 4.0)
+			tree.announce(tree.perk_id(id, i))
 		if int(m.lvl) != new_level:
 			continue
 		var text: String = m.desc

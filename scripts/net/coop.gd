@@ -25,7 +25,6 @@ const PlayerProjectile := preload("res://scripts/player/player_projectile.gd")
 const RasenganBall := preload("res://scripts/player/rasengan_ball.gd")
 const BeamFx := preload("res://scripts/fx/beam_fx.gd")
 const RingFx := preload("res://scripts/fx/ring_fx.gd")
-const FusionOrb := preload("res://scripts/player/fusion_orb.gd")
 const GroundPatch := preload("res://scripts/fx/ground_patch.gd")
 
 const SEND_PLAYER_EVERY := 0.05
@@ -511,8 +510,11 @@ func _on_fx(m: Dictionary) -> void:
 			rb.range_px = float(m.get("rg", MasteryData.RAS_RANGE))
 			rb.radius = float(m.get("r", MasteryData.RAS_RADIUS))
 			rb.tier = int(m.get("tr", 0))
+			var stages: Array = m.get("es", [])
 			for e in m.get("el", []):
 				if SkillData.RAS_ELEMENTS.has(String(e)):
+					if rb.elements.size() < stages.size():
+						rb.stages[String(e)] = clampi(int(stages[rb.elements.size()]), 1, 3)
 					rb.elements.append(String(e))
 			rb.set_meta("shooter", shooter)
 			main.fx.add_child(rb)
@@ -547,12 +549,3 @@ func _on_fx(m: Dictionary) -> void:
 			g.lifetime = float(m.get("l", 2.0))
 			g.set_meta("shooter", shooter)
 			main.fx.add_child(g)
-		"orb":
-			var o := FusionOrb.new()
-			o.parts = m.get("parts", ["getsuga", "kamehameha"])
-			o.position = pos
-			o.velocity = Vector2(float(m.get("vx", 0)), 0)
-			o.split = bool(m.get("sp", false))
-			o.lifetime = float(m.get("l", 1.3))
-			o.set_meta("shooter", shooter)
-			main.fx.add_child(o)   # player = null: drawn only

@@ -26,9 +26,9 @@ const END_TIME := 10.0
 const CREDIT_TIME := 6.0
 ## Kind of attack for the Wachten (VersusData.WARDS), by tag of the hit.
 const KIND_OF := {"getsuga": "getsuga", "bankai_wave": "getsuga", "ki": "kamehameha", "lance": "kamehameha", "lance_tick": "kamehameha",
-	"mahlstrom": "rasengan", "shadow": "clones", "core": "core", "map": "map"}
+	"mahlstrom": "rasengan", "shadow": "clones", "map": "map"}
 ## Seconds a hit stuns (guard.gd limits the sum).
-const STUN := {"melee": 0.2, "getsuga": 0.28, "ki": 0.08, "lance": 0.25, "lance_tick": 0.1, "mahlstrom": 0.12, "core": 0.35, "tide_wave": 0.35, "raw": 0.0}
+const STUN := {"melee": 0.2, "getsuga": 0.28, "ki": 0.08, "lance": 0.25, "lance_tick": 0.1, "mahlstrom": 0.12, "tide_wave": 0.35, "raw": 0.0}
 ## Messages of the co-op that mean the same here.
 const FROM_COOP := ["fx", "obj"]
 const MODE_BITS := ["bankai", "super_saiyan", "sage", "dusk", "gear"]
@@ -291,8 +291,6 @@ func _tag(attacker: Node, source: String) -> String:
 	if source == "melee":
 		return "melee"
 	var sk = attacker.skills
-	if sk.core_hits > 0:
-		return "core"
 	return sk.hit_tag if V.HITS.has(sk.hit_tag) else "skill"
 
 
@@ -316,10 +314,6 @@ func strike(attacker: Node, rival: Node, _base: float, kb: Vector2, source: Stri
 		charged = minf(attacker.skills.hit_power, V.CHARGE_POWER_MAX)
 		share *= charged
 	var mult := V.power_mult(power)
-	if tag == "core":
-		mult = 0.0
-		for part: String in attacker.my_fusion(0):
-			mult += 0.5 * V.power_mult(part)
 	if attacker.skills.mode != "":
 		mult *= V.FORM_BONUS
 	if attacker.is_clone:
@@ -333,8 +327,6 @@ func strike(attacker: Node, rival: Node, _base: float, kb: Vector2, source: Stri
 	if attacker.is_clone:
 		hit.f = "clones"
 		hit["ac"] = attacker.clone_id
-	elif tag == "core":
-		hit["p"] = attacker.my_fusion(0)
 	_deliver(attacker.fighter, rival.figure, hit)
 	var n := maxi(1, int(share * V.LIFE))
 	attacker.skills.on_damage(rival, n)

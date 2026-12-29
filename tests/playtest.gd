@@ -217,13 +217,6 @@ func _profs() -> Dictionary:
 # ---------------------------------------------------------------------------
 
 func _choose() -> void:
-	var skills: Array = _gs.learned_actives()
-	if _build != "solo" and _gs.skill_fusion(0).is_empty():
-		for i in _weave_data.CROSSINGS.size():
-			var c: Array = _weave_data.CROSSINGS[i]
-			var pair := [_weave_data.STRANDS[c[0]], _weave_data.STRANDS[c[1]]]
-			if pair.all(skills.has) and _gs.set_skill_fusion(0, pair):
-				break
 	var want: String = {"sword": "bankai", "solo": "bankai", "fist": "gear", "energy": "super_saiyan"}.get(_build, "")
 	if want in _gs.learned_evolutions():
 		_gs.set_evolution(want)
@@ -416,10 +409,6 @@ func _use_skill(main: Node, player: Node, d: Vector2, gap: float, facing_ok: boo
 		"energy": ["clones", "kamehameha", "haoshoku", "getsuga", "rasengan"],
 		"mixed": ["clones", "kamehameha", "rasengan", "getsuga", "haoshoku"],
 	}[_build]
-	if not _gs.skill_fusion(0).is_empty() and not _gs.skill_fusion(0).any(_seal_data.locked) and _ready_to(player, "fusion_0") and gap < 450.0 and absf(d.y) < 80.0 and facing_ok \
-			and player.energy > _skill_data.fusion_energy(_gs.skill_fusion(0)):
-		_taps["skill_6"] = true
-		return true
 	for id: String in order:
 		if not _gs.has_skill(id) or not _ready_to(player, id) or _seal_data.locked(id):
 			continue

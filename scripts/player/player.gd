@@ -6,6 +6,7 @@ extends "res://scripts/player/player_body.gd"
 
 
 const VersusHud := preload("res://scripts/versus/versus_hud.gd")
+const RasenganBall := preload("res://scripts/player/rasengan_ball.gd")
 
 
 ## Current sword angle in radians (0 = pointing forward).
@@ -105,16 +106,18 @@ func _draw() -> void:
 				var k := 1.0 - h / 110.0
 				_diamond(Vector2(x, -h), 2.0 + 3.0 * k, Color(aura.lightened(0.25), 0.7 * k))
 	if "dusk" in modes:
-		_draw_shadows(puppet_shadows if puppet else skills.shadow_count(), f)
+		_draw_shadows(puppet_shadows if puppet else skills.shadow_count(), f, _stage_of("dusk"))
 	if ssj > 0:
 		_draw_sun_halo(ssj, f)
 		_draw_sun_motes(ssj, ssj_lvl)
 	if "sage" in modes:
-		_draw_root_circle()
+		_draw_root_circle(_stage_of("sage"))
 	if "gear" in modes:
-		_draw_tide_swirl()
+		_draw_tide_swirl(_stage_of("gear"))
 	if shield > 0.0:
 		draw_arc(Vector2(0, -44), 52.0, 0, TAU, 32, Color(0.5, 0.8, 1.0, 0.6), 3.0)
+	if "bankai" in modes:
+		_draw_embers(_stage_of("bankai"), f)
 	if flying:
 		# Light trail under the feet while flying.
 		for i in 3:
@@ -182,6 +185,8 @@ func _draw() -> void:
 	if "bankai" in modes:
 		# Schwarzglut: an ash-gray coat with glowing cracks.
 		var glow := Color(1.0, 0.5 + 0.12 * sin(_anim * 5.0), 0.12)
+		var heat := _stage_of("bankai")   # brighter and wider with every stage
+		glow = glow.lerp(Color(1.0, 0.95, 0.75), 0.22 * (heat - 1))
 		for crack: Array in [
 			[Vector2(-8, -61), Vector2(-3, -53), Vector2(-9, -46), Vector2(-4, -39)],
 			[Vector2(9, -60), Vector2(4, -50), Vector2(10, -43)],
@@ -190,10 +195,10 @@ func _draw() -> void:
 			var pts := PackedVector2Array(crack)
 			for i in pts.size():
 				pts[i].x += lean * clampf((-pts[i].y - 26.0) / 38.0, 0.0, 1.0)
-			draw_polyline(pts, Color(glow, 0.35), 5.0)
-			draw_polyline(pts, glow, 2.0)
+			draw_polyline(pts, Color(glow, 0.35), 4.0 + heat)
+			draw_polyline(pts, glow, 1.7 + 0.3 * heat)
 	if "gear" in modes:
-		_draw_water_armor(lean)
+		_draw_water_armor(lean, _stage_of("gear"))
 	if "dusk" in modes:
 		# Zwielicht: the half that faces away is night.
 		Ink.poly(self, PackedVector2Array([Vector2(-13 * f + lean, -64), Vector2(lean, -64), Vector2(3 * f, -45), Vector2(-2 * f, -26), Vector2(-16 * f, -26)]), Color(0.05, 0.04, 0.12, 0.85))
@@ -222,7 +227,7 @@ func _draw() -> void:
 			night.append(head + Vector2(-f * sin(i * PI / 8.0) * 11.0, -cos(i * PI / 8.0) * 11.0))
 		Ink.poly(self, night, Color(0.05, 0.04, 0.12, 0.8))
 	if "sage" in modes:
-		_draw_antlers(head, f)
+		_draw_antlers(head, f, _stage_of("sage"))
 	Ink.disc(self, head + Vector2(5 * f, -1), 2.0, Color(0.1, 0.1, 0.15) if not "bankai" in modes else Color(1.0, 0.5, 0.1))
 	if powering:
 		# Scream: open mouth and shout lines.
@@ -256,7 +261,7 @@ func _draw() -> void:
 	Ink.line(self, hand - dir * 10.0, hand, Color(0.3, 0.2, 0.15), 5.0)          # grip
 	Ink.line(self, hand + dir.orthogonal() * 6.0, hand - dir.orthogonal() * 6.0, Color(0.85, 0.7, 0.2), 4.0)  # guard
 	if "bankai" in modes:
-		_draw_ember_blade(hand, dir, blade_len)
+		_draw_ember_blade(hand, dir, blade_len, _stage_of("bankai"))
 	else:
 		Ink.line(self, hand, hand + dir * blade_len, blade_col, blade_w)              # blade
 		Ink.line(self, hand, hand + dir * blade_len, Color(1, 1, 1, 0.6), 1.5)
@@ -292,55 +297,121 @@ func _diamond(at: Vector2, r: float, c: Color) -> void:
 	Ink.poly(self, PackedVector2Array([at + Vector2(0, -r * 1.5), at + Vector2(r, 0), at + Vector2(0, r * 1.5), at + Vector2(-r, 0)]), c)
 
 
+## Stage (1-4) of one of the active evolutions: every stage shows more.
+func _stage_of(m: String) -> int:
+	if puppet and not VersusData.on():   # (in a match all have the same masteries)
+		return clampi(int(puppet_stages.get(m, 1)), 1, 4)
+	return MasteryData.evo_stage(GameState.prof_level(m))
+
+
+## Schwarzglut: sparks rising, from the third stage on flames on the back, at
+## last a crown of embers over the head.
+func _draw_embers(stage: int, f: float) -> void:
+	for i in 4 * (stage - 1):
+		var k := fmod(_anim * 0.9 + i * 0.31, 1.0)
+		var at := Vector2(sin(i * 2.4 + _anim) * 30.0, -6.0 - k * 100.0)
+		_diamond(at, 1.5 + 2.5 * (1.0 - k), Color(1.0, 0.55 + 0.3 * k, 0.2, 1.0 - k))
+	if stage >= 3:
+		for i in 5:
+			var out := Vector2(-f * (0.55 + 0.12 * i), -1.05 + 0.32 * i).normalized()
+			var from := Vector2(-6.0 * f, -58.0 + i * 5.0)
+			var ln := (30.0 + 7.0 * (stage - 3)) * (0.8 + 0.25 * absf(sin(_anim * 9.0 + i * 1.9)))
+			Ink.poly(self, PackedVector2Array([from + out.orthogonal() * 7.0, from + out * ln, from - out.orthogonal() * 7.0]), Color(1.0, 0.4, 0.1, 0.75))
+			Ink.poly(self, PackedVector2Array([from + out.orthogonal() * 3.5, from + out * ln * 0.6, from - out.orthogonal() * 3.5]), Color(1.0, 0.85, 0.4, 0.85))
+	if stage >= 4:
+		for i in 7:
+			var a := PI + (i + 0.5) * PI / 7.0
+			var p := Vector2(0, -88) + Vector2(cos(a) * 21.0, sin(a) * 13.0 - 6.0)
+			_diamond(p, 3.4 + (1.8 if i == 3 else 0.0) + 0.5 * sin(_anim * 6.0 + i), Color(1.0, 0.72, 0.3))
+
+
 ## Schwarzglut blade: broken into shards that hang in the air behind each
 ## other, black cores with a glowing edge.
-func _draw_ember_blade(hand: Vector2, dir: Vector2, blade_len: float) -> void:
+func _draw_ember_blade(hand: Vector2, dir: Vector2, blade_len: float, stage: int) -> void:
 	var side := dir.orthogonal()
-	Ink.line(self, hand, hand + dir * blade_len, Color(1.0, 0.45, 0.1, 0.22), 12.0)
-	var n := 5
+	Ink.line(self, hand, hand + dir * blade_len, Color(1.0, 0.45, 0.1, 0.22), 9.0 + 3.0 * stage)
+	var n := 4 + stage
+	var edge := Color(1.0, 0.5, 0.12).lerp(Color(1.0, 0.93, 0.7), 0.25 * (stage - 1))
 	for i in n:
 		var a := blade_len * (float(i) + 0.12) / n
 		var b := blade_len * (float(i) + 0.88) / n
 		var off := side * sin(_anim * 5.0 + i * 1.6) * (1.0 + i * 0.7)
-		var w := 5.5 - i * 0.6
+		var w := (5.5 - 3.0 * i / n) * (0.9 + 0.1 * stage)
 		var p0 := hand + dir * a + off
 		var p1 := hand + dir * b + off
 		var mid := p0.lerp(p1, 0.45)
 		var pts := PackedVector2Array([p0, mid + side * w, p1, mid - side * w])
 		Ink.poly(self, pts, Color(0.16, 0.12, 0.13))
 		pts.append(p0)
-		draw_polyline(pts, Color(1.0, 0.5, 0.12), 2.0)
+		draw_polyline(pts, edge, 1.7 + 0.3 * stage)
 
 
 ## Wurzelwacht: antlers of light.
-func _draw_antlers(head: Vector2, f: float) -> void:
+func _draw_antlers(head: Vector2, f: float, stage: int) -> void:
+	var big := 0.9 + 0.12 * stage
 	var c := Color(0.8, 1.0, 0.5, 0.9 + 0.1 * sin(_anim * 4.0))
 	for side: float in [-1.0, 1.0]:
 		var base := head + Vector2(side * 6.0 - f * 2.0, -12)
-		var stem := PackedVector2Array([base, base + Vector2(side * 7, -10), base + Vector2(side * 9, -22), base + Vector2(side * 5, -32)])
+		var stem := PackedVector2Array([base, base + Vector2(side * 7, -10) * big, base + Vector2(side * 9, -22) * big, base + Vector2(side * 5, -32) * big])
 		draw_polyline(stem, Color(c, 0.25), 7.0)
 		draw_polyline(stem, c, 2.5)
 		Ink.line(self, stem[1], stem[1] + Vector2(side * 11, -5), c, 2.0)
 		Ink.line(self, stem[2], stem[2] + Vector2(side * 9, -8), c, 2.0)
+		if stage >= 2:   # they blossom
+			for at: Vector2 in [stem[1] + Vector2(side * 11, -5), stem[2] + Vector2(side * 9, -8), stem[3]]:
+				Ink.disc(self, at, 2.0 + 0.6 * stage, Color(1.0, 0.75, 0.85, 0.95))
+				Ink.disc(self, at, 1.2, Color(1.0, 0.95, 0.6))
+		if stage >= 3:
+			Ink.line(self, stem[2], stem[2] + Vector2(side * 16, 3), c, 2.0)
+			Ink.line(self, stem[3], stem[3] + Vector2(side * 10, -9), c, 2.0)
 
 
 ## Wurzelwacht: roots of light on the ground and leaves circling the body.
-func _draw_root_circle() -> void:
-	for i in 6:
-		var x := (i - 2.5) * 17.0
+func _draw_root_circle(stage: int) -> void:
+	if stage >= 4:
+		_draw_world_tree()
+	var roots := 4 + 2 * stage
+	for i in roots:
+		var x := (i - (roots - 1) * 0.5) * 17.0
 		var bend := sin(_anim * 2.0 + i) * 4.0
 		draw_polyline(PackedVector2Array([Vector2(x * 0.3, 0), Vector2(x * 0.8, -4 + bend * 0.3), Vector2(x * 1.3, -1)]), Color(0.6, 0.9, 0.35, 0.7), 2.5)
-	for i in 5:
-		var a := _anim * 1.6 + i * TAU / 5.0
-		var at := Vector2(cos(a) * 36.0, -46.0 + sin(a * 1.3) * 30.0)
+	var leaves := 3 + 2 * stage
+	for i in leaves:
+		var a := _anim * 1.6 + i * TAU / leaves
+		var at := Vector2(cos(a) * (32.0 + 4.0 * stage), -46.0 + sin(a * 1.3) * 30.0)
 		var d := Vector2.from_angle(a * 2.0) * 6.0
-		Ink.poly(self, PackedVector2Array([at - d, at + d.orthogonal() * 0.45, at + d, at - d.orthogonal() * 0.45]), Color(0.55, 0.85, 0.35, 0.9))
+		Ink.poly(self, PackedVector2Array([at - d, at + d.orthogonal() * 0.45, at + d, at - d.orthogonal() * 0.45]), Color(1.0, 0.75, 0.85, 0.9) if stage >= 2 and i % 3 == 0 else Color(0.55, 0.85, 0.35, 0.9))
+
+
+## Wurzelwacht, last stage: a tree of light behind the player.
+func _draw_world_tree() -> void:
+	var c := Color(0.6, 0.95, 0.4, 0.4)
+	Ink.line(self, Vector2(0, 0), Vector2(0, -96), c, 12.0)
+	for side: float in [-1.0, 1.0]:
+		draw_polyline(PackedVector2Array([Vector2(0, -60), Vector2(side * 22, -86), Vector2(side * 40, -122)]), c, 6.0)
+		draw_polyline(PackedVector2Array([Vector2(0, -84), Vector2(side * 10, -112), Vector2(side * 16, -140)]), c, 5.0)
+	for i in 7:
+		var at := Vector2((i - 3) * 17.0, -150.0 + absf(i - 3) * 9.0 + sin(_anim * 1.5 + i) * 2.0)
+		Ink.disc(self, at, 17.0, Color(0.55, 0.9, 0.4, 0.28))
 
 
 ## Zwielicht: the shadows of the clones behind the player. They move along,
 ## a moment late, and swing when the player swings.
-func _draw_shadows(n: int, f: float) -> void:
+func _draw_shadows(n: int, f: float, stage: int) -> void:
 	var ang := _sword_angle()
+	if stage >= 3:
+		# The night rises behind them: a half moon, at last a full one.
+		var moon := Vector2(-10.0 * f, -84.0)
+		Ink.disc(self, moon, 40.0, Color(0.6, 0.58, 1.0, 0.18))
+		if stage == 3:
+			var half := PackedVector2Array()
+			for i in 13:
+				half.append(moon + Vector2.from_angle(PI * 0.5 + i * PI / 12.0) * Vector2(30.0 * f, 30.0))
+			for i in range(1, 12):
+				half.append(moon + Vector2.from_angle(PI * 1.5 - i * PI / 12.0) * Vector2(10.0 * f, 30.0))
+			Ink.poly(self, half, Color(0.86, 0.86, 1.0, 0.9))
+		else:
+			Ink.disc(self, moon, 30.0, Color(0.86, 0.86, 1.0, 0.9))
 	for i in n:
 		var side := -1.0 if i % 2 == 0 else 0.55
 		var at := Vector2(side * f * (20.0 + 13.0 * (i / 2)) + sin(_anim * 2.0 + i * 1.7) * 3.0 - velocity.x * 0.012 * (i + 1), -2.0 * i)
@@ -348,24 +419,34 @@ func _draw_shadows(n: int, f: float) -> void:
 		var c := Color(0.13, 0.1, 0.28, a)
 		Ink.poly(self, PackedVector2Array([at + Vector2(-11, -62), at + Vector2(11, -62), at + Vector2(14, -10), at + Vector2(3, 0), at + Vector2(-14, -8)]), c)
 		Ink.disc(self, at + Vector2(0, -74), 10.0, c)
-		Ink.disc(self, at + Vector2(4 * f, -75), 1.8, Color(0.75, 0.73, 1.0, a + 0.2))
+		Ink.disc(self, at + Vector2(4 * f, -75), 1.5 + 0.4 * stage, Color(0.75, 0.73, 1.0, a + 0.2))
+		if stage >= 2:   # a rim of moonlight
+			draw_polyline(PackedVector2Array([at + Vector2(-14 * f, -8), at + Vector2(-11 * f, -62), at + Vector2(-7 * f, -82)]), Color(0.7, 0.68, 1.0, 0.25 + 0.15 * stage), 2.0)
 		var dir := Vector2(cos(ang) * f, sin(ang))
 		var hand := at + Vector2(8 * f, -50)
-		Ink.line(self, hand, hand + dir * (46.0 if is_fist() else 58.0), Color(0.6, 0.58, 1.0, a * (0.9 if state == State.ATTACK else 0.4)), 3.0)
+		Ink.line(self, hand, hand + dir * (46.0 if is_fist() else 58.0), Color(0.6, 0.58, 1.0, a * (0.9 if state == State.ATTACK else 0.4)), 2.4 + 0.6 * stage)
 
 
 ## Flutform: two rings of water turning around the legs.
-func _draw_tide_swirl() -> void:
-	for i in 2:
+func _draw_tide_swirl(stage: int) -> void:
+	for i in 1 + stage:
 		draw_set_transform(Vector2(0, -10.0 - i * 16.0), 0.0, Vector2(1.0, 0.28))
-		var a := _anim * (5.0 if i == 0 else -4.0)
+		var a := _anim * (5.0 if i % 2 == 0 else -4.0)
 		for k in 3:
-			draw_arc(Vector2.ZERO, 32.0 - i * 5.0, a + k * TAU / 3.0, a + k * TAU / 3.0 + 1.5, 10, Color(0.45, 0.8, 1.0, 0.75), 6.0)
+			draw_arc(Vector2.ZERO, 28.0 + 4.0 * stage - i * 5.0, a + k * TAU / 3.0, a + k * TAU / 3.0 + 1.5, 10, Color(0.45, 0.8, 1.0, 0.75).lerp(Color(0.85, 0.97, 1.0, 0.8), 0.15 * i), 6.0)
 	draw_set_transform(Vector2.ZERO)
+	if stage >= 3:
+		# Waves rearing up on both sides
+		for side: float in [-1.0, 1.0]:
+			var h := (34.0 if stage == 3 else 62.0) + sin(_anim * 4.0 + side) * 4.0
+			var x := side * 38.0
+			var crest := PackedVector2Array([Vector2(x + side * 16.0, 0), Vector2(x + side * 15.0, -h * 0.55), Vector2(x + side * 4.0, -h * 0.95), Vector2(x - side * 12.0, -h), Vector2(x - side * 2.0, -h * 0.72), Vector2(x, -h * 0.35), Vector2(x - side * 6.0, 0)])
+			Ink.poly(self, crest, Color(0.2, 0.6, 1.0, 0.55))
+			draw_polyline(crest.slice(1, 5), Color(0.9, 0.98, 1.0, 0.95), 2.5)
 
 
 ## Flutform: breastplate and shoulders of clear water.
-func _draw_water_armor(lean: float) -> void:
+func _draw_water_armor(lean: float, stage: int) -> void:
 	var water := Color(0.3, 0.7, 1.0, 0.65)
 	var foam := Color(0.85, 0.97, 1.0, 0.95)
 	var wob := sin(_anim * 6.0) * 1.5
@@ -373,8 +454,13 @@ func _draw_water_armor(lean: float) -> void:
 	draw_polyline(PackedVector2Array([Vector2(-12, -44 + wob), Vector2(0, -38 - wob), Vector2(12, -44 + wob)]), foam, 2.0)
 	for side: float in [-1.0, 1.0]:
 		var c := Vector2(side * 14.0 + lean, -62)
-		Ink.disc(self, c, 8.0 + wob * 0.5, water)
-		draw_arc(c, 8.0 + wob * 0.5, PI, TAU, 10, foam, 2.0)
+		var r := 7.0 + stage + wob * 0.5
+		Ink.disc(self, c, r, water)
+		draw_arc(c, r, PI, TAU, 10, foam, 2.0)
+	if stage >= 4:   # crown of foam
+		for i in 5:
+			var x := (i - 2) * 5.0 + lean
+			Ink.poly(self, PackedVector2Array([Vector2(x - 3.0, -88), Vector2(x, -97 - absf(sin(_anim * 5.0 + i)) * 5.0 - (4.0 if i == 2 else 0.0)), Vector2(x + 3.0, -88)]), foam)
 
 
 ## Sonnenform aura: a quiet disc of light that grows with the stage and
@@ -521,6 +607,8 @@ func _draw_charged_shot(f: float) -> void:
 			var arm: Color = SkillData.RAS_ELEMENTS[elements[i % elements.size()]].color if elements.size() >= 2 else col.lightened(0.15 if i % 2 == 0 else 0.5)
 			draw_polyline(pts, Color(arm, 0.9 if full else 0.6), maxf(2.0, r * 0.13))
 		Ink.disc(self, at, r * 0.28, Color(0.02, 0.07, 0.1))
+		for e: String in elements:
+			RasenganBall.draw_element(self, at, e, GameState.ras_element_rank(e), r, dirv, _anim * 30.0, _anim, 0.9 if full else 0.5)
 		reach += r * 2.0
 	if skills.charge_t >= SkillData.TAP_TIME:   # where it will fly
 		for i in 6:
