@@ -374,7 +374,8 @@ x0,98 pro Schritt (`SkillData.energy_*`).
   bei Stufe 100. Was sie können, schaltet die Meisterung frei (Sprung 10, Kombo 20, Dash 30,
   Skills ab 40, alle Skills 70, Fusionskerne und Fliegen 80, Explosion 90, Evolution 100 = exakte Kopie); mit der
   Stufe reagieren sie schneller, verteilen sich auf die Gegner, helfen dir, weichen aus und
-  zielen. Im Koop sehen alle die Klone (`"pc"`-Nachrichten). Regeln: `SkillData.CLONE_*`.
+  zielen. Im Koop sehen alle die Klone (`"pc"`-Nachrichten). Gegner und Bosse
+  machen an Klonen mehr Schaden als an dir: 1,5-fach am Anfang, 5-fach bei Stufe 100. Regeln: `MasteryData.CLONE_*`.
 - **Lebenshunger:** Lebensraub, aber höchstens 4 % der max. HP pro Sekunde.
 
 ## Fusionen
