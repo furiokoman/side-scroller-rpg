@@ -344,6 +344,11 @@ func prof_level(id: String) -> int:
 	return MasteryData.prof_level_at(int(prof.get(id, 0)))
 
 
+## The mastery the clones act on: in a versus match the host decides.
+func clone_level() -> int:
+	return VersusData.clone_level() if VersusData.on() else prof_level("clones")
+
+
 ## 0..1 progress to the next level.
 func prof_progress(id: String) -> float:
 	var x := int(prof.get(id, 0))

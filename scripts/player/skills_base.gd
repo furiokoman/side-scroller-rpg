@@ -340,6 +340,17 @@ func root(e: Node, seconds: float) -> void:
 		e.rooted = maxf(e.rooted, seconds)
 
 
+## A clone in a versus match that only knows the bare hit: the player's sword
+## waves, cannon fist and so on are not for it.
+func bare_clone() -> bool:
+	return player.is_clone and VersusData.on() and not MasteryData.clone_can(VersusData.clone_level(), "combo")
+
+
+## The clones that join in when the player uses a skill (crossings).
+func skilled_squad() -> Array:
+	return [] if VersusData.on() and MasteryData.clone_skill_slots(VersusData.clone_level()) == 0 else squad()
+
+
 ## Living clones of this player.
 func squad() -> Array:
 	return player.clones.filter(func(c: Variant) -> bool: return is_instance_valid(c) and not c.is_queued_for_deletion() and c.is_alive())

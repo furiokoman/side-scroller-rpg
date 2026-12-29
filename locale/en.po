@@ -7014,3 +7014,23 @@ msgstr "Bots still work"
 #: scripts/core/net.gd
 msgid "Kein offener Raum mit dieser Nummer, oder er ist voll"
 msgstr "No open room with this number, or it is full"
+
+#: data/versus_data.gd
+msgid "Anfänger"
+msgstr "Beginner"
+
+#: data/versus_data.gd
+msgid "Geübt"
+msgstr "Skilled"
+
+#: data/versus_data.gd
+msgid "Meister"
+msgstr "Master"
+
+#: scripts/ui/versus_screen.gd
+msgid "Klone, höchstens"
+msgstr "Clones, at most"
+
+#: scripts/ui/versus_screen.gd
+msgid "Können"
+msgstr "Ability"

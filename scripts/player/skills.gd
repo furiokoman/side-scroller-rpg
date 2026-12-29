@@ -405,8 +405,7 @@ func _haki_echo() -> void:
 # ---------------------------------------------------------------------------
 
 func clone_limit() -> int:
-	var n := MasteryData.clone_count(GameState.prof_level("clones"))
-	return mini(n, VersusData.MAX_CLONES) if VersusData.on() else n
+	return VersusData.clone_count() if VersusData.on() else MasteryData.clone_count(GameState.prof_level("clones"))
 
 
 func _live_clones() -> int:
@@ -420,7 +419,6 @@ func _live_clones() -> int:
 
 ## Tops the squad up to the mastery's clone count.
 func _summon_clones() -> void:
-	var lvl := GameState.prof_level("clones")
 	var n := clone_limit() - _live_clones()
 	if n <= 0:
 		return
@@ -435,7 +433,7 @@ func _spawn_clone() -> void:
 	c.clone_owner = player
 	c.fighter = player.fighter
 	c.setup = player.setup
-	c.clone_power = MasteryData.clone_power(GameState.prof_level("clones"))
+	c.clone_power = MasteryData.clone_power(GameState.clone_level())
 	_next_clone_id += 1
 	c.clone_id = _next_clone_id
 	var brain := CloneBrain.new()

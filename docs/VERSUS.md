@@ -22,6 +22,10 @@ Verbindung geht es mit Bots trotzdem.
 - **Kräfte in Prozent:** Der Gastgeber stellt jeden Skill, jede Verwandlung, Sprung und Energie von 0 bis 200 %
   ein. 100 % ist Meisterung 100, 0 % schaltet die Kraft ab. Grundlagen wie Schwert, Faust und Sprung bleiben
   auch bei 0 % benutzbar. Glücksfähigkeiten sind aus (`OFF_PERKS`).
+- **Klone:** Jeder hat höchstens zwei, und sie können nur, was der allererste Klon in der Story kann: laufen und
+  einzelne Schläge (`CLONES_ROOM`). Der Gastgeber kann bis zu vier erlauben und das Können auf „Geübt“ oder
+  „Meister“ stellen (`CLONE_LEVELS`, Klonmeisterung 0, 50, 100). Code fragt dafür `GameState.clone_level()`, nicht
+  `prof_level("clones")`. Der Prozentwert der Schattenwacht ändert nur den Schaden der Klone.
 - **Kämpfer:** Jeder wählt Stil, Verwandlung, eine Fusion und zwei Wachten.
 - **Fortschritt:** Für die Dauer eines Kampfs leiht sich `Versus.begin` die Felder aus `BORROWED` von GameState,
   `Versus.end` legt sie zurück. Gespeichert und trainiert wird im Kampf nichts.

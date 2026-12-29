@@ -57,7 +57,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas, _mixes, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _menu_ways]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _menu_ways]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -2383,7 +2383,7 @@ func _versus(mode: String, map: String, bots: int, powers := {}) -> Node:
 	var vs := root.get_node("Versus")
 	var data: GDScript = load("res://data/versus_data.gd")
 	vs.enter()
-	vs.room = {"mode": mode, "map": map, "powers": data.full_powers(), "bots": bots, "bot_level": 1}
+	vs.room = {"mode": mode, "map": map, "powers": data.full_powers(), "bots": bots, "bot_level": 1, "clones": data.CLONES_ROOM.duplicate()}
 	vs.room.powers.merge(powers, true)
 	vs.start()
 	await _frames(5)
@@ -2391,6 +2391,41 @@ func _versus(mode: String, map: String, bots: int, powers := {}) -> Node:
 	check(m != null and m.fighters.size() == bots + 1, "versus %s on %s starts with everyone" % [mode, map])
 	await _until(func() -> bool: return m.fighting(), 600)
 	return m
+
+
+## Two clones that only know the bare hit, unless the host wants more.
+func _versus_clones() -> void:
+	print("SMOKE versus clones")
+	_max_out()
+	await _load_stage(1)
+	var vs := root.get_node("Versus")
+	check(load("res://data/versus_data.gd").clean_clones(null) == {"count": 2, "level": 0}, "a room starts with two beginners")
+	for more: bool in [false, true]:
+		var m := await _versus("duel", "square", 1)
+		if more:
+			load("res://data/versus_data.gd").running.clones = load("res://data/versus_data.gd").clean_clones({"count": 4, "level": 2})
+		var foe: Node = m.figures[101]
+		foe.get_node("Brain").process_mode = Node.PROCESS_MODE_DISABLED
+		foe.inp = m._idle
+		var p: Node = m.main.player
+		foe.global_position = p.global_position + Vector2(160, 0)
+		p.skills._summon_clones()
+		await _frames(3)
+		check(p.clones.size() == (4 if more else 2), "as many clones as the room says")
+		var brain: Node = p.clones[0].get_node("Brain")
+		check(brain._can("jump") == more and brain._can("combo") == more and brain._skills().is_empty() != more, "clones can do what the room says")
+		check(p.clones[0].skills.bare_clone() != more and p.skills.skilled_squad().is_empty() != more, "beginners don't share the player's skills")
+		if not more:
+			var hp: float = foe.hp
+			var combo := false
+			for t in 400:
+				await _frames(1)
+				for c: Node in p.clones:
+					combo = combo or is_instance_valid(c) and c.state == c.State.ATTACK and c._combo_index > 0
+			check(foe.hp < hp and not combo, "beginners hit, one swing at a time")
+		vs.end()
+		await _frames(10)
+	vs.leave()
 
 
 ## Sets one up, plays, and the story is as it was before.

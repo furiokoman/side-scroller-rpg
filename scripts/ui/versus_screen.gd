@@ -57,6 +57,10 @@ func press(id: String) -> void:
 		Versus.set_power(power, int(Versus.room.powers[power]) + (V.POWER_STEP if id.begins_with("more_") else -V.POWER_STEP))
 	elif id.begins_with("all_"):
 		Versus.set_power("", int(id.trim_prefix("all_")))
+	elif id.begins_with("clones_"):
+		Versus.set_clones("count", int(id.trim_prefix("clones_")))
+	elif id.begins_with("clonelvl_"):
+		Versus.set_clones("level", int(id.trim_prefix("clonelvl_")))
 	elif id.begins_with("style_"):
 		Versus.set_mine("style", id.trim_prefix("style_"))
 	elif id.begins_with("evo_"):
@@ -264,6 +268,7 @@ func _draw_powers(a: Rect2) -> void:
 		y += 38.0
 	else:
 		y += 8.0
+	y = _draw_clones(a, y, host and int(powers.clones) > 0)
 	var rows := ceili(V.POWERS.size() / 2.0)
 	var rh := minf((a.end.y - y - 24.0) / rows, 48.0)
 	var cw := a.size.x * 0.5 - 8.0
@@ -285,6 +290,25 @@ func _draw_powers(a: Rect2) -> void:
 		if host:
 			_chip("vs_less_" + id, Rect2(r.end.x - 90.0, r.position.y + 1.0, 42, r.size.y - 2.0), "−", c, false, v > 0, 20)
 			_chip("vs_more_" + id, Rect2(r.end.x - 44.0, r.position.y + 1.0, 42, r.size.y - 2.0), "+", c, false, v < V.POWER_MAX, 20)
+
+
+## How many clones each has at most, and how much they can do.
+func _draw_clones(a: Rect2, y: float, can_change: bool) -> float:
+	var clones: Dictionary = Versus.room.clones
+	var c := _power_color("clones")
+	var w := a.size.x / 10.0
+	_menu._fit_text(Vector2(a.position.x, y + 21.0), "Klone, höchstens", 16, w * 2.0 - 12.0, Color.WHITE)
+	var x := a.position.x + w * 2.0
+	for n in range(1, V.CLONES_MAX + 1):
+		_chip("vs_clones_%d" % n, Rect2(x, y, w * 0.7 - 6.0, 30), str(n), c, int(clones.count) == n, can_change, 16)
+		x += w * 0.7
+	x += w * 0.2
+	_menu._fit_text(Vector2(x, y + 21.0), "Können", 16, w - 12.0, Color.WHITE)
+	x += w
+	for i in V.CLONE_LEVELS.size():
+		_chip("vs_clonelvl_%d" % i, Rect2(x, y, w * 4.0 / 3.0 - 6.0, 30), V.CLONE_LEVELS[i][0], c, int(clones.level) == i, can_change, 16)
+		x += w * 4.0 / 3.0
+	return y + 38.0
 
 
 func _power_color(id: String) -> Color:
