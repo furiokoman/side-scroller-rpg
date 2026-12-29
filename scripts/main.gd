@@ -96,6 +96,7 @@ func _ready() -> void:
 		Versus.end())
 	menu.versus_end_pressed.connect(func() -> void: coop.stop())
 	Net.partner_changed.connect(_on_partner_for_menu)
+	Net.message.connect(_on_message_for_menu)
 	menu.tree_requested.connect(func() -> void:
 		_set_paused(false)
 		_open_tree())
@@ -716,6 +717,15 @@ func on_wave_cleared_remote() -> void:
 ## Guest via invite link: start playing as soon as the room is joined.
 func _on_partner_for_menu(present: bool) -> void:
 	if present and mode == GameMode.MENU and menu.screen == "coop" and not Versus.open:
+		_on_start_pressed()
+
+
+## Joined with the room number: a co-op host answers our hello with this
+## (a versus host with its lobby, see versus.gd).
+func _on_message_for_menu(m: Dictionary) -> void:
+	if not is_inside_tree():
+		return   # the host plays another stage: coop.gd is loading it already
+	if m.get("t") == "welcome" and int(m.get("von", 0)) == Net.host_id and mode == GameMode.MENU and menu.screen == "join":
 		_on_start_pressed()
 
 

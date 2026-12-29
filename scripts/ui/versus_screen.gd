@@ -72,7 +72,7 @@ func press(id: String) -> void:
 					_page = "room"
 				else:
 					Versus.leave()
-					_menu.open("title")
+					_menu.open("friends")
 			"start":
 				Versus.start()
 			"suggest":
@@ -87,8 +87,6 @@ func press(id: String) -> void:
 				Net.host()
 			"share":
 				_menu._share()
-			"paste":
-				_menu._join_from_clipboard()
 			"quit":
 				_menu.versus_leave_pressed.emit()
 			"stop":
@@ -124,7 +122,7 @@ func _chip(id: String, r: Rect2, label: String, c: Color, on: bool, enabled := t
 func draw(canvas: Control, vp: Vector2) -> void:
 	_canvas = canvas
 	canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.03, 0.02, 0.07, 0.94))
-	_menu._text(Vector2(vp.x * 0.5, 36), "VERSUS", 30, Color(1.0, 0.55, 0.45), 8)
+	_menu._text(Vector2(vp.x * 0.5, 36), "VERSUS" + ("  ·  " + Lang.t("Raum %s") % Net.code if Net.in_room() else ""), 30, Color(1.0, 0.55, 0.45), 8)
 	var w := 190.0
 	var x := vp.x * 0.5 - w * PAGES.size() * 0.5
 	for p: Array in PAGES:
@@ -156,10 +154,9 @@ func _draw_bottom(vp: Vector2) -> void:
 	if Net.in_room():
 		list.append(["vs_share", "Link teilen", GOLD])
 	elif Net.state != Net.State.CONNECTING:
-		list.append(["vs_invite", "Freunde einladen", GOLD])
-		if not OS.has_feature("web"):
-			list.append(["vs_paste", "Link einfügen", BLUE])
-	if host and Versus.fits() and Net.state != Net.State.CONNECTING:
+		list.append(["vs_invite", "Raum öffnen", GOLD])
+	# Against bots nobody has to wait for the own room.
+	if host and Versus.fits() and (Net.state != Net.State.CONNECTING or not Net.joining):
 		list.append(["vs_start", Lang.t("Los geht's") + ("  (Enter)" if keys else ""), GREEN])
 	var bw := minf(230.0, (vp.x - 40.0) / list.size() - 12.0)
 	var x := vp.x * 0.5 - (bw + 12.0) * list.size() * 0.5 + 6.0
@@ -168,10 +165,7 @@ func _draw_bottom(vp: Vector2) -> void:
 		x += bw + 12.0
 	var line := ""
 	var c := Color(0.85, 0.88, 1.0)
-	if _menu._paste_t > 0.0:
-		line = _menu._paste_note
-		c = Color(1.0, 0.75, 0.4)
-	elif _menu._shared_t > 0.0:
+	if _menu._shared_t > 0.0:
 		line = "Link kopiert / geteilt"
 		c = Color(0.5, 1.0, 0.6)
 	elif not Versus.fits():
@@ -179,10 +173,14 @@ func _draw_bottom(vp: Vector2) -> void:
 		c = Color(1.0, 0.75, 0.4)
 	elif Versus.match_runs:
 		line = "Es läuft gerade ein Kampf. Beim nächsten bist du dabei."
+	elif Net.state == Net.State.ROOM and not Net.partner:
+		line = "Freunde kommen über „Join“ mit der Raumnummer dazu, freie Plätze füllen Bots."
 	elif Net.state == Net.State.ROOM:
 		line = Lang.t("Raum %s  ·  %d Spieler") % [Net.code, Versus.humans().size()] + ("" if host else Lang.t("  ·  Der Gastgeber startet"))
 	elif Net.state != Net.State.OFF:
 		line = Net.status_text()
+		if Net.state == Net.State.ERROR and host:
+			line += "  ·  " + Lang.t("Mit Bots geht es trotzdem")
 	if line != "":
 		_menu._text(Vector2(vp.x * 0.5, by - 10.0), line, 15, c, 3)
 

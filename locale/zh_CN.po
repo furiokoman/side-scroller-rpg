@@ -4129,10 +4129,6 @@ msgid "Fehler: "
 msgstr "错误： "
 
 #: scripts/core/net.gd
-msgid "Verbinde mit Koop-Server ..."
-msgstr "正在连接联机服务器……"
-
-#: scripts/core/net.gd
 msgid "Koop: %d Spieler (Raum %s, %d ms)"
 msgstr "联机：%d名玩家（房间%s，%d毫秒）"
 
@@ -4943,10 +4939,6 @@ msgstr "重新观看教程"
 #: scripts/ui/menu_layer.gd
 msgid "KOOP  ·  BIS %d SPIELER"
 msgstr "联机  ·  最多%d名玩家"
-
-#: scripts/ui/menu_layer.gd
-msgid "Schick deinen Freunden diesen Link (Spieler %d von max. %d):"
-msgstr "把这个链接发给朋友（玩家%d，最多%d）："
 
 #: scripts/ui/menu_layer.gd
 msgid "Link kopiert / geteilt"
@@ -6628,10 +6620,6 @@ msgid "Verlassen"
 msgstr "离开"
 
 #: scripts/ui/versus_screen.gd
-msgid "Freunde einladen"
-msgstr "邀请好友"
-
-#: scripts/ui/versus_screen.gd
 msgid "Los geht's"
 msgstr "开始"
 
@@ -6950,3 +6938,79 @@ msgstr "融合"
 #: scripts/ui/versus_screen.gd
 msgid "%d ms direkt"
 msgstr "%d 毫秒 直连"
+
+#: scripts/core/net.gd
+msgid "Verbinde mit dem Spielserver ..."
+msgstr "正在连接游戏服务器……"
+
+#: scripts/ui/friends_screen.gd
+msgid "In diesem Raum ist gerade niemand."
+msgstr "这个房间里现在没有人。"
+
+#: scripts/ui/friends_screen.gd
+msgid "Der Raum antwortet nicht. Bitte nochmal versuchen."
+msgstr "房间没有回应，请重试。"
+
+#: scripts/ui/friends_screen.gd
+msgid "Raum öffnen, bis %d Spieler"
+msgstr "开设房间，最多%d人"
+
+#: scripts/ui/friends_screen.gd
+msgid "Zusammen durch die Story"
+msgstr "一起闯剧情"
+
+#: scripts/ui/friends_screen.gd
+msgid "Gegeneinander, auch mit Bots"
+msgstr "互相对战，也可加机器人"
+
+#: scripts/ui/friends_screen.gd
+msgid "Join"
+msgstr "加入"
+
+#: scripts/ui/friends_screen.gd
+msgid "Zu Freunden in den Raum"
+msgstr "进入好友的房间"
+
+#: scripts/ui/friends_screen.gd
+msgid "Nur die Raumnummer eingeben"
+msgstr "只需输入房间号"
+
+#: scripts/ui/friends_screen.gd
+msgid "Raumnummer eingeben"
+msgstr "输入房间号"
+
+#: scripts/ui/friends_screen.gd
+msgid "Raum gefunden, gleich geht es los ..."
+msgstr "已找到房间，马上开始……"
+
+#: scripts/ui/friends_screen.gd
+msgid "← Löschen"
+msgstr "← 删除"
+
+#: scripts/ui/friends_screen.gd
+msgid "Beitreten"
+msgstr "加入房间"
+
+#: scripts/ui/menu_layer.gd
+msgid "Freunde geben bei „Join“ diese Raumnummer ein (Spieler %d von max. %d):"
+msgstr "好友在“加入”中输入此房间号（玩家 %d，最多 %d）："
+
+#: scripts/ui/versus_screen.gd
+msgid "Raum %s"
+msgstr "房间 %s"
+
+#: scripts/ui/versus_screen.gd
+msgid "Raum öffnen"
+msgstr "开设房间"
+
+#: scripts/ui/versus_screen.gd
+msgid "Freunde kommen über „Join“ mit der Raumnummer dazu, freie Plätze füllen Bots."
+msgstr "好友通过“加入”输入房间号进来，空位由机器人补上。"
+
+#: scripts/ui/versus_screen.gd
+msgid "Mit Bots geht es trotzdem"
+msgstr "仍可与机器人对战"
+
+#: scripts/core/net.gd
+msgid "Kein offener Raum mit dieser Nummer, oder er ist voll"
+msgstr "没有此房间号的开放房间，或房间已满"

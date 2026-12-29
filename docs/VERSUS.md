@@ -1,6 +1,8 @@
 # Versus
 
-Spieler gegen Spieler, bis zu 12, mit Bots für freie Plätze. Erreichbar im Titel über „Versus“ (nicht in der Demo).
+Spieler gegen Spieler, bis zu 12, mit Bots für freie Plätze. Erreichbar im Titel über „Mit Freunden spielen“ → „Versus“ (nicht in der Demo).
+Dabei öffnet sich gleich ein Raum, Freunde kommen über „Join“ mit der Raumnummer oder über den Link dazu. Ohne
+Verbindung geht es mit Bots trotzdem.
 
 ## Modi (`VersusData.MODES`)
 
