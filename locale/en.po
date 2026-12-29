@@ -397,8 +397,8 @@ msgid "GESTOHLENES LICHT"
 msgstr "STOLEN LIGHT"
 
 #: data/boss_data.gd
-msgid "Sarukh trinkt die Sonne. Treffer unterbrechen ihn!"
-msgstr "Sarukh is drinking the sun. Hits interrupt him!"
+msgid "Sarukh trinkt die Sonne!"
+msgstr "Sarukh is drinking the sun!"
 
 #: data/boss_data.gd
 msgid "SONNENBRECHER"
@@ -425,8 +425,8 @@ msgid "VIELE SCHATTEN"
 msgstr "MANY SHADOWS"
 
 #: data/boss_data.gd
-msgid "Ren teilt sich. Solange Schatten leben, kommen neue!"
-msgstr "Ren splits himself. While shadows live, more will come!"
+msgid "Ren teilt sich in viele Schatten!"
+msgstr "Ren splits into many shadows!"
 
 #: data/boss_data.gd
 msgid "DER LETZTE SCHATTEN"
@@ -447,10 +447,6 @@ msgstr "The Void Emperor"
 #: data/boss_data.gd
 msgid "„Ich bin das Ende jeder Geschichte.“"
 msgstr "“I am the end of every story.”"
-
-#: data/boss_data.gd
-msgid "Die Ehrengarde schützt den Kaiser!"
-msgstr "The honor guard protects the Emperor!"
 
 #: data/boss_data.gd
 msgid "DER KAISER ERHEBT SICH"
@@ -589,16 +585,12 @@ msgid "„Auf der Tafel stand kein fremder Name.“"
 msgstr "“The name on the tablet was no stranger's.”"
 
 #: data/boss_data.gd
-msgid "Im Boden ist der Schatten unverwundbar!"
-msgstr "In the ground, the shadow can't be hurt!"
-
-#: data/boss_data.gd
 msgid "SCHATTEN ÜBERALL"
 msgstr "SHADOWS EVERYWHERE"
 
 #: data/boss_data.gd
-msgid "Das Licht geht aus. Er taucht nur zum Angriff auf!"
-msgstr "The light goes out. It only surfaces to attack!"
+msgid "Das Licht geht aus!"
+msgstr "The light goes out!"
 
 #: data/boss_data.gd
 msgid "Thron der vier Masken"
@@ -611,10 +603,6 @@ msgstr "Nihil merely watches"
 #: data/boss_data.gd
 msgid "„Tausend Jahre. Und noch immer schickt der Orden Kinder.“"
 msgstr "“A thousand years. And still the Order sends children.”"
-
-#: data/boss_data.gd
-msgid "Maske des Schwertes"
-msgstr "Mask of the Sword"
 
 #: data/boss_data.gd
 msgid "MASKE DER KRAFT"
@@ -657,16 +645,12 @@ msgid "„Keine Maske mehr. Diesmal schlage ich mit Absicht zu.“"
 msgstr "“No more mask. This time I strike because I want to.”"
 
 #: data/boss_data.gd
-msgid "Erste Lektion"
-msgstr "First lesson"
-
-#: data/boss_data.gd
 msgid "ZWEITE LEKTION"
 msgstr "SECOND LESSON"
 
 #: data/boss_data.gd
-msgid "Vael pariert jeden Hieb von vorn. Lücke nach seinem Angriff!"
-msgstr "Vael parries every cut from the front. Strike after he attacks!"
+msgid "Jetzt meint es der Lehrer ernst!"
+msgstr "Now the teacher is serious!"
 
 #: data/boss_data.gd
 msgid "LETZTE LEKTION"
@@ -689,10 +673,6 @@ msgid "„Kraft heißt: stehen bleiben, wenn die Flut kommt.“"
 msgstr "“Power means standing your ground when the tide comes.”"
 
 #: data/boss_data.gd
-msgid "Der Stein schlägt wie ein Herz. Im Takt springen!"
-msgstr "The stone beats like a heart. Jump to the beat!"
-
-#: data/boss_data.gd
 msgid "ÄRMEL HOCH"
 msgstr "SLEEVES UP"
 
@@ -711,10 +691,6 @@ msgstr "Master of Energy"
 #: data/boss_data.gd
 msgid "„Energie leiht man sich nur. Mal sehen, was zurückkommt.“"
 msgstr "“Energy is only borrowed. Let's see what comes back.”"
-
-#: data/boss_data.gd
-msgid "Sonnenkugeln heilen ihn. Zerschlagen!"
-msgstr "Sun orbs heal him. Smash them!"
 
 #: data/boss_data.gd
 msgid "MITTAG"
@@ -745,10 +721,6 @@ msgid "„Technik ist, was bleibt, wenn die Kraft nicht reicht.“"
 msgstr "“Technique is what remains when power is not enough.”"
 
 #: data/boss_data.gd
-msgid "Zu viel Schaden auf einmal, und Ren ist weg!"
-msgstr "Too much damage at once, and Ren is gone!"
-
-#: data/boss_data.gd
 msgid "LICHTER AUS"
 msgstr "LIGHTS OUT"
 
@@ -761,8 +733,8 @@ msgid "TAUSEND VERSTECKE"
 msgstr "A THOUSAND HIDEOUTS"
 
 #: data/boss_data.gd
-msgid "Ren ist überall zugleich. Nur einer ist echt!"
-msgstr "Ren is everywhere at once. Only one is real!"
+msgid "Ren ist überall zugleich!"
+msgstr "Ren is everywhere at once!"
 
 #: data/boss_data.gd
 msgid "Die Kaisermaske"
@@ -775,10 +747,6 @@ msgstr "The mask of the First Warden"
 #: data/boss_data.gd
 msgid "„Sie gehört mir. Ich habe tausend Jahre an ihr genagt.“"
 msgstr "“She is mine. I have gnawed at her for a thousand years.”"
-
-#: data/boss_data.gd
-msgid "Lihin hält die Maske immer wieder fest. Dann zuschlagen!"
-msgstr "Lihin keeps holding the mask still. That's when to strike!"
 
 #: data/boss_data.gd
 msgid "LIHIN WEHRT SICH"
@@ -845,10 +813,6 @@ msgid "„… Flut … nimmt … alles …“"
 msgstr "“… tide … takes … everything …”"
 
 #: data/boss_data.gd
-msgid "Die Flut heilt, wenn niemand sie trifft!"
-msgstr "The tide heals when no one hits it!"
-
-#: data/boss_data.gd
 msgid "DIE FLUT FLIESST AUFWÄRTS"
 msgstr "THE TIDE FLOWS UPWARD"
 
@@ -875,10 +839,6 @@ msgstr "The Void practices energy"
 #: data/boss_data.gd
 msgid "„… Sonne … zerbrochen … was bist …“"
 msgstr "“… sun … broken … what are …”"
-
-#: data/boss_data.gd
-msgid "Nach jedem Angriff sinkt die Sonne erschöpft herab!"
-msgstr "After every attack, the sun sinks down exhausted!"
 
 #: data/boss_data.gd
 msgid "SCHATTEN AUS LICHT"
@@ -921,8 +881,8 @@ msgid "AUS ALLEN SCHATTEN ZUGLEICH"
 msgstr "OUT OF EVERY SHADOW AT ONCE"
 
 #: data/boss_data.gd
-msgid "Nur einer blutet. Den muss die Wacht finden!"
-msgstr "Only one of them bleeds. The Watch must find it!"
+msgid "Die Schatten kämpfen jetzt selbst!"
+msgstr "Now the shadows themselves fight!"
 
 #: data/boss_data.gd
 msgid "Das Namenlose"
@@ -935,10 +895,6 @@ msgstr "The Void itself"
 #: data/boss_data.gd
 msgid "„Ich brauche kein Gesicht. Ich nehme mir alle.“"
 msgstr "“I need no face. I will take them all.”"
-
-#: data/boss_data.gd
-msgid "Vier geliehene Hände"
-msgstr "Four borrowed hands"
 
 #: data/boss_data.gd
 msgid "ES VERSCHLINGT DIE RUINEN"
@@ -1001,10 +957,6 @@ msgid "„Die Flut nimmt …“ Etwas im Nebel sucht nach dem Rest."
 msgstr "“The tide takes …” Something in the mist searches for the rest."
 
 #: data/boss_data.gd
-msgid "Der Krake weicht nicht. Seine Arme sind überall!"
-msgstr "The Kraken won't budge. Its arms are everywhere!"
-
-#: data/boss_data.gd
 msgid "DER KRAKE TAUCHT AB"
 msgstr "THE KRAKEN DIVES"
 
@@ -1031,10 +983,6 @@ msgstr "The stain on the sun"
 #: data/boss_data.gd
 msgid "„Ich habe die Sonne …“ Etwas blinzelt ins Licht."
 msgstr "“I broke the …” Something blinks into the light."
-
-#: data/boss_data.gd
-msgid "Er frisst Licht, um zu heilen. Treffer holen ihn herunter!"
-msgstr "It eats light to heal. Hits bring it down!"
 
 #: data/boss_data.gd
 msgid "ES WIRD DUNKLER"
@@ -1065,10 +1013,6 @@ msgid "„Niemand sieht …“ Der Spiegel sieht die Wacht an."
 msgstr "“No one sees …” The mirror looks at the Watch."
 
 #: data/boss_data.gd
-msgid "Er kämpft mit den Künsten der Wacht!"
-msgstr "It fights with the Watch's own arts!"
-
-#: data/boss_data.gd
 msgid "DER SPIEGEL LERNT"
 msgstr "THE MIRROR LEARNS"
 
@@ -1095,10 +1039,6 @@ msgstr "The Void remembers"
 #: data/boss_data.gd
 msgid "„Ich bin das Ende jeder …“ „Nein“, sagt die Wacht."
 msgstr "“I am the end of every …” “No,” says the Watch."
-
-#: data/boss_data.gd
-msgid "Erst die Garde, dann der Thron!"
-msgstr "First the guard, then the throne!"
 
 #: data/boss_data.gd
 msgid "DER THRON ZERBRICHT"
@@ -3026,8 +2966,8 @@ msgid "Die Leere formt neue Masken!"
 msgstr "The Void shapes new masks!"
 
 #: data/story_data.gd
-msgid "Thronwächter parieren jeden Hieb!"
-msgstr "Throne guards parry every blow!"
+msgid "Thronwächter treten vor den Riss!"
+msgstr "Throne guards step before the Rift!"
 
 #: data/story_data.gd
 msgid "Schatten der vier Herolde!"
@@ -4233,8 +4173,8 @@ msgid "KONTER!"
 msgstr "COUNTER!"
 
 #: data/defense_data.gd
-msgid "GESPIEGELT"
-msgstr "MIRRORED"
+msgid "ZERSTREUT"
+msgstr "SCATTERED"
 
 #: data/defense_data.gd
 msgid "STANDFEST"
@@ -4256,17 +4196,13 @@ msgstr "WARDED OFF"
 msgid "ABWEHR GEBROCHEN"
 msgstr "WARD BROKEN"
 
-#: scripts/enemies/boss_core.gd
-msgid "DAZUGELERNT: %s"
-msgstr "LEARNED: %s"
+#: data/defense_data.gd
+msgid "WEGGESCHLEUDERT"
+msgstr "FLUNG AWAY"
 
-#: data/tutorial_data.gd
-msgid "Dieser Gegner wehrt Fähigkeiten ab"
-msgstr "This enemy wards off skills"
-
-#: data/tutorial_data.gd
-msgid "Sein Schild zeigt, welche. Andere Fähigkeiten oder Hiebe brechen ihn auf."
-msgstr "Its shield shows which. Other skills or strikes break it open."
+#: data/defense_data.gd
+msgid "ZURÜCKGESCHLEUDERT"
+msgstr "THROWN BACK"
 
 #: scripts/enemies/boss_core.gd
 msgid "PARIERT"
@@ -5188,21 +5124,9 @@ msgstr "Fist"
 msgid "NEU"
 msgstr "NEW"
 
-#: scripts/world/rift_wind.gd
-msgid "RISSWIND"
-msgstr "RIFT WIND"
-
-#: scripts/world/rift_wind.gd
-msgid "Der Wind dreht. Sprünge tragen weiter oder kürzer."
-msgstr "The wind is turning. Jumps carry farther or shorter."
-
 #: scripts/world/sky_shard.gd
 msgid "Leerenkristall"
 msgstr "Void crystal"
-
-#: scripts/world/tide.gd
-msgid "Hinauf auf die Decks!"
-msgstr "Up onto the decks!"
 
 #: scripts/world/watchfire.gd
 msgid "Wachfeuer entzündet"
@@ -6599,25 +6523,9 @@ msgstr "PROLOGUE  ·  %s"
 msgid "Prolog"
 msgstr "Prologue"
 
-#: data/tutorial_data.gd
-msgid "Die Umgebung kämpft mit"
-msgstr "The scenery fights with you"
-
-#: data/tutorial_data.gd
-msgid "Schlag gegen alles, was golden schimmert."
-msgstr "Hit anything with a golden shimmer."
-
 #: scripts/world/objects/cellar.gd
 msgid "Geheimer Fund"
 msgstr "Secret find"
-
-#: scripts/world/places/fire_tower.gd
-msgid "DER GLOCKENTURM BRENNT"
-msgstr "THE BELL TOWER IS BURNING"
-
-#: scripts/world/places/fire_tower.gd
-msgid "Nach oben, bevor das Feuer dich einholt!"
-msgstr "Climb before the fire catches you!"
 
 #: scripts/world/places/rift_fall.gd
 msgid "Perfekter Fall!"
@@ -6655,62 +6563,6 @@ msgstr "Memories of this act: %d of %d"
 msgid "+%d HP  ·  %s"
 msgstr "+%d HP  ·  %s"
 
-#: scripts/world/places/rising_water.gd
-msgid "DAS WASSER STEIGT"
-msgstr "THE WATER RISES"
-
-#: scripts/world/places/rising_water.gd
-msgid "Jeder Sprung ist ein Schwimmzug"
-msgstr "Every jump is a stroke"
-
-#: scripts/world/places/trial.gd
-msgid "PRÜFUNG DER LUFT"
-msgstr "TRIAL OF AIR"
-
-#: scripts/world/places/trial.gd
-msgid "Treffer aus der Luft sind stärker"
-msgstr "Hits from the air are stronger"
-
-#: scripts/world/places/trial.gd
-msgid "PRÜFUNG DES LICHTS"
-msgstr "TRIAL OF LIGHT"
-
-#: scripts/world/places/trial.gd
-msgid "Kämpfe im wandernden Lichtkreis"
-msgstr "Fight inside the wandering light"
-
-#: scripts/world/places/trial.gd
-msgid "PRÜFUNG DER KETTE"
-msgstr "TRIAL OF THE CHAIN"
-
-#: scripts/world/places/trial.gd
-msgid "Jeder Treffer in Folge ist stärker"
-msgstr "Every hit in a row is stronger"
-
-#: scripts/world/places/trial.gd
-msgid "PRÜFUNG DER RUHE"
-msgstr "TRIAL OF CALM"
-
-#: scripts/world/places/trial.gd
-msgid "Steh kurz still, dann schlag zu"
-msgstr "Stand still for a moment, then strike"
-
-#: scripts/world/places/trial.gd
-msgid "PRÜFUNG DES DONNERS"
-msgstr "TRIAL OF THUNDER"
-
-#: scripts/world/places/trial.gd
-msgid "Der Blitz trifft auch deine Gegner"
-msgstr "Lightning strikes your enemies too"
-
-#: scripts/world/places/trial.gd
-msgid "PRÜFUNG DER EILE"
-msgstr "TRIAL OF HASTE"
-
-#: scripts/world/places/trial.gd
-msgid "Je schneller der Sieg, desto mehr Heilung"
-msgstr "The faster you win, the more you heal"
-
 #: scripts/world/stage_director.gd
 msgid "Gleich geht es weiter"
 msgstr "More is coming"
@@ -6742,46 +6594,6 @@ msgstr "Jump down ↓"
 #: scripts/world/stage_director.gd
 msgid "← Lauf nach links"
 msgstr "← Run left"
-
-#: scripts/world/places/black_sun.gd
-msgid "DIE SCHWARZE SONNE"
-msgstr "THE BLACK SUN"
-
-#: scripts/world/places/black_sun.gd
-msgid "Such Schatten, wenn sie ihr Auge öffnet"
-msgstr "Find shade when it opens its eye"
-
-#: scripts/world/places/two_worlds.gd
-msgid "ZWEI WELTEN"
-msgstr "TWO WORLDS"
-
-#: scripts/world/places/two_worlds.gd
-msgid "Schlag einen Kristall, um zu wechseln"
-msgstr "Strike a crystal to switch"
-
-#: scripts/world/places/sun_lock.gd
-msgid "DAS TOR DES LICHTS"
-msgstr "THE GATE OF LIGHT"
-
-#: scripts/world/places/sun_lock.gd
-msgid "Dreh das Glas mit einem Schlag"
-msgstr "Strike the glass to turn it"
-
-#: scripts/world/places/vanishing.gd
-msgid "DER WALD VERGISST"
-msgstr "THE FOREST FORGETS"
-
-#: scripts/world/places/vanishing.gd
-msgid "Folge den Glühwürmchen"
-msgstr "Follow the fireflies"
-
-#: scripts/world/places/gate.gd
-msgid "DIE SCHWARZE NACHT"
-msgstr "THE BLACK NIGHT"
-
-#: scripts/world/places/gate.gd
-msgid "Entzünde jede Lampe mit einem Schlag"
-msgstr "Light every lamp with a strike"
 
 #: scripts/core/net.gd
 msgid "Raum %s  ·  %d Spieler"

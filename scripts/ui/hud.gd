@@ -33,7 +33,6 @@ var _button_rects := {}        # id -> Rect2 (screen space)
 # Smoothly trailing values for the "damage chunk" effect on bars.
 var _hp_trail := 1.0
 var _boss_trail := 1.0
-var _boss_hint := ""
 var _boss_bar := 0
 ## Color of the boss bar by how many bars wait behind it (0 = the last).
 const BOSS_BAR_COLORS := [Color(0.8, 0.15, 0.3), Color(0.9, 0.5, 0.15), Color(0.85, 0.8, 0.25), Color(0.35, 0.75, 0.4), Color(0.3, 0.6, 0.9)]
@@ -70,11 +69,6 @@ func register_hit(_damage: int, _crit: bool) -> void:
 ## Hits of the running streak.
 func hits() -> int:
 	return _hits
-
-
-## Short rule of the current boss bar, shown under the bar ("" = none).
-func boss_hint(text: String) -> void:
-	_boss_hint = text
 
 
 ## Something new in the Skilltree the player has not looked at yet
@@ -343,12 +337,7 @@ func _on_draw() -> void:
 				Color(0, 0, 0, 0.7))
 			_canvas.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -4), c + Vector2(4, 0), c + Vector2(0, 4), c + Vector2(-4, 0)]),
 				BOSS_BAR_COLORS[clampi(i, 0, BOSS_BAR_COLORS.size() - 1)] if on else Color(0.3, 0.28, 0.33))
-		# What it wards off right now, left of its name.
-		var signs: Array = boss.wards
-		WardSign.row(_canvas, Vector2(bx + 11.0 + (signs.size() - 1) * 11.2, 37), signs, 20.0, boss.ward_open / DefenseData.OPEN_TIME_BOSS)
-		if _boss_hint != "":
-			_text(Vector2(bx + w * 0.5, 74), _boss_hint, 12, Color(1.0, 0.9, 0.6, 0.85), true, 3)
-		_draw_live_challenges(Vector2(bx + w * 0.5, 92 if _boss_hint != "" else 74))
+		_draw_live_challenges(Vector2(bx + w * 0.5, 74))
 
 	# --- Combo counter (right side) ---
 	if _hits >= 2:

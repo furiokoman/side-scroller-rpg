@@ -93,6 +93,9 @@ func _check_hits() -> void:
 		var kb := Vector2(signf(velocity.x) * (60.0 if has("rasengan") else 320.0), -160.0)
 		var stopped: bool = e.wards_off(parts, player.is_clone)
 		_core(func() -> void: player.deal_damage(e, dmg, kb, "skill", false, "", parts))
+		if stopped and not VersusData.on() and e.countered in ["deflect", "return"]:
+			_thrown(e.countered)
+			return
 		if has("haoshoku") and not stopped and "stunned" in e:
 			e.stunned = maxf(e.stunned, 0.4 if e.type_key == "boss" else 1.4)
 		if not has("getsuga"):
@@ -102,6 +105,19 @@ func _check_hits() -> void:
 			else:
 				_finish()
 				return
+
+
+## The enemy flung it off, or threw it back (then its own projectile goes on).
+func _thrown(countered: String) -> void:
+	if countered == "return":
+		_done = true
+		GameFeel.hit_spark(global_position, -signf(velocity.x), _color, 1.8)
+		queue_free()
+		return
+	player = null   # harmless from now on
+	_grind = 0.0
+	velocity = Vector2(-signf(velocity.x) * 0.55, -1.0).normalized() * 900.0
+	lifetime = _t + 0.5
 
 
 func _finish() -> void:

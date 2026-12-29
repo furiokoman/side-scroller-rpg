@@ -1602,6 +1602,7 @@ func _wards() -> void:
 		var e: Node = director.spawn_minion("brute", p.global_position.x + 200.0, 500.0)
 		await _frames(50)
 		e.wards = [skill]
+		e.counters = []
 		e.ward_open = 0.0
 		e._ward_left = dd.POINTS
 		var hp: float = e.hp
@@ -1620,7 +1621,6 @@ func _wards() -> void:
 		e._bleed_t = 0.0
 		e._burn_t = 0.0
 		e.velocity = Vector2.ZERO
-		e._mirror_cd = 0.0
 		e.rooted = 10.0          # out of reach of the auras around the player
 		e.global_position.x = p.global_position.x + 220.0
 		hp = e.hp
@@ -1642,13 +1642,28 @@ func _wards() -> void:
 		check(e.hp == hp and e.stunned <= 0.0, "%s does nothing to its ward (%s HP, stun %s)" % [skill, e.hp - hp, e.stunned])
 		if skill == "rasengan":
 			check(absf(e.global_position.x - x) < 200.0, "and doesn't push")
-		if skill == "kamehameha":
-			check(e._mirror_cd > 0.0 or not get_nodes_in_group("enemy_projectiles").is_empty(), "the light comes back")
 		_kill_all(director)
 		await _frames(60)
+	for type: String in dd.TYPE_COUNTERS:
+		check(dd.TYPES.has(type), "%s answers what it wards" % type)
+	check(dd.roll_counter("knight", 50.0, true, 3).is_empty() and dd.roll_counter("brute", 50.0, true, 20).is_empty()
+		and dd.roll_counter("knight", 50.0, false, 20).size() == 1 and dd.roll_counter("knight", -30.0, false, 20).is_empty(), "the gap and the type decide who answers")
+	check(dd.boss_counters("koloss", 50.0, 20).is_empty() and dd.boss_counters("namenlos", 20.0, 20).size() == 3, "so it is with the bosses")
+	for how: String in dd.COUNTERS:
+		for skill: String in ["getsuga", "rasengan", "kamehameha", "core"]:
+			await _counter(main, how, skill)
 	director._spawn_boss()
 	await _frames(100)
 	var boss: Node = main.hud.boss
+	boss.set_physics_process(false)
+	boss.ai = boss.AI.CHASE
+	boss.stunned = 0.0
+	boss._counter_cd = 0.0
+	boss.counters = ["strike"]
+	boss.wards = ["getsuga"]
+	boss.ward_open = 0.0
+	check(p.deal_damage(boss, 50.0, Vector2.ZERO, "skill", false, "", ["getsuga"]) == 0 and boss.ai == boss.AI.WINDUP and boss._quick, "a boss answers with a quick move of its own")
+	boss.set_physics_process(true)
 	boss.wards = ["getsuga"]
 	boss._bar_wards = ["getsuga"]
 	boss.study(["rasengan"], int(boss.max_hp * 0.6), false)
@@ -1660,6 +1675,62 @@ func _wards() -> void:
 	await _frames(5)
 	check(boss.wards == ["getsuga"], "and forgets it again")
 	_godmode = false
+
+
+## An enemy answers a warded skill: flung off, thrown back or a strike.
+func _counter(main: Node, how: String, skill: String) -> void:
+	var p: Node = main.player
+	var sk: Node = p.skills
+	for shot in get_nodes_in_group("enemy_projectiles"):
+		shot.queue_free()
+	var e: Node = main.director.spawn_minion("knight", p.global_position.x + 260.0, 500.0)
+	await _frames(50)
+	e.level_mult = 0.1   # lots of HP, but gentle hits
+	e.wards = ["getsuga", "rasengan", "kamehameha", "haoshoku"]
+	e.counters = [how]
+	e.stunned = 0.0
+	e.rooted = 0.0
+	e._carry = 0.0
+	e._set_ai(e.AI.RECOVER)
+	e._counter_cd = 0.0
+	e.global_position.x = p.global_position.x + 220.0
+	p.facing = 1.0
+	p.energy = p.stats.max_energy
+	var hp: float = e.hp
+	var core: Node = null
+	match skill:
+		"kamehameha":
+			sk._beam(p.global_position + Vector2(0, -48), 1.0, 900.0, 40.0, 50.0, Color.WHITE, Color.WHITE)
+		"core":
+			core = load("res://scripts/player/fusion_orb.gd").new()
+			core.player = p
+			core.parts = ["getsuga", "rasengan"]
+			core.damage = 30.0
+			core.velocity = Vector2(700, 0)
+			core.position = p.global_position + Vector2(40, -50)
+			main.fx.add_child(core)
+		_:
+			sk._fire(skill, 1.0)
+	var seen := false
+	var struck: bool = e._lunge > 0.0
+	for i in 60:
+		await physics_frame
+		e.ward_open = 0.0
+		e._ward_left = 1000.0
+		seen = seen or e._counter_cd > 0.0
+		struck = struck or e._lunge > 0.0
+		for shot in get_nodes_in_group("enemy_projectiles"):
+			struck = struck or (how == "return" and shot.style in ["rift", "whirl", "ray"])
+	var what := "%s against %s" % [how, skill]
+	check(seen, "%s happens" % what)
+	# (The auras around the player may scratch it.)
+	check(hp - e.hp < 100.0, "%s: no damage (%s)" % [what, hp - e.hp])
+	if how != "deflect":
+		check(struck, "%s: something comes back" % what)
+	if core != null and how != "strike":
+		check(not is_instance_valid(core), "%s: the core is gone" % what)
+	_kill_all(main.director)
+	await _frames(45)
 
 
 ## Stands in for the GodotSteam add-on.

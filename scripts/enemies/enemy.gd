@@ -116,8 +116,8 @@ func _draw() -> void:
 	EnemyArt.draw(self, bob, lean, body, accent, mask, alpha)
 	draw_set_transform(Vector2.ZERO)
 	if ai != AI.DEAD:
-		_draw_ward_light()
-		_draw_ward_signs(-data.size.y - (66.0 if elite else 56.0), 26.0)
+		_draw_ward_flash()
+		_draw_lunge()
 	if elite and ai != AI.DEAD:
 		var label := "%s · LV %d" % [Lang.t(EnemyData.ELITE_AFFIXES.get(affix, "Elite")), level()]
 		var font := ThemeDB.fallback_font
@@ -171,6 +171,23 @@ func _draw() -> void:
 			draw_string_outline(ThemeDB.fallback_font, Vector2.ZERO, lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, 3, Color(0, 0, 0, 0.7 * a))
 			draw_string(ThemeDB.fallback_font, Vector2.ZERO, lv, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, a))
 			draw_set_transform(Vector2.ZERO)
+
+
+## Warning before the leap: "!" and the way it will take.
+func _draw_lunge() -> void:
+	if _lunge <= 0.0:
+		return
+	var k := clampf(1.0 - (_lunge - DefenseData.LUNGE_TIME) / DefenseData.LUNGE_WARN, 0.0, 1.0)
+	var mid: float = -data.size.y * 0.5
+	if k < 1.0:
+		_upright(Vector2(0, -data.size.y - 26))
+		draw_circle(Vector2.ZERO, 10.0 + 4.0 * k, Color(1.0, 0.3, 0.2, 0.3 + 0.5 * k))
+		draw_string(ThemeDB.fallback_font, Vector2(-4, 7), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
+		draw_set_transform(Vector2.ZERO)
+		draw_line(Vector2(0, mid), Vector2(facing * DefenseData.LUNGE_SPEED * DefenseData.LUNGE_TIME, mid), Color(1.0, 0.5, 0.4, 0.2 + 0.5 * k), 3.0)
+	else:
+		for i in 3:
+			draw_line(Vector2(-facing * 14.0, mid + (i - 1) * 18.0), Vector2(-facing * (60.0 + 16.0 * i), mid + (i - 1) * 18.0), Color(1.0, 0.8, 0.7, 0.6), 3.0)
 
 
 ## Writing at a place over the head, readable in a world on its head too.

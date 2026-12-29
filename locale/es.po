@@ -397,8 +397,8 @@ msgid "GESTOHLENES LICHT"
 msgstr "LUZ ROBADA"
 
 #: data/boss_data.gd
-msgid "Sarukh trinkt die Sonne. Treffer unterbrechen ihn!"
-msgstr "Sarukh se bebe el sol. ¡Los golpes lo interrumpen!"
+msgid "Sarukh trinkt die Sonne!"
+msgstr "¡Sarukh se bebe el sol!"
 
 #: data/boss_data.gd
 msgid "SONNENBRECHER"
@@ -425,8 +425,8 @@ msgid "VIELE SCHATTEN"
 msgstr "MUCHAS SOMBRAS"
 
 #: data/boss_data.gd
-msgid "Ren teilt sich. Solange Schatten leben, kommen neue!"
-msgstr "Ren se divide. ¡Mientras queden sombras, vendrán más!"
+msgid "Ren teilt sich in viele Schatten!"
+msgstr "¡Ren se divide en muchas sombras!"
 
 #: data/boss_data.gd
 msgid "DER LETZTE SCHATTEN"
@@ -447,10 +447,6 @@ msgstr "El Emperador del Vacío"
 #: data/boss_data.gd
 msgid "„Ich bin das Ende jeder Geschichte.“"
 msgstr "“Yo soy el final de todas las historias.”"
-
-#: data/boss_data.gd
-msgid "Die Ehrengarde schützt den Kaiser!"
-msgstr "¡La guardia de honor protege al Emperador!"
 
 #: data/boss_data.gd
 msgid "DER KAISER ERHEBT SICH"
@@ -589,16 +585,12 @@ msgid "„Auf der Tafel stand kein fremder Name.“"
 msgstr "“El nombre de la tablilla no era el de un extraño.”"
 
 #: data/boss_data.gd
-msgid "Im Boden ist der Schatten unverwundbar!"
-msgstr "¡Bajo el suelo, la sombra es invulnerable!"
-
-#: data/boss_data.gd
 msgid "SCHATTEN ÜBERALL"
 msgstr "SOMBRAS POR TODAS PARTES"
 
 #: data/boss_data.gd
-msgid "Das Licht geht aus. Er taucht nur zum Angriff auf!"
-msgstr "La luz se apaga. ¡Solo emerge para atacar!"
+msgid "Das Licht geht aus!"
+msgstr "¡La luz se apaga!"
 
 #: data/boss_data.gd
 msgid "Thron der vier Masken"
@@ -611,10 +603,6 @@ msgstr "Nihil solo observa"
 #: data/boss_data.gd
 msgid "„Tausend Jahre. Und noch immer schickt der Orden Kinder.“"
 msgstr "“Mil años. Y la Orden sigue enviando niños.”"
-
-#: data/boss_data.gd
-msgid "Maske des Schwertes"
-msgstr "Máscara de la Espada"
 
 #: data/boss_data.gd
 msgid "MASKE DER KRAFT"
@@ -657,16 +645,12 @@ msgid "„Keine Maske mehr. Diesmal schlage ich mit Absicht zu.“"
 msgstr "“Se acabó la máscara. Esta vez golpeo porque quiero.”"
 
 #: data/boss_data.gd
-msgid "Erste Lektion"
-msgstr "Primera lección"
-
-#: data/boss_data.gd
 msgid "ZWEITE LEKTION"
 msgstr "SEGUNDA LECCIÓN"
 
 #: data/boss_data.gd
-msgid "Vael pariert jeden Hieb von vorn. Lücke nach seinem Angriff!"
-msgstr "Vael detiene todo golpe frontal. ¡Ataca justo después de él!"
+msgid "Jetzt meint es der Lehrer ernst!"
+msgstr "¡Ahora el maestro va en serio!"
 
 #: data/boss_data.gd
 msgid "LETZTE LEKTION"
@@ -689,10 +673,6 @@ msgid "„Kraft heißt: stehen bleiben, wenn die Flut kommt.“"
 msgstr "“Fuerza es quedarse en pie cuando llega la marea.”"
 
 #: data/boss_data.gd
-msgid "Der Stein schlägt wie ein Herz. Im Takt springen!"
-msgstr "La piedra late como un corazón. ¡Salta al compás!"
-
-#: data/boss_data.gd
 msgid "ÄRMEL HOCH"
 msgstr "MANGAS ARRIBA"
 
@@ -711,10 +691,6 @@ msgstr "Maestro de la Energía"
 #: data/boss_data.gd
 msgid "„Energie leiht man sich nur. Mal sehen, was zurückkommt.“"
 msgstr "“La energía solo se presta. Veamos qué vuelve.”"
-
-#: data/boss_data.gd
-msgid "Sonnenkugeln heilen ihn. Zerschlagen!"
-msgstr "Las esferas solares lo curan. ¡Destrúyelas!"
 
 #: data/boss_data.gd
 msgid "MITTAG"
@@ -745,10 +721,6 @@ msgid "„Technik ist, was bleibt, wenn die Kraft nicht reicht.“"
 msgstr "“La técnica es lo que queda cuando la fuerza no basta.”"
 
 #: data/boss_data.gd
-msgid "Zu viel Schaden auf einmal, und Ren ist weg!"
-msgstr "¡Demasiado daño de golpe, y Ren desaparece!"
-
-#: data/boss_data.gd
 msgid "LICHTER AUS"
 msgstr "LUCES FUERA"
 
@@ -761,8 +733,8 @@ msgid "TAUSEND VERSTECKE"
 msgstr "MIL ESCONDITES"
 
 #: data/boss_data.gd
-msgid "Ren ist überall zugleich. Nur einer ist echt!"
-msgstr "Ren está en todas partes a la vez. ¡Solo uno es real!"
+msgid "Ren ist überall zugleich!"
+msgstr "¡Ren está en todas partes a la vez!"
 
 #: data/boss_data.gd
 msgid "Die Kaisermaske"
@@ -775,10 +747,6 @@ msgstr "La máscara de la Primera Guardiana"
 #: data/boss_data.gd
 msgid "„Sie gehört mir. Ich habe tausend Jahre an ihr genagt.“"
 msgstr "“Es mía. Llevo mil años royéndola.”"
-
-#: data/boss_data.gd
-msgid "Lihin hält die Maske immer wieder fest. Dann zuschlagen!"
-msgstr "Lihin sujeta la máscara a ratos. ¡Ese es el momento de atacar!"
 
 #: data/boss_data.gd
 msgid "LIHIN WEHRT SICH"
@@ -845,10 +813,6 @@ msgid "„… Flut … nimmt … alles …“"
 msgstr "“… marea … se lleva … todo …”"
 
 #: data/boss_data.gd
-msgid "Die Flut heilt, wenn niemand sie trifft!"
-msgstr "¡La marea se cura si nadie la golpea!"
-
-#: data/boss_data.gd
 msgid "DIE FLUT FLIESST AUFWÄRTS"
 msgstr "LA MAREA FLUYE HACIA ARRIBA"
 
@@ -875,10 +839,6 @@ msgstr "El Vacío practica la energía"
 #: data/boss_data.gd
 msgid "„… Sonne … zerbrochen … was bist …“"
 msgstr "“… sol … roto … qué eres …”"
-
-#: data/boss_data.gd
-msgid "Nach jedem Angriff sinkt die Sonne erschöpft herab!"
-msgstr "¡Tras cada ataque, el sol desciende agotado!"
 
 #: data/boss_data.gd
 msgid "SCHATTEN AUS LICHT"
@@ -921,8 +881,8 @@ msgid "AUS ALLEN SCHATTEN ZUGLEICH"
 msgstr "DESDE TODAS LAS SOMBRAS A LA VEZ"
 
 #: data/boss_data.gd
-msgid "Nur einer blutet. Den muss die Wacht finden!"
-msgstr "Solo uno sangra. ¡La Guardia debe encontrarlo!"
+msgid "Die Schatten kämpfen jetzt selbst!"
+msgstr "¡Ahora luchan las propias sombras!"
 
 #: data/boss_data.gd
 msgid "Das Namenlose"
@@ -935,10 +895,6 @@ msgstr "El propio Vacío"
 #: data/boss_data.gd
 msgid "„Ich brauche kein Gesicht. Ich nehme mir alle.“"
 msgstr "“No necesito un rostro. Me los quedaré todos.”"
-
-#: data/boss_data.gd
-msgid "Vier geliehene Hände"
-msgstr "Cuatro manos prestadas"
 
 #: data/boss_data.gd
 msgid "ES VERSCHLINGT DIE RUINEN"
@@ -1001,10 +957,6 @@ msgid "„Die Flut nimmt …“ Etwas im Nebel sucht nach dem Rest."
 msgstr "“La marea se lleva …” Algo en la niebla busca el resto."
 
 #: data/boss_data.gd
-msgid "Der Krake weicht nicht. Seine Arme sind überall!"
-msgstr "El Kraken no cede. ¡Sus brazos están por todas partes!"
-
-#: data/boss_data.gd
 msgid "DER KRAKE TAUCHT AB"
 msgstr "EL KRAKEN SE SUMERGE"
 
@@ -1031,10 +983,6 @@ msgstr "La mancha en el sol"
 #: data/boss_data.gd
 msgid "„Ich habe die Sonne …“ Etwas blinzelt ins Licht."
 msgstr "“He roto el …” Algo parpadea ante la luz."
-
-#: data/boss_data.gd
-msgid "Er frisst Licht, um zu heilen. Treffer holen ihn herunter!"
-msgstr "Come luz para curarse. ¡Los golpes lo derriban!"
 
 #: data/boss_data.gd
 msgid "ES WIRD DUNKLER"
@@ -1065,10 +1013,6 @@ msgid "„Niemand sieht …“ Der Spiegel sieht die Wacht an."
 msgstr "“Nadie ve …” El espejo mira a la Guardia."
 
 #: data/boss_data.gd
-msgid "Er kämpft mit den Künsten der Wacht!"
-msgstr "¡Lucha con las artes de la Guardia!"
-
-#: data/boss_data.gd
 msgid "DER SPIEGEL LERNT"
 msgstr "EL ESPEJO APRENDE"
 
@@ -1095,10 +1039,6 @@ msgstr "El Vacío recuerda"
 #: data/boss_data.gd
 msgid "„Ich bin das Ende jeder …“ „Nein“, sagt die Wacht."
 msgstr "“Yo soy el final de todas …” “No”, dice la Guardia."
-
-#: data/boss_data.gd
-msgid "Erst die Garde, dann der Thron!"
-msgstr "¡Primero la guardia de honor, luego el trono!"
 
 #: data/boss_data.gd
 msgid "DER THRON ZERBRICHT"
@@ -3026,8 +2966,8 @@ msgid "Die Leere formt neue Masken!"
 msgstr "¡El Vacío forma nuevas máscaras!"
 
 #: data/story_data.gd
-msgid "Thronwächter parieren jeden Hieb!"
-msgstr "¡Los guardias del trono detienen cada golpe!"
+msgid "Thronwächter treten vor den Riss!"
+msgstr "¡Los guardias del trono salen ante la Grieta!"
 
 #: data/story_data.gd
 msgid "Schatten der vier Herolde!"
@@ -4233,8 +4173,8 @@ msgid "KONTER!"
 msgstr "¡CONTRAATAQUE!"
 
 #: data/defense_data.gd
-msgid "GESPIEGELT"
-msgstr "REFLEJADO"
+msgid "ZERSTREUT"
+msgstr "DISPERSADO"
 
 #: data/defense_data.gd
 msgid "STANDFEST"
@@ -4256,17 +4196,13 @@ msgstr "RECHAZADO"
 msgid "ABWEHR GEBROCHEN"
 msgstr "DEFENSA ROTA"
 
-#: scripts/enemies/boss_core.gd
-msgid "DAZUGELERNT: %s"
-msgstr "APRENDIDO: %s"
+#: data/defense_data.gd
+msgid "WEGGESCHLEUDERT"
+msgstr "DESVIADO"
 
-#: data/tutorial_data.gd
-msgid "Dieser Gegner wehrt Fähigkeiten ab"
-msgstr "Este enemigo rechaza habilidades"
-
-#: data/tutorial_data.gd
-msgid "Sein Schild zeigt, welche. Andere Fähigkeiten oder Hiebe brechen ihn auf."
-msgstr "Su escudo muestra cuáles. Otras habilidades o golpes lo rompen."
+#: data/defense_data.gd
+msgid "ZURÜCKGESCHLEUDERT"
+msgstr "DEVUELTO"
 
 #: scripts/enemies/boss_core.gd
 msgid "PARIERT"
@@ -5188,21 +5124,9 @@ msgstr "Puño"
 msgid "NEU"
 msgstr "NUEVO"
 
-#: scripts/world/rift_wind.gd
-msgid "RISSWIND"
-msgstr "VIENTO DE LA GRIETA"
-
-#: scripts/world/rift_wind.gd
-msgid "Der Wind dreht. Sprünge tragen weiter oder kürzer."
-msgstr "El viento cambia. Los saltos llegan más o menos lejos."
-
 #: scripts/world/sky_shard.gd
 msgid "Leerenkristall"
 msgstr "Cristal del Vacío"
-
-#: scripts/world/tide.gd
-msgid "Hinauf auf die Decks!"
-msgstr "¡Arriba, a las cubiertas!"
 
 #: scripts/world/watchfire.gd
 msgid "Wachfeuer entzündet"
@@ -6599,25 +6523,9 @@ msgstr "PRÓLOGO  ·  %s"
 msgid "Prolog"
 msgstr "Prólogo"
 
-#: data/tutorial_data.gd
-msgid "Die Umgebung kämpft mit"
-msgstr "El entorno lucha contigo"
-
-#: data/tutorial_data.gd
-msgid "Schlag gegen alles, was golden schimmert."
-msgstr "Golpea todo lo que tenga un brillo dorado."
-
 #: scripts/world/objects/cellar.gd
 msgid "Geheimer Fund"
 msgstr "Hallazgo secreto"
-
-#: scripts/world/places/fire_tower.gd
-msgid "DER GLOCKENTURM BRENNT"
-msgstr "EL CAMPANARIO ESTÁ EN LLAMAS"
-
-#: scripts/world/places/fire_tower.gd
-msgid "Nach oben, bevor das Feuer dich einholt!"
-msgstr "¡Sube antes de que te alcance el fuego!"
 
 #: scripts/world/places/rift_fall.gd
 msgid "Perfekter Fall!"
@@ -6655,62 +6563,6 @@ msgstr "Recuerdos de este acto: %d de %d"
 msgid "+%d HP  ·  %s"
 msgstr "+%d HP  ·  %s"
 
-#: scripts/world/places/rising_water.gd
-msgid "DAS WASSER STEIGT"
-msgstr "EL AGUA SUBE"
-
-#: scripts/world/places/rising_water.gd
-msgid "Jeder Sprung ist ein Schwimmzug"
-msgstr "Cada salto es una brazada"
-
-#: scripts/world/places/trial.gd
-msgid "PRÜFUNG DER LUFT"
-msgstr "PRUEBA DEL AIRE"
-
-#: scripts/world/places/trial.gd
-msgid "Treffer aus der Luft sind stärker"
-msgstr "Los golpes en el aire son más fuertes"
-
-#: scripts/world/places/trial.gd
-msgid "PRÜFUNG DES LICHTS"
-msgstr "PRUEBA DE LA LUZ"
-
-#: scripts/world/places/trial.gd
-msgid "Kämpfe im wandernden Lichtkreis"
-msgstr "Lucha dentro de la luz errante"
-
-#: scripts/world/places/trial.gd
-msgid "PRÜFUNG DER KETTE"
-msgstr "PRUEBA DE LA CADENA"
-
-#: scripts/world/places/trial.gd
-msgid "Jeder Treffer in Folge ist stärker"
-msgstr "Cada golpe seguido es más fuerte"
-
-#: scripts/world/places/trial.gd
-msgid "PRÜFUNG DER RUHE"
-msgstr "PRUEBA DE LA CALMA"
-
-#: scripts/world/places/trial.gd
-msgid "Steh kurz still, dann schlag zu"
-msgstr "Quédate quieto un momento y golpea"
-
-#: scripts/world/places/trial.gd
-msgid "PRÜFUNG DES DONNERS"
-msgstr "PRUEBA DEL TRUENO"
-
-#: scripts/world/places/trial.gd
-msgid "Der Blitz trifft auch deine Gegner"
-msgstr "El rayo también golpea a tus enemigos"
-
-#: scripts/world/places/trial.gd
-msgid "PRÜFUNG DER EILE"
-msgstr "PRUEBA DE LA PRISA"
-
-#: scripts/world/places/trial.gd
-msgid "Je schneller der Sieg, desto mehr Heilung"
-msgstr "Cuanto antes ganes, más te curas"
-
 #: scripts/world/stage_director.gd
 msgid "Gleich geht es weiter"
 msgstr "Enseguida continúa"
@@ -6742,46 +6594,6 @@ msgstr "Salta hacia abajo ↓"
 #: scripts/world/stage_director.gd
 msgid "← Lauf nach links"
 msgstr "← Corre a la izquierda"
-
-#: scripts/world/places/black_sun.gd
-msgid "DIE SCHWARZE SONNE"
-msgstr "EL SOL NEGRO"
-
-#: scripts/world/places/black_sun.gd
-msgid "Such Schatten, wenn sie ihr Auge öffnet"
-msgstr "Busca sombra cuando abra su ojo"
-
-#: scripts/world/places/two_worlds.gd
-msgid "ZWEI WELTEN"
-msgstr "DOS MUNDOS"
-
-#: scripts/world/places/two_worlds.gd
-msgid "Schlag einen Kristall, um zu wechseln"
-msgstr "Golpea un cristal para cambiar"
-
-#: scripts/world/places/sun_lock.gd
-msgid "DAS TOR DES LICHTS"
-msgstr "LA PUERTA DE LA LUZ"
-
-#: scripts/world/places/sun_lock.gd
-msgid "Dreh das Glas mit einem Schlag"
-msgstr "Golpea el cristal para girarlo"
-
-#: scripts/world/places/vanishing.gd
-msgid "DER WALD VERGISST"
-msgstr "EL BOSQUE OLVIDA"
-
-#: scripts/world/places/vanishing.gd
-msgid "Folge den Glühwürmchen"
-msgstr "Sigue a las luciérnagas"
-
-#: scripts/world/places/gate.gd
-msgid "DIE SCHWARZE NACHT"
-msgstr "LA NOCHE NEGRA"
-
-#: scripts/world/places/gate.gd
-msgid "Entzünde jede Lampe mit einem Schlag"
-msgstr "Enciende cada lámpara de un golpe"
 
 #: scripts/core/net.gd
 msgid "Raum %s  ·  %d Spieler"

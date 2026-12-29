@@ -734,8 +734,7 @@ func _draw() -> void:
 
 	BossArt.draw(self, f, breathe, white, a)
 	if ai != AI.DEAD and _shift_t <= 0.0:
-		_draw_ward_light()
-		_draw_ward_signs(-sz.y - 86.0, 28.0)
+		_draw_ward_flash()
 
 	# Telegraphs
 	if ai == AI.WINDUP:

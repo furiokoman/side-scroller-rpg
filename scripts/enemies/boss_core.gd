@@ -72,6 +72,8 @@ const INFO := {
 }
 ## Moves that steer the height themselves (flying bosses let go meanwhile).
 const VERTICAL := ["slam", "skyfall", "dive", "kame", "quake"]
+## Moves that work as an answer to a warded skill.
+const STRIKES := ["dash", "crescent", "cleave", "iaido", "triple_dash", "rush", "slam", "fan", "volley", "seekers"]
 ## Decoys don't get these.
 const NOT_FOR_DECOYS := ["summon", "shadow_clones", "drink", "counter", "vortex", "meteor", "rain", "eruption", "pincer", "nova", "kame", "beam"]
 
@@ -535,6 +537,7 @@ func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 
 func _choose_wards() -> void:
 	_bar_wards = DefenseData.boss_wards(String(def.get("id", "")), bar_i, level() - GameState.level, GameState.power_stage())
+	counters = DefenseData.boss_counters(String(def.get("id", "")), level() - GameState.level, GameState.power_stage())
 	ward_open = 0.0
 	_know()
 	_ward_left = _ward_points()
@@ -578,7 +581,7 @@ func _know() -> void:
 			wards.append(skill)
 
 
-## From now on (for a while) this skill is warded too.
+## From now on (for a while) this skill is warded too. Nothing announces it.
 func learn(skill: String) -> void:
 	if not DefenseData.WARDS.has(skill) or skill in wards or ai == AI.DEAD:
 		return
@@ -586,11 +589,23 @@ func learn(skill: String) -> void:
 		return
 	_learned[skill] = DefenseData.LEARN_TIME
 	_know()
-	GameFeel.text_popup(global_position + Vector2(0, -data.size.y - 110), Lang.t("DAZUGELERNT: %s") % SkillData.short_name(skill), WardSign.color(skill).lightened(0.3))
-	Sfx.play("warning", 1.4)
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e is Boss and e.decoy and e.ai != AI.DEAD:
-			e.wards = wards.duplicate()   # or the sign gives the real one away
+			e.wards = wards.duplicate()   # or it gives the real one away
+
+
+func _can_strike() -> bool:
+	return super._can_strike() and _shift_t <= 0.0 and _falter_t <= 0.0 and not _submerged()
+
+
+## One of the quick moves of this life bar.
+func _strike_back() -> void:
+	var dist := absf(player.global_position.x - global_position.x)
+	var can := attacks.filter(func(a: String) -> bool:
+		var info: Dictionary = INFO.get(a, {})
+		return a in STRIKES and dist >= float(info.get("min", 0.0)) and dist <= float(info.get("max", 99999.0)))
+	facing = signf(player.global_position.x - global_position.x) if dist > 1.0 else facing
+	_start_quick(String(can.pick_random()) if not can.is_empty() else ("cleave" if dist < 200.0 else "crescent"))
 
 
 func _tick_learning(delta: float) -> void:

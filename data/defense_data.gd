@@ -11,15 +11,21 @@ class_name DefenseData
 ## the level of the player (like Wille der Wacht): enemies far below hardly
 ## ward anything, enemies above a lot.
 ##
+## Some don't only stop a skill, they answer it (COUNTERS): the attack flies
+## off, comes back, or is followed by a strike.
+##
+## Nothing on the screen tells in advance who wards what: the player finds out
+## by trying (no signs, no hints, no names of skills). Only the moment a ward
+## stops, answers or breaks is shown.
+##
 ## Rules are applied in scripts/enemies/enemy_body.gd (wards_off, ward_hit,
-## wear_ward), bosses learn in boss_core.gd, the signs are drawn by
-## scripts/fx/ward_sign.gd. Names, signs and effects belong to the skill and
-## not to an enemy, so anybody can have a ward.
+## counter, wear_ward), bosses learn in boss_core.gd. Names and effects belong
+## to the skill and not to an enemy, so anybody can have a ward.
 
 ## Skill -> what is shown when it is stopped.
 const WARDS := {
 	"getsuga": "PARIERT",
-	"kamehameha": "GESPIEGELT",
+	"kamehameha": "ZERSTREUT",
 	"rasengan": "STANDFEST",
 	"clones": "DURCHSCHAUT",
 	"haoshoku": "UNBEUGSAM",
@@ -85,6 +91,63 @@ const BOSSES := {
 	"truemmerkaiser": [["haoshoku", "rasengan"], ["rasengan", "getsuga"], ["kamehameha", "clones", "haoshoku"], ["getsuga", "rasengan", "kamehameha"]],
 }
 
+## Answers to a warded skill -> what is shown.
+##   deflect  the attack is flung off, harmless, and doesn't explode
+##   return   it is thrown back at the player
+##   strike   the enemy leaps at the player (from far away: a blade wave)
+## Clones close by are hurled away by all of them. Against Wille der Wacht,
+## which has nothing to throw, only "strike" helps.
+const COUNTERS := {
+	"deflect": "WEGGESCHLEUDERT",
+	"return": "ZURÜCKGESCHLEUDERT",
+	"strike": "KONTER!",
+}
+## Which answers a type knows. A single enemy gets at most one of them
+## (roll_counter), and only if it wards something. The others just stand firm.
+const TYPE_COUNTERS := {
+	"shield": ["return"],
+	"assassin": ["strike"],
+	"shaman": ["return"],
+	"charger": ["strike"],
+	"lancer": ["deflect"],
+	"duelist": ["strike", "deflect"],
+	"student": ["deflect"],
+	"warlock": ["return"],
+	"spinner": ["deflect", "return"],
+	"juggernaut": ["strike"],
+	"turret": ["return"],
+	"glitch": ["return", "strike"],
+	"grabber": ["return", "deflect"],
+	"glassbull": ["return"],
+	"knight": ["strike", "return", "deflect"],
+}
+## Bosses mix all they know, the first one is what they never forget.
+const BOSS_COUNTERS := {
+	"vael": ["deflect"],
+	"sarukh": ["return"],
+	"ren": ["deflect"],
+	"nihil": ["return"],
+	"maske": ["strike"],
+	"gloeckner": ["return"],
+	"schatten": ["strike", "deflect"],
+	"thron": ["return", "strike"],
+	"gm_vael": ["strike", "deflect"],
+	"gm_korrag": ["return"],
+	"gm_sarukh": ["return", "strike"],
+	"gm_ren": ["deflect", "strike"],
+	"kaisermaske": ["return", "strike"],
+	"tausendklinge": ["strike", "deflect", "return"],
+	"schwarze_flut": ["return"],
+	"schwarze_sonne": ["return", "deflect"],
+	"vielschatten": ["strike"],
+	"namenlos": ["return", "strike", "deflect"],
+	"glutecho": ["strike", "return"],
+	"nebelkrake": ["deflect"],
+	"lichtfresser": ["return"],
+	"spiegel": ["return", "deflect"],
+	"truemmerkaiser": ["return", "strike"],
+}
+
 ## Stage 1 has no wards, the next ones at most one per enemy: there the
 ## player is still learning what the skills do.
 const FIRST_STAGE := 2
@@ -113,9 +176,27 @@ const WEAR_REST := 0.4
 const OPEN_TIME := 5.0
 const OPEN_TIME_BOSS := 4.0
 
-## Kamehameha ward: throws light back at most this often.
-const MIRROR_EVERY := 1.4
-const MIRROR_DAMAGE := 0.6
+## Answers: chance per enemy (at the player's own level: 60 %), pause between
+## two of them, and what comes back: style of the projectile, share of the
+## enemy's own damage (never the player's), speed.
+const COUNTER_CHANCE := 1.2
+const COUNTER_EVERY := 1.6
+const COUNTER_EVERY_BOSS := 2.2
+const THROWN := {
+	"getsuga": {"style": "rift", "damage": 0.9, "speed": 600.0},
+	"rasengan": {"style": "whirl", "damage": 1.1, "speed": 440.0},
+	"kamehameha": {"style": "ray", "damage": 0.6, "speed": 620.0},
+	"clones": {"style": "rift", "damage": 0.6, "speed": 600.0},
+}
+## Strike: a short warning, then the leap. Farther away than LUNGE_REACH a
+## blade wave has to do.
+const LUNGE_WARN := 0.34
+const LUNGE_TIME := 0.3
+const LUNGE_SPEED := 900.0
+const LUNGE_REACH := 330.0
+## Hurled clones.
+const HURL_RANGE := 130.0
+const HURL_DAMAGE := 0.8
 
 ## Bosses count as this many levels higher than they are, so that a player far
 ## above them still meets some resistance.
@@ -165,6 +246,24 @@ static func boss_wards(id: String, bar: int, gap: float, stage: int) -> Array:
 		return []
 	var n := ceili(all.size() * minf(strength(gap + BOSS_BONUS) * CHANCE * DifficultyData.val("wits"), 1.0))
 	return all.slice(0, clampi(n, 1, 1 if stage <= EASY_UNTIL else all.size()))
+
+
+## The answer one enemy knows ([] or one of COUNTERS).
+static func roll_counter(type: String, gap: float, elite: bool, stage: int) -> Array:
+	var could: Array = TYPE_COUNTERS.get(type, [])
+	if could.is_empty() or stage <= EASY_UNTIL:
+		return []
+	var c := strength(gap) * COUNTER_CHANCE * DifficultyData.val("wits") + (CHANCE_ELITE if elite else 0.0)
+	return [could.pick_random()] if randf() < c else []
+
+
+## The answers of a boss: far below the player only the first one.
+static func boss_counters(id: String, gap: float, stage: int) -> Array:
+	var all: Array = BOSS_COUNTERS.get(id, [])
+	if all.is_empty() or stage < FIRST_STAGE:
+		return []
+	var n := ceili(all.size() * minf(strength(gap + BOSS_BONUS) * COUNTER_CHANCE * DifficultyData.val("wits"), 1.0))
+	return all.slice(0, clampi(n, 1, all.size()))
 
 
 ## Share of a life bar one skill may take before the boss has learned it.

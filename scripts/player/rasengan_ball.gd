@@ -44,6 +44,7 @@ var _ever: Array = []       # everyone it pushed (for the end effects)
 var _done := false
 var _next_element := 0      # whose damage type the next tick uses
 var _grind := 0.0           # > 0 while grinding a target (draw)
+var _off := Vector2.ZERO    # flung off by an enemy: flies away, hits nothing
 var _color := MasteryData.RAS_COLOR
 
 
@@ -71,6 +72,12 @@ func _physics_process(delta: float) -> void:
 		return
 	_t += delta
 	_grind = maxf(0.0, _grind - delta)
+	if _off != Vector2.ZERO:
+		position += _off * delta
+		queue_redraw()
+		if _t >= _max_time():
+			_finish()
+		return
 	var factor := _push_factor()
 	var step := speed * factor * delta
 	position += dir * step
@@ -245,7 +252,11 @@ func _hit_front() -> void:
 	player.skills.hit_tag = "mahlstrom"
 	var done: int = player.deal_damage(front, damage, kb, "skill", false, kind, USED)
 	player.skills.hit_tag = ""
-	if (done <= 0 and not VersusData.on()) or not _alive(front):
+	if done <= 0 and not VersusData.on():
+		if _alive(front) and front.countered in ["deflect", "return"]:
+			_thrown(front.countered)
+		return
+	if not _alive(front):
 		return
 	if has_element("fire") and front.has_method("apply_burn"):
 		var fire: Dictionary = SkillData.RAS_ELEMENTS.fire
@@ -260,6 +271,20 @@ func _hit_front() -> void:
 		for i in range(1, _caught.size()):
 			if _alive(_caught[i]):
 				player.deal_damage(_caught[i], part, dir * 20.0, "skill", false, "lightning", USED)
+
+
+## The enemy flung it off, or threw it back (then its own whirl takes over).
+func _thrown(countered: String) -> void:
+	if countered == "return":
+		_done = true
+		GameFeel.hit_spark(global_position, -signf(dir.x), _color, 1.6)
+		queue_free()
+	else:
+		player = null   # harmless from now on
+		_off = Vector2(-signf(dir.x) * 0.55, -1.0).normalized() * 900.0
+		_caught.clear()
+		_grind = 0.0
+		_t = _max_time() - 0.5
 
 
 func _finish() -> void:

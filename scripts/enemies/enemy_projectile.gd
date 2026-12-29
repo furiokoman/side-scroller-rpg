@@ -9,7 +9,8 @@ extends Node2D
 ## after a warning), "snare" (marked ground that slows and hurts),
 ## "hook" (chain hook: its knockback drags the target to the thrower),
 ## "glass" (splinters lying on the ground), "splinter" (flying glass),
-## "ray" (light thrown back by a ward against the Sonnenlanze).
+## thrown back skills (DefenseData.THROWN): "ray" (light), "rift" (slash),
+## "whirl" (Mahlstrom).
 
 var velocity := Vector2.ZERO
 var damage := 5
@@ -223,6 +224,10 @@ func _rect() -> Rect2:
 		return Rect2(global_position + Vector2(-40, -36), Vector2(80, 36))
 	if style == "crescent":
 		return Rect2(global_position + Vector2(-20, -44) * scale_k, Vector2(40, 88) * scale_k)
+	if style == "rift":
+		return Rect2(global_position + Vector2(-20, -46), Vector2(40, 92))
+	if style == "whirl":
+		return Rect2(global_position - Vector2(26, 26), Vector2(52, 52))
 	if style == "phantom":
 		return Rect2(global_position + Vector2(-26, -104), Vector2(52, 104))
 	if style == "snare":
@@ -257,6 +262,22 @@ func _draw() -> void:
 			draw_line(-way * 46.0, way * 16.0, Color(c, 0.35), 14.0)
 			draw_line(-way * 30.0, way * 18.0, c, 7.0)
 			draw_line(-way * 16.0, way * 16.0, Color(1, 1, 0.92), 3.0)
+		"rift":
+			# The player's own rift, turned around: its edge glows red.
+			var way := velocity.normalized() if velocity != Vector2.ZERO else Vector2(d, 0)
+			var side := way.orthogonal()
+			var hurt := Color(1.0, 0.35, 0.4) * tint
+			draw_colored_polygon(PackedVector2Array([side * 56.0 - way * 12.0, way * 20.0, -side * 56.0 - way * 12.0, -way * 16.0]), hurt)
+			draw_colored_polygon(PackedVector2Array([side * 44.0 - way * 10.0, way * 12.0, -side * 44.0 - way * 10.0, -way * 10.0]), Color(0.6, 0.35, 0.95) * tint)
+			draw_line(side * 34.0 - way * 6.0, -side * 34.0 - way * 6.0, Color(0.1, 0.03, 0.2), 6.0)
+			draw_line(-way * 24.0, -way * 60.0, Color(hurt, 0.35), 18.0)
+		"whirl":
+			var hurt := Color(1.0, 0.35, 0.4) * tint
+			draw_circle(Vector2.ZERO, 32.0, Color(hurt, 0.25))
+			draw_circle(Vector2.ZERO, 25.0, Color(0.05, 0.25, 0.3, 0.9))
+			for i in 4:
+				draw_arc(Vector2.ZERO, 22.0 - i * 3.0, -_t * 16.0 + i * TAU / 4.0, -_t * 16.0 + i * TAU / 4.0 + 2.2, 10, Color(0.3, 0.9, 0.85) * tint, 4.0)
+			draw_arc(Vector2.ZERO, 28.0, 0, TAU, 24, hurt, 3.0)
 		"cero":
 			var c := Color(0.95, 0.15, 0.3) * tint
 			var pulse := 1.0 + sin(_t * 25.0) * 0.08

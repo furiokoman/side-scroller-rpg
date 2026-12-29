@@ -35,10 +35,6 @@ const STEPS := [
 	 "title": "Dein Skill: %s", "text": "Kostet Energie, den blauen Balken. Deine Treffer füllen ihn wieder auf."},
 	{"id": "style", "when": "run", "core": true, "actions": ["switch_style"],
 	 "title": "Schwert oder Faust", "text": "Wechsle den Kampfstil. Was du benutzt, wird mit der Zeit stärker."},
-	{"id": "object", "when": "play", "actions": ["attack"],
-	 "title": "Die Umgebung kämpft mit", "text": "Schlag gegen alles, was golden schimmert."},
-	{"id": "ward", "when": "fight", "actions": [],
-	 "title": "Dieser Gegner wehrt Fähigkeiten ab", "text": "Sein Schild zeigt, welche. Andere Fähigkeiten oder Hiebe brechen ihn auf."},
 	{"id": "evolution", "when": "play", "actions": ["ultimate"],
 	 "title": "Bereit: %s", "text": "Der gelbe Balken ist voll. Verwandle dich!"},
 ]

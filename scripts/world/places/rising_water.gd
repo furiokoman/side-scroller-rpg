@@ -29,7 +29,6 @@ func _physics_process(delta: float) -> void:
 		goal += 84.0
 	if _top > goal:
 		_top = maxf(goal, _top - SPEED * delta)
-		_tell("DAS WASSER STEIGT", "Jeder Sprung ist ein Schwimmzug")
 	for p in get_tree().get_nodes_in_group("player"):
 		var at: Vector2 = p.global_position
 		if at.x > x0 and at.x < x1 and at.y - 30.0 > _top and at.y < y + 20.0:

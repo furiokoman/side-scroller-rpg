@@ -69,6 +69,10 @@ var guard_broken := 0.0:
 ## seconds until they are back.
 var wards: Array = []
 var ward_open := 0.0
+## How it answers a skill it wards (DefenseData.COUNTERS), and what it did with
+## the last one ("" = only stopped it): attacks that fly look at this.
+var counters: Array = []
+var countered := ""
 ## Ignores gravity while true (flying bosses).
 var hovering := false
 
@@ -84,7 +88,8 @@ var player  # the Player node (untyped: we call its custom methods)
 var _ward_left := 0.0        # points until the wards break
 var _ward_cd := 0.0
 var _ward_hit := 0.0         # just stopped something (draw)
-var _mirror_cd := 0.0
+var _counter_cd := 0.0
+var _lunge := 0.0            # > 0: leaps at the player to strike back
 
 # --- online co-op ---
 ## Same id on host and guest (the host hands them out).
@@ -292,7 +297,9 @@ func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 # ---------------------------------------------------------------------------
 
 func _choose_wards() -> void:
-	wards = DefenseData.roll(type_key, level() - GameState.level, elite, GameState.power_stage())
+	var gap := level() - GameState.level
+	wards = DefenseData.roll(type_key, gap, elite, GameState.power_stage())
+	counters = [] if wards.is_empty() else DefenseData.roll_counter(type_key, gap, elite, GameState.power_stage())
 	_ward_left = _ward_points()
 
 
@@ -309,37 +316,109 @@ func wards_off(used: Array, by_clone := false) -> bool:
 	return ward_open <= 0.0 and ai != AI.DEAD and not is_buried() and DefenseData.stops(wards, used, by_clone)
 
 
-## A hit was stopped: show it. The mirror throws light back.
+## A hit was stopped: show it, and answer it (`countered`).
 func ward_hit(used: Array, by_clone := false) -> void:
 	_ward_hit = 1.0
+	countered = _pick_counter(used, by_clone)
+	if countered != "":
+		_counter_cd = DefenseData.COUNTER_EVERY_BOSS if type_key == "boss" else DefenseData.COUNTER_EVERY
+		_type_popup = 0.0
 	if _type_popup <= 0.0:
 		_type_popup = 0.8
 		var by: String = "clones" if by_clone and "clones" in wards else (String(used[0]) if used.size() == 1 else "")
 		var c: Color = WardSign.color(by) if by != "" else Color(0.85, 0.9, 1.0)
-		GameFeel.text_popup(global_position + Vector2(0, -data.size.y - 46), DefenseData.WARDS.get(by, DefenseData.DENIED), c.lightened(0.3))
-		Sfx.play("swing", 1.6)
-	if "kamehameha" in used and "kamehameha" in wards and _mirror_cd <= 0.0:
-		_mirror_cd = DefenseData.MIRROR_EVERY
-		if net_puppet:
-			Net.send({"t": "mirror", "id": net_id})
-		else:
-			mirror_light()
+		var text: String = DefenseData.COUNTERS[countered] if countered != "" else DefenseData.WARDS.get(by, DefenseData.DENIED)
+		GameFeel.text_popup(global_position + Vector2(0, -data.size.y - 46), text, c.lightened(0.3))
+		Sfx.play("swing", 1.6 if countered == "" else 0.8)
+	if countered == "":
+		return
+	if by_clone:
+		_hurl_clones()
+	var thrown := ""
+	for skill: String in ["rasengan", "getsuga", "kamehameha", "clones"]:
+		if thrown == "" and skill in used:
+			thrown = skill
+	if net_puppet:
+		Net.send({"t": "counter", "id": net_id, "k": countered, "w": thrown})
+	else:
+		counter(countered, thrown)
 
 
-## Sends some of the light back at the player.
-func mirror_light() -> void:
+func _pick_counter(used: Array, by_clone: bool) -> String:
+	if _counter_cd > 0.0 or counters.is_empty() or stunned > 0.0:
+		return ""
+	var can := counters.filter(func(k: String) -> bool:
+		if k == "strike":
+			return _can_strike()
+		return by_clone or used != ["haoshoku"])
+	return String(can.pick_random()) if not can.is_empty() else ""
+
+
+## Free to strike back: not in the middle of something else.
+func _can_strike() -> bool:
+	return ai in [AI.IDLE, AI.CHASE, AI.RECOVER] and rooted <= 0.0 and _lunge <= 0.0 and _grab == null
+
+
+## Does what the answer needs beyond the attack itself (on the host).
+## what = the skill that was stopped, "" = a swing of a clone.
+func counter(how: String, what: String) -> void:
 	if not is_instance_valid(player) or ai == AI.DEAD:
 		return
+	match how:
+		"return":
+			if DefenseData.THROWN.has(what):
+				_throw_back(DefenseData.THROWN[what])
+		"strike":
+			if _can_strike():
+				_strike_back()
+
+
+func _throw_back(t: Dictionary) -> void:
 	var from := global_position + Vector2(0, -data.size.y * 0.5)
 	var dir: Vector2 = (player.global_position + Vector2(0, -44) - from).normalized()
 	var p := EnemyProjectile.new()
-	p.style = "ray"
-	p.velocity = dir * 620.0
-	p.damage = maxi(1, int(round(damage() * DefenseData.MIRROR_DAMAGE)))
-	p.knockback = Vector2(signf(dir.x) * 180.0, -100.0)
+	p.style = t.style
+	p.velocity = dir * float(t.speed)
+	p.damage = maxi(1, int(round(damage() * float(t.damage))))
+	p.knockback = Vector2(signf(dir.x) * 220.0, -140.0)
 	p.lifetime = 1.8
 	p.position = from + dir * data.size.x * 0.5
 	get_parent().add_child(p)
+
+
+## A leap at the player, or a blade wave if that wouldn't reach. Bosses use
+## one of their own moves.
+func _strike_back() -> void:
+	facing = signf(player.global_position.x - global_position.x) if player.global_position.x != global_position.x else facing
+	_set_ai(AI.CHASE)
+	if _is_flyer() or data.ai == "turret" or global_position.distance_to(player.global_position) > DefenseData.LUNGE_REACH:
+		var from := global_position + Vector2(facing * 30.0, -data.size.y * 0.5)
+		_shoot(player.global_position + Vector2(0, -44) - from, 600.0, -data.size.y * 0.5, "crescent")
+	else:
+		_lunge = DefenseData.LUNGE_WARN + DefenseData.LUNGE_TIME
+
+
+func _tick_lunge(delta: float) -> void:
+	_lunge = maxf(0.0, _lunge - delta)
+	if _lunge > DefenseData.LUNGE_TIME:
+		velocity.x = 0.0
+		return
+	velocity.x = facing * DefenseData.LUNGE_SPEED
+	if is_instance_valid(player) and player.is_alive():
+		_strike(data.size.x * 0.5 + 36.0)
+	if _attack_hit or _lunge <= 0.0:
+		_lunge = 0.0
+		velocity.x = 0.0
+		_set_ai(AI.RECOVER)
+
+
+## Clones of this device's player that stand close fly off.
+func _hurl_clones() -> void:
+	var from := global_position + Vector2(0, -data.size.y * 0.5)
+	for c in get_tree().get_nodes_in_group("clones"):
+		if c.is_alive() and c.hurtbox().get_center().distance_to(from) < DefenseData.HURL_RANGE + data.size.x * 0.5:
+			var away := signf(c.global_position.x - global_position.x)
+			c.take_hit(maxi(1, int(round(damage() * DefenseData.HURL_DAMAGE))), Vector2((away if away != 0.0 else facing) * 560.0, -300.0))
 
 
 ## Something else hit: the wards wear down and break. steady = comes many
@@ -375,18 +454,19 @@ func study(_used: Array, _amount: int, _by_clone: bool) -> void:
 func _tick_wards(delta: float) -> void:
 	_ward_cd = maxf(0.0, _ward_cd - delta)
 	_ward_hit = maxf(0.0, _ward_hit - delta * 4.0)
-	_mirror_cd = maxf(0.0, _mirror_cd - delta)
+	_counter_cd = maxf(0.0, _counter_cd - delta)
 	ward_open = maxf(0.0, ward_open - delta)
 
 
-func _draw_ward_light() -> void:
-	if not wards.is_empty() and ward_open <= 0.0 and not is_buried():
-		WardSign.guard(self, Vector2(0, -data.size.y * 0.5), data.size.y * 0.62, wards, _anim, _ward_hit)
-
-
-func _draw_ward_signs(y: float, size: float) -> void:
-	if not wards.is_empty() and not is_buried():
-		WardSign.row(self, Vector2(0, y), wards, size, ward_open / _ward_open_time(), 1.0, MapGen.text_y())
+## Only the moment something is stopped: what else it wards stays a secret.
+func _draw_ward_flash() -> void:
+	if _ward_hit <= 0.0 or is_buried():
+		return
+	var at := Vector2(0, -data.size.y * 0.5)
+	var r: float = data.size.y * (0.68 - 0.06 * _ward_hit)
+	draw_arc(at, r, 0.0, TAU, 28, Color(0.9, 0.95, 1.0, 0.7 * _ward_hit), 2.0 + 3.0 * _ward_hit)
+	if not Settings.reduce_flashes:
+		draw_circle(at, r, Color(0.9, 0.95, 1.0, 0.14 * _ward_hit))
 
 
 ## Damage profile [cut mult, blunt mult, bleeds] (EnemyData.DAMAGE_TYPES).
@@ -629,14 +709,18 @@ func _physics_process(delta: float) -> void:
 			_t = 0.0
 	elif stunned > 0.0:
 		stunned -= delta
+		_lunge = 0.0
 		velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 	elif ai == AI.HURT:
+		_lunge = 0.0
 		velocity.x = move_toward(velocity.x, 0.0, FRICTION * 0.6 * delta)
 		var flyer: bool = _is_flyer() or hovering
 		if flyer:
 			velocity.y = move_toward(velocity.y, 0.0, FRICTION * delta)
 		if _t > 0.32 and (is_on_floor() or flyer):
 			_set_ai(AI.CHASE)
+	elif _lunge > 0.0:
+		_tick_lunge(delta)
 	else:
 		_think(td)
 
@@ -1006,7 +1090,7 @@ func net_state() -> Dictionary:
 		"sl": snappedf(slowed, 0.1), "ro": snappedf(rooted, 0.1), "gb": snappedf(guard_broken, 0.1), "hv": hovering,
 		"e": affix, "lm": snappedf(level_mult, 0.001), "og": is_on_floor(),
 		"an": snappedf(_aim_ang, 0.01), "bf": _buffed > 0.0, "cr": _carry > 0.0, "mv": _move,
-		"wd": wards, "wo": snappedf(ward_open, 0.1),
+		"wd": wards, "wo": snappedf(ward_open, 0.1), "ct": counters, "lu": snappedf(_lunge, 0.01),
 		"lt": snappedf(_log_t, 0.1), "lx": roundf(_log_pos.x), "ly": roundf(_log_pos.y),
 	}
 
@@ -1042,6 +1126,8 @@ func net_apply(d: Dictionary) -> void:
 	_log_t = float(d.get("lt", 0.0))
 	_log_pos = Vector2(float(d.get("lx", 0)), float(d.get("ly", 0)))
 	wards = d.get("wd", [])
+	counters = d.get("ct", [])
+	_lunge = float(d.get("lu", 0.0))
 	var open := float(d.get("wo", 0.0))
 	if open > 0.0 and ward_open <= 0.0 and _spawn_t > 0.5:
 		_show_ward_break()

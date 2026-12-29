@@ -10,14 +10,6 @@ extends "res://scripts/world/places/place.gd"
 ## Hits are never worth much less than usual, so every trial can be won in
 ## any way.
 
-const NAMES := {
-	"air": ["PRÜFUNG DER LUFT", "Treffer aus der Luft sind stärker"],
-	"circle": ["PRÜFUNG DES LICHTS", "Kämpfe im wandernden Lichtkreis"],
-	"combo": ["PRÜFUNG DER KETTE", "Jeder Treffer in Folge ist stärker"],
-	"calm": ["PRÜFUNG DER RUHE", "Steh kurz still, dann schlag zu"],
-	"thunder": ["PRÜFUNG DES DONNERS", "Der Blitz trifft auch deine Gegner"],
-	"swift": ["PRÜFUNG DER EILE", "Je schneller der Sieg, desto mehr Heilung"],
-}
 const RADIUS := 230.0
 
 var _rule := ""
@@ -54,11 +46,6 @@ func _physics_process(delta: float) -> void:
 		_on = true
 		_time = 0.0
 		MapGen.trial = {"rule": _rule, "place": self}
-		var main := get_tree().current_scene
-		if main.get("hud"):
-			get_tree().create_timer(2.6).timeout.connect(func() -> void:
-				if _on and is_instance_valid(main) and main.hud:
-					main.hud.banner(NAMES[_rule][0], NAMES[_rule][1], 3.0))
 	elif _on and not here:
 		_on = false
 		MapGen.trial = {}
