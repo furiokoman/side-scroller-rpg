@@ -129,7 +129,7 @@ static func step() -> int:
 
 
 static func locks() -> Array:
-	if VersusData.on() or StageData.prologue:
+	if VersusData.on() or StageData.peaceful():
 		return []
 	var key := "%s %d %d" % [_place, step(), _bar]
 	if key != _key:

@@ -57,7 +57,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _groups, _groups_follow, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _menu_ways]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _groups, _groups_follow, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _economy, _village, _menu_ways]
 	for stage: int in [2, 11, 12, 13, 14, 15, 17]:   # nothing sealed, and what can be left
 		units.append(_sealed_stage.bind(stage))
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
@@ -360,6 +360,163 @@ func _death_and_new_run() -> void:
 	main._restart(false, 1)
 	await _frames(10)
 	check(_gs.runs == runs + 1 and _gs.stage == 1, "a new run starts at the picked stage")
+
+
+## Rules of the village economy, and what playing brings in.
+func _economy() -> void:
+	print("SMOKE economy")
+	var eco: GDScript = load("res://scripts/core/economy.gd")
+	var data: GDScript = load("res://data/economy_data.gd")
+	_gs.reset()
+	_gs.set_difficulty("normal")
+	var main := await _load_stage(2)
+	var v: Dictionary = _gs.village
+	check(v.potions == 1 and eco.belt() == 1, "the first bottle is on the belt")
+	# A fallen enemy leaves Glutsplitter, an elite material.
+	_alone(main)
+	main.director.spawn_minion("grunt" if _enemy_data.TYPES.has("grunt") else _enemy_data.TYPES.keys()[0], main.player.global_position.x + 60.0)
+	var e: Node = main.director._alive.back()
+	if not e.elite:
+		e.make_elite(_enemy_data.ELITE_AFFIXES.keys()[0])
+	main._on_enemy_killed(e)
+	main._vacuum_orbs()
+	await _frames(90)
+	check(_gs.village.embers > 0 and _gs.village.mats[1] == 1, "enemies drop Glutsplitter, elites material")
+	# Potion
+	main.player.invulnerable = true
+	main.player.hp = 10.0
+	main.player.drink_potion()
+	check(_gs.village.potions == 0 and main.player.hp > 40.0, "a potion heals")
+	main.player.hp = 10.0
+	main.player._potion_cd = 0.0
+	main.player.drink_potion()
+	check(main.player.hp == 10.0, "no potion left")
+	# Machines run per beaten group.
+	v.embers = 100000
+	v.mats = [90, 90, 90, 90, 90]
+	check(not eco.build("echo"), "the Echospeicher comes later in the story")
+	check(eco.build("mill") and eco.build("forge"), "machines can be built")
+	check(eco.craft("iron_sword") and not eco.craft("iron_fists"), "one weapon at a time in the Schmelzofen")
+	for i in data.MACHINES.forge.steps[0]:
+		check(eco.collect_forge() == "", "the weapon takes its time")
+		main._on_group_beaten(0)
+	check(v.mill_store > 0 and eco.collect_mill() > 0 and v.mill_store == 0, "the mill makes Glutsplitter")
+	check(eco.collect_forge() == "iron_sword" and v.sword == "iron_sword" and eco.damage_mult("sword") > 1.09, "the weapon is ready and in use")
+	for i in 3:
+		check(eco.refine("iron_sword"), "refining")
+	check(not eco.refine("iron_sword"), "three refinements are the end")
+	check(eco.craft("ember_fists") and eco.has_trait("fist", "burn") and eco.damage_mult("sword") < eco.damage_mult("fist"), "the smith's weapons are better")
+	for i in 40:
+		main._on_group_beaten(0)
+	check(v.mill_store == eco.room("mill"), "the store of the mill is full at some point")
+	# Belt
+	check(not eco.buy_belt(), "a bigger belt needs stage 4")
+	_gs.best_stage = 16
+	while eco.buy_belt():
+		pass
+	check(eco.belt() == 5, "five places are the most")
+	_gs.difficulty = "merciless"
+	check(eco.belt() == 1 and eco.potion_block() != "", "one potion per run on Gnadenlos")
+	_gs.difficulty = "normal"
+	# Echospeicher: a small part of what one trains, on top of it.
+	check(eco.build("echo"), "the Echospeicher can be built")
+	var before: int = _gs.prof.get("sword", 0)
+	_gs.add_prof("sword", 1000)
+	var trained: int = _gs.prof.sword - before
+	main._on_group_beaten(0)
+	check(v.echo_store > 0 and v.echo_store < trained * 0.2, "playing brings far more than the Echospeicher")
+	var fist: int = _gs.prof.get("fist", 0)
+	var stored: int = v.echo_store
+	check(eco.pour_echo("fist") == stored and _gs.prof.fist == fist + stored and v.echo_store == 0, "it goes into the chosen mastery")
+	# Kept on death, and in the save.
+	main.player.invulnerable = false
+	main._drop_embers(main.player.global_position + Vector2(400, -40), 50)
+	var had: int = v.embers
+	main.player._iframes = 0.0
+	main.player.take_hit(999999, Vector2.ZERO)
+	await _frames(170)
+	check(_gs.village.embers == had + 50 and _gs.village.weapons.has("iron_sword"), "Mira brings everything home")
+	check(main.hud.has_button("village") and not main.player.visible, "the owl took the player away")
+	var kept: Dictionary = _gs.village.duplicate(true)
+	_gs._apply(_gs.to_config())
+	check(_gs.village.hash() == kept.hash(), "the village is saved")
+	check(eco.load_state({"embers": -5, "mats": "x", "weapons": {"nonsense": 1}, "sword": "iron_sword", "mill": 99}).sword == "", "a broken save does no harm")
+
+
+## The village: walking there, talking to everybody, the shops, the way out.
+func _village() -> void:
+	print("SMOKE village")
+	var data: GDScript = load("res://data/village_data.gd")
+	_max_out()
+	for best: int in [1, 6, 16]:
+		_gs.reset()
+		_gs.set_difficulty("normal")
+		_gs.finish_prologue(false)
+		_gs.best_stage = best
+		_gs.village.embers = 5000
+		_gs.village.mats = [50, 50, 50, 50, 50]
+		var main := await _load_stage(best)
+		main._enter_village()
+		await _frames(10)
+		main = current_scene
+		check(main.village != null and _gs.saved_stage() == best and _gs.power_stage() == 1, "the village opens, the story stays at stage %d" % best)
+		check(main.director.groups.left() == 0, "no enemies there")
+		var here: Array = data.PEOPLE.filter(func(p: Dictionary) -> bool: return data.here(p))
+		check(main.village._people.size() == here.size(), "everybody is there")
+		for who: Dictionary in here:
+			main.player.global_position = Vector2(who.x, -2.0)
+			await _frames(3)
+			check(not main.village._near.is_empty(), "somebody is near %s" % who.id)
+			main._on_village_talk(who)
+			await _frames(16)
+			check(paused and main.menu.screen == "village" and main.menu._village._line != "", "%s talks" % who.id)
+			main.menu._press("vi_ask_0")
+			main.menu._press("vi_ask_1")
+			# Press everything there is, twice: build, make, take, use, refine.
+			for n in 2:
+				await _frames(2)
+				for id: String in main.menu._buttons.keys():
+					if id != "vi_back":
+						main.menu._press(id)
+			main.menu._press("vi_back")
+			await _frames(16)
+			check(not paused and main.menu.screen == "", "the conversation ends")
+		check(_gs.village.embers < 5000 and _gs.village.embers >= 0, "something was bought")
+		# With the attack button, and out through the gate.
+		main.player.global_position = Vector2(data.PEOPLE[1].x, -2.0)
+		await _frames(20)
+		await _tap("attack", 3)
+		await _frames(3)
+		check(main.menu.screen == "village", "the attack button starts a conversation")
+		main.menu._press("vi_back")
+		await _frames(20)
+		main.player.global_position = Vector2(data.GATE, -2.0)
+		await _frames(20)
+		await _tap("attack", 3)
+		await _frames(10)
+		check(current_scene.village == null and _gs.stage == best and not _stage_data.village, "the gate leads to stage %d" % best)
+	# From the screens after a stage and from the map.
+	var main := await _load_stage(16)
+	main.player.take_hit(999999, Vector2.ZERO)
+	await _frames(260)
+	main._end_choice("village")
+	await _frames(10)
+	main = current_scene
+	check(main.village != null and _gs.village.potions == _gs.village.belt, "after a fall the belt is full again")
+	main._set_paused(true)
+	await _frames(20)
+	check(main.menu._buttons.has("restart") and not main.menu._buttons.has("coop"), "pause menu in the village")
+	main.menu._press("restart")
+	await _frames(10)
+	check(current_scene.village == null, "Aufbrechen in the pause menu")
+	current_scene.menu.open("map")
+	await _frames(20)
+	check(current_scene.menu._buttons.has("map_village"), "the map leads to the village")
+	current_scene.menu._press("map_village")
+	await _frames(10)
+	check(current_scene.village != null, "from the map to the village")
+	_gs.reset()
+	check(not _stage_data.village, "a new game does not start in the village")
 
 
 ## Every enemy type, plain and as each kind of elite, fights and dies.
@@ -1062,7 +1219,7 @@ func _controller() -> void:
 				main.player.take_hit(999999, Vector2.ZERO)
 			return main.mode == main.GameMode.GAME_OVER, 400):
 		check(false, "the player dies")
-	await _frames(120)
+	await _frames(240)   # Mira comes first
 	await _pad(JOY_BUTTON_DPAD_RIGHT, 20)
 	check(main.menu.screen == "map", "D-pad opens the world map")
 	await _pad(JOY_BUTTON_DPAD_RIGHT)
@@ -1455,6 +1612,14 @@ func _menu_ways() -> void:
 		check(menu._pad_focus() == "vs_more_rasengan", "the selection stays at its power, not %s" % menu._pad_focus())
 		vs.set_power("rasengan", power)
 		vs.leave()
+		_gs.village = load("res://scripts/core/economy.gd").load_state({"embers": 90000, "mats": [99, 99, 99, 99, 99], "forge": 3, "mill": 2, "echo": 2,
+			"echo_store": 500, "mill_store": 50, "weapons": {"iron_sword": 1, "steel_fists": 0, "sun_fists": 2}, "sword": "iron_sword", "fist": "steel_fists"})
+		for who: Dictionary in load("res://data/village_data.gd").PEOPLE:
+			menu.open_village(who)
+			await _frames(3)
+			_check_reach(pad, menu._buttons, "village %s %s" % [who.id, size])
+			for id: String in menu._buttons:
+				check(Rect2(Vector2.ZERO, Vector2(root.get_visible_rect().size)).encloses(menu._buttons[id]), "%s of %s is on the screen %s" % [id, who.id, size])
 		menu.open_options()
 		for tab: Array in menu.options._tabs():
 			menu.options._open_tab(tab[0])

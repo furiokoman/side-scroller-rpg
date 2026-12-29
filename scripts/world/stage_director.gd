@@ -67,7 +67,7 @@ func _physics_process(delta: float) -> void:
 	_watch_fight(delta)
 	_guide(delta)
 	_fetch_player(delta)
-	if Net.is_guest() or StageData.prologue:
+	if Net.is_guest() or StageData.peaceful():
 		return   # co-op: the host runs enemies and bosses, we mirror them
 	groups.tick(delta)
 	_rest = maxf(0.0, _rest - delta)
@@ -355,7 +355,7 @@ func start_text() -> String:
 
 ## Whoever hasn't moved on for a while sees a small light that flies ahead.
 func _guide(delta: float) -> void:
-	if not _layout.has("layered") or StageData.prologue:
+	if not _layout.has("layered") or StageData.peaceful():
 		return
 	if fighting() or not player.is_alive():
 		_guide_t = 0.0

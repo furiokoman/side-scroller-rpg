@@ -17,6 +17,8 @@ static func give(player: Node, at: Vector2, id: int, rich: bool) -> void:
 	var main := player.get_tree().current_scene
 	if main and main.has_method("_on_xp_collected"):
 		main._on_xp_collected(int(round((26.0 if rich else 14.0) * GameState.enemy_mult())))
+	if main and main.has_method("give_material"):
+		main.give_material(EconomyData.MATS_RICH if rich else EconomyData.MATS_TREASURE, at)
 	if not first or not rich:
 		return
 	# Every third room keeps a memory, the others help the best mastery along.

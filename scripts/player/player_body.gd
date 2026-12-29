@@ -220,6 +220,8 @@ func attack_speed_of(fist: bool) -> float:
 	var bonus := 0.0 if fist else MasteryData.sword_speed_bonus(GameState.prof_level("sword"))
 	if fist and GameState.has_perk("fist", "gatling"):
 		bonus += 0.3
+	if Economy.has_trait("fist" if fist else "sword", "speed"):
+		bonus += EconomyData.SPEED
 	return stat("attack_speed") + bonus
 
 
@@ -411,6 +413,9 @@ func _tick_self(delta: float) -> void:
 		_lifesteal_pool = minf(_lifesteal_pool + stats.max_hp * LIFESTEAL_PER_SEC * delta, stats.max_hp * LIFESTEAL_PER_SEC)
 
 	_tick_timers(delta)
+	_potion_cd = maxf(0.0, _potion_cd - delta)
+	if inp == Input and not is_clone and inp.is_action_just_pressed("potion"):
+		drink_potion()
 	if guard:
 		guard.tick(delta)
 	if not MapGen.trial.is_empty():
@@ -935,6 +940,8 @@ func _after_move() -> void:
 
 ## Attack pressed, or held down with the option "Kombo durch Halten".
 func _attack_wanted() -> bool:
+	if StageData.village:
+		return false   # there it means "talk" (world/village.gd)
 	return inp.is_action_just_pressed("attack") \
 		or (Settings.hold_combo and inp == Input and inp.is_action_pressed("attack"))
 
@@ -962,6 +969,8 @@ func _check_hits(move: Dictionary) -> void:
 	var base_size: Vector2 = move.hitbox
 	var style_reach := fist_reach() if is_fist() else (1.5 if GameState.linked("light_blade") else 1.0)
 	var size := base_size * Vector2(stat("reach_mult") * style_reach, 1.0)
+	if Economy.has_trait(my_style(), "reach"):
+		size.x *= EconomyData.REACH
 	var finisher := _combo_index == _combo().size() - 1
 	var center := Vector2(facing * size.x * 0.5, -40.0)
 	if finisher and (not is_fist() or GameState.linked("duel_master")) and GameState.has_perk("sword", "spin"):
@@ -1007,17 +1016,48 @@ func _check_hits(move: Dictionary) -> void:
 		if is_fist() and "guard_broken" in target and GameState.has_perk("fist", "breaker"):
 			target.guard_broken = maxf(target.guard_broken, 1.0)
 			target.wear_ward(DefenseData.WEAR_BREAKER, false)
-		base_dmg *= skills.melee_mult()
+		base_dmg *= skills.melee_mult() * Economy.damage_mult(my_style())
+		if Economy.has_trait(my_style(), "push"):
+			kb.x *= EconomyData.PUSH
 		var dmg: int = deal_damage(target, base_dmg, Vector2(kb.x * push_dir, kb.y), "melee", finisher, "blunt" if is_fist() else "cut")
 		if dmg <= 0:
 			continue
 		train(my_style(), MasteryData.PROF_XP_HIT)
+		_weapon_trait(target, dmg)
 		skills.on_melee_hit(target, finisher, dmg, _hit_this_swing.size() == 1)
 		# Game feel: freeze, shake, spark.
 		GameFeel.hitstop(float(move.hitstop))
 		GameFeel.shake(float(move.shake))
-		add_energy(stats.energy_per_hit * (1.3 if is_fist() else 1.0))
+		add_energy(stats.energy_per_hit * (1.3 if is_fist() else 1.0) * (EconomyData.ENERGY if Economy.has_trait(my_style(), "energy") else 1.0))
 		add_overdrive(stats.overdrive_per_hit)
+
+
+## What the weapon of the village smith adds to a hit.
+func _weapon_trait(target: Node, dmg: int) -> void:
+	if Economy.has_trait(my_style(), "burn") and target.has_method("apply_burn"):
+		target.apply_burn(dmg * EconomyData.BURN[0], EconomyData.BURN[1])
+	if Economy.has_trait(my_style(), "stun") and "stunned" in target and randf() < EconomyData.STUN:
+		target.stunned = maxf(target.stunned, 0.9)
+
+
+var _potion_cd := 0.0
+
+
+## A bottle from the belt. Works in every fight, also while being hit.
+func drink_potion() -> void:
+	if _potion_cd > 0.0 or not is_alive() or VersusData.on() or StageData.peaceful():
+		return
+	if hp >= stats.max_hp:
+		return
+	if not Economy.take_potion():
+		GameFeel.text_popup(global_position + Vector2(0, -115), "Kein Trank mehr", Color(0.8, 0.8, 0.85))
+		_potion_cd = 0.5
+		return
+	_potion_cd = EconomyData.POTION_COOLDOWN
+	heal(stats.max_hp * EconomyData.POTION_HEAL)
+	Sfx.play("levelup", 1.5)
+	GameFeel.hit_spark(global_position + Vector2(0, -45), 0.0, Color(0.5, 1.0, 0.6), 2.0)
+	GameFeel.text_popup(global_position + Vector2(0, -115), "+%d HP" % int(stats.max_hp * EconomyData.POTION_HEAL), Color(0.5, 1.0, 0.6))
 
 
 ## The one damage formula for every player attack (melee, skills, clones).
@@ -1108,7 +1148,7 @@ func _deal_damage(target: Node, base: float, knockback: Vector2, source := "mele
 		skills.on_damage(target, amount)
 	# Cut hits make fleshy enemies bleed.
 	if kind == "cut" and target.has_method("apply_bleed"):
-		target.apply_bleed(amount * (0.24 if GameState.has_perk("sword", "deep_cut") else 0.12), 2.5)
+		target.apply_bleed(amount * (0.24 if GameState.has_perk("sword", "deep_cut") else 0.12) * (EconomyData.BLEED if Economy.has_trait("sword", "bleed") else 1.0), 2.5)
 	hit_landed.emit(target, amount, crit)
 	Sfx.play("crit" if crit else "hit")
 

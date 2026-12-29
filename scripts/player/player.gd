@@ -254,6 +254,10 @@ func _draw() -> void:
 	if path == "sword":
 		blade_col = Color(0.75, 0.78, 0.85)
 		blade_w = 6.0
+	var forged := Economy.weapon("sword") if not puppet else ""
+	if forged != "":
+		blade_col = EconomyData.WEAPONS[forged].color
+		blade_w = 6.0
 	if "gear" in modes:
 		blade_col = Color(0.35, 0.75, 1.0)
 	if path == "power" and mode == "":

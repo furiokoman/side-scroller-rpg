@@ -19,6 +19,8 @@ const VersusMatch := preload("res://scripts/versus/match.gd")
 const Ending := preload("res://scripts/ui/ending.gd")
 const Tutorial := preload("res://scripts/ui/tutorial.gd")
 const Prologue := preload("res://scripts/world/prologue.gd")
+const Village := preload("res://scripts/world/village.gd")
+const RescueOwl := preload("res://scripts/world/rescue_owl.gd")
 
 ## Co-op: seconds until a fallen player comes back next to the partner.
 const COOP_WIPE_DELAY := 2.5   # all players down: pause before the stage restarts
@@ -35,6 +37,7 @@ var ending: CanvasLayer   # scripts/ui/ending.gd
 var _ending_due := false   # last boss just fell, the ending is about to open
 var tutorial: CanvasLayer   # scripts/ui/tutorial.gd
 var prologue: Node2D   # scripts/world/prologue.gd, null outside of it
+var village: Node2D   # scripts/world/village.gd, null outside of it
 var _pick_stage := 1      # game over: stage the next run starts at
 var _game_over_title := "GAME OVER"
 var _daily_end: Array = []   # daily stage over: [choice of the confirm button, the other one]
@@ -106,7 +109,9 @@ func _ready() -> void:
 	# hard to read.
 	menu.screen_changed.connect(func(which: String) -> void:
 		hud.visible = which == ""
-		touch.set_shown(which == ""))
+		touch.set_shown(which == "")
+		if village:
+			village.show_prompt(which == ""))
 	menu.resume_pressed.connect(func() -> void: _set_paused(false))
 	menu.restart_pressed.connect(func() -> void:
 		# Pause menu "Neuer Run": same stage picker as after a death.
@@ -115,6 +120,9 @@ func _ready() -> void:
 			return
 		if StageData.prologue:
 			_finish_prologue(false)
+			return
+		if StageData.village:
+			_leave_village()
 			return
 		if Challenges.daily_running():
 			_leave_daily()
@@ -142,11 +150,17 @@ func _ready() -> void:
 	menu.stage_pressed.connect(func(stage: int) -> void:
 		_with_difficulty(func() -> void:
 			Challenges.stop_daily()
+			GameState.stop_village()
 			GameState.show_title = false
 			if GameState.prologue_due():
 				_start_prologue()   # the story begins with it
 			else:
 				_restart(false, stage)))
+	menu.village_pressed.connect(_enter_village)
+	menu.village_changed.connect(func() -> void:
+		player.refresh_stats()
+		if village:
+			village.refresh())
 	menu.quick_restart_pressed.connect(func() -> void: _restart(false))
 	menu.save_replaced.connect(_on_save_replaced)
 	Gamepad.ui = self
@@ -171,7 +185,10 @@ func _ready() -> void:
 		return
 	if not StageData.prologue:
 		GameState.learn_all()
-	Music.play_stage(GameState.stage)
+	if StageData.village:
+		Music.play("title")
+	else:
+		Music.play_stage(GameState.stage)
 	player.skills.mode_started.connect(func(n: String) -> void: hud.banner(n, "Evolution aktiviert!"))
 	if VersusData.on():
 		return   # match.gd takes it from here
@@ -180,6 +197,14 @@ func _ready() -> void:
 		prologue.main = self
 		prologue.finished.connect(_finish_prologue.bind(true))
 		add_child(prologue)
+		return
+	if StageData.village:
+		village = Village.new()
+		village.main = self
+		village.talk.connect(_on_village_talk)
+		village.leave.connect(_leave_village)
+		add_child(village)
+		hud.banner("ASCHEHEIM", VillageData.arrival(), 4.0)
 		return
 	_story_intro()
 
@@ -242,6 +267,37 @@ func _finish_prologue(played: bool) -> void:
 	_reload()
 
 
+## Off to the village: after a stage, after a fall or from the world map.
+func _enter_village() -> void:
+	if Net.in_room() or StageData.village or GameState.prologue_due() or _ending_due:
+		return
+	if mode == GameMode.GAME_OVER:
+		GameState.new_run(_pick_stage)
+	elif mode == GameMode.VICTORY and not Demo.is_last_stage(GameState.stage):
+		GameState.next_stage()
+	GameState.show_title = false
+	GameState.learn_all()
+	GameState.start_village()
+	_reload()
+
+
+## ... and on to the stage of the story.
+func _leave_village() -> void:
+	GameState.stop_village()
+	GameState.save_progress()
+	_reload()
+
+
+func _on_village_talk(who: Dictionary) -> void:
+	if mode != GameMode.PLAYING or get_tree().paused or menu.screen != "":
+		return
+	touch.release_all()
+	_release_actions()
+	_freeze_world(true)
+	menu.open_village(who)
+	Sfx.play("pick", 1.1)
+
+
 ## A full-screen scene of the story covers the game: nothing to play or press.
 func hide_for_scene() -> void:
 	touch.release_all()
@@ -294,10 +350,12 @@ func _set_paused(on: bool) -> void:
 		menu.open("pause")
 		Sfx.play("pick", 1.0)
 	else:
-		if menu.screen not in ["pause", "controls", "achievements", "coop", "challenges", "chronicle", "save", "confirm_run", "options", "slots", "versus"]:
+		if menu.screen not in ["pause", "controls", "achievements", "coop", "challenges", "chronicle", "save", "confirm_run", "options", "slots", "versus", "village"]:
 			return
 		menu.close()
 		_freeze_world(false)
+		if village:
+			village.resume()
 
 
 func _release_actions() -> void:
@@ -364,7 +422,7 @@ func _on_skill_learned(id: String) -> void:
 
 func _on_hit_landed(_target: Node, damage: int, crit: bool) -> void:
 	hud.register_hit(damage, crit)
-	if StageData.prologue or VersusData.on():
+	if StageData.peaceful() or VersusData.on():
 		return   # straw puppets make no records
 	GameState.stats.combo = maxi(GameState.stats.combo, hud.hits())
 	Achievements.best("combo", hud.hits())
@@ -379,6 +437,10 @@ func _on_enemy_killed(e: Enemy) -> void:
 	player.skills.on_kill(e.global_position)
 	if int(e.data.xp) > 0:
 		_drop_xp(e.global_position + Vector2(0, -40), int(e.data.xp))
+		if Economy.counts():
+			_drop_embers(e.global_position + Vector2(0, -40), Economy.ember_drop(int(e.data.xp)))
+			if e.elite or e.type_key == "boss":
+				give_material(EconomyData.MATS_BOSS if e.type_key == "boss" else EconomyData.MATS_ELITE, e.global_position + Vector2(0, -110))
 	if e.type_key == "boss":
 		_on_boss_defeated()
 
@@ -398,6 +460,7 @@ func show_group(index: int) -> void:
 ## On the host and on every guest.
 func _on_group_beaten(index: int) -> void:
 	Achievements.add("waves")
+	var ready := Economy.work(1)
 	coop.host_event({"t": "beaten", "i": index})
 	_coop_revive()
 	_vacuum_orbs()
@@ -405,9 +468,16 @@ func _on_group_beaten(index: int) -> void:
 	player.heal(healed)
 	if not director.in_arena():
 		hud.banner("GESCHAFFT", Lang.t("+%d HP  ·  %s") % [healed, Lang.t(director.way_text())] if healed > 0 else director.way_text())
+	_weapon_ready(ready)
 	# Proficiency XP only saves on level-ups otherwise; don't lose a
 	# group's worth of training when the browser tab is closed.
 	GameState.save_progress()
+
+
+## The Schmelzofen has finished one. Kept off the banner, that tells the way.
+func _weapon_ready(weapon: String) -> void:
+	if weapon != "":
+		GameFeel.text_popup(player.global_position + Vector2(0, -150), Lang.t("Im Dorf fertig: %s") % Lang.t(weapon), EconomyData.EMBER)
 
 
 func _on_boss_warning() -> void:
@@ -435,6 +505,7 @@ func _on_boss_defeated() -> void:
 	var daily := Challenges.finish_daily() if Challenges.daily_running() else {}
 	var results := Challenges.finish_stage()
 	Achievements.add("bosses")
+	_weapon_ready(Economy.work(EconomyData.BOSS_STEPS))
 	if daily.is_empty():
 		Achievements.best("beaten", GameState.stage)
 	if Net.is_coop():
@@ -469,7 +540,7 @@ func _on_boss_defeated() -> void:
 		# One line, no wrapping: the story line and the hint have to fit.
 		hud.overlay(Lang.t("STAGE %d GESCHAFFT!") % GameState.stage, story + Lang.t("  ·  Der Gastgeber startet die nächste Stage"), [])
 	else:
-		hud.overlay(Lang.t("STAGE %d GESCHAFFT!") % GameState.stage, sub, [["next", Lang.t("Nächste Stage") + _key("attack"), Color(0.4, 1.0, 0.6)]])
+		hud.overlay(Lang.t("STAGE %d GESCHAFFT!") % GameState.stage, sub, [["next", Lang.t("Nächste Stage") + _key("attack"), Color(0.4, 1.0, 0.6)]] + _village_button())
 
 
 ## The stage's challenges under the victory screen, and the XP for new ones.
@@ -581,7 +652,14 @@ func _on_player_died() -> void:
 	_set_mode(GameMode.GAME_OVER)
 	Music.stop(1.5)
 	Sfx.play("gameover", 1.0)
+	_mode_time = -RescueOwl.TIME   # no choice before the overlay is there
+	_sweep_embers()
+	GameState.save_progress()
 	await get_tree().create_timer(0.8).timeout
+	var owl := RescueOwl.new()
+	owl.player = player
+	add_child(owl)
+	await owl.done
 	if Challenges.daily_running():
 		_daily_end = ["daily_again", "daily_back"]
 		hud.overlay("GAME OVER", "Die Tagesstage bleibt bis Mitternacht  ·  Level und Skilltree bleiben", _daily_buttons())
@@ -592,6 +670,14 @@ func _on_player_died() -> void:
 	_show_game_over()
 
 
+## "Ins Dorf" on the screens after a stage. Not in a co-op room: the host's
+## stage is everyone's stage.
+func _village_button() -> Array:
+	if Net.in_room() or GameState.prologue_due():
+		return []
+	return [["village", Lang.t("Ins Dorf") + ("  (↑)" if Gamepad.active else _key("fly_up")), EconomyData.EMBER, 210.0]]
+
+
 ## Game over: on from the same stage, or choose another one on the world map.
 func _show_game_over() -> void:
 	var buttons := []
@@ -600,6 +686,7 @@ func _show_game_over() -> void:
 		buttons.append(["pick_map", Lang.t("Weltkarte") + _key("move_right"), Color(0.6, 0.8, 1.0), 260.0])
 	else:
 		buttons.append(["pick_go", Lang.t("Neuer Run") + _key("attack"), Color(0.4, 1.0, 0.6)])
+	buttons.append_array(_village_button())
 	hud.overlay(_game_over_title, Lang.t("Stage %d erreicht  ·  Level %d und Skilltree bleiben  ·  Start: %s") % [GameState.best_stage, GameState.level, StageData.stage_title(_pick_stage)], buttons)
 
 
@@ -645,6 +732,7 @@ func coop_wipe() -> void:
 		return
 	_wiping = true
 	hud.banner("ALLE K.O.", "Die Stage startet neu")
+	Economy.refill()
 	Sfx.play("gameover", 0.9)
 	await get_tree().create_timer(COOP_WIPE_DELAY).timeout
 	restart_stage_solo()
@@ -743,6 +831,40 @@ func _drop_xp(pos: Vector2, base_xp: int) -> void:
 		fx.add_child(orb)
 
 
+func _drop_embers(pos: Vector2, total: int) -> void:
+	var count := clampi(total / 4, 1, 3)
+	for i in count:
+		var orb := XpOrb.new()
+		orb.ember = true
+		orb.amount = total / count + (1 if i < total % count else 0)
+		orb.position = pos
+		orb.collected.connect(_on_embers_collected)
+		fx.add_child(orb)
+
+
+func _on_embers_collected(amount: int) -> void:
+	Sfx.play("orb", 1.35)
+	Economy.add_embers(amount)
+
+
+## Mira leaves nothing behind.
+func _sweep_embers() -> void:
+	for orb in fx.get_children():
+		if orb is XpOrb and orb.ember:
+			Economy.add_embers(orb.amount)
+			orb.queue_free()
+
+
+## Material of this region: strong enemies, bosses, treasures.
+func give_material(n: int, at: Vector2) -> void:
+	if not Economy.counts():
+		return
+	var region := (GameState.stage - 1) % EconomyData.MATERIALS.size()
+	Economy.add_material(region, n)
+	var m: Dictionary = EconomyData.MATERIALS[region]
+	GameFeel.text_popup(at, "+%d %s" % [n, Lang.t(m.name)], m.color)
+
+
 ## Pulls every orb on the field to the player (after a group / the boss).
 func _vacuum_orbs() -> void:
 	for orb in fx.get_children():
@@ -820,7 +942,7 @@ func _ask_new_run() -> void:
 	if Net.is_coop() or VersusData.on():
 		return
 	_set_paused(true)
-	if StageData.prologue:
+	if StageData.peaceful():
 		return
 	if menu.screen == "pause":
 		menu.open("confirm_run")
@@ -848,11 +970,13 @@ func pad_command(cmd: String) -> bool:
 			_end_choice({"ok": _daily_end[0], "start": _daily_end[0], "back": _daily_end[1]}.get(cmd, ""))
 	elif mode == GameMode.GAME_OVER:
 		if _mode_time > 1.5:
-			_end_choice({"left": "pick_map", "right": "pick_map", "ok": "pick_go", "start": "pick_go"}.get(cmd, ""))
+			_end_choice({"left": "pick_map", "right": "pick_map", "up": "village", "ok": "pick_go", "start": "pick_go"}.get(cmd, ""))
 	elif mode == GameMode.VICTORY and _mode_time > 1.5 and cmd in ["ok", "start"]:
 		_end_choice("next")
 	elif mode == GameMode.VICTORY and cmd == "alt" and hud.has_button("store"):
 		_end_choice("store")
+	elif mode == GameMode.VICTORY and _mode_time > 1.5 and cmd == "up" and hud.has_button("village"):
+		_end_choice("village")
 	elif VersusData.on() and coop.hud.pad_command(cmd):
 		pass
 	elif cmd == "start":
@@ -892,6 +1016,8 @@ func _end_screen_input(event: InputEvent) -> void:
 		choice = "next" if mode == GameMode.VICTORY else "pick_go"
 	elif mode == GameMode.GAME_OVER and (event.is_action_pressed("move_left") or event.is_action_pressed("move_right")):
 		choice = "pick_map"
+	elif event.is_action_pressed("fly_up") and hud.has_button("village"):
+		choice = "village"
 	_end_choice(choice)
 
 
@@ -915,6 +1041,8 @@ func _end_choice(choice: String) -> void:
 			_restart(true)
 		"store":
 			OS.shell_open(Demo.STORE_URL)
+		"village":
+			_enter_village()
 		"pick_map":
 			if GameState.best_stage > 1:
 				Sfx.play("pick", 1.2)
