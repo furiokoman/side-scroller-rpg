@@ -258,9 +258,12 @@ func _story_intro() -> void:
 		var rules := []
 		for rule: Dictionary in [ChallengeData.HARD[d.hard], ChallengeData.TWIST[d.twist]]:
 			rules.append("%s: %s" % [Lang.t(rule.name), Lang.t(rule.desc)])
+		if SealData.hint_line() != "":
+			rules.append(Lang.t(SealData.hint_line()))
 		hud.story(Lang.t("Tagesstage %s  ·  %s") % [ChallengeData.day_text(d.day), Lang.t(StageData.theme(GameState.stage).name)], rules + [director.start_text()], 9.0)
 		return
-	hud.story(StageData.chapter_title(GameState.stage), StageData.story_intro(GameState.stage) + [Lang.t(director.start_text())], 9.0)
+	var hint := [] if SealData.hint_line() == "" else [Lang.t(SealData.hint_line())]
+	hud.story(StageData.chapter_title(GameState.stage), StageData.story_intro(GameState.stage) + hint + [Lang.t(director.start_text())], 9.0)
 
 
 ## Erinnerungssplitter from a Leerenkristall. Only the player who took the
@@ -419,8 +422,10 @@ func _on_boss_warning() -> void:
 func _on_boss_spawned(boss: Enemy) -> void:
 	_set_mode(GameMode.PLAYING)
 	hud.boss = boss
+	SealData.boss_bar(0, boss.bars.size())
 	hud.banner(Lang.t(boss.display_name).to_upper(), Lang.t(boss.title) + "  ·  " + Lang.t(boss.def.line), 4.0)
 	boss.bar_changed.connect(func(i: int) -> void:
+		SealData.boss_bar(i, boss.bars.size())
 		var bar: Dictionary = boss.bars[i]
 		hud.banner(String(bar.get("label", "NÄCHSTE LEBENSLEISTE")), String(bar.get("line", "")), 3.2))
 

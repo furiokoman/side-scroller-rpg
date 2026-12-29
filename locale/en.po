@@ -2778,10 +2778,6 @@ msgid "Die Wüstenfestung glüht, doch der Himmel über ihr ist dunkel."
 msgstr "The desert fortress glows, yet the sky above it is dark."
 
 #: data/story_data.gd
-msgid "Sarukh, Meister der Energie, trinkt das Licht der Sonne."
-msgstr "Sarukh, Master of Energy, is drinking the light of the sun."
-
-#: data/story_data.gd
 msgid "Der dritte Siegelstein brennt in seiner Faust."
 msgstr "The third seal stone burns in his fist."
 
@@ -2812,10 +2808,6 @@ msgstr "Sarukh's desert guard!"
 #: data/story_data.gd
 msgid "Siegelstein 3/5 zurückerobert. Die Sonne geht wieder auf."
 msgstr "Seal stone 3/5 recaptured. The sun rises again."
-
-#: data/story_data.gd
-msgid "Im alten Tempel des Ordens bewegen sich die Schatten von selbst."
-msgstr "In the Order's old temple, the shadows move by themselves."
 
 #: data/story_data.gd
 msgid "Ren, Meister der Technik, hat seinen Schatten an die Leere verkauft."
@@ -2898,10 +2890,6 @@ msgid "Über Ascheheim schwebt Vaels Maske, riesig und gesprungen, ohne Träger.
 msgstr "Over Ashenholm floats Vael's mask, huge and cracked, with no one behind it."
 
 #: data/story_data.gd
-msgid "Durch den Sprung spricht eine Stimme, die die Wacht kennt: die ihres Lehrers."
-msgstr "Through the crack speaks a voice the Watch knows: that of their teacher."
-
-#: data/story_data.gd
 msgid "Masken steigen aus der kalten Asche!"
 msgstr "Masks rise from the cold ashes!"
 
@@ -2932,10 +2920,6 @@ msgstr "Vael: “I went so that none of my students would have to.”"
 #: data/story_data.gd
 msgid "Vael ging freiwillig in den Riss. Aber wovor wollte er seine Schüler bewahren?"
 msgstr "Vael entered the Rift of his own will. But what was he sparing his students?"
-
-#: data/story_data.gd
-msgid "Korrags Flotte ist zurück. Ihre Glocken läuten wie zu einem Begräbnis."
-msgstr "Korrag's fleet is back. Its bells toll as if for a funeral."
 
 #: data/story_data.gd
 msgid "Im Logbuch des Admirals fehlt eine Seite: die über das Siegel."
@@ -3014,10 +2998,6 @@ msgid "Jede Generation ein Wächter, für immer im Stein. So hielt das Siegel ta
 msgstr "One Warden per generation, forever in stone. So the seal held a thousand years."
 
 #: data/story_data.gd
-msgid "Im Waldtempel hat die Wacht alles gelernt, nur das nicht."
-msgstr "In the Forest Temple the Watch learned everything, except this."
-
-#: data/story_data.gd
 msgid "Rens verkaufter Schatten hütet die letzte Tafel: wer als Nächstes gehen sollte."
 msgstr "Ren's sold shadow guards the last tablet: who was meant to go next."
 
@@ -3090,10 +3070,6 @@ msgid "Die Erste Wächterin"
 msgstr "The First Warden"
 
 #: data/story_data.gd
-msgid "Die Leere spürt, was die Wacht vorhat!"
-msgstr "The Void senses what the Watch is planning!"
-
-#: data/story_data.gd
 msgid "Übungspuppen mit echten Klingen!"
 msgstr "Training puppets with real blades!"
 
@@ -3120,10 +3096,6 @@ msgstr "Korrag sank it a thousand fathoms deep, so no one would ever open it."
 #: data/story_data.gd
 msgid "Jetzt holt er ihn selbst herauf. Geschenkt wird er trotzdem nicht."
 msgstr "Now he hauls it up himself. That doesn't mean he'll give it away."
-
-#: data/story_data.gd
-msgid "Die Leere will den Stein zuerst erreichen!"
-msgstr "The Void wants to reach the stone first!"
 
 #: data/story_data.gd
 msgid "Ankerträger stampfen über den Kai!"
@@ -3162,10 +3134,6 @@ msgid "Jetzt wartet er auf dem höchsten Turm, um es weiterzugeben."
 msgstr "Now he waits on the highest tower to pass it on."
 
 #: data/story_data.gd
-msgid "Masken stürmen die Treppen der Feste!"
-msgstr "Masks storm the stairs of the keep!"
-
-#: data/story_data.gd
 msgid "Sonnenspiegel drehen sich zur Wacht!"
 msgstr "Sun mirrors turn toward the Watch!"
 
@@ -3202,10 +3170,6 @@ msgid "Im Tempel laufen die Erinnerungen der Ersten Wächterin frei herum."
 msgstr "In the temple, the memories of the First Warden roam free."
 
 #: data/story_data.gd
-msgid "Diese Schatten sind Erinnerungen!"
-msgstr "These shadows are memories!"
-
-#: data/story_data.gd
 msgid "Ein Schatten zeigt Lihin als junge Wächterin."
 msgstr "One shadow shows Lihin as a young Warden."
 
@@ -3228,10 +3192,6 @@ msgstr "Will, heart, light and memory are free. In the fifth stone lies her shad
 #: data/story_data.gd
 msgid "Er war Lihins eigener Pfad. Nur er kann sie noch von der Leere trennen."
 msgstr "It was Lihin's own Path. Only the shadow can still part her from the Void."
-
-#: data/story_data.gd
-msgid "Die Leere klammert sich an ihre Maske!"
-msgstr "The Void clings to its mask!"
 
 #: data/story_data.gd
 msgid "Aus den Rissen kriecht Leerenbrut!"
@@ -3290,10 +3250,6 @@ msgid "Tausend Klingen, und niemand, der sie hält!"
 msgstr "A thousand blades, and no one holding them!"
 
 #: data/story_data.gd
-msgid "Die Leere hat den Hafen leergetrunken. Die Schiffe hängen im Nichts."
-msgstr "The Void has drunk the harbor dry. The ships hang in nothingness."
-
-#: data/story_data.gd
 msgid "Das zweite Wachfeuer braucht jemanden, der nicht weicht."
 msgstr "The second watchfire needs someone who will not give way."
 
@@ -3330,10 +3286,6 @@ msgid "Wachfeuer 2/5 entzündet. Korrag hält die Stellung."
 msgstr "Watchfire 2/5 lit. Korrag holds the line."
 
 #: data/story_data.gd
-msgid "Über der Sonnenfeste steht eine schwarze Sonne. Sie wirft Schatten aus Licht."
-msgstr "Above the Sun Keep hangs a black sun. It casts shadows made of light."
-
-#: data/story_data.gd
 msgid "Sarukh will das dritte Wachfeuer mit dem anzünden, was er einst gestohlen hat."
 msgstr "Sarukh wants to light the third watchfire with what he once stole."
 
@@ -3368,10 +3320,6 @@ msgstr "The black sun looks down!"
 #: data/story_data.gd
 msgid "Wachfeuer 3/5 entzündet. Die echte Sonne kehrt zurück."
 msgstr "Watchfire 3/5 lit. The real sun returns."
-
-#: data/story_data.gd
-msgid "Im Waldtempel vergisst die Welt sich selbst. Bäume wissen nicht mehr, wie man steht."
-msgstr "In the Forest Temple the world forgets itself. Trees no longer know how to stand."
 
 #: data/story_data.gd
 msgid "Das vierte Wachfeuer braucht eine Erinnerung als Zunder."
@@ -3412,10 +3360,6 @@ msgstr "Watchfire 4/5 lit. The last one belongs at the Rift."
 #: data/story_data.gd
 msgid "Vier Wachfeuer brennen. Das fünfte, das des Schattens, gehört oben an den Riss."
 msgstr "Four watchfires burn. The fifth, the shadow's own, belongs up at the Rift."
-
-#: data/story_data.gd
-msgid "Dort wartet die Leere selbst: ohne Maske, ohne Namen, ohne Ende."
-msgstr "There waits the Void itself: no mask, no name, no end."
 
 #: data/story_data.gd
 msgid "Das Namenlose wirft seine letzten Masken!"
@@ -6942,3 +6886,131 @@ msgstr "Highest stage reached."
 #: scripts/ui/skill_tree_screen.gd
 msgid "Auf deiner Taste"
 msgstr "On your button"
+
+#: data/seal_data.gd
+msgid "Besiege den Boss, ohne dich zu verwandeln"
+msgstr "Defeat the boss without transforming"
+
+#: data/seal_data.gd
+msgid "Ohne Verwandlung"
+msgstr "No transformation"
+
+#: data/seal_data.gd
+msgid "Siegel"
+msgstr "Seal"
+
+#: data/seal_data.gd
+msgid "Ein Teil deiner Attacken wirkt nicht"
+msgstr "Some of your attacks have no effect"
+
+#: data/seal_data.gd
+msgid "Die Leere kennt den Schnitt der Wacht und schließt sich hinter ihm."
+msgstr "The Void knows the Watch's slash and closes behind it."
+
+#: data/seal_data.gd
+msgid "Hier verschluckt die Leere jeden Strahl."
+msgstr "Here the Void swallows every ray."
+
+#: data/seal_data.gd
+msgid "Hier steht die Luft still. Nichts will sich drehen."
+msgstr "The air stands still here. Nothing wants to spin."
+
+#: data/seal_data.gd
+msgid "Hier wirft niemand einen Schatten."
+msgstr "Nobody casts a shadow here."
+
+#: data/seal_data.gd
+msgid "Hier hört niemand auf einen fremden Willen."
+msgstr "Nobody here bows to another's will."
+
+#: data/seal_data.gd
+msgid "Die Leere erinnert sich an alte Wunden. Manches wirkt hier nicht mehr."
+msgstr "The Void remembers old wounds. Some things no longer work here."
+
+#: data/seal_data.gd
+msgid "Die Leere hat fast alles gelernt. Nur die Klinge fürchtet sie noch."
+msgstr "The Void has learned almost everything. Only the blade still scares it."
+
+#: data/seal_data.gd
+msgid "Die Leere hat fast alles gelernt. Nur Faust und Wille fürchtet sie noch."
+msgstr "The Void has learned almost everything. Only fist and will still scare it."
+
+#: data/seal_data.gd
+msgid "Die Leere hat fast alles gelernt. Nur das Licht fürchtet sie noch."
+msgstr "The Void has learned almost everything. Only the light still scares it."
+
+#: data/seal_data.gd
+msgid "Die Leere hat fast alles gelernt. Nur den Strudel fürchtet sie noch."
+msgstr "The Void has learned almost everything. Only the whirl still scares it."
+
+#: data/seal_data.gd
+msgid "Die Leere hat alle Kräfte gelernt, nur die der Schatten nicht."
+msgstr "The Void has learned every power except that of the shadows."
+
+#: data/seal_data.gd
+msgid "Die Leere trinkt jede Kraft. Nur Stahl und Fäuste bleiben."
+msgstr "The Void drinks every power. Only steel and fists remain."
+
+#: data/seal_data.gd
+msgid "Die Leere nagt an den Kräften der Wacht, immer wieder an anderen."
+msgstr "The Void gnaws at the Watch's powers, always at different ones."
+
+#: data/story_data.gd
+msgid "Sarukh, Meister der Energie, trinkt alles Licht. Kein Strahl bleibt übrig."
+msgstr "Sarukh, Master of Energy, drinks all the light. Not one ray is left."
+
+#: data/story_data.gd
+msgid "Im alten Tempel gehorchen die Schatten niemandem mehr, auch nicht der Wacht."
+msgstr "In the old temple the shadows obey no one any more, not even the Watch."
+
+#: data/story_data.gd
+msgid "Durch den Sprung spricht ihr Lehrer. Den Schnitt, den er lehrte, fängt er ab."
+msgstr "Through the crack speaks its teacher. The slash he taught, he catches."
+
+#: data/story_data.gd
+msgid "Korrags Flotte ist zurück. Glocken übertönen den Willen, die Flut jeden Strudel."
+msgstr "Korrag's fleet is back. Bells drown out the will, the tide every whirl."
+
+#: data/story_data.gd
+msgid "Was die Wacht im Tempel lernte, stiehlt ihr dort ein Schatten, Stück für Stück."
+msgstr "What the Watch learned in the temple, a shadow steals there, piece by piece."
+
+#: data/story_data.gd
+msgid "Vaels letzte Lektion: Hier zählt nur die Klinge!"
+msgstr "Vael's last lesson: only the blade counts here!"
+
+#: data/story_data.gd
+msgid "Korrags Prüfung: Hier zählen nur Faust und Wille!"
+msgstr "Korrag's trial: only fist and will count here!"
+
+#: data/story_data.gd
+msgid "Sarukhs Prüfung: Hier zählt nur das Licht!"
+msgstr "Sarukh's trial: only the light counts here!"
+
+#: data/story_data.gd
+msgid "Rens Prüfung: Hier zählt nur der Strudel!"
+msgstr "Ren's trial: only the whirl counts here!"
+
+#: data/story_data.gd
+msgid "Nur Stahl, Fäuste und Schatten kommen hier noch durch!"
+msgstr "Only steel, fists and shadows still get through here!"
+
+#: data/story_data.gd
+msgid "Die Leere trank den Hafen leer, dazu jede Kraft. Nur Stahl und Fäuste bleiben."
+msgstr "The Void drank the harbor dry, and every power. Only steel and fists remain."
+
+#: data/story_data.gd
+msgid "Eine schwarze Sonne steht über der Feste. Licht und Schatten gehorchen nur ihr."
+msgstr "A black sun stands over the fortress. Light and shadow obey only it."
+
+#: data/story_data.gd
+msgid "Im Waldtempel vergisst die Welt sich selbst. Auch die Wacht vergisst, was sie kann."
+msgstr "In the Forest Temple the world forgets itself. The Watch, too, forgets its skills."
+
+#: data/story_data.gd
+msgid "Dort wartet die Leere selbst und nimmt alles. Nur die Feuer geben es zurück."
+msgstr "There the Void itself waits and takes everything. Only the fires give it back."
+
+#: data/seal_data.gd
+msgid "VERSCHLUCKT"
+msgstr "SWALLOWED"

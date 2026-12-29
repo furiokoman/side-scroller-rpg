@@ -36,6 +36,7 @@ func _tick(delta: float) -> void:
 		cooldowns[k] = float(cooldowns[k]) - delta
 	if not player.is_clone and player.inp.is_action_just_pressed("clones_dismiss") and not player.clones.is_empty():
 		dismiss_clones()
+	_check_seals()
 	_tick_mode(delta)
 	_tick_passives(delta)
 
@@ -73,6 +74,9 @@ func _tick(delta: float) -> void:
 				GameFeel.text_popup(player.global_position + Vector2(0, -110), "Noch nicht gelernt", Color(0.8, 0.8, 0.9))
 				Sfx.play("no", 1.0)
 				break
+			if SealData.locked(skill):
+				fizzle(skill)
+				break
 			if float(cooldowns.get(skill, 0.0)) > 0.0:
 				break
 			if skill == "clones":
@@ -102,6 +106,24 @@ func _tick(delta: float) -> void:
 				_use(skill)
 			break
 	_tick_ultimate(delta, can_act)
+
+
+var _seals_seen := -1
+
+## Other attacks are sealed than before (SealData): what is going on with
+## them ends.
+func _check_seals() -> void:
+	if _seals_seen == SealData.version():
+		return
+	_seals_seen = SealData.version()
+	if SealData.locked("clones") and not player.clones.is_empty():
+		dismiss_clones()
+	if beam_on and SealData.locked("kamehameha"):
+		_end_beam()
+	if charge_t >= 0.0 and SealData.locked(charge_skill):
+		_cancel_charge()
+	if mode != "" and modes.any(SealData.locked_form):
+		power_down()
 
 
 func _start_charge(skill: String, action: String) -> void:

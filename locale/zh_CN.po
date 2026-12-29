@@ -2778,10 +2778,6 @@ msgid "Die Wüstenfestung glüht, doch der Himmel über ihr ist dunkel."
 msgstr "沙漠要塞炽热如火，上方的天空却一片黑暗。"
 
 #: data/story_data.gd
-msgid "Sarukh, Meister der Energie, trinkt das Licht der Sonne."
-msgstr "萨鲁克，能之大师，正在吞饮太阳的光。"
-
-#: data/story_data.gd
 msgid "Der dritte Siegelstein brennt in seiner Faust."
 msgstr "第三块封印石在他的拳中燃烧。"
 
@@ -2812,10 +2808,6 @@ msgstr "萨鲁克的沙漠卫队！"
 #: data/story_data.gd
 msgid "Siegelstein 3/5 zurückerobert. Die Sonne geht wieder auf."
 msgstr "夺回封印石 3/5。太阳重新升起。"
-
-#: data/story_data.gd
-msgid "Im alten Tempel des Ordens bewegen sich die Schatten von selbst."
-msgstr "教团的古老神殿里，影子自己在动。"
 
 #: data/story_data.gd
 msgid "Ren, Meister der Technik, hat seinen Schatten an die Leere verkauft."
@@ -2898,10 +2890,6 @@ msgid "Über Ascheheim schwebt Vaels Maske, riesig und gesprungen, ohne Träger.
 msgstr "灰烬村上空飘着维尔的面具，巨大、碎裂、无人佩戴。"
 
 #: data/story_data.gd
-msgid "Durch den Sprung spricht eine Stimme, die die Wacht kennt: die ihres Lehrers."
-msgstr "裂纹中传出守望军熟悉的声音：他们老师的声音。"
-
-#: data/story_data.gd
 msgid "Masken steigen aus der kalten Asche!"
 msgstr "面具从冷却的灰烬中升起！"
 
@@ -2932,10 +2920,6 @@ msgstr "维尔：“我离开，是为了不让任何一个学生遭遇它。”
 #: data/story_data.gd
 msgid "Vael ging freiwillig in den Riss. Aber wovor wollte er seine Schüler bewahren?"
 msgstr "维尔自愿走进了裂隙。他想让学生们躲开什么？"
-
-#: data/story_data.gd
-msgid "Korrags Flotte ist zurück. Ihre Glocken läuten wie zu einem Begräbnis."
-msgstr "科拉格的舰队回来了，钟声如同葬礼。"
 
 #: data/story_data.gd
 msgid "Im Logbuch des Admirals fehlt eine Seite: die über das Siegel."
@@ -3014,10 +2998,6 @@ msgid "Jede Generation ein Wächter, für immer im Stein. So hielt das Siegel ta
 msgstr "每一代一位守望者，永远留在石中。封印就这样维持了千年。"
 
 #: data/story_data.gd
-msgid "Im Waldtempel hat die Wacht alles gelernt, nur das nicht."
-msgstr "守望军在森林神殿学会了一切，唯独没学过这个。"
-
-#: data/story_data.gd
 msgid "Rens verkaufter Schatten hütet die letzte Tafel: wer als Nächstes gehen sollte."
 msgstr "莲卖掉的影子守着最后一块石板：下一个该走的是谁。"
 
@@ -3090,10 +3070,6 @@ msgid "Die Erste Wächterin"
 msgstr "初代守望者"
 
 #: data/story_data.gd
-msgid "Die Leere spürt, was die Wacht vorhat!"
-msgstr "虚空察觉到了守望军的打算！"
-
-#: data/story_data.gd
 msgid "Übungspuppen mit echten Klingen!"
 msgstr "练习人偶拿着真刀！"
 
@@ -3120,10 +3096,6 @@ msgstr "科拉格把它沉入千寻深海，好让谁也打不开它。"
 #: data/story_data.gd
 msgid "Jetzt holt er ihn selbst herauf. Geschenkt wird er trotzdem nicht."
 msgstr "现在他亲自把它捞了上来，但不会白白送人。"
-
-#: data/story_data.gd
-msgid "Die Leere will den Stein zuerst erreichen!"
-msgstr "虚空想抢先拿到石头！"
 
 #: data/story_data.gd
 msgid "Ankerträger stampfen über den Kai!"
@@ -3162,10 +3134,6 @@ msgid "Jetzt wartet er auf dem höchsten Turm, um es weiterzugeben."
 msgstr "如今他在最高的塔上等待，要把它传下去。"
 
 #: data/story_data.gd
-msgid "Masken stürmen die Treppen der Feste!"
-msgstr "面具冲上了要塞的阶梯！"
-
-#: data/story_data.gd
 msgid "Sonnenspiegel drehen sich zur Wacht!"
 msgstr "太阳镜转向了守望军！"
 
@@ -3202,10 +3170,6 @@ msgid "Im Tempel laufen die Erinnerungen der Ersten Wächterin frei herum."
 msgstr "神殿里，初代守望者的记忆四处游荡。"
 
 #: data/story_data.gd
-msgid "Diese Schatten sind Erinnerungen!"
-msgstr "这些影子就是记忆！"
-
-#: data/story_data.gd
 msgid "Ein Schatten zeigt Lihin als junge Wächterin."
 msgstr "一个影子映出年轻时的莉欣。"
 
@@ -3228,10 +3192,6 @@ msgstr "意志、心、光与记忆都已自由。第五块石头里，是她的
 #: data/story_data.gd
 msgid "Er war Lihins eigener Pfad. Nur er kann sie noch von der Leere trennen."
 msgstr "那是莉欣自己的道。如今只有影子能把她与虚空分开。"
-
-#: data/story_data.gd
-msgid "Die Leere klammert sich an ihre Maske!"
-msgstr "虚空死死抓住她的面具！"
 
 #: data/story_data.gd
 msgid "Aus den Rissen kriecht Leerenbrut!"
@@ -3290,10 +3250,6 @@ msgid "Tausend Klingen, und niemand, der sie hält!"
 msgstr "千把刀刃，却无人握持！"
 
 #: data/story_data.gd
-msgid "Die Leere hat den Hafen leergetrunken. Die Schiffe hängen im Nichts."
-msgstr "虚空喝干了港口，船只悬在虚无之中。"
-
-#: data/story_data.gd
 msgid "Das zweite Wachfeuer braucht jemanden, der nicht weicht."
 msgstr "第二堆守望之火需要一个不会后退的人。"
 
@@ -3330,10 +3286,6 @@ msgid "Wachfeuer 2/5 entzündet. Korrag hält die Stellung."
 msgstr "点燃守望之火 2/5。科拉格坚守阵地。"
 
 #: data/story_data.gd
-msgid "Über der Sonnenfeste steht eine schwarze Sonne. Sie wirft Schatten aus Licht."
-msgstr "太阳要塞上空悬着一轮黑日，投下光之影。"
-
-#: data/story_data.gd
 msgid "Sarukh will das dritte Wachfeuer mit dem anzünden, was er einst gestohlen hat."
 msgstr "萨鲁克要用他曾经偷来的东西点燃第三堆守望之火。"
 
@@ -3368,10 +3320,6 @@ msgstr "黑日俯视着下方！"
 #: data/story_data.gd
 msgid "Wachfeuer 3/5 entzündet. Die echte Sonne kehrt zurück."
 msgstr "点燃守望之火 3/5。真正的太阳回来了。"
-
-#: data/story_data.gd
-msgid "Im Waldtempel vergisst die Welt sich selbst. Bäume wissen nicht mehr, wie man steht."
-msgstr "森林神殿里，世界正在遗忘自己。树木忘了如何站立。"
 
 #: data/story_data.gd
 msgid "Das vierte Wachfeuer braucht eine Erinnerung als Zunder."
@@ -3412,10 +3360,6 @@ msgstr "点燃守望之火 4/5。最后一堆属于裂隙。"
 #: data/story_data.gd
 msgid "Vier Wachfeuer brennen. Das fünfte, das des Schattens, gehört oben an den Riss."
 msgstr "四堆守望之火在燃烧。第五堆是影之火，属于高处的裂隙。"
-
-#: data/story_data.gd
-msgid "Dort wartet die Leere selbst: ohne Maske, ohne Namen, ohne Ende."
-msgstr "虚空本身在那里等待：没有面具，没有名字，没有尽头。"
 
 #: data/story_data.gd
 msgid "Das Namenlose wirft seine letzten Masken!"
@@ -6942,3 +6886,131 @@ msgstr "已达到最高阶段。"
 #: scripts/ui/skill_tree_screen.gd
 msgid "Auf deiner Taste"
 msgstr "在你的按键上"
+
+#: data/seal_data.gd
+msgid "Besiege den Boss, ohne dich zu verwandeln"
+msgstr "不变身击败首领"
+
+#: data/seal_data.gd
+msgid "Ohne Verwandlung"
+msgstr "不变身"
+
+#: data/seal_data.gd
+msgid "Siegel"
+msgstr "封印"
+
+#: data/seal_data.gd
+msgid "Ein Teil deiner Attacken wirkt nicht"
+msgstr "你的部分攻击无效"
+
+#: data/seal_data.gd
+msgid "Die Leere kennt den Schnitt der Wacht und schließt sich hinter ihm."
+msgstr "虚空认得守望军的斩击，裂口随即合拢。"
+
+#: data/seal_data.gd
+msgid "Hier verschluckt die Leere jeden Strahl."
+msgstr "在这里，虚空吞没每一道光。"
+
+#: data/seal_data.gd
+msgid "Hier steht die Luft still. Nichts will sich drehen."
+msgstr "这里的空气静止不动，什么都转不起来。"
+
+#: data/seal_data.gd
+msgid "Hier wirft niemand einen Schatten."
+msgstr "在这里，谁都没有影子。"
+
+#: data/seal_data.gd
+msgid "Hier hört niemand auf einen fremden Willen."
+msgstr "在这里，谁也不听从他人的意志。"
+
+#: data/seal_data.gd
+msgid "Die Leere erinnert sich an alte Wunden. Manches wirkt hier nicht mehr."
+msgstr "虚空记得旧日的伤口。有些招式在这里不再有效。"
+
+#: data/seal_data.gd
+msgid "Die Leere hat fast alles gelernt. Nur die Klinge fürchtet sie noch."
+msgstr "虚空几乎学会了一切。它只怕刀刃。"
+
+#: data/seal_data.gd
+msgid "Die Leere hat fast alles gelernt. Nur Faust und Wille fürchtet sie noch."
+msgstr "虚空几乎学会了一切。它只怕拳头与意志。"
+
+#: data/seal_data.gd
+msgid "Die Leere hat fast alles gelernt. Nur das Licht fürchtet sie noch."
+msgstr "虚空几乎学会了一切。它只怕光。"
+
+#: data/seal_data.gd
+msgid "Die Leere hat fast alles gelernt. Nur den Strudel fürchtet sie noch."
+msgstr "虚空几乎学会了一切。它只怕漩涡。"
+
+#: data/seal_data.gd
+msgid "Die Leere hat alle Kräfte gelernt, nur die der Schatten nicht."
+msgstr "虚空学会了一切力量，唯独不懂影子。"
+
+#: data/seal_data.gd
+msgid "Die Leere trinkt jede Kraft. Nur Stahl und Fäuste bleiben."
+msgstr "虚空饮尽一切力量，只剩钢铁与拳头。"
+
+#: data/seal_data.gd
+msgid "Die Leere nagt an den Kräften der Wacht, immer wieder an anderen."
+msgstr "虚空啃噬守望军的力量，不断换着目标。"
+
+#: data/story_data.gd
+msgid "Sarukh, Meister der Energie, trinkt alles Licht. Kein Strahl bleibt übrig."
+msgstr "能量大师萨鲁克饮尽一切光芒，一道光也没有留下。"
+
+#: data/story_data.gd
+msgid "Im alten Tempel gehorchen die Schatten niemandem mehr, auch nicht der Wacht."
+msgstr "古老神殿里的影子不再听命于任何人，连守望军也不例外。"
+
+#: data/story_data.gd
+msgid "Durch den Sprung spricht ihr Lehrer. Den Schnitt, den er lehrte, fängt er ab."
+msgstr "裂缝中传来守望军老师的声音。他教过的斩击，他都能接下。"
+
+#: data/story_data.gd
+msgid "Korrags Flotte ist zurück. Glocken übertönen den Willen, die Flut jeden Strudel."
+msgstr "科拉格的舰队回来了。钟声盖过意志，潮水吞没漩涡。"
+
+#: data/story_data.gd
+msgid "Was die Wacht im Tempel lernte, stiehlt ihr dort ein Schatten, Stück für Stück."
+msgstr "守望军在神殿学到的一切，正被一道影子一点点偷走。"
+
+#: data/story_data.gd
+msgid "Vaels letzte Lektion: Hier zählt nur die Klinge!"
+msgstr "维尔的最后一课：这里只有刀刃算数！"
+
+#: data/story_data.gd
+msgid "Korrags Prüfung: Hier zählen nur Faust und Wille!"
+msgstr "科拉格的考验：这里只有拳头与意志算数！"
+
+#: data/story_data.gd
+msgid "Sarukhs Prüfung: Hier zählt nur das Licht!"
+msgstr "萨鲁克的考验：这里只有光算数！"
+
+#: data/story_data.gd
+msgid "Rens Prüfung: Hier zählt nur der Strudel!"
+msgstr "莲的考验：这里只有漩涡算数！"
+
+#: data/story_data.gd
+msgid "Nur Stahl, Fäuste und Schatten kommen hier noch durch!"
+msgstr "这里只有钢铁、拳头与影子还能奏效！"
+
+#: data/story_data.gd
+msgid "Die Leere trank den Hafen leer, dazu jede Kraft. Nur Stahl und Fäuste bleiben."
+msgstr "虚空饮干了港口，也饮尽了一切力量。只剩钢铁与拳头。"
+
+#: data/story_data.gd
+msgid "Eine schwarze Sonne steht über der Feste. Licht und Schatten gehorchen nur ihr."
+msgstr "黑色的太阳悬在要塞上空。光与影只听命于它。"
+
+#: data/story_data.gd
+msgid "Im Waldtempel vergisst die Welt sich selbst. Auch die Wacht vergisst, was sie kann."
+msgstr "在森林神殿，世界忘记了自己。守望军也忘记了自己的本领。"
+
+#: data/story_data.gd
+msgid "Dort wartet die Leere selbst und nimmt alles. Nur die Feuer geben es zurück."
+msgstr "虚空本身在那里等待，夺走一切。只有守望之火能将其归还。"
+
+#: data/seal_data.gd
+msgid "VERSCHLUCKT"
+msgstr "被吞没"

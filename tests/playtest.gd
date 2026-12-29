@@ -29,6 +29,7 @@ var _gs: Node
 var _skill_data: GDScript
 var _stage_data: GDScript
 var _weave_data: GDScript
+var _seal_data: GDScript
 var _vin: Object
 
 var _build := "mixed"
@@ -69,6 +70,7 @@ func _run() -> void:
 	_skill_data = load("res://data/skill_data.gd")
 	_stage_data = load("res://data/stage_data.gd")
 	_weave_data = load("res://data/weave_data.gd")
+	_seal_data = load("res://data/seal_data.gd")
 	root.get_node("Sfx").muted = true
 	_build = _env("BOT_BUILD", "mixed")
 	_skill = float(_env("BOT_SKILL", "0.5"))
@@ -359,19 +361,27 @@ func _decide(main: Node, player: Node) -> void:
 	if player.state == player.State.HURT:
 		return
 	var sk: Node = player.skills
-	if player.overdrive >= 100.0 and sk.mode == "" and _gs.evolution != "":
+	if player.overdrive >= 100.0 and sk.mode == "" and _gs.evolution != "" and not sk.free_forms().is_empty():
 		_taps["ultimate"] = true
 		return
 	if _use_skill(main, player, d, gap, facing_ok):
 		return
+	# A sealed style (SealData): the other one, if that works.
+	if _seal_data.locked(player.my_style()):
+		if not _seal_data.no_swings():
+			_taps["switch_style"] = true
+			return
 	# Mixed build: trains both styles, one per wave.
-	if _build == "mixed" and (main.director._next_wave % 2 == 1) == player.is_fist():
+	elif _build == "mixed" and not _seal_data.locked("sword") and not _seal_data.locked("fist") and (main.director._next_wave % 2 == 1) == player.is_fist():
 		_taps["switch_style"] = true
 		return
 	var move: Dictionary = player._combo()[0]
 	var style_reach: float = player.fist_reach() if player.is_fist() else (1.5 if _gs.linked("light_blade") else 1.0)
 	var reach: float = float(move.hitbox.x) * player.stat("reach_mult") * style_reach
 	_move = signf(d.x) if gap > reach * 0.75 or not facing_ok else 0.0
+	if _seal_data.no_swings():   # only shots count: keep away
+		_move = -signf(d.x) if gap < 190.0 else (signf(d.x) if gap > 420.0 or not facing_ok else 0.0)
+		return
 	var up := -d.y - box.size.y * 0.5
 	if up > 45.0 and adx < 260.0:
 		if player.is_on_floor():
@@ -400,7 +410,7 @@ func _use_skill(main: Node, player: Node, d: Vector2, gap: float, facing_ok: boo
 		"mixed": ["clones", "kamehameha", "rasengan", "getsuga", "haoshoku"],
 	}[_build]
 	for id: String in order:
-		if not _gs.has_skill(id) or not _ready_to(player, id):
+		if not _gs.has_skill(id) or not _ready_to(player, id) or _seal_data.locked(id):
 			continue
 		var cost: float = float(_skill_data.SKILLS[id].cost) * _gs.energy_cost_mult()
 		if player.energy < cost and not player.skills.has_mode("super_saiyan"):
@@ -433,7 +443,7 @@ func _use_skill(main: Node, player: Node, d: Vector2, gap: float, facing_ok: boo
 				if player.skills._can_afford_beam() and gap > 90.0:
 					_charge = lerpf(0.6, 1.2, _skill) * randf_range(0.8, 1.2)
 					_hold_beam = 2.5
-				elif player.skills._can_afford_beam():
+				elif player.skills._can_afford_beam() and not _seal_data.no_swings():
 					continue
 				else:
 					_charge = 0.05

@@ -138,6 +138,8 @@ func _process(_delta: float) -> void:
 			b.visible = can_fly or can_aim or player.can_drop()
 	for b in _right:
 		var a: String = b.action
+		if a == "attack":
+			b.set_sealed(SealData.shown(player.my_style()), SealData.glow(player.my_style()))
 		if a == "guard":
 			if player.guard:
 				b.set_state("", player.guard.posture / VersusData.POSTURE, false)
@@ -146,7 +148,8 @@ func _process(_delta: float) -> void:
 			var label := SkillData.evo_name(GameState.evolution)
 			if sk.ssj_stage > 0:
 				label = MasteryData.SSJ_STAGES[sk.ssj_stage - 1].short
-			b.set_state(label, player.overdrive / 100.0, player.overdrive >= 100.0 and sk.mode == "")
+			b.set_state(label, player.overdrive / 100.0, player.overdrive >= 100.0 and sk.mode == "" and not sk.forms_shown_sealed())
+			b.set_sealed(sk.forms_shown_sealed(), 0.0)
 		elif a == "clones_dismiss":
 			b.visible = not player.clones.is_empty()
 			if b.visible:
@@ -166,6 +169,7 @@ func _process(_delta: float) -> void:
 			if charging:
 				ratio = fposmod(sk.charge_t, 1.0)
 			b.color = _skill_color(a)
+			b.set_sealed(SealData.shown(skill), SealData.glow(skill))
 			b.set_state(("x%.1f" % sk.charge_power()) if charging else SkillData.short_name(skill), ratio, charging and sk.charge_t >= 1.0)
 
 

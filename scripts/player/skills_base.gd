@@ -163,6 +163,20 @@ func _note_use() -> void:
 		Challenges.skill_used()
 
 
+## A sealed attack (SealData) goes up in smoke: no damage, no cost.
+func fizzle(id: String) -> void:
+	if player.is_clone:
+		return
+	SealData.note(id)
+	GameFeel.text_popup(player.global_position + Vector2(0, -115), "VERSCHLUCKT", Color(0.72, 0.62, 0.95))
+	var ring := RingFx.new()
+	ring.position = player.global_position + Vector2(player.facing * 34.0, -48.0)
+	ring.radius = 34.0
+	ring.color = Color(0.45, 0.35, 0.65)
+	GameFeel.fx_root.add_child(ring)
+	Sfx.play("no", 0.7)
+
+
 ## The base skill behind every pressure wave (Player.deal_damage: used).
 const WILL := ["haoshoku"]
 
@@ -273,6 +287,8 @@ func _projectile(style: String, pos: Vector2, vel: Vector2, dmg: float, pierce: 
 ## Area damage around `center`, pushing enemies outward. soft = frequent small
 ## waves: no explosion sound, hardly any shake. used = see Player.deal_damage.
 func explode(center: Vector2, radius: float, dmg: float, color: Color, push := 450.0, soft := false, used: Array = []) -> void:
+	if SealData.stops(used):
+		return
 	if player.is_clone:
 		GameFeel.quiet += 1
 	var r := radius

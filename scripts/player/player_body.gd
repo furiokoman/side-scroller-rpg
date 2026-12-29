@@ -564,6 +564,8 @@ func _spawn_afterimage() -> void:
 
 ## Rissschritt: the dash cuts every enemy it passes through.
 func _dash_cut() -> void:
+	if SealData.locked("getsuga"):
+		return
 	var r := Rect2(global_position + Vector2(-30, -84), Vector2(60, 84))
 	skills.hit_tag = "dash"
 	for e in foes():
@@ -983,6 +985,7 @@ func _check_hits(move: Dictionary) -> void:
 		touched = foes().filter(func(e: Node) -> bool: return box.intersects(e.hurtbox_rect()))
 	else:
 		touched = get_world_2d().direct_space_state.intersect_shape(query, 16).map(func(r: Dictionary) -> Node: return r.collider)
+	var sealed := SealData.locked(my_style())
 	for target: Node in touched:
 		if target in _hit_this_swing or not target.has_method("take_hit"):
 			continue
@@ -991,6 +994,13 @@ func _check_hits(move: Dictionary) -> void:
 		var push_dir := facing
 		if center.x == 0.0:
 			push_dir = signf(target.global_position.x - global_position.x)
+		if sealed:
+			# Swallowed: it only pushes.
+			if _hit_this_swing.size() == 1:
+				skills.fizzle(my_style())
+			if "type_key" in target and target.type_key != "boss":
+				target.shove(Vector2(kb.x * push_dir, kb.y) * 0.6)
+			continue
 		var base_dmg: float = float(move.damage) * GameState.prof_mult(my_style())
 		if not is_fist() and GameState.has_perk("sword", "master"):
 			base_dmg *= 1.5
@@ -1039,6 +1049,8 @@ func _deal_damage(target: Node, base: float, knockback: Vector2, source := "mele
 		return 0
 	if VersusData.on():
 		return Versus.match_node.strike(self, target, base, knockback, source, finisher)
+	if SealData.stops(used):
+		return 0
 	var can_ward := target.has_method("wards_off")
 	if can_ward and target.wards_off(used, is_clone):
 		target.ward_hit(used, is_clone)

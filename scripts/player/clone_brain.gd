@@ -366,7 +366,7 @@ func _dodge() -> bool:
 func _skills() -> Array:
 	var out := []
 	for b: Array in SkillData.SKILL_BUTTONS:
-		if b[1] != "clones" and GameState.has_skill(b[1]):
+		if b[1] != "clones" and GameState.has_skill(b[1]) and not SealData.locked(b[1]):
 			out.append(b)
 	return out.slice(0, MasteryData.clone_skill_slots(lvl))
 
@@ -384,7 +384,7 @@ func _use_skill(e: Node, dx: float, dy: float) -> bool:
 	# moment (in line, worth it).
 	var picky := smarts >= 0.4
 	# Evolution (U) once the bar is full.
-	if _can("evolution") and clone.overdrive >= 100.0 and sk.mode == "" and SkillData.evo_parts(clone.my_evolution()).any(func(m: String) -> bool: return not m in ["super_saiyan", "dusk"]) and adx < 320.0:
+	if _can("evolution") and clone.overdrive >= 100.0 and sk.mode == "" and sk.free_forms().any(func(m: String) -> bool: return not m in ["super_saiyan", "dusk"]) and adx < 320.0:
 		_tap("ultimate")
 		return true
 	for b: Array in _skills():
