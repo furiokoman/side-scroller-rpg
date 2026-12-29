@@ -9,7 +9,8 @@ extends Node
 ## Runs on the host; a guest mirrors the enemies and gets the number that is
 ## left.
 
-const START_CLEAR := 640.0   # nobody stands closer to where one starts
+const START_CLEAR := 700.0   # nobody stands closer to where one starts
+const FIRST_CLEAR := 1000.0  # ... in stage 1, where one learns to walk first
 const SIGHT := Vector2(560.0, 260.0)
 const CALL := 520.0          # so far a woken one alarms the others
 const FAR := 1800.0          # beyond that they cost nothing (Enemy.doze)
@@ -153,7 +154,7 @@ func _level(at: Vector2, w: float) -> bool:
 
 func _too_near(at: Vector2) -> bool:
 	var s: Vector2 = layout.start
-	return absf(at.x - s.x) < START_CLEAR and absf(at.y - s.y) < 400.0
+	return absf(at.x - s.x) < (FIRST_CLEAR if GameState.stage == 1 else START_CLEAR) and absf(at.y - s.y) < 400.0
 
 
 func _floor_spots(a: Dictionary) -> Array:

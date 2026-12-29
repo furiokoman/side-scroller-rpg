@@ -189,6 +189,13 @@ func spawn_minion(key: String, x: float, hp_mult := 1.0, from: Enemy = null) -> 
 		e.arena = from.arena
 		groups.join(e, from.grp)
 		return e
+	if not _in_arena:   # right here, on the open map
+		e.position = Vector2(x, MapGen.eye_y - 160.0)
+		var here := MapGen.stretch(Vector2(x, MapGen.eye_y + 40.0))
+		e.arena = Vector2(here.lo, here.hi)
+		add_child(e)
+		_alive.append(e)
+		return e
 	var margin: float = float(e.data.size.x) * 0.5 + 10.0
 	e.position = Vector2(clampf(x, _arena_center - _arena_half + margin, _arena_center + _arena_half - margin), _arena_y - 300.0)
 	e.arena = Vector2(_arena_center - _arena_half, _arena_center + _arena_half)

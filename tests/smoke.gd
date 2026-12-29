@@ -57,7 +57,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _menu_ways]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _groups, _groups_follow, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _menu_ways]
 	for stage: int in [2, 11, 12, 13, 14, 15, 17]:   # nothing sealed, and what can be left
 		units.append(_sealed_stage.bind(stage))
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
@@ -81,7 +81,7 @@ func _run() -> void:
 # Scenarios
 # ---------------------------------------------------------------------------
 
-## A new save: title screen, start, walk into the first wave and fight with
+## A new save: title screen, start, walk into the first group and fight with
 ## nothing but the basic combo (locked skills must only say "locked").
 func _fresh_player() -> void:
 	print("SMOKE fresh player")
@@ -315,7 +315,7 @@ func _tutorial() -> void:
 	await _tap_until("skill_1", func() -> bool: return _gs.tutorial.has("skill"))
 	check(_gs.tutorial.has("skill"), "using it completes the hint")
 	main.player.global_position.x = float(_stage_data.layout(1).waves[0].at) + 5.0
-	check(await _until(func() -> bool: return hint.call() == "attack", 60), "the first wave explains the combo")
+	check(await _until(func() -> bool: return hint.call() == "attack", 120), "the first group explains the combo")
 	for i in 60:
 		if _gs.tutorial.has("attack"):
 			break
@@ -326,9 +326,8 @@ func _tutorial() -> void:
 		Input.action_release("move_left")
 		Input.action_release("move_right")
 	check(_gs.tutorial.has("attack"), "three hits complete it")
-	await _frames(60)   # everyone has spawned
-	_kill_all(main.director)
-	check(await _until(func() -> bool: return hint.call() == "style", 240), "after the wave: the two styles")
+	_alone(main)
+	check(await _until(func() -> bool: return hint.call() == "style", 240), "after the fight: the two styles")
 	await _tap_until("switch_style", func() -> bool: return _gs.tutorial.has("style"))
 	check(not _gs.tutorial_running(), "switching the style ends the introduction")
 	_gs.load_progress()
@@ -373,7 +372,7 @@ func _all_enemies() -> void:
 	var lay: Dictionary = _stage_data.layout(7)
 	main.player.global_position.x = float(lay.waves[0].at) + 10.0
 	await _frames(10)
-	director._spawn_queue.clear()
+	_alone(main)
 	var affixes: Array = _enemy_data.ELITE_AFFIXES.keys()
 	var keys: Array = _enemy_data.TYPES.keys()
 	keys.erase("boss")
@@ -381,8 +380,8 @@ func _all_enemies() -> void:
 	var n := 0
 	for key: String in keys:
 		print("SMOKE   enemy ", key)
-		director._spawn(key, "right" if n % 2 == 0 else "left")
-		director._spawn(key, "left" if n % 2 == 0 else "right")
+		for dir: float in [-1.0, 1.0]:
+			director.spawn_minion(key, main.player.global_position.x + dir * 300.0)
 		if not director._alive.back().elite:
 			director._alive.back().make_elite(affixes[n % affixes.size()])
 		n += 1
@@ -421,7 +420,7 @@ func _all_skills() -> void:
 			_gs.set_evolution(evo)
 			if director._alive.size() < 4:
 				for key: String in ["grunt", "archer", "brute", "flyer"]:
-					director._spawn(key, "right")
+					director.spawn_minion(key, main.player.global_position.x + 300.0)
 			main.player.overdrive = 100.0
 			await _tap("ultimate", 30)
 			for aim: String in ["", "fly_up", "fly_down"]:
@@ -578,7 +577,7 @@ func _stages_of_evolutions() -> void:
 			_gs.set_evolution(mode)
 			if main.director._alive.size() < 4:
 				for key: String in ["grunt", "archer", "brute", "flyer"]:
-					main.director._spawn(key, "right")
+					main.director.spawn_minion(key, main.player.global_position.x + 300.0)
 			main.player.overdrive = 100.0
 			await _tap("ultimate", 30)
 			await _until(func() -> bool: return main.player.skills.has_mode(mode), 200)   # Sonnenform charges up first
@@ -607,8 +606,7 @@ func _charged_shots() -> void:
 	var main := await _load_stage(1)
 	var p: Node = main.player
 	var sk: Node = p.skills
-	main.director._next_wave = 99
-	_kill_all(main.director)
+	_alone(main)
 	await _until(func() -> bool: return p.is_on_floor(), 200)
 	for skill: Array in [["getsuga", "skill_1", "damage", "size_scale"], ["rasengan", "skill_3", "damage", "radius"]]:
 		var shots := []
@@ -670,11 +668,11 @@ func _links() -> void:
 	var p: Node = main.player
 	p.global_position.x = float(_stage_data.layout(3).waves[0].at) + 10.0
 	await _frames(10)
-	_kill_all(main.director)
+	_alone(main)
 	await _frames(20)
 	# Nobody is hurt just by standing close.
 	_gs.evolution = ""
-	main.director._spawn("brute", "right")
+	main.director.spawn_minion("brute", p.global_position.x + 300.0)
 	await _frames(5)
 	var near: Node = main.director._alive.back()
 	near.global_position = p.global_position + Vector2(60, 0)
@@ -1199,11 +1197,9 @@ func _daily_stage() -> void:
 func _boss_fight_start(main: Node, stage: int) -> void:
 	var director: Node = main.director
 	var lay: Dictionary = _stage_data.layout(stage)
-	director._next_wave = lay.waves.size()
-	if not await _until(func() -> bool:
-			_kill_all(director)   # again and again: some leave little ones behind
-			return not director._in_arena, 600):
-		check(false, "the wave before the boss clears")
+	_alone(main)
+	for i in lay.waves.size():
+		director.net_beaten(i)
 	main.player.global_position = Vector2(float(lay.boss_at) + 10.0, -4.0)
 	main.player._iframes = 999.0
 	if not await _until(func() -> bool: return is_instance_valid(main.hud.boss), 600):
@@ -1715,7 +1711,7 @@ func _difficulties() -> void:
 		var before: float = main.player.hp
 		main.player.take_hit(50, Vector2.ZERO)
 		hurt.append(before - main.player.hp)
-		main._on_wave_cleared(1)
+		main._on_group_beaten(1)
 	check(hp[0] < hp[1] and hp[1] < hp[2] and hp[2] < hp[3], "enemies hold more on higher difficulties %s" % [hp])
 	check(hurt[0] < hurt[1] and hurt[1] < hurt[2] and hurt[2] < hurt[3], "and hit harder %s" % [hurt])
 	_gs.reset()
@@ -1740,8 +1736,7 @@ func _wards() -> void:
 	var p: Node = main.player
 	p.global_position.x = float(_stage_data.layout(10).waves[0].at) + 10.0
 	await _frames(10)
-	director._spawn_queue.clear()
-	_kill_all(director)
+	_alone(main)
 	await _frames(60)
 	var sk: Node = p.skills
 	for skill: String in dd.WARDS:
@@ -1880,9 +1875,7 @@ func _sealed_stage(stage: int) -> void:
 	_godmode = true
 	var p: Node = main.player
 	await _to_wave(main, 0)
-	main.director._next_wave = 99   # nobody else comes
-	await _frames(30)
-	_kill_all(main.director)
+	_alone(main)   # nobody else comes
 	await _frames(60)
 	var e: Node = main.director.spawn_minion("brute", p.global_position.x + 60.0, 0.0)
 	await _frames(50)
@@ -2141,16 +2134,17 @@ func _boss(stage: int) -> void:
 	_godmode = true
 	var director: Node = main.director
 	var lay: Dictionary = _stage_data.layout(stage)
-	check(not (lay.waves as Array).is_empty(), "stage %d has waves" % stage)
-	# The last wave, as the map generator planned it.
+	check(not (lay.waves as Array).is_empty(), "stage %d has enemies" % stage)
+	var map_gen: GDScript = load("res://data/map_gen.gd")
+	# The last group, as the map generator planned it.
 	await _to_wave(main, lay.waves.size() - 1)
 	await _mash(main, 200)
 	for i in 12:   # some hide under the ground and have to come out first
 		_kill_all(director)
-		if await _until(func() -> bool: return not director._in_arena, 50):
+		if await _until(func() -> bool: return map_gen.won.has(lay.waves.size() - 1), 50):
 			break
-	if director._in_arena:
-		check(false, "stage %d: last wave clears" % stage)
+	check(map_gen.won.has(lay.waves.size() - 1), "stage %d: the last group can be beaten" % stage)
+	_beat(main, range(lay.waves.size()))
 	# Boss.
 	main.player.global_position = Vector2(float(lay.boss_at) + 10.0, -4.0)
 	if not await _until(func() -> bool: return is_instance_valid(main.hud.boss), 600):
@@ -2487,6 +2481,86 @@ func _forks() -> void:
 	_godmode = false
 
 
+## The enemies stand on the map from the start, are counted, follow whoever runs
+## past them, and only what a map needs beaten holds one up.
+func _groups() -> void:
+	print("SMOKE groups")
+	_max_out()
+	var map_gen: GDScript = load("res://data/map_gen.gd")
+	for stage: int in range(1, 21) + [23, 27]:
+		var main := await _load_stage(stage)
+		var g: Node = main.director.groups
+		var lay: Dictionary = _stage_data.layout(stage)
+		var planned := 0
+		for w: Dictionary in lay.waves:
+			for key: String in w.enemies:
+				planned += int(_enemy_data.TYPES[key.trim_suffix("!")].get("swarm", 1))
+		check(g.left() == planned and planned > 0, "stage %d: all %d enemies are there (%d)" % [stage, planned, g.left()])
+		var bad := []
+		for members: Array in g._members:
+			for e: Node in members:
+				var at: Vector2 = e.home
+				if e._is_flyer():
+					continue
+				var piece: Dictionary = map_gen.built_at(at.x, at.y - 40.0)
+				var held: bool = not piece.is_empty() and absf(float(piece.get("lid", piece.y)) - at.y) < 3.0 \
+					or lay.platforms.any(func(r: Rect2) -> bool: return r.grow(3.0).has_point(at))
+				if not held or lay.solids.any(func(r: Rect2) -> bool: return r.grow(-4.0).has_point(at + Vector2(0, -30))):
+					bad.append("%s of group %d at %s" % [e.type_key, e.grp, at])
+				if (lay.start as Vector2).distance_to(at) < 600.0:
+					bad.append("%s waits at the start" % e.type_key)
+		check(bad.is_empty(), "stage %d: %s" % [stage, bad.slice(0, 4)])
+
+
+func _groups_follow() -> void:
+	print("SMOKE groups that follow")
+	_max_out()
+	var map_gen: GDScript = load("res://data/map_gen.gd")
+	# Straight to the boss, everybody comes along.
+	var main := await _load_stage(2)
+	_godmode = true
+	var d: Node = main.director
+	var all: int = d.groups.left()
+	var kills: int = _gs.kills
+	var to := Vector2(float(map_gen.current.boss_at) + 10.0, -4.0)
+	main.player.global_position = to
+	check(await _until(func() -> bool: return is_instance_valid(main.hud.boss), 400), "one can run straight to the boss")
+	check(d.groups.left() == all, "nobody is lost on the way")
+	main.hud.boss.set_physics_process(false)
+	var here := func() -> int:
+		return get_nodes_in_group("enemies").filter(func(e: Node) -> bool:
+			return e.grp >= 0 and e.awake and e.global_position.distance_to(to) < 1500.0).size()
+	check(await _until(func() -> bool: return here.call() >= all * 0.8, 3600), "those left behind come after the player (%d of %d)" % [here.call(), all])
+	check(get_nodes_in_group("enemies").filter(func(e: Node) -> bool: return e.grp >= 0 and not e.waiting).size() <= 16, "but not all at once")
+	kills = _gs.kills
+	main.hud.boss.net_kill(Vector2.ZERO)
+	await _frames(5)
+	check(d.groups.left() == 0 and _gs.kills == kills + 1, "the boss's end drives the others away, they don't count as beaten")
+	# A stage with gates: the boss waits for them.
+	main = await _load_stage(3)
+	d = main.director
+	main.player.global_position = Vector2(float(map_gen.current.boss_at) + 10.0, -4.0)
+	await _frames(120)
+	check(not d._boss_started and d.open_groups() == [0], "the gates of stage 3 need their groups beaten")
+	# The hall that rebuilds itself: one group after the other.
+	main = await _load_stage(10)
+	d = main.director
+	all = d.groups.left()
+	await _to_wave(main, 0)
+	check(await _until(func() -> bool: return d.groups.met.has(0), 120) and not d.groups.met.has(1), "the first group of the hall is there")
+	for i in 20:
+		if map_gen.won.has(0):
+			break
+		_kill_all(d)
+		await _frames(20)
+	check(await _until(func() -> bool: return d.groups.met.has(1), 400), "then the second one comes")
+	check(d.groups.left() < all, "the counter goes down")
+	var run: Array = d.net_run()
+	d.net_set_run(run)
+	check(map_gen.won.has(0) and d.groups.met.has(1) and d.groups.left() == 0, "a guest takes over what is beaten and meets the enemies of the host")
+	_godmode = false
+
+
 ## Every stage has its own idea, arenas of many widths, and enemies get up
 ## the steps in them.
 func _arenas() -> void:
@@ -2506,8 +2580,7 @@ func _arenas() -> void:
 			var main := await _load_stage(stage)
 			_godmode = true
 			await _to_wave(main, i)
-			check(await _until(func() -> bool: return main.director._in_arena, 90), "stage %d arena %d locks" % [stage, i + 1])
-			check(main.director._arena_half <= float(a.half), "it fits the ground")
+			check(await _until(func() -> bool: return main.director.groups.met.has(i), 150), "stage %d group %d wakes" % [stage, i + 1])
 			await _mash(main, 150)
 			_godmode = false
 	check(seen.size() >= 4, "arenas come in several widths")
@@ -3077,17 +3150,17 @@ func _mash(main: Node, frames: int) -> void:
 
 func _nearest_enemy(main: Node) -> Node:
 	var best: Node = null
-	for e: Node in main.director._alive:
-		if not is_instance_valid(e):
+	for e: Node in get_nodes_in_group("enemies"):
+		if e.ai == e.AI.DEAD:
 			continue
 		if best == null or absf(e.global_position.x - main.player.global_position.x) < absf(best.global_position.x - main.player.global_position.x):
 			best = e
 	return best
 
 
-func _kill_all(director: Node) -> void:
-	director._spawn_queue.clear()
-	for e: Node in director._alive.duplicate():
+## Everybody who is close enough to be there, the boss excepted.
+func _kill_all(_director: Node) -> void:
+	for e: Node in get_nodes_in_group("enemies"):
 		if is_instance_valid(e) and e.type_key != "boss":
 			e.stunned = 0.0
 			for i in 3:
@@ -3095,12 +3168,30 @@ func _kill_all(director: Node) -> void:
 					e.take_hit(999999, Vector2.ZERO, false)
 
 
+## Takes all enemies off the map; nobody new comes.
+func _alone(main: Node) -> void:
+	main.director.groups.clear()
+	for e: Node in main.director._alive.duplicate():
+		if is_instance_valid(e):
+			e.queue_free()
+	main.director._alive.clear()
+
+
+## As if these groups were beaten.
+func _beat(main: Node, which: Array) -> void:
+	for i: int in which:
+		for e: Node in main.director.groups._members[i]:
+			e.queue_free()
+		main.director.groups._members[i].clear()
+		main.director.net_beaten(i)
+
+
 ## Puts the player where wave i is fought, with the waves before it won.
 func _to_wave(main: Node, i: int) -> void:
 	var map_gen: GDScript = load("res://data/map_gen.gd")
 	var a: Dictionary = map_gen.current.arenas[i]
-	main.director._next_wave = i
-	map_gen.cleared = i
+	await _frames(3)   # everybody is on the map
+	_beat(main, range(i))
 	# Some ground only arrives now (a ship that comes alongside).
 	for t in 260:
 		main.player.global_position = Vector2(float(a.x) + 10.0, float(a.y) - 4.0)
