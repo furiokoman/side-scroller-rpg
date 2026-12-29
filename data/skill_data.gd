@@ -29,7 +29,6 @@ const BASE_STATS := {
 	"crit_chance": 0.10,
 	"crit_multiplier": 1.75,
 	"reach_mult": 1.0,
-	"aura_damage": 0.0,         # Klingendruck: damage/sec to nearby enemies
 	"energy_regen_mult": 1.0,
 	"knockback_mult": 1.0,
 	"cooldown_reduction": 0.0,  # 0.3 = 30 % shorter cooldowns

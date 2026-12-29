@@ -2004,10 +2004,6 @@ msgid "Mahlstrom"
 msgstr "Turbilhão"
 
 #: data/mastery_data.gd
-msgid "Nahe Gegner nehmen ständig Schaden"
-msgstr "Inimigos próximos sofrem dano constante"
-
-#: data/mastery_data.gd
 msgid "Der Aufwärtshaken betäubt, andere Treffer manchmal"
 msgstr "O gancho atordoa; outros golpes, às vezes"
 
@@ -2580,10 +2576,6 @@ msgstr "Água"
 #: data/skill_data.gd
 msgid "Erde"
 msgstr "Terra"
-
-#: data/skill_data.gd
-msgid "Klingendruck"
-msgstr "Pressão da lâmina"
 
 #: data/skill_data.gd
 msgid "Rissschritt"

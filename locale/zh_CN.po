@@ -2004,10 +2004,6 @@ msgid "Mahlstrom"
 msgstr "漩流"
 
 #: data/mastery_data.gd
-msgid "Nahe Gegner nehmen ständig Schaden"
-msgstr "附近的敌人持续受到伤害"
-
-#: data/mastery_data.gd
 msgid "Der Aufwärtshaken betäubt, andere Treffer manchmal"
 msgstr "上勾拳造成眩晕，其他攻击有时也会"
 
@@ -2580,10 +2576,6 @@ msgstr "水"
 #: data/skill_data.gd
 msgid "Erde"
 msgstr "土"
-
-#: data/skill_data.gd
-msgid "Klingendruck"
-msgstr "剑压"
 
 #: data/skill_data.gd
 msgid "Rissschritt"

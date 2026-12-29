@@ -21,7 +21,6 @@ const PERKS := {
 		{"lvl": 10, "key": "deep_cut", "name": "Tiefe Schnitte", "desc": "Schnitte bluten doppelt so stark", "icon": "drop"},
 		{"lvl": 30, "key": "wave", "name": "Klingenwelle", "desc": "Der letzte Hieb der Kombo schießt eine Welle", "icon": "cut"},
 		{"lvl": 40, "key": "spin", "name": "Rundumschlag", "desc": "Der letzte Hieb trifft auch hinter dir", "icon": "spin"},
-		{"lvl": 50, "key": "pressure", "name": "Klingendruck", "desc": "Nahe Gegner nehmen ständig Schaden", "icon": "waves"},
 		{"lvl": 60, "key": "execute", "name": "Gnadenstoß", "desc": "Hiebe besiegen Gegner unter 15 % HP sofort (keine Bosse)", "icon": "exec"},
 		{"lvl": 75, "key": "double", "name": "Doppelschnitt", "desc": "Jeder Hieb schneidet ein zweites Mal (35 % Schaden)", "icon": "cross"},
 		{"lvl": 90, "key": "wave_all", "name": "Klingensturm", "desc": "Jeder Hieb schießt eine Welle", "icon": "wind"},
@@ -209,7 +208,6 @@ static func passive_stats(lvl: Callable) -> Dictionary:
 	return {
 		"crit_chance": _grow(sword, 0, 0.0, 0.40),
 		"reach_mult": _grow(sword, 0, 0.0, 0.75),
-		"aura_damage": _grow(sword, 50, 8.0, 25.0),
 		"knockback_mult": _grow(lance, 25, 0.4, 1.5),
 		"damage_mult": _grow(lance, 25, 0.08, 0.25),
 		"rasengan_damage": _grow(ball, 0, 0.0, 0.75),

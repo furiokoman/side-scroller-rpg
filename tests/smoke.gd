@@ -605,6 +605,22 @@ func _links() -> void:
 	await _frames(10)
 	_kill_all(main.director)
 	await _frames(20)
+	# Nobody is hurt just by standing close.
+	_gs.evolution = ""
+	main.director._spawn("brute", "right")
+	await _frames(5)
+	var near: Node = main.director._alive.back()
+	near.global_position = p.global_position + Vector2(60, 0)
+	near.set_physics_process(false)
+	var life: float = near.hp
+	for i in 100:
+		p._iframes = 1.0
+		near.global_position = p.global_position + Vector2(60, 0)
+		await _frames(1)
+	check(near.hp == life, "standing near the player does no damage")
+	near.set_physics_process(true)
+	_kill_all(main.director)
+	await _frames(20)
 	# Letzter Funke: one deadly hit doesn't kill.
 	_gs.set_evolution("bankai")
 	p.overdrive = 100.0

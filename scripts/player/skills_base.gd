@@ -71,7 +71,6 @@ var _beam_fx: Node2D
 var _beam_fx_back: Node2D     # Doppelstrahl (mastery): second beam backwards
 const BEAM_TICK := 0.1
 
-var _aura_tick := 0.0
 var _gear_tick := 0.0
 var _next_clone_id := 0
 var _sage_tick := 0.0
