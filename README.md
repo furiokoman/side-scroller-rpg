@@ -343,7 +343,7 @@ x0,98 pro Schritt (`SkillData.energy_*`).
   (`EnemyData.enemy_level`), steht am Lebensbalken. Meisterung ohne Obergrenze: Radius 150 + 28/Schritt,
   Betäubung 0,6 s + 0,1 s/Schritt. Formeln: `SkillData.haki_*`.
 - **Leerenschnitt und Mahlstrom aufladen:** Antippen = klein und schwach (x0,4 Schaden, weniger Energie),
-  halten = größer und stärker, ohne Obergrenze: x1,0 nach einer halben Sekunde, danach +1,2 pro Sekunde
+  halten = größer und stärker, ohne Obergrenze: x1,0 nach 0,4 Sekunden, x1,9 nach einer, danach +1,5 pro Sekunde
   (`SkillData.shot_power`, Größe `shot_size`). Ein Treffer unterbricht das Aufladen. Die Meisterungen ändern daran
   nichts, sie kommen obendrauf. Im Versus höchstens x2,2 Schaden und x1,5 Größe (`VersusData.CHARGE_*`).
 - **Skills zielen (Sonnenlanze, Leerenschnitt, Mahlstrom):** W / S (oder ↑ / ↓) halten = senkrecht nach

@@ -601,6 +601,7 @@ func _stages_of_evolutions() -> void:
 func _charged_shots() -> void:
 	print("SMOKE charged shots")
 	_max_out()
+	_gs.prof.energy_mastery = _mastery_data.prof_xp_total(50)   # later skills are free now and then
 	var main := await _load_stage(1)
 	var p: Node = main.player
 	var sk: Node = p.skills

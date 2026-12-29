@@ -108,11 +108,11 @@ const CHARGED_SHOTS := ["getsuga", "rasengan"]
 ## Held shorter than this = a tap (also for the Sonnenlanze).
 const TAP_TIME := 0.25
 const SHOT_TAP_POWER := 0.4
-const SHOT_POWER_PER_SECOND := 1.2
+const SHOT_POWER_PER_SECOND := 1.5
 
 
 ## Damage factor of a Leerenschnitt or Mahlstrom held for `seconds`: a tap
-## x0.4, half a second x1.0, then +1.2 per second without limit.
+## x0.4, 0.4 seconds x1.0, one second x1.9, then +1.5 per second without limit.
 static func shot_power(seconds: float) -> float:
 	return SHOT_TAP_POWER + (SHOT_POWER_PER_SECOND * seconds if seconds >= TAP_TIME else 0.0)
 
