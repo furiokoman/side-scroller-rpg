@@ -1,5 +1,5 @@
 extends "res://scripts/world/places/place.gd"
-## One of the trials of the masters. While its wave is fought, the hall
+## One of the trials of the masters. While its group stands, the hall
 ## changes what a hit is worth (MapGen.trial, asked in player_body.gd):
 ##   air      stronger while the fighter is in the air
 ##   circle   stronger inside a circle of light that wanders
@@ -40,8 +40,8 @@ func circle_x() -> float:
 func _physics_process(delta: float) -> void:
 	if delta <= 0.0 or _over:
 		return
-	var d := get_tree().current_scene.get("director") as Node
-	var here: bool = d != null and d.in_arena() and MapGen.cleared == int(place.after) and _me() != null and absf(MapGen.eye_y + 40.0 - y) < 60.0
+	var p := _me()
+	var here: bool = not MapGen.won.has(int(place.after)) and p != null and p.global_position.y < y + 60.0 and p.global_position.y > y - float(place.h) - 60.0
 	if here and not _on:
 		_on = true
 		_time = 0.0
@@ -49,10 +49,9 @@ func _physics_process(delta: float) -> void:
 	elif _on and not here:
 		_on = false
 		MapGen.trial = {}
-		if MapGen.cleared > int(place.after):
+		if MapGen.won.has(int(place.after)):
 			_over = true
 			if _rule == "swift":
-				var p := _me()
 				if p:
 					p.heal(p.stats.max_hp * clampf(0.5 - _time * 0.012, 0.05, 0.5))
 	if not _on:

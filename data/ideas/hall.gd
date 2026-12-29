@@ -7,6 +7,7 @@ const H := 780.0
 
 
 func lay() -> void:
+	must = true
 	begin(340.0)
 	var a := x
 	var c := a + W * 0.5
@@ -19,7 +20,7 @@ func lay() -> void:
 	mark(c, gy)
 	var ids := []
 	for i in n:
-		arena(c, gy, 700.0, {"bare": true})
+		arena(c, gy, 700.0, {"bare": true, "late": i - 1} if i > 0 else {"bare": true})
 		var from := platforms.size()
 		_furnish(i if story else rng.randi() % 9, c, gy)
 		bundle(i + 1, from)

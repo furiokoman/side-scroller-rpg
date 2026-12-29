@@ -1,6 +1,6 @@
 extends "res://scripts/world/places/place.gd"
 ## The great lift. The platform stands still, the shaft runs past it: fast
-## while a wave is fought on it, slower the closer it is to a stop. Now and
+## while one fights on it, slower the closer it is to a stop. Now and
 ## then a beam sticks out of the wall and sweeps the platform at head height
 ## or at the feet; an arrow of dust shows where it will come.
 
@@ -55,8 +55,7 @@ func _physics_process(delta: float) -> void:
 	if delta <= 0.0 or not _awake():
 		return
 	var p := _me()
-	var d := get_tree().current_scene.get("director") as Node
-	var riding: bool = p != null and d != null and d.in_arena()
+	var riding: bool = p != null and _fight()
 	_v = move_toward(_v, FAST if riding else 0.0, 260.0 * delta)
 	_way += _v * delta
 	_t += delta

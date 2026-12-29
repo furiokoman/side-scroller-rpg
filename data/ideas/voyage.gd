@@ -67,5 +67,5 @@ func _airship(i: int, w: int, both: bool) -> void:
 		if i == 0:
 			stash(a + 130.0, low)
 	mark(b - 50.0, y)
-	place("airship", a, b, y, {"ship": i, "from_wave": w, "decks": decks, "hold": both, "h": 330.0, "style": i % 3})
+	place("airship", a, b, y, {"ship": i, "decks": decks, "hold": both, "h": 330.0, "style": i % 3})
 	x = b

@@ -7,6 +7,7 @@ const W := 1900.0
 
 
 func lay() -> void:
+	must = true
 	var a := x
 	var base := y
 	var end_right_side := n % 2 == 1

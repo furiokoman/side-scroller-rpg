@@ -40,7 +40,7 @@ const LEVELS := {
 	},
 	"merciless": {
 		"name": "Gnadenlos",
-		"desc": "Jeder Fehler tut weh. Keine Heilung nach den Wellen, mehr Elitegegner.",
+		"desc": "Jeder Fehler tut weh. Keine Heilung nach besiegten Gruppen, mehr Elitegegner.",
 		"color": Color(1.0, 0.4, 0.4),
 		"hp": 1.5, "damage": 2.2, "windup": 0.8, "wits": 1.4, "heal": 0.0, "elite_add": 0.1,
 	},

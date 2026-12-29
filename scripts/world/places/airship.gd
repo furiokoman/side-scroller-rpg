@@ -1,9 +1,11 @@
 extends "res://scripts/world/places/place.gd"
 ## A ship that sails through the rift: its decks (`decks`) and floors (ground
 ## pieces with the same `ship`). The first one waits at the pier, the others
-## come alongside when the crew before them is beaten (`from_wave`).
+## come alongside when someone boards the ship before them (`ship`: which one).
+## Their crew comes with them (enemy_groups.gd).
 
 const COMES := 3.2
+const NEAR := 1500.0        # a player this close is on the ship before
 
 var _body: StaticBody2D
 var _floors: Array = []
@@ -23,7 +25,7 @@ func _build() -> void:
 		_shape(r, true)
 	add_child(_body)
 	_art = [_layer(-4, _paint_hull), _layer(-2, _paint_deck)]
-	_k = 1.0 if MapGen.cleared >= int(place.from_wave) else 0.0
+	_k = 1.0 if int(place.ship) == 0 else 0.0
 	_settle()
 
 
@@ -56,7 +58,7 @@ func _move() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if delta <= 0.0 or _k >= 1.0 or MapGen.cleared < int(place.from_wave):
+	if delta <= 0.0 or _k >= 1.0 or (_k == 0.0 and not _anyone(NEAR)):
 		return
 	if _k == 0.0 and _awake():
 		Sfx.play("warning", 0.5)

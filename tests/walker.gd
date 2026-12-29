@@ -1,14 +1,18 @@
 extends SceneTree
-## Walks through a stage the way a player does, only with running and jumping,
-## and strikes down whatever attacks it. Proves that a map can be finished:
+## Walks through a stage the way a player does, only with running and jumping.
+## It runs past every enemy and strikes down only the groups the map needs
+## beaten. Proves that a map can be finished:
 ##
 ##   WALK=1,2,21 godot --headless --fixed-fps 60 --script res://tests/walker.gd
 ##
 ## MIX=5,9,2 lays the stage from these ideas instead (numbers of
-## MapGen.IDEAS), SEED=7 with other dice, WAVES=3 with fewer waves.
+## MapGen.IDEAS), SEED=7 with other dice, WAVES=3 with fewer groups.
+## FIGHT=1 beats everybody it meets. WAIT=60 waits that long at the boss for
+## those who follow.
 ##
-## Prints "WALK <stage> ok <seconds>" once the boss fight begins, "STUCK" with
-## the place where it got no further otherwise.
+## Prints "WALK <stage> ok <seconds>" once the boss fight begins, with the
+## number of enemies there are, that are left, awake and at the boss. "STUCK"
+## with the place where it got no further otherwise.
 
 const LIMIT := 40.0     # seconds without getting further
 
@@ -59,7 +63,9 @@ func _walk(stage: int) -> bool:
 	var t := 0.0
 	var best := INF
 	var since := 0.0
-	var wave := 0
+	var beaten := 0
+	var all := 0
+	var wait := float(OS.get_environment("WAIT"))
 	var falls := 0
 	var last := Vector2(p.global_position)
 	while true:
@@ -70,22 +76,41 @@ func _walk(stage: int) -> bool:
 		p.stats.max_hp = 1000000.0   # it is on level 1 and may not fall
 		p.hp = p.stats.max_hp
 		p.energy = 0.0
+		p._iframes = 1.0   # nor be thrown about
+		all = maxi(all, d.groups.left())
 		if d._boss_started:
-			print("WALK %d ok %s %d s, %d falls" % [stage, _map.current.ideas, int(t), falls])
+			_vin.set_held({})
+			d._boss_warning_t = 1.0   # he waits
+			wait -= 1.0 / 60.0
+			if wait > 0.0:
+				continue
+			var awake := 0
+			var near := 0
+			for g: Array in d.groups._members:
+				for e: Node in g:
+					awake += int(e.awake)
+					near += int(e.awake and e.global_position.distance_to(p.global_position) < 1300.0)
+					if OS.get_environment("WHO") != "" and e.awake and e.global_position.distance_to(p.global_position) >= 1300.0:
+						print("  far: ", e.type_key, " group ", e.grp, " at ", Vector2i(e.global_position), " route ", e._route.size(), " leg ", e._leg, " last ", e._last, " reach ", e._reach, " waits ", e.waiting, " ai ", e.ai, " arena ", e.arena)
+			print("WALK %d ok %s %d s, %d falls, enemies %d, left %d, awake %d, here %d" % [stage, _map.current.ideas, int(t), falls, all, d.groups.left(), awake, near])
 			return true
-		if d._next_wave != wave or d.in_arena():
-			wave = d._next_wave
+		if _map.cleared != beaten:
+			beaten = _map.cleared
 			best = INF
 			since = 0.0
-		if d.in_arena():
-			_vin.set_held({})
-			if fmod(t, 0.5) < 1.0 / 60.0:
-				for e: Node in d._alive.duplicate():
-					if is_instance_valid(e) and e.ai != e.AI.DEAD:
-						e.take_hit(int(e.hp) + 1, Vector2.ZERO, false)
-			if d._spawn_queue.is_empty() and d._alive.is_empty():
-				continue
-			continue
+		var must: Array = d.open_groups()
+		var busy := false
+		if fmod(t, 0.5) < 1.0 / 60.0:
+			for g: Array in d.groups._members.duplicate():
+				for e: Node in g.duplicate():
+					if is_instance_valid(e) and e.awake and e.ai != e.AI.DEAD and (_map.current.arenas[e.grp].must or OS.get_environment("FIGHT") != "") and e.global_position.distance_to(p.global_position) < 1500.0:
+						e._sub_used = true
+						e.take_hit(int(e.hp) * 20 + 1, Vector2.ZERO, false)
+		for i: int in must:
+			busy = busy or d.groups.met.has(i)
+		if busy:
+			since = minf(since, 5.0)
+			best = INF
 		if last.distance_to(p.global_position) > 300.0:
 			falls += 1
 		last = p.global_position
@@ -102,7 +127,10 @@ func _walk(stage: int) -> bool:
 			since = 0.0
 		if OS.get_environment("TRACE") != "" and fmod(t, 0.2) < 1.0 / 60.0: print("  t %.1f " % t, Vector2i(p.global_position), " ", Vector2i(p.velocity), " ", _vin.held.keys(), " ", p.state)
 		if since > LIMIT or t > 500.0:
-			print("WALK %d STUCK %s before wave %d at %s, next %s, goal %s, state %d v %s held %s" % [stage, _map.current.ideas, wave + 1, Vector2i(p.global_position), Vector2i(_target(p, goal)), Vector2i(goal), p.state, p.velocity, _vin.held])
+			print("WALK %d STUCK %s after %d groups at %s, next %s, goal %s, state %d v %s held %s" % [stage, _map.current.ideas, beaten, Vector2i(p.global_position), Vector2i(_target(p, goal)), Vector2i(goal), p.state, p.velocity, _vin.held])
+			for i: int in d.open_groups():
+				for e: Node in d.groups._members[i]:
+					print("  group %d: %s at %s, awake %s, ai %d, travels %s" % [i, e.type_key, Vector2i(e.global_position), e.awake, e.ai, e.is_travelling()])
 			for k in p.get_slide_collision_count():
 				var c: Object = p.get_slide_collision(k).get_collider()
 				print("  against ", c, " ", c.get_parent(), " ", p.get_slide_collision(k).get_normal(), " pm ", p.can_process(), " ts ", Engine.time_scale, " dt ", p.get_physics_process_delta_time(), " screen ", main.menu.screen, " tree ", main.tree.visible, " mode ", main.mode, " paused ", paused)

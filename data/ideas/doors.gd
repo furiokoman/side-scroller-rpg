@@ -6,6 +6,7 @@ const HALL := 560.0
 
 
 func lay() -> void:
+	must = true
 	free_order = true
 	door_out = true
 	turns = false

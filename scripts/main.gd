@@ -23,7 +23,7 @@ const Prologue := preload("res://scripts/world/prologue.gd")
 ## Co-op: seconds until a fallen player comes back next to the partner.
 const COOP_WIPE_DELAY := 2.5   # all players down: pause before the stage restarts
 
-## HP restored after each cleared wave.
+## HP restored after each beaten group of enemies.
 const WAVE_CLEAR_HEAL := 20
 
 var mode := GameMode.PLAYING
@@ -39,7 +39,7 @@ var _pick_stage := 1      # game over: stage the next run starts at
 var _game_over_title := "GAME OVER"
 var _daily_end: Array = []   # daily stage over: [choice of the confirm button, the other one]
 var _after_difficulty := Callable()   # what the chosen difficulty was asked for
-var _coop_down := false   # knocked out in co-op, waiting for the wave to end
+var _coop_down := false   # knocked out in co-op, waiting for a group to be beaten
 var _wiping := false
 
 
@@ -48,6 +48,7 @@ func _ready() -> void:
 	GameFeel.fx_root = fx
 	GameFeel.camera = camera
 	hud.player = player
+	hud.director = director
 	director.player = player
 	director.camera = camera
 	var lay: Dictionary = StageData.layout(GameState.stage)
@@ -60,8 +61,8 @@ func _ready() -> void:
 		Challenges.begin_stage(player, director)
 		player.died.connect(_on_player_died)
 	player.hit_landed.connect(_on_hit_landed)
-	director.wave_started.connect(_on_wave_started)
-	director.wave_cleared.connect(_on_wave_cleared)
+	director.group_met.connect(_on_group_met)
+	director.group_beaten.connect(_on_group_beaten)
 	director.boss_warning.connect(_on_boss_warning)
 	director.boss_spawned.connect(_on_boss_spawned)
 	director.enemy_killed.connect(_on_enemy_killed)
@@ -376,32 +377,31 @@ func _on_enemy_killed(e: Enemy) -> void:
 		_on_boss_defeated()
 
 
-func _on_wave_started(index: int, total: int) -> void:
-	show_wave(index, total)
-	coop.host_event({"t": "wave", "i": index, "n": total, "a": director.arena_index()})
+func _on_group_met(index: int) -> void:
+	show_group(index)
+	coop.host_event({"t": "met", "i": index})
 
 
-## Also called on a guest, so everyone reads it in their own language.
-func show_wave(index: int, total: int) -> void:
-	var line := "" if Challenges.daily_running() else StageData.wave_line(GameState.stage, index - 1, total)
-	hud.banner(Lang.t("WELLE %d / %d") % [index, total], line, 3.0)
+## The line of the story that belongs to a group. Also called on a guest, so
+## everyone reads it in their own language.
+func show_group(index: int) -> void:
+	if not Challenges.daily_running() and mode == GameMode.PLAYING and not is_instance_valid(hud.boss):
+		hud.banner(StageData.wave_line(GameState.stage, index, director.groups.layout.arenas.size()), "", 3.0)
 
 
-func _on_wave_cleared(_index: int) -> void:
+## On the host and on every guest.
+func _on_group_beaten(index: int) -> void:
 	Achievements.add("waves")
-	coop.host_event({"t": "wclear", "n": MapGen.cleared})
+	coop.host_event({"t": "beaten", "i": index})
 	_coop_revive()
 	_vacuum_orbs()
-	var healed := int(_wave_heal() * StageData.mod("wave_heal"))
+	var healed := int(WAVE_CLEAR_HEAL * DifficultyData.val("heal") * StageData.mod("wave_heal"))
 	player.heal(healed)
-	hud.banner("GESCHAFFT", Lang.t("+%d HP  ·  %s") % [healed, Lang.t(director.way_text())] if healed > 0 else director.way_text())
+	if not director.in_arena():
+		hud.banner("GESCHAFFT", Lang.t("+%d HP  ·  %s") % [healed, Lang.t(director.way_text())] if healed > 0 else director.way_text())
 	# Proficiency XP only saves on level-ups otherwise; don't lose a
-	# wave's worth of training when the browser tab is closed.
+	# group's worth of training when the browser tab is closed.
 	GameState.save_progress()
-
-
-func _wave_heal() -> int:
-	return int(WAVE_CLEAR_HEAL * DifficultyData.val("heal"))
 
 
 func _on_boss_warning() -> void:
@@ -613,11 +613,11 @@ func _freeze_world(on: bool) -> void:
 		player.process_mode = Node.PROCESS_MODE_INHERIT
 
 
-## Co-op knock-out: you stay down until the partner clears the current
-## wave (or the boss). If everyone is down, the stage starts over.
+## Co-op knock-out: you stay down until the partner beats a group
+## of enemies (or the boss). If everyone is down, the stage starts over.
 func _coop_knockout() -> void:
 	_coop_down = true
-	hud.banner("K.O.", "Zurück, sobald die Welle geschafft ist")
+	hud.banner("K.O.", "Zurück, sobald eine Gruppe besiegt ist")
 	Sfx.play("gameover", 1.3)
 	check_coop_wipe()
 
@@ -642,7 +642,7 @@ func coop_wipe() -> void:
 	restart_stage_solo()
 
 
-## Wave/boss done: a downed player gets back up next to the partner.
+## Group/boss beaten: a downed player gets back up next to the partner.
 func _coop_revive() -> void:
 	if not _coop_down or _wiping or not is_instance_valid(player):
 		return
@@ -658,7 +658,7 @@ func _coop_revive() -> void:
 	hud.banner("ZURÜCK!", "")
 
 
-## Partner gone while we're down: no one left to clear the wave.
+## Partner gone while we're down: no one left to beat a group.
 func coop_partner_lost() -> void:
 	if _coop_down and not _wiping:
 		_coop_down = false
@@ -704,16 +704,6 @@ func on_boss_warning_remote() -> void:
 	_on_boss_warning()
 
 
-func on_wave_cleared_remote() -> void:
-	Achievements.add("waves")
-	_coop_revive()
-	_vacuum_orbs()
-	var healed := _wave_heal()
-	player.heal(healed)
-	hud.banner("GESCHAFFT", Lang.t("+%d HP  ·  %s") % [healed, Lang.t(director.way_text())] if healed > 0 else director.way_text())
-	GameState.save_progress()
-
-
 ## Guest via invite link: start playing as soon as the room is joined.
 func _on_partner_for_menu(present: bool) -> void:
 	if present and mode == GameMode.MENU and menu.screen == "coop" and not Versus.open:
@@ -745,7 +735,7 @@ func _drop_xp(pos: Vector2, base_xp: int) -> void:
 		fx.add_child(orb)
 
 
-## Pulls every orb on the field to the player (after a wave / the boss).
+## Pulls every orb on the field to the player (after a group / the boss).
 func _vacuum_orbs() -> void:
 	for orb in fx.get_children():
 		if orb.has_signal("collected"):

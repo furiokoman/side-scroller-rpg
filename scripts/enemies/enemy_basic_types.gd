@@ -1,4 +1,4 @@
-extends "res://scripts/enemies/enemy_body.gd"
+extends "res://scripts/enemies/enemy_roaming.gd"
 ## How the basic enemy types fight (stages 1-4): one _think_<ai> per
 ## behaviour in EnemyData.TYPES. Enemy._think picks the one to run.
 ##   melee (grunt, brute, shield, lancer), ranged (archer), flyer, bomber,

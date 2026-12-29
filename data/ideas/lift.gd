@@ -4,6 +4,7 @@ extends MapBuilder
 
 
 func lay() -> void:
+	must = true
 	turns = false
 	begin(420.0)
 	var gy := y
@@ -28,7 +29,7 @@ func lay() -> void:
 	var cave := a + w + 1700.0
 	for i in n:
 		if i % 2 == 0:
-			arena(c, gy, 590.0, {"bare": true})
+			arena(c, gy, 590.0, {"bare": true, "late": i - 1} if i > 0 else {"bare": true})
 			mark(c, gy)
 			continue
 		# A side cave: through the door, and back.

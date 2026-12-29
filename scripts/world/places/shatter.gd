@@ -1,12 +1,12 @@
 extends "res://scripts/world/places/place.gd"
-## A slab of rock in the rift: the ground pieces with `n` = slab. After the
-## wave it cracks and falls, and everyone on it falls along to the next one.
+## A slab of rock in the rift: the ground pieces with `n` = slab. Once its group is
+## beaten it cracks and falls, and everyone on it falls along to the next one.
 
 const CRACK := 1.5
 
 var _parts: Array = []       # ground pieces of the running map
 var _bodies: Array = []
-var _go := -1.0              # seconds since the wave was won
+var _go := -1.0              # seconds since the group was beaten
 var _slab: Node2D
 
 
@@ -25,7 +25,7 @@ func _build() -> void:
 			body.add_child(shape)
 			add_child(body)
 			_bodies.append(shape)
-	if MapGen.cleared >= int(place.after):
+	if MapGen.reached(place):
 		_drop(true)
 	_slab = _layer(0, _paint)
 
@@ -50,7 +50,7 @@ func _physics_process(delta: float) -> void:
 	if delta <= 0.0 or _go > 3.0:
 		return
 	if _go < 0.0:
-		if MapGen.cleared >= int(place.after):
+		if MapGen.reached(place):
 			_go = 0.0
 			Sfx.play("warning", 0.6)
 			GameFeel.shake(5.0)

@@ -366,7 +366,7 @@ func _relocate() -> void:
 
 func _clear_minions() -> void:
 	for e in get_tree().get_nodes_in_group("enemies"):
-		if e != self and e is Enemy and e.ai != AI.DEAD and not e.net_puppet:
+		if e != self and e is Enemy and e.ai != AI.DEAD and e.grp < 0 and not e.net_puppet:
 			e.take_hit(int(e.hp) + 1, Vector2(0, -200), false)
 
 
@@ -638,7 +638,7 @@ func _every(key: String, period: float, delta: float) -> bool:
 func _count(key: String) -> int:
 	var n := 0
 	for e in get_tree().get_nodes_in_group("enemies"):
-		if e != self and e is Enemy and e.ai != AI.DEAD and e.type_key == key:
+		if e != self and e is Enemy and e.ai != AI.DEAD and e.grp < 0 and e.type_key == key:
 			n += 1
 	return n
 
@@ -1075,7 +1075,7 @@ func _tide(x: float, dir: float) -> void:
 func _minions_alive() -> int:
 	var n := 0
 	for e in get_tree().get_nodes_in_group("enemies"):
-		if e != self and e is Enemy and e.ai != AI.DEAD:
+		if e != self and e is Enemy and e.ai != AI.DEAD and e.grp < 0:
 			n += 1
 	return n
 

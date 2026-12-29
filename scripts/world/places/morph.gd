@@ -1,6 +1,6 @@
 extends "res://scripts/world/places/place.gd"
 ## Changes the furniture of a hall: platform group number k of `groups` stands
-## while k waves (from `after` on) are won. A tremor and dust announce it.
+## while k groups (from `after` on) are beaten. A tremor and dust announce it.
 
 var _shown := -1
 var _dust := 0.0
@@ -15,7 +15,7 @@ func _build() -> void:
 
 func _switch(quiet: bool) -> void:
 	var ids: Array = place.groups
-	var k := clampi(MapGen.cleared - int(place.after), 0, ids.size() - 1)
+	var k := mini(MapGen.won_of(int(place.after), int(place.after) + ids.size()), ids.size() - 1)
 	if k == _shown:
 		return
 	_shown = k

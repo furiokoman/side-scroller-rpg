@@ -1,6 +1,6 @@
 extends "res://scripts/world/places/place.gd"
 ## Sunlight, a glass one can turn (objects/prism.gd) and an eye over a barred
-## gate: with the wave won and the light in the eye the gate "sun_<lock>"
+## gate: with the light in the eye the gate "sun_<lock>"
 ## opens. The first notch never fits, the last one always does.
 
 const LIGHT := Color(1.0, 0.88, 0.5)
@@ -26,7 +26,7 @@ func _physics_process(delta: float) -> void:
 	if s != _seen:
 		_seen = s
 		_art.queue_redraw()
-	if not _done and s == 2 and MapGen.cleared >= int(place.after):
+	if not _done and s == 2:
 		_done = true
 		get_tree().call_group("gate_sun_%s" % place.lock, "open")
 		_art.queue_redraw()

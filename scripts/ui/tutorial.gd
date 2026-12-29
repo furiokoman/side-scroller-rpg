@@ -121,7 +121,7 @@ func _place() -> String:
 		return "tree"
 	if main.menu.screen != "" or not main.mode in [main.GameMode.PLAYING, main.GameMode.BOSS_WARNING]:
 		return ""
-	return "fight" if main.director.in_arena() else "run"
+	return "fight" if main.director.fighting() else "run"
 
 
 ## Counts what the player does, also for hints that come later: whoever

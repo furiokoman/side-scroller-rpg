@@ -27,8 +27,8 @@ func lay() -> void:
 		# The beam: a source on the left, the glass, and the eye over the bars.
 		var gx := a + FLAT - 130.0
 		object("prism", c + 480.0, gy, str(i))
-		place("sun_lock", c - 520.0, gx + 40.0, gy, {"after": i + 1, "lock": str(i), "glass": Vector2(c + 480.0, gy - 90.0), "eye": Vector2(gx + 18.0, gy - 262.0), "from": Vector2(c - 160.0, gy - 330.0)})
-		gate(gx, gy, 220.0, i + 1, {"look": "iron", "lock": "sun_%d" % i})
+		place("sun_lock", c - 520.0, gx + 40.0, gy, {"lock": str(i), "glass": Vector2(c + 480.0, gy - 90.0), "eye": Vector2(gx + 18.0, gy - 262.0), "from": Vector2(c - 160.0, gy - 330.0)})
+		gate(gx, gy, 220.0, 0, {"look": "iron", "lock": "sun_%d" % i})
 		block(gx - 24.0, gy - 390.0, gx + 60.0, gy - 246.0, "brick")
 		mark(gx - 60.0, gy)
 		mark(gx + 90.0, gy)
@@ -39,7 +39,7 @@ func lay() -> void:
 		gy -= 64.0 * STEPS
 		end = Vector2(a + w - 50.0, gy)
 		if i < n - 1:
-			portal(end, Vector2(a + 110.0, gy), i + 1, {"look": "turn"})
+			portal(end, Vector2(a + 110.0, gy), 0, {"look": "turn"})
 		if i % 3 == 1:
 			shard(a + 300.0, gy + 64.0 * STEPS - 330.0)
 	place("tower_wall", a - 60.0, a + w + 60.0, y, {"top": gy - 700.0, "extra": 0.0})

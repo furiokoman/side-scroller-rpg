@@ -1,6 +1,7 @@
 extends "res://scripts/world/places/place.gd"
 ## Something big digs under the floor of a cave. The sand trembles where it
-## will come up; whoever stands there is thrown into the air, friend or foe.
+## will come up; whoever stands there is thrown into the air, friend or foe. It leaves
+## once the cave's group is beaten.
 
 const CYCLE := 7.5
 const WARN := 1.3
@@ -22,9 +23,8 @@ func _physics_process(delta: float) -> void:
 	if delta <= 0.0 or not _awake():
 		return
 	MapClock.tick(delta)
-	var d := get_tree().current_scene.get("director") as Node
 	var p := _me()
-	if d == null or not d.in_arena() or p == null or absf(p.global_position.y - y) > 700.0:
+	if MapGen.won.has(int(place.after)) or p == null or absf(p.global_position.y - y) > 700.0:
 		if _k >= 0.0:
 			_k = -1.0
 			_art.queue_redraw()

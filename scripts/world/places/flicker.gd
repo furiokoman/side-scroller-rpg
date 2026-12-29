@@ -1,5 +1,5 @@
 extends "res://scripts/world/places/place.gd"
-## A memory that can't hold still: while it is fought in, the structures jump
+## A memory that can't hold still: while someone is in it, the structures jump
 ## back and forth between two days (`groups`). The old day shines through
 ## faintly, so one sees where the next step will be.
 
@@ -37,8 +37,7 @@ func _physics_process(delta: float) -> void:
 	if delta <= 0.0 or not _awake():
 		return
 	MapClock.tick(delta)
-	var d := get_tree().current_scene.get("director") as Node
-	if d and d.in_arena() and _me() != null:
+	if not MapGen.won.has(int(place.after)) and _anyone():
 		_turn(int(MapClock.now() / EVERY) % 2)
 	if _flash > 0.0:
 		_flash = maxf(0.0, _flash - delta * 2.0)

@@ -7,8 +7,8 @@ class_name MapGen
 ##
 ## An idea extends MapBuilder and lays its stretch with lay(); compose() joins
 ## the stretches and puts the boss at the end. The result is plain data;
-## stage.gd turns it into collision and art, stage_director.gd places the
-## waves on it. See docs/MAPS.md for how to write an idea.
+## stage.gd turns it into collision and art, enemy_groups.gd sets the groups of
+## enemies (the "waves" of StageData) down on it. See docs/MAPS.md for how to write an idea.
 ##   ideas       numbers of the ideas it is made of (from 1)
 ##   length      total width; bottom: where every fall ends at the latest
 ##   ground      [{x0, x1, y}] solid ground, several floors above each other.
@@ -21,9 +21,11 @@ class_name MapGen
 ##   groups      {platform: group} platforms that come and go together
 ##               (platform_group.gd)
 ##   pieces      [{kind, x0, x1, y}] what was built where (art, small life)
-##   arenas      [{x, y, half}] center, floor and half width of every wave's
-##               arena; bare: no extra objects in it
-##   free        [[from, to]] waves whose arenas can be fought in any order
+##   arenas      [{x, y, half}] where every group of enemies stands: center,
+##               floor, half width; bare: no extra objects in it, must: the
+##               way on needs this group beaten, late: it only comes once group
+##               number `late` is beaten, tight: nobody waits on the way to it
+##   free        [[from, to]] `must` groups that can be beaten in any order
 ##   path        [Vector2] the way through, point by point: hint arrows, the
 ##               rescue after a fall, the test walker (tests/walker.gd)
 ##   boss_at     center of the boss arena (its ground is always at y = 0)
@@ -145,6 +147,7 @@ static func compose(stage: int, ideas: Array, seed_value: int, waves: int) -> Di
 	var dice := RandomNumberGenerator.new()
 	dice.seed = seed_value * 31 + 7
 	var done := 0
+	var before := 0
 	var at := 0.0
 	var last: MapBuilder = null
 	for i in ideas.size():
@@ -166,22 +169,28 @@ static func compose(stage: int, ideas: Array, seed_value: int, waves: int) -> Di
 		b.shift(Vector2(at - box.position.x, -b.leave.y))
 		at += box.size.x + APART
 		for p: Dictionary in b.places:
-			for key in ["after", "until", "from_wave"]:
+			for key in ["after", "until"]:
 				if p.has(key):
 					p[key] = int(p[key]) + done
+			p["base"] = done
 			if p.has("groups"):
 				p.groups = p.groups.map(func(g: int) -> int: return g + i * 100)
+		for a: Dictionary in b.arenas:
+			a["must"] = b.must
+			if a.has("late"):
+				a.late = int(a.late) + done
 		if b.free_order:
 			m.free.append([done, done + n])
 		if b.weather != "":
 			m.mechanic = b.weather
 		if last:
-			m.places.append(_rift(last.leave, b.enter, done))
+			m.places.append(_rift(last.leave, b.enter, before if last.must else done, done))
 		else:
 			m["start"] = b.enter + Vector2(140.0 if b.start_dir > 0 else -140.0, 0.0)
+		before = done
 		done += n
 		if b.closing:
-			_boss_end(b, m, done)
+			_boss_end(b, m, before if b.must else done, done)
 		for key: String in MapBuilder.LISTS:
 			(m[key] as Array).append_array(b.get(key))
 		m.kinds.append_array(b.kinds)
@@ -211,7 +220,7 @@ static func compose(stage: int, ideas: Array, seed_value: int, waves: int) -> Di
 
 
 ## The way on and the ground of the boss.
-static func _boss_end(b: MapBuilder, m: Dictionary, waves: int) -> void:
+static func _boss_end(b: MapBuilder, m: Dictionary, first: int, last: int) -> void:
 	if is_finite(b.boss_here):
 		m["boss_at"] = b.boss_here
 		return
@@ -220,7 +229,7 @@ static func _boss_end(b: MapBuilder, m: Dictionary, waves: int) -> void:
 	if b.door_out:
 		var box := b.bounds()
 		from = box.end.x + 700.0 if dir > 0.0 else box.position.x - 700.0
-		m.places.append(_rift(b.leave, Vector2(from + dir * 130.0, 0.0), waves))
+		m.places.append(_rift(b.leave, Vector2(from + dir * 130.0, 0.0), first, last))
 		b.block(minf(from, from - dir * 200.0), -1500.0, maxf(from, from - dir * 200.0), 700.0)
 	var whole := 260.0 + BOSS_HALF * 2.0
 	b.ground.append({"x0": minf(from, from + dir * whole), "x1": maxf(from, from + dir * whole), "y": 0.0})
@@ -232,9 +241,10 @@ static func _boss_end(b: MapBuilder, m: Dictionary, waves: int) -> void:
 	m["boss_at"] = c
 
 
-## A tear in the air that leads from one place to another.
-static func _rift(from: Vector2, to: Vector2, after: int) -> Dictionary:
-	return {"kind": "portal", "x0": from.x - 45.0, "x1": from.x + 45.0, "y": from.y, "to": to, "after": after, "look": "rift", "extra": 0.0}
+## A tear in the air that leads from one place to another, open once the groups
+## first..last (without last) are beaten.
+static func _rift(from: Vector2, to: Vector2, first: int, last: int) -> Dictionary:
+	return {"kind": "portal", "x0": from.x - 45.0, "x1": from.x + 45.0, "y": from.y, "to": to, "all": [first, last], "look": "rift", "extra": 0.0}
 
 
 const _X := ["x", "x0", "x1", "hole", "tunnel", "out", "room", "vents"]
@@ -280,11 +290,14 @@ static func moved(v: Variant, key: String, d: Vector2, flip: bool) -> Variant:
 # -- asking the running map ------------------------------------------------------
 
 ## Height the question "where is the floor?" is asked from when the caller
-## doesn't say: the locked arena, or the player here (stage_director.gd). Maps
-## have floors above each other.
+## doesn't say: the locked arena, or the player here (stage_director.gd), and
+## every enemy for its own turn (enemy_body.gd). Maps have floors above each
+## other.
 static var eye_y := 0.0
-## Waves cleared in this run of the stage (host and guests).
+## Groups of enemies beaten in this run of the stage (host and guests): how
+## many, and which.
 static var cleared := 0
+static var won := {}
 ## Ids of the platform groups that are away right now.
 static var hidden := {}
 ## The trial that is running: {rule, place} (places/trial.gd), {} = none.
@@ -313,6 +326,24 @@ static func piece_at(x: float, y := NAN) -> Dictionary:
 			top = t
 			best = g
 	return best
+
+
+## Is what a place waits for done: the group before number `after`? Its first
+## group (`base`) waits for nothing.
+static func reached(p: Dictionary) -> bool:
+	return int(p.after) <= int(p.get("base", 0)) or won.has(int(p.after) - 1)
+
+
+## Is this portal open (one without a lock)?
+static func leads_on(p: Dictionary) -> bool:
+	if p.has("all"):
+		return won_of(p.all[0], p.all[1]) == int(p.all[1]) - int(p.all[0])
+	return reached(p) and not (p.has("until") and won.has(int(p.until) - 1))
+
+
+## How many of the groups from..to (without to) are beaten.
+static func won_of(from: int, to: int) -> int:
+	return range(from, to).filter(func(i: int) -> bool: return won.has(i)).size()
 
 
 ## Top of the solid ground at x (below height y) in the running map; INF over a pit.
@@ -382,6 +413,139 @@ static func fallen(at: Vector2) -> bool:
 	return at.y >= float(current.get("bottom", PIT_DEPTH)) - 120.0
 
 
+# -- ways for enemies (scripts/enemies/enemy_roaming.gd) --------------------------
+
+## Ground at x as built, also where it isn't yet (a ship that is still to come).
+static func built_at(x: float, y: float) -> Dictionary:
+	var best := {}
+	var top := INF
+	for g: Dictionary in current.get("ground", []):
+		if x < g.x0 or x >= g.x1:
+			continue
+		var t: float = g.get("lid", g.y)
+		if t >= y - REACH and t < top:
+			top = t
+			best = g
+	return best
+
+
+## What one can walk to from `at` without a jump over a gap or a climb:
+## {lo, hi, pieces, plat}. On a platform with nothing below it, the platform.
+static func stretch(at: Vector2) -> Dictionary:
+	var g := piece_at(at.x, at.y - 40.0)
+	if g.is_empty() or float(g.get("lid", g.y)) > at.y + 450.0:
+		var away: Dictionary = current.get("groups", {})
+		for i in current.platforms.size():
+			var r: Rect2 = current.platforms[i]
+			if at.x >= r.position.x and at.x <= r.end.x and absf(r.position.y - at.y) < 30.0 and not hidden.has(away.get(i, -1)):
+				return {"lo": r.position.x, "hi": r.end.x, "pieces": [], "plat": true}
+		return {"lo": -INF, "hi": INF, "pieces": [], "plat": false}
+	var out := {"lo": at.x, "hi": at.x, "pieces": [g], "plat": false}
+	for dir: float in [-1.0, 1.0]:
+		var x := at.x
+		var p := g
+		for guard in 60:
+			var top: float = p.get("lid", p.y)
+			var edge: float = p.x1 if dir > 0.0 else p.x0
+			var wall := _wall(x, edge, top)
+			if is_finite(wall):
+				x = wall
+				break
+			x = edge
+			if absf(x - at.x) > 1500.0:
+				break
+			var next := piece_at(edge + dir * 2.0, top)
+			if next.is_empty() or absf(float(next.get("lid", next.y)) - top) > REACH + 5.0:
+				break
+			p = next
+			out.pieces.append(p)
+		out["hi" if dir > 0.0 else "lo"] = x
+	return out
+
+
+## The first rock or shut gate between a and b that stands in the way on
+## ground of height `top`, INF = none.
+static func _wall(a: float, b: float, top: float) -> float:
+	var best := INF
+	var from := minf(a, b)
+	var to := maxf(a, b)
+	for r: Rect2 in current.get("solids", []):
+		if r.position.y < top - 8.0 and r.end.y > top - 60.0 and r.end.x > from and r.position.x < to:
+			best = _nearer(a, b, r.position.x, r.end.x, best)
+	for p: Dictionary in current.get("places", []):
+		if p.kind == "gate" and not p.has("open") and absf(float(p.y) - top) < 150.0 and p.x1 > from and p.x0 < to:
+			best = _nearer(a, b, p.x0, p.x1, best)
+	return best
+
+
+static func _nearer(a: float, b: float, x0: float, x1: float, best: float) -> float:
+	var x := x0 if b >= a else x1
+	if (b >= a and x1 <= a) or (b < a and x0 >= a):
+		return best
+	return x if not is_finite(best) or absf(x - a) < absf(best - a) else best
+
+
+## Is there rock or a floor between two places in the air?
+static func covered(a: Vector2, b: Vector2) -> bool:
+	for r: Rect2 in current.get("solids", []):
+		if r.intersects(Rect2(a, Vector2.ZERO).expand(b)):
+			for i in 9:
+				if r.has_point(a.lerp(b, i / 8.0)):
+					return true
+	for g: Dictionary in current.get("ground", []):
+		var t: float = g.get("lid", g.y)
+		if g.has("gone") or (a.y - t) * (b.y - t) >= 0.0:
+			continue
+		var x := lerpf(a.x, b.x, (t - a.y) / (b.y - a.y))
+		if x >= g.x0 and x < g.x1:
+			return true
+	return false
+
+
+## Can one run straight from a to b (small steps are fine)?
+static func runs(a: Vector2, b: Vector2) -> bool:
+	var n := int(ceilf(absf(b.x - a.x) / 45.0))
+	if n > 40:
+		return false
+	var y := a.y
+	for i in n + 1:
+		var t := ground_at(lerpf(a.x, b.x, i / maxf(n, 1.0)), y - 40.0)
+		if absf(t - y) > 72.0:
+			return false
+		y = t
+	return absf(y - b.y) < 12.0 and not is_finite(_wall(a.x, b.x, a.y))
+
+
+static var _net: AStar2D
+static var _net_of := []
+
+## Numbers of the points of the way from point a to point b. The way is a net:
+## where it passes the same place twice one may turn off.
+static func route(a: int, b: int) -> Array:
+	var way: Array = current.get("path", [])
+	if a < 0 or b < 0:
+		return []
+	if _net == null or not is_same(_net_of, way):
+		_net_of = way
+		_net = AStar2D.new()
+		for i in way.size():
+			_net.add_point(i, way[i])
+			if i > 0:
+				_net.connect_points(i - 1, i)
+			for j in i - 1:
+				if (way[j] as Vector2).distance_squared_to(way[i]) < 25.0:
+					_net.connect_points(j, i)
+	return Array(_net.get_id_path(a, b))
+
+
+## The portal the way takes from a to b, {} = none.
+static func portal_between(a: Vector2, b: Vector2) -> Dictionary:
+	for p: Dictionary in current.get("places", []):
+		if p.kind == "portal" and absf(p.y - a.y) < 10.0 and a.x > p.x0 - 60.0 and a.x < p.x1 + 60.0 and (p.to as Vector2).distance_to(b) < 150.0:
+			return p
+	return {}
+
+
 ## A place to stand near `at`, from the points along the way.
 static func rescue(at: Vector2) -> Vector2:
 	var best := Vector2(current.get("start", at))
@@ -411,8 +575,7 @@ static func way_index(at: Vector2, to := -1) -> int:
 
 ## Does the way from a to b lead through a door?
 static func leads_away(a: Vector2, b: Vector2) -> bool:
-	return current.get("places", []).any(func(p: Dictionary) -> bool:
-		return p.kind == "portal" and absf(p.y - a.y) < 10.0 and a.x > p.x0 - 60.0 and a.x < p.x1 + 60.0 and (p.to as Vector2).distance_to(b) < 150.0)
+	return not portal_between(a, b).is_empty()
 
 
 ## The next point on the way from `at` to `goal`.
