@@ -393,11 +393,15 @@ func _on_connection_changed(dev: int, connected: bool) -> void:
 
 ## The rectangle next to `from` in a direction ("up" ...): its id, or `from`
 ## if there is none. rects = id -> Rect2.
-static func neighbor(rects: Dictionary, from: String, cmd: String) -> String:
+## Left / right stay in the same row, up / down always leave it. Where there
+## are no rows (Skilltree), `slope` lets left / right climb a little: 0.5 =
+## half as far up or down as sideways.
+static func neighbor(rects: Dictionary, from: String, cmd: String, slope := 0.0) -> String:
 	if not rects.has(from):
 		return from if rects.is_empty() else String(rects.keys()[0])
 	var a: Rect2 = rects[from]
-	var axis := 0 if cmd in ["left", "right"] else 1
+	var sideways := cmd in ["left", "right"]
+	var axis := 0 if sideways else 1
 	var side := 1 - axis
 	var sgn := 1.0 if cmd in ["right", "down"] else -1.0
 	var best := from
@@ -408,15 +412,21 @@ static func neighbor(rects: Dictionary, from: String, cmd: String) -> String:
 		var along: float = to[axis] * sgn
 		if along <= 1.0:
 			continue
+		if same_row(a, b) != sideways and not (sideways and absf(to.y) <= along * slope):
+			continue
 		# How far apart they are sideways (0 = they overlap).
 		var gap: float = maxf(0.0, maxf(b.position[side] - a.end[side], a.position[side] - b.end[side]))
-		if axis == 0 and gap > along:
-			continue   # left / right stays in its row
 		var d: float = along + gap * 2.0 + absf(to[side]) * 0.1
 		if d < best_d:
 			best_d = d
 			best = id
 	return best
+
+
+## Do two rectangles stand side by side? At least half of the lower one has to
+## be at the height of the other.
+static func same_row(a: Rect2, b: Rect2) -> bool:
+	return minf(a.end.y, b.end.y) - maxf(a.position.y, b.position.y) >= minf(a.size.y, b.size.y) * 0.5
 
 
 ## White frame around the selected button.

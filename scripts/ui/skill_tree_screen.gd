@@ -33,6 +33,9 @@ const R_LINK := 27.0
 const DRAG_START := 10.0      # px a finger moves before it scrolls
 const VIEWS := [["low", "Skills"], ["high", "Evolutionen"], ["all", "Überblick"]]
 
+## Controller: how far left / right may climb, the strands have no rows.
+const SLOPE := 0.5
+
 var is_open := false
 var _t := 0.0
 var _canvas: Control
@@ -402,7 +405,7 @@ func pad_command(cmd: String) -> void:
 
 
 func _move(dir: String) -> void:
-	var to := Gamepad.neighbor(_nodes, _selected, dir)
+	var to := Gamepad.neighbor(_nodes, _selected, dir, SLOPE)
 	if to != _selected:
 		looked_around = true
 		_selected = to

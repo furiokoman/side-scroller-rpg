@@ -56,7 +56,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas, _mixes, _versus_room, _versus_defence, _versus_modes, _versus_maps]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas, _mixes, _versus_room, _versus_defence, _versus_modes, _versus_maps, _menu_ways]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -914,7 +914,7 @@ func _controller() -> void:
 	# Everything the controller can select is reachable.
 	main._open_tree()
 	await _frames(3)
-	_check_reach(pad, main.tree._nodes, "the Skilltree")
+	_check_reach(pad, main.tree._nodes, "the Skilltree", main.tree.SLOPE)
 	main.tree.close()
 	await _frames(3)
 	main._set_paused(true)
@@ -1293,10 +1293,59 @@ func _error_reports() -> void:
 	await _frames(3)
 
 
+## The controller's way through every menu, on a wide screen and on a small one.
+func _menu_ways() -> void:
+	print("SMOKE menu ways")
+	_max_out()
+	_gs.show_title = true
+	_gs.best_stage = 12
+	var pad := root.get_node("Gamepad")
+	var before := root.content_scale_size
+	for size: Vector2i in [Vector2i(1280, 800), Vector2i(853, 480)]:
+		root.content_scale_size = size
+		var main := await _load_stage(1, false)
+		var menu: Node = main.menu
+		for screen: String in ["title", "controls", "achievements", "challenges", "coop", "chronicle", "save", "confirm_run", "slots", "difficulty", "reports"]:
+			menu.open(screen)
+			await _frames(3)
+			_check_reach(pad, menu._buttons, "%s %s" % [screen, size])
+		menu.open("versus")
+		for page: String in ["room", "powers", "me"]:
+			menu._versus._page = page
+			await _frames(3)
+			_check_reach(pad, menu._buttons, "versus %s %s" % [page, size])
+		menu._versus._page = "room"
+		await _frames(20)
+		menu._focus = "vs_mode_duel"
+		menu.pad_command("right")
+		check(menu._focus == "vs_mode_all", "right of the duel is the free for all")
+		# "−" is gone at 0 %.
+		menu._versus._page = "powers"
+		var vs := root.get_node("Versus")
+		var power: int = vs.room.powers.rasengan
+		vs.set_power("rasengan", 50)
+		await _frames(3)
+		menu._focus = "vs_less_rasengan"
+		check(menu._pad_focus() == "vs_less_rasengan", "a power can be lowered")
+		vs.set_power("rasengan", 0)
+		await _frames(3)
+		check(menu._pad_focus() == "vs_more_rasengan", "the selection stays at its power, not %s" % menu._pad_focus())
+		vs.set_power("rasengan", power)
+		vs.leave()
+		menu.open_options()
+		for tab: Array in menu.options._tabs():
+			menu.options._open_tab(tab[0])
+			await _frames(3)
+			_check_reach(pad, menu.options.selectable(), "options %s %s" % [tab[0], size])
+		menu.close()
+	root.content_scale_size = before
+
+
 ## Pause menu: down goes through the list in the order one sees, left and right
-## never move inside it, and the small buttons beside it are reachable.
+## never move inside it, and the small buttons below it are reachable.
 func _check_pause_list(menu: Node) -> void:
 	await _frames(20)
+	var pad := root.get_node("Gamepad")
 	var list: Array = menu._pause_list.duplicate()
 	menu._focus = list[0]
 	var y := -INF
@@ -1305,32 +1354,44 @@ func _check_pause_list(menu: Node) -> void:
 		y = menu._buttons[id].end.y - 0.1
 		menu.pad_command("left")
 		check(menu._focus == id, "left stays on %s" % id)
+		menu.pad_command("right")
+		check(menu._focus == id or pad.same_row(menu._buttons[id], menu._buttons[menu._focus]), "right from %s doesn't leave its row" % id)
+		menu._focus = id
+		menu.pad_command("down")
+	if not menu._pause_side.is_empty():
+		check(menu._focus == menu._pause_side[0], "the small buttons come after the list")
 		menu.pad_command("down")
 	check(menu._focus == list[0], "the list starts over at its end")
-	menu.pad_command("down")
+	menu.pad_command("up")
 	for id: String in menu._pause_side:
-		menu.pad_command("right")
 		check(menu._focus == id, "right reaches %s" % id)
-	for i in menu._pause_side.size():
-		menu.pad_command("left")
-	check(menu._focus == list[1], "left leads back to the same place")
+		menu.pad_command("right")
+	if not menu._pause_side.is_empty():
+		menu.pad_command("up")
+	check(menu._focus == list.back(), "up leads back to the end of the list")
 	check(list.size() + menu._pause_side.size() == menu._buttons.size(), "nothing in the pause menu is out of reach")
 
 
 ## Can the controller get from the first rectangle to every other one?
-func _check_reach(pad: Node, rects: Dictionary, what: String) -> void:
+## Left and right must stay in the row (`slope` as in Gamepad.neighbor).
+func _check_reach(pad: Node, rects: Dictionary, what: String, slope := 0.0) -> void:
 	if rects.is_empty():
 		check(false, "%s has something to select" % what)
 		return
 	var seen := [rects.keys()[0]]
 	var i := 0
+	var askew := []
 	while i < seen.size():
 		for dir: String in ["up", "down", "left", "right"]:
-			var to: String = pad.neighbor(rects, seen[i], dir)
+			var to: String = pad.neighbor(rects, seen[i], dir, slope)
+			var way: Vector2 = (rects[to].get_center() - rects[seen[i]].get_center()).abs()
+			if to != seen[i] and pad.same_row(rects[seen[i]], rects[to]) != (dir in ["left", "right"]) and way.y > way.x * slope:
+				askew.append("%s %s %s" % [seen[i], dir, to])
 			if to not in seen:
 				seen.append(to)
 		i += 1
 	var missing := rects.keys().filter(func(id: String) -> bool: return id not in seen)
+	check(askew.is_empty(), "left and right stay in the row in %s, wrong: %s" % [what, askew])
 	check(missing.is_empty(), "controller reaches everything in %s, missing: %s" % [what, missing])
 
 
