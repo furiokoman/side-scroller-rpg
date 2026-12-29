@@ -203,7 +203,7 @@ func start() -> void:
 	var run := {"mode": room.mode, "map": room.map, "powers": room.powers.duplicate(), "seed": randi() % 100000,
 		"bot_level": room.bot_level, "fighters": []}
 	for id: int in humans():
-		run.fighters.append({"id": id, "owner": id, "bot": false, "setup": VersusData.clean_setup(setups.get(id), room.powers)})
+		run.fighters.append({"id": id, "owner": id, "bot": false, "setup": VersusData.clean_setup(mine if id == my_id() else setups.get(id), room.powers)})
 	for i in bot_count():
 		run.fighters.append({"id": 101 + i, "owner": my_id(), "bot": true, "setup": _bot_setup(room.powers)})
 	var order: Array = range(run.fighters.size())

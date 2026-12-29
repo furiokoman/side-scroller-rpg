@@ -12,6 +12,8 @@ extends CanvasLayer
 ##   confirm_run : the restart key asks before it ends the run
 ##   achievements : opened from the pause menu, all Errungenschaften in pages
 ##   options : see options_screen.gd, opened from title, pause and controls
+##   friends : from the title: co-op, versus or join (ui/friends_screen.gd)
+##   join : window for a friend's room number (same file)
 ##   versus : room of the versus mode (ui/versus_screen.gd)
 ##   reports : saved error reports (core/crash_log.gd), from title or pause
 ## Controller: main.gd passes menu commands on to pad_command().
@@ -48,8 +50,9 @@ const SaveTransfer := preload("res://scripts/ui/save_transfer.gd")
 const OptionsScreen := preload("res://scripts/ui/options_screen.gd")
 const WorldMap := preload("res://scripts/ui/world_map.gd")
 const VersusScreen := preload("res://scripts/ui/versus_screen.gd")
+const FriendsScreen := preload("res://scripts/ui/friends_screen.gd")
 
-var screen := "":          # "", "title", "pause", "controls", "achievements", "coop", "chronicle", "save", "confirm_run", "options", "reports", "slots", "difficulty", "map", "versus"
+var screen := "":          # "", "title", "pause", "controls", "achievements", "coop", "chronicle", "save", "confirm_run", "options", "reports", "slots", "difficulty", "map", "versus", "friends", "join"
 	set(value):
 		screen = value
 		screen_changed.emit(value)
@@ -61,6 +64,7 @@ var _slots := SlotScreen.new(self)
 var _slots_from := "title"
 var _difficulty := DifficultyScreen.new(self)
 var _versus := VersusScreen.new(self)
+var _friends := FriendsScreen.new(self)
 var _chronicle := Chronicle.new()
 var _coop_from := "title"   # where the coop screen was opened from
 var _save_from := "title"   # where the save screen was opened from
@@ -122,6 +126,8 @@ func open(which: String) -> void:
 		_difficulty.opened()
 	if which == "versus":
 		_versus.opened()
+	if which == "join":
+		_friends.opened()
 	if which == "controls":
 		_controls_tab = "pad" if Gamepad.active else "keys"
 	if which == "reports":
@@ -132,7 +138,8 @@ func open(which: String) -> void:
 	_t = 0.0
 	_focus = {"title": "start", "pause": "resume", "controls": "controls_back", "achievements": "ach_next", "challenges": "ch_daily", "coop": "coop_go",
 		"save": "save_copy", "confirm_run": "confirm_no", "chronicle": "chronicle_back", "reports": "reports_back",
-		"slots": "slot_use_%d" % SaveSlots.current(), "difficulty": "diff_" + DifficultyData.NORMAL, "versus": "vs_start"}.get(which, "")
+		"slots": "slot_use_%d" % SaveSlots.current(), "difficulty": "diff_" + DifficultyData.NORMAL, "versus": "vs_start",
+		"friends": "coop", "join": "join_key_1"}.get(which, "")
 
 
 ## Options screen; "Zurück" leads to the screen it was opened from.
@@ -162,6 +169,8 @@ func _process(delta: float) -> void:
 	_t += delta
 	if screen == "save":
 		_transfer.process(delta)
+	if screen == "join":
+		_friends.process(delta)
 	options.process(delta)
 	_canvas.queue_redraw()
 
@@ -189,11 +198,7 @@ func _input(event: InputEvent) -> void:
 				return
 			if event is InputEventKey and event.pressed and event.physical_keycode == KEY_C:
 				get_viewport().set_input_as_handled()
-				_press("coop")
-				return
-			if event is InputEventKey and event.pressed and event.physical_keycode == KEY_V:
-				get_viewport().set_input_as_handled()
-				_press("versus")
+				_press("friends")
 				return
 			if event is InputEventKey and event.pressed and event.physical_keycode == KEY_H:
 				get_viewport().set_input_as_handled()
@@ -261,17 +266,17 @@ func _input(event: InputEvent) -> void:
 			if id != "":
 				get_viewport().set_input_as_handled()
 				_press(id)
-		"slots", "difficulty", "map", "versus":
+		"slots", "difficulty", "map", "versus", "friends", "join":
 			if _t < 0.2:
 				return
-			var id: String = {"slots": _slots, "difficulty": _difficulty, "map": _map, "versus": _versus}[screen].key_choice(event)
+			var id: String = {"slots": _slots, "difficulty": _difficulty, "map": _map, "versus": _versus, "friends": _friends, "join": _friends}[screen].key_choice(event)
 			for b: String in _buttons:
 				if tap_pos.x >= 0.0 and _buttons[b].has_point(tap_pos):
 					id = b
 			if id != "":
 				get_viewport().set_input_as_handled()
 				if tap_pos.x >= 0.0:
-					_t = 0.0 if screen != "versus" else 0.1   # one tap can arrive twice (touch + mouse)
+					_t = 0.1 if screen in ["versus", "join"] else 0.0   # one tap can arrive twice (touch + mouse)
 				_press(id)
 		"chronicle":
 			if event.is_action_pressed("pause"):
@@ -393,6 +398,10 @@ func pad_command(cmd: String) -> void:
 					_press("diff_go" if cmd == "start" else "diff_back")
 				"versus":
 					_press("vs_start" if cmd == "start" and _buttons.has("vs_start") else "vs_back")
+				"friends":
+					_press("fr_back")
+				"join":
+					_press("join_go" if cmd == "start" else "join_back")
 				"chronicle":
 					_press("chronicle_back")
 				"save", "confirm_run":
@@ -445,7 +454,7 @@ func _pad_focus() -> String:
 
 
 func _press(id: String) -> void:
-	if id in ["coop", "versus"] and (Demo.on() or Challenges.daily_running() or StageData.prologue):
+	if id in ["friends", "coop", "versus", "join"] and (Demo.on() or Challenges.daily_running() or StageData.prologue):
 		return   # co-op is part of the full version
 	Sfx.play("pick", 1.0)
 	if id.begins_with("ch_"):
@@ -459,6 +468,9 @@ func _press(id: String) -> void:
 		return
 	if id.begins_with("vs_"):
 		_versus.press(id)
+		return
+	if id.begins_with("fr_") or id.begins_with("join_"):
+		_friends.press(id)
 		return
 	if id.begins_with("diff_"):
 		_difficulty.press(id)
@@ -536,8 +548,15 @@ func _press(id: String) -> void:
 			CrashLog.remove(_report_i)
 			_report_i = clampi(_report_i, 0, maxi(0, CrashLog.reports.size() - 1))
 			_copied_t = 0.0
+		"friends", "join":
+			open(id)
 		"versus":
+			# The room is open for friends at once. Without a connection one
+			# can still play against bots.
 			Versus.enter()
+			if Net.in_room():
+				Net.leave()
+			Net.host()
 			open("versus")
 		"coop":
 			if not Net.in_room() and Net.state != Net.State.CONNECTING:
@@ -548,7 +567,7 @@ func _press(id: String) -> void:
 		"coop_paste":
 			_join_from_clipboard()
 		"coop_go":
-			if _coop_from == "title":
+			if _coop_from != "pause":
 				start_pressed.emit()
 			else:
 				resume_pressed.emit()
@@ -558,7 +577,8 @@ func _press(id: String) -> void:
 			else:
 				coop_host_pressed.emit()
 		"coop_back":
-			if Net.state == Net.State.CONNECTING or Net.state == Net.State.ERROR:
+			# Before the game starts, going back closes the room.
+			if _coop_from != "pause" or Net.state in [Net.State.CONNECTING, Net.State.ERROR]:
 				Net.leave()
 			open(_coop_from)
 		"coop_leave":
@@ -626,6 +646,8 @@ func _on_draw() -> void:
 		_map.draw(_canvas, vp)
 	elif screen == "versus":
 		_versus.draw(_canvas, vp)
+	elif screen in ["friends", "join"]:
+		_friends.draw(_canvas, vp)
 	elif screen == "chronicle":
 		_chronicle.draw(self, _canvas, vp)
 	elif screen == "save":
@@ -682,7 +704,7 @@ func _draw_title(vp: Vector2) -> void:
 	for k in lines.size():
 		_text(Vector2(vp.x * 0.5, vp.y * 0.81 + k * 26), lines[k], 18, Color(0.85, 0.85, 0.95, 0.85), 4)
 	# Online co-op and challenges
-	var count := 2.0 if Demo.on() else 4.0
+	var count := 2.0 if Demo.on() else 3.0
 	var ow := minf(190.0, (vp.x - 60.0) * 0.21)
 	var cw := minf(300.0, (vp.x - 40.0 - ow) / count - 12.0)
 	_button("language", Rect2(16, 16, 190, 40), Lang.button_label(), Color(0.85, 0.85, 1.0))
@@ -693,9 +715,7 @@ func _draw_title(vp: Vector2) -> void:
 	_button("challenges", Rect2(bx, vp.y * 0.66, cw, 48), Lang.t("Herausforderungen") + ("" if touch or Gamepad.active else " (H)"), Color(1.0, 0.85, 0.35))
 	bx += wide
 	if not Demo.on():   # no co-op in the demo
-		_button("coop", Rect2(bx, vp.y * 0.66, cw, 48), Lang.t("Mit Freunden spielen") + ("" if touch or Gamepad.active else " (C)"), Color(0.5, 0.8, 1.0))
-		bx += wide
-		_button("versus", Rect2(bx, vp.y * 0.66, cw, 48), Lang.t("Versus") + ("" if touch or Gamepad.active else " (V)"), Color(1.0, 0.55, 0.45))
+		_button("friends", Rect2(bx, vp.y * 0.66, cw, 48), Lang.t("Mit Freunden spielen") + ("" if touch or Gamepad.active else " (C)"), Color(0.5, 0.8, 1.0))
 		bx += wide
 	_button("options", Rect2(bx, vp.y * 0.66, ow, 48), Lang.t("Optionen") + ("" if touch or Gamepad.active else " (O)"), Color(0.85, 0.85, 1.0))
 	_save_button(16.0)
@@ -1044,7 +1064,7 @@ func _draw_coop(vp: Vector2) -> void:
 	var bw := 220.0
 	var by := vp.y - 90.0
 	if Net.in_room():
-		_text(Vector2(vp.x * 0.5, 160), Lang.t("Schick deinen Freunden diesen Link (Spieler %d von max. %d):") % [Net.spieler, Net.COOP_PLAYERS], 20, Color(0.85, 0.85, 0.95), 4)
+		_text(Vector2(vp.x * 0.5, 160), Lang.t("Freunde geben bei „Join“ diese Raumnummer ein (Spieler %d von max. %d):") % [Net.spieler, Net.COOP_PLAYERS], 20, Color(0.85, 0.85, 0.95), 4)
 		_text(Vector2(vp.x * 0.5, 214), Net.code, 54, Color(1.0, 0.85, 0.35), 8)
 		var link := Net.invite_link()
 		var fs := 18
@@ -1056,15 +1076,18 @@ func _draw_coop(vp: Vector2) -> void:
 		elif _shared_t > 0.0:
 			_text(Vector2(vp.x * 0.5, 284), "Link kopiert / geteilt", 18, Color(0.5, 1.0, 0.6), 3)
 		_text(Vector2(vp.x * 0.5, 316), "Jeder behält seinen eigenen Fortschritt. Wer fällt, steht nach der Welle wieder auf. Alle K.O. = Stage neu.", 15, Color(0.85, 0.85, 0.95, 0.8), 3)
-		var go_label := "Spiel starten" if _coop_from == "title" else "Weiter spielen"
-		# The app has no page URL to open an invite with: its extra button
-		# joins the room of a link copied to the clipboard instead.
-		var paste := not OS.has_feature("web") and not Net.partner
+		var go_label := "Weiter spielen" if _coop_from == "pause" else "Spiel starten"
+		# In the middle of a run the app can also join the room of a copied
+		# link from here (before it: "Join").
+		var paste := _coop_from == "pause" and not OS.has_feature("web") and not Net.partner
 		var n := 4.0 if paste else 3.0
 		var x0 := vp.x * 0.5 - (bw * n + 12.0 * (n - 1.0)) * 0.5
 		_button("coop_share", Rect2(x0, by, bw, 54), "Link teilen", Color(1.0, 0.85, 0.35))
 		_button("coop_go", Rect2(x0 + bw + 12.0, by, bw, 54), go_label, Color(0.4, 1.0, 0.6))
-		_button("coop_leave", Rect2(x0 + (bw + 12.0) * 2.0, by, bw, 54), "Koop verlassen", Color(1.0, 0.45, 0.4))
+		if _coop_from == "pause":
+			_button("coop_leave", Rect2(x0 + (bw + 12.0) * 2.0, by, bw, 54), "Koop verlassen", Color(1.0, 0.45, 0.4))
+		else:
+			_button("coop_back", Rect2(x0 + (bw + 12.0) * 2.0, by, bw, 54), "Zurück", Color(0.6, 0.8, 1.0))
 		if paste:
 			_button("coop_paste", Rect2(x0 + (bw + 12.0) * 3.0, by, bw, 54), "Link einfügen", Color(0.6, 0.8, 1.0))
 	else:

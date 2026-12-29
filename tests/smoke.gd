@@ -52,11 +52,12 @@ func _run() -> void:
 	_weave_data = load("res://data/weave_data.gd")
 	_lang = load("res://scripts/core/lang.gd")
 	root.get_node("Sfx").muted = true
+	root.get_node("Net")._url = "ws://127.0.0.1:9/ws"   # nobody there: tests stay off the real server
 
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas, _mixes, _versus_room, _versus_defence, _versus_modes, _versus_maps, _menu_ways]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas, _mixes, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _menu_ways]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -156,7 +157,7 @@ func _prologue() -> void:
 	await _play_scenes(main, 1)
 	main._set_paused(true)
 	await _frames(3)
-	check(not main.menu._buttons.has("coop") and not main.menu._buttons.has("challenges"), "no co-op and no challenges in the prologue")
+	check(not main.menu._buttons.has("friends") and not main.menu._buttons.has("challenges"), "no co-op and no challenges in the prologue")
 	main.menu._press("restart")
 	main = await _reloaded()
 	check(not _stage_data.prologue and _gs.stage == 12 and _gs.best_stage == 12, "skipping leads back to the story")
@@ -778,7 +779,8 @@ func _demo() -> void:
 	_gs.show_title = true
 	var main := await _load_stage(1, false)
 	await _frames(20)
-	main.menu._press("coop")
+	for id: String in ["friends", "coop", "versus", "join"]:
+		main.menu._press(id)
 	check(main.menu.screen == "title", "demo: no co-op")
 	await _pad(JOY_BUTTON_DPAD_DOWN)
 	check(main.menu._focus in ["challenges", "options"], "demo: challenges and options take the place of co-op")
@@ -843,7 +845,7 @@ func _controller() -> void:
 	var main := await _load_stage(1, false)
 	await _frames(20)
 	await _pad(JOY_BUTTON_DPAD_DOWN)
-	check(main.menu._focus in ["challenges", "coop"], "D-pad selects a button in the row on the title")
+	check(main.menu._focus in ["challenges", "friends"], "D-pad selects a button in the row on the title")
 	await _pad(JOY_BUTTON_DPAD_UP)
 	await _pad(JOY_BUTTON_A)
 	check(main.menu.screen == "" and pad.active, "A starts the game")
@@ -1305,7 +1307,7 @@ func _menu_ways() -> void:
 		root.content_scale_size = size
 		var main := await _load_stage(1, false)
 		var menu: Node = main.menu
-		for screen: String in ["title", "controls", "achievements", "challenges", "coop", "chronicle", "save", "confirm_run", "slots", "difficulty", "reports"]:
+		for screen: String in ["title", "controls", "achievements", "challenges", "coop", "chronicle", "save", "confirm_run", "slots", "difficulty", "reports", "friends", "join"]:
 			menu.open(screen)
 			await _frames(3)
 			_check_reach(pad, menu._buttons, "%s %s" % [screen, size])
@@ -2403,6 +2405,8 @@ func _versus_room() -> void:
 	var vs := root.get_node("Versus")
 	var kept: Array = [vs.room.duplicate(true), vs.mine.duplicate(true)]
 	await _frames(30)
+	await _key(KEY_C)
+	await _frames(15)
 	await _key(KEY_V)
 	check(main.menu.screen == "versus" and vs.open, "the versus screen opens from the title")
 	for page: String in ["powers", "me", "room"]:
@@ -2435,6 +2439,62 @@ func _versus_room() -> void:
 	vs.room = kept[0]
 	vs.mine = kept[1]
 	vs._save()
+
+
+## Title > friends > co-op / versus / join, and the window for the room number.
+func _friends() -> void:
+	print("SMOKE friends")
+	_max_out()
+	_gs.show_title = true
+	var main := await _load_stage(4, false)
+	var net := root.get_node("Net")
+	var vs := root.get_node("Versus")
+	var menu: Node = main.menu
+	await _frames(20)
+	menu._press("friends")
+	await _frames(15)
+	check(menu._buttons.keys() == ["coop", "versus", "join", "fr_back"], "friends has co-op, versus and join")
+	menu._press("versus")
+	await _frames(3)
+	check(vs.open and not net.joining and net.state != net.State.OFF, "versus opens a room at once")
+	check(menu._buttons.has("vs_start"), "bots don't need the room")
+	menu._press("vs_back")
+	check(menu.screen == "friends" and not vs.open and net.state != net.State.CONNECTING, "back closes the room")
+	menu._press("coop")
+	check(menu.screen == "coop" and not net.joining and net.state != net.State.OFF, "co-op opens a room")
+	menu._press("coop_back")
+	check(menu.screen == "friends" and net.state == net.State.OFF, "back closes the co-op room")
+	await _frames(15)
+	await _key(KEY_J)
+	check(menu.screen == "join", "J opens the window for the room number")
+	await _frames(15)
+	menu._press("join_go")
+	check(not menu._friends._waiting, "nothing to join without a number")
+	for key: int in [KEY_A, KEY_B, KEY_7, KEY_BACKSPACE, KEY_2]:
+		await _key(key)
+	menu._press("join_key_K")
+	check(menu._friends._code == "AB2K", "the number can be typed and tapped, got %s" % menu._friends._code)
+	await _key(KEY_ENTER)
+	check(net.joining, "Enter joins")
+	await _until(func() -> bool: return not menu._friends._waiting, 1200)
+	check(menu.screen == "join" and menu._friends._note != "" and net.state == net.State.OFF, "a failed connection is told in the window")
+	# Rooms of both kinds: what the host says decides.
+	net.state = net.State.ROOM
+	net.spieler = 2
+	net.host_id = 1
+	net.partner = true
+	net._add_peer(1)
+	net.message.emit({"t": "vlobby", "von": 1, "r": vs.room.duplicate(true)})
+	main = await _reloaded()
+	check(vs.open and main.menu.screen == "versus", "the number of a versus room leads into it")
+	vs.open = false
+	main.menu.open("join")
+	net.message.emit({"t": "welcome", "von": 1, "stage": _gs.stage, "df": "normal"})
+	await _frames(5)
+	check(main.menu.screen == "" and main.mode == main.GameMode.PLAYING, "the number of a co-op room starts the game")
+	net.leave()
+	await _frames(5)
+	root.get_node("Net").error_text = ""
 
 
 ## Block, parry, Wachten, breaking free.

@@ -4129,10 +4129,6 @@ msgid "Fehler: "
 msgstr "Erro: "
 
 #: scripts/core/net.gd
-msgid "Verbinde mit Koop-Server ..."
-msgstr "Conectando ao servidor co-op ..."
-
-#: scripts/core/net.gd
 msgid "Koop: %d Spieler (Raum %s, %d ms)"
 msgstr "Co-op: %d jogadores (sala %s, %d ms)"
 
@@ -4943,10 +4939,6 @@ msgstr "Repetir tutorial"
 #: scripts/ui/menu_layer.gd
 msgid "KOOP  ·  BIS %d SPIELER"
 msgstr "CO-OP  ·  ATÉ %d JOGADORES"
-
-#: scripts/ui/menu_layer.gd
-msgid "Schick deinen Freunden diesen Link (Spieler %d von max. %d):"
-msgstr "Envie este link aos seus amigos (jogador %d de no máx. %d):"
 
 #: scripts/ui/menu_layer.gd
 msgid "Link kopiert / geteilt"
@@ -6628,10 +6620,6 @@ msgid "Verlassen"
 msgstr "Sair"
 
 #: scripts/ui/versus_screen.gd
-msgid "Freunde einladen"
-msgstr "Convidar amigos"
-
-#: scripts/ui/versus_screen.gd
 msgid "Los geht's"
 msgstr "Vamos lá"
 
@@ -6950,3 +6938,79 @@ msgstr "Fusão"
 #: scripts/ui/versus_screen.gd
 msgid "%d ms direkt"
 msgstr "%d ms direto"
+
+#: scripts/core/net.gd
+msgid "Verbinde mit dem Spielserver ..."
+msgstr "Conectando ao servidor ..."
+
+#: scripts/ui/friends_screen.gd
+msgid "In diesem Raum ist gerade niemand."
+msgstr "Não há ninguém nesta sala agora."
+
+#: scripts/ui/friends_screen.gd
+msgid "Der Raum antwortet nicht. Bitte nochmal versuchen."
+msgstr "A sala não responde. Tente de novo."
+
+#: scripts/ui/friends_screen.gd
+msgid "Raum öffnen, bis %d Spieler"
+msgstr "Abra uma sala, até %d jogadores"
+
+#: scripts/ui/friends_screen.gd
+msgid "Zusammen durch die Story"
+msgstr "A história, juntos"
+
+#: scripts/ui/friends_screen.gd
+msgid "Gegeneinander, auch mit Bots"
+msgstr "Uns contra os outros, com bots também"
+
+#: scripts/ui/friends_screen.gd
+msgid "Join"
+msgstr "Entrar"
+
+#: scripts/ui/friends_screen.gd
+msgid "Zu Freunden in den Raum"
+msgstr "Na sala de um amigo"
+
+#: scripts/ui/friends_screen.gd
+msgid "Nur die Raumnummer eingeben"
+msgstr "Só digite o número da sala"
+
+#: scripts/ui/friends_screen.gd
+msgid "Raumnummer eingeben"
+msgstr "Digite o número da sala"
+
+#: scripts/ui/friends_screen.gd
+msgid "Raum gefunden, gleich geht es los ..."
+msgstr "Sala encontrada, já vai começar ..."
+
+#: scripts/ui/friends_screen.gd
+msgid "← Löschen"
+msgstr "← Apagar"
+
+#: scripts/ui/friends_screen.gd
+msgid "Beitreten"
+msgstr "Entrar na sala"
+
+#: scripts/ui/menu_layer.gd
+msgid "Freunde geben bei „Join“ diese Raumnummer ein (Spieler %d von max. %d):"
+msgstr "Seus amigos digitam este número em “Entrar” (jogador %d de no máx. %d):"
+
+#: scripts/ui/versus_screen.gd
+msgid "Raum %s"
+msgstr "Sala %s"
+
+#: scripts/ui/versus_screen.gd
+msgid "Raum öffnen"
+msgstr "Abrir sala"
+
+#: scripts/ui/versus_screen.gd
+msgid "Freunde kommen über „Join“ mit der Raumnummer dazu, freie Plätze füllen Bots."
+msgstr "Seus amigos entram com o número em “Entrar”, os bots ocupam as vagas."
+
+#: scripts/ui/versus_screen.gd
+msgid "Mit Bots geht es trotzdem"
+msgstr "Com bots funciona mesmo assim"
+
+#: scripts/core/net.gd
+msgid "Kein offener Raum mit dieser Nummer, oder er ist voll"
+msgstr "Não há sala aberta com esse número, ou está cheia"

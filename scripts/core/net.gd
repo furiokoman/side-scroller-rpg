@@ -15,8 +15,8 @@ extends Node
 ## the server names a new one and everyone restarts the stage under it.
 ## Each player simulates their own character and keeps their own progress.
 ##
-##   Net.host()            create a room (title menu "Koop")
-##   Net.join("ABCDE")     join a room (automatic from ?raum= in the URL)
+##   Net.host()            create a room (title: friends, "Koop" or "Versus")
+##   Net.join("ABCDE")     join a room ("Join", automatic from ?raum= in the URL)
 ##   Net.send({...})       to everyone else (dropped when alone)
 ##   Net.message(dict)     everything the others send
 
@@ -48,6 +48,7 @@ var partner := false          # anyone else in the room
 var others := 0               # other players in the room (server count)
 var peers := {}               # player numbers of the others -> true
 var error_text := ""
+var joining := false          # the last connection went to someone else's room
 var rtt_ms := 0.0
 ## Room code from the page URL (?raum=CODE), read once at startup.
 var url_room := ""
@@ -144,10 +145,12 @@ func invite_link() -> String:
 
 
 func host() -> void:
+	joining = false
 	_connect("%s?v=2" % _url)
 
 
 func join(room: String) -> void:
+	joining = true
 	_connect("%s?v=2&raum=%s" % [_url, room.strip_edges().to_upper()])
 
 
@@ -236,7 +239,11 @@ func _process(delta: float) -> void:
 				_ping_t = 2.0
 				_ws.send_text(JSON.stringify({"t": "ping", "ts": Time.get_ticks_msec()}))
 		WebSocketPeer.STATE_CLOSED:
-			if state != State.OFF and state != State.ERROR:
+			if state == State.CONNECTING and joining and _ws.get_close_code() != -1:
+				# Turned away. The server says why ("fehler") and closes at
+				# once, and Godot drops what came together with the close.
+				_fail("Kein offener Raum mit dieser Nummer, oder er ist voll")
+			elif state != State.OFF and state != State.ERROR:
 				_fail("Verbindung getrennt")
 			_ws = null
 
@@ -345,7 +352,7 @@ func _set_partner(p: bool) -> void:
 func status_text() -> String:
 	match state:
 		State.CONNECTING:
-			return "Verbinde mit Koop-Server ..."
+			return "Verbinde mit dem Spielserver ..."
 		State.ROOM:
 			if Versus.open:
 				return Lang.t("Raum %s  ·  %d Spieler") % [code, player_count()]
@@ -353,5 +360,5 @@ func status_text() -> String:
 				return Lang.t("Koop: %d Spieler (Raum %s, %d ms)") % [player_count(), code, int(rtt_ms)]
 			return Lang.t("Raum %s: warte auf Mitspieler ...") % code
 		State.ERROR:
-			return Lang.t("Koop: ") + Lang.t(error_text)
+			return Lang.t(error_text) if Versus.open else Lang.t("Koop: ") + Lang.t(error_text)
 	return ""

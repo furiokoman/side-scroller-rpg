@@ -235,8 +235,8 @@ Namen in `Music.STAGE_TRACKS` eintragen.
 
 ## Koop online (bis 8 Spieler)
 
-Titel → **Mit Freunden spielen** (Taste C) → **Link teilen**. Freunde öffnen den Link
-(`...?raum=CODE`) und landen direkt im selben Spiel. Läuft über einen kleinen Relay-Server
+Titel → **Mit Freunden spielen** (Taste C) → **Koop** öffnet einen Raum. Freunde wählen dort **Join** und geben die
+Raumnummer ein (Koop oder Versus erkennt das Spiel selbst), oder sie öffnen den geteilten Link (`...?raum=CODE`). Läuft über einen kleinen Relay-Server
 (`wss://spiel.tail2d6d06.ts.net/ws?v=2`, Protokoll 2, akzeptiert nur Seiten von furiokoman.github.io).
 
 - Jeder steuert seine eigene Figur lokal; die anderen werden interpoliert angezeigt (eigene Haarfarbe pro Spielernummer, Namensschild).
@@ -249,7 +249,7 @@ Titel → **Mit Freunden spielen** (Taste C) → **Link teilen**. Freunde öffne
 
 ## Versus (bis 12 Spieler)
 
-Spieler gegen Spieler, im Titel über „Versus“ (V): Duell, Alle gegen alle, Wachfeuer und Letzte Wacht auf
+Spieler gegen Spieler, im Titel über „Mit Freunden spielen“ → „Versus“: Duell, Alle gegen alle, Wachfeuer und Letzte Wacht auf
 neun eigenen Maps in drei Größen. Alle sind gleich stark, der Gastgeber stellt jede Kraft von 0 bis 200 % ein.
 Freie Plätze füllen Bots, man kann also auch allein üben. Verteidigt wird mit **E** (Touch BLOCK, Controller linker
 Stick gedrückt): halten = blocken, im letzten Moment = Parade, dazu zwei von fünf Wachten gegen einzelne Skills.
