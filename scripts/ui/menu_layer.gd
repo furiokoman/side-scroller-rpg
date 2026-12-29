@@ -79,11 +79,11 @@ var _buttons := {}          # id -> Rect2 (rebuilt every draw)
 var _controls_tab := "keys"  # controls screen: "keys" or "pad"
 var _page := 0               # achievements screen
 ## Pause menu, for the controller: the list from top to bottom, the small
-## buttons beside it from left to right, and where in the list one left it.
+## buttons below it from left to right.
 var _pause_list: Array[String] = []
 var _pause_side: Array[String] = []
-var _pause_at := "resume"
 var _focus := ""             # button the controller has selected
+var _focus_rect := Rect2()   # where it was, in case it goes away
 var _pause_btn := Rect2()
 ## Set by main while the skill tree is open. In co-op the tree doesn't pause
 ## the game, so this (not get_tree().paused) hides the pause button.
@@ -128,6 +128,7 @@ func open(which: String) -> void:
 		_reports_from = screen
 		_report_i = 0
 	screen = which
+	_focus_rect = Rect2()
 	_t = 0.0
 	_focus = {"title": "start", "pause": "resume", "controls": "controls_back", "achievements": "ach_next", "challenges": "ch_daily", "coop": "coop_go",
 		"save": "save_copy", "confirm_run": "confirm_no", "chronicle": "chronicle_back", "reports": "reports_back",
@@ -400,30 +401,23 @@ func pad_command(cmd: String) -> void:
 					_press("reports_back")
 
 
-## Pause menu: up / down go through the list one by one (and around its ends),
-## right leads to the small buttons beside it, left back to the same place.
+## Pause menu: up / down go through the list one by one, then to the row of
+## small buttons, then start over. Left / right only move inside that row, and
+## between it and a list button that really stands beside it.
 func _pause_step(cmd: String) -> String:
 	var at := _pad_focus()
 	var i := _pause_list.find(at)
 	if i >= 0:
-		match cmd:
-			"up", "down":
-				return _pause_list[posmod(i + (1 if cmd == "down" else -1), _pause_list.size())]
-			"right":
-				if _pause_side.is_empty():
-					return at
-				_pause_at = at
-				return _pause_side[0]
-		return at
-	i = _pause_side.find(at)
-	match cmd:
-		"left":
-			if i <= 0:
-				return _pause_at if _pause_at in _pause_list else _pause_list[0]
-			return _pause_side[i - 1]
-		"right":
-			return _pause_side[mini(i + 1, _pause_side.size() - 1)]
-	return at
+		var to := i + (1 if cmd == "down" else -1)
+		if cmd in ["up", "down"]:
+			if to >= 0 and to < _pause_list.size():
+				return _pause_list[to]
+			return _pause_list[posmod(to, _pause_list.size())] if _pause_side.is_empty() else _pause_side[0]
+	elif cmd == "up":
+		return _pause_list.back()
+	elif cmd == "down":
+		return _pause_list[0]
+	return Gamepad.neighbor(_buttons, at, cmd)
 
 
 ## The button that leaves the save screen or the question on it.
@@ -436,7 +430,16 @@ func _back_button() -> String:
 ## The selected button; falls back to the first one if it is gone (the co-op
 ## screen changes its buttons with the connection).
 func _pad_focus() -> String:
-	if _buttons.has(_focus) or _buttons.is_empty():
+	if _buttons.has(_focus):
+		_focus_rect = _buttons[_focus]
+		return _focus
+	if _buttons.is_empty():
+		return _focus
+	if screen == "versus" and _focus_rect.has_area():
+		# "−" goes away at 0 %: stay there instead of jumping to the top.
+		for id: String in _buttons:
+			if not _buttons.has(_focus) or _focus_rect.get_center().distance_to(_buttons[id].get_center()) < _focus_rect.get_center().distance_to(_buttons[_focus].get_center()):
+				_focus = id
 		return _focus
 	return "coop_back" if _buttons.has("coop_back") else String(_buttons.keys()[0])
 
