@@ -92,10 +92,10 @@ data/player_data.gd        Alle Spieler-Werte + Kombo-Daten (Balancing hier)
 data/skill_data.gd         Pfade, Skills, Mahlstrom-Elemente, Evolutionen, Fusionskerne
 data/mastery_data.gd       Meisterungen: was sie freischalten, die XP-Kurve und was jede Stufe bewirkt
 data/weave_data.gd         Skilltree: Stränge, Kreuzungen, Aufbau des Geflechts, Symbole
-data/enemy_data.gd         Gegnerwerte, welche Gegner in welcher Stage auftreten, Aufbau der Wellen
-data/stage_data.gd         Regionen, Titel und Aufbau einer Stage (Map plus Wellen)
+data/enemy_data.gd         Gegnerwerte, welche Gegner in welcher Stage auftreten, Aufbau der Gruppen
+data/stage_data.gd         Regionen, Titel und Aufbau einer Stage (Map plus Gegnergruppen)
 data/boss_data.gd          Die 25 Bosse: Körper, Verhalten, Lebensleisten, Angriffe
-data/story_data.gd         Alle Story-Texte (Kapitelkarten, Wellenzeilen, Erinnerungssplitter)
+data/story_data.gd         Alle Story-Texte (Kapitelkarten, Zeilen der Gegnergruppen, Erinnerungssplitter)
 data/ending_data.gd        Schlussszenen und Abspann
 data/map_gen.gd            Map-Generator: baut jede Stage aus ihrer Nummer (siehe docs/MAPS.md)
 scenes/                    main, player
@@ -122,7 +122,7 @@ scripts/net/               Koop: Abgleich zwischen Gastgeber und Gästen
 scripts/versus/            Versus: Kampf, Verteidigung, Bots, Maps in Bewegung, Anzeige (siehe docs/VERSUS.md)
 scripts/fx/                Schadenszahlen, Treffer-Funken, Afterimages, Kamera-Shake
 scripts/ui/                HUD, Skilltree, Menüs, Optionen, Touch-Steuerung
-scripts/world/             Stage-Geometrie, Wellen-Director (Arena-Lock), Parallax-Hintergrund, Besonderheiten der Regionen
+scripts/world/             Stage-Geometrie, Gegnergruppen, Boss-Arena, Parallax-Hintergrund, Besonderheiten der Regionen
 assets/music/              Soundtrack als OGG-Loops (erzeugt von tools/music/generate_music.py)
 assets/fonts/              Symbol-Schrift (Pfeile, Haken) und chinesische Schrift, weil die Web-Version keine Systemschriften hat (chinesisch: tools/fonts/make_chinese_font.py)
 locale/                    Übersetzungen: Englisch, Spanisch, Portugiesisch (Brasilien), Chinesisch (vereinfacht)
@@ -152,6 +152,8 @@ Stage für Stage durch, sterben, leveln und versuchen es wieder. Danach steht pr
 Versuche es brauchte, wie lange der Boss hielt und wie viel Schaden genommen wurde. Einstellungen
 (`BUILDS`, `SKILLS`, `SEEDS`, `BOT_FROM`, `BOT_TO`) stehen oben im Skript.
 
+`tests/coop_net.gd` lässt zwei Spieler über einen Relay-Server durch eine Stage laufen (Aufruf in der Datei).
+
 `tests/bench.gd` misst, wie viel Rechenzeit ein Bild in einem großen Kampf kostet (Aufruf und
 Schalter stehen oben in der Datei). Vor und nach einer Änderung laufen lassen und vergleichen.
 
@@ -171,7 +173,7 @@ Aurem sickern, die Vier Masken halten die Siegelsteine, und dahinter wartet Nihi
 Kaiser. Jede Stage ist ein Kapitel. Die Geschichte hat vier Akte mit je fünf Kapiteln (Stage 1
 bis 20), danach folgt ein Epilog ohne Ende. Die fünf Regionen wiederholen sich alle fünf Stages,
 jeder Durchgang erzählt einen neuen Akt. Alle Maps baut der Map-Generator aus der Stage-Nummer
-(siehe [docs/MAPS.md](docs/MAPS.md)): länger, mehr Wellen, mehr und härtere Gegner.
+(siehe [docs/MAPS.md](docs/MAPS.md)): länger, mehr Gruppen, mehr und härtere Gegner.
 
 | Region | Stages | Boss in Akt I |
 |---|---|---|
@@ -181,9 +183,11 @@ jeder Durchgang erzählt einen neuen Akt. Alle Maps baut der Map-Generator aus d
 | Waldtempel | 4, 9, 14, 19, … | Ren, Herr der roten Schatten |
 | Himmelsriss | 5, 10, 15, 20, … | Nihil, der Leere Kaiser |
 
-Jede Stage beginnt mit einer Kapitelkarte, jede Welle hat eine eigene Zeile. Nach dem Tod
+Jede Stage beginnt mit einer Kapitelkarte, jede Gegnergruppe hat eine eigene Zeile. Nach dem Tod
 (oder über Pause → Neuer Run) wählst du, ab welcher erreichten Stage der nächste Run startet.
-Gegner erscheinen immer innerhalb der Arena und können sie nicht verlassen.
+Alle Gegner stehen vom Betreten an auf der Map, ein Zähler unter dem Titel sagt, wie viele noch leben.
+Du kannst an ihnen vorbei gleich zum Endgegner laufen, dann verfolgen sie dich bis dorthin. Nur wo die Map
+es braucht (Stage 3, 4, 5, 10, 11 und 12: Tore, Türen, Prüfungen, Aufzug), musst du sie vorher besiegen.
 
 Jede Stage hat **Himmelstürme**: Plattform-Treppen im Zickzack, die bis etwa 1000 px nach
 oben führen (ab Stage 1 sechs Stufen, später bis zu acht). Oben schwebt ein Leerenkristall:
@@ -245,7 +249,7 @@ Raumnummer ein (Koop oder Versus erkennt das Spiel selbst), oder sie öffnen den
 - Der Gastgeber (laut Server: wer am längsten im Raum ist) simuliert die Gegner und schickt 15 Snapshots pro Sekunde.
   Treffer der Gäste gehen als Nachricht an den Gastgeber. Geht der Gastgeber, bestimmt der Server einen neuen und die Stage startet für alle neu.
 - Jeder behält seinen eigenen Fortschritt (Level, Skilltree, Speicherstand). XP gibt es für jeden Kill.
-- Wer fällt, bleibt K.O., bis die anderen die Welle (oder den Boss) schaffen, und steht dann mit halben HP neben ihnen auf. Sind alle K.O., startet die Stage neu.
+- Wer fällt, bleibt K.O., bis die anderen eine Gruppe (oder den Boss) besiegen, und steht dann mit halben HP neben ihnen auf. Sind alle K.O., startet die Stage neu.
 - Die Kamera zoomt im Koop pro Spieler etwas weiter raus. Gegnerzahl skaliert nur mit der Stage, nicht mit der Spielerzahl.
 - Code: `scripts/core/net.gd` (Autoload `Net`), `scripts/net/coop.gd` (Sync pro Stage).
 
@@ -281,7 +285,7 @@ Bildschirm „Herausforderungen“ im Titel (H) und im Pausenmenü. Beides nur a
 
 - **Herausforderungen:** Jede Stage hat dieselben vier, je einmal gegen XP: Boss ohne Schaden,
   Boss nur mit der Kombo, Zeitlimit, alle Leerenkristalle.
-- **Tagesstage:** ab dem ersten besiegten Boss jeden Tag eine neue Zufallsstage mit fünf Wellen und
+- **Tagesstage:** ab dem ersten besiegten Boss jeden Tag eine neue Zufallsstage mit fünf Gegnergruppen und
   zwei Sonderregeln. Region, Gegner und Boss kommen aus schon geschafften Stages, die Stärke
   richtet sich nach der letzten davon. Der erste Sieg des Tages gibt viel XP, mehr für Tage in
   Folge. Die Story-Stage bleibt, wo sie ist.
@@ -430,9 +434,9 @@ Gegner springen auf Plattformen hinterher und lassen sich durch sie fallen, vert
 links und rechts um dich, greifen nur zu wenigen gleichzeitig an, lesen deine Hiebe und
 springen weg. Das wird mit jeder Stage häufiger (`Enemy.smart()`). Jeder Gegner tritt aus
 einem kleinen Riss der Leere. Ab Stage 2 gibt es Elite-Gegner (schnell, gepanzert,
-explosiv oder Vampir). Jede Region bevorzugt eigene Typen. Eine Welle hat höchstens
+explosiv oder Vampir). Jede Region bevorzugt eigene Typen. Eine Gruppe hat höchstens
 2 Gegner desselben Typs (Maskenkrieger ausgenommen) und höchstens 2 Tanks (Panzerhüne,
-Kampfbulle, Sandkoloss), die erste Welle keine.
+Kampfbulle, Sandkoloss), die erste Gruppe keine.
 
 Jede Stage von 1 bis 25 hat ihren eigenen Boss mit eigenem Körper, eigenem Verhalten und eigenen
 Angriffen (`data/boss_data.gd`). Ein Boss kämpft über mehrere Lebensleisten (drei bis sechs). Was

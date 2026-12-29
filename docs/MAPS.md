@@ -13,39 +13,42 @@ Code: `data/map_gen.gd` (Generator, Beschreibung der Daten), `data/map_builder.g
 | Stage | Datei | Idee |
 |---|---|---|
 | 1 | `village` | durch brennende Häuser, über Dächer und Keller |
-| 2 | `fleet` | von Schiff zu Schiff, jedes sinkt nach seiner Welle |
+| 2 | `fleet` | von Schiff zu Schiff, jedes sinkt hinter dem Spieler |
 | 3 | `ascent` | Terrasse über Terrasse hinauf, Tore und rollende Felsen |
 | 4 | `doors` | ein Tempel voller Türen, Reihenfolge der Räume frei |
-| 5 | `plunge` | Felsplatten im Riss, die nach der Welle wegbrechen |
+| 5 | `plunge` | Felsplatten im Riss, die wegbrechen, wenn ihre Gruppe besiegt ist |
 | 6 | `chase` | von rechts nach links, die Maske jagt hinterher |
 | 7 | `flood` | ein Turm, in dem das Wasser steigt und den Spieler hinaufträgt |
 | 8 | `sands` | Dünen und Kammern unter dem Sand, ein Wurm |
 | 9 | `lanterns` | hinab durch die Dunkelheit, Lampen öffnen die Tore |
-| 10 | `hall` | ein einziger Saal, der sich nach jeder Welle verwandelt |
+| 10 | `hall` | ein einziger Saal, der sich nach jeder Gruppe verwandelt |
 | 11 | `trials` | eine Pagode, jedes Stockwerk mit eigener Prüfung |
 | 12 | `lift` | ein Aufzug in die Tiefe mit Halt an Seitenhöhlen |
 | 13 | `helix` | eine Treppe um den Turm, Glas lenkt Licht auf die Tore |
 | 14 | `memories` | Stücke aus allen Regionen, die Bauten springen zwischen zwei Tagen |
 | 15 | `two_worlds` | zwei Welten am selben Ort, Kristalle schalten um |
 | 16 | `upside_down` | Tore stellen die Welt auf den Kopf |
-| 17 | `voyage` | fliegende Schiffe, das nächste legt an, wenn eine Mannschaft besiegt ist |
+| 17 | `voyage` | fliegende Schiffe, das nächste legt an, sobald man auf dem davor steht |
 | 18 | `black_sun` | ihr Auge verbrennt alles, was nicht im Schatten steht |
 | 19 | `vanishing` | Boden gibt es nur in der Nähe des Spielers, Glühwürmchen zeigen den Weg |
 | 20 | `last_climb` | der Berg durch alle fünf Regionen, ein Wachfeuer auf jeder Terrasse |
 
 ## Eine Idee schreiben
 
-Eine Idee erweitert `MapBuilder` und baut in `lay()` von (`x`, `y`) aus ihre Strecke mit `n` Wellen:
+Eine Idee erweitert `MapBuilder` und baut in `lay()` von (`x`, `y`) aus ihre Strecke mit `n` Gruppen:
 
 - `begin()` am Anfang, `end_right()` am Ende (oder `leave`, `out_dir`, `door_out` selbst setzen).
-- Genau `n` mal `arena()`. `bare` heißt: keine Zufallsobjekte darin.
+- Genau `n` mal `arena()`: der Kampfplatz einer Gegnergruppe. `bare` heißt: keine Zufallsobjekte darin,
+  `tight`: niemand steht verstreut auf dem Weg dorthin.
+- Man darf an allen Gruppen vorbeilaufen. Nur wo der Weg den Sieg braucht (Tor, Tür, Fels, der wegbricht),
+  setzt die Idee `must = true`. `late` heißt: die Gruppe kommt erst, wenn die davor besiegt ist (Saal, Aufzug).
 - `mark()` setzt Punkte entlang des Wegs, in der Reihenfolge, in der man sie geht. Hinweispfeile,
   Rettung nach einem Sturz und der Testläufer folgen ihnen.
 - Alles mit eigener Regel ist ein `place()` mit einem Skript in `scripts/world/places/`
-  (eingetragen in `stage.gd`). `after` und `until` zählen gewonnene Wellen der Idee, `MapGen.compose`
-  rechnet sie um.
+  (eingetragen in `stage.gd`). `after` und `until` zählen besiegte Gruppen der Idee, `MapGen.compose`
+  rechnet sie um. Wo es ohne Sieg weitergehen soll, fragt der Ort `MapGen.reached` oder die Position des Spielers.
 - `story` ist wahr in der Story-Stage. Sonst gehört Abwechslung aus `rng` dazu, und die Idee muss mit
-  1 bis 9 Wellen, in jeder Region und gespiegelt funktionieren (`turns = false`, wenn nicht).
+  1 bis 9 Gruppen, in jeder Region und gespiegelt funktionieren (`turns = false`, wenn nicht).
 - Fallen und Gefahren kosten Leben, töten aber nie. Regeln gelten möglichst auch für Gegner.
 
 Im Mix verbindet ein Riss in der Luft zwei Strecken (`portal`, Aussehen `rift`). Die Boss-Arena liegt
@@ -81,13 +84,14 @@ Dieselbe Vorlage kommt nie zweimal hintereinander.
 
 - **Absturz:** Wer in eine Grube fällt, verliert 8 % seines Lebens und steht wieder am
   letzten festen Boden. Ein Absturz tötet nie.
-- **Arenen:** Die Arena-Wände stehen auf dem ebenen Boden der Arena. Gegner können eine Arena
-  nicht verlassen und deshalb auch nicht in Gruben fallen.
-- **Boss-Arena:** liegt immer auf Höhe 0.
+- **Arenen:** ebener Boden für eine Gruppe, ohne Wände.
+- **Boss-Arena:** liegt immer auf Höhe 0 und ist als einzige zu, solange gekämpft wird.
+- **Wach** kämpft ein Gegner auf dem zusammenhängenden Boden, auf dem er steht (`MapGen.stretch`). Ist der
+  Spieler woanders, folgt er ihm entlang des Wegs (`MapGen.route`) über Gruben, Stufen und Portale.
 
 ## Prüfung
 
-- `tests/smoke.gd`, Einheit `_mixes`: jede Idee mit 1, 2, 5 und 9 Wellen und 60 Mischungen. Unter jedem
+- `tests/smoke.gd`, Einheit `_mixes`: jede Idee mit 1, 2, 5 und 9 Gruppen und 60 Mischungen. Unter jedem
   Punkt des Wegs ist etwas zum Stehen, nirgends steckt er im Fels, jede Arena hat Boden.
 - `tests/walker.gd` läuft Karten wirklich durch, nur mit Laufen und Springen:
   `WALK=1,2,21 godot --headless --fixed-fps 60 --script res://tests/walker.gd`, mit `MIX=5,9,2` eine
@@ -127,7 +131,7 @@ rechnet jedes Gerät für sich.
 
 ## Drei Wege (Gabelungen)
 
-In Stage 18 teilt sich der Weg vor einer Welle (`MapBuilder._fork`, Liste
+In Stage 18 teilt sich der Weg vor einer Gruppe (`MapBuilder._fork`, Liste
 `forks`, Skript `scripts/world/places/fork.gd`). Zwei Schilder zeigen nach oben und unten.
 
 | Weg | Was dort ist |
@@ -136,7 +140,7 @@ In Stage 18 teilt sich der Weg vor einer Welle (`MapBuilder._fork`, Liste
 | Mitte | der normale Weg, über das Loch springen oder hineinfallen |
 | Unten | Tunnel mit Düsen (5 % Leben, nie tödlich), Lichter geben Energie, am Rand eine zugemauerte Schatzkammer |
 
-- Die Wellen bleiben auf dem Hauptweg, alle drei Wege treffen sich davor wieder. Im Koop verpasst
+- Die Kampfplätze bleiben auf dem Hauptweg, alle drei Wege treffen sich davor wieder. Im Koop verpasst
   deshalb niemand einen Kampf, egal wer wo läuft.
 - Tunnel sind Bodenstücke mit `lid` (Höhe des Wegs darüber) wie die Keller; `ground_at()` nennt den
   Weg, `hollow_at()` ist wahr.
@@ -163,8 +167,8 @@ Fünf Orte gibt es nur in je einer Story-Stage (`places`, Skripte in `scripts/wo
 | Stage | Ort | Was passiert |
 |---|---|---|
 | 1 | Glockenturm | innen hinauf, das Feuer steigt hinterher, am Ende stürzt die Glocke ab |
-| 2 | Schiff im Sturm | eine Welle an Deck, Brecher fegen über alle, die unten stehen |
-| 13 | Spiegelsaal | eine Welle, Treffer drehen die Spiegel und lenken den Strahl auf Gegner |
+| 2 | Schiff im Sturm | eine Gruppe an Deck, Brecher fegen über alle, die unten stehen |
+| 13 | Spiegelsaal | eine Gruppe, Treffer drehen die Spiegel und lenken den Strahl auf Gegner |
 | 19 | Riesenbaum | durch den hohlen Stamm, Pilze schleudern nach oben |
 | 5 | Freier Fall | Sekunden im Sturz zwischen Trümmern, eine Lichtspur zeigt den Weg |
 
@@ -202,10 +206,13 @@ Gegner außerhalb des Bildes. Gegner springen Stufen hinauf (`enemy_body._step_u
 
 ## Gegner und Kulisse
 
-- **Auftritt aus der Kulisse** (`stage_director._scenery_spot`): Schützen, Bomber und
-  Schamanen beziehen meist Posten auf Dächern, Decks und Mauern der Arena. Nahkämpfer kommen
-  etwa zur Hälfte aus den Türen unter den Bauten, aber nie direkt neben einem Spieler. Alle
-  anderen fallen wie bisher am Rand herein. Brüchige Stücke sind nie ein Posten.
+- **Alle Gegner stehen von Anfang an da** (`scripts/world/enemy_groups.gd`): Schützen, Bomber und
+  Schamanen meist auf Dächern, Decks und Mauern, etwa ein Viertel verstreut auf dem Weg, der Rest auf dem
+  Kampfplatz. Brüchige Stücke sind nie ein Posten. Sie wachen auf, wenn ein Spieler nahe kommt, sie
+  trifft oder vorbeigelaufen ist, und wecken ihre Nachbarn. Weit weg von allen Spielern kosten sie nichts.
+- **Verfolgung** (`scripts/enemies/enemy_roaming.gd`): bis in die Boss-Arena. Nur die nächsten greifen an
+  (größte Gruppe + 2, beim Boss die Hälfte), die anderen warten am Rand. Türme und Greifer bleiben, wo
+  sie sind. Fällt der Boss, verschwindet der Rest ohne XP.
 - **Boss-Arenen** (`MapGen.BOSS_ARENAS`): Jeder Meister kämpft auf eigenem Boden. Ascheheim
   hat den Dorfplatz mit zwei Dächern und Glockenhaus, der Nebelhafen das Admiralsdeck mit zwei
   Mastkörben, die Sonnenfeste Terrassen bis zur Throngalerie, der Waldtempel Äste auf zwei
