@@ -26,6 +26,7 @@ var explode_damage := 0.0
 var tick_rate := 0.0     # > 0: multi-hit on everything it touches
 ## Leerenschnitt only: size multiplier, form (MasteryData.getsuga_tier), Schwarzglut look.
 var size_scale := 1.0
+var power := 1.0         # how far it was charged (versus counts with it)
 var tier := 0
 var bankai := false
 ## Versus: color of the fighter it belongs to, alpha 0 = its own colors.
@@ -138,8 +139,10 @@ func _check_hits() -> void:
 				e.guard_broken = maxf(e.guard_broken, 1.5)
 				e.wear_ward(DefenseData.WEAR_BREAKER, false)
 			player.skills.hit_tag = style
+			player.skills.hit_power = power
 			var done: int = player.deal_damage(e, damage, kb, "skill", false, _damage_kind(), used)
 			player.skills.hit_tag = ""
+			player.skills.hit_power = 1.0
 			if done <= 0 and not used.is_empty() and not VersusData.on():
 				_stopped(e.countered)
 				return

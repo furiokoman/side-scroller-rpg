@@ -6,12 +6,15 @@ extends "res://scripts/player/skills_evolution.gd"
 var lance_seconds := 0.0
 
 
-## Strength of the current charge: 0.35 at the start, 1.0 after one
+## Strength of the current charge (Leerenschnitt and Mahlstrom:
+## SkillData.shot_power). Sonnenlanze: 0.35 at the start, 1.0 after one
 ## second, then keeps growing (+0.65 per second, no limit). Mastery makes
 ## the seconds count faster (MasteryData.kame_charge_rate).
 func charge_power() -> float:
 	if charge_t < 0.0:
 		return 0.0
+	if charge_skill in SkillData.CHARGED_SHOTS:
+		return SkillData.shot_power(charge_amount)
 	return 0.35 + 0.65 * charge_amount
 
 
@@ -45,18 +48,26 @@ func _cancel_charge() -> void:
 
 
 func _release_charge() -> void:
+	if charge_skill in SkillData.CHARGED_SHOTS:
+		_release_shot()
+		return
 	var t := charge_t
 	var power := charge_power()
 	lance_seconds = t
 	charge_t = -1.0
 	player.charging = false
-	if t < 0.25 or not _can_afford_beam():
+	if t < SkillData.TAP_TIME or not _can_afford_beam():
 		# Tap: quick light bolt (also when there's no energy for the beam).
 		_ki_blast()
 		return
 	if not _pay_amount(_kame_cost("charge_cost"), true):
 		return
 	_start_beam(power)
+
+
+## Leerenschnitt and Mahlstrom, see skills.gd.
+func _release_shot() -> void:
+	pass
 
 
 func _beam_origin(f: float, a: float) -> Vector2:

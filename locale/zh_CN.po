@@ -4829,16 +4829,16 @@ msgid "Stil wechseln"
 msgstr "切换风格"
 
 #: scripts/ui/menu_layer.gd
-msgid "Riss, der durch alle Gegner geht"
-msgstr "贯穿所有敌人的裂痕"
+msgid "Riss durch alle Gegner, halten = aufladen"
+msgstr "贯穿所有敌人的裂痕，按住 = 蓄力"
 
 #: scripts/ui/menu_layer.gd
 msgid "Antippen = Lichtpfeil, halten = aufladen"
 msgstr "点按 = 光箭，按住 = 蓄力"
 
 #: scripts/ui/menu_layer.gd
-msgid "Kugel schiebt Gegner vor sich her"
-msgstr "球体推着敌人前进"
+msgid "Kugel schiebt Gegner, halten = aufladen"
+msgstr "球体推动敌人，按住 = 蓄力"
 
 #: scripts/ui/menu_layer.gd
 msgid "Klone kämpfen mit"
@@ -5893,16 +5893,16 @@ msgid "Update wird geladen: %d %%"
 msgstr "正在下载更新：%d%%"
 
 #: data/weave_data.gd
-msgid "Riss in der Luft, durchschlägt Gegner. Mit ↑ / ↓ auch nach oben und unten."
-msgstr "空中的裂隙，贯穿敌人。按↑ / ↓也可向上和向下。"
+msgid "Riss in der Luft, durchschlägt Gegner. Halten = größer und stärker, mit ↑ / ↓ zielen."
+msgstr "空中的裂隙，贯穿敌人。按住 = 更大更强，用↑ / ↓瞄准。"
 
 #: data/weave_data.gd
 msgid "Antippen für Lichtpfeile, halten und loslassen für den Strahl. Sofort wieder halten: Dauerstrahl."
 msgstr "轻按发射光箭，按住后松开射出光束。立刻再次按住：持续光束。"
 
 #: data/weave_data.gd
-msgid "Wirbelkugel, schiebt Gegner vor sich her und mahlt den vordersten."
-msgstr "旋转的漩涡球，推动敌人并碾磨最前面的一个。"
+msgid "Wirbelkugel, schiebt Gegner und mahlt den vordersten. Halten = größer und stärker."
+msgstr "旋转的漩涡球，推动敌人并碾磨最前面的一个。按住 = 更大更强。"
 
 #: data/weave_data.gd
 msgid "Ruft Klone, die mitkämpfen. Mit der Meisterung werden es mehr."
@@ -6312,12 +6312,12 @@ msgid "Skills kosten Energie, den blauen Balken. Füll ihn mit Treffern wieder a
 msgstr "技能消耗能量（蓝色槽）。击中目标可以恢复。"
 
 #: data/prologue_data.gd
-msgid "Stell dich vor die Puppen. Ein Schnitt geht durch alle drei."
-msgstr "站到稻草人面前。一斩可以穿过全部三个。"
+msgid "Ein Schnitt geht durch alle drei Puppen. Gehalten wird er stärker."
+msgstr "一斩可以穿过全部三个稻草人。按住会更强。"
 
 #: data/prologue_data.gd
-msgid "Die schwere Puppe steht vor dem Tor. Schieb sie hindurch."
-msgstr "沉重的稻草人挡在门前。把它推过去。"
+msgid "Schieb die schwere Puppe durch das Tor. Gehalten wird er stärker."
+msgstr "把沉重的稻草人推过大门。按住会更强。"
 
 #: data/prologue_data.gd
 msgid "Kurz antippen: Ein Lichtpfeil trifft die Puppe vor dir."
@@ -7006,3 +7006,11 @@ msgstr "仍可与机器人对战"
 #: scripts/core/net.gd
 msgid "Kein offener Raum mit dieser Nummer, oder er ist voll"
 msgstr "没有此房间号的开放房间，或房间已满"
+
+#: data/mastery_data.gd:296
+msgid "Antippen"
+msgstr "轻按"
+
+#: data/mastery_data.gd:296
+msgid "Aufgeladen, mehr je länger"
+msgstr "蓄力，越久越多"

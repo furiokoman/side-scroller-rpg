@@ -4829,16 +4829,16 @@ msgid "Stil wechseln"
 msgstr "Trocar estilo"
 
 #: scripts/ui/menu_layer.gd
-msgid "Riss, der durch alle Gegner geht"
-msgstr "Fenda que atravessa todos os inimigos"
+msgid "Riss durch alle Gegner, halten = aufladen"
+msgstr "Fenda que atravessa todos, segurar = carregar"
 
 #: scripts/ui/menu_layer.gd
 msgid "Antippen = Lichtpfeil, halten = aufladen"
 msgstr "Tocar = flecha de luz, segurar = carregar"
 
 #: scripts/ui/menu_layer.gd
-msgid "Kugel schiebt Gegner vor sich her"
-msgstr "A esfera empurra os inimigos"
+msgid "Kugel schiebt Gegner, halten = aufladen"
+msgstr "Esfera que empurra, segurar = carregar"
 
 #: scripts/ui/menu_layer.gd
 msgid "Klone kämpfen mit"
@@ -5893,16 +5893,16 @@ msgid "Update wird geladen: %d %%"
 msgstr "Baixando atualização: %d%%"
 
 #: data/weave_data.gd
-msgid "Riss in der Luft, durchschlägt Gegner. Mit ↑ / ↓ auch nach oben und unten."
-msgstr "Uma fenda no ar que atravessa inimigos. Com ↑ / ↓ também para cima e para baixo."
+msgid "Riss in der Luft, durchschlägt Gegner. Halten = größer und stärker, mit ↑ / ↓ zielen."
+msgstr "Uma fenda no ar que atravessa inimigos. Segurar = maior e mais forte, mire com ↑ / ↓."
 
 #: data/weave_data.gd
 msgid "Antippen für Lichtpfeile, halten und loslassen für den Strahl. Sofort wieder halten: Dauerstrahl."
 msgstr "Toque para flechas de luz, segure e solte para o raio. Segure de novo: raio contínuo."
 
 #: data/weave_data.gd
-msgid "Wirbelkugel, schiebt Gegner vor sich her und mahlt den vordersten."
-msgstr "Esfera giratória que empurra inimigos e tritura o primeiro."
+msgid "Wirbelkugel, schiebt Gegner und mahlt den vordersten. Halten = größer und stärker."
+msgstr "Esfera giratória que empurra inimigos e tritura o primeiro. Segurar = maior e mais forte."
 
 #: data/weave_data.gd
 msgid "Ruft Klone, die mitkämpfen. Mit der Meisterung werden es mehr."
@@ -6312,12 +6312,12 @@ msgid "Skills kosten Energie, den blauen Balken. Füll ihn mit Treffern wieder a
 msgstr "Habilidades custam energia, a barra azul. Encha-a de novo com golpes."
 
 #: data/prologue_data.gd
-msgid "Stell dich vor die Puppen. Ein Schnitt geht durch alle drei."
-msgstr "Fique diante dos bonecos. Um corte atravessa os três."
+msgid "Ein Schnitt geht durch alle drei Puppen. Gehalten wird er stärker."
+msgstr "Um corte atravessa os três bonecos. Segure para deixá-lo mais forte."
 
 #: data/prologue_data.gd
-msgid "Die schwere Puppe steht vor dem Tor. Schieb sie hindurch."
-msgstr "O boneco pesado está diante do portão. Empurre-o através dele."
+msgid "Schieb die schwere Puppe durch das Tor. Gehalten wird er stärker."
+msgstr "Empurre o boneco pesado pelo portão. Segure para mais força."
 
 #: data/prologue_data.gd
 msgid "Kurz antippen: Ein Lichtpfeil trifft die Puppe vor dir."
@@ -7006,3 +7006,11 @@ msgstr "Com bots funciona mesmo assim"
 #: scripts/core/net.gd
 msgid "Kein offener Raum mit dieser Nummer, oder er ist voll"
 msgstr "Não há sala aberta com esse número, ou está cheia"
+
+#: data/mastery_data.gd:296
+msgid "Antippen"
+msgstr "Tocar"
+
+#: data/mastery_data.gd:296
+msgid "Aufgeladen, mehr je länger"
+msgstr "Carregado, mais quanto mais tempo"

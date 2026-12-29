@@ -102,6 +102,12 @@ const CAP_TIME := 1.5
 ## The Leerenschnitt is smaller than in the story: with twelve players one has to
 ## see who stands where, and be able to jump over it.
 const SLASH_SIZE := 0.55
+## Charging makes a Leerenschnitt or Mahlstrom at most this much bigger, and its
+## damage (HITS, also the most within CAP_TIME) at most this much stronger.
+const CHARGE_SIZE_MAX := 1.5
+const CHARGE_POWER_MAX := 2.2
+## Skills that can be charged, as numbered in the messages.
+const CHARGE_SKILLS := ["kamehameha", "getsuga", "rasengan"]
 ## Hits that count as the same attack for the cap.
 const SAME := {"lance_tick": "lance"}
 ## Hits of a clone.

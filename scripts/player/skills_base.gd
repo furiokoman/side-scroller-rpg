@@ -30,6 +30,9 @@ const Afterimage := preload("res://scripts/fx/afterimage.gd")
 ## What is dealing damage right now, for the damage table of the versus mode
 ## (VersusData.HITS). "" = nothing in particular.
 var hit_tag := ""
+## How far the Leerenschnitt or Mahlstrom that hits right now was charged
+## (SkillData.shot_power), for the same table.
+var hit_power := 1.0
 
 var player  # the Player (untyped: we use its script API)
 
@@ -43,8 +46,8 @@ var mode_duration := 1.0
 ## skill id -> remaining cooldown / full cooldown
 var cooldowns := {}
 var cooldown_max := {}
-var charge_t := -1.0          # >= 0 while charging a beam (real seconds)
-var charge_skill := ""        # "kamehameha"
+var charge_t := -1.0          # >= 0 while charging a skill (real seconds)
+var charge_skill := ""        # "kamehameha", "getsuga" or "rasengan"
 ## Charge in "mastery seconds": real time x MasteryData.kame_charge_rate.
 var charge_amount := 0.0
 ## Sonnenlanze aim (elevation, radians): 0 = forward, PI/4 = diagonally up,
@@ -369,5 +372,5 @@ func on_lance_hit(_energy: float) -> void:
 
 
 ## The effect of a skill, without paying for it. `mult` scales damage.
-func _fire(_id: String, _mult: float) -> void:
+func _fire(_id: String, _mult: float, _power := 1.0) -> void:
 	pass

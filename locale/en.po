@@ -4829,16 +4829,16 @@ msgid "Stil wechseln"
 msgstr "Switch style"
 
 #: scripts/ui/menu_layer.gd
-msgid "Riss, der durch alle Gegner geht"
-msgstr "Rift that passes through all enemies"
+msgid "Riss durch alle Gegner, halten = aufladen"
+msgstr "Rift through all enemies, hold = charge"
 
 #: scripts/ui/menu_layer.gd
 msgid "Antippen = Lichtpfeil, halten = aufladen"
 msgstr "Tap = light arrow, hold = charge"
 
 #: scripts/ui/menu_layer.gd
-msgid "Kugel schiebt Gegner vor sich her"
-msgstr "Orb pushes enemies along"
+msgid "Kugel schiebt Gegner, halten = aufladen"
+msgstr "Orb pushes enemies, hold = charge"
 
 #: scripts/ui/menu_layer.gd
 msgid "Klone kämpfen mit"
@@ -5893,16 +5893,16 @@ msgid "Update wird geladen: %d %%"
 msgstr "Downloading update: %d%%"
 
 #: data/weave_data.gd
-msgid "Riss in der Luft, durchschlägt Gegner. Mit ↑ / ↓ auch nach oben und unten."
-msgstr "A rift in the air that pierces enemies. With ↑ / ↓ also up and down."
+msgid "Riss in der Luft, durchschlägt Gegner. Halten = größer und stärker, mit ↑ / ↓ zielen."
+msgstr "A rift in the air that pierces enemies. Hold = bigger and stronger, aim with ↑ / ↓."
 
 #: data/weave_data.gd
 msgid "Antippen für Lichtpfeile, halten und loslassen für den Strahl. Sofort wieder halten: Dauerstrahl."
 msgstr "Tap for light arrows, hold and release for the beam. Hold again at once: lasting beam."
 
 #: data/weave_data.gd
-msgid "Wirbelkugel, schiebt Gegner vor sich her und mahlt den vordersten."
-msgstr "A whirling ball that pushes enemies and grinds the first one."
+msgid "Wirbelkugel, schiebt Gegner und mahlt den vordersten. Halten = größer und stärker."
+msgstr "A whirling ball that pushes enemies and grinds the first one. Hold = bigger and stronger."
 
 #: data/weave_data.gd
 msgid "Ruft Klone, die mitkämpfen. Mit der Meisterung werden es mehr."
@@ -6312,12 +6312,12 @@ msgid "Skills kosten Energie, den blauen Balken. Füll ihn mit Treffern wieder a
 msgstr "Skills cost energy, the blue bar. Fill it up again with hits."
 
 #: data/prologue_data.gd
-msgid "Stell dich vor die Puppen. Ein Schnitt geht durch alle drei."
-msgstr "Stand in front of the dummies. One cut goes through all three."
+msgid "Ein Schnitt geht durch alle drei Puppen. Gehalten wird er stärker."
+msgstr "One cut goes through all three dummies. Hold to make it stronger."
 
 #: data/prologue_data.gd
-msgid "Die schwere Puppe steht vor dem Tor. Schieb sie hindurch."
-msgstr "The heavy dummy stands before the gate. Push it through."
+msgid "Schieb die schwere Puppe durch das Tor. Gehalten wird er stärker."
+msgstr "Push the heavy dummy through the gate. Hold to make it stronger."
 
 #: data/prologue_data.gd
 msgid "Kurz antippen: Ein Lichtpfeil trifft die Puppe vor dir."
@@ -7006,3 +7006,11 @@ msgstr "Bots still work"
 #: scripts/core/net.gd
 msgid "Kein offener Raum mit dieser Nummer, oder er ist voll"
 msgstr "No open room with this number, or it is full"
+
+#: data/mastery_data.gd:296
+msgid "Antippen"
+msgstr "Tap"
+
+#: data/mastery_data.gd:296
+msgid "Aufgeladen, mehr je länger"
+msgstr "Charged, more the longer"

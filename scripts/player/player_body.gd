@@ -226,6 +226,7 @@ var puppet_attack_speed := 1.0
 var puppet_fist_reach := 1.0
 var puppet_aim := 0.0
 var puppet_kame_tier := 0
+var puppet_shot_size := 0.0   # of the Leerenschnitt / Mahlstrom it charges, 0 = as ours
 var puppet_ssj_lvl := 0
 var puppet_shadows := 1
 
@@ -1126,6 +1127,7 @@ func _net_state() -> Dictionary:
 		"ci": _combo_index, "at": snappedf(_attack_time, 0.01), "st": my_style(),
 		"pa": GameState.dominant_path(), "pl": GameState.path_level(GameState.dominant_path()),
 		"m": skills.modes, "ct": snappedf(skills.charge_t, 0.01), "ca": snappedf(skills.charge_amount, 0.01), "cs": skills.charge_skill,
+		"cz": snappedf(skills.shot_preview(), 0.01) if skills.charge_t >= 0.0 and skills.charge_skill in SkillData.CHARGED_SHOTS else 0.0,
 		"fl": flying, "og": is_on_floor(), "hp": roundf(hp), "mhp": roundf(stats.max_hp),
 		"sh": roundf(shield), "iv": invulnerable, "rm": snappedf(stat("reach_mult"), 0.01),
 		"lv": GameState.level, "fr": snappedf(fist_reach(), 0.01), "ka": snappedf(skills.aim, 0.01), "kt": skills.kame_tier(),
@@ -1156,6 +1158,7 @@ func net_apply(d: Dictionary) -> void:
 	puppet_fist_reach = float(d.get("fr", 1.0))
 	puppet_aim = float(d.get("ka", 0.0))
 	puppet_kame_tier = int(d.get("kt", 0))
+	puppet_shot_size = float(d.get("cz", 0.0))
 	puppet_path = String(d.get("pa", ""))
 	puppet_path_lvl = int(d.get("pl", 0))
 	puppet_floor = bool(d.get("og", true))

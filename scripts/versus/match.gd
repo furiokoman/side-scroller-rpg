@@ -311,6 +311,10 @@ func strike(attacker: Node, rival: Node, _base: float, kb: Vector2, source: Stri
 			share *= float(attacker._move().damage) / sum
 		"lance":
 			share *= clampf(0.5 + 0.5 * attacker.skills.lance_seconds, 0.5, 2.2)
+	var charged := 1.0
+	if tag in ["getsuga", "mahlstrom"]:
+		charged = minf(attacker.skills.hit_power, V.CHARGE_POWER_MAX)
+		share *= charged
 	var mult := V.power_mult(power)
 	if tag == "core":
 		mult = 0.0
@@ -321,7 +325,7 @@ func strike(attacker: Node, rival: Node, _base: float, kb: Vector2, source: Stri
 	if attacker.is_clone:
 		mult *= V.CLONE_PART * V.power_mult("clones")
 	mult *= float(V.mode().harm)
-	share = _capped(attacker.get_instance_id(), rival, tag, share * mult, mult)
+	share = _capped(attacker.get_instance_id(), rival, tag, share * mult, mult * maxf(1.0, charged))
 	if share <= 0.0:
 		return 0
 	var hit := {"g": tag, "f": KIND_OF.get(tag, ""), "s": share, "kx": kb.x, "ky": kb.y, "fin": finisher, "x": attacker.global_position.x,
@@ -1052,7 +1056,8 @@ func _pack(p: Node) -> Array:
 	var a := [p.fighter, p.clone_id if p.is_clone else 0, int(p.global_position.x), int(p.global_position.y), int(p.velocity.x), int(p.velocity.y),
 		bits, int(ceil(p.hp)), int(p.shield), int(p.guard.posture) if p.guard else 100, p._combo_index, int(p._attack_time * 100.0)]
 	if modes > 0 or sk.charge_t >= 0.0 or sk.powering_up() or sk.beam_on:
-		a.append_array([modes, sk.ssj_stage, sk.powerup_target if sk.powering_up() else 0, sk.shadow_count(), int(sk.aim * 100.0), int(sk.charge_t * 100.0), int(sk.charge_amount * 100.0)])
+		a.append_array([modes, sk.ssj_stage, sk.powerup_target if sk.powering_up() else 0, sk.shadow_count(), int(sk.aim * 100.0), int(sk.charge_t * 100.0), int(sk.charge_amount * 100.0),
+			maxi(0, V.CHARGE_SKILLS.find(sk.charge_skill))])
 	return a
 
 
@@ -1075,7 +1080,7 @@ func _apply_figure(von: int, a: Array) -> void:
 		"fl": bits & 32 != 0, "og": bits & 64 != 0, "iv": bits & 128 != 0, "hp": a[7], "sh": a[8], "ci": a[10], "at": float(a[11]) / 100.0,
 		"mhp": V.LIFE * (V.CLONE_LIFE if p.is_clone else 1.0), "m": modes, "lv": GameState.level, "fr": MasteryData.fist_reach(GameState.prof_level("fist")),
 		"as": p.attack_speed_of(bits & 16 != 0), "sj": GameState.prof_level("super_saiyan"), "kt": MasteryData.kame_tier(GameState.prof_level("kamehameha")),
-		"cs": "kamehameha" if more and int(a[17]) >= 0 else "", "ss": a[13] if more else 0, "pu": a[14] if more else 0, "sd": a[15] if more else 1,
+		"cs": V.CHARGE_SKILLS[clampi(int(a[19]) if a.size() > 19 else 0, 0, V.CHARGE_SKILLS.size() - 1)] if more and int(a[17]) >= 0 else "", "ss": a[13] if more else 0, "pu": a[14] if more else 0, "sd": a[15] if more else 1,
 		"ka": float(a[16]) / 100.0 if more else 0.0, "ct": float(a[17]) / 100.0 if more else -1.0, "ca": float(a[18]) / 100.0 if more else 0.0})
 	if p.guard:
 		p.guard.show_state(bits >> 8, float(a[9]))

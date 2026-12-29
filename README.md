@@ -27,7 +27,7 @@ installiert sie beim Beenden. Alles für Steam steht in [docs/STEAM.md](docs/STE
 | Dash (mit i-Frames) | Shift | DASH |
 | Kombo (Schwert 3 Hiebe, Faust 4 Schläge) | J | ATK |
 | Kampfstil wechseln: Schwert / Faust | Q | STIL oben rechts |
-| Skills (sobald gelernt): Leerenschnitt · Sonnenlanze (halten = Strahl, lädt endlos) · Mahlstrom · Klone · Wille der Wacht | K / L / I / O / P | eigene Buttons 1–5 |
+| Skills (sobald gelernt): Leerenschnitt (halten = aufladen) · Sonnenlanze (halten = Strahl, lädt endlos) · Mahlstrom (halten = aufladen) · Klone · Wille der Wacht | K / L / I / O / P | eigene Buttons 1–5 |
 | Fusionskerne (im Skilltree auf die Taste gelegt) | N / M | eigene Buttons 6 / 7 |
 | Alle Klone auflösen | X | AUF oben rechts (nur wenn Klone da sind) |
 | Evolution (bei vollem Overdrive). Sonnenform: U halten = Stufe wählen, im Modus U = nächste Stufe, U halten = abschalten | U | U |
@@ -58,7 +58,7 @@ Gerät zuletzt benutzt wurde, und zeigt überall die passenden Tastennamen (hier
 |---|---|---|
 | Linker Stick | Laufen, fliegen, Skills zielen (auch schräg), ↓ = durch Plattform fallen | Auswählen |
 | A / B / X / Y | Springen / Dash / Kombo / Evolution | OK / Zurück / – / Evolution oder Element einsetzen |
-| RB / RT / LB / LT | Leerenschnitt / Sonnenlanze (halten) / Mahlstrom / Wille der Wacht | LB, RB = Reiter wechseln |
+| RB / RT / LB / LT | Leerenschnitt / Sonnenlanze / Mahlstrom (alle drei halten = aufladen) / Wille der Wacht | LB, RB = Reiter wechseln |
 | Steuerkreuz ↑ / ← / → / ↓ | Klone / Fusion 1 / Fusion 2 / Klone auflösen | Auswählen |
 | Rechten Stick drücken | Schwert / Faust | |
 | View / Menu | Skilltree / Pause | Schließen |
@@ -340,6 +340,10 @@ x0,98 pro Schritt (`SkillData.energy_*`).
   Wirkung. Bosse werden nur betäubt. Gegner-Level = 4 pro Stage (ab Stage 26: 2,5), Elite +3, Boss +10
   (`EnemyData.enemy_level`), steht am Lebensbalken. Meisterung ohne Obergrenze: Radius 150 + 28/Schritt,
   Betäubung 0,6 s + 0,1 s/Schritt. Formeln: `SkillData.haki_*`.
+- **Leerenschnitt und Mahlstrom aufladen:** Antippen = klein und schwach (x0,4 Schaden, weniger Energie),
+  halten = größer und stärker, ohne Obergrenze: x1,0 nach einer halben Sekunde, danach +1,2 pro Sekunde
+  (`SkillData.shot_power`, Größe `shot_size`). Ein Treffer unterbricht das Aufladen. Die Meisterungen ändern daran
+  nichts, sie kommen obendrauf. Im Versus höchstens x2,2 Schaden und x1,5 Größe (`VersusData.CHARGE_*`).
 - **Skills zielen (Sonnenlanze, Leerenschnitt, Mahlstrom):** W / S (oder ↑ / ↓) halten = senkrecht nach
   oben / unten, mit links/rechts = schräg, sonst geradeaus. Beim Laden kannst du dich mit
   links/rechts umdrehen, eine Ziellinie zeigt die Richtung. Am Handy erscheinen ↑ und ↓, sobald ein
