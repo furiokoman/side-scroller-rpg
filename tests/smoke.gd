@@ -694,6 +694,10 @@ func _links() -> void:
 		await _frames(1)
 	check(near.hp == life, "standing near the player does no damage")
 	near.set_physics_process(true)
+	# Whoever falls into a pit comes back, or the wave would never end.
+	near.global_position.y += 5000.0
+	await _frames(5)
+	check(absf(near.global_position.y - p.global_position.y) < 400.0 and near.hp > 0.0 and near.hp < life, "an enemy climbs out of a pit")
 	_kill_all(main.director)
 	await _frames(20)
 	# Letzter Funke: one deadly hit doesn't kill.
@@ -2048,8 +2052,11 @@ func _boss(stage: int) -> void:
 	# The last wave, as the map generator planned it.
 	await _to_wave(main, lay.waves.size() - 1)
 	await _mash(main, 200)
-	_kill_all(director)
-	if not await _until(func() -> bool: return not director._in_arena, 600):
+	# (Again and again: whoever is under the ground can't be hit.)
+	if not await _until(func() -> bool:
+			if director._in_arena:
+				_kill_all(director)
+			return not director._in_arena, 600):
 		check(false, "stage %d: last wave clears" % stage)
 	# Boss.
 	main.player.global_position = Vector2(float(lay.boss_at) + 10.0, -4.0)
