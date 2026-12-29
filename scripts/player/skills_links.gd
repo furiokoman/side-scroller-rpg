@@ -254,16 +254,7 @@ func small_will(center: Vector2, radius: float) -> void:
 
 func _tick_passives(delta: float) -> void:
 	_judge_t = maxf(0.0, _judge_t - delta)
-	# Klingendruck: damage nearby enemies twice per second.
-	var aura_dps: float = player.stat("aura_damage")
-	if aura_dps > 0.0:
-		_aura_tick -= delta
-		if _aura_tick <= 0.0:
-			_aura_tick = 0.5
-			for e in alive_enemies():
-				if e.global_position.distance_to(player.global_position) < 120.0:
-					e.take_hit(maxi(1, int(round(aura_dps * 0.5))), Vector2.ZERO, false)
-	# Springflut: push enemies away and regenerate HP.
+	# Springflut: push enemies away (no damage) and regenerate HP.
 	if GameState.linked("spring_tide"):
 		player.heal(1.5 * delta)
 		_gear_tick -= delta
@@ -271,5 +262,5 @@ func _tick_passives(delta: float) -> void:
 			_gear_tick = 1.0
 			for e in alive_enemies():
 				var d: float = e.global_position.x - player.global_position.x
-				if absf(d) < 110.0:
-					player.deal_damage(e, 6.0, Vector2(signf(d) * 380.0, -120.0), "skill")
+				if absf(d) < 110.0 and e.type_key != "boss":
+					e.shove(Vector2(signf(d) * 380.0, -120.0))

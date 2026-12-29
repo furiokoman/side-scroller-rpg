@@ -74,7 +74,7 @@ const POWER_MAX := 200
 
 ## Mastery abilities that have no place between players: chance instead of
 ## skill, killing at once, or hurting everyone nearby all the time.
-const OFF_PERKS := ["execute", "double", "pressure", "aura", "free_cast", "last", "armament"]
+const OFF_PERKS := ["execute", "double", "aura", "free_cast", "last", "armament"]
 const MAX_CLONES := 2
 
 ## What a hit takes at 100 %, as a share of the full life, and at most this much
@@ -263,7 +263,7 @@ static func suggest_map(mode_id: String, count: int, not_this := "") -> String:
 static func level_stats(s: Dictionary) -> void:
 	s.max_hp = LIFE
 	s.damage_mult = 1.0
-	for key: String in ["armor", "dodge", "crit_chance", "stun_chance", "multi_hit", "aura_damage", "lifesteal"]:
+	for key: String in ["armor", "dodge", "crit_chance", "stun_chance", "multi_hit", "lifesteal"]:
 		s[key] = 0.0
 	s.knockback_mult = 1.0
 	s.cooldown_reduction = minf(s.cooldown_reduction, 0.3)

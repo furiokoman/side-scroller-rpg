@@ -2004,10 +2004,6 @@ msgid "Mahlstrom"
 msgstr "Maelstrom"
 
 #: data/mastery_data.gd
-msgid "Nahe Gegner nehmen ständig Schaden"
-msgstr "Nearby enemies take constant damage"
-
-#: data/mastery_data.gd
 msgid "Der Aufwärtshaken betäubt, andere Treffer manchmal"
 msgstr "The uppercut stuns, other hits sometimes do"
 
@@ -2580,10 +2576,6 @@ msgstr "Water"
 #: data/skill_data.gd
 msgid "Erde"
 msgstr "Earth"
-
-#: data/skill_data.gd
-msgid "Klingendruck"
-msgstr "Blade Pressure"
 
 #: data/skill_data.gd
 msgid "Rissschritt"
