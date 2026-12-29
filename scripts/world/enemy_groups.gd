@@ -268,6 +268,8 @@ func _run_past(who: Array) -> void:
 
 
 func _on_woke(e: Enemy) -> void:
+	if e.is_queued_for_deletion():   # taken off the map in this very frame
+		return
 	_note(e.grp)
 	for o: Enemy in _members[e.grp]:
 		if o != e and not o.awake and o.alarm <= 0.0 and o.home.distance_to(e.global_position) < CALL:

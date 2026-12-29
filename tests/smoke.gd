@@ -2545,6 +2545,12 @@ func _groups() -> void:
 				if (lay.start as Vector2).distance_to(at) < 600.0:
 					bad.append("%s waits at the start" % e.type_key)
 		check(bad.is_empty(), "stage %d: %s" % [stage, bad.slice(0, 4)])
+		# Hit in the very frame they are taken off the map.
+		var last: Node = g._members[-1][0]
+		var known: int = g.met.size()
+		g.clear()
+		last.wake(true)
+		check(g.met.size() == known, "stage %d: whoever is gone wakes nobody" % stage)
 
 
 func _groups_follow() -> void:
