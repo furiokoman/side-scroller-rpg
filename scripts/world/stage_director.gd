@@ -49,6 +49,7 @@ func _ready() -> void:
 	_layout = StageData.layout(GameState.stage)
 	MapGen.cleared = 0
 	MapGen.won = {}
+	SealData.begin()
 	z_index = 5
 	groups = Groups.new()
 	groups.director = self

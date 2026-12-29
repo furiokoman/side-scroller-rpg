@@ -24,7 +24,7 @@ func _tick_ultimate(delta: float, can_act: bool) -> void:
 	if player.inp.is_action_just_pressed("ultimate"):
 		_u_open = true
 		_u_held = 0.0
-		if mode == "" and not "super_saiyan" in SkillData.evo_parts(player.my_evolution()):
+		if mode == "" and not "super_saiyan" in free_forms():
 			# Other evolutions: transform right away.
 			_u_open = false
 			if can_act:
@@ -62,6 +62,16 @@ func _ssj_max() -> int:
 	return MasteryData.ssj_max_stage(GameState.prof_level("super_saiyan"))
 
 
+## The parts of the chosen evolution that no seal holds back (SealData).
+func free_forms() -> Array:
+	return SkillData.evo_parts(player.my_evolution()).filter(func(m: String) -> bool: return not SealData.locked_form(m))
+
+
+## Does the player know that U does nothing here?
+func forms_shown_sealed() -> bool:
+	return free_forms().is_empty() and SkillData.evo_parts(player.my_evolution()).any(func(m: String) -> bool: return SealData.shown(SealData.skill_of(m)))
+
+
 func _can_transform(quiet: bool) -> bool:
 	if player.my_evolution() == "":
 		if not quiet:
@@ -71,6 +81,11 @@ func _can_transform(quiet: bool) -> bool:
 	if player.overdrive < 100.0:
 		if not quiet:
 			GameFeel.text_popup(player.global_position + Vector2(0, -110), "Overdrive nicht voll", Color(1.0, 0.8, 0.4))
+		return false
+	if free_forms().is_empty():
+		if not quiet:
+			for m: String in SkillData.evo_parts(player.my_evolution()):
+				fizzle(SealData.skill_of(m))
 		return false
 	return charge_t < 0.0 and not beam_on
 
@@ -167,7 +182,7 @@ func mode_name() -> String:
 func _try_ultimate(ssj := 1) -> void:
 	if mode != "" or not _can_transform(false):
 		return
-	modes = SkillData.evo_parts(player.my_evolution())
+	modes = free_forms()
 	if player.is_clone:
 		modes.erase("super_saiyan")   # Marcel: Sonnenform doesn't power up clones
 		modes.erase("dusk")
@@ -188,7 +203,7 @@ func _try_ultimate(ssj := 1) -> void:
 	GameFeel.hitstop(0.12)
 	for m: String in modes:
 		player.train(m, MasteryData.EVO_XP_TRANSFORM)
-		if m == "super_saiyan":
+		if m == "super_saiyan" and not player.burns_out():
 			player.energy = player.stats.max_energy
 		_start_form(m)
 	player.refresh_stats()

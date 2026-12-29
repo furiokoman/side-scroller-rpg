@@ -69,12 +69,12 @@ func _physics_process(delta: float) -> void:
 	if _in_boss and not _used_skill:
 		# Things that go on by themselves once they were started.
 		var sk: Node = player.skills
-		_used_skill = sk.mode != "" or sk.beam_on or not player.clones.is_empty()
+		_used_skill = sk.mode != "" or (not SealData.swingless(GameState.stage) and (sk.beam_on or not player.clones.is_empty()))
 
 
 ## The player (not a clone) paid for a skill (skills_base.gd).
 func skill_used() -> void:
-	if _in_boss:
+	if _in_boss and not SealData.swingless(GameState.stage):
 		_used_skill = true
 
 
@@ -107,7 +107,7 @@ func live_rows() -> Array:
 		return out
 	for c: Dictionary in ChallengeData.CHALLENGES:
 		if c.has("live") and not is_done(GameState.stage, c.id):
-			out.append([c.live, open_now(c.id)])
+			out.append([c.swingless_live if c.id == "pure" and SealData.swingless(GameState.stage) else c.live, open_now(c.id)])
 	return out
 
 
@@ -195,7 +195,8 @@ func par_time(stage: int) -> float:
 
 
 func desc(id: String, stage: int) -> String:
-	var text := Lang.t(ChallengeData.find(id).desc)
+	var c := ChallengeData.find(id)
+	var text := Lang.t(c.swingless if id == "pure" and SealData.swingless(stage) else c.desc)
 	return text % ChallengeData.time_text(par_time(stage)) if "%s" in text else text
 
 

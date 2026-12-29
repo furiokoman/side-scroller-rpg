@@ -157,6 +157,7 @@ func refresh_stats() -> void:
 	elif is_clone:
 		stats.max_hp *= clone_power
 		stats.damage_mult *= clone_power
+		stats.max_energy *= MasteryData.CLONE_TANK
 	if old_max > 0.0 and stats.max_hp > old_max:
 		hp += stats.max_hp - old_max
 	hp = minf(hp, stats.max_hp)
@@ -374,7 +375,14 @@ func add_overdrive(amount: float) -> void:
 	overdrive = clampf(overdrive + amount, 0.0, 100.0)
 
 
+## A clone in the story lives on the energy it came with.
+func burns_out() -> bool:
+	return is_clone and not VersusData.on()
+
+
 func add_energy(amount: float) -> void:
+	if burns_out():
+		amount = minf(amount, 0.0)   # thieves still get theirs
 	energy = clampf(energy + amount, 0.0, stats.max_energy)
 
 
@@ -561,6 +569,8 @@ func _spawn_afterimage() -> void:
 
 ## Rissschritt: the dash cuts every enemy it passes through.
 func _dash_cut() -> void:
+	if SealData.locked("getsuga"):
+		return
 	var r := Rect2(global_position + Vector2(-30, -84), Vector2(60, 84))
 	skills.hit_tag = "dash"
 	for e in foes():
@@ -980,6 +990,7 @@ func _check_hits(move: Dictionary) -> void:
 		touched = foes().filter(func(e: Node) -> bool: return box.intersects(e.hurtbox_rect()))
 	else:
 		touched = get_world_2d().direct_space_state.intersect_shape(query, 16).map(func(r: Dictionary) -> Node: return r.collider)
+	var sealed := SealData.locked(my_style())
 	for target: Node in touched:
 		if target in _hit_this_swing or not target.has_method("take_hit"):
 			continue
@@ -988,6 +999,13 @@ func _check_hits(move: Dictionary) -> void:
 		var push_dir := facing
 		if center.x == 0.0:
 			push_dir = signf(target.global_position.x - global_position.x)
+		if sealed:
+			# Swallowed: it only pushes.
+			if _hit_this_swing.size() == 1:
+				skills.fizzle(my_style())
+			if "type_key" in target and target.type_key != "boss":
+				target.shove(Vector2(kb.x * push_dir, kb.y) * 0.6)
+			continue
 		var base_dmg: float = float(move.damage) * GameState.prof_mult(my_style())
 		if not is_fist() and GameState.has_perk("sword", "master"):
 			base_dmg *= 1.5
@@ -1036,6 +1054,8 @@ func _deal_damage(target: Node, base: float, knockback: Vector2, source := "mele
 		return 0
 	if VersusData.on():
 		return Versus.match_node.strike(self, target, base, knockback, source, finisher)
+	if SealData.stops(used):
+		return 0
 	var can_ward := target.has_method("wards_off")
 	if can_ward and target.wards_off(used, is_clone):
 		target.ward_hit(used, is_clone)
@@ -1137,6 +1157,8 @@ func net_state() -> Dictionary:
 	if is_clone:
 		d["t"] = "pc"
 		d["cl"] = clone_id
+		if burns_out():
+			d["en"] = snappedf(energy / maxf(1.0, stats.max_energy), 0.01)
 	return d
 
 
@@ -1188,6 +1210,8 @@ func net_apply(d: Dictionary) -> void:
 		guard.show_state(int(d.get("gb", 0)), float(d.get("gp", 100.0)))
 	hp = float(d.get("hp", hp))
 	stats["max_hp"] = float(d.get("mhp", 100.0))
+	if d.has("en"):
+		energy = float(d.en) * stats.max_energy
 	stats["reach_mult"] = float(d.get("rm", 1.0))
 	shield = float(d.get("sh", 0.0))
 	invulnerable = bool(d.get("iv", false))

@@ -322,6 +322,8 @@ func _ward_open_time() -> float:
 
 ## Would a hit be stopped? used = the skills it is made of.
 func wards_off(used: Array, by_clone := false) -> bool:
+	if SealData.no_swings():
+		return false   # no swing could break the ward against the one attack left
 	return ward_open <= 0.0 and ai != AI.DEAD and not is_buried() and DefenseData.stops(wards, used, by_clone)
 
 

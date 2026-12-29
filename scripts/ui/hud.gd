@@ -272,7 +272,7 @@ func _on_draw() -> void:
 		_text(Vector2(x + 6, y + 15), "HP %d" % int(ceil(player.hp)), 14, Color.WHITE, false, 4)
 		_bar(ENERGY_BAR, player.energy / player.stats.max_energy, Color(0.3, 0.6, 1.0))
 		_text(Vector2(x + 248, y + 38), "ENERGY", 12, Color(0.7, 0.85, 1.0), false, 3)
-		var od_full: bool = player.overdrive >= 100.0 and GameState.evolution != ""
+		var od_full: bool = player.overdrive >= 100.0 and GameState.evolution != "" and not (player.skills and player.skills.forms_shown_sealed())
 		_bar(OVERDRIVE_BAR, player.overdrive / 100.0, Color(1.0, 0.75, 0.2), -1.0, od_full)
 		var od_label := "OVERDRIVE" + (Lang.t("  [%s] BEREIT!") % SkillData.key_label("ultimate") if od_full else "")
 		if player.skills and player.skills.mode != "":
@@ -292,7 +292,7 @@ func _on_draw() -> void:
 		var show_list := not GameInput.touch_ui()
 		for b: Array in (SkillData.SKILL_BUTTONS if show_list else []):
 			if GameState.has_skill(b[1]):
-				slots.append([SkillData.key_label(b[0]), SkillData.SKILLS[b[1]].name, sk.ready_ratio(b[1]) if sk else 1.0, SkillData.PATHS[b[2]].color])
+				slots.append([SkillData.key_label(b[0]), SkillData.SKILLS[b[1]].name, sk.ready_ratio(b[1]) if sk else 1.0, SkillData.PATHS[b[2]].color, SealData.shown(b[1]), SealData.glow(b[1])])
 		if show_list:
 			for i in SkillData.FUSION_BUTTONS.size():
 				var fu := GameState.skill_fusion(i)
@@ -300,8 +300,8 @@ func _on_draw() -> void:
 					continue
 				slots.append([SkillData.key_label(SkillData.FUSION_BUTTONS[i]), SkillData.fusion_name(fu), sk.ready_ratio("fusion_%d" % i) if sk else 1.0, SkillData.fusion_color(fu).lightened(0.4)])
 			if GameState.evolution != "":
-				slots.append([SkillData.key_label("ultimate"), sk.mode_name() if sk and sk.mode != "" else SkillData.evo_name(GameState.evolution), player.overdrive / 100.0, Color(1.0, 0.75, 0.2)])
-			slots.append([SkillData.key_label("switch_style"), Lang.t("%s (Meisterung %d)") % [Lang.t(SkillData.STYLES[GameState.style].name), GameState.prof_level(GameState.style)], 1.0, SkillData.STYLES[GameState.style].color])
+				slots.append([SkillData.key_label("ultimate"), sk.mode_name() if sk and sk.mode != "" else SkillData.evo_name(GameState.evolution), player.overdrive / 100.0, Color(1.0, 0.75, 0.2), sk != null and sk.forms_shown_sealed(), 0.0])
+			slots.append([SkillData.key_label("switch_style"), Lang.t("%s (Meisterung %d)") % [Lang.t(SkillData.STYLES[GameState.style].name), GameState.prof_level(GameState.style)], 1.0, SkillData.STYLES[GameState.style].color, SealData.shown(GameState.style), SealData.glow(GameState.style)])
 		# Controller buttons ("RB") need wider boxes than single keys.
 		var box_w := 30.0 if Gamepad.active else 18.0
 		for s: Array in slots:   # the player's own keys can have long names
@@ -309,12 +309,20 @@ func _on_draw() -> void:
 		for i in slots.size():
 			var sy := y2 + 22.0 + i * 19.0
 			var ratio: float = slots[i][2]
+			var sealed: bool = slots[i].size() > 4 and slots[i][4]
+			var glow: float = slots[i][5] if slots[i].size() > 5 else 0.0
+			if sealed:
+				ratio = 0.0
 			var is_ready := ratio >= 1.0
 			var col := Color(1, 1, 1, 0.9) if is_ready else Color(1, 1, 1, 0.4)
 			_canvas.draw_rect(Rect2(20, sy - 13, box_w, 16), Color(0, 0, 0, 0.5))
 			_canvas.draw_rect(Rect2(20, sy + 3 - 16 * ratio, box_w, 16 * ratio), Color(slots[i][3], 0.65))
 			_text(Vector2(20 + box_w * 0.5, sy), slots[i][0], 13, Color.WHITE, true, 3)
-			_text(Vector2(26 + box_w, sy), slots[i][1], 14, col, false, 3)
+			_text(Vector2(26 + box_w, sy), slots[i][1], 14, col.lerp(Color(1.0, 0.95, 0.6), glow), false, 3)
+			if sealed:
+				_canvas.draw_line(Vector2(21, sy + 2), Vector2(19 + box_w, sy - 12), Color(0.72, 0.62, 0.95), 2.0)
+			elif glow > 0.0:
+				_canvas.draw_rect(Rect2(18, sy - 15, box_w + 4, 20), Color(1.0, 0.95, 0.6, glow), false, 2.0)
 		if tree_news:
 			var blink := 0.65 + 0.35 * sin(_time * 5.0)
 			_text(Vector2(250, y2), Lang.t("Neu im Skilltree") + ("" if GameInput.touch_ui() else "  [%s]" % SkillData.key_label("skill_tree")), 15, Color(0.5, 1.0, 0.6, blink), false, 4)
