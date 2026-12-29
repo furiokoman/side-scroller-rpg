@@ -637,6 +637,9 @@ func _charged_shots() -> void:
 			await _frames(20)
 		check(shots.size() == 3 and shots[0][0] < shots[1][0] * 0.4 and shots[1][0] * 1.5 < shots[2][0], "%s: damage grows with the charge %s" % [skill[0], shots])
 		check(shots[0][1] < shots[1][1] * 0.7 and shots[1][1] * 1.2 < shots[2][1], "%s: size too" % skill[0])
+		# (all abilities learned: still no more than a light bolt, plus rounding)
+		var bolt: float = _skill_data.tap_damage() * _gs.prof_mult(skill[0])
+		check(shots[0][0] <= bolt * 1.01 and shots[0][1] < shots[1][1] * 0.35, "%s: a tap is as weak as a light bolt (%s) and small" % [skill[0], bolt])
 		check(shots[0][2] < shots[1][2] and shots[0][3] < shots[1][3] and shots[1][3] <= shots[2][3], "%s: a tap costs less and trains less" % skill[0])
 	# A hit breaks the charge, and the Richterhieb waits for it.
 	await _frames(120)
