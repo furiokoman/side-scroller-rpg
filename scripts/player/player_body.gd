@@ -307,7 +307,7 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 		state = State.DEAD
 		died.emit()
 		if is_clone:
-			if is_instance_valid(clone_owner) and GameState.has_perk("clones", "burst"):
+			if is_instance_valid(clone_owner) and GameState.has_perk("clones", "burst") and GameState.clone_level() >= MasteryData.perk_level("clones", "burst"):
 				skills.explode(global_position + Vector2(0, -44), 150.0, 30.0 * GameState.prof_mult("clones"), Color(0.8, 0.86, 1.0), 450.0, false, ["clones"])
 			vanish()
 		return true

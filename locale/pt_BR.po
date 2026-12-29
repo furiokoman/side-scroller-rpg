@@ -7006,3 +7006,23 @@ msgstr "Com bots funciona mesmo assim"
 #: scripts/core/net.gd
 msgid "Kein offener Raum mit dieser Nummer, oder er ist voll"
 msgstr "Não há sala aberta com esse número, ou está cheia"
+
+#: data/versus_data.gd
+msgid "Anfänger"
+msgstr "Iniciante"
+
+#: data/versus_data.gd
+msgid "Geübt"
+msgstr "Experiente"
+
+#: data/versus_data.gd
+msgid "Meister"
+msgstr "Mestre"
+
+#: scripts/ui/versus_screen.gd
+msgid "Klone, höchstens"
+msgstr "Clones, no máximo"
+
+#: scripts/ui/versus_screen.gd
+msgid "Können"
+msgstr "Habilidade"

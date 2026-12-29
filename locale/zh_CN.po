@@ -7006,3 +7006,23 @@ msgstr "仍可与机器人对战"
 #: scripts/core/net.gd
 msgid "Kein offener Raum mit dieser Nummer, oder er ist voll"
 msgstr "没有此房间号的开放房间，或房间已满"
+
+#: data/versus_data.gd
+msgid "Anfänger"
+msgstr "新手"
+
+#: data/versus_data.gd
+msgid "Geübt"
+msgstr "熟练"
+
+#: data/versus_data.gd
+msgid "Meister"
+msgstr "大师"
+
+#: scripts/ui/versus_screen.gd
+msgid "Klone, höchstens"
+msgstr "分身上限"
+
+#: scripts/ui/versus_screen.gd
+msgid "Können"
+msgstr "分身实力"

@@ -78,6 +78,8 @@ func melee_mult() -> float:
 
 ## Called by the player at the start of every combo swing.
 func on_swing(index: int) -> void:
+	if bare_clone():
+		return
 	var f: float = player.facing
 	var from: Vector2 = player.global_position + Vector2(f * 40.0, -50.0)
 	var fist: bool = player.is_fist()
@@ -105,7 +107,7 @@ func on_swing(index: int) -> void:
 ## Called by the player for every melee hit that lands. dmg = damage dealt,
 ## first = first enemy hit by this swing.
 func on_melee_hit(target: Node, finisher: bool, dmg: int, first: bool) -> void:
-	if not is_instance_valid(target) or not "ai" in target:
+	if not is_instance_valid(target) or not "ai" in target or bare_clone():
 		return
 	var at: Vector2 = target.global_position + Vector2(0, -40)
 	var fist: bool = player.is_fist()
@@ -158,7 +160,7 @@ func on_kill(at: Vector2) -> void:
 ## After the Mahlstrom left the player's hand.
 func _after_ball(dir: Vector2) -> void:
 	if _linked("whirl_watch"):
-		for c in squad():
+		for c in skilled_squad():
 			c.skills.small_ball(c.global_position + Vector2(0, -48) + dir * 30.0, dir, 0.4)
 
 
@@ -166,7 +168,7 @@ func _after_ball(dir: Vector2) -> void:
 func _after_cut(dir: Vector2, dmg: float) -> void:
 	_judge_t = 0.0
 	if _linked("shadow_cut"):
-		for c in squad():
+		for c in skilled_squad():
 			var p: Node2D = c.skills._projectile("getsuga", c.global_position + Vector2(0, -48) + dir * 30.0, dir * MasteryData.GETSUGA_SPEED, dmg * 0.4, true, 0.8, {"sc": 0.7})
 			p.size_scale = 0.7
 
@@ -181,7 +183,7 @@ func _after_will() -> void:
 	if _linked("judge_cut"):
 		_judge_t = JUDGE_TIME
 	if _linked("ghost_watch"):
-		for c in squad():
+		for c in skilled_squad():
 			c.skills.small_will(c.global_position + Vector2(0, -44), 130.0)
 
 
@@ -198,7 +200,7 @@ func _along_beam(origin: Vector2, dir: Vector2, length: float, height: float, dp
 	if _mirror_t > 0.0 or not _linked("mirror_sun"):
 		return
 	_mirror_t = 0.3
-	for c in squad():
+	for c in skilled_squad():
 		var from: Vector2 = c.global_position + Vector2(0, -48)
 		var e := nearest_enemy(from, 700.0)
 		if e:

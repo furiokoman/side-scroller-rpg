@@ -20,7 +20,7 @@ const BORROWED := ["stage", "level", "xp", "skills", "evolution", "prof", "style
 ## The versus screen is open or a match runs: the co-op stands aside.
 var open := false
 ## What the host has chosen.
-var room := {"mode": "all", "map": "square", "powers": VersusData.full_powers(), "bots": 3, "bot_level": 1}
+var room := {"mode": "all", "map": "square", "powers": VersusData.full_powers(), "bots": 3, "bot_level": 1, "clones": VersusData.CLONES_ROOM.duplicate()}
 ## Setup of every human player, player number -> setup.
 var setups := {}
 ## Our own setup, kept for the next time.
@@ -110,6 +110,12 @@ func set_power(id: String, percent: int) -> void:
 	set_room("powers", p)
 
 
+func set_clones(key: String, value: int) -> void:
+	var c: Dictionary = room.clones.duplicate()
+	c[key] = value
+	set_room("clones", VersusData.clean_clones(c))
+
+
 func set_mine(key: String, value: Variant) -> void:
 	mine[key] = value
 	setups[my_id()] = mine
@@ -188,6 +194,7 @@ func _read_room(r: Dictionary) -> void:
 	if VersusMaps.MAPS.has(str(r.get("map"))):
 		room.map = str(r.map)
 	room.powers = VersusData.clean_powers(r.get("powers"))
+	room.clones = VersusData.clean_clones(r.get("clones"))
 	room.bots = clampi(int(r.get("bots", 0)), 0, VersusData.MAX_FIGHTERS)
 	room.bot_level = clampi(int(r.get("bot_level", 1)), 0, BOT_LEVELS.size() - 1)
 
@@ -201,7 +208,7 @@ func start() -> void:
 	if not is_host() or not fits():
 		return
 	var run := {"mode": room.mode, "map": room.map, "powers": room.powers.duplicate(), "seed": randi() % 100000,
-		"bot_level": room.bot_level, "fighters": []}
+		"bot_level": room.bot_level, "clones": VersusData.clean_clones(room.get("clones")), "fighters": []}
 	for id: int in humans():
 		run.fighters.append({"id": id, "owner": id, "bot": false, "setup": VersusData.clean_setup(mine if id == my_id() else setups.get(id), room.powers)})
 	for i in bot_count():
@@ -234,7 +241,7 @@ func _start_from(m: Dictionary) -> void:
 	if not VersusData.MODES.has(str(m.get("mode"))) or not VersusMaps.MAPS.has(str(m.get("map"))) or not m.get("fighters") is Array:
 		return
 	var run := {"mode": str(m.mode), "map": str(m.map), "powers": VersusData.clean_powers(m.get("powers")), "seed": int(m.get("seed", 0)),
-		"bot_level": int(m.get("bot_level", 1)), "fighters": []}
+		"bot_level": int(m.get("bot_level", 1)), "clones": VersusData.clean_clones(m.get("clones")), "fighters": []}
 	for f: Variant in m.fighters.slice(0, VersusData.MAX_FIGHTERS):
 		if f is Dictionary:
 			run.fighters.append({"id": int(f.get("id", 0)), "owner": int(f.get("owner", 0)), "bot": bool(f.get("bot", false)), "team": clampi(int(f.get("team", 0)), 0, 1),
