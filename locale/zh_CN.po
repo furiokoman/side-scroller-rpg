@@ -4137,8 +4137,8 @@ msgid "%s Stufe %d: %s"
 msgstr "%s等级%d：%s"
 
 #: scripts/main.gd
-msgid "WELLE %d / %d"
-msgstr "第%d波 / 共%d波"
+msgid "Gegner: %d"
+msgstr "敌人：%d"
 
 #: scripts/main.gd
 msgid "GESCHAFFT"
@@ -4194,8 +4194,8 @@ msgid "Stage %d erreicht  ·  Level %d und Skilltree bleiben  ·  Start: %s"
 msgstr "到达第%d关  ·  保留等级%d和技能树  ·  起点：%s"
 
 #: scripts/main.gd
-msgid "Zurück, sobald die Welle geschafft ist"
-msgstr "这一波结束后复活"
+msgid "Zurück, sobald eine Gruppe besiegt ist"
+msgstr "击败一组敌人后复活"
 
 #: scripts/main.gd
 msgid "ALLE K.O."
@@ -4561,8 +4561,8 @@ msgid "Gnadenlos"
 msgstr "无情"
 
 #: saves
-msgid "Jeder Fehler tut weh. Keine Heilung nach den Wellen, mehr Elitegegner."
-msgstr "每个失误都很痛。波次后不回血，精英敌人更多。"
+msgid "Jeder Fehler tut weh. Keine Heilung nach besiegten Gruppen, mehr Elitegegner."
+msgstr "每个失误都很痛。击败敌群后不回血，精英敌人更多。"
 
 #: saves
 msgid "SCHWIERIGKEIT"
@@ -4781,8 +4781,8 @@ msgid "Link kopiert / geteilt"
 msgstr "链接已复制 / 已分享"
 
 #: scripts/ui/menu_layer.gd
-msgid "Jeder behält seinen eigenen Fortschritt. Wer fällt, steht nach der Welle wieder auf. Alle K.O. = Stage neu."
-msgstr "每人保留自己的进度。倒下的人在这一波后复活。全员倒下 = 本关重来。"
+msgid "Jeder behält seinen eigenen Fortschritt. Wer fällt, steht nach der nächsten besiegten Gruppe wieder auf. Alle K.O. = Stage neu."
+msgstr "每人保留自己的进度。倒下的人在击败下一组敌人后复活。全员倒下 = 本关重来。"
 
 #: scripts/ui/menu_layer.gd
 msgid "Spiel starten"
@@ -5017,8 +5017,8 @@ msgid "Keine Rast"
 msgstr "不得喘息"
 
 #: data/challenge_data.gd
-msgid "Keine Heilung nach einer Welle"
-msgstr "每波之后不再恢复生命"
+msgid "Keine Heilung nach besiegten Gruppen"
+msgstr "击败敌群后不再恢复生命"
 
 #: data/challenge_data.gd
 msgid "Dürre"
@@ -5309,8 +5309,8 @@ msgid "Erste Wacht"
 msgstr "初次守望"
 
 #: data/achievement_data.gd
-msgid "Schaffe deine erste Welle"
-msgstr "完成第一波战斗"
+msgid "Besiege deine erste Gruppe"
+msgstr "击败第一组敌人"
 
 #: data/achievement_data.gd
 msgid "Asche und Glut"

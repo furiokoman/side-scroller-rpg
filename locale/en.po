@@ -4137,8 +4137,8 @@ msgid "%s Stufe %d: %s"
 msgstr "%s level %d: %s"
 
 #: scripts/main.gd
-msgid "WELLE %d / %d"
-msgstr "WAVE %d / %d"
+msgid "Gegner: %d"
+msgstr "Enemies: %d"
 
 #: scripts/main.gd
 msgid "GESCHAFFT"
@@ -4194,8 +4194,8 @@ msgid "Stage %d erreicht  ·  Level %d und Skilltree bleiben  ·  Start: %s"
 msgstr "Stage %d reached  ·  You keep level %d and the skill tree  ·  Start: %s"
 
 #: scripts/main.gd
-msgid "Zurück, sobald die Welle geschafft ist"
-msgstr "Back as soon as the wave is cleared"
+msgid "Zurück, sobald eine Gruppe besiegt ist"
+msgstr "Back as soon as a group is beaten"
 
 #: scripts/main.gd
 msgid "ALLE K.O."
@@ -4561,8 +4561,8 @@ msgid "Gnadenlos"
 msgstr "Merciless"
 
 #: saves
-msgid "Jeder Fehler tut weh. Keine Heilung nach den Wellen, mehr Elitegegner."
-msgstr "Every mistake hurts. No healing after waves, more elite enemies."
+msgid "Jeder Fehler tut weh. Keine Heilung nach besiegten Gruppen, mehr Elitegegner."
+msgstr "Every mistake hurts. No healing after beaten groups, more elite enemies."
 
 #: saves
 msgid "SCHWIERIGKEIT"
@@ -4781,8 +4781,8 @@ msgid "Link kopiert / geteilt"
 msgstr "Link copied / shared"
 
 #: scripts/ui/menu_layer.gd
-msgid "Jeder behält seinen eigenen Fortschritt. Wer fällt, steht nach der Welle wieder auf. Alle K.O. = Stage neu."
-msgstr "Everyone keeps their own progress. If you fall, you get up after the wave. Everyone K.O. = stage restarts."
+msgid "Jeder behält seinen eigenen Fortschritt. Wer fällt, steht nach der nächsten besiegten Gruppe wieder auf. Alle K.O. = Stage neu."
+msgstr "Everyone keeps their own progress. If you fall, you get up after the next beaten group. Everyone K.O. = stage restarts."
 
 #: scripts/ui/menu_layer.gd
 msgid "Spiel starten"
@@ -5017,8 +5017,8 @@ msgid "Keine Rast"
 msgstr "No rest"
 
 #: data/challenge_data.gd
-msgid "Keine Heilung nach einer Welle"
-msgstr "No healing after a wave"
+msgid "Keine Heilung nach besiegten Gruppen"
+msgstr "No healing after beaten groups"
 
 #: data/challenge_data.gd
 msgid "Dürre"
@@ -5309,8 +5309,8 @@ msgid "Erste Wacht"
 msgstr "First Watch"
 
 #: data/achievement_data.gd
-msgid "Schaffe deine erste Welle"
-msgstr "Clear your first wave"
+msgid "Besiege deine erste Gruppe"
+msgstr "Beat your first group"
 
 #: data/achievement_data.gd
 msgid "Asche und Glut"

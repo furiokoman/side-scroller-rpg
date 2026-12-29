@@ -10,7 +10,7 @@ class_name TutorialData
 ## are named by the game at runtime (%s in `title`).
 ##
 ##   id      : saved in GameState.tutorial once done
-##   when    : "run"   between the waves
+##   when    : "run"   between the fights
 ##             "fight" while enemies are there
 ##             "play"  both of them
 ##             "tree"  while the Skilltree is open

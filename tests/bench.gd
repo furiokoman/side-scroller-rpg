@@ -9,6 +9,8 @@ extends SceneTree
 ##   BENCH_ACTS  buttons pressed in turn, e.g. "attack,skill_4" (skill_4 =
 ##               shadow clones). Default: combo, jump, dash, three skills.
 ##   BENCH_N     enemies kept alive (default 16)
+##   BENCH_PACK  1 = instead the whole of this stage, every enemy awake and
+##               after the player, "pile" = and next to him at once (BENCH_STAGE, default 18)
 ##   BENCH_HIDE  parts made invisible, to see what their drawing costs:
 ##               any of hud, enemy, player, clones, bg, stage
 ##
@@ -30,19 +32,30 @@ func _run() -> void:
 	gs.skills = SD.SKILLS.keys()
 	for id: String in load("res://data/weave_data.gd").STRANDS:
 		gs.prof[id] = MD.prof_xp_total(100)
-	gs.stage = 12
+	var pack := OS.get_environment("BENCH_PACK") != ""
+	var stage := int(OS.get_environment("BENCH_STAGE")) if OS.get_environment("BENCH_STAGE") != "" else (18 if pack else 12)
+	gs.stage = stage
 	seed(7)
 	change_scene_to_file("res://scenes/main.tscn")
 	await process_frame
 	await process_frame
 	var main := current_scene
-	var lay: Dictionary = load("res://data/stage_data.gd").layout(12)
-	main.player.global_position.x = float(lay.waves[0].at) + 10.0
+	var lay: Dictionary = load("res://data/stage_data.gd").layout(stage)
+	main.player.global_position.x = float(lay.waves[lay.waves.size() / 2 if pack else 0].at) + 10.0
 	for i in 20: await physics_frame
 	var director: Node = main.director
-	director._spawn_queue.clear()
+	if pack:
+		main.player._iframes = 999.0
+		for g: Array in director.groups._members:
+			for e: Node in g:
+				e.wake()
+				if OS.get_environment("BENCH_PACK") == "pile":
+					e.global_position = main.player.global_position + Vector2(randf_range(-700.0, 700.0), -4.0)
+	else:
+		director.groups.clear()
 	var keys := ["grunt", "archer", "brute", "flyer", "shield", "bomber", "lancer", "golem", "wisp", "warlock", "spinner", "knight", "ghost", "glitch", "banner", "charger"]
-	for k: String in keys: director._spawn(k, "right" if randf() < 0.5 else "left")
+	if pack: keys.clear()
+	for k: String in keys: director.spawn_minion(k, main.player.global_position.x + randf_range(-600.0, 600.0))
 	var hide := OS.get_environment("BENCH_HIDE")
 	if "hud" in hide: main.hud.visible = false
 	if "bg" in hide: main.get_node("BackgroundLayer").visible = false
@@ -63,12 +76,11 @@ func _run() -> void:
 		main.player.energy = main.player.stats.max_energy
 		var guard := 0
 		if f % 60 == 0: main._vacuum_orbs()
-		while director._alive.size() < int(OS.get_environment("BENCH_N") if OS.get_environment("BENCH_N") != "" else "16") and guard < 1 and f % 20 == 0:
-			director._spawn(keys[(f + guard) % keys.size()], "right" if (f + guard) % 2 == 0 else "left")
+		while not pack and director._alive.size() < int(OS.get_environment("BENCH_N") if OS.get_environment("BENCH_N") != "" else "16") and guard < 1 and f % 20 == 0:
+			director.spawn_minion(keys[(f + guard) % keys.size()], main.player.global_position.x + (600.0 if (f + guard) % 2 == 0 else -600.0))
 			guard += 1
-		for e in director._alive:
-			if is_instance_valid(e):
-				if "enemy" in hide: e.visible = false
+		for e in main.get_tree().get_nodes_in_group("enemies"):
+			if "enemy" in hide: e.visible = false
 		if "clones" in hide:
 			for c in main.get_tree().get_nodes_in_group("clones"): c.visible = false
 		var t := Time.get_ticks_usec()
@@ -84,5 +96,5 @@ func _run() -> void:
 	var sum := 0
 	for v in arr: sum += v
 	print("BENCH acts=", OS.get_environment("BENCH_ACTS"), " n=", OS.get_environment("BENCH_N"), " nodes=", root.get_child_count(), "/", main.fx.get_child_count(), " clones=", main.get_tree().get_nodes_in_group("clones").size(), " objs=", Performance.get_monitor(Performance.OBJECT_NODE_COUNT))
-	print("BENCH hide=[%s] avg=%.2f ms  median=%.2f  p95=%.2f  alive=%d" % [hide, sum / float(n) / 1000.0, arr[n / 2] / 1000.0, arr[int(n * 0.95)] / 1000.0, director._alive.size()])
+	print("BENCH hide=[%s] avg=%.2f ms  median=%.2f  p95=%.2f  alive=%d" % [hide, sum / float(n) / 1000.0, arr[n / 2] / 1000.0, arr[int(n * 0.95)] / 1000.0, main.get_tree().get_nodes_in_group("enemies").size()])
 	quit(0)

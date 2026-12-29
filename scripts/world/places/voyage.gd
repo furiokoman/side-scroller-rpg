@@ -1,5 +1,5 @@
 extends "res://scripts/world/places/place.gd"
-## The journey: while the ships sail (until wave `until` is won) the backdrop
+## The journey: while the ships sail (until every crew is beaten) the backdrop
 ## rushes past (MapGen.drift), and now and then a splinter of the rift hits
 ## the deck where a ring of light announces it. Friend and foe get hurt.
 
@@ -31,14 +31,13 @@ func _physics_process(delta: float) -> void:
 		return
 	_t += delta
 	var p := _me()
-	var sails: bool = MapGen.cleared < int(place.until) and p != null
+	var sails: bool = MapGen.won_of(int(place.after), int(place.until)) < int(place.until) - int(place.after) and p != null
 	_v = move_toward(_v, SPEED if sails else 0.0, 200.0 * delta)
 	MapGen.drift += _v * delta
 	_wind.queue_redraw()
-	var d := get_tree().current_scene.get("director") as Node
 	if _at < 0.0:
 		_wait -= delta
-		if _wait <= 0.0 and p and d and d.in_arena() and p.is_on_floor():
+		if _wait <= 0.0 and p and _fight() and p.is_on_floor():
 			_at = 0.0
 			_wait = EVERY
 			_hit = p.global_position + Vector2(p.velocity.x * 0.35, 0.0)

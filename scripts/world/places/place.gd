@@ -56,6 +56,18 @@ func _me(margin := 0.0) -> Node2D:
 	return null
 
 
+## Is a fight going on around the player here (or the boss)?
+func _fight() -> bool:
+	var d := get_tree().current_scene.get("director") as Node
+	return d != null and d.fighting()
+
+
+## Is any player of the game here?
+func _anyone(margin := 0.0) -> bool:
+	return (get_tree().get_nodes_in_group("player") + get_tree().get_nodes_in_group("remote_player")).any(func(p: Node2D) -> bool:
+		return p.is_alive() and p.global_position.x > x0 - margin and p.global_position.x < x1 + margin and absf(p.global_position.y - y) < 700.0)
+
+
 ## Takes a share of the player's full life, never the last bit.
 func _sting(p: Node, share: float) -> void:
 	p.hp = maxf(1.0, p.hp - p.stats.max_hp * share)

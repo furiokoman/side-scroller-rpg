@@ -1,6 +1,6 @@
 extends "res://scripts/world/places/place.gd"
-## Water in a tower. It stands one floor (`rise`) higher after every wave
-## between `after` and `until`; inside it one swims: every jump is a stroke.
+## Water in a tower. It stands one floor (`rise`) higher for every group
+## of the tower that is beaten (`after`..`until`); inside it one swims: every jump is a stroke.
 
 const SPEED := 74.0
 
@@ -14,7 +14,7 @@ func _build() -> void:
 
 
 func _goal() -> float:
-	var k := clampi(MapGen.cleared - int(place.after), 0, int(place.until) - int(place.after))
+	var k := MapGen.won_of(int(place.after), int(place.until))
 	return y + 30.0 - float(place.rise) * k - (90.0 if k > 0 else 0.0)
 
 
@@ -25,7 +25,7 @@ func _physics_process(delta: float) -> void:
 	MapClock.tick(delta)
 	var goal := _goal()
 	# On the last floor it only wets the feet.
-	if MapGen.cleared >= int(place.until):
+	if MapGen.won_of(int(place.after), int(place.until)) == int(place.until) - int(place.after):
 		goal += 84.0
 	if _top > goal:
 		_top = maxf(goal, _top - SPEED * delta)

@@ -13,7 +13,7 @@ func lay() -> void:
 			2: _roofs()
 			3: _passage()
 		place("chaser", from - 420.0, x + 200.0, y, {"after": i, "until": i + 1, "way": path.slice(-1), "dir": 1})
-		field([620.0, 560.0, 700.0][i % 3], "", {"bare": i % 2 == 0})
+		field([620.0, 560.0, 700.0][i % 3], "", {"bare": i % 2 == 0, "tight": true})
 		_flat(120.0, "walk")
 	end_right()
 	if story:

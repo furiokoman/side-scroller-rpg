@@ -5,6 +5,9 @@ extends CanvasLayer
 
 var player: Node        # set by main.gd
 var boss: Node          # set while a boss is alive
+var director: Node      # knows how many enemies are left
+var _left := 0
+var _left_pop := 0.0
 
 var _hits := 0
 var _hit_timer := 0.0
@@ -121,6 +124,7 @@ func _process(delta: float) -> void:
 	if _hit_timer <= 0.0:
 		_hits = 0
 	_pop = maxf(0.0, _pop - dt * 6.0)
+	_left_pop = maxf(0.0, _left_pop - dt * 3.0)
 	_banner_t = maxf(0.0, _banner_t - dt)
 	_story_t = maxf(0.0, _story_t - dt)
 	_warning_t = maxf(0.0, _warning_t - dt)
@@ -232,6 +236,29 @@ func _draw_overlay_rows(center_x: float, top: float) -> void:
 			_text(Vector2(x + w - 86, y), r[3], 16, Color(0.6, 1.0, 0.75), false, 3)
 
 
+## How many enemies of the stage are still alive. Returns the height it takes.
+func _draw_enemies_left(at: Vector2) -> float:
+	if director == null or VersusData.on() or StageData.prologue or (Net.is_guest() and director.groups.net_left < 0):
+		return 0.0
+	var n: int = director.groups.left()
+	if n != _left:
+		_left_pop = 1.0 if n < _left else 0.0
+		_left = n
+	if n == 0 and is_instance_valid(boss):
+		return 0.0
+	var text := Lang.t("Gegner: %d") % n
+	var size := 16 + int(3.0 * _left_pop)
+	var w := ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var c := Color(1.0, 0.72, 0.6).lerp(Color.WHITE, _left_pop) if n > 0 else Color(0.6, 1.0, 0.75)
+	# A small mask in front of it, like the ones they wear.
+	var m := at + Vector2(-w * 0.5 - 6.0, -6.0)
+	_canvas.draw_colored_polygon(PackedVector2Array([m + Vector2(-8, -7), m + Vector2(8, -7), m + Vector2(7, 3), m + Vector2(0, 9), m + Vector2(-7, 3)]), Color(0.95, 0.93, 0.88, 0.95))
+	for s: float in [-1.0, 1.0]:
+		_canvas.draw_colored_polygon(PackedVector2Array([m + Vector2(s * 1.5, -1), m + Vector2(s * 6.0, -4), m + Vector2(s * 5.0, 1)]), Color(0.15, 0.05, 0.08))
+	_text(at + Vector2(10.0, 0.0), text, size, c, true, 4)
+	return 21.0
+
+
 func _on_draw() -> void:
 	var vp := _canvas.get_viewport_rect().size
 	if _blink > 0.0:
@@ -314,9 +341,11 @@ func _on_draw() -> void:
 	var stage_w := ThemeDB.fallback_font.get_string_size(stage_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 	# Big texts (Settings.ui_scale): keep right of the HP bar.
 	_text(Vector2(maxf(vp.x * 0.5, 334.0 + stage_w * 0.5), 28), stage_text, 18, Color(1, 1, 1, 0.7), true, 4)
+	var fight_y := 92.0 if is_instance_valid(boss) and boss.hp > 0.0 else 50.0
+	fight_y += _draw_enemies_left(Vector2(vp.x * 0.5, fight_y))
 	if Net.in_room() and not VersusData.on():
 		var col := Color(0.5, 1.0, 0.6, 0.8) if Net.is_coop() else Color(1.0, 0.85, 0.4, 0.8)
-		_text(Vector2(vp.x * 0.5, 92 if is_instance_valid(boss) else 50), Net.status_text(), 14, col, true, 3)
+		_text(Vector2(vp.x * 0.5, fight_y), Net.status_text(), 14, col, true, 3)
 
 	# --- Boss bar: slim, right under the stage title (out of the fight) ---
 	if is_instance_valid(boss) and boss.hp > 0.0:
@@ -350,7 +379,7 @@ func _on_draw() -> void:
 		var w2 := ThemeDB.fallback_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 		_text(Vector2(vp.x - w2 - 40, 170), text, size, Color(1, 0.8, 0.3, a), false, 8)
 
-	# --- Banner (wave start, cleared, ...) ---
+	# --- Banner (a group is met, beaten, ...) ---
 	if _banner_t > 0.0:
 		var a := clampf(_banner_t * 2.0, 0.0, 1.0) * clampf((_banner_len - _banner_t) * 6.0, 0.0, 1.0)
 		# High up, out of the fight; below the story card while one shows.
@@ -358,7 +387,11 @@ func _on_draw() -> void:
 		if _story_t > 0.0 and _overlay_title == "":
 			y = vp.y * 0.13 + 30.0 + 46.0 + 24.0 * _story_lines.size() + 20.0
 		_canvas.draw_rect(Rect2(0, y - 38, vp.x, 62 if _banner_sub != "" else 48), Color(0, 0, 0, 0.3 * a))
-		_text(Vector2(vp.x * 0.5, y), _banner_title, 32, Color(1, 1, 1, a), true)
+		# Lines of the story are longer than titles.
+		var size := 32
+		while size > 18 and ThemeDB.fallback_font.get_string_size(Lang.t(_banner_title), HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > vp.x - 160.0:
+			size -= 2
+		_text(Vector2(vp.x * 0.5, y), _banner_title, size, Color(1, 1, 1, a), true)
 		if _banner_sub != "":
 			_text(Vector2(vp.x * 0.5, y + 18), _banner_sub, 15, Color(1, 0.9, 0.7, a), true, 4)
 

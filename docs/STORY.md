@@ -216,7 +216,7 @@ in `data/seal_data.gd` (`SealData`). Mit einem Grundskill ist auch seine Form ge
 - **Kapitelkarte** beim Start jeder Stage: Akt, Region und zwei bis drei Zeilen Geschichte.
   Sie blendet sich nach neun Sekunden aus und hält das Spiel nicht an. Im Koop sehen alle
   dieselbe Karte.
-- **Wellen:** Jede Welle hat eine eigene Zeile, sechs pro Kapitel. Die mittleren Zeilen tragen
+- **Gegnergruppen:** Jede Gruppe hat eine eigene Zeile, sechs pro Kapitel. Die mittleren Zeilen tragen
   oft ein Stück Geschichte („An den Wänden stehen Namen. Einer pro Generation.“). Die letzte
   Zeile kündigt immer den Boss an.
 - **Boss:** Name, Titel und ein Satz. Dazu je eine eigene Zeile für Phase 2 und für die
@@ -252,16 +252,16 @@ in `data/seal_data.gd` (`SealData`). Mit einem Grundskill ist auch seine Form ge
 
 ## Level und Gegner folgen der Story
 
-**Wellen.** Jede Wellenzeile hat eine feste Besetzung (`StoryData.CASTS`). Sagt die Zeile
-„Bomben aus dem Nebel!“, führen Flutpiraten die Welle an. Sagt sie „Kolosse versperren den
-Turm!“, kommen Sandkolosse. Etwa die Hälfte einer Welle ist diese Besetzung, der Rest kommt
-aus dem Pool der Region und des Akts. Hat eine Stage mehr Wellen als Zeilen, verteilen sich
+**Gegnergruppen.** Jede Zeile hat eine feste Besetzung (`StoryData.CASTS`). Sagt die Zeile
+„Bomben aus dem Nebel!“, führen Flutpiraten die Gruppe an. Sagt sie „Kolosse versperren den
+Turm!“, kommen Sandkolosse. Etwa die Hälfte einer Gruppe ist diese Besetzung, der Rest kommt
+aus dem Pool der Region und des Akts. Hat eine Stage mehr Gruppen als Zeilen, verteilen sich
 die Zeilen gleichmäßig.
 
 **Die vier Meister als Elite.** Bei „Schatten der vier Herolde“, „Echos aller vier Meister“
 und „Zerrbilder aller vier Meister“ (Stage 5, 10, 20 und in der Ewigen Wacht) kommen vier
 Elitegegner zusammen: Schattenklinge für Vael, Panzerhüne für Korrag, Kampfbulle für Sarukh
-und Rissspringer für Ren. Ab Akt II führt außerdem ein Elitegegner die letzte Welle vor dem
+und Rissspringer für Ren. Ab Akt II führt außerdem ein Elitegegner die letzte Gruppe vor dem
 Boss an, ab Akt III sind es zwei.
 
 **Gegner pro Akt.**

@@ -322,7 +322,7 @@ func _remember(text: String) -> void:
 
 
 ## Not translated: this part is for whoever fixes the error.
-## E.g. "Stage 3 · PLAYING · Welle 2". Read-only and careful: the error may
+## E.g. "Stage 3 · PLAYING · 2 Gruppen besiegt". Read-only and careful: the error may
 ## have left the scene half built.
 func _describe() -> String:
 	var parts: Array[String] = ["Stage %d" % GameState.stage, "Level %d" % GameState.level]
@@ -331,8 +331,8 @@ func _describe() -> String:
 		parts.append(String(main.GameMode.keys()[main.mode]))
 		if main.menu.screen != "":
 			parts.append("Menü " + main.menu.screen)
-		if main.director._next_wave > 0:
-			parts.append("Welle %d" % main.director._next_wave)
+		if MapGen.cleared > 0:
+			parts.append("%d Gruppen besiegt" % MapGen.cleared)
 		if is_instance_valid(main.hud.boss):
 			parts.append("Boss " + String(main.hud.boss.display_name))
 		if is_instance_valid(main.player) and main.player.skills.mode != "":

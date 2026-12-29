@@ -4137,8 +4137,8 @@ msgid "%s Stufe %d: %s"
 msgstr "%s nivel %d: %s"
 
 #: scripts/main.gd
-msgid "WELLE %d / %d"
-msgstr "OLEADA %d / %d"
+msgid "Gegner: %d"
+msgstr "Enemigos: %d"
 
 #: scripts/main.gd
 msgid "GESCHAFFT"
@@ -4194,8 +4194,8 @@ msgid "Stage %d erreicht  ·  Level %d und Skilltree bleiben  ·  Start: %s"
 msgstr "Etapa %d alcanzada  ·  Conservas el nivel %d y el árbol  ·  Inicio: %s"
 
 #: scripts/main.gd
-msgid "Zurück, sobald die Welle geschafft ist"
-msgstr "Vuelves cuando se supere la oleada"
+msgid "Zurück, sobald eine Gruppe besiegt ist"
+msgstr "Vuelves cuando caiga un grupo"
 
 #: scripts/main.gd
 msgid "ALLE K.O."
@@ -4561,8 +4561,8 @@ msgid "Gnadenlos"
 msgstr "Despiadado"
 
 #: saves
-msgid "Jeder Fehler tut weh. Keine Heilung nach den Wellen, mehr Elitegegner."
-msgstr "Cada error duele. Sin curación tras las oleadas, más enemigos de élite."
+msgid "Jeder Fehler tut weh. Keine Heilung nach besiegten Gruppen, mehr Elitegegner."
+msgstr "Cada error duele. Sin curación tras vencer a un grupo, más enemigos de élite."
 
 #: saves
 msgid "SCHWIERIGKEIT"
@@ -4781,8 +4781,8 @@ msgid "Link kopiert / geteilt"
 msgstr "Enlace copiado / compartido"
 
 #: scripts/ui/menu_layer.gd
-msgid "Jeder behält seinen eigenen Fortschritt. Wer fällt, steht nach der Welle wieder auf. Alle K.O. = Stage neu."
-msgstr "Cada uno conserva su progreso. Quien cae se levanta tras la oleada. Todos K.O. = la etapa se reinicia."
+msgid "Jeder behält seinen eigenen Fortschritt. Wer fällt, steht nach der nächsten besiegten Gruppe wieder auf. Alle K.O. = Stage neu."
+msgstr "Cada uno conserva su progreso. Quien cae se levanta cuando caiga el siguiente grupo. Todos K.O. = la etapa se reinicia."
 
 #: scripts/ui/menu_layer.gd
 msgid "Spiel starten"
@@ -5017,8 +5017,8 @@ msgid "Keine Rast"
 msgstr "Sin descanso"
 
 #: data/challenge_data.gd
-msgid "Keine Heilung nach einer Welle"
-msgstr "Sin curación tras una oleada"
+msgid "Keine Heilung nach besiegten Gruppen"
+msgstr "Sin curación tras vencer a un grupo"
 
 #: data/challenge_data.gd
 msgid "Dürre"
@@ -5309,8 +5309,8 @@ msgid "Erste Wacht"
 msgstr "Primera guardia"
 
 #: data/achievement_data.gd
-msgid "Schaffe deine erste Welle"
-msgstr "Supera tu primera oleada"
+msgid "Besiege deine erste Gruppe"
+msgstr "Vence a tu primer grupo"
 
 #: data/achievement_data.gd
 msgid "Asche und Glut"

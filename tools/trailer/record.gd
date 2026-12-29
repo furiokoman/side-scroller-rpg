@@ -163,7 +163,7 @@ func _boss(dist: float, bar := 0) -> Node:
 	d._boss_started = true
 	var at := float(d._layout.boss_at)
 	_put(at - dist * 0.5)
-	d._lock_arena(at)
+	d._lock_arena(at, 0.0)
 	d._spawn_boss()
 	var b: Node = main.hud.boss
 	for i in bar:

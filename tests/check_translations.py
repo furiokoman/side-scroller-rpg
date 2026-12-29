@@ -107,7 +107,7 @@ GenericDevice
 Stage %d
 Level %d
 Menü 
-Welle %d
+%d Gruppen besiegt
 Boss 
 Evolution 
 Steam

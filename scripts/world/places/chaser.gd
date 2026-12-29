@@ -1,15 +1,16 @@
 extends "res://scripts/world/places/place.gd"
-## The mask that hunts whoever runs through this stretch, between wave
-## `after` and `until`. It is a bit slower than a runner. When it catches one
+## The mask that hunts whoever runs through this stretch, until one
+## is through or the group at its end (number `until`) is beaten. It is a bit slower than a runner. When it catches one
 ## it bites and shoves him on; it never kills.
 
 const SPEED := 262.0
 const BITE := 0.07
-const PAUSE := 2.2           # after the wave, and after a bite
+const PAUSE := 2.2           # at the start, and after a bite
 
 var _x := 0.0
 var _y := 0.0
 var _on := false
+var _over := false
 var _wait := PAUSE
 var _dir := 1.0
 var _art: Node2D
@@ -27,10 +28,12 @@ func _build() -> void:
 func _physics_process(delta: float) -> void:
 	if delta <= 0.0:
 		return
-	var d := get_tree().current_scene.get("director") as Node
-	var running: bool = MapGen.cleared >= int(place.after) and MapGen.cleared < int(place.until) and not (d and d.in_arena())
-	var p := _me(60.0) if running else null
+	var p := _me(60.0) if not _over and not MapGen.won.has(int(place.until) - 1) else null
 	if p == null:
+		# Out at the far end: it gives up on this stretch.
+		if _on:
+			var who := get_tree().get_first_node_in_group("player") as Node2D
+			_over = who != null and (who.global_position.x > x1 if _dir > 0.0 else who.global_position.x < x0)
 		_art.visible = false
 		_on = false
 		return

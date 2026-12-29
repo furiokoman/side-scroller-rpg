@@ -1,9 +1,10 @@
 extends "res://scripts/world/places/place.gd"
 ## A way to somewhere else on the map: a door between two rooms or a tear in
 ## the air between two stretches. Walk into it and you come out at `to`.
-## Opens after `after` waves (or with open() when it has a `lock`).
+## Opens once the group before number `after` is beaten, or the groups of `all`
+## (or with open() when it has a `lock`).
 ##   look  "door" (default), "rift", "well"
-##   until shut again from this many waves on
+##   until shut again once the group before this number is beaten
 
 const COOL := 0.9
 
@@ -28,9 +29,7 @@ func _build() -> void:
 
 
 func is_open() -> bool:
-	if place.has("until") and MapGen.cleared >= int(place.until):
-		return false
-	return _forced if place.has("lock") else MapGen.cleared >= int(place.after)
+	return _forced if place.has("lock") else MapGen.leads_on(place)
 
 
 func open(_quiet := false) -> void:

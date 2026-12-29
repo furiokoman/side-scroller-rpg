@@ -7,6 +7,7 @@ const HALF := 660.0
 
 
 func lay() -> void:
+	must = true
 	weather = "wind" if story else ""
 	turns = false
 	var c := x + HALF + 460.0

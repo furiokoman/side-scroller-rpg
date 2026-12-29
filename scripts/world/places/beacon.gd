@@ -9,13 +9,13 @@ var _fire: Node2D
 
 
 func _build() -> void:
-	_glow = 1.0 if MapGen.cleared >= int(place.after) else 0.0
+	_glow = 1.0 if MapGen.reached(place) else 0.0
 	_layer(-2, _paint)
 	_fire = _layer(2, _paint_fire)
 
 
 func _process(delta: float) -> void:
-	if MapGen.cleared < int(place.after):
+	if not MapGen.reached(place):
 		return
 	if _glow == 0.0 and _awake():
 		Sfx.play("levelup", 0.6)

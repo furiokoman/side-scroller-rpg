@@ -1,6 +1,7 @@
 extends "res://scripts/world/places/place.gd"
 ## Rocks the defenders let roll down a terrace, from `from` in direction
-## `dir`, between wave `after` and `until`. Jump over them, or stand on
+## `dir`, until the group that waits there (number `until`) is beaten. They
+## pause while one fights. Jump over them, or stand on
 ## something. They sweep enemies along as well.
 
 const EVERY := 3.4
@@ -17,16 +18,11 @@ func _build() -> void:
 	_art = _layer(2, _paint)
 
 
-func _busy() -> bool:
-	var d := get_tree().current_scene.get("director") as Node
-	return d != null and d.in_arena()
-
-
 func _physics_process(delta: float) -> void:
 	if delta <= 0.0 or not _awake():
 		return
 	var dir := float(place.dir)
-	var on: bool = MapGen.cleared >= int(place.after) and MapGen.cleared < int(place.until) and not _busy()
+	var on: bool = not MapGen.won.has(int(place.until) - 1) and not _fight()
 	var p := _me(100.0)
 	if on and p and absf(p.global_position.y - y) < 260.0:
 		_next -= delta

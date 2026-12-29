@@ -1,5 +1,5 @@
 extends "res://scripts/world/places/place.gd"
-## A room that catches fire once `after` waves are won. The flames eat their
+## A room that catches fire once the group before number `after` is beaten. The flames eat their
 ## way from one end to the other (`dir`) and drive everyone out. They sting,
 ## but never kill.
 
@@ -19,7 +19,7 @@ func _build() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if delta <= 0.0 or MapGen.cleared < int(place.after):
+	if delta <= 0.0 or not MapGen.reached(place):
 		return
 	if _front == 0.0 and _awake():
 		Sfx.play("explosion", 0.7)

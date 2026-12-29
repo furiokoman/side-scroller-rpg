@@ -7,6 +7,7 @@ const UP := 760.0
 
 
 func lay() -> void:
+	must = true
 	turns = false
 	begin(520.0)
 	place("pagoda", x, x + 1700.0, y, {"floors": n, "up": UP, "extra": 0.0})

@@ -148,16 +148,27 @@ func _physics_process(delta: float) -> void:
 # Host -> guest
 # ---------------------------------------------------------------------------
 
+var _snap_n := 0
+
+
+func _near_somebody(e: Enemy) -> bool:
+	return e.awake and get_tree().get_nodes_in_group("targets").any(func(p: Node2D) -> bool:
+		return absf(p.global_position.x - e.global_position.x) < 1100.0)
+
+
 func _send_snapshot() -> void:
 	var es := []
 	for e in get_tree().get_nodes_in_group("enemies"):
 		if e is Enemy and e.ai != e.AI.DEAD and not e.net_puppet:
-			es.append(e.net_state())
+			# Whoever sleeps or is far away is sent now and then only.
+			if _snap_n % 6 == e.net_id % 6 or _near_somebody(e):
+				es.append(e.net_state())
+	_snap_n += 1
 	var ps := []
 	for p in get_tree().get_nodes_in_group("enemy_projectiles"):
 		if "net_puppet" in p and not p.net_puppet:
 			ps.append(p.net_state())
-	Net.send({"t": "snap", "e": es, "p": ps})
+	Net.send({"t": "snap", "e": es, "p": ps, "n": main.director.groups.left()})
 
 
 ## Called by the director / main on the host.
@@ -168,7 +179,9 @@ func host_event(msg: Dictionary) -> void:
 
 func on_enemy_killed(e: Enemy) -> void:
 	if Net.is_host() and not e.net_puppet:
-		Net.send({"t": "kill", "id": e.net_id, "kx": e.velocity.x, "ky": e.velocity.y})
+		# With what it was, for a guest who was too far away to know it.
+		Net.send({"t": "kill", "id": e.net_id, "kx": e.velocity.x, "ky": e.velocity.y, "k": e.type_key, "lm": e.level_mult, "e": e.affix,
+			"x": roundf(e.global_position.x), "y": roundf(e.global_position.y)})
 
 
 # ---------------------------------------------------------------------------
@@ -283,16 +296,17 @@ func _on_message(m: Dictionary) -> void:
 		"kill":
 			if Net.is_guest():
 				var e: Enemy = _enemies.get(int(m.get("id", 0)))
+				if not is_instance_valid(e) and m.has("x"):
+					e = _spawn_puppet(m)
 				if is_instance_valid(e):
 					e.net_kill(Vector2(float(m.get("kx", 0)), float(m.get("ky", 0))))
 				_enemies.erase(int(m.get("id", 0)))
 		"arena":
 			if Net.is_guest():
 				main.director.net_set_arena(m.get("c", []))
-		"wave":
+		"met":
 			if Net.is_guest():
-				main.director.net_wave(int(m.get("i", 1)), int(m.get("a", -1)))
-				main.show_wave(int(m.get("i", 1)), int(m.get("n", 1)))
+				main.show_group(int(m.get("i", 0)))
 		"bwarn":
 			if Net.is_guest():
 				main.on_boss_warning_remote()
@@ -302,10 +316,10 @@ func _on_message(m: Dictionary) -> void:
 		"next":
 			if Net.is_guest():
 				main.next_stage_remote()
-		"wclear":
+		"beaten":
 			if Net.is_guest():
-				MapGen.cleared = int(m.get("n", MapGen.cleared + 1))
-				main.on_wave_cleared_remote()
+				main.director.net_beaten(int(m.get("i", 0)))
+				main._on_group_beaten(int(m.get("i", 0)))
 		"obj":
 			for o in get_tree().get_nodes_in_group("map_objects"):
 				if o.id == int(m.get("i", -1)):
@@ -387,6 +401,7 @@ func _host_enemy(id: int) -> Enemy:
 # ---------------------------------------------------------------------------
 
 func _apply_snapshot(m: Dictionary) -> void:
+	main.director.groups.net_left = int(m.get("n", -1))
 	for d in m.get("e", []):
 		var id := int(d.get("id", 0))
 		var e: Enemy = _enemies.get(id)
@@ -449,6 +464,9 @@ func _spawn_puppet(d: Dictionary) -> Enemy:
 	e.net_puppet = true
 	e.net_id = int(d.get("id", 0))
 	e.position = Vector2(float(d.x), float(d.y))
+	e.awake = bool(d.get("aw", true))
+	if not d.get("nw", true):
+		e._spawn_t = e.SPAWN_TIME   # it was there before we came close
 	main.director.add_puppet(e)
 	_enemies[e.net_id] = e
 	if key == "boss":

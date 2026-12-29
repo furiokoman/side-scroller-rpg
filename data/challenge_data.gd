@@ -39,7 +39,7 @@ const HARD := {
 	"hunt": {"name": "Elitejagd", "desc": "Viel mehr Elite-Gegner", "mods": {"elite_add": 0.35}},
 	"rush": {"name": "Eile", "desc": "Gegner sind 30 % schneller", "mods": {"enemy_speed": 1.3}},
 	"horde": {"name": "Übermacht", "desc": "Viel mehr Gegner, die weniger aushalten", "mods": {"wave_size": 1.6, "enemy_hp": 0.65}},
-	"no_rest": {"name": "Keine Rast", "desc": "Keine Heilung nach einer Welle", "mods": {"wave_heal": 0.0}},
+	"no_rest": {"name": "Keine Rast", "desc": "Keine Heilung nach besiegten Gruppen", "mods": {"wave_heal": 0.0}},
 	"drought": {"name": "Dürre", "desc": "Energie kommt nur halb so schnell zurück", "mods": {"energy_regen": 0.5}},
 	"tough": {"name": "Zähe Haut", "desc": "Gegner halten 50 % mehr aus", "mods": {"enemy_hp": 1.5}},
 	"seal": {"name": "Siegel", "desc": "Ein Teil deiner Attacken wirkt nicht", "mods": {}},   # which: SealData.daily_rule

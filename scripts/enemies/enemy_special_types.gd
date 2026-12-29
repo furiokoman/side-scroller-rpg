@@ -9,7 +9,7 @@ func _death_special() -> void:
 	# Leerenbrut bursts into two Brutlinge.
 	if data.has("split") and parent and parent.has_method("spawn_minion"):
 		for dir in [-1.0, 1.0]:
-			var m: Enemy = parent.spawn_minion(String(data.split), global_position.x + dir * 24.0)
+			var m: Enemy = parent.spawn_minion(String(data.split), global_position.x + dir * 24.0, 1.0, self)
 			m.level_mult = level_mult
 			m.global_position.y = global_position.y - 20.0
 			m.velocity = Vector2(dir * 260.0, -420.0)
@@ -63,7 +63,7 @@ func _think_banner(delta: float, dx: float, dist: float) -> void:
 	if pulse:
 		_tick = 0.3
 	for e in get_tree().get_nodes_in_group("enemies"):
-		if e == self or not e is Enemy or e.ai == AI.DEAD or e.type_key == "banner":
+		if e == self or not e is Enemy or e.ai == AI.DEAD or e.type_key == "banner" or not e.awake or e.global_position.distance_to(global_position) > 1100.0:
 			continue
 		allies += 1
 		if pulse and absf(e.global_position.x - global_position.x) < float(data.aura):

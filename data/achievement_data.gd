@@ -26,7 +26,7 @@ class_name AchievementData
 ## tools/steam/export_achievements.gd lists everything for Steamworks.
 const LIST := [
 	# --- Story ---
-	{"id": "FIRST_WAVE", "name": "Erste Wacht", "desc": "Schaffe deine erste Welle", "if": {"stat": ["waves", 1]}},
+	{"id": "FIRST_WAVE", "name": "Erste Wacht", "desc": "Besiege deine erste Gruppe", "if": {"stat": ["waves", 1]}},
 	{"id": "STAGE_1", "name": "Asche und Glut", "desc": "Schaffe Stage 1", "if": {"beat": 1}},
 	{"id": "ACT_1", "name": "Hinter dem Riss", "desc": "Beende den ersten Akt", "if": {"beat": 5}},
 	{"id": "ACT_2", "name": "Echos verstummen", "desc": "Beende den zweiten Akt", "hidden": true, "if": {"beat": 10}},

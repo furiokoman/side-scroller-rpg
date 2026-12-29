@@ -53,7 +53,7 @@ func _whole(table: Dictionary) -> void:
 
 ## -- what an idea says about its stretch of the map ---------------------------
 
-## Waves that are fought in it.
+## Groups of enemies that stand in it.
 var n := 1
 ## Where one comes in and where one leaves (standing on the ground).
 var enter := Vector2.ZERO
@@ -68,7 +68,10 @@ var door_out := false
 var weather := ""
 ## Can the generator turn it round?
 var turns := true
-## Arenas may be played in any order.
+## The way on needs every group of it beaten: gates, slabs, halls that follow
+## each other. Otherwise one may run past everybody.
+var must := false
+## ... and in any order.
 var free_order := false
 ## Points along the way, dense enough to walk from one to the next: the hint
 ## arrow, the rescue of a fallen player and the test walker follow them.
@@ -165,7 +168,8 @@ func place(kind: String, a: float, b: float, py: float, more := {}) -> void:
 	places.append(p)
 
 
-## A barrier from the floor up that opens after `after` waves of this idea.
+## A barrier from the floor up that opens once group number `after` (from 1) of
+## this idea is beaten.
 func gate(gx: float, gy: float, h: float, after: int, more := {}) -> void:
 	more["h"] = h
 	more["after"] = after

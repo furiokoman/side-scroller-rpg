@@ -6,6 +6,7 @@ extends CharacterBody2D
 ##
 ## An enemy is built in layers, each file adding to the one before:
 ##     enemy_body.gd            this file
+##     enemy_roaming.gd         groups of the stage: asleep, awake, following
 ##     enemy_basic_types.gd     how the types of stages 1-4 fight
 ##     enemy_special_types.gd   how the types of stage 5+ fight
 ##     enemy.gd                 class Enemy: picks the behaviour, draws
@@ -15,6 +16,7 @@ extends CharacterBody2D
 ##     take_hit(damage: int, knockback: Vector2, crit: bool)
 
 signal died(enemy: Enemy)
+signal woke(enemy: Enemy)
 
 enum AI { IDLE, CHASE, WINDUP, ATTACK, RECOVER, HURT, DEAD }
 
@@ -90,6 +92,12 @@ var _ward_cd := 0.0
 var _ward_hit := 0.0         # just stopped something (draw)
 var _counter_cd := 0.0
 var _lunge := 0.0            # > 0: leaps at the player to strike back
+
+# --- groups of the stage (enemy_roaming.gd) ---
+## Number of the group it belongs to, -1 = none (bosses and their helpers).
+var grp := -1
+## false: it hasn't noticed anybody yet.
+var awake := true
 
 # --- online co-op ---
 ## Same id on host and guest (the host hands them out).
@@ -205,7 +213,7 @@ func _ready() -> void:
 		net_id = Net.new_id()
 	if not net_puppet:
 		_choose_wards()
-	_set_ai(AI.CHASE)
+	_set_ai(AI.CHASE if awake else AI.IDLE)
 
 
 ## Rectangle used by player attacks and skills.
@@ -241,6 +249,7 @@ func take_hit(amount: int, knockback: Vector2, crit: bool) -> void:
 		_hp_bar = 2.5
 		GameFeel.damage_number(global_position + Vector2(randf_range(-12, 12), -data.size.y - 20), amount, crit)
 		return
+	wake(true)
 	# Echo-Schüler: the first hit only finds a shape of mist.
 	if data.get("substitute", false) and not _sub_used and stunned <= 0.0 and is_instance_valid(player):
 		_sub_used = true
@@ -511,6 +520,7 @@ func rasengan_push(v: Vector2, seconds := 0.12) -> void:
 			_push_sent = now
 			Net.send({"t": "push", "id": net_id, "vx": roundf(v.x), "vy": roundf(v.y), "s": 0.2})
 		return
+	wake(true)
 	_push_v = v
 	_push_t = seconds
 	if type_key != "boss" and ai != AI.HURT:
@@ -524,6 +534,7 @@ func shove(v: Vector2) -> void:
 	if net_puppet:
 		Net.send({"t": "shove", "id": net_id, "vx": roundf(v.x), "vy": roundf(v.y)})
 		return
+	wake(true)
 	velocity = v / data.weight
 	if _grab != null:
 		_grab = null
@@ -654,8 +665,17 @@ func _physics_process(delta: float) -> void:
 	if net_puppet:
 		_puppet_tick(delta)
 		return
-	if delta <= 0.0:
+	if delta <= 0.0 or _sleep(delta):
 		return
+	# Every floor question of this frame is about the floor it stands on.
+	var eye := MapGen.eye_y
+	if grp >= 0:
+		MapGen.eye_y = _own_eye()
+	_live(delta)
+	MapGen.eye_y = eye
+
+
+func _live(delta: float) -> void:
 	# Co-op host: go after the nearest living player.
 	_retarget -= delta
 	if _retarget <= 0.0:
@@ -681,6 +701,9 @@ func _physics_process(delta: float) -> void:
 	_tick_wards(delta)
 	_tick_bleed(delta)
 	_tick_burn(delta)
+
+	if grp >= 0 and ai != AI.DEAD and _roam(delta):
+		return
 
 	var flies: bool = (_is_flyer() or hovering) and ai != AI.DEAD and stunned <= 0.0
 	if not is_on_floor() and not flies:
@@ -737,7 +760,7 @@ func _physics_process(delta: float) -> void:
 	if global_position.y < sky:
 		global_position.y = sky
 		velocity.y = maxf(velocity.y, 0.0)
-	queue_redraw()
+	_repaint()
 
 
 ## Enemies can never leave the arena: hard clamp after every move
@@ -751,13 +774,13 @@ func _keep_in_arena() -> void:
 
 
 ## Fell into a pit: back on the last solid ground, for a bit of HP. Without
-## this it would fall forever, and the wave would never end.
+## this it would fall forever, and nobody could beat it.
 const FALL_DAMAGE := 0.1
 var _solid := Vector2.INF
 
 
 func _check_fall() -> void:
-	if net_puppet or ai == AI.DEAD:
+	if net_puppet or ai == AI.DEAD or grp >= 0:   # (groups: enemy_roaming.gd)
 		return
 	if is_on_floor() and absf(MapGen.ground_at(global_position.x, global_position.y - 40.0) - global_position.y) < 6.0:
 		_solid = global_position
@@ -798,6 +821,26 @@ func _death_special() -> void:
 ## Echo-Schüler: a shape of mist takes the first hit (enemy_special_types.gd).
 func _substitute() -> void:
 	pass
+
+
+## It notices the players. hit: because somebody attacked it.
+func wake(_hit := false) -> void:
+	pass
+
+
+## Asleep: does what little there is to do. false = awake.
+func _sleep(_delta: float) -> bool:
+	return false
+
+
+## Finds the way to a target it can't reach by walking. true = it is on its
+## way and doesn't fight in this frame.
+func _roam(_delta: float) -> bool:
+	return false
+
+
+func _own_eye() -> float:
+	return global_position.y - 40.0
 
 
 # ---------------------------------------------------------------------------
@@ -1003,19 +1046,58 @@ func _strike(reach: float) -> void:
 		_hit_player(damage())
 
 
+## Where everybody stands in this frame, asked once for all of them.
+static var _crowd: Array = []
+static var _crowd_x := PackedFloat32Array()
+static var _crowd_y := PackedFloat32Array()
+static var _crowd_frame := -1
+
+
+static func _count_crowd(tree: SceneTree) -> void:
+	_crowd_frame = Engine.get_physics_frames()
+	_crowd.clear()
+	_crowd_x.clear()
+	_crowd_y.clear()
+	for e in tree.get_nodes_in_group("enemies"):
+		if e is Enemy and e.ai != AI.DEAD:
+			_crowd.append(e.get_instance_id())
+			_crowd_x.append(e.global_position.x)
+			_crowd_y.append(e.global_position.y)
+
+
 ## Keeps enemies from stacking into one blob.
 func _separate_from_others(delta: float) -> void:
-	for other in get_tree().get_nodes_in_group("enemies"):
-		if other == self or not other is Enemy or other.ai == AI.DEAD:
-			continue
-		var d: float = global_position.x - other.global_position.x
-		if absf(d) < 40.0:
-			var push := (40.0 - absf(d)) * (signf(d) if d != 0.0 else randf_range(-1, 1)) * 8.0
-			global_position.x += push * delta
+	if _crowd_frame != Engine.get_physics_frames():
+		_count_crowd(get_tree())
+	var x := global_position.x
+	var y := global_position.y
+	var me := get_instance_id()
+	var push := 0.0
+	for i in _crowd_x.size():
+		var d := x - _crowd_x[i]
+		if d < 40.0 and d > -40.0 and absf(_crowd_y[i] - y) <= 200.0 and _crowd[i] != me:
+			push += (40.0 - absf(d)) * (signf(d) if d != 0.0 else randf_range(-1, 1)) * 8.0
+	global_position.x += push * delta
+
+
+## Drawing is the dearest part of a crowd: nothing out of the picture, and
+## with many of them there every enemy only draws itself in every other frame.
+func _repaint() -> void:
+	if grp >= 0:
+		if not _in_picture():
+			return
+		if _crowd.size() > 24 and _flash <= 0.0 and (Engine.get_physics_frames() + get_instance_id() / 2) % 2 == 0:
+			return
+	queue_redraw()
+
+
+func _in_picture() -> bool:
+	var cam := get_viewport().get_camera_2d()
+	return cam == null or absf(cam.get_screen_center_position().x - global_position.x) < 950.0
 
 
 func _floor() -> bool:
-	return _net_floor if net_puppet else is_on_floor()
+	return _net_floor if net_puppet else is_on_floor() or not awake
 
 
 # ---------------------------------------------------------------------------
@@ -1121,7 +1203,7 @@ func net_state() -> Dictionary:
 		"vx": roundf(velocity.x), "vy": roundf(velocity.y), "f": facing, "ai": int(ai),
 		"tt": snappedf(_t, 0.01), "hp": roundf(hp), "mhp": roundf(max_hp), "su": snappedf(stunned, 0.1),
 		"sl": snappedf(slowed, 0.1), "ro": snappedf(rooted, 0.1), "gb": snappedf(guard_broken, 0.1), "hv": hovering,
-		"e": affix, "lm": snappedf(level_mult, 0.001), "og": is_on_floor(),
+		"e": affix, "lm": snappedf(level_mult, 0.001), "og": _floor(), "aw": awake, "nw": _spawn_t < SPAWN_TIME,
 		"an": snappedf(_aim_ang, 0.01), "bf": _buffed > 0.0, "cr": _carry > 0.0, "mv": _move,
 		"wd": wards, "wo": snappedf(ward_open, 0.1), "ct": counters, "lu": snappedf(_lunge, 0.01),
 		"lt": snappedf(_log_t, 0.1), "lx": roundf(_log_pos.x), "ly": roundf(_log_pos.y),
@@ -1151,6 +1233,7 @@ func net_apply(d: Dictionary) -> void:
 	rooted = float(d.get("ro", 0.0))
 	guard_broken = float(d.get("gb", 0.0))
 	hovering = bool(d.get("hv", false))
+	awake = bool(d.get("aw", true))
 	_net_floor = bool(d.get("og", true))
 	_aim_ang = float(d.get("an", 0.0))
 	_buffed = 0.5 if bool(d.get("bf", false)) else 0.0

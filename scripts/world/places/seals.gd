@@ -1,6 +1,6 @@
 extends "res://scripts/world/places/place.gd"
 ## A row of stone seals high on the wall of a hall: one lights up for every
-## wave won, and a last ring closes when all of them burn.
+## group beaten, and a last ring closes when all of them burn.
 
 var _shown := -1
 var _art: Node2D
@@ -18,7 +18,7 @@ func _process(_delta: float) -> void:
 
 func _paint(b: MeshBrush) -> void:
 	var n := int(place.count)
-	var lit := clampi(MapGen.cleared - int(place.after), 0, n)
+	var lit := MapGen.won_of(int(place.after), int(place.after) + n)
 	var c := Vector2((x0 + x1) * 0.5, y - float(place.h) + 150.0)
 	var gold := Color(1.0, 0.85, 0.45)
 	var stone := ground.lightened(0.25)

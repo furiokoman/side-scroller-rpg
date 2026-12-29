@@ -1,5 +1,5 @@
 extends "res://scripts/world/places/place.gd"
-## A ship of the sinking fleet. After its wave (`after`) it goes down by the
+## A ship of the sinking fleet. Once its crew is beaten (`after`) it goes down by the
 ## bow until the deck is awash; the way on stays open.
 ##   style "cog", "raft": the deck and its platforms belong to this node
 ##         "galley", "wreck": the floors come from the map, only the picture
@@ -49,7 +49,7 @@ func _physics_process(delta: float) -> void:
 	if delta <= 0.0 or not _awake():
 		return
 	_t += delta
-	if MapGen.cleared >= int(place.after):
+	if MapGen.reached(place):
 		if not _was:
 			_was = true
 			if _t > 0.5:

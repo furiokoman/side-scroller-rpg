@@ -130,7 +130,7 @@ func _play_stage(attempt: int) -> bool:
 	var travel := 0.0
 	var boss_t := 0.0
 	var held_t := 0.0        # the boss can't act: stunned, pushed, flinching
-	var wave_hp := []        # HP share after every wave
+	var wave_hp := []        # HP share after every fight
 	var in_arena := false
 	var end := "stuck"
 	while t < TRY_LIMIT:
@@ -150,12 +150,13 @@ func _play_stage(attempt: int) -> bool:
 			var b: Node = main.hud.boss
 			if b._stun_ok > 0.0 or b._push_t > 0.0 or b.ai == b.AI.HURT:
 				held_t += 1.0 / FPS
-		if in_arena and not director._in_arena:
+		var fight: bool = director.fighting()
+		if in_arena and not fight:
 			wave_hp.append(snappedf(player.hp / player.stats.max_hp, 0.01))
 			_choose()
-		in_arena = director._in_arena
+		in_arena = fight
 		if not in_arena:
-			var goal: Vector2 = director.goal()
+			var goal := _next_goal(director)
 			# Let the orbs arrive and the skills cool down, then go on.
 			if fmod(t, 1.5) < 1.0 / FPS or t < 0.1:
 				travel += _travel(player, goal)
@@ -166,7 +167,7 @@ func _play_stage(attempt: int) -> bool:
 	print("PLAY ", JSON.stringify({
 		"build": _build, "skill": _skill, "seed": int(_env("BOT_SEED", "1")), "stage": _gs.stage, "try": attempt, "end": end,
 		"time": roundi(t + travel), "boss_time": roundi(boss_t), "held": snappedf(held_t / maxf(boss_t, 0.1), 0.01),
-		"wave": director._next_wave, "waves": waves.size(),
+		"wave": director.groups.met.size(), "waves": waves.size(),
 		"bar": boss.bar_i + 1 if is_instance_valid(boss) else 0, "bars": boss.bars.size() if is_instance_valid(boss) else 0,
 		"level_in": level_in, "level": _gs.level, "max_hp": roundi(player.stats.max_hp), "taken": roundi(_taken), "dealt": roundi(_dealt),
 		"wave_hp": wave_hp, "killer": _killer(director, player) if end == "dead" else "",
@@ -181,7 +182,21 @@ func _play_stage(attempt: int) -> bool:
 	return end == "win"
 
 
-## Jumps to the next arena; returns the seconds the way would have taken.
+## It leaves nobody behind: the next group that still stands, then the boss.
+func _next_goal(director: Node) -> Vector2:
+	for i in director.groups._members.size():
+		if director._layout.arenas[i].must and not director.open_groups().has(i):
+			continue
+		if director._layout.arenas[i].has("late"):
+			if not load("res://data/map_gen.gd").won.has(i):
+				return Vector2(director._layout.arenas[i].x, director._layout.arenas[i].y)
+			continue
+		for e: Node in director.groups._members[i]:
+			return e.home if not e.awake else e.global_position
+	return director.goal()
+
+
+## Jumps to the next group; returns the seconds the way would have taken.
 func _travel(player: Node, goal: Vector2) -> float:
 	var way: float = minf(4000.0, absf(goal.x - player.global_position.x) + absf(goal.y - player.global_position.y))
 	var secs: float = way / (340.0 * player.stat("move_speed_mult")) * 1.25
@@ -194,8 +209,8 @@ func _travel(player: Node, goal: Vector2) -> float:
 func _killer(director: Node, player: Node) -> String:
 	var best := "?"
 	var best_d := INF
-	for e: Node in director._alive:
-		if is_instance_valid(e):
+	for e: Node in get_nodes_in_group("enemies"):
+		if e.awake:
 			var d: float = e.global_position.distance_to(player.global_position)
 			if e.type_key == "boss":
 				return String(e.def.id)
@@ -278,7 +293,7 @@ func _play(main: Node, player: Node, delta: float) -> void:
 
 
 func _enemies(main: Node) -> Array:
-	return main.director._alive.filter(func(e: Node) -> bool: return is_instance_valid(e) and e.ai != e.AI.DEAD)
+	return get_nodes_in_group("enemies").filter(func(e: Node) -> bool: return e.awake and e.ai != e.AI.DEAD and e.global_position.distance_to(main.player.global_position) < 1100.0)
 
 
 ## Sees attacks coming. Every attack is noticed once: after a reaction time
@@ -372,7 +387,7 @@ func _decide(main: Node, player: Node) -> void:
 			_taps["switch_style"] = true
 			return
 	# Mixed build: trains both styles, one per wave.
-	elif _build == "mixed" and not _seal_data.locked("sword") and not _seal_data.locked("fist") and (main.director._next_wave % 2 == 1) == player.is_fist():
+	elif _build == "mixed" and not _seal_data.locked("sword") and not _seal_data.locked("fist") and (main.director.groups.met.size() % 2 == 1) == player.is_fist():
 		_taps["switch_style"] = true
 		return
 	var move: Dictionary = player._combo()[0]

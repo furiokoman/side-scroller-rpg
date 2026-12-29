@@ -1,6 +1,6 @@
 extends "res://scripts/world/places/place.gd"
-## A barrier across the way. It opens for good once `after` waves of the map
-## are won ("wood" burns down, "iron" and "stone" rise, "light" goes out), or
+## A barrier across the way. It opens for good once the group
+## before number `after` is beaten ("wood" burns down, "iron" and "stone" rise, "light" goes out), or
 ## when its place calls open() (a lamp is lit, a mirror is turned: `lock`).
 
 var _shape: CollisionShape2D
@@ -37,6 +37,7 @@ func open(quiet := false) -> void:
 	if is_open():
 		return
 	_open = 5.0 if quiet else 0.0
+	place["open"] = true   # for the enemies (MapGen.stretch)
 	_shape.set_deferred("disabled", true)
 	if not quiet and _awake():
 		Sfx.play("explosion" if _look == "wood" else "warning", 0.8)
@@ -48,7 +49,7 @@ func _physics_process(delta: float) -> void:
 	if delta <= 0.0:
 		return
 	if _open < 0.0:
-		if not place.has("lock") and MapGen.cleared >= int(place.after):
+		if not place.has("lock") and MapGen.reached(place):
 			open()
 	elif _open < 1.5:
 		_open += delta

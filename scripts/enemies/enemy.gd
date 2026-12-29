@@ -4,7 +4,7 @@ extends "res://scripts/enemies/enemy_special_types.gd"
 ## behaviour (_think) and the look (_draw, bodies in enemy_art.gd). Elites
 ## get a golden aura and an affix. Graphics are procedural.
 ##
-## This is the top of four layers, see enemy_body.gd for the map.
+## This is the top of five layers, see enemy_body.gd for the map.
 
 
 ## Behaviour per AI type. Boss overrides this.
