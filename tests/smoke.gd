@@ -503,6 +503,17 @@ func _weave() -> void:
 	var high: Dictionary = _gs.compute_stats()
 	for key: String in ["max_hp", "damage_mult", "crit_chance", "armor"]:
 		check(high[key] > low[key], "%s grows (%s -> %s)" % [key, low[key], high[key]])
+	# What the Skilltree says about experience is what really happens.
+	_gs.prof.sword = xp.call(20)
+	_gs._prof_carry.clear()
+	for n in _mastery_data.points_missing(_gs.prof.sword) - 1:
+		_gs.add_prof("sword", 1)
+	check(_gs.prof_level("sword") == 20, "one point before the next level")
+	_gs.add_prof("sword", 2)
+	check(_gs.prof_level("sword") == 21, "the missing points are enough for it")
+	for id: String in _weave_data.STRANDS:
+		for lvl: int in [0, 100]:
+			check(not _mastery_data.xp_sources(id, lvl, 1, true).is_empty(), "%s says what trains it" % id)
 	# Choosing on the screen: two taps and a button.
 	var main := await _load_stage(1)
 	main._open_tree()

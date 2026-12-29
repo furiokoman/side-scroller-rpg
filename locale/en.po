@@ -2503,6 +2503,78 @@ msgstr "Lasts %d s · Stage %d of 4"
 msgid "Max. Energie +%d · Regeneration +%d %% · Verbrauch -%d %% · Cooldowns -%d %%"
 msgstr "Max. energy +%d · Regeneration +%d%% · Cost -%d%% · Cooldowns -%d%%"
 
+#: data/mastery_data.gd
+msgid "%d Energie verbrauchen"
+msgstr "Spend %d energy"
+
+#: data/mastery_data.gd
+msgid "+%d bis +%d"
+msgstr "+%d to +%d"
+
+#: data/mastery_data.gd
+msgid "1,5 Sekunden fliegen"
+msgstr "Fly for 1.5 seconds"
+
+#: data/mastery_data.gd
+msgid "Einsetzen"
+msgstr "Use it"
+
+#: data/mastery_data.gd
+msgid "Etwa alle %d Treffer deiner Klone"
+msgstr "About every %d hits by your clones"
+
+#: data/mastery_data.gd
+msgid "Fusionskern damit"
+msgstr "Fusion core with it"
+
+#: data/mastery_data.gd
+msgid "Jede Sekunde Dauerstrahl"
+msgstr "Every second of lasting beam"
+
+#: data/mastery_data.gd
+msgid "Jede Sekunde verwandelt"
+msgstr "Every second transformed"
+
+#: data/mastery_data.gd
+msgid "Jeder Gegner in der Druckwelle, bis zu 6"
+msgstr "Every enemy in the pressure wave, up to 6"
+
+#: data/mastery_data.gd
+msgid "Jeder Gegner, den ein Faustschlag trifft"
+msgstr "Every enemy hit by a punch"
+
+#: data/mastery_data.gd
+msgid "Jeder Gegner, den ein Schwerthieb trifft"
+msgstr "Every enemy hit by a sword slash"
+
+#: data/mastery_data.gd
+msgid "Klon rufen"
+msgstr "Call a clone"
+
+#: data/mastery_data.gd
+msgid "Lichtpfeil"
+msgstr "Light arrow"
+
+#: data/mastery_data.gd
+msgid "Sprung in der Luft"
+msgstr "Jump in the air"
+
+#: data/mastery_data.gd
+msgid "Sprung vom Boden"
+msgstr "Jump from the ground"
+
+#: data/mastery_data.gd
+msgid "Strahl, mehr je länger geladen"
+msgstr "Beam, more the longer you charge"
+
+#: data/mastery_data.gd
+msgid "Verwandeln"
+msgstr "Transform"
+
+#: data/mastery_data.gd
+msgid "ab +%d"
+msgstr "from +%d"
+
 #: data/skill_data.gd
 msgid "Pfad des Schwertes"
 msgstr "Path of the Sword"
@@ -5029,10 +5101,6 @@ msgid "Noch verborgen"
 msgstr "Still hidden"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Wächst mit jedem Sprung."
-msgstr "Grows with every jump."
-
-#: scripts/ui/skill_tree_screen.gd
 msgid "Mehr gibt es in der Vollversion"
 msgstr "There is more in the full version"
 
@@ -5099,6 +5167,14 @@ msgstr "On your buttons"
 #: scripts/ui/skill_tree_screen.gd
 msgid "Hierher legen"
 msgstr "Put here"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Das bringt Erfahrung"
+msgstr "What gives experience"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Noch %d Punkte bis Stufe %d"
+msgstr "%d more points to level %d"
 
 #: scripts/ui/touch_controls.gd
 msgid "%d Klone"
@@ -5929,42 +6005,6 @@ msgid "Druckwelle ohne Schaden: schaltet Schwächere aus, betäubt Gleichstarke.
 msgstr "Pressure wave without damage: takes out weaker enemies, stuns equals."
 
 #: data/weave_data.gd
-msgid "Hiebe schießen Wellen, der Dash schneidet. Wächst, solange du verwandelt bist."
-msgstr "Slashes fire waves, the dash cuts. Grows while you are transformed."
-
-#: data/weave_data.gd
-msgid "Skills kosten keine Energie, mehr Schaden. Wächst, solange du verwandelt bist."
-msgstr "Skills cost no energy, more damage. Grows while you are transformed."
-
-#: data/weave_data.gd
-msgid "Verlangsamt Gegner und heilt dich. Wächst, solange du verwandelt bist."
-msgstr "Slows enemies and heals you. Grows while you are transformed."
-
-#: data/weave_data.gd
-msgid "Klone verschmelzen mit dir und wiederholen jeden Angriff. Wächst, solange du verwandelt bist."
-msgstr "Clones merge with you and repeat every attack. Grows while you are transformed."
-
-#: data/weave_data.gd
-msgid "Schild und Schockwellen. Wächst, solange du verwandelt bist."
-msgstr "Shield and shockwaves. Grows while you are transformed."
-
-#: data/weave_data.gd
-msgid "Wächst mit jedem Sprung. Du springst immer höher."
-msgstr "Grows with every jump. You jump higher and higher."
-
-#: data/weave_data.gd
-msgid "Wächst mit verbrauchter Energie."
-msgstr "Grows with the energy you spend."
-
-#: data/weave_data.gd
-msgid "Wächst mit jedem Fausttreffer."
-msgstr "Grows with every fist hit."
-
-#: data/weave_data.gd
-msgid "Wächst mit jedem Schwerttreffer."
-msgstr "Grows with every sword hit."
-
-#: data/weave_data.gd
 msgid "Licht fließt in die Klinge: Schwert +50 % Reichweite."
 msgstr "Light flows into the blade: sword +50% reach."
 
@@ -6187,6 +6227,42 @@ msgstr "Fist hits recharge the shield of the Tide Form."
 #: data/weave_data.gd
 msgid "%s und %s laufen gleichzeitig."
 msgstr "%s and %s run at the same time."
+
+#: data/weave_data.gd
+msgid "Deine Kombo mit dem Schwert."
+msgstr "Your combo with the sword."
+
+#: data/weave_data.gd
+msgid "Deine Kombo mit den Fäusten."
+msgstr "Your combo with the fists."
+
+#: data/weave_data.gd
+msgid "Du springst immer höher."
+msgstr "You jump higher and higher."
+
+#: data/weave_data.gd
+msgid "Hiebe schießen Wellen, der Dash schneidet."
+msgstr "Slashes fire waves, the dash cuts."
+
+#: data/weave_data.gd
+msgid "Klone verschmelzen mit dir und wiederholen jeden Angriff."
+msgstr "Clones merge with you and repeat every attack."
+
+#: data/weave_data.gd
+msgid "Mehr Energie, und sie kommt schneller zurück."
+msgstr "More energy, and it comes back faster."
+
+#: data/weave_data.gd
+msgid "Schild und Schockwellen."
+msgstr "Shield and shockwaves."
+
+#: data/weave_data.gd
+msgid "Skills kosten keine Energie, mehr Schaden."
+msgstr "Skills cost no energy, more damage."
+
+#: data/weave_data.gd
+msgid "Verlangsamt Gegner und heilt dich."
+msgstr "Slows enemies and heals you."
 
 #: scripts/player/skills_forms.gd
 msgid "Letzter Funke!"
