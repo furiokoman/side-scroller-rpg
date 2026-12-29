@@ -203,7 +203,7 @@ func _try_ultimate(ssj := 1) -> void:
 	GameFeel.hitstop(0.12)
 	for m: String in modes:
 		player.train(m, MasteryData.EVO_XP_TRANSFORM)
-		if m == "super_saiyan":
+		if m == "super_saiyan" and not player.burns_out():
 			player.energy = player.stats.max_energy
 		_start_form(m)
 	player.refresh_stats()

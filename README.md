@@ -372,13 +372,14 @@ x0,98 pro Schritt (`SkillData.energy_*`).
   Die Faust-Reichweite wächst mit der Faustkampf-Meisterung (+3,5 % pro Schritt, bis x2,5,
   die Faust fliegt an einer Kette).
 - **Schattenwacht (Taste O, ab Energieniveau 15)**: Klone sind echte Kopien der Spielfigur mit deinen Fähigkeiten,
-  gesteuert von einer KI (`scripts/player/clone_brain.gd`). Sie bleiben, bis sie sterben oder du
-  sie mit X auflöst, und Gegner greifen sie an. Ihre Treffer trainieren die Klon-Meisterung:
+  gesteuert von einer KI (`scripts/player/clone_brain.gd`). Sie bleiben, bis sie sterben, ihre
+  Energie leer ist oder du sie mit X auflöst (neu rufen: alle 45 s), und Gegner greifen sie an. Ihre Treffer trainieren die Klon-Meisterung:
   1 Klon, alle 10 Stufen einer mehr (höchstens 8); Leben und Schaden wachsen von 25 % auf 100 %
   bei Stufe 100. Was sie können, schaltet die Meisterung frei (Sprung 10, Kombo 20, Dash 30,
   Skills ab 40, alle Skills 70, Fusionskerne und Fliegen 80, Explosion 90, Evolution 100 = exakte Kopie); mit der
   Stufe reagieren sie schneller, verteilen sich auf die Gegner, helfen dir, weichen aus und
-  zielen. Im Koop sehen alle die Klone (`"pc"`-Nachrichten). Regeln: `SkillData.CLONE_*`.
+  zielen. Im Koop sehen alle die Klone (`"pc"`-Nachrichten). Gegner und Bosse
+  machen an Klonen mehr Schaden als an dir: 1,5-fach am Anfang, 5-fach bei Stufe 100. Regeln: `MasteryData.CLONE_*`.
 - **Lebenshunger:** Lebensraub, aber höchstens 4 % der max. HP pro Sekunde.
 
 ## Fusionen

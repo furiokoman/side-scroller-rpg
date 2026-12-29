@@ -129,7 +129,7 @@ const GOALS := {
 	"push": {"title": "Mahlstrom", "text": "Schieb die schwere Puppe durch das Tor. Gehalten wird er stärker.", "actions": ["skill_3"]},
 	"bolt": {"title": "Sonnenlanze", "text": "Kurz antippen: Ein Lichtpfeil trifft die Puppe vor dir.", "actions": ["skill_2"]},
 	"beam": {"title": "Sonnenlanze", "text": "Halten lädt auf, Loslassen feuert. Triff die Puppe hinter dem Tor.", "actions": ["skill_2"]},
-	"clones": {"title": "Schattenwacht", "text": "Ruf deinen Klon. Er kämpft mit, bis er fällt.", "actions": ["skill_4"]},
+	"clones": {"title": "Schattenwacht", "text": "Ruf deinen Klon. Er kämpft mit, bis seine Energie leer ist.", "actions": ["skill_4"]},
 	"students": {"title": "Rens Schüler", "text": "Besiege alle. Dein Klon hält dir den Rücken frei.", "actions": ["attack", "skill_4"]},
 	"will": {"title": "Wille der Wacht", "text": "Lass sie nah herankommen, dann halte mindestens drei auf einmal auf.", "actions": ["skill_5"]},
 	"spar": {"title": "Der Übungskampf", "text": "Zeig alles, was du gelernt hast. Leuchtet ein „!“ auf, weich aus.", "actions": ["attack", "dash"]},

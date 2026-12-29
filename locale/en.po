@@ -6272,8 +6272,8 @@ msgid "Halten lädt auf, Loslassen feuert. Triff die Puppe hinter dem Tor."
 msgstr "Hold to charge, release to fire. Hit the dummy behind the gate."
 
 #: data/prologue_data.gd
-msgid "Ruf deinen Klon. Er kämpft mit, bis er fällt."
-msgstr "Call your clone. It fights with you until it falls."
+msgid "Ruf deinen Klon. Er kämpft mit, bis seine Energie leer ist."
+msgstr "Call your clone. It fights with you until its energy runs out."
 
 #: data/prologue_data.gd
 msgid "Rens Schüler"

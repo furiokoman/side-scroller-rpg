@@ -182,6 +182,9 @@ func _use(id: String, button_skill: String) -> void:
 	if not _pay(s):
 		return
 	_set_cooldown(button_skill, s.cd)
+	if button_skill == "clones" and not VersusData.on():
+		cooldowns.clones = MasteryData.CLONE_COOLDOWN
+		cooldown_max.clones = MasteryData.CLONE_COOLDOWN
 	player.state = player.State.NORMAL
 	_fire(id, GameState.prof_mult(button_skill))
 	player.train(button_skill, MasteryData.PROF_XP_SKILL)
@@ -508,9 +511,10 @@ func _haki_echo() -> void:
 
 # ---------------------------------------------------------------------------
 # Schattenwacht: clones are full copies of the player (player.tscn),
-# steered by clone_brain.gd. They stay until they die or are dismissed
-# (clones_dismiss). Count, strength, abilities and smarts come from the
-# clone mastery (SkillData.clone_*).
+# steered by clone_brain.gd. They stay until they die, run out of energy
+# (MasteryData.CLONE_TIME_*) or are dismissed (clones_dismiss). Count,
+# strength, abilities and smarts come from the clone mastery
+# (MasteryData.clone_*).
 # ---------------------------------------------------------------------------
 
 func clone_limit() -> int:

@@ -92,6 +92,11 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(owner_p):
 		clone.vanish()
 		return
+	if clone.burns_out():
+		clone.energy -= clone.stats.max_energy / MasteryData.clone_time(lvl) * delta
+		if clone.energy <= 0.0:
+			clone.vanish()
+			return
 	# Left far behind (no jumping yet, other part of the map): poof, back
 	# next to the player.
 	if clone.global_position.distance_to(owner_p.global_position) > 1300.0:

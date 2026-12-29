@@ -57,7 +57,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _menu_ways]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _menu_ways]
 	for stage: int in [2, 11, 12, 13, 14, 15, 17]:   # nothing sealed, and what can be left
 		units.append(_sealed_stage.bind(stage))
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
@@ -2654,6 +2654,55 @@ func _blocking() -> void:
 	check(Input.is_action_pressed("guard"), "left trigger blocks in the story")
 	_axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
 	await _frames(3)
+
+
+## The same enemy hit takes a bigger share of a clone's life than of the
+## player's.
+func _clones_hurt() -> void:
+	print("SMOKE clones get hurt")
+	_max_out()
+	var main := await _load_stage(1)
+	main.director.set_physics_process(false)
+	var p: Node = main.player
+	p.skills._summon_clones()
+	await _frames(5)
+	check(not p.clones.is_empty(), "clones are there")
+	var share := func(who: Node) -> float:
+		for key: String in ["dodge", "armor"]:
+			who.stats[key] = 0.0
+		who._iframes = 0.0
+		who.shield = 0.0
+		who.invulnerable = false
+		who.hp = who.stats.max_hp
+		who.take_hit(int(who.stats.max_hp * 0.1), Vector2.ZERO)
+		return 1.0 - who.hp / who.stats.max_hp
+	var mine: float = share.call(p)
+	var theirs: float = share.call(p.clones[0])
+	check(mine > 0.0 and theirs > mine * 1.4, "enemies hit clones harder than the player")
+
+
+## Clones live on their energy: nothing refills it, at zero they are gone,
+## and the next call takes a while.
+func _clones_burn_out() -> void:
+	print("SMOKE clones run out of energy")
+	_max_out()
+	var main := await _load_stage(1)
+	main.director.set_physics_process(false)
+	var p: Node = main.player
+	p.energy = p.stats.max_energy
+	await _tap("skill_4", 5)
+	check(p.clones.size() == p.skills.clone_limit(), "the whole squad is there")
+	check(float(p.skills.cooldowns.get("clones", 0.0)) > _mastery_data.CLONE_COOLDOWN - 1.0, "the next call takes a while")
+	var c: Node = p.clones[0]
+	var before: float = c.energy
+	c.add_energy(1000.0)
+	await _frames(60)
+	check(c.energy < before, "a clone's energy only goes down")
+	var other: Node = p.clones[1]
+	c.energy = 0.1
+	await _frames(20)
+	check(not is_instance_valid(c) and is_instance_valid(other), "out of energy, that clone is gone")
+	check(not p.clones.is_empty() and p.is_alive(), "the others stay")
 
 
 ## Two clones that only know the bare hit, unless the host wants more.
