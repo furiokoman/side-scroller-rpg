@@ -51,6 +51,11 @@ func _draw() -> void:
 		var cw := 32.0 * clampf(hp / maxf(1.0, float(stats.get("max_hp", 100.0))), 0.0, 1.0)
 		Ink.rect(self, Rect2(-16, -104, 32, 3), Color(0, 0, 0, 0.5))
 		Ink.rect(self, Rect2(-16, -104, cw, 3), Color(0.85, 0.9, 1.0))
+		if burns_out():
+			# Below it the energy it lives on.
+			var left := clampf(energy / maxf(1.0, float(stats.get("max_energy", 100.0))), 0.0, 1.0)
+			Ink.rect(self, Rect2(-16, -100, 32, 3), Color(0, 0, 0, 0.5))
+			Ink.rect(self, Rect2(-16, -100, 32.0 * left, 3), Color(0.3, 0.6, 1.0))
 	elif puppet or (VersusData.on() and guard and self != Versus.match_node.main.player):
 		# Name tag over the partner (versus: over everyone else).
 		var font := ThemeDB.fallback_font
