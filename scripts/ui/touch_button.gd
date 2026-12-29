@@ -20,6 +20,10 @@ var ready_ratio := 1.0
 ## Pulsing glow (e.g. U when the Overdrive bar is full).
 var glow := false
 
+## Sealed on this stage (SealData): grey. _back: 1 -> 0 after it came back.
+var _sealed := false
+var _back := 0.0
+
 var _finger := -1
 var _side := ""              # move action held through side_moves
 var _t := 0.0
@@ -31,6 +35,14 @@ func set_state(sub: String, ratio: float, glowing: bool) -> void:
 	sub_label = sub
 	ready_ratio = ratio
 	glow = glowing
+	queue_redraw()
+
+
+func set_sealed(on: bool, back: float) -> void:
+	if on == _sealed and back == _back:
+		return
+	_sealed = on
+	_back = back
 	queue_redraw()
 
 
@@ -125,6 +137,11 @@ func _notification(what: int) -> void:
 
 func _draw() -> void:
 	var c := size * 0.5
+	if _back > 0.0:
+		draw_arc(c, radius + 6.0, 0, TAU, 40, Color(1.0, 0.95, 0.6, _back), 5.0)
+	modulate = Color(0.55, 0.55, 0.6, 0.75) if _sealed else Color.WHITE
+	if _sealed:
+		draw_line(c + Vector2(-0.7, 0.7) * radius, c + Vector2(0.7, -0.7) * radius, Color(0.8, 0.7, 1.0), 4.0)
 	var pressed := _finger != -1
 	var is_ready := ready_ratio >= 1.0
 	if glow:

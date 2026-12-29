@@ -36,7 +36,7 @@ func on_dash(from: Vector2) -> void:
 	if _linked("updraft"):
 		player.add_energy(3.0)
 	_leave_shadow(from)
-	if _linked("shadow_dash"):
+	if _linked("shadow_dash") and not SealData.locked("clones"):
 		_shade(from, player.facing, 0.6)
 		get_tree().create_timer(0.35, false).timeout.connect(_shadow_strike.bind(from))
 
@@ -78,7 +78,7 @@ func melee_mult() -> float:
 
 ## Called by the player at the start of every combo swing.
 func on_swing(index: int) -> void:
-	if bare_clone():
+	if bare_clone() or SealData.locked(player.my_style()):
 		return
 	var f: float = player.facing
 	var from: Vector2 = player.global_position + Vector2(f * 40.0, -50.0)
@@ -87,7 +87,7 @@ func on_swing(index: int) -> void:
 	if has_mode("bankai"):
 		ember_swing(index)
 	elif (not fist and (GameState.has_perk("sword", "wave_all") or (last and GameState.has_perk("sword", "wave")))) \
-			or (fist and last and _linked("duel_master")):
+			or (fist and last and _linked("duel_master") and not SealData.locked("sword")):
 		# Klingenwelle / Klingensturm (Schwertkampf mastery).
 		var dmg := float(PlayerData.COMBO[mini(index, PlayerData.COMBO.size() - 1)].damage) * 0.5 * GameState.prof_mult("sword")
 		_projectile("sword_wave", from, Vector2(f * 900.0, 0), dmg, true, 0.7 if GameState.has_perk("sword", "master") else 0.35)
@@ -96,7 +96,7 @@ func on_swing(index: int) -> void:
 			_projectile("air_ball", from, Vector2(f * 850.0, 0), 20.0 * GameState.prof_mult("fist"), true, 0.6)
 		if _linked("whirl_fist"):
 			small_ball(from, Vector2(f, 0), 0.6)
-	if not fist and _linked("rift_blade"):
+	if not fist and _linked("rift_blade") and not SealData.locked("getsuga"):
 		_swings += 1
 		if _swings % RIFT_EVERY == 0:
 			var p := _projectile("getsuga", from, Vector2(f * MasteryData.GETSUGA_SPEED, 0), 14.0 * GameState.prof_mult("getsuga"), true, 0.5, {"sc": 0.55, "bk": has_mode("bankai")})
@@ -191,7 +191,7 @@ func _after_will() -> void:
 
 ## While the Sonnenlanze burns: mirrored by the clones, with a whirl around it.
 func _along_beam(origin: Vector2, dir: Vector2, length: float, height: float, dps: float, delta: float) -> void:
-	if _linked("sun_storm"):
+	if _linked("sun_storm") and not SealData.locked("rasengan"):
 		for e in alive_enemies():
 			var rel: Vector2 = e.hurtbox_rect().get_center() - origin
 			var along := rel.dot(dir)
@@ -213,6 +213,8 @@ func _along_beam(origin: Vector2, dir: Vector2, length: float, height: float, dp
 
 ## Small ball of the Mahlstrom, without elements and explosion.
 func small_ball(pos: Vector2, dir: Vector2, share: float) -> void:
+	if SealData.locked("rasengan"):
+		return
 	var lvl := GameState.prof_level("rasengan")
 	var b := RasenganBall.new()
 	b.player = player
@@ -230,6 +232,8 @@ func small_ball(pos: Vector2, dir: Vector2, share: float) -> void:
 
 ## A small pressure wave: stuns and pushes, no damage.
 func small_will(center: Vector2, radius: float) -> void:
+	if SealData.locked("haoshoku"):
+		return
 	var lvl := GameState.prof_level("haoshoku")
 	hit_tag = "haoshoku"
 	for e in alive_enemies():

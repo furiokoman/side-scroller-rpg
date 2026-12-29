@@ -2870,10 +2870,6 @@ msgid "Die Wüstenfestung glüht, doch der Himmel über ihr ist dunkel."
 msgstr "A fortaleza do deserto arde, mas o céu acima dela está escuro."
 
 #: data/story_data.gd
-msgid "Sarukh, Meister der Energie, trinkt das Licht der Sonne."
-msgstr "Sarukh, Mestre da Energia, bebe a luz do sol."
-
-#: data/story_data.gd
 msgid "Der dritte Siegelstein brennt in seiner Faust."
 msgstr "A terceira pedra do selo queima em seu punho."
 
@@ -2904,10 +2900,6 @@ msgstr "A guarda do deserto de Sarukh!"
 #: data/story_data.gd
 msgid "Siegelstein 3/5 zurückerobert. Die Sonne geht wieder auf."
 msgstr "Pedra do selo 3/5 recuperada. O sol volta a nascer."
-
-#: data/story_data.gd
-msgid "Im alten Tempel des Ordens bewegen sich die Schatten von selbst."
-msgstr "No velho templo da Ordem, as sombras se movem sozinhas."
 
 #: data/story_data.gd
 msgid "Ren, Meister der Technik, hat seinen Schatten an die Leere verkauft."
@@ -2990,10 +2982,6 @@ msgid "Über Ascheheim schwebt Vaels Maske, riesig und gesprungen, ohne Träger.
 msgstr "Sobre Lar das Cinzas paira a máscara de Vael, enorme e rachada, sem dono."
 
 #: data/story_data.gd
-msgid "Durch den Sprung spricht eine Stimme, die die Wacht kennt: die ihres Lehrers."
-msgstr "Pela rachadura fala uma voz que a Guarda conhece: a de seu mestre."
-
-#: data/story_data.gd
 msgid "Masken steigen aus der kalten Asche!"
 msgstr "Máscaras se erguem das cinzas frias!"
 
@@ -3024,10 +3012,6 @@ msgstr "Vael: “Eu parti para que não fosse nenhum dos meus alunos.”"
 #: data/story_data.gd
 msgid "Vael ging freiwillig in den Riss. Aber wovor wollte er seine Schüler bewahren?"
 msgstr "Vael entrou na Fenda por vontade própria. Do que ele protegia seus alunos?"
-
-#: data/story_data.gd
-msgid "Korrags Flotte ist zurück. Ihre Glocken läuten wie zu einem Begräbnis."
-msgstr "A frota de Korrag voltou. Seus sinos tocam como num funeral."
 
 #: data/story_data.gd
 msgid "Im Logbuch des Admirals fehlt eine Seite: die über das Siegel."
@@ -3106,10 +3090,6 @@ msgid "Jede Generation ein Wächter, für immer im Stein. So hielt das Siegel ta
 msgstr "Um Guardião por geração, para sempre na pedra. Assim o selo durou mil anos."
 
 #: data/story_data.gd
-msgid "Im Waldtempel hat die Wacht alles gelernt, nur das nicht."
-msgstr "No Templo da Floresta a Guarda aprendeu tudo, menos isso."
-
-#: data/story_data.gd
 msgid "Rens verkaufter Schatten hütet die letzte Tafel: wer als Nächstes gehen sollte."
 msgstr "A sombra vendida de Ren guarda a última tábua: quem deveria ser o próximo."
 
@@ -3182,10 +3162,6 @@ msgid "Die Erste Wächterin"
 msgstr "A Primeira Guardiã"
 
 #: data/story_data.gd
-msgid "Die Leere spürt, was die Wacht vorhat!"
-msgstr "O Vazio sente o que a Guarda planeja!"
-
-#: data/story_data.gd
 msgid "Übungspuppen mit echten Klingen!"
 msgstr "Bonecos de treino com lâminas de verdade!"
 
@@ -3212,10 +3188,6 @@ msgstr "Korrag a afundou a mil braças para que ninguém jamais a abrisse."
 #: data/story_data.gd
 msgid "Jetzt holt er ihn selbst herauf. Geschenkt wird er trotzdem nicht."
 msgstr "Agora ele mesmo a traz de volta. Mas não vai dá-la de presente."
-
-#: data/story_data.gd
-msgid "Die Leere will den Stein zuerst erreichen!"
-msgstr "O Vazio quer chegar primeiro à pedra!"
 
 #: data/story_data.gd
 msgid "Ankerträger stampfen über den Kai!"
@@ -3254,10 +3226,6 @@ msgid "Jetzt wartet er auf dem höchsten Turm, um es weiterzugeben."
 msgstr "Agora ele espera na torre mais alta para passá-la adiante."
 
 #: data/story_data.gd
-msgid "Masken stürmen die Treppen der Feste!"
-msgstr "Máscaras tomam as escadas da fortaleza!"
-
-#: data/story_data.gd
 msgid "Sonnenspiegel drehen sich zur Wacht!"
 msgstr "Espelhos solares se viram para a Guarda!"
 
@@ -3294,10 +3262,6 @@ msgid "Im Tempel laufen die Erinnerungen der Ersten Wächterin frei herum."
 msgstr "No templo, as lembranças da Primeira Guardiã andam à solta."
 
 #: data/story_data.gd
-msgid "Diese Schatten sind Erinnerungen!"
-msgstr "Estas sombras são lembranças!"
-
-#: data/story_data.gd
 msgid "Ein Schatten zeigt Lihin als junge Wächterin."
 msgstr "Uma sombra mostra Lihin como jovem Guardiã."
 
@@ -3320,10 +3284,6 @@ msgstr "Vontade, coração, luz e memória estão livres. Na quinta pedra está 
 #: data/story_data.gd
 msgid "Er war Lihins eigener Pfad. Nur er kann sie noch von der Leere trennen."
 msgstr "Era a Trilha da própria Lihin. Só a sombra ainda pode separá-la do Vazio."
-
-#: data/story_data.gd
-msgid "Die Leere klammert sich an ihre Maske!"
-msgstr "O Vazio se agarra à máscara dela!"
 
 #: data/story_data.gd
 msgid "Aus den Rissen kriecht Leerenbrut!"
@@ -3382,10 +3342,6 @@ msgid "Tausend Klingen, und niemand, der sie hält!"
 msgstr "Mil lâminas, e ninguém a empunhá-las!"
 
 #: data/story_data.gd
-msgid "Die Leere hat den Hafen leergetrunken. Die Schiffe hängen im Nichts."
-msgstr "O Vazio bebeu o porto inteiro. Os navios pendem no nada."
-
-#: data/story_data.gd
 msgid "Das zweite Wachfeuer braucht jemanden, der nicht weicht."
 msgstr "A segunda fogueira precisa de alguém que não recue."
 
@@ -3422,10 +3378,6 @@ msgid "Wachfeuer 2/5 entzündet. Korrag hält die Stellung."
 msgstr "Fogueira 2/5 acesa. Korrag mantém a posição."
 
 #: data/story_data.gd
-msgid "Über der Sonnenfeste steht eine schwarze Sonne. Sie wirft Schatten aus Licht."
-msgstr "Sobre a Fortaleza do Sol há um sol negro. Ele projeta sombras de luz."
-
-#: data/story_data.gd
 msgid "Sarukh will das dritte Wachfeuer mit dem anzünden, was er einst gestohlen hat."
 msgstr "Sarukh quer acender a terceira fogueira com o que um dia roubou."
 
@@ -3460,10 +3412,6 @@ msgstr "O sol negro olha para baixo!"
 #: data/story_data.gd
 msgid "Wachfeuer 3/5 entzündet. Die echte Sonne kehrt zurück."
 msgstr "Fogueira 3/5 acesa. O sol verdadeiro retorna."
-
-#: data/story_data.gd
-msgid "Im Waldtempel vergisst die Welt sich selbst. Bäume wissen nicht mehr, wie man steht."
-msgstr "No Templo da Floresta o mundo se esquece de si. As árvores não sabem ficar de pé."
 
 #: data/story_data.gd
 msgid "Das vierte Wachfeuer braucht eine Erinnerung als Zunder."
@@ -3504,10 +3452,6 @@ msgstr "Fogueira 4/5 acesa. A última deve arder na Fenda."
 #: data/story_data.gd
 msgid "Vier Wachfeuer brennen. Das fünfte, das des Schattens, gehört oben an den Riss."
 msgstr "Quatro fogueiras ardem. A quinta, a da sombra, deve arder lá na Fenda."
-
-#: data/story_data.gd
-msgid "Dort wartet die Leere selbst: ohne Maske, ohne Namen, ohne Ende."
-msgstr "Lá espera o próprio Vazio: sem máscara, sem nome, sem fim."
 
 #: data/story_data.gd
 msgid "Das Namenlose wirft seine letzten Masken!"
@@ -7034,3 +6978,131 @@ msgstr "Segure; aperte no último momento = aparar"
 #: data/tutorial_data.gd
 msgid "Halten fängt Treffer von vorn ab. Im letzten Moment drücken: gar kein Schaden."
 msgstr "Segurar contém golpes de frente. Aperte no último momento: nenhum dano."
+
+#: data/seal_data.gd
+msgid "Besiege den Boss, ohne dich zu verwandeln"
+msgstr "Vença o chefe sem se transformar"
+
+#: data/seal_data.gd
+msgid "Ohne Verwandlung"
+msgstr "Sem transformação"
+
+#: data/seal_data.gd
+msgid "Siegel"
+msgstr "Selo"
+
+#: data/seal_data.gd
+msgid "Ein Teil deiner Attacken wirkt nicht"
+msgstr "Alguns dos seus ataques não funcionam"
+
+#: data/seal_data.gd
+msgid "Die Leere kennt den Schnitt der Wacht und schließt sich hinter ihm."
+msgstr "O Vazio conhece o corte da Guarda e se fecha atrás dele."
+
+#: data/seal_data.gd
+msgid "Hier verschluckt die Leere jeden Strahl."
+msgstr "Aqui o Vazio engole todo raio."
+
+#: data/seal_data.gd
+msgid "Hier steht die Luft still. Nichts will sich drehen."
+msgstr "Aqui o ar está parado. Nada quer girar."
+
+#: data/seal_data.gd
+msgid "Hier wirft niemand einen Schatten."
+msgstr "Aqui ninguém projeta sombra."
+
+#: data/seal_data.gd
+msgid "Hier hört niemand auf einen fremden Willen."
+msgstr "Aqui ninguém obedece à vontade alheia."
+
+#: data/seal_data.gd
+msgid "Die Leere erinnert sich an alte Wunden. Manches wirkt hier nicht mehr."
+msgstr "O Vazio se lembra de velhas feridas. Algumas coisas já não funcionam aqui."
+
+#: data/seal_data.gd
+msgid "Die Leere hat fast alles gelernt. Nur die Klinge fürchtet sie noch."
+msgstr "O Vazio aprendeu quase tudo. Só a lâmina ainda o assusta."
+
+#: data/seal_data.gd
+msgid "Die Leere hat fast alles gelernt. Nur Faust und Wille fürchtet sie noch."
+msgstr "O Vazio aprendeu quase tudo. Só o punho e a vontade ainda o assustam."
+
+#: data/seal_data.gd
+msgid "Die Leere hat fast alles gelernt. Nur das Licht fürchtet sie noch."
+msgstr "O Vazio aprendeu quase tudo. Só a luz ainda o assusta."
+
+#: data/seal_data.gd
+msgid "Die Leere hat fast alles gelernt. Nur den Strudel fürchtet sie noch."
+msgstr "O Vazio aprendeu quase tudo. Só o redemoinho ainda o assusta."
+
+#: data/seal_data.gd
+msgid "Die Leere hat alle Kräfte gelernt, nur die der Schatten nicht."
+msgstr "O Vazio aprendeu todos os poderes, menos o das sombras."
+
+#: data/seal_data.gd
+msgid "Die Leere trinkt jede Kraft. Nur Stahl und Fäuste bleiben."
+msgstr "O Vazio bebe todo poder. Só restam aço e punhos."
+
+#: data/seal_data.gd
+msgid "Die Leere nagt an den Kräften der Wacht, immer wieder an anderen."
+msgstr "O Vazio rói os poderes da Guarda, cada vez outros."
+
+#: data/story_data.gd
+msgid "Sarukh, Meister der Energie, trinkt alles Licht. Kein Strahl bleibt übrig."
+msgstr "Sarukh, Mestre da Energia, bebe toda a luz. Não sobra nem um raio."
+
+#: data/story_data.gd
+msgid "Im alten Tempel gehorchen die Schatten niemandem mehr, auch nicht der Wacht."
+msgstr "No velho templo as sombras não obedecem mais a ninguém, nem à Guarda."
+
+#: data/story_data.gd
+msgid "Durch den Sprung spricht ihr Lehrer. Den Schnitt, den er lehrte, fängt er ab."
+msgstr "Pela rachadura fala o seu mestre. O corte que ensinou, ele o detém."
+
+#: data/story_data.gd
+msgid "Korrags Flotte ist zurück. Glocken übertönen den Willen, die Flut jeden Strudel."
+msgstr "A frota de Korrag voltou. Sinos abafam a vontade; a maré, todo redemoinho."
+
+#: data/story_data.gd
+msgid "Was die Wacht im Tempel lernte, stiehlt ihr dort ein Schatten, Stück für Stück."
+msgstr "O que a Guarda aprendeu no templo, uma sombra lhe rouba ali, pouco a pouco."
+
+#: data/story_data.gd
+msgid "Vaels letzte Lektion: Hier zählt nur die Klinge!"
+msgstr "Última lição de Vael: aqui só a lâmina conta!"
+
+#: data/story_data.gd
+msgid "Korrags Prüfung: Hier zählen nur Faust und Wille!"
+msgstr "Prova de Korrag: aqui só contam punho e vontade!"
+
+#: data/story_data.gd
+msgid "Sarukhs Prüfung: Hier zählt nur das Licht!"
+msgstr "Prova de Sarukh: aqui só a luz conta!"
+
+#: data/story_data.gd
+msgid "Rens Prüfung: Hier zählt nur der Strudel!"
+msgstr "Prova de Ren: aqui só o redemoinho conta!"
+
+#: data/story_data.gd
+msgid "Nur Stahl, Fäuste und Schatten kommen hier noch durch!"
+msgstr "Aqui só passam aço, punhos e sombras!"
+
+#: data/story_data.gd
+msgid "Die Leere trank den Hafen leer, dazu jede Kraft. Nur Stahl und Fäuste bleiben."
+msgstr "O Vazio bebeu o porto e todo poder. Só restam aço e punhos."
+
+#: data/story_data.gd
+msgid "Eine schwarze Sonne steht über der Feste. Licht und Schatten gehorchen nur ihr."
+msgstr "Um sol negro paira sobre a fortaleza. Luz e sombra só obedecem a ele."
+
+#: data/story_data.gd
+msgid "Im Waldtempel vergisst die Welt sich selbst. Auch die Wacht vergisst, was sie kann."
+msgstr "No Templo da Floresta o mundo se esquece de si. A Guarda também esquece."
+
+#: data/story_data.gd
+msgid "Dort wartet die Leere selbst und nimmt alles. Nur die Feuer geben es zurück."
+msgstr "Ali o próprio Vazio espera e toma tudo. Só as fogueiras devolvem."
+
+#: data/seal_data.gd
+msgid "VERSCHLUCKT"
+msgstr "ENGOLIDO"
