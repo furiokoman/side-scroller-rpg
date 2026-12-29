@@ -6328,8 +6328,8 @@ msgid "Halten lädt auf, Loslassen feuert. Triff die Puppe hinter dem Tor."
 msgstr "按住蓄力，松开发射。击中门后的稻草人。"
 
 #: data/prologue_data.gd
-msgid "Ruf deinen Klon. Er kämpft mit, bis er fällt."
-msgstr "召唤你的分身。它会与你并肩作战，直到倒下。"
+msgid "Ruf deinen Klon. Er kämpft mit, bis seine Energie leer ist."
+msgstr "召唤你的分身。它会与你并肩作战，直到能量耗尽。"
 
 #: data/prologue_data.gd
 msgid "Rens Schüler"
