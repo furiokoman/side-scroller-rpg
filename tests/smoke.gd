@@ -1990,6 +1990,10 @@ func _counter(main: Node, how: String, skill: String) -> void:
 	var sk: Node = p.skills
 	for shot in get_nodes_in_group("enemy_projectiles"):
 		shot.queue_free()
+	for ball in root.find_children("*", "Node2D", true, false):   # a whirl of the step before
+		if ball.get_script() == load("res://scripts/player/rasengan_ball.gd"):
+			ball.queue_free()
+	await _frames(2)   # or it sets the next one on fire
 	var e: Node = main.director.spawn_minion("knight", p.global_position.x + 260.0, 500.0)
 	await _frames(50)
 	e.level_mult = 0.1   # lots of HP, but gentle hits
