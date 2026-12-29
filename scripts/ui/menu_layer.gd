@@ -884,7 +884,7 @@ func _control_rows(tab: String) -> Array:
 	if can_fly:
 		add.call(["fly_up", "fly_down"], "↑  ↓", "Fliegen", "Hoch und runter, Landen beendet den Flug")
 	add.call(["dash"], "DASH", "Dash", "Schnell ausweichen, auch in der Luft")
-	add.call(["guard"], "BLOCK", "Blocken", "Nur im Versus, im letzten Moment = Parade")
+	add.call(["guard"], "BLOCK", "Blocken", "Halten, im letzten Moment drücken = Parade")
 	add.call(["attack"], "ATK", "Kombo", "Mehrmals drücken für die 3er-Kombo")
 	add.call(["switch_style"], "STIL", "Stil wechseln", "Schwert oder Faust")
 

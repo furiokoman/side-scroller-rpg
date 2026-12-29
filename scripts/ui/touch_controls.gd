@@ -22,7 +22,7 @@ const RIGHT_BUTTONS := [
 	# Fusion slots 6 / 7 (only shown when a fusion sits there).
 	["skill_6", "6", 30.0, Color(0.8, 0.9, 1.0), Vector2(-440, -126)],
 	["skill_7", "7", 30.0, Color(0.8, 0.9, 1.0), Vector2(-502, -50)],
-	# Versus only: block and parry.
+	# Block and parry.
 	["guard", "BLOCK", 32.0, Color(0.75, 0.88, 1.0), Vector2(-152, -216)],
 	# Top right, next to the pause button (positive y = from the top).
 	["skill_tree", "BAUM", 26.0, Color(1.0, 0.85, 0.35), Vector2(-104, 36)],
@@ -142,8 +142,7 @@ func _process(_delta: float) -> void:
 	for b in _right:
 		var a: String = b.action
 		if a == "guard":
-			b.visible = VersusData.on()
-			if b.visible and player.guard:
+			if player.guard:
 				b.set_state("", player.guard.posture / VersusData.POSTURE, false)
 		elif a == "ultimate":
 			b.visible = GameState.evolution != ""

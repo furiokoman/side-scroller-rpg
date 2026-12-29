@@ -31,6 +31,8 @@ const STEPS := [
 	 "title": "Ausweichen", "text": "Ein Dash rettet dich aus Angriffen, auch in der Luft."},
 	{"id": "attack", "when": "fight", "core": true, "actions": ["attack"],
 	 "title": "Kombo", "text": "Dreimal hintereinander drücken: Der letzte Treffer ist der stärkste."},
+	{"id": "block", "when": "fight", "actions": ["guard"],
+	 "title": "Blocken", "text": "Halten fängt Treffer von vorn ab. Im letzten Moment drücken: gar kein Schaden."},
 	{"id": "skill", "when": "play", "actions": [],
 	 "title": "Dein Skill: %s", "text": "Kostet Energie, den blauen Balken. Deine Treffer füllen ihn wieder auf."},
 	{"id": "style", "when": "run", "core": true, "actions": ["switch_style"],

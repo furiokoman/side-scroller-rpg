@@ -6587,14 +6587,6 @@ msgstr "Sala %s  ·  %d jogadores"
 msgid "Blocken"
 msgstr "Bloquear"
 
-#: scripts/ui/menu_layer.gd
-msgid "Nur im Versus, im letzten Moment = Parade"
-msgstr "Só no Versus, no último momento = aparar"
-
-#: scripts/ui/options_screen.gd
-msgid "Blocken (Versus)"
-msgstr "Bloquear (Versus)"
-
 #: scripts/ui/versus_screen.gd
 msgid "Spiel"
 msgstr "Partida"
@@ -7026,3 +7018,11 @@ msgstr "Clones, no máximo"
 #: scripts/ui/versus_screen.gd
 msgid "Können"
 msgstr "Habilidade"
+
+#: scripts/ui/menu_layer.gd
+msgid "Halten, im letzten Moment drücken = Parade"
+msgstr "Segure; aperte no último momento = aparar"
+
+#: data/tutorial_data.gd
+msgid "Halten fängt Treffer von vorn ab. Im letzten Moment drücken: gar kein Schaden."
+msgstr "Segurar contém golpes de frente. Aperte no último momento: nenhum dano."

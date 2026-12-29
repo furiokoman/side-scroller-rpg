@@ -37,6 +37,9 @@ Verbindung geht es mit Bots trotzdem.
 - **Wachten:** zwei von fünf, jede macht den Block gegen einen Skill vollkommen. Zeichen und Farben sind die der
   Gegner (`WardSign`). Wer am Boden liegt, kann sie wechseln.
 - **Losreißen:** im Treffer drücken, kostet 50 Overdrive und stößt alle weg.
+- **Story und Koop:** Blocken und Parade gibt es dort auch, mit denselben Zahlen (`scripts/player/block.gd`, der Treffer
+  kommt über `take_hit`). Eine Parade betäubt den Angreifer kurz und wirft Geschosse zurück, die sich umdrehen lassen.
+  Wachten und Losreißen gibt es nur im Versus. Griffe ohne Rückstoß lassen sich nicht blocken.
 - Betäubt wird man höchstens 0,6 s am Stück, danach 1,5 s gar nicht.
 
 ## Wer entscheidet was (`match.gd`)

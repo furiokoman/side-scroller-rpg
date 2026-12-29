@@ -16,7 +16,7 @@ const KEY_ACTIONS := ["move_left", "move_right", "fly_up", "fly_down", "jump", "
 const ACTION_NAMES := {
 	"move_left": "Nach links", "move_right": "Nach rechts",
 	"fly_up": "Nach oben / zielen", "fly_down": "Nach unten / fallen",
-	"jump": "Springen", "dash": "Dash", "attack": "Kombo", "guard": "Blocken (Versus)", "switch_style": "Stil wechseln",
+	"jump": "Springen", "dash": "Dash", "attack": "Kombo", "guard": "Blocken", "switch_style": "Stil wechseln",
 	"skill_6": "Fusion 1", "skill_7": "Fusion 2", "ultimate": "Evolution",
 	"skill_tree": "Skilltree", "mute": "Ton an / aus", "restart": "Neuer Run",
 }
