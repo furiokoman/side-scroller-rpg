@@ -56,8 +56,8 @@ const MAGNET_MAX := 330.0
 ## Vael teaches all of them in the prologue (GameState.learn_skill).
 const SKILLS := {
 	# Leerenschnitt and Mahlstrom: tap = weak and small for `cost`, hold = charge
-	# (no limit) for `charge_cost`. `damage` is the strength at x1.0, see
-	# shot_blend and charged_power.
+	# (no limit) for `charge_cost`. `damage` is what charging adds
+	# up to x1.0, see charged_power.
 	"getsuga":      {"name": "Leerenschnitt", "cost": 9.0, "charge_cost": 22.0, "cd": 0.8, "damage": 28},
 	# Sonnenlanze: tap = light bolt; hold = charge (no limit), release = beam.
 	# charge_cost is paid when the beam fires; it then drains
@@ -109,8 +109,10 @@ const CHARGED_SHOTS := ["getsuga", "rasengan"]
 const TAP_TIME := 0.25
 ## Leerenschnitt and Mahlstrom: a tap is worth about one light bolt of the
 ## Sonnenlanze (its damage times the mastery bonus, no stronger forms). Holding
-## leads from there to the charged one, complete after SHOT_FULL_TIME seconds.
-const SHOT_FULL_TIME := 0.8
+## adds the same amount of damage and size every second, from the tap on and
+## without limit (Marcel: no jump to a bigger one at the start).
+const SHOT_POWER_RATE := 1.2   # of the damage at x1.0, per second
+const SHOT_SIZE_RATE := 0.4    # of the size at x1.0, per second
 const SHOT_TAP_POWER := 0.2
 const SHOT_TAP_SIZE := 0.35
 ## A tapped Mahlstrom hits slowly: seconds between two hits, and how long it is
@@ -119,11 +121,13 @@ const SHOT_TAP_TICK := 0.25
 const SHOT_TAP_GRIND := 0.6
 ## Its explosion (once learned), as a share of the tap's damage.
 const SHOT_TAP_BLAST := 0.2
+## Its hits come at their full speed after this many seconds of charging.
+const SHOT_TICK_TIME := 1.5
 
 
-## 0 = tap, 1 = everything the charged form has.
-static func shot_blend(seconds: float) -> float:
-	return clampf((seconds - TAP_TIME) / (SHOT_FULL_TIME - TAP_TIME), 0.0, 1.0)
+## Seconds that count as charging: 0 for a tap.
+static func shot_growth(seconds: float) -> float:
+	return maxf(0.0, seconds - TAP_TIME)
 
 
 ## Damage of a tap (per enemy, in all) before the mastery bonus.
@@ -131,20 +135,19 @@ static func tap_damage() -> float:
 	return float(SKILLS.kamehameha.damage)
 
 
-## Damage factor of the charged form after `seconds`: x1.0 after 0.4 seconds,
-## then +1.5 per second without limit.
+## What charging adds to the damage of a tap, as a share of the damage at x1.0.
 static func charged_power(seconds: float) -> float:
-	return 0.4 + 1.5 * seconds
+	return SHOT_POWER_RATE * shot_growth(seconds)
 
 
 ## Strength as shown while charging.
 static func shot_power(seconds: float) -> float:
-	return lerpf(SHOT_TAP_POWER, charged_power(seconds), shot_blend(seconds))
+	return SHOT_TAP_POWER + charged_power(seconds)
 
 
-## Size factor for a power: grows without limit too, but slower.
+## Size factor for a power.
 static func shot_size(power: float) -> float:
-	return sqrt(power)
+	return SHOT_TAP_SIZE + (power - SHOT_TAP_POWER) * SHOT_SIZE_RATE / SHOT_POWER_RATE
 
 
 ## Elements of the Mahlstrom, unlocked by its mastery. kind = damage type of the ball's hits

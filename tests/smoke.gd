@@ -809,8 +809,20 @@ func _charged_shots() -> void:
 		check(shots[0][1] < shots[1][1] * 0.7 and shots[1][1] * 1.2 < shots[2][1], "%s: size too" % skill[0])
 		# (all abilities learned: still no more than a light bolt, plus rounding)
 		var bolt: float = _skill_data.tap_damage() * _gs.prof_mult(skill[0])
-		check(shots[0][0] <= bolt * 1.01 and shots[0][1] < shots[1][1] * 0.35, "%s: a tap is as weak as a light bolt (%s) and small" % [skill[0], bolt])
+		check(shots[0][0] <= bolt * 1.01 and shots[0][1] < shots[1][1] * 0.6, "%s: a tap is as weak as a light bolt (%s) and small" % [skill[0], bolt])
 		check(shots[0][2] < shots[1][2] and shots[0][3] < shots[1][3] and shots[1][3] <= shots[2][3], "%s: a tap costs less and trains less" % skill[0])
+		# Evenly from the tap on: every quarter of a second adds the same.
+		sk.charge_skill = skill[0]
+		var steps := []
+		for i in 9:
+			sk.charge_amount = _skill_data.TAP_TIME + 0.25 * i
+			steps.append([sk.shot_preview(), _skill_data.shot_power(sk.charge_amount)])
+		var even := true
+		for i in range(1, 9):
+			for j in 2:
+				even = even and is_equal_approx(steps[i][j] - steps[i - 1][j], steps[1][j] - steps[0][j]) and steps[1][j] > steps[0][j]
+		sk.charge_amount = 0.0
+		check(even and is_equal_approx(sk.shot_preview(), steps[0][0]), "%s: charging grows evenly from the tap on %s" % [skill[0], steps])
 	# A hit breaks the charge, and the Richterhieb waits for it.
 	await _frames(120)
 	sk._judge_t = 1.0
