@@ -202,12 +202,6 @@ func my_evolution() -> String:
 	return setup.get("evo", GameState.evolution)
 
 
-func my_fusion(slot: int) -> Array:
-	if setup.is_empty():
-		return GameState.skill_fusion(slot)
-	return setup.get("fusion", []) if slot == 0 else []
-
-
 ## Everyone this player can hit: the enemies, in a match the opponents.
 func foes() -> Array:
 	if VersusData.on() and is_instance_valid(Versus.match_node):
@@ -236,6 +230,7 @@ var puppet_kame_tier := 0
 var puppet_shot_size := 0.0   # of the Leerenschnitt / Mahlstrom it charges, 0 = as ours
 var puppet_ssj_lvl := 0
 var puppet_shadows := 1
+var puppet_stages := {}      # active evolution -> stage
 
 
 func is_fist() -> bool:
@@ -1174,7 +1169,7 @@ func _net_state() -> Dictionary:
 		"sh": roundf(shield), "iv": invulnerable, "rm": snappedf(stat("reach_mult"), 0.01),
 		"lv": GameState.level, "fr": snappedf(fist_reach(), 0.01), "ka": snappedf(skills.aim, 0.01), "kt": skills.kame_tier(),
 		"ss": skills.ssj_stage, "pu": skills.powerup_target if skills.powering_up() else 0,
-		"sj": GameState.prof_level("super_saiyan"), "sd": skills.shadow_count(),
+		"sj": GameState.prof_level("super_saiyan"), "sd": skills.shadow_count(), "fs": skills.form_stages(),
 		"as": snappedf(attack_speed(), 0.01),
 		"gb": guard.state_bits() if guard else 0, "gp": roundf(guard.posture) if guard else 0.0,
 	}
@@ -1229,6 +1224,7 @@ func net_apply(d: Dictionary) -> void:
 	skills.powerup_target = pu
 	puppet_ssj_lvl = int(d.get("sj", 0))
 	puppet_shadows = int(d.get("sd", 1))
+	puppet_stages = d.get("fs", {})
 	skills.charge_skill = String(d.get("cs", ""))
 	puppet_name = "Lv %d" % int(d.get("lv", 1))
 

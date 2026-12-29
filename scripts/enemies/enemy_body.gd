@@ -754,6 +754,7 @@ func _live(delta: float) -> void:
 	move_and_slide()
 	_step_up(walk)
 	_keep_in_arena()
+	_check_fall()
 	# Nothing may fly above the highest sky towers.
 	var sky := SKY_LIMIT + (MapGen.floor_at(global_position.x) if MapGen.current.has("layered") else 0.0)
 	if global_position.y < sky:
@@ -770,6 +771,36 @@ func _keep_in_arena() -> void:
 	if x < arena.x + margin or x > arena.y - margin:
 		global_position.x = clampf(x, arena.x + margin, arena.y - margin)
 		velocity.x = 0.0
+
+
+## Fell into a pit: back on the last solid ground, for a bit of HP. Without
+## this it would fall forever, and the wave would never end.
+const FALL_DAMAGE := 0.1
+var _solid := Vector2.INF
+
+
+func _check_fall() -> void:
+	if net_puppet or ai == AI.DEAD:
+		return
+	if is_on_floor() and absf(MapGen.ground_at(global_position.x, global_position.y - 40.0) - global_position.y) < 6.0:
+		_solid = global_position
+	if not MapGen.fallen(global_position):
+		return
+	var back := _solid
+	if not back.is_finite() or absf(MapGen.ground_at(back.x, back.y - 40.0) - back.y) > 6.0:
+		# Dropped in right over a pit, or that ground is gone by now.
+		back = global_position
+		for i in 40:
+			var x := clampf(global_position.x + (i / 2 + 1) * 40.0 * (1.0 if i % 2 == 0 else -1.0), arena.x + 40.0, arena.y - 40.0)
+			var y := MapGen.ground_at(x, player.global_position.y - 40.0 if is_instance_valid(player) else NAN)
+			if is_finite(y):
+				back = Vector2(x, y)
+				break
+	if back == global_position:   # no ground at all: next to the player
+		back = player.global_position if is_instance_valid(player) else Vector2(global_position.x, 0.0)
+	global_position = back + Vector2(0, -4)
+	velocity = Vector2.ZERO
+	hp = maxf(1.0, hp - max_hp * FALL_DAMAGE)
 
 
 # ---------------------------------------------------------------------------

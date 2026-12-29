@@ -1,6 +1,6 @@
 class_name SkillData
 ## The active skills (cost, cooldown, damage), the five paths, the Mahlstrom
-## elements, the evolutions (U) and the fusion cores, as plain data.
+## elements and the evolutions (U), as plain data.
 ## What grows by using things (the masteries), and what they unlock, is in
 ## data/mastery_data.gd; how it all hangs together is in data/weave_data.gd.
 
@@ -214,83 +214,6 @@ const STYLES := {
 	"sword": {"name": "Schwertkampf", "color": Color(0.75, 0.8, 0.95)},
 	"fist":  {"name": "Faustkampf", "color": Color(1.0, 0.6, 0.35)},
 }
-
-
-# ---------------------------------------------------------------------------
-# Fusions (crossings of the Skilltree)
-# ---------------------------------------------------------------------------
-
-## Learned active skills whose crossings are open can be fused into ONE new
-## technique: a "Fusionskern" (fusion core). It does not fire the original
-## skills; every part adds its own trait to the core (FUSION_TRAITS), and the
-## more parts, the stronger (FUSION_POWER, bonus tiers in FUSION_TIERS).
-## Two buttons hold a fusion each.
-const FUSION_BUTTONS := ["skill_6", "skill_7"]
-
-## What each part adds to a fusion core. dmg = its share of the core's damage.
-const FUSION_TRAITS := {
-	"getsuga":    {"dmg": 24.0, "color": Color(0.7, 0.5, 1.0), "trait": "Klingen: Kern durchschlägt alles, Risse kreisen mit"},
-	"kamehameha": {"dmg": 28.0, "color": Color(1.0, 0.8, 0.3), "trait": "Licht: beim Platzen ein Strahl nach vorn UND hinten"},
-	"rasengan":   {"dmg": 18.0, "color": Color(0.25, 0.85, 0.7), "trait": "Wirbel: trifft mehrfach, saugt Gegner an"},
-	"clones":     {"dmg": 14.0, "color": Color(0.95, 0.95, 1.0), "trait": "Doppelgänger: der Kern teilt sich in drei"},
-	"haoshoku":   {"dmg": 16.0, "color": Color(0.55, 0.9, 0.95), "trait": "Wille der Wacht: Start-Druckwelle wirft Geschosse zurück, Getroffene werden betäubt, Finale +60 % Radius"},
-}
-## Extra effects by number of parts (cumulative).
-const FUSION_TIERS := {
-	3: "Resonanz: Finale-Explosion +50 % Radius",
-	4: "Sog: der Kern zieht alle Gegner in der Nähe zusammen",
-	5: "Allfusion: das Finale explodiert zweimal und trifft jeden Gegner auf dem Schirm",
-}
-const FUSION_TITLES := {2: "Duo-Kern", 3: "Trio-Kern", 4: "Quartett-Kern", 5: "Allkern"}
-const FUSION_SHORT := {2: "Duo", 3: "Trio", 4: "Quart", 5: "ALL"}
-
-
-## Damage multiplier of a core with n parts: x1.5, 2.0, 2.5, 3.0.
-static func fusion_power(n: int) -> float:
-	return 1.0 + 0.5 * (n - 1)
-
-
-## Energy cost used by a skill when fused (what can be charged counts charged).
-static func fusion_part_cost(id: String) -> float:
-	var s: Dictionary = SKILLS[id]
-	return float(s.get("charge_cost", s.cost))
-
-
-## Energy for one cast: 75 % of the parts' summed costs.
-static func fusion_energy(parts: Array) -> float:
-	var sum := 0.0
-	for p: String in parts:
-		sum += fusion_part_cost(p)
-	return sum * 0.75
-
-
-static func fusion_cooldown(parts: Array) -> float:
-	var cd := 0.0
-	for p: String in parts:
-		cd = maxf(cd, float(SKILLS[p].cd))
-	return clampf(cd, 0.8, 3.0) + 0.35 * parts.size()
-
-
-## Base damage of the core before prof / stats (sum of the parts x power).
-static func fusion_damage(parts: Array) -> float:
-	var sum := 0.0
-	for p: String in parts:
-		sum += float(FUSION_TRAITS[p].dmg)
-	return sum * fusion_power(parts.size())
-
-
-static func fusion_name(parts: Array) -> String:
-	var names := []
-	for p: String in parts:
-		names.append(short_name(p))
-	return "%s (%s)" % [Lang.t(FUSION_TITLES.get(parts.size(), "Kern")), "·".join(names)]
-
-
-static func fusion_color(parts: Array) -> Color:
-	var c := Color(0, 0, 0)
-	for p: String in parts:
-		c += FUSION_TRAITS[p].color
-	return c / maxf(1.0, parts.size())
 
 
 ## Mode ids of an evolution value ("bankai" or "bankai+gear").

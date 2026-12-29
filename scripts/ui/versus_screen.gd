@@ -67,8 +67,6 @@ func press(id: String) -> void:
 		Versus.set_mine("evo", id.trim_prefix("evo_"))
 	elif id.begins_with("ward_"):
 		Versus.pick_ward(id.trim_prefix("ward_"))
-	elif id.begins_with("part_"):
-		_pick_part(id.trim_prefix("part_"))
 	else:
 		match id:
 			"back":
@@ -95,18 +93,6 @@ func press(id: String) -> void:
 				_menu.versus_leave_pressed.emit()
 			"stop":
 				_menu.versus_end_pressed.emit()
-
-
-## The fusion has two parts: the older one goes.
-func _pick_part(id: String) -> void:
-	var parts: Array = Versus.mine.fusion.duplicate()
-	if id in parts:
-		return
-	parts.append(id)
-	parts = parts.slice(-2)
-	if parts.size() == 2:
-		parts.sort()
-	Versus.set_mine("fusion", parts)
 
 
 # ---------------------------------------------------------------------------
@@ -316,8 +302,8 @@ func _power_color(id: String) -> Color:
 		return SkillData.MODES[id].color
 	if SkillData.STYLES.has(id):
 		return SkillData.STYLES[id].color
-	if SkillData.FUSION_TRAITS.has(id):
-		return SkillData.FUSION_TRAITS[id].color
+	if WeaveData.INFO.has(id):
+		return WeaveData.INFO[id].color
 	return MasteryData.EXTRA_DISCIPLINES[id].color
 
 
@@ -328,8 +314,7 @@ func _draw_me(a: Rect2) -> void:
 	var lw := minf(150.0, a.size.x * 0.17)
 	var y := a.position.y + 2.0
 	var rows := [["Stil", SkillData.STYLES.keys(), "vs_style_", [s.style]],
-		["Evolution", V.POWERS.filter(func(p: Dictionary) -> bool: return p.has("of")).map(func(p: Dictionary) -> String: return p.id), "vs_evo_", [s.evo]],
-		["Fusion", SKILL_IDS, "vs_part_", s.fusion]]
+		["Evolution", V.POWERS.filter(func(p: Dictionary) -> bool: return p.has("of")).map(func(p: Dictionary) -> String: return p.id), "vs_evo_", [s.evo]]]
 	for row: Array in rows:
 		_menu._fit_text(Vector2(a.position.x, y + h * 0.65), row[0], 18, lw - 10.0, GOLD)
 		var w: float = (a.size.x - lw) / row[1].size() - 6.0

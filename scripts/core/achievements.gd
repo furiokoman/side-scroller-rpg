@@ -132,8 +132,8 @@ func progress(a: Dictionary) -> Vector2i:
 			return Vector2i(int(v in GameState.learned_evolutions()), 1)
 		"evos":
 			return Vector2i(GameState.learned_evolutions().size(), v)
-		"skill_fusions":
-			return Vector2i(GameState.skill_fusions.size() - GameState.skill_fusions.count([]), v)
+		"crossings":
+			return Vector2i(range(WeaveData.CROSSINGS.size()).filter(GameState.crossing_open).size(), v)
 		"evo_fusions":
 			return Vector2i(int(SkillData.evo_parts(GameState.evolution).size() > 1), v)
 		"elements":

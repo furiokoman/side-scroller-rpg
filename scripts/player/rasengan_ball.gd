@@ -25,6 +25,7 @@ var power := 1.0            # how far it was charged (versus counts with it)
 var explode_damage := 0.0
 var explode_radius := 95.0
 var elements: Array = []
+var stages := {}            # element -> 1..3 (GameState.ras_element_rank)
 var tier := 0
 ## Mastery (MasteryData): Sog pulls enemies ahead onto the ball,
 ## Kettenexplosion adds a second, bigger explosion.
@@ -59,7 +60,7 @@ func has_element(e: String) -> bool:
 
 
 func _rank(e: String) -> int:
-	return GameState.ras_element_rank(e) if player else 1
+	return int(stages.get(e, 1))
 
 
 ## Longest the ball may live: its range at full speed, plus grinding time
@@ -343,7 +344,7 @@ func _draw() -> void:
 	draw_arc(Vector2.ZERO, r * 0.32, 0, TAU, 20, Color(c.lightened(0.7), fade), maxf(2.0, r * 0.08))
 	Ink.disc(self, Vector2.ZERO, r * 0.28, Color(0.02, 0.07, 0.1, fade))
 	for el: String in elements:
-		_draw_element(el, r, spin, fade)
+		draw_element(self, Vector2.ZERO, el, _rank(el), r, dir, spin, _t, fade)
 	# Grinding: sparks flying off the front
 	if _grind > 0.0:
 		for i in 4:
@@ -352,41 +353,100 @@ func _draw() -> void:
 			Ink.line(self, p, p + Vector2(cos(a), sin(a)) * randf_range(r * 0.4, r * 1.0), Color(c.lightened(0.6), 0.9), 2.0)
 
 
-func _draw_element(el: String, r: float, spin: float, fade: float) -> void:
+## One element around a whirl at `at`, stronger with every stage (1..3). Also
+## used while the player still charges it (player.gd).
+static func draw_element(ci: CanvasItem, at: Vector2, el: String, stage: int, r: float, dir: Vector2, spin: float, t: float, fade: float) -> void:
 	var ec: Color = SkillData.RAS_ELEMENTS[el].color
 	match el:
 		"wind":
-			# Loose gusts drawn past the ball.
-			for i in 4:
-				var a := spin * 0.35 + i * TAU / 4.0
-				draw_arc(Vector2.ZERO, r * (1.3 + 0.12 * i), a, a + 0.9, 8, Color(ec, 0.75 * fade), maxf(2.0, r * 0.07))
+			# Loose gusts drawn past the ball: more, longer and in more rings.
+			var n := 2 + 2 * stage
+			for i in n:
+				var a := spin * 0.35 + i * TAU / n
+				var far := r * (1.3 + 0.12 * (i % 4))
+				ci.draw_arc(at, far, a, a + 0.7 + 0.2 * stage, 8, Color(ec, 0.75 * fade), maxf(2.0, r * 0.07))
+			if stage >= 2:
+				for i in 3 * (stage - 1):
+					var a := -spin * 0.22 + i * TAU / (3 * (stage - 1))
+					ci.draw_arc(at, r * 1.75, a, a + 0.9, 8, Color(1, 1, 1, 0.7 * fade), maxf(2.0, r * 0.08))
+			if stage >= 3:
+				# Blades of air flying off the rim
+				for i in 5:
+					var out := Vector2.from_angle(spin * 0.35 + i * TAU / 5.0)
+					var p := at + out * r * 1.55
+					Ink.poly(ci, PackedVector2Array([p - out.orthogonal() * r * 0.85, p + out * r * 0.42, p + out.orthogonal() * r * 0.3]), Color(ec.lightened(0.5), 0.8 * fade))
 		"fire":
-			# Flickering flame tongues trailing behind.
-			for i in 6:
-				var a := atan2(-dir.y, -dir.x) + (i - 2.5) * 0.35
-				var l := r * (0.9 + 0.5 * absf(sin(_t * 18.0 + i * 1.7)))
-				Ink.line(self, Vector2(cos(a), sin(a)) * r * 0.6, Vector2(cos(a), sin(a)) * (r + l), Color(ec, 0.65 * fade), maxf(3.0, r * 0.22))
-			Ink.disc(self, Vector2.ZERO, r * 0.5, Color(1.0, 0.8, 0.3, 0.5 * fade))
+			# Flickering flame tongues trailing behind; stage 3 burns all around.
+			var back := atan2(-dir.y, -dir.x)
+			var n: int = [6, 9, 16][stage - 1]
+			var gap: float = [0.35, 0.33, TAU / 16.0][stage - 1]
+			for i in n:
+				var a := back + (i - (n - 1) * 0.5) * gap
+				var behind := 0.5 + 0.5 * cos(a - back)
+				var l := r * (0.9 + 0.5 * absf(sin(t * 18.0 + i * 1.7))) * (1.0 + 0.3 * (stage - 1)) * (lerpf(0.35, 1.0, behind) if stage == 3 else 1.0)
+				var out := Vector2.from_angle(a)
+				_flame(ci, at + out * r * 0.6, at + out * (r + l), maxf(2.5, r * 0.2), Color(ec, 0.75 * fade))
+				if stage >= 2:   # hotter inside
+					_flame(ci, at + out * r * 0.7, at + out * (r + l * 0.6), maxf(1.5, r * 0.11), Color(1.0, 0.85, 0.35, 0.85 * fade))
+			Ink.disc(ci, at, r * (0.4 + 0.1 * stage), Color(1.0, 0.8, 0.3, 0.5 * fade))
+			if stage >= 2:
+				# Embers left behind
+				for i in 5 * (stage - 1):
+					var k := fmod(t * 2.2 + i * 0.37, 1.0)
+					var p := at + Vector2.from_angle(back + sin(i * 2.4) * 0.8) * r * (1.4 + 2.0 * k)
+					Ink.disc(ci, p, maxf(1.5, r * 0.1 * (1.0 - k)), Color(1.0, 0.75, 0.25, (1.0 - k) * fade))
 		"lightning":
-			# Zigzag arcs jumping off the surface.
-			for i in 3:
+			# Zigzag arcs jumping off the surface: more, longer, then forked.
+			for i in 1 + 2 * stage:
 				var a := randf() * TAU
-				var p := Vector2(cos(a), sin(a)) * r * 0.8
+				var p := at + Vector2.from_angle(a) * r * 0.8
 				var pts := PackedVector2Array([p])
-				for k in 3:
-					p += Vector2(cos(a), sin(a)) * r * 0.25 + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * r * 0.2
+				for k in 2 + stage:
+					p += Vector2.from_angle(a) * r * 0.25 + Vector2(randf_range(-1, 1), randf_range(-1, 1)) * r * 0.2
 					pts.append(p)
-				draw_polyline(pts, Color(ec, 0.95 * fade), 2.0)
+				if stage >= 2:
+					ci.draw_polyline(pts, Color(ec, 0.35 * fade), 3.0 + 1.5 * stage)
+				ci.draw_polyline(pts, Color(ec.lightened(0.25 * (stage - 1)), 0.95 * fade), 1.5 + 0.5 * stage)
+				if stage >= 3:
+					var from := pts[2]
+					ci.draw_polyline(PackedVector2Array([from, from + Vector2.from_angle(a + 0.7) * r * 0.35, from + Vector2.from_angle(a + 0.4) * r * 0.75]), Color(ec, 0.9 * fade), 2.0)
+			if stage >= 3:
+				ci.draw_arc(at, r * 1.35, 0.0, TAU, 28, Color(ec, 0.45 * fade), maxf(2.0, r * 0.06))
 		"water":
-			# Ring of water and orbiting drops.
-			draw_arc(Vector2.ZERO, r * 1.15, 0.0, TAU, 24, Color(ec, 0.5 * fade), maxf(2.0, r * 0.12))
-			for i in 5:
-				var a := -spin * 0.6 + i * TAU / 5.0
-				Ink.disc(self, Vector2(cos(a), sin(a)) * r * 1.3, maxf(2.5, r * 0.12), Color(ec.lightened(0.3), 0.8 * fade))
+			# Rings of water and orbiting drops, at last crests of foam.
+			for k in stage:
+				ci.draw_arc(at, r * (1.15 + 0.2 * k), 0.0, TAU, 28, Color(ec.lightened(0.15 * k), (0.5 - 0.08 * k) * fade), maxf(2.0, r * 0.12))
+			var n := 3 + 2 * stage
+			for i in n:
+				var a := -spin * 0.6 + i * TAU / n
+				Ink.disc(ci, at + Vector2.from_angle(a) * r * (1.15 + 0.17 * stage), maxf(2.5, r * (0.1 + 0.025 * stage)), Color(ec.lightened(0.3), 0.8 * fade))
+			if stage >= 3:
+				for i in 4:
+					var a := -spin * 0.3 + i * TAU / 4.0
+					var out := Vector2.from_angle(a)
+					var p := at + out * r * 1.5
+					Ink.poly(ci, PackedVector2Array([p - out.orthogonal() * r * 0.55, p + out * r * 0.42, p + out.orthogonal() * r * 0.3]), Color(ec.lightened(0.2), 0.75 * fade))
+					ci.draw_line(p - out.orthogonal() * r * 0.5, p + out * r * 0.42, Color(0.9, 0.98, 1.0, 0.9 * fade), maxf(2.0, r * 0.07))
 		"earth":
-			# Rock chunks orbiting the ball.
-			for i in 4:
-				var a := spin * 0.5 + i * TAU / 4.0
-				var p := Vector2(cos(a), sin(a)) * r * 1.2
-				var s := maxf(4.0, r * 0.22)
-				Ink.poly(self, PackedVector2Array([p + Vector2(-s, -s * 0.6), p + Vector2(s * 0.8, -s), p + Vector2(s, s * 0.7), p + Vector2(-s * 0.7, s)]), Color(ec, 0.9 * fade))
+			# Rock chunks orbiting the ball: bigger, with glowing cracks, and a
+			# second ring of them.
+			var n := 3 + stage
+			var s := maxf(4.0, r * (0.18 + 0.05 * stage))
+			for i in n:
+				_rock(ci, at + Vector2.from_angle(spin * 0.5 + i * TAU / n) * r * 1.2, s, ec, stage >= 2, fade)
+			if stage >= 3:
+				for i in 7:
+					_rock(ci, at + Vector2.from_angle(-spin * 0.3 + i * TAU / 7.0) * r * 1.75, s * 0.55, ec.lightened(0.15), false, fade)
+
+
+## A tongue of fire: thick near its root, pointed at the end.
+static func _flame(ci: CanvasItem, from: Vector2, to: Vector2, w: float, c: Color) -> void:
+	var side := (to - from).normalized().orthogonal() * w
+	var belly := from.lerp(to, 0.3)
+	Ink.poly(ci, PackedVector2Array([from, belly + side, to, belly - side]), c)
+
+
+static func _rock(ci: CanvasItem, p: Vector2, s: float, c: Color, cracked: bool, fade: float) -> void:
+	Ink.poly(ci, PackedVector2Array([p + Vector2(-s, -s * 0.6), p + Vector2(s * 0.8, -s), p + Vector2(s, s * 0.7), p + Vector2(-s * 0.7, s)]), Color(c, 0.9 * fade))
+	if cracked:
+		ci.draw_polyline(PackedVector2Array([p + Vector2(-s * 0.7, -s * 0.2), p + Vector2(0, s * 0.1), p + Vector2(s * 0.2, -s * 0.5), p + Vector2(s * 0.75, 0)]), Color(1.0, 0.75, 0.3, 0.95 * fade), maxf(1.5, s * 0.16))

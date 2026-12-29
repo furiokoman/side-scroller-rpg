@@ -29,11 +29,10 @@ installiert sie beim Beenden. Alles für Steam steht in [docs/STEAM.md](docs/STE
 | Kampfstil wechseln: Schwert / Faust | Q | STIL oben rechts |
 | Skills (sobald gelernt): Leerenschnitt (halten = aufladen) · Sonnenlanze (halten = Strahl, lädt endlos) · Mahlstrom (halten = aufladen) · Klone · Wille der Wacht | K / L / I / O / P | eigene Buttons 1–5 |
 | Blocken: halten fängt Treffer von vorn ab, im letzten Moment drücken = Parade | E | BLOCK |
-| Fusionskerne (im Skilltree auf die Taste gelegt) | N / M | eigene Buttons 6 / 7 |
 | Alle Klone auflösen | X | AUF oben rechts (nur wenn Klone da sind) |
 | Evolution (bei vollem Overdrive). Sonnenform: U halten = Stufe wählen, im Modus U = nächste Stufe, U halten = abschalten | U | U |
 | Skilltree öffnen / schließen | Tab | BAUM oben rechts |
-| Im Skilltree | Pfeile oder Mausrad, Enter/J = auswählen, N / M / U = Auswahl auf diese Taste, E = Element an/aus, 1/2/3 = Skills / Evolutionen / Überblick | wischen, Symbole antippen, rechts auf eine Taste legen |
+| Im Skilltree | Pfeile oder Mausrad, Enter/J = auswählen, U = Auswahl auf diese Taste, E = Element an/aus, 1/2/3 = Skills / Evolutionen / Überblick | wischen, Symbole antippen, rechts auf eine Taste legen |
 | Pause | Esc | II oben rechts |
 | Ton an/aus | T | im Pausemenü |
 | Neuer Run (Skilltree bleibt, fragt vorher nach) | R | im Pausemenü |
@@ -61,7 +60,7 @@ Gerät zuletzt benutzt wurde, und zeigt überall die passenden Tastennamen (hier
 | A / B / X / Y | Springen / Dash / Kombo / Evolution | OK / Zurück / – / Evolution oder Element einsetzen |
 | RB / RT / LB / LT | Leerenschnitt / Sonnenlanze / Mahlstrom (alle drei halten = aufladen) / Blocken | LB, RB = Reiter wechseln |
 | Linken Stick drücken | Wille der Wacht | |
-| Steuerkreuz ↑ / ← / → / ↓ | Klone / Fusion 1 / Fusion 2 / Klone auflösen | Auswählen |
+| Steuerkreuz ↑ / ↓ (← und → sind frei) | Klone / Klone auflösen | Auswählen |
 | Rechten Stick drücken | Schwert / Faust | |
 | View / Menu | Skilltree / Pause | Schließen |
 
@@ -89,7 +88,7 @@ Neue Einstellung: Variable in `scripts/core/settings.gd`, Zeile in `scripts/ui/o
 
 ```
 data/player_data.gd        Alle Spieler-Werte + Kombo-Daten (Balancing hier)
-data/skill_data.gd         Pfade, Skills, Mahlstrom-Elemente, Evolutionen, Fusionskerne
+data/skill_data.gd         Pfade, Skills, Mahlstrom-Elemente, Evolutionen
 data/mastery_data.gd       Meisterungen: was sie freischalten, die XP-Kurve und was jede Stufe bewirkt
 data/weave_data.gd         Skilltree: Stränge, Kreuzungen, Aufbau des Geflechts, Symbole
 data/enemy_data.gd         Gegnerwerte, welche Gegner in welcher Stage auftreten, Aufbau der Gruppen
@@ -108,7 +107,7 @@ scripts/player/            Spielfigur, Skills, Klone, Projektile
   skills_links.gd          Was die Kreuzungen im Skilltree bewirken
   skills_evolution.gd      U: Evolutionen, Sonnenform, passive Auren
   skills_kamehameha.gd     Aufladen und Dauerstrahl
-  skills.gd                Liest die Tasten; Leerenschnitt, Mahlstrom, Wille der Wacht, Klone, Fusionskerne
+  skills.gd                Liest die Tasten; Leerenschnitt, Mahlstrom, Wille der Wacht, Klone
 scripts/enemies/           Gegner und Bosse (Schnittstelle: take_hit(damage, knockback, crit)), Projektile
   enemy_body.gd            Was jeder Gegner kann: Treffer, Brennen, Bluten, Sterben, Bewegung, Koop
   enemy_basic_types.gd     Verhalten der Gegnertypen aus Stage 1 bis 4
@@ -142,7 +141,7 @@ Push mit; `--missing` druckt die fehlenden Einträge zum Ausfüllen.
 ## Test
 
 `tests/run_smoke.sh <Pfad zu Godot>` spielt das Spiel per Skript durch: neuer Spielstand, Prolog, Tutorial, Tod und
-neuer Run, alle Gegnertypen (normal und als Elite), alle Skills mit allen Evolutionen und Fusionskernen,
+neuer Run, alle Gegnertypen (normal und als Elite), alle Skills mit allen Evolutionen,
 alle Menüs, alle 25 Bosse durch alle Lebensleisten und ein paar endlose Stages. Der Test schlägt beim
 ersten Skriptfehler fehl. Er läuft bei jedem Push und jedem Pull Request automatisch und dauert
 etwa zwei Minuten. Der echte Spielstand wird dabei nicht angefasst.
@@ -383,21 +382,14 @@ x0,98 pro Schritt (`SkillData.energy_*`).
   Energie leer ist oder du sie mit X auflöst (neu rufen: alle 45 s), und Gegner greifen sie an. Ihre Treffer trainieren die Klon-Meisterung:
   1 Klon, alle 10 Stufen einer mehr (höchstens 8); Leben und Schaden wachsen von 25 % auf 100 %
   bei Stufe 100. Was sie können, schaltet die Meisterung frei (Sprung 10, Kombo 20, Dash 30,
-  Skills ab 40, alle Skills 70, Fusionskerne und Fliegen 80, Explosion 90, Evolution 100 = exakte Kopie); mit der
+  Skills ab 40, alle Skills 70, Fliegen und 30 % schnellere Skills 80, Explosion 90, Evolution 100 = exakte Kopie); mit der
   Stufe reagieren sie schneller, verteilen sich auf die Gegner, helfen dir, weichen aus und
   zielen. Im Koop sehen alle die Klone (`"pc"`-Nachrichten). Gegner und Bosse
   machen an Klonen mehr Schaden als an dir: 1,5-fach am Anfang, 5-fach bei Stufe 100. Regeln: `MasteryData.CLONE_*`.
 - **Lebenshunger:** Lebensraub, aber höchstens 4 % der max. HP pro Sekunde.
 
-## Fusionen
+## Evolutionen
 
-- **Fusionskern:** 2 bis 5 Skills, deren Kreuzungen offen sind, zu einem **neuen** Angriff verschmelzen
-  (`fusion_orb.gd`). Er feuert nicht die alten Skills, sondern jeder Teil bringt einen Effekt
-  (`SkillData.FUSION_TRAITS`): Leerenschnitt = durchschlägt alles + Klingen, Sonnenlanze = Strahl nach
-  vorn und hinten beim Platzen, Mahlstrom = Mehrfachtreffer + Sog, Klone = Kern teilt sich in drei,
-  Wille der Wacht = Start-Druckwelle, betäubt, größeres Finale.
-- Mehr Teile = mehr Energie und mehr Schaden (x1,5 bis x3,0). Bonus ab 3 Teilen (größeres Finale),
-  4 (Sog), 5 (Allkern: zweite Explosion, trifft alle). Zwei Plätze (Tasten N / M), im Skilltree belegt.
 - **Evolutionen verbinden:** zwei bis fünf Evolutionen, deren Kreuzungen offen sind, laufen auf U
   gleichzeitig mit allen Effekten. Ohne Evolution macht U nichts.
 - Evolutionen haben eigene Effekte: Schwarzglut (Wellen pro Hieb, Dash ohne Cooldown, der schneidet),
@@ -405,6 +397,8 @@ x0,98 pro Schritt (`SkillData.energy_*`).
   Flutform (nachladender Schild, Schockwellen, Dreifachsprung), Zwielicht (die Klone verschmelzen mit
   dir und wiederholen jeden deiner Angriffe). Jede hat eine eigene Meisterung, die nur in der Verwandlung
   wächst, mit neuen Stufen bei 25, 60 und 100 (`skills_forms.gd`).
+- Jede Stufe sieht stärker aus (`player.gd`, `_stage_of`): Funken, Flammen und Glutkrone, Blüten und Lichtbaum,
+  Mond hinter den Schatten, Wellen und Schaumkrone.
 - **Sonnenform**: Skills kosten keine Energie. Eigene Meisterung,
   die mit jeder Sekunde im Modus wächst: +1 s Dauer pro Schritt (Start 12 s), größere Aura, mehr und
   größere Lichtfunken. Jede Stufe hat einen Lichtring mehr hinter dem Rücken, die letzte eine schwarze Sonne. Zenit ab 25 (+100 % Schaden, schneller), Finsternis ab 100 (+260 %), Korona ab 60 (+180 %,
@@ -458,15 +452,18 @@ Der Skilltree ist ein **Geflecht** aus 14 Strängen, einer pro Meisterung (`data
 
 - **Unten** die fünf Grundskills, links Sprung und Energie, rechts Faust und Schwert. **Oben** die fünf
   Evolutionen. Jeder Strang leuchtet so weit nach oben, wie seine Meisterung reicht.
-- Kreis = Fähigkeit, Kreis mit Ring = Fusion, Raute = Evolution oder eine neue Stufe davon. Namen stehen
+- Kreis = Fähigkeit, Kreis mit Ring = Kreuzung zweier Stränge, Raute = Evolution oder eine neue Stufe davon. Namen stehen
   erst da, wenn etwas freigeschaltet ist. Das nächste Symbol jedes Strangs zeigt schon sein Bild und ab
   welcher Stufe es kommt.
 - Ein Strang erscheint erst, wenn sein Grundskill gelernt ist, eine Evolution mit Stufe 50 ihres Skills:
   Leerenschnitt = Schwarzglut, Sonnenlanze = Sonnenform, Mahlstrom = Wurzelwacht, Schattenwacht = Zwielicht,
   Wille der Wacht = Flutform.
-- **34 Kreuzungen** (`WeaveData.CROSSINGS`) öffnen sich, wenn beide Stränge weit genug sind. 20 davon
-  erlauben eine Fusion, viele bringen zusätzlich einen eigenen Effekt (`skills_links.gd`, im Code
-  `GameState.linked(schlüssel)`). In der Mitte wartet die Fusion aller Skills, ganz oben die aller Evolutionen.
+- **34 Kreuzungen** (`WeaveData.CROSSINGS`) öffnen sich, wenn beide Stränge weit genug sind. Die zehn
+  zwischen den Evolutionen erlauben, sie zu verbinden, alle anderen bringen einen eigenen Effekt, der von selbst
+  wirkt (`skills_links.gd`, im Code `GameState.linked(schlüssel)`). Ganz oben wartet die Fusion aller Evolutionen.
+- **Stufen:** Die fünf Elemente des Mahlstroms haben drei Stufen, 25 Meisterungslevel auseinander
+  (`MasteryData.element_levels`), die Evolutionen vier (25, 60, 100). Jede Stufe ist stärker und sieht auch so aus
+  (`rasengan_ball.gd`, `draw_element`). Rechts im Skilltree steht, ab wann die nächste kommt.
 
 Grundskills lernt man im Prolog, einen nach dem anderen (`GameState.learn_skill(id)`). Wer ihn überspringt
 oder schon einen Spielstand hat, bekommt alle fünf auf einmal (`GameState.learn_all()`).

@@ -22,7 +22,7 @@ signal device_changed
 const TRIGGER_L := 100
 const TRIGGER_R := 101
 
-## button -> [action while playing, command in menus]. The actions are how the
+## button -> [action while playing ("" = free), command in menus]. The actions are how the
 ## game ships; `actions` holds what the player made of them.
 const BUTTONS := {
 	JOY_BUTTON_A: ["jump", "ok"],
@@ -34,8 +34,8 @@ const BUTTONS := {
 	JOY_BUTTON_LEFT_SHOULDER: ["skill_3", "prev"],
 	TRIGGER_L: ["guard", ""],
 	JOY_BUTTON_DPAD_UP: ["skill_4", "up"],
-	JOY_BUTTON_DPAD_LEFT: ["skill_6", "left"],
-	JOY_BUTTON_DPAD_RIGHT: ["skill_7", "right"],
+	JOY_BUTTON_DPAD_LEFT: ["", "left"],
+	JOY_BUTTON_DPAD_RIGHT: ["", "right"],
 	JOY_BUTTON_DPAD_DOWN: ["clones_dismiss", "down"],
 	JOY_BUTTON_RIGHT_STICK: ["switch_style", ""],
 	JOY_BUTTON_LEFT_STICK: ["skill_5", ""],
@@ -172,7 +172,8 @@ static func load_actions(saved: Dictionary) -> void:
 	var out := default_actions()
 	for code: int in saved:
 		if out.has(code) and code not in FIXED:
-			out[code] = saved[code]
+			# (An action that is gone leaves its button free.)
+			out[code] = saved[code] if GameInput.BINDINGS.has(saved[code]) else ""
 	var want := default_actions().values()
 	var got := out.values()
 	want.sort()
@@ -309,6 +310,8 @@ func _down(code: int) -> void:
 			_nav = cmd
 			_nav_button = true
 			_nav_t = REPEAT_FIRST
+		return
+	if actions[code] == "":
 		return
 	_held[code] = actions[code]
 	Input.action_press(_held[code])

@@ -4,8 +4,8 @@ class_name DefenseData
 ## A ward stops one base skill completely: no damage, no push, no stun. It can
 ## be broken: any other skill, or enough swings, wears it down, and then it
 ## stays open for a few seconds. Plain swings are never warded, so nobody is
-## ever without an answer. A fusion core only fails against somebody who wards
-## all of its parts.
+## ever without an answer. What is made of two skills only fails against
+## somebody who wards both.
 ##
 ## How much is warded depends on the gap between the level of the enemy and
 ## the level of the player (like Wille der Wacht): enemies far below hardly
@@ -30,7 +30,7 @@ const WARDS := {
 	"clones": "DURCHSCHAUT",
 	"haoshoku": "UNBEUGSAM",
 }
-## A fusion core that fails.
+## A hit of two skills that fails.
 const DENIED := "ABGEWEHRT"
 
 ## What an enemy type can ward, the likeliest first. Whether a single enemy

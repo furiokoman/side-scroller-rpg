@@ -118,7 +118,7 @@ const PERKS := {
 		{"lvl": 50, "key": "evo", "name": "ZWIELICHT", "desc": "Evolution: Die Klone verschmelzen mit dir und wiederholen jeden deiner Angriffe", "icon": "moon", "evo": "dusk"},
 		{"lvl": 60, "key": "", "name": "Drei Skills", "desc": "Klone nutzen drei deiner Skills", "icon": "two"},
 		{"lvl": 70, "key": "", "name": "Alle Skills", "desc": "Klone nutzen alle deine Skills", "icon": "two"},
-		{"lvl": 80, "key": "", "name": "Klone fusionieren", "desc": "Klone nutzen Fusionskerne", "icon": "mix"},
+		{"lvl": 80, "key": "", "name": "Flinke Klone", "desc": "Skills der Klone laden 30 % schneller auf", "icon": "clock"},
 		{"lvl": 90, "key": "burst", "name": "Explosive Klone", "desc": "Besiegte Klone explodieren", "icon": "burst"},
 		{"lvl": 100, "key": "", "name": "Exakte Kopie", "desc": "Klone haben deine volle Kraft und deine Evolution", "icon": "one"},
 	],
@@ -156,7 +156,7 @@ const PERKS := {
 	"dusk": [
 		{"lvl": 10, "key": "armor", "name": "Schattenhaut", "desc": "Verwandelt 15 % weniger Schaden", "icon": "shield"},
 		{"lvl": 25, "key": "stage2", "name": "Dämmerung", "desc": "Zweite Stufe: Die Schatten schlagen härter zu", "icon": "moon", "stage": true},
-		{"lvl": 35, "key": "cores", "name": "Nachhall", "desc": "Schatten wiederholen auch Fusionskerne", "icon": "waves"},
+		{"lvl": 35, "key": "spread", "name": "Nachhall", "desc": "Die Schatten treffen auch den nächsten Gegner daneben, halb so stark", "icon": "waves"},
 		{"lvl": 48, "key": "drain", "name": "Schattenraub", "desc": "Treffer der Schatten heilen dich", "icon": "heart"},
 		{"lvl": 60, "key": "stage3", "name": "Halbnacht", "desc": "Dritte Stufe: Jeder Schatten wiederholt zweimal", "icon": "two", "stage": true},
 		{"lvl": 75, "key": "swap", "name": "Schattentausch", "desc": "Zweimal Dash: Du tauschst den Platz mit deinem Schatten", "icon": "spin"},
@@ -236,6 +236,27 @@ const EVO_XP_PER_SEC := 2.0
 const DUSK_SHARE := [0.12, 0.18, 0.18, 0.36]
 
 
+## The levels at which a skill or an evolution reaches its stages (the skills
+## change their look and name with them), for the Skilltree.
+static func stage_levels(id: String) -> Array:
+	match id:
+		"getsuga":
+			return [GETSUGA_CROSS_LEVEL, GETSUGA_FINAL_LEVEL, GETSUGA_MUGETSU_LEVEL]
+		"kamehameha":
+			return [KAME_SUPER_LEVEL, KAME_10X_LEVEL, KAME_GOD_LEVEL]
+		"rasengan":
+			return [RAS_ODAMA_LEVEL, RAS_CHO_LEVEL]
+	return EVO_STAGE_LEVELS.slice(1) if SkillData.MODES.has(id) else []
+
+
+## An element of the Mahlstrom has three stages, this many levels apart.
+const ELEMENT_STAGE_EVERY := 25
+
+
+static func element_levels(first: int) -> Array:
+	return [first, first + ELEMENT_STAGE_EVERY, first + 2 * ELEMENT_STAGE_EVERY]
+
+
 ## Stage (1-4) an evolution has reached at mastery `lvl`.
 static func evo_stage(lvl: int) -> int:
 	var n := 0
@@ -274,9 +295,8 @@ const PROF_XP_SKILL := 3      # every skill use
 
 ## What trains a mastery, for the Skilltree: [text, points], with the points
 ## as in the code that trains it (before PROF_XP_GAIN). Change both together.
-## lvl = its level now, clones = how many clones there can be, fuses = the
-## player can already fuse this skill.
-static func xp_sources(id: String, lvl: int, clones := 1, fuses := false) -> Array:
+## lvl = its level now, clones = how many clones there can be.
+static func xp_sources(id: String, lvl: int, clones := 1) -> Array:
 	var out := []
 	match id:
 		"sword":
@@ -307,8 +327,6 @@ static func xp_sources(id: String, lvl: int, clones := 1, fuses := false) -> Arr
 			out = [["Verwandeln", "+%d" % EVO_XP_TRANSFORM], ["Jede Sekunde verwandelt", second]]
 		_:
 			out = [["Einsetzen", "+%d" % PROF_XP_SKILL]]
-	if fuses:
-		out.append(["Fusionskern damit", "+%d" % PROF_XP_SKILL])
 	return out
 
 
@@ -618,7 +636,9 @@ const CLONE_XP_HIT := 1
 const CLONE_XP_SHARE := 0.35
 ## What clones can do, by mastery level (clone_can). From 40 on also skills:
 ## clone_skill_slots. The texts are in PERKS.
-const CLONE_ABILITIES := {"jump": 10, "combo": 20, "dash": 30, "fusion": 80, "evolution": 100}
+const CLONE_ABILITIES := {"jump": 10, "combo": 20, "dash": 30, "fly": 80, "quick": 80, "evolution": 100}
+## "quick": cooldowns of their skills.
+const CLONE_QUICK := 0.7
 
 
 ## One clone at level 0, one more every ten levels.

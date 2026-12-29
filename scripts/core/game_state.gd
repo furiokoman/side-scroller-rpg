@@ -23,9 +23,6 @@ var evolution := ""          # mode id used by U ("" = generic overdrive)
 var prof := {}
 ## Fighting style for the basic combo: "sword" or "fist".
 var style := "sword"
-## What lies on the fusion buttons (SkillData.FUSION_BUTTONS): one sorted part
-## list per slot, [] = empty.
-var skill_fusions: Array = [[], []]
 ## Elements the player took out of the Mahlstrom; all others are in it as
 ## soon as the mastery has them.
 var ras_off: Array = []
@@ -152,7 +149,6 @@ func reset() -> void:
 	evolution = ""
 	prof = {}
 	style = "sword"
-	skill_fusions = [[], []]
 	ras_off = []
 	memories = []
 	secrets = {}
@@ -416,7 +412,7 @@ func ras_element_rank(element: String) -> int:
 	var lvl := prof_level("rasengan")
 	for p: Dictionary in MasteryData.PERKS.rasengan:
 		if p.get("element", "") == element and lvl >= int(p.lvl):
-			return mini(1 + (lvl - int(p.lvl)) / 25, 3)
+			return MasteryData.element_levels(int(p.lvl)).filter(func(at: int) -> bool: return lvl >= at).size()
 	return 0
 
 
@@ -448,8 +444,7 @@ static func fusion_key(parts: Array) -> Array:
 	return p
 
 
-## Can these base skills, or these evolutions, become one? Every pair of them
-## needs its crossing.
+## Can these evolutions become one? Every pair of them needs its crossing.
 func can_fuse(parts: Array) -> bool:
 	for i in parts.size():
 		for k in i:
@@ -457,25 +452,6 @@ func can_fuse(parts: Array) -> bool:
 			if c < 0 or not WeaveData.is_fusion(c) or not crossing_open(c):
 				return false
 	return parts.size() >= 2
-
-
-## The fusion on a button, [] = none.
-func skill_fusion(slot: int) -> Array:
-	return skill_fusions[slot] if slot < skill_fusions.size() else []
-
-
-## Puts a fusion of base skills on one of the fusion buttons ([] = clears it).
-func set_skill_fusion(slot: int, parts: Array) -> bool:
-	if not parts.is_empty() and (parts.any(func(id: String) -> bool: return SkillData.MODES.has(id)) or not can_fuse(parts)):
-		return false
-	var key := fusion_key(parts)
-	for i in skill_fusions.size():
-		if skill_fusions[i] == key:
-			skill_fusions[i] = []
-	skill_fusions[slot] = key
-	build_changed.emit()
-	save_progress()
-	return true
 
 
 ## "bankai+gear+super_saiyan": sorted mode ids joined with "+".
@@ -572,7 +548,6 @@ func to_config() -> ConfigFile:
 	cfg.set_value("progress", "evolution", evolution)
 	cfg.set_value("progress", "prof", prof)
 	cfg.set_value("progress", "style", style)
-	cfg.set_value("progress", "skill_fusions", skill_fusions)
 	cfg.set_value("progress", "ras_off", ras_off)
 	return cfg
 
@@ -623,19 +598,6 @@ func _apply(cfg: ConfigFile) -> void:
 	style = String(cfg.get_value("progress", "style", "sword"))
 	if not SkillData.STYLES.has(style):
 		style = "sword"
-	skill_fusions = [[], []]
-	var slot := 0
-	for f in cfg.get_value("progress", "skill_fusions", []):
-		if not f is Array or slot >= skill_fusions.size():
-			continue
-		var parts := []
-		for part in f:
-			var id := "haoshoku" if String(part) == "aura_burst" else String(part)
-			if SkillData.FUSION_TRAITS.has(id) and not parts.has(id):
-				parts.append(id)
-		if parts.size() >= 2:
-			skill_fusions[slot] = fusion_key(parts)
-		slot += 1
 	ras_off = []
 	for e in cfg.get_value("progress", "ras_off", []):
 		if SkillData.RAS_ELEMENTS.has(String(e)):
@@ -874,9 +836,6 @@ func _same_shape(cfg: ConfigFile) -> bool:
 	for key: String in ["skills", "ras_off", "ras_elements"]:   # ras_elements: until version 2
 		var names: Variant = cfg.get_value("progress", key, [])
 		if not names is Array or not names.all(func(v: Variant) -> bool: return v is String):
-			return false
-	for f in cfg.get_value("progress", "skill_fusions", []):
-		if not f is Array or not f.all(func(v: Variant) -> bool: return v is String):
 			return false
 	return true
 

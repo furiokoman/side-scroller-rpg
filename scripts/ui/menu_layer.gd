@@ -898,10 +898,6 @@ func _control_rows(tab: String) -> Array:
 	for b: Array in SkillData.SKILL_BUTTONS:
 		if GameState.has_skill(b[1]):
 			add.call([b[0]], GameInput.touch_name(b[0]), SkillData.SKILLS[b[1]].name, descs[b[1]])
-	for i in SkillData.FUSION_BUTTONS.size():
-		var action: String = SkillData.FUSION_BUTTONS[i]
-		if not GameState.skill_fusion(i).is_empty():
-			add.call([action], GameInput.touch_name(action), SkillData.fusion_name(GameState.skill_fusion(i)), "Fusionskern")
 	if TouchControls.can_aim_skill():
 		add.call(["fly_up", "fly_down"], "↑  ↓", "Zielen",
 			"Zum Skill halten, Daumen seitlich = schräg" if touch else "Zum Skill halten, auch schräg" if pad else Lang.t("Zum Skill halten, mit %s / %s schräg") % ["move_left", "move_right"].map(func(a: String) -> String: return GameInput.key_name(GameInput.keys[a][0])))

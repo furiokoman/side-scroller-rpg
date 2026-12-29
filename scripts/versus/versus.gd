@@ -15,7 +15,7 @@ signal changed
 const FILE := "user://versus.cfg"
 const BOT_LEVELS := ["Leicht", "Mittel", "Schwer"]
 ## Borrowed from GameState for a match.
-const BORROWED := ["stage", "level", "xp", "skills", "evolution", "prof", "style", "skill_fusions", "ras_off", "kills", "stats", "tutorial", "show_title"]
+const BORROWED := ["stage", "level", "xp", "skills", "evolution", "prof", "style", "ras_off", "kills", "stats", "tutorial", "show_title"]
 
 ## The versus screen is open or a match runs: the co-op stands aside.
 var open := false
@@ -228,12 +228,10 @@ func start() -> void:
 
 func _bot_setup(powers: Dictionary) -> Dictionary:
 	var evos := VersusData.evolutions(powers)
-	var parts := SkillData.FUSION_TRAITS.keys()
-	parts.shuffle()
 	var wards := VersusData.WARDS.keys()
 	wards.shuffle()
 	return VersusData.clean_setup({"style": SkillData.STYLES.keys().pick_random(), "evo": evos.pick_random() if not evos.is_empty() else "",
-		"fusion": parts.slice(0, 2), "wards": wards.slice(0, 2)}, powers)
+		"wards": wards.slice(0, 2)}, powers)
 
 
 ## A match from the host: only what makes sense is taken over.
@@ -280,7 +278,6 @@ func begin(run: Dictionary) -> void:
 func wear(setup: Dictionary) -> void:
 	GameState.style = setup.style
 	GameState.evolution = setup.evo
-	GameState.skill_fusions = [setup.fusion.duplicate(), []]
 	GameState.build_changed.emit()
 
 
