@@ -225,7 +225,7 @@ func _fire_getsuga(s: Dictionary, mult: float, seconds := 1.0) -> void:
 	var size := _shot_scale(cut_size(), seconds)
 	var reach := MasteryData.getsuga_range(lvl)
 	var dmg := float(s.damage) * SkillData.charged_power(seconds) * float(MasteryData.GETSUGA_TIER_DAMAGE[tier])
-	dmg = lerpf(SkillData.tap_damage(), dmg, SkillData.shot_blend(seconds)) * mult * _judge_mult()
+	dmg = (SkillData.tap_damage() + dmg) * mult * _judge_mult()
 	if bankai:
 		reach *= float(MasteryData.GETSUGA_BANKAI.range)
 		dmg *= float(MasteryData.GETSUGA_BANKAI.damage)
@@ -239,7 +239,7 @@ func _fire_getsuga(s: Dictionary, mult: float, seconds := 1.0) -> void:
 	player.velocity -= dir * 80.0 * Vector2(1.0, 0.5)  # small recoil, away from the shot
 
 
-## Size of a Leerenschnitt charged to x1.0.
+## Size of a Leerenschnitt from its mastery, before the charge.
 func cut_size() -> float:
 	var lvl := GameState.prof_level("getsuga")
 	var size := MasteryData.getsuga_size(lvl) * float(MasteryData.GETSUGA_TIER_SIZE[MasteryData.getsuga_tier(lvl)])
@@ -248,7 +248,7 @@ func cut_size() -> float:
 	return size * (VersusData.SLASH_SIZE if VersusData.on() else 1.0)
 
 
-## Size of a Mahlstrom charged to x1.0.
+## Size of a Mahlstrom from its mastery, before the charge.
 func ball_size() -> float:
 	var lvl := GameState.prof_level("rasengan")
 	var size := MasteryData.ras_size(lvl) * float(MasteryData.RAS_TIER_SIZE[MasteryData.ras_tier(lvl)])
@@ -257,14 +257,12 @@ func ball_size() -> float:
 	return size
 
 
-## What the charge makes of `base`, the size at x1.0. A tap is small and hardly
-## grows with the mastery. In versus it stops growing at some point: one has to
+## What the charge makes of `base`, the size that the mastery gives. A tap is
+## small and hardly grows with the mastery, charging adds to it evenly. In versus it stops growing at some point: one has to
 ## be able to jump over it.
 func _shot_scale(base: float, seconds: float) -> float:
-	var size := SkillData.shot_size(SkillData.charged_power(seconds))
-	if VersusData.on():
-		size = minf(size, VersusData.CHARGE_SIZE_MAX)
-	return lerpf(SkillData.SHOT_TAP_SIZE * sqrt(base), base * size, SkillData.shot_blend(seconds))
+	var size := SkillData.SHOT_TAP_SIZE * sqrt(base) + base * SkillData.SHOT_SIZE_RATE * SkillData.shot_growth(seconds)
+	return minf(size, base * VersusData.CHARGE_SIZE_MAX) if VersusData.on() else size
 
 
 ## Size of the Leerenschnitt / Mahlstrom being charged right now.
@@ -298,7 +296,6 @@ func _second_getsuga(dir: Vector2, dmg: float, reach: float, size: float, tier: 
 func _fire_rasengan(s: Dictionary, mult: float, seconds := 1.0) -> void:
 	var power := SkillData.shot_power(seconds)
 	var charged := SkillData.charged_power(seconds)
-	var blend := SkillData.shot_blend(seconds)
 	var f: float = player.facing
 	var dir := aim_dir(f, read_aim())
 	var lvl := GameState.prof_level("rasengan")
@@ -318,11 +315,12 @@ func _fire_rasengan(s: Dictionary, mult: float, seconds := 1.0) -> void:
 		dmg *= 1.0 + SkillData.RAS_FUSION_BONUS   # Elementfusion
 	# A tap: the damage of one light bolt, shared out over the hits of a flight.
 	var flight := MasteryData.RAS_RANGE * reach / (MasteryData.RAS_SPEED * MasteryData.ras_speed(lvl))
-	var tap_hit := SkillData.tap_damage() * mult * SkillData.SHOT_TAP_TICK / (flight + SkillData.SHOT_TAP_GRIND)
-	dmg = lerpf(tap_hit, dmg, blend)
-	tick = lerpf(SkillData.SHOT_TAP_TICK, tick, blend)
+	# Charging adds to its damage per second; the hits get faster step by step.
+	var per_second := SkillData.tap_damage() * mult / (flight + SkillData.SHOT_TAP_GRIND) + dmg / tick
+	tick = 1.0 / lerpf(1.0 / SkillData.SHOT_TAP_TICK, 1.0 / tick, minf(SkillData.shot_growth(seconds) / SkillData.SHOT_TICK_TIME, 1.0))
+	dmg = per_second * tick
 	var blast: float = float(s.explode_damage) * charged * float(MasteryData.RAS_TIER_DAMAGE[tier]) * player.stat("rasengan_damage") * (1.0 + player.stat("rasengan_finale"))
-	blast = lerpf(SkillData.tap_damage() * SkillData.SHOT_TAP_BLAST, blast, blend) * mult
+	blast = (SkillData.tap_damage() * SkillData.SHOT_TAP_BLAST + blast) * mult
 	var start: Vector2 = player.global_position + Vector2(0, -48.0) + dir * (30.0 + MasteryData.RAS_RADIUS * (size - 1.0) * 0.6)
 	_rasengan_ball(start, dir, blast, 1.0, dmg, tick, size, reach, lvl, elements, power)
 	if GameState.has_perk("rasengan", "twin"):
