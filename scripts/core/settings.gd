@@ -250,6 +250,7 @@ func save() -> void:
 	for code: int in GamepadScript.actions:
 		if GamepadScript.actions[code] != GamepadScript.BUTTONS[code][0]:
 			cf.set_value("gamepad", str(code), GamepadScript.actions[code])
+	cf.set_value("gamepad_layout", "version", 2)
 	cf.save(SAVE_PATH)
 
 
@@ -275,4 +276,6 @@ func _load() -> void:
 	if cf.has_section("gamepad"):
 		for code: String in cf.get_section_keys("gamepad"):
 			saved_buttons[int(code)] = cf.get_value("gamepad", code)
+	if not cf.has_section_key("gamepad_layout", "version"):
+		saved_buttons = GamepadScript.from_old_layout(saved_buttons)
 	GamepadScript.load_actions(saved_buttons)

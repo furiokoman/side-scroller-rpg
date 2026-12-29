@@ -122,6 +122,10 @@ func _physics_process(delta: float) -> void:
 			if not persistent and boomerang <= 0.0:
 				queue_free()
 				return
+		elif "guard" in player and player.guard and player.guard.has_method("parried_now") and player.guard.parried_now():
+			reflect()   # parried: back to where it came from, if it can turn around
+			if reflected:
+				return
 		_hit_cd = hit_every
 	queue_redraw()
 

@@ -305,6 +305,11 @@ func _flash_with(id: String) -> void:
 # For the other devices, and the look
 # ---------------------------------------------------------------------------
 
+## (Story only, block.gd: standing behind it stops the blinking.)
+func steady() -> bool:
+	return false
+
+
 func state_bits() -> int:
 	return int(active) + 2 * int(_broken > 0.0) + 4 * int(_flash > 0.0) + 8 * int(_parry_fx > 0.2)
 

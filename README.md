@@ -28,6 +28,7 @@ installiert sie beim Beenden. Alles für Steam steht in [docs/STEAM.md](docs/STE
 | Kombo (Schwert 3 Hiebe, Faust 4 Schläge) | J | ATK |
 | Kampfstil wechseln: Schwert / Faust | Q | STIL oben rechts |
 | Skills (sobald gelernt): Leerenschnitt (halten = aufladen) · Sonnenlanze (halten = Strahl, lädt endlos) · Mahlstrom (halten = aufladen) · Klone · Wille der Wacht | K / L / I / O / P | eigene Buttons 1–5 |
+| Blocken: halten fängt Treffer von vorn ab, im letzten Moment drücken = Parade | E | BLOCK |
 | Fusionskerne (im Skilltree auf die Taste gelegt) | N / M | eigene Buttons 6 / 7 |
 | Alle Klone auflösen | X | AUF oben rechts (nur wenn Klone da sind) |
 | Evolution (bei vollem Overdrive). Sonnenform: U halten = Stufe wählen, im Modus U = nächste Stufe, U halten = abschalten | U | U |
@@ -58,7 +59,8 @@ Gerät zuletzt benutzt wurde, und zeigt überall die passenden Tastennamen (hier
 |---|---|---|
 | Linker Stick | Laufen, fliegen, Skills zielen (auch schräg), ↓ = durch Plattform fallen | Auswählen |
 | A / B / X / Y | Springen / Dash / Kombo / Evolution | OK / Zurück / – / Evolution oder Element einsetzen |
-| RB / RT / LB / LT | Leerenschnitt / Sonnenlanze / Mahlstrom (alle drei halten = aufladen) / Wille der Wacht | LB, RB = Reiter wechseln |
+| RB / RT / LB / LT | Leerenschnitt / Sonnenlanze / Mahlstrom (alle drei halten = aufladen) / Blocken | LB, RB = Reiter wechseln |
+| Linken Stick drücken | Wille der Wacht | |
 | Steuerkreuz ↑ / ← / → / ↓ | Klone / Fusion 1 / Fusion 2 / Klone auflösen | Auswählen |
 | Rechten Stick drücken | Schwert / Faust | |
 | View / Menu | Skilltree / Pause | Schließen |
@@ -251,8 +253,8 @@ Raumnummer ein (Koop oder Versus erkennt das Spiel selbst), oder sie öffnen den
 
 Spieler gegen Spieler, im Titel über „Mit Freunden spielen“ → „Versus“: Duell, Alle gegen alle, Wachfeuer und Letzte Wacht auf
 neun eigenen Maps in drei Größen. Alle sind gleich stark, der Gastgeber stellt jede Kraft von 0 bis 200 % ein.
-Freie Plätze füllen Bots, man kann also auch allein üben. Verteidigt wird mit **E** (Touch BLOCK, Controller linker
-Stick gedrückt): halten = blocken, im letzten Moment = Parade, dazu zwei von fünf Wachten gegen einzelne Skills.
+Freie Plätze füllen Bots, man kann also auch allein üben. Verteidigt wird wie in der Story durch
+Blocken und Parieren, dazu kommen zwei von fünf Wachten gegen einzelne Skills.
 Der eigene Fortschritt bleibt unberührt. Alles Weitere in [docs/VERSUS.md](docs/VERSUS.md).
 
 ## Fortschritt

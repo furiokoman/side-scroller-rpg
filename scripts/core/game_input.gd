@@ -18,7 +18,7 @@ const BINDINGS := {
 	"fly_down":   [KEY_S, KEY_DOWN],   # on a platform: drop through it
 	"dash":       [KEY_SHIFT],
 	"attack":     [KEY_J],
-	"guard":      [KEY_E],         # versus mode: block and parry
+	"guard":      [KEY_E],         # block and parry
 	# One key per skill (shown via SkillData.key_label)
 	"skill_1":    [KEY_K],
 	"skill_2":    [KEY_L],

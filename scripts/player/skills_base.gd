@@ -199,7 +199,7 @@ static func aim_dir(f: float, a: float) -> Vector2:
 func _send_fx(d: Dictionary) -> void:
 	if player.is_clone:
 		d["cl"] = player.clone_id
-	if player.guard:
+	if VersusData.on():
 		d["fi"] = player.fighter
 	Net.fx(d)
 
@@ -264,7 +264,7 @@ func _projectile(style: String, pos: Vector2, vel: Vector2, dmg: float, pierce: 
 	p.pierce = pierce
 	p.lifetime = life
 	p.player = player
-	if player.guard:
+	if VersusData.on():
 		p.owner_color = Versus.match_node.color_of(player.fighter)
 	p.set_meta("shooter", player.get_instance_id())
 	GameFeel.fx_root.add_child(p)
@@ -340,6 +340,17 @@ func root(e: Node, seconds: float) -> void:
 		e.slowed = maxf(e.slowed, seconds)
 	else:
 		e.rooted = maxf(e.rooted, seconds)
+
+
+## A clone in a versus match that only knows the bare hit: the player's sword
+## waves, cannon fist and so on are not for it.
+func bare_clone() -> bool:
+	return player.is_clone and VersusData.on() and not MasteryData.clone_can(VersusData.clone_level(), "combo")
+
+
+## The clones that join in when the player uses a skill (crossings).
+func skilled_squad() -> Array:
+	return [] if VersusData.on() and MasteryData.clone_skill_slots(VersusData.clone_level()) == 0 else squad()
 
 
 ## Living clones of this player.

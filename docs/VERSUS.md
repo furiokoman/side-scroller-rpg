@@ -22,6 +22,10 @@ Verbindung geht es mit Bots trotzdem.
 - **Kräfte in Prozent:** Der Gastgeber stellt jeden Skill, jede Verwandlung, Sprung und Energie von 0 bis 200 %
   ein. 100 % ist Meisterung 100, 0 % schaltet die Kraft ab. Grundlagen wie Schwert, Faust und Sprung bleiben
   auch bei 0 % benutzbar. Glücksfähigkeiten sind aus (`OFF_PERKS`).
+- **Klone:** Jeder hat höchstens zwei, und sie können nur, was der allererste Klon in der Story kann: laufen und
+  einzelne Schläge (`CLONES_ROOM`). Der Gastgeber kann bis zu vier erlauben und das Können auf „Geübt“ oder
+  „Meister“ stellen (`CLONE_LEVELS`, Klonmeisterung 0, 50, 100). Code fragt dafür `GameState.clone_level()`, nicht
+  `prof_level("clones")`. Der Prozentwert der Schattenwacht ändert nur den Schaden der Klone.
 - **Kämpfer:** Jeder wählt Stil, Verwandlung, eine Fusion und zwei Wachten.
 - **Fortschritt:** Für die Dauer eines Kampfs leiht sich `Versus.begin` die Felder aus `BORROWED` von GameState,
   `Versus.end` legt sie zurück. Gespeichert und trainiert wird im Kampf nichts.
@@ -33,6 +37,9 @@ Verbindung geht es mit Bots trotzdem.
 - **Wachten:** zwei von fünf, jede macht den Block gegen einen Skill vollkommen. Zeichen und Farben sind die der
   Gegner (`WardSign`). Wer am Boden liegt, kann sie wechseln.
 - **Losreißen:** im Treffer drücken, kostet 50 Overdrive und stößt alle weg.
+- **Story und Koop:** Blocken und Parade gibt es dort auch, mit denselben Zahlen (`scripts/player/block.gd`, der Treffer
+  kommt über `take_hit`). Eine Parade betäubt den Angreifer kurz und wirft Geschosse zurück, die sich umdrehen lassen.
+  Wachten und Losreißen gibt es nur im Versus. Griffe ohne Rückstoß lassen sich nicht blocken.
 - Betäubt wird man höchstens 0,6 s am Stück, danach 1,5 s gar nicht.
 
 ## Wer entscheidet was (`match.gd`)

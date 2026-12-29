@@ -72,7 +72,7 @@ func _ready() -> void:
 
 
 func _refresh_level() -> void:
-	lvl = GameState.prof_level("clones")
+	lvl = GameState.clone_level()
 	smarts = MasteryData.clone_smarts(lvl)
 
 

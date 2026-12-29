@@ -6587,14 +6587,6 @@ msgstr "房间 %s  ·  %d 名玩家"
 msgid "Blocken"
 msgstr "格挡"
 
-#: scripts/ui/menu_layer.gd
-msgid "Nur im Versus, im letzten Moment = Parade"
-msgstr "仅限对战，最后一刻按下 = 弹反"
-
-#: scripts/ui/options_screen.gd
-msgid "Blocken (Versus)"
-msgstr "格挡（对战）"
-
 #: scripts/ui/versus_screen.gd
 msgid "Spiel"
 msgstr "对局"
@@ -7014,3 +7006,31 @@ msgstr "轻按"
 #: data/mastery_data.gd:296
 msgid "Aufgeladen, mehr je länger"
 msgstr "蓄力，越久越多"
+
+#: data/versus_data.gd
+msgid "Anfänger"
+msgstr "新手"
+
+#: data/versus_data.gd
+msgid "Geübt"
+msgstr "熟练"
+
+#: data/versus_data.gd
+msgid "Meister"
+msgstr "大师"
+
+#: scripts/ui/versus_screen.gd
+msgid "Klone, höchstens"
+msgstr "分身上限"
+
+#: scripts/ui/versus_screen.gd
+msgid "Können"
+msgstr "分身实力"
+
+#: scripts/ui/menu_layer.gd
+msgid "Halten, im letzten Moment drücken = Parade"
+msgstr "按住格挡，最后一刻按下 = 弹反"
+
+#: data/tutorial_data.gd
+msgid "Halten fängt Treffer von vorn ab. Im letzten Moment drücken: gar kein Schaden."
+msgstr "按住可挡住正面的攻击。在最后一刻按下：完全不受伤害。"

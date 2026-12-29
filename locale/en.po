@@ -6587,14 +6587,6 @@ msgstr "Room %s  ·  %d players"
 msgid "Blocken"
 msgstr "Block"
 
-#: scripts/ui/menu_layer.gd
-msgid "Nur im Versus, im letzten Moment = Parade"
-msgstr "Versus only, at the last moment = parry"
-
-#: scripts/ui/options_screen.gd
-msgid "Blocken (Versus)"
-msgstr "Block (Versus)"
-
 #: scripts/ui/versus_screen.gd
 msgid "Spiel"
 msgstr "Match"
@@ -7014,3 +7006,31 @@ msgstr "Tap"
 #: data/mastery_data.gd:296
 msgid "Aufgeladen, mehr je länger"
 msgstr "Charged, more the longer"
+
+#: data/versus_data.gd
+msgid "Anfänger"
+msgstr "Beginner"
+
+#: data/versus_data.gd
+msgid "Geübt"
+msgstr "Skilled"
+
+#: data/versus_data.gd
+msgid "Meister"
+msgstr "Master"
+
+#: scripts/ui/versus_screen.gd
+msgid "Klone, höchstens"
+msgstr "Clones, at most"
+
+#: scripts/ui/versus_screen.gd
+msgid "Können"
+msgstr "Ability"
+
+#: scripts/ui/menu_layer.gd
+msgid "Halten, im letzten Moment drücken = Parade"
+msgstr "Hold; press at the last moment = parry"
+
+#: data/tutorial_data.gd
+msgid "Halten fängt Treffer von vorn ab. Im letzten Moment drücken: gar kein Schaden."
+msgstr "Holding catches hits from the front. Press at the last moment: no damage at all."

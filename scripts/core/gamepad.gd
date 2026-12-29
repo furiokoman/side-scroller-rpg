@@ -32,13 +32,13 @@ const BUTTONS := {
 	JOY_BUTTON_RIGHT_SHOULDER: ["skill_1", "next"],
 	TRIGGER_R: ["skill_2", ""],
 	JOY_BUTTON_LEFT_SHOULDER: ["skill_3", "prev"],
-	TRIGGER_L: ["skill_5", ""],
+	TRIGGER_L: ["guard", ""],
 	JOY_BUTTON_DPAD_UP: ["skill_4", "up"],
 	JOY_BUTTON_DPAD_LEFT: ["skill_6", "left"],
 	JOY_BUTTON_DPAD_RIGHT: ["skill_7", "right"],
 	JOY_BUTTON_DPAD_DOWN: ["clones_dismiss", "down"],
 	JOY_BUTTON_RIGHT_STICK: ["switch_style", ""],
-	JOY_BUTTON_LEFT_STICK: ["guard", ""],
+	JOY_BUTTON_LEFT_STICK: ["skill_5", ""],
 	JOY_BUTTON_BACK: ["skill_tree", "tree"],
 	JOY_BUTTON_START: ["pause", "start"],
 }
@@ -140,16 +140,9 @@ static func label(action: String) -> String:
 	if STICK_NAMES.has(action):
 		return STICK_NAMES[action]
 	for code: int in actions:
-		if in_use(code) == action:
+		if actions[code] == action:
 			return _button_name(code)
 	return ""
-
-
-## What a button does right now. In a match blocking has to lie under a finger,
-## so it trades places with Wille der Wacht (left trigger as shipped).
-static func in_use(code: int) -> String:
-	var a: String = actions[code]
-	return {"guard": "skill_5", "skill_5": "guard"}.get(a, a) if VersusData.on() else a
 
 
 static func default_actions() -> Dictionary:
@@ -186,6 +179,20 @@ static func load_actions(saved: Dictionary) -> void:
 	got.sort()
 	if want == got:
 		actions = out
+
+
+## Buttons saved before blocking came to the story: until then Wille der Wacht
+## was on the left trigger and blocking on the stick. Whoever left those two
+## alone gets the new places, the rest stays as the player had it.
+static func from_old_layout(saved: Dictionary) -> Dictionary:
+	if saved.is_empty():
+		return saved
+	var out := {TRIGGER_L: "skill_5", JOY_BUTTON_LEFT_STICK: "guard"}
+	out.merge(saved, true)
+	if out[TRIGGER_L] == "skill_5" and out[JOY_BUTTON_LEFT_STICK] == "guard":
+		out[TRIGGER_L] = "guard"
+		out[JOY_BUTTON_LEFT_STICK] = "skill_5"
+	return out
 
 
 ## Name of the button for a menu command ("ok", "back", ...).
@@ -303,7 +310,7 @@ func _down(code: int) -> void:
 			_nav_button = true
 			_nav_t = REPEAT_FIRST
 		return
-	_held[code] = in_use(code)
+	_held[code] = actions[code]
 	Input.action_press(_held[code])
 
 

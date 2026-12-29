@@ -75,7 +75,13 @@ const POWER_MAX := 200
 ## Mastery abilities that have no place between players: chance instead of
 ## skill, killing at once, or hurting everyone nearby all the time.
 const OFF_PERKS := ["execute", "double", "aura", "free_cast", "last", "armament"]
-const MAX_CLONES := 2
+
+## Clones: how many each fighter has at most, and what they can do (a clone
+## mastery of the story). The host can raise both. CLONES_ROOM is the start:
+## two that can only do what the very first clone can.
+const CLONES_MAX := 4
+const CLONE_LEVELS := [["Anfänger", 0], ["Geübt", 50], ["Meister", 100]]
+const CLONES_ROOM := {"count": 2, "level": 0}
 
 ## What a hit takes at 100 %, as a share of the full life, and at most this much
 ## from the same attack within CAP_TIME. (A full combo is `melee` in total.)
@@ -170,6 +176,23 @@ static func teams() -> bool:
 ## Percent of a power in the running match.
 static func percent(power: String) -> float:
 	return float(running.get("powers", {}).get(power, 100))
+
+
+static func clean_clones(d: Variant) -> Dictionary:
+	var out := CLONES_ROOM.duplicate()
+	if d is Dictionary:
+		out.count = clampi(int(d.get("count", out.count)), 1, CLONES_MAX)
+		out.level = clampi(int(d.get("level", out.level)), 0, CLONE_LEVELS.size() - 1)
+	return out
+
+
+static func clone_count() -> int:
+	return int(running.get("clones", CLONES_ROOM).count)
+
+
+## The clone mastery the clones of the running match act on.
+static func clone_level() -> int:
+	return int(CLONE_LEVELS[int(running.get("clones", CLONES_ROOM).level)][1])
 
 
 ## Factor for the damage of a power: even a weak one is worth using.
