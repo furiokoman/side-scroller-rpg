@@ -432,6 +432,9 @@ func _draw_sun_motes(stage: int, lvl: int) -> void:
 func _draw_charge(f: float) -> void:
 	if skills == null or skills.charge_t < 0.0:
 		return
+	if skills.charge_skill in SkillData.CHARGED_SHOTS:
+		_draw_charged_shot(f)
+		return
 	var pw: float = skills.charge_power()
 	var r := MasteryData.kame_ball_radius(pw)
 	var elev: float = puppet_aim if puppet else skills.aim
@@ -465,6 +468,59 @@ func _draw_charge(f: float) -> void:
 		var a := _anim * 2.0 + i * TAU / 4.0
 		var d := r * 2.4 - fmod(_anim * 120.0 + i * 13.0, r * 1.2 + 6.0)
 		Ink.line(self, pos + Vector2.from_angle(a) * d, pos + Vector2.from_angle(a) * (d - 8.0), Color(col.lightened(0.4), 0.8), 2.0)
+
+
+## Leerenschnitt / Mahlstrom being charged: the rift or the whirl opens in front
+## of the hands, as big as it will fly off.
+func _draw_charged_shot(f: float) -> void:
+	if skills.charge_t < 0.1:
+		return   # a tap
+	var size: float = puppet_shot_size if puppet and puppet_shot_size > 0.0 else skills.shot_preview()
+	var dirv: Vector2 = skills.aim_dir(f, puppet_aim if puppet else skills.aim)
+	var full: bool = skills.charge_power() >= 1.0
+	var flick := 1.0 + 0.05 * sin(_anim * 40.0)
+	var col: Color
+	var reach := 26.0
+	var from := Vector2(0, -48.0)
+	if skills.charge_skill == "getsuga":
+		var cols: Array = MasteryData.getsuga_colors(0 if puppet else MasteryData.getsuga_tier(GameState.prof_level("getsuga")), skills.has_mode("bankai"))
+		col = cols[0]
+		var half := MasteryData.GETSUGA_BASE_HALF_HEIGHT * size * flick
+		var w := 9.0 * size
+		var side := dirv.orthogonal()
+		var at := from + dirv * (30.0 + w)
+		for layer: Array in [[1.08, 2.0, Color(col, 0.2)], [1.0, 1.1, Color(col, 0.75 if full else 0.5)], [0.86, 0.55, Color(cols[1], 0.85)]]:
+			var h: float = half * float(layer[0])
+			var b: float = w * float(layer[1])
+			Ink.poly(self, PackedVector2Array([at - side * h - dirv * b, at - side * h * 0.4 + dirv * b * 0.8, at + side * h * 0.4 + dirv * b * 0.8,
+				at + side * h - dirv * b, at + side * h * 0.35 - dirv * b * 0.7, at - side * h * 0.35 - dirv * b * 0.7]), layer[2])
+		reach += w * 2.0
+		# Air torn into the rift
+		for i in 5:
+			var k := fmod(_anim * 1.8 + i * 0.23, 1.0)
+			var p := at + side * (i - 2.0) * half * 0.42 + dirv * (1.0 - k) * (26.0 + 14.0 * size)
+			Ink.line(self, p, p + dirv * 9.0, Color(col.lightened(0.3), k * 0.8), 2.0)
+	else:
+		var r := MasteryData.RAS_RADIUS * size * flick
+		var elements: Array = [] if puppet else GameState.ras_elements()
+		col = SkillData.ras_color(elements)
+		var at := from + dirv * (16.0 + r)
+		Ink.disc(self, at, r * 1.15, Color(col, 0.18))
+		Ink.disc(self, at, r * 0.92, Color(col.darkened(0.55), 0.7))
+		for i in 5:
+			var pts := PackedVector2Array()
+			for k in 7:
+				var q := k / 6.0
+				pts.append(at + Vector2.from_angle(_anim * 15.0 + i * TAU / 5.0 - q * 2.3) * r * lerpf(0.28, 1.15, q))
+			# (as in rasengan_ball.gd: with several elements every arm shows one)
+			var arm: Color = SkillData.RAS_ELEMENTS[elements[i % elements.size()]].color if elements.size() >= 2 else col.lightened(0.15 if i % 2 == 0 else 0.5)
+			draw_polyline(pts, Color(arm, 0.9 if full else 0.6), maxf(2.0, r * 0.13))
+		Ink.disc(self, at, r * 0.28, Color(0.02, 0.07, 0.1))
+		reach += r * 2.0
+	if skills.charge_t >= SkillData.TAP_TIME:   # where it will fly
+		for i in 6:
+			var p0 := from + dirv * (reach + 24.0 + i * 46.0)
+			Ink.line(self, p0, p0 + dirv * 22.0, Color(col.lightened(0.3), 0.5 - i * 0.07), 3.0)
 
 
 ## Fist style: sword on the back, two fists that punch with the combo.

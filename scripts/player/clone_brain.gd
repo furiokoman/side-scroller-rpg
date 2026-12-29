@@ -51,7 +51,7 @@ var _fly := 0.0              # -1 up / 0 / 1 down
 var _aim_v := 0.0            # -1 / 1: hold fly_up / fly_down to aim a skill
 var _taps: Array = []        # actions pressed for one frame
 var _holds := {}             # action -> seconds left to hold it
-var _charge_left := -1.0     # Sonnenlanze: hold the key this much longer
+var _charge_left := -1.0     # charged skill: hold the key this much longer
 var _charge_action := ""
 var _stuck_t := 0.0
 var _last_x := 0.0
@@ -158,7 +158,7 @@ func _decide(owner_p) -> void:
 		_aim_v = 0.0
 	if _charge_left >= 0.0:
 		_face(target)
-		return   # busy charging a Sonnenlanze
+		return   # busy charging a skill
 	if not clone.is_alive():
 		_move = 0.0
 		return
@@ -421,7 +421,7 @@ func _use_skill(e: Node, dx: float, dy: float) -> bool:
 					_aim_v = signf(dy)
 					if absf(dx) > absf(dy) * 0.4:
 						_move = signf(dx)   # with a direction = diagonal
-				if id == "kamehameha":
+				if id == "kamehameha" or id in SkillData.CHARGED_SHOTS:
 					# Hold to charge; clever clones charge longer.
 					_charge_action = action
 					_charge_left = lerpf(0.15, 1.3, smarts) * randf_range(0.8, 1.2)

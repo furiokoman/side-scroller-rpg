@@ -889,9 +889,9 @@ func _control_rows(tab: String) -> Array:
 	add.call(["switch_style"], "STIL", "Stil wechseln", "Schwert oder Faust")
 
 	var descs := {
-		"getsuga": "Riss, der durch alle Gegner geht",
+		"getsuga": "Riss durch alle Gegner, halten = aufladen",
 		"kamehameha": "Antippen = Lichtpfeil, halten = aufladen",
-		"rasengan": "Kugel schiebt Gegner vor sich her",
+		"rasengan": "Kugel schiebt Gegner, halten = aufladen",
 		"clones": "Klone kämpfen mit",
 		"haoshoku": "Schaltet Schwache aus, betäubt Ebenbürtige",
 	}

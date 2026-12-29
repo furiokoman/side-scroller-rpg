@@ -25,9 +25,9 @@ const EVO_LEVEL := 50
 
 ## Symbol of every strand (ICONS), and what it is.
 const INFO := {
-	"getsuga": {"icon": "cut", "color": Color("a67bff"), "desc": "Riss in der Luft, durchschlägt Gegner. Mit ↑ / ↓ auch nach oben und unten."},
+	"getsuga": {"icon": "cut", "color": Color("a67bff"), "desc": "Riss in der Luft, durchschlägt Gegner. Halten = größer und stärker, mit ↑ / ↓ zielen."},
 	"kamehameha": {"icon": "beam", "color": Color("ffc93d"), "desc": "Antippen für Lichtpfeile, halten und loslassen für den Strahl. Sofort wieder halten: Dauerstrahl."},
-	"rasengan": {"icon": "swirl", "color": Color("3fdcb5"), "desc": "Wirbelkugel, schiebt Gegner vor sich her und mahlt den vordersten."},
+	"rasengan": {"icon": "swirl", "color": Color("3fdcb5"), "desc": "Wirbelkugel, schiebt Gegner und mahlt den vordersten. Halten = größer und stärker."},
 	"clones": {"icon": "two", "color": Color("c3cdf2"), "desc": "Ruft Klone, die mitkämpfen. Mit der Meisterung werden es mehr."},
 	"haoshoku": {"icon": "waves", "color": Color("4aa6ff"), "desc": "Druckwelle ohne Schaden: schaltet Schwächere aus, betäubt Gleichstarke."},
 	"bankai": {"icon": "fire", "color": Color("ff7038"), "desc": "Hiebe schießen Wellen, der Dash schneidet."},

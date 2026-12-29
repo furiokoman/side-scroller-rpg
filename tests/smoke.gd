@@ -57,7 +57,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _blocking, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _menu_ways]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _blocking, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _menu_ways]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -596,6 +596,68 @@ func _stages_of_evolutions() -> void:
 
 
 ## A few effects of the evolutions and crossings that can be measured.
+## Leerenschnitt and Mahlstrom: weak and small on a tap, stronger and bigger
+## the longer they are held.
+func _charged_shots() -> void:
+	print("SMOKE charged shots")
+	_max_out()
+	_gs.prof.energy_mastery = _mastery_data.prof_xp_total(50)   # later skills are free now and then
+	var main := await _load_stage(1)
+	var p: Node = main.player
+	var sk: Node = p.skills
+	main.director._next_wave = 99
+	_kill_all(main.director)
+	await _until(func() -> bool: return p.is_on_floor(), 200)
+	for skill: Array in [["getsuga", "skill_1", "damage", "size_scale"], ["rasengan", "skill_3", "damage", "radius"]]:
+		var shots := []
+		for frames: int in [4, 60, 150]:
+			await _until(func() -> bool: return float(sk.cooldowns.get(skill[0], 0.0)) <= 0.0, 200)
+			for old in main.fx.get_children():
+				old.queue_free()
+			p.energy = p.stats.max_energy
+			p.facing = 1.0
+			await _frames(2)
+			var xp: int = _gs.prof[skill[0]]
+			Input.action_press(skill[1])
+			await _frames(frames)
+			check(sk.charge_t > 0.0 and p.charging == (frames > 10), "%s: held it charges, a tap doesn't stop the player" % skill[0])
+			var energy: float = p.energy
+			var size: float = sk.shot_preview()
+			Input.action_release(skill[1])
+			var found: Array = []
+			for i in 6:   # (a strong one freezes the picture for a moment)
+				await physics_frame
+				found = main.fx.get_children().filter(func(n: Node) -> bool: return skill[3] in n and skill[2] in n)
+				if not found.is_empty():
+					break
+			check(not found.is_empty() and not p.charging and sk.charge_t < 0.0, "%s flies off on release" % skill[0])
+			if found.is_empty():
+				continue
+			shots.append([float(found[0].get(skill[2])), float(found[0].get(skill[3])), energy - p.energy, int(_gs.prof[skill[0]]) - xp, size])
+			await _frames(20)
+		check(shots.size() == 3 and shots[0][0] < shots[1][0] * 0.4 and shots[1][0] * 1.5 < shots[2][0], "%s: damage grows with the charge %s" % [skill[0], shots])
+		check(shots[0][1] < shots[1][1] * 0.7 and shots[1][1] * 1.2 < shots[2][1], "%s: size too" % skill[0])
+		check(shots[0][2] < shots[1][2] and shots[0][3] < shots[1][3] and shots[1][3] <= shots[2][3], "%s: a tap costs less and trains less" % skill[0])
+	# A hit breaks the charge, and the Richterhieb waits for it.
+	await _frames(120)
+	sk._judge_t = 1.0
+	p.energy = p.stats.max_energy
+	Input.action_press("skill_1")
+	await _frames(100)
+	check(sk._judge_t > 0.8, "Richterhieb waits while the cut is charged")
+	p.charging = false   # what a hit does
+	await _frames(2)
+	check(sk.charge_t < 0.0 and float(sk.cooldowns.get("getsuga", 0.0)) <= 0.0, "a hit breaks the charge")
+	Input.action_release("skill_1")
+	await _frames(4)
+	# Not enough for a charged one: the small one flies at once.
+	p.energy = 12.0 * _gs.energy_cost_mult()
+	Input.action_press("skill_1")
+	await _frames(3)
+	check(sk.charge_t < 0.0 and float(sk.cooldowns.get("getsuga", 0.0)) > 0.0, "with little energy the small cut flies at once")
+	Input.action_release("skill_1")
+
+
 func _links() -> void:
 	print("SMOKE links")
 	_max_out()

@@ -294,7 +294,7 @@ func _on_draw() -> void:
 		var mode_y := y2 + 22.0 + slots.size() * 19.0 - 8.0
 		if sk and sk.mode != "":
 			_bar(Rect2(20, mode_y, 220, 6), sk.mode_time / sk.mode_duration, SkillData.MODES[sk.mode].color, -1.0, true)
-		if sk and sk.charge_t >= 0.0:
+		if sk and sk.charge_t >= (0.1 if sk.charge_skill in SkillData.CHARGED_SHOTS else 0.0):
 			# One ring per second of charge, plus the current power.
 			var k := fposmod(sk.charge_t, 1.0)
 			var laps := int(sk.charge_t)

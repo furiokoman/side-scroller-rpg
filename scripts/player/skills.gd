@@ -9,6 +9,11 @@ extends "res://scripts/player/skills_kamehameha.gd"
 ## shadow clones and the fusion cores. It is the top of six layers, see
 ## skills_base.gd for the map.
 
+## Until then a held Leerenschnitt / Mahlstrom button does not stop the player.
+const PLANT_TIME := 0.15
+var _planted := false
+
+
 func _physics_process(delta: float) -> void:
 	if player.is_clone:
 		GameFeel.quiet += 1
@@ -37,20 +42,22 @@ func _tick(delta: float) -> void:
 
 	var can_act: bool = (player.state == player.State.NORMAL or player.state == player.State.ATTACK) \
 		and not powering_up() and not (player.guard and (player.guard.active or player.guard.helpless()))
-	# Beam charging (Sonnenlanze): no time limit,
+	# Charging (Sonnenlanze, Leerenschnitt, Mahlstrom): no time limit,
 	# release the button to fire. Getting hit (player.charging cleared,
 	# HURT state) breaks the charge without firing.
 	if beam_on:
 		_tick_beam(delta, can_act)
 	elif charge_t >= 0.0:
-		if not player.charging or player.state == player.State.HURT or player.state == player.State.DEAD:
+		if (_planted and not player.charging) or player.state == player.State.HURT or player.state == player.State.DEAD:
 			_cancel_charge()
 		elif not player.inp.is_action_pressed(_charge_action) or not can_act:
 			_release_charge()
 		else:
 			aim = read_aim()
 			charge_t += delta
-			charge_amount += delta * MasteryData.kame_charge_rate(GameState.prof_level(charge_skill))
+			charge_amount += delta * (MasteryData.kame_charge_rate(GameState.prof_level(charge_skill)) if charge_skill == "kamehameha" else 1.0)
+			if not _planted and charge_t >= PLANT_TIME:
+				_plant()
 			_charge_sound -= delta
 			if _charge_sound <= 0.0 and charge_t >= 0.25:
 				# Rising hum: faster and higher the longer you charge.
@@ -85,13 +92,13 @@ func _tick(delta: float) -> void:
 					# Not enough energy for a beam: tap fires a light bolt right away.
 					_ki_blast()
 					break
-				charge_t = 0.0
-				charge_amount = 0.0
-				charge_skill = skill
-				_charge_action = action
-				_charge_sound = 0.0
-				player.charging = true
-				player.state = player.State.NORMAL
+				_start_charge(skill, action)
+				_plant()
+			elif skill in SkillData.CHARGED_SHOTS:
+				if _can_afford_charged(skill):
+					_start_charge(skill, action)
+				else:
+					_shoot(skill, 0.0)   # only enough for the small one (or not even that)
 			else:
 				_use(skill, skill)
 			break
@@ -101,13 +108,58 @@ func _tick(delta: float) -> void:
 	_tick_ultimate(delta, can_act)
 
 
+func _start_charge(skill: String, action: String) -> void:
+	charge_t = 0.0
+	charge_amount = 0.0
+	charge_skill = skill
+	_charge_action = action
+	_charge_sound = 0.0
+	_planted = false
+	aim = read_aim()
+
+
+## From now on the player stands still for the charge. Leerenschnitt and
+## Mahlstrom wait a moment with it: a tap must not stop a run.
+func _plant() -> void:
+	_planted = true
+	player.charging = true
+	player.state = player.State.NORMAL
+
+
+func _can_afford_charged(skill: String) -> bool:
+	return has_mode("super_saiyan") or player.energy >= float(SkillData.SKILLS[skill].charge_cost) * GameState.energy_cost_mult()
+
+
+func _release_shot() -> void:
+	var seconds := charge_amount
+	charge_t = -1.0
+	if _planted:
+		player.charging = false
+	_shoot(charge_skill, seconds)
+
+
+## Leerenschnitt or Mahlstrom, held for `seconds`.
+func _shoot(skill: String, seconds: float) -> void:
+	var charged := seconds >= SkillData.TAP_TIME and _can_afford_charged(skill)
+	if not _pay(SkillData.SKILLS[skill], "charge_cost" if charged else "cost"):
+		return
+	var power := SkillData.shot_power(seconds if charged else 0.0)
+	_set_cooldown(skill, SkillData.SKILLS[skill].cd * (0.7 if skill == "getsuga" and GameState.has_perk("getsuga", "quick") else 1.0))
+	if player.state == player.State.ATTACK:
+		player.state = player.State.NORMAL
+	_fire(skill, GameState.prof_mult(skill), power)
+	player.train(skill, MasteryData.PROF_XP_SKILL + int(power) if charged else 1)
+	if power >= 2.0:
+		GameFeel.hitstop(minf(0.03 + 0.01 * power, 0.1))
+
+
 ## `id` = what fires (fusions may upgrade it), `button_skill` = whose
 ## cooldown it uses (and whose proficiency it trains).
 func _use(id: String, button_skill: String) -> void:
 	var s: Dictionary = SkillData.SKILLS[id]
 	if not _pay(s):
 		return
-	_set_cooldown(button_skill, s.cd * (0.7 if id == "getsuga" and GameState.has_perk("getsuga", "quick") else 1.0))
+	_set_cooldown(button_skill, s.cd)
 	player.state = player.State.NORMAL
 	_fire(id, GameState.prof_mult(button_skill))
 	player.train(button_skill, MasteryData.PROF_XP_SKILL)
@@ -169,15 +221,16 @@ func _fusion_orb(parts: Array, pos: Vector2, vel: Vector2, dmg: float, split: bo
 	_send_fx({"k": "orb", "parts": parts, "x": roundf(pos.x), "y": roundf(pos.y), "vx": roundf(vel.x), "sp": split, "l": o.lifetime})
 
 
-## The effect of a skill, without paying for it. `mult` scales damage.
-func _fire(id: String, mult: float) -> void:
+## The effect of a skill, without paying for it. `mult` scales damage, `power`
+## is the charge of a Leerenschnitt or Mahlstrom (damage and size).
+func _fire(id: String, mult: float, power := 1.0) -> void:
 	var s: Dictionary = SkillData.SKILLS[id]
 	var f: float = player.facing
 	match id:
 		"getsuga":
-			_fire_getsuga(s, mult)
+			_fire_getsuga(s, mult, power)
 		"rasengan":
-			_fire_rasengan(s, mult)
+			_fire_rasengan(s, mult, power)
 		"kamehameha":
 			Sfx.play("shot", 1.3)
 			var a := read_aim()
@@ -196,37 +249,65 @@ func _fire(id: String, mult: float) -> void:
 ## Leerenschnitt: aimable like the Sonnenlanze (up / down, with a
 ## direction = diagonal). Mastery makes the rift bigger and fly further and unlocks
 ## stronger forms (SkillData.getsuga_*); Schwarzglut turns it to embers.
-func _fire_getsuga(s: Dictionary, mult: float) -> void:
+func _fire_getsuga(s: Dictionary, mult: float, power := 1.0) -> void:
 	var f: float = player.facing
 	var a := read_aim()
 	var dir := aim_dir(f, a)
 	var lvl := GameState.prof_level("getsuga")
 	var tier := MasteryData.getsuga_tier(lvl)
 	var bankai := has_mode("bankai")
-	var size := MasteryData.getsuga_size(lvl) * float(MasteryData.GETSUGA_TIER_SIZE[tier])
+	var size := cut_size() * _charge_size(power)
 	var reach := MasteryData.getsuga_range(lvl)
-	var dmg := float(s.damage) * mult * float(MasteryData.GETSUGA_TIER_DAMAGE[tier]) * _judge_mult()
+	var dmg := float(s.damage) * power * mult * float(MasteryData.GETSUGA_TIER_DAMAGE[tier]) * _judge_mult()
 	if bankai:
-		size *= float(MasteryData.GETSUGA_BANKAI.size)
 		reach *= float(MasteryData.GETSUGA_BANKAI.range)
 		dmg *= float(MasteryData.GETSUGA_BANKAI.damage)
-	if VersusData.on():
-		size *= VersusData.SLASH_SIZE
 	var origin: Vector2 = player.global_position + Vector2(0, -48.0) + dir * 30.0
-	_getsuga_wave(origin, dir, dmg, reach, size, tier, bankai)
+	_getsuga_wave(origin, dir, dmg, reach, size, tier, bankai, power)
 	if GameState.has_perk("getsuga", "twin"):
-		_second_getsuga(dir, dmg * 0.4, reach, size, tier, bankai)
-	_after_cut(dir, dmg)
-	Sfx.play("wave", 1.0 - 0.08 * tier - (0.12 if bankai else 0.0))
-	GameFeel.shake(4.0 + 2.0 * tier + (2.0 if bankai else 0.0))
+		_second_getsuga(dir, dmg * 0.4, reach, size, tier, bankai, power)
+	_after_cut(dir, dmg, power)
+	Sfx.play("wave", maxf(0.45, 1.15 - 0.15 * power - 0.08 * tier - (0.12 if bankai else 0.0)))
+	GameFeel.shake(minf(1.0 + 3.0 * power + 2.0 * tier + (2.0 if bankai else 0.0), 16.0))
 	player.velocity -= dir * 80.0 * Vector2(1.0, 0.5)  # small recoil, away from the shot
 
 
-func _getsuga_wave(origin: Vector2, dir: Vector2, dmg: float, reach: float, size: float, tier: int, bankai: bool) -> void:
+## Size of a Leerenschnitt charged to x1.0.
+func cut_size() -> float:
+	var lvl := GameState.prof_level("getsuga")
+	var size := MasteryData.getsuga_size(lvl) * float(MasteryData.GETSUGA_TIER_SIZE[MasteryData.getsuga_tier(lvl)])
+	if has_mode("bankai"):
+		size *= float(MasteryData.GETSUGA_BANKAI.size)
+	return size * (VersusData.SLASH_SIZE if VersusData.on() else 1.0)
+
+
+## Size of a Mahlstrom charged to x1.0.
+func ball_size() -> float:
+	var lvl := GameState.prof_level("rasengan")
+	var size := MasteryData.ras_size(lvl) * float(MasteryData.RAS_TIER_SIZE[MasteryData.ras_tier(lvl)])
+	for e: String in GameState.ras_elements():
+		size *= 1.0 + float(SkillData.RAS_ELEMENTS[e].get("size", 0.0)) * GameState.ras_element_rank(e)
+	return size
+
+
+## What the charge makes of it. In versus it stops growing at some point: one
+## has to be able to jump over it.
+func _charge_size(power: float) -> float:
+	var size := SkillData.shot_size(power)
+	return minf(size, VersusData.CHARGE_SIZE_MAX) if VersusData.on() else size
+
+
+## Size of the Leerenschnitt / Mahlstrom being charged right now.
+func shot_preview() -> float:
+	return (cut_size() if charge_skill == "getsuga" else ball_size()) * _charge_size(charge_power())
+
+
+func _getsuga_wave(origin: Vector2, dir: Vector2, dmg: float, reach: float, size: float, tier: int, bankai: bool, power: float) -> void:
 	var returns := GameState.has_perk("getsuga", "return")
 	var p := _projectile("getsuga", origin, dir * MasteryData.GETSUGA_SPEED, dmg, true,
 			MasteryData.GETSUGA_BASE_LIFE * reach, {"sc": snappedf(size, 0.01), "gt": tier, "bk": bankai, "rt": returns})
 	p.size_scale = size
+	p.power = power
 	p.tier = tier
 	p.bankai = bankai
 	p.returns = returns
@@ -235,22 +316,23 @@ func _getsuga_wave(origin: Vector2, dir: Vector2, dmg: float, reach: float, size
 
 
 ## Doppelschnitt (mastery): a weaker rift follows the first one.
-func _second_getsuga(dir: Vector2, dmg: float, reach: float, size: float, tier: int, bankai: bool) -> void:
+func _second_getsuga(dir: Vector2, dmg: float, reach: float, size: float, tier: int, bankai: bool, power: float) -> void:
 	await get_tree().create_timer(0.16, false).timeout
 	if player.is_alive():
-		_getsuga_wave(player.global_position + Vector2(0, -48.0) + dir * 30.0, dir, dmg, reach, size, tier, bankai)
+		_getsuga_wave(player.global_position + Vector2(0, -48.0) + dir * 30.0, dir, dmg, reach, size, tier, bankai, power)
 
 
 ## Mahlstrom (rasengan_ball.gd): aimed like Leerenschnitt (up / down, with a
 ## direction = diagonal). Mastery: faster, further, bigger, end explosion, Großer Mahlstrom.
 ## The elements in it come from its mastery too.
-func _fire_rasengan(s: Dictionary, mult: float) -> void:
+func _fire_rasengan(s: Dictionary, mult: float, power := 1.0) -> void:
+	mult *= power
 	var f: float = player.facing
 	var dir := aim_dir(f, read_aim())
 	var lvl := GameState.prof_level("rasengan")
 	var tier := MasteryData.ras_tier(lvl)
 	var elements: Array = GameState.ras_elements()
-	var size := MasteryData.ras_size(lvl) * float(MasteryData.RAS_TIER_SIZE[tier])
+	var size := ball_size() * _charge_size(power)
 	var reach := MasteryData.ras_range(lvl)
 	var dmg: float = float(s.damage) * mult * float(MasteryData.RAS_TIER_DAMAGE[tier]) * player.stat("rasengan_damage")
 	var tick: float = MasteryData.RAS_TICK / (1.0 + player.stat("rasengan_tick"))
@@ -258,29 +340,28 @@ func _fire_rasengan(s: Dictionary, mult: float) -> void:
 		var r := GameState.ras_element_rank(e)
 		var el: Dictionary = SkillData.RAS_ELEMENTS[e]
 		dmg *= 1.0 + SkillData.RAS_ELEMENT_DAMAGE * r + float(el.get("damage", 0.0)) * r
-		size *= 1.0 + float(el.get("size", 0.0)) * r
 		tick /= 1.0 + float(el.get("tick", 0.0)) * r
 		reach *= 1.0 + float(el.get("range", 0.0)) * r
 	if elements.size() >= 2 and GameState.has_perk("rasengan", "dual"):
 		dmg *= 1.0 + SkillData.RAS_FUSION_BONUS   # Elementfusion
 	var start: Vector2 = player.global_position + Vector2(0, -48.0) + dir * (30.0 + MasteryData.RAS_RADIUS * (size - 1.0) * 0.6)
-	_rasengan_ball(s, start, dir, mult, 1.0, dmg, tick, size, reach, lvl, elements)
+	_rasengan_ball(s, start, dir, mult, 1.0, dmg, tick, size, reach, lvl, elements, power)
 	if GameState.has_perk("rasengan", "twin"):
 		# Zwillingsstrom: the second ball flies beside the first (above it when
 		# thrown level).
 		var side := dir.orthogonal()
 		if side.y > 0.0:
 			side = -side
-		_rasengan_ball(s, start + side * MasteryData.RAS_RADIUS * size * 1.3, dir, mult, 0.6, dmg, tick, size, reach, lvl, elements)
+		_rasengan_ball(s, start + side * MasteryData.RAS_RADIUS * size * 1.3, dir, mult, 0.6, dmg, tick, size, reach, lvl, elements, power)
 	_after_ball(dir)
-	Sfx.play("aura", 1.6 - 0.2 * tier)
-	GameFeel.shake(2.0 + 2.0 * tier)
+	Sfx.play("aura", maxf(0.6, 1.8 - 0.2 * power - 0.2 * tier))
+	GameFeel.shake(minf(2.0 * power + 2.0 * tier, 14.0))
 	player.velocity -= dir * 80.0 * Vector2(1.0, 0.5)  # small recoil
 
 
 ## One ball. `share` scales all its damage (second ball of Zwillingsstrom).
 func _rasengan_ball(s: Dictionary, pos: Vector2, dir: Vector2, mult: float, share: float, dmg: float, tick: float,
-		size: float, reach: float, lvl: int, elements: Array) -> void:
+		size: float, reach: float, lvl: int, elements: Array, power: float) -> void:
 	var tier := MasteryData.ras_tier(lvl)
 	var b := RasenganBall.new()
 	b.player = player
@@ -292,6 +373,7 @@ func _rasengan_ball(s: Dictionary, pos: Vector2, dir: Vector2, mult: float, shar
 	b.radius = MasteryData.RAS_RADIUS * size
 	b.damage = dmg * share
 	b.tick = tick
+	b.power = power
 	b.tier = tier
 	b.elements = elements
 	b.pull = GameState.has_perk("rasengan", "pull")

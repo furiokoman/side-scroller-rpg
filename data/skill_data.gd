@@ -55,7 +55,10 @@ const MAGNET_MAX := 330.0
 ## Every learned skill has its own button (see SKILL_BUTTONS).
 ## Vael teaches all of them in the prologue (GameState.learn_skill).
 const SKILLS := {
-	"getsuga":      {"name": "Leerenschnitt", "cost": 22.0, "cd": 0.8, "damage": 28},
+	# Leerenschnitt and Mahlstrom: tap = weak and small for `cost`, hold = charge
+	# (no limit) for `charge_cost`. `damage` is the strength at x1.0, see
+	# shot_power and shot_size.
+	"getsuga":      {"name": "Leerenschnitt", "cost": 9.0, "charge_cost": 22.0, "cd": 0.8, "damage": 28},
 	# Sonnenlanze: tap = light bolt; hold = charge (no limit), release = beam.
 	# charge_cost is paid when the beam fires; it then drains
 	# drain_base + drain_per_power * power energy per second while it lasts.
@@ -66,7 +69,7 @@ const SKILLS := {
 	# Mahlstrom: does not pierce. Pushes the first enemy (and everyone behind
 	# it) and grinds it: `damage` every tick. explode_damage = end explosion,
 	# unlocked by mastery (MasteryData.RAS_EXPLODE_LEVEL). See rasengan_ball.gd.
-	"rasengan":     {"name": "Mahlstrom", "cost": 20.0, "cd": 0.9, "damage": 6, "explode_damage": 30},
+	"rasengan":     {"name": "Mahlstrom", "cost": 8.0, "charge_cost": 20.0, "cd": 0.9, "damage": 6, "explode_damage": 30},
 	# Clones are full copies of the player, see the CLONE_* rules below.
 	"clones":       {"name": "Schattenwacht", "cost": 30.0, "cd": 6.0},
 	# Wille der Wacht (Aura-Schub + Lihins Wille in one): grows with its own mastery,
@@ -98,6 +101,25 @@ static func with_u_label(text: String) -> String:
 
 ## Buttons of the skills that can be aimed up / down and diagonally.
 const AIMED_SKILLS := ["skill_1", "skill_2", "skill_3"]
+
+
+## Skills charged like the Sonnenlanze that then fly off in one piece.
+const CHARGED_SHOTS := ["getsuga", "rasengan"]
+## Held shorter than this = a tap (also for the Sonnenlanze).
+const TAP_TIME := 0.25
+const SHOT_TAP_POWER := 0.4
+const SHOT_POWER_PER_SECOND := 1.5
+
+
+## Damage factor of a Leerenschnitt or Mahlstrom held for `seconds`: a tap
+## x0.4, 0.4 seconds x1.0, one second x1.9, then +1.5 per second without limit.
+static func shot_power(seconds: float) -> float:
+	return SHOT_TAP_POWER + (SHOT_POWER_PER_SECOND * seconds if seconds >= TAP_TIME else 0.0)
+
+
+## Size factor for a shot_power: grows without limit too, but slower.
+static func shot_size(power: float) -> float:
+	return sqrt(power)
 
 
 ## Elements of the Mahlstrom, unlocked by its mastery. kind = damage type of the ball's hits
@@ -203,12 +225,10 @@ static func fusion_power(n: int) -> float:
 	return 1.0 + 0.5 * (n - 1)
 
 
-## Energy cost used by a skill when fused (Sonnenlanze counts its beam cost).
+## Energy cost used by a skill when fused (what can be charged counts charged).
 static func fusion_part_cost(id: String) -> float:
 	var s: Dictionary = SKILLS[id]
-	if id == "kamehameha":
-		return float(s.charge_cost)
-	return float(s.cost)
+	return float(s.get("charge_cost", s.cost))
 
 
 ## Energy for one cast: 75 % of the parts' summed costs.
