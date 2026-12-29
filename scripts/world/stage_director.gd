@@ -47,6 +47,7 @@ var _guide_to := Vector2.INF
 func _ready() -> void:
 	_layout = StageData.layout(GameState.stage)
 	MapGen.cleared = 0
+	SealData.begin()
 	z_index = 5
 
 

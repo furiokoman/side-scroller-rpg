@@ -185,6 +185,32 @@ Jede Wacht endet mit: „Das Siegel hält. Die Leere kommt wieder. Die Wacht auc
 Die Gegner werden mit jeder Stage stärker und zahlreicher. Für höhere Wachten muss man also
 stärker werden oder mehr Wächter mitbringen.
 
+## Gesperrte Attacken
+
+Auf manchen Stages verpuffen bestimmte Attacken: kein Schaden, keine Kosten. Regeln und Tabellen stehen
+in `data/seal_data.gd` (`SealData`). Mit einem Grundskill ist auch seine Form gesperrt.
+
+| Stage | Gesperrt | Warum |
+|---|---|---|
+| 1, 2, 5, 8, 10, 16 | nichts | |
+| 3 | Sonnenlanze | Sarukh trinkt alles Licht |
+| 4 | Schattenwacht | die Schatten gehorchen Ren |
+| 6 | Leerenschnitt | Vael fängt den Schnitt ab, den er gelehrt hat |
+| 7 | Mahlstrom, Wille der Wacht | Flut und Glocken |
+| 9 | mit jedem Schritt ein Skill mehr | Rens Schatten stiehlt sie, seine Lebensbalken geben sie zurück |
+| 11 bis 15 | alles bis auf einen Pfad | Prüfungen: Schwert, Kraft, Energie, Technik, Schatten (mit Schwert und Faust) |
+| 17 | alle fünf Skills | die Leere hat jede Kraft getrunken |
+| 18 | Sonnenlanze, Schattenwacht | die schwarze Sonne beherrscht Licht und Schatten |
+| 19 | zwei Skills, immer wieder andere | die Welt vergisst sich |
+| 20 | alle, jedes Wachfeuer gibt einen zurück | nur die Feuer geben es zurück |
+
+- **Kein Ausgleich:** Die übrigen Attacken bleiben so stark wie sonst. Wer festhängt, übt in neuen Runs.
+- Zählen weder Schwert noch Faust, kann niemand die letzte Attacke abwehren (`enemy_body.wards_off`).
+- Gesperrte Schläge schubsen nur und lösen Lampen, Spiegel und Kristalle weiter aus.
+- Die Story deutet die Sperre an. Das Symbol wird erst nach dem ersten Versuch grau.
+- **Ewige Wacht:** jede Stage würfelt aus ihrer Nummer, nach höchstens drei gesperrten ist eine frei.
+- **Tägliche Stage:** „Siegel“ ist eine der Tagesregeln.
+
 ## Wie die Story im Spiel erzählt wird
 
 - **Kapitelkarte** beim Start jeder Stage: Akt, Region und zwei bis drei Zeilen Geschichte.

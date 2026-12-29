@@ -11,7 +11,8 @@ class_name ChallengeData
 ## Every stage has the same four. Solo only, once each.
 const CHALLENGES := [
 	{"id": "flawless", "name": "Unberührt", "desc": "Besiege den Boss, ohne Schaden zu nehmen", "live": "Ohne Schaden"},
-	{"id": "pure", "name": "Reine Technik", "desc": "Besiege den Boss nur mit deiner Kombo", "live": "Nur Kombo"},
+	{"id": "pure", "name": "Reine Technik", "desc": "Besiege den Boss nur mit deiner Kombo", "live": "Nur Kombo",
+		"swingless": "Besiege den Boss, ohne dich zu verwandeln", "swingless_live": "Ohne Verwandlung"},   # where no swing counts (SealData)
 	{"id": "swift", "name": "Eilmarsch", "desc": "Schaffe die Stage in höchstens %s"},
 	{"id": "crystals", "name": "Turmsteiger", "desc": "Sammle alle Leerenkristalle der Stage"},
 ]
@@ -41,6 +42,7 @@ const HARD := {
 	"no_rest": {"name": "Keine Rast", "desc": "Keine Heilung nach einer Welle", "mods": {"wave_heal": 0.0}},
 	"drought": {"name": "Dürre", "desc": "Energie kommt nur halb so schnell zurück", "mods": {"energy_regen": 0.5}},
 	"tough": {"name": "Zähe Haut", "desc": "Gegner halten 50 % mehr aus", "mods": {"enemy_hp": 1.5}},
+	"seal": {"name": "Siegel", "desc": "Ein Teil deiner Attacken wirkt nicht", "mods": {}},   # which: SealData.daily_rule
 }
 ## ... and one that makes it different.
 const TWIST := {

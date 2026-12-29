@@ -57,7 +57,9 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _menu_ways]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _menu_ways]
+	for stage: int in [2, 11, 12, 13, 14, 15, 17]:   # nothing sealed, and what can be left
+		units.append(_sealed_stage.bind(stage))
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -404,10 +406,10 @@ func _all_enemies() -> void:
 func _all_skills() -> void:
 	print("SMOKE skills")
 	_max_out()
-	var main := await _load_stage(3)
+	var main := await _load_stage(1)   # nothing is sealed there
 	_godmode = true
 	var director: Node = main.director
-	var lay: Dictionary = _stage_data.layout(3)
+	var lay: Dictionary = _stage_data.layout(1)
 	main.player.global_position.x = float(lay.waves[0].at) + 10.0
 	await _frames(10)
 	var evos: Array = _gs.learned_evolutions()
@@ -568,7 +570,7 @@ func _stages_of_evolutions() -> void:
 		_max_out()
 		for mode: String in _skill_data.MODES:
 			_gs.prof[mode] = _mastery_data.prof_xp_total(lvl)
-		var main := await _load_stage(3)
+		var main := await _load_stage(2)
 		_godmode = true
 		main.player.global_position.x = float(_stage_data.layout(3).waves[0].at) + 10.0
 		await _frames(10)
@@ -1732,11 +1734,11 @@ func _wards() -> void:
 	check(dd.roll("knight", 50.0, true, 1).is_empty(), "no wards in the first stage")
 	check(dd.boss_wards("namenlos", 2, -50.0, 20).size() == 1 and dd.boss_wards("namenlos", 2, 20.0, 20).size() == 3, "bosses keep one, or all of them")
 	_max_out()
-	var main := await _load_stage(7)
+	var main := await _load_stage(10)
 	_godmode = true
 	var director: Node = main.director
 	var p: Node = main.player
-	p.global_position.x = float(_stage_data.layout(7).waves[0].at) + 10.0
+	p.global_position.x = float(_stage_data.layout(10).waves[0].at) + 10.0
 	await _frames(10)
 	director._spawn_queue.clear()
 	_kill_all(director)
@@ -1819,6 +1821,125 @@ func _wards() -> void:
 	await _frames(5)
 	check(boss.wards == ["getsuga"], "and forgets it again")
 	_godmode = false
+
+
+## Seals (SealData): what is left on a stage, and that a sealed attack does
+## nothing, costs nothing and is not given away before the first try.
+func _seals() -> void:
+	print("SMOKE seals")
+	var sd: GDScript = load("res://data/seal_data.gd")
+	var mg: GDScript = load("res://data/map_gen.gd")
+	var all: Array = sd.SKILLS + sd.SWINGS
+	# Rules: the endless stages, always the same, never the same seal twice.
+	var free := 0
+	var row := 0
+	for stage: int in range(21, 421):
+		var r: Dictionary = sd.rule(stage)
+		free += 1 if r.is_empty() else 0
+		row = 0 if r.is_empty() else row + 1
+		check(row <= sd.MAX_IN_A_ROW, "stage %d: a free stage in time" % stage)
+		check(r.is_empty() or r != sd.rule(stage - 1), "stage %d: another seal than before" % stage)
+		for cleared in 10:
+			var l: Array = sd.locks_of(r, cleared)
+			check(l.all(all.has) and not ["sword", "fist", "getsuga", "kamehameha", "rasengan"].all(l.has), "stage %d: something is left to hurt with" % stage)
+	check(free > 120 and free < 220, "enough endless stages are free (%d of 400)" % free)
+	var story_free := range(1, 21).filter(func(s: int) -> bool: return sd.rule(s).is_empty())
+	check(story_free == [1, 2, 5, 8, 10, 16], "the free stages of the story")
+	check(sd.locks_of(sd.STORY[9], 0).is_empty() and sd.locks_of(sd.STORY[9], 7).size() == 5, "stage 9 loses one skill after the other")
+	check(sd.locks_of(sd.STORY[9], 0, 0, 2).size() == 5 and sd.locks_of(sd.STORY[9], 8, 1, 2).is_empty(), "the shadow gives them back")
+	check(sd.locks_of(sd.STORY[20], 0).size() == 5 and sd.locks_of(sd.STORY[20], 9).is_empty(), "the fires give everything back")
+	# Where only one skill is left, nobody wards it. Clones go when they are sealed.
+	_max_out()
+	var main := await _load_stage(13)
+	_godmode = true
+	var e: Node = main.director.spawn_minion("shaman", main.player.global_position.x + 300.0, 500.0)
+	await _frames(20)
+	e.wards = ["kamehameha"]
+	check(not e.wards_off(["kamehameha"]), "stage 13: the lance can't be warded")
+	check(root.get_node("Challenges").desc("pure", 13) != root.get_node("Challenges").desc("pure", 12), "stage 13 has its own challenge")
+	_max_out()
+	main = await _load_stage(9)
+	main.player.skills._summon_clones()
+	_gs.set_evolution("dusk")
+	await _frames(20)
+	check(not main.player.clones.is_empty(), "stage 9 starts with everything")
+	mg.cleared = 1
+	await _frames(20)
+	check(main.player.clones.is_empty() and sd.locked("clones") and not sd.locked("rasengan"), "the shadow takes the clones first")
+	mg.cleared = 0
+	check(not sd.locked("clones") and sd.glow("clones") > 0.0, "what comes back glows")
+	_godmode = false
+
+
+## Every sealed attack does nothing and costs nothing, the others work.
+func _sealed_stage(stage: int) -> void:
+	print("SMOKE seals of stage %d" % stage)
+	var sd: GDScript = load("res://data/seal_data.gd")
+	_max_out()
+	var main := await _load_stage(stage)
+	_godmode = true
+	var p: Node = main.player
+	await _to_wave(main, 0)
+	main.director._next_wave = 99   # nobody else comes
+	await _frames(30)
+	_kill_all(main.director)
+	await _frames(60)
+	var e: Node = main.director.spawn_minion("brute", p.global_position.x + 60.0, 0.0)
+	await _frames(50)
+	e.max_hp = 9999999.0
+	for id: String in sd.SKILLS:
+		e.wards = []
+		e.hp = e.max_hp
+		var done: int = p.deal_damage(e, 5.0, Vector2.ZERO, "skill", false, "", [id])
+		check((done == 0) == sd.locked(id), "stage %d: damage of %s" % [stage, id])
+	for style: String in sd.SWINGS:
+		_gs.set_style(style)
+		await _frames(40)   # echoes of the last swings
+		e._bleed_t = 0.0
+		e._burn_t = 0.0
+		e.wards = []
+		e.stunned = 9.0
+		e.hp = e.max_hp
+		for i in 6:   # a swing can miss
+			if e.hp < e.max_hp or sd.shown(style):
+				break
+			p.state = p.State.NORMAL
+			Input.action_press("attack")
+			for k in 24:
+				e.global_position = p.global_position + Vector2(44.0 * p.facing, -2.0)
+				await _frames(1)
+				if k == 2:
+					Input.action_release("attack")
+		check((e.hp == e.max_hp) == sd.locked(style), "stage %d: a swing with the %s" % [stage, style])
+		check(sd.shown(style) == sd.locked(style), "stage %d: %s turns grey after the try" % [stage, style])
+	_godmode = false
+	e.queue_free()   # too much life for _kill_all, and a hit would swallow a press
+	_kill_all(main.director)
+	await _frames(120)
+	for b: Array in _skill_data.SKILL_BUTTONS:
+		p.state = p.State.NORMAL
+		p.energy = p.stats.max_energy * 0.5
+		p.skills.cooldowns.clear()
+		check(not sd.shown(b[1]), "stage %d: %s is not given away" % [stage, b[1]])
+		var before: int = _gs.prof.get(b[1], 0)
+		var clones: int = p.clones.size()
+		await _tap(b[0], 4)
+		if sd.locked(b[1]):
+			check(p.energy >= p.stats.max_energy * 0.5 and int(_gs.prof.get(b[1], 0)) == before and p.clones.size() == clones, "stage %d: %s costs nothing" % [stage, b[1]])
+		check(sd.shown(b[1]) == sd.locked(b[1]), "stage %d: %s turns grey after the try" % [stage, b[1]])
+		await _frames(50)
+	p.skills.dismiss_clones()
+	var evo_skills: Dictionary = _weave_data.EVO_OF
+	for skill: String in evo_skills:
+		_gs.set_evolution(evo_skills[skill])
+		p.overdrive = 100.0
+		p.state = p.State.NORMAL
+		await _tap("ultimate", 90)
+		check((p.skills.mode == "") == sd.locked(skill), "stage %d: %s" % [stage, evo_skills[skill]])
+		if sd.locked(skill):
+			check(p.overdrive >= 100.0, "stage %d: the bar stays full" % stage)
+		p.skills.power_down()
+		await _frames(20)
 
 
 ## An enemy answers a warded skill: flung off, thrown back or a strike.
@@ -2024,8 +2145,11 @@ func _boss(stage: int) -> void:
 	# The last wave, as the map generator planned it.
 	await _to_wave(main, lay.waves.size() - 1)
 	await _mash(main, 200)
-	_kill_all(director)
-	if not await _until(func() -> bool: return not director._in_arena, 600):
+	for i in 12:   # some hide under the ground and have to come out first
+		_kill_all(director)
+		if await _until(func() -> bool: return not director._in_arena, 50):
+			break
+	if director._in_arena:
 		check(false, "stage %d: last wave clears" % stage)
 	# Boss.
 	main.player.global_position = Vector2(float(lay.boss_at) + 10.0, -4.0)
