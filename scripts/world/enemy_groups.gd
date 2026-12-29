@@ -93,7 +93,10 @@ func _place(i: int, keys: Array) -> void:
 	var perches := _perches(a)
 	var ahead: Array = [] if a.has("late") or a.has("tight") else _way_spots(i)
 	keys.shuffle()
-	var scouts := mini(keys.size() / 4, ahead.size())
+	# Nobody who stays where he is waits on the way: he would be left behind.
+	var stay := keys.filter(func(k: String) -> bool: return k.trim_suffix("!") in ["turret", "grabber"])
+	keys = keys.filter(func(k: String) -> bool: return not k in stay) + stay
+	var scouts := mini(mini(keys.size() / 4, ahead.size()), keys.size() - stay.size())
 	var on_floor := keys.size() - scouts
 	for k in keys.size():
 		var e: Enemy = director.make(keys[k])
@@ -235,7 +238,7 @@ func _look(i: int, who: Array) -> void:
 			var d := (p.global_position - at).abs()
 			if d.x + d.y < near.x + near.y:
 				near = d
-		if near.x > FAR or near.y > 1300.0 or not _landed(at):
+		if ((near.x > FAR or near.y > 1300.0) and not all) or not _landed(at):
 			e.doze(true)
 			continue
 		e.doze(false)
