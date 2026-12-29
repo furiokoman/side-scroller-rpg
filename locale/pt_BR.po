@@ -6,8 +6,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: options
-msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skilltree"
-msgstr "%s/%s: Correr  %s: Pular  %s: Dash  %s: Combo  %s: Espada/Punho  %s %s %s %s %s %s %s: Habilidades  %s: Dispensar clones  %s: Evolução  %s: Árvore"
+msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skilltree"
+msgstr "%s/%s: Correr  %s: Pular  %s: Dash  %s: Combo  %s: Espada/Punho  %s %s %s %s %s: Habilidades  %s: Dispensar clones  %s: Evolução  %s: Árvore"
 
 #: options
 msgid "%s / %s / Klick zum Starten"
@@ -71,14 +71,6 @@ msgstr "Cima / mirar"
 #: options
 msgid "Nach unten / fallen"
 msgstr "Baixo / descer"
-
-#: options
-msgid "Fusion 1"
-msgstr "Fusão 1"
-
-#: options
-msgid "Fusion 2"
-msgstr "Fusão 2"
 
 #: options
 msgid "Ton an / aus"
@@ -2132,14 +2124,6 @@ msgid "Klone nutzen alle deine Skills"
 msgstr "Os clones usam todas as suas habilidades"
 
 #: data/mastery_data.gd
-msgid "Klone fusionieren"
-msgstr "Clones que fundem"
-
-#: data/mastery_data.gd
-msgid "Klone nutzen Fusionskerne"
-msgstr "Os clones usam núcleos de fusão"
-
-#: data/mastery_data.gd
 msgid "Exakte Kopie"
 msgstr "Cópia exata"
 
@@ -2290,10 +2274,6 @@ msgstr "Segundo estágio: as sombras batem mais forte"
 #: data/mastery_data.gd
 msgid "Nachhall"
 msgstr "Eco"
-
-#: data/mastery_data.gd
-msgid "Schatten wiederholen auch Fusionskerne"
-msgstr "As sombras repetem também núcleos de fusão"
 
 #: data/mastery_data.gd
 msgid "Schattenraub"
@@ -2458,10 +2438,6 @@ msgstr "Usar"
 #: data/mastery_data.gd
 msgid "Etwa alle %d Treffer deiner Klone"
 msgstr "A cada %d golpes dos seus clones, mais ou menos"
-
-#: data/mastery_data.gd
-msgid "Fusionskern damit"
-msgstr "Núcleo de fusão com ela"
 
 #: data/mastery_data.gd
 msgid "Jede Sekunde Dauerstrahl"
@@ -2656,74 +2632,6 @@ msgstr "Luta com espada"
 #: data/skill_data.gd
 msgid "Faustkampf"
 msgstr "Luta com punhos"
-
-#: data/skill_data.gd
-msgid "Klingen: Kern durchschlägt alles, Risse kreisen mit"
-msgstr "Lâminas: o núcleo atravessa tudo, fendas giram com ele"
-
-#: data/skill_data.gd
-msgid "Licht: beim Platzen ein Strahl nach vorn UND hinten"
-msgstr "Luz: ao estourar, um raio para a frente E para trás"
-
-#: data/skill_data.gd
-msgid "Wirbel: trifft mehrfach, saugt Gegner an"
-msgstr "Redemoinho: acerta várias vezes, puxa os inimigos"
-
-#: data/skill_data.gd
-msgid "Doppelgänger: der Kern teilt sich in drei"
-msgstr "Duplos: o núcleo se divide em três"
-
-#: data/skill_data.gd
-msgid "Wille der Wacht: Start-Druckwelle wirft Geschosse zurück, Getroffene werden betäubt, Finale +60 % Radius"
-msgstr "Vontade da Guarda: a onda inicial rebate projéteis, atordoa os atingidos, final +60% de raio"
-
-#: data/skill_data.gd
-msgid "Resonanz: Finale-Explosion +50 % Radius"
-msgstr "Ressonância: explosão final +50% de raio"
-
-#: data/skill_data.gd
-msgid "Sog: der Kern zieht alle Gegner in der Nähe zusammen"
-msgstr "Sucção: o núcleo junta todos os inimigos próximos"
-
-#: data/skill_data.gd
-msgid "Allfusion: das Finale explodiert zweimal und trifft jeden Gegner auf dem Schirm"
-msgstr "Fusão total: o final explode duas vezes e atinge todos os inimigos na tela"
-
-#: data/skill_data.gd
-msgid "Duo-Kern"
-msgstr "Núcleo duplo"
-
-#: data/skill_data.gd
-msgid "Trio-Kern"
-msgstr "Núcleo triplo"
-
-#: data/skill_data.gd
-msgid "Quartett-Kern"
-msgstr "Núcleo quádruplo"
-
-#: data/skill_data.gd
-msgid "Allkern"
-msgstr "Núcleo total"
-
-#: data/skill_data.gd
-msgid "Duo"
-msgstr "Duo"
-
-#: data/skill_data.gd
-msgid "Trio"
-msgstr "Trio"
-
-#: data/skill_data.gd
-msgid "Quart"
-msgstr "Quart"
-
-#: data/skill_data.gd
-msgid "ALL"
-msgstr "TUDO"
-
-#: data/skill_data.gd
-msgid "Kern"
-msgstr "Núcleo"
 
 #: data/skill_data.gd
 msgid "SCHNITT"
@@ -4422,10 +4330,6 @@ msgid "Alle Klone sind da"
 msgstr "Todos os clones já estão aqui"
 
 #: scripts/player/skills.gd
-msgid "Keine Fusion auf %s"
-msgstr "Nenhuma fusão em %s"
-
-#: scripts/player/skills.gd
 msgid "ZU STARK"
 msgstr "FORTE DEMAIS"
 
@@ -4849,10 +4753,6 @@ msgid "Schaltet Schwache aus, betäubt Ebenbürtige"
 msgstr "Elimina os fracos, atordoa os iguais"
 
 #: scripts/ui/menu_layer.gd
-msgid "Fusionskern"
-msgstr "Núcleo de fusão"
-
-#: scripts/ui/menu_layer.gd
 msgid "Zielen"
 msgstr "Mirar"
 
@@ -5025,10 +4925,6 @@ msgid "Mehr gibt es in der Vollversion"
 msgstr "Há mais na versão completa"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Wähle weitere Skills dazu, um sie zu fusionieren."
-msgstr "Escolha mais habilidades para fundi-las."
-
-#: scripts/ui/skill_tree_screen.gd
 msgid "Wähle weitere Evolutionen dazu, um sie zu fusionieren."
 msgstr "Escolha mais evoluções para fundi-las."
 
@@ -5038,7 +4934,7 @@ msgstr "O ramo dela começa mais acima."
 
 #: scripts/ui/skill_tree_screen.gd
 msgid "Stufe %d von 3"
-msgstr "Nível %d de 3"
+msgstr "Estágio %d de 3"
 
 #: scripts/ui/skill_tree_screen.gd
 msgid "%s ab Meisterung %d, du bist auf %d."
@@ -5047,10 +4943,6 @@ msgstr "%s a partir da maestria %d, você tem %d."
 #: scripts/ui/skill_tree_screen.gd
 msgid "Wirkt von selbst."
 msgstr "Funciona sozinho."
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Beide lassen sich zu einem Fusionskern verbinden."
-msgstr "As duas podem ser unidas em um núcleo de fusão."
 
 #: scripts/ui/skill_tree_screen.gd
 msgid "Verborgene Fusion"
@@ -5081,10 +4973,6 @@ msgid "Für diese Fusion müssen alle offen sein."
 msgstr "Todos precisam estar abertos para esta fusão."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Auf deinen Tasten"
-msgstr "Nos seus botões"
-
-#: scripts/ui/skill_tree_screen.gd
 msgid "Hierher legen"
 msgstr "Colocar aqui"
 
@@ -5093,7 +4981,7 @@ msgid "Das bringt Erfahrung"
 msgstr "O que dá experiência"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Noch %d Punkte bis Stufe %d"
+msgid "Noch %d Punkte bis Lv %d"
 msgstr "Faltam %d pontos para o nível %d"
 
 #: scripts/ui/touch_controls.gd
@@ -5723,14 +5611,6 @@ msgstr "Cinco elementos"
 #: data/achievement_data.gd
 msgid "Lerne alle Elemente des Mahlstroms"
 msgstr "Aprenda todos os elementos do Turbilhão"
-
-#: data/achievement_data.gd
-msgid "Kernschmelze"
-msgstr "Fusão do núcleo"
-
-#: data/achievement_data.gd
-msgid "Fusioniere Skills zu einem Fusionskern"
-msgstr "Funda habilidades em um núcleo"
 
 #: data/achievement_data.gd
 msgid "Schwarze Glut"
@@ -6916,10 +6796,6 @@ msgid "Bots: %d"
 msgstr "Bots: %d"
 
 #: scripts/ui/versus_screen.gd
-msgid "Fusion"
-msgstr "Fusão"
-
-#: scripts/ui/versus_screen.gd
 msgid "%d ms direkt"
 msgstr "%d ms direto"
 
@@ -7034,3 +6910,35 @@ msgstr "Segure; aperte no último momento = aparar"
 #: data/tutorial_data.gd
 msgid "Halten fängt Treffer von vorn ab. Im letzten Moment drücken: gar kein Schaden."
 msgstr "Segurar contém golpes de frente. Aperte no último momento: nenhum dano."
+
+#: data/achievement_data.gd
+msgid "Verflochten"
+msgstr "Entrelaçado"
+
+#: data/achievement_data.gd
+msgid "Öffne im Skilltree die erste Kreuzung"
+msgstr "Abra o primeiro cruzamento da árvore"
+
+#: data/mastery_data.gd
+msgid "Flinke Klone"
+msgstr "Clones velozes"
+
+#: data/mastery_data.gd
+msgid "Skills der Klone laden 30 % schneller auf"
+msgstr "As habilidades dos clones recarregam 30% mais rápido"
+
+#: data/mastery_data.gd
+msgid "Die Schatten treffen auch den nächsten Gegner daneben, halb so stark"
+msgstr "As sombras também acertam o inimigo ao lado, com metade da força"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Nächste Stufe ab %s %d, du bist auf %d."
+msgstr "Próximo estágio a partir de %s %d, você tem %d."
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Höchste Stufe erreicht."
+msgstr "Estágio máximo alcançado."
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Auf deiner Taste"
+msgstr "No seu botão"

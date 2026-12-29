@@ -164,12 +164,8 @@ func receive(hit: Dictionary) -> Dictionary:
 		return {"r": "parry", "d": 0}
 	if not active:
 		return _lose(share, kb, stun, "hit")
-	var parts: Array = hit.get("p", [])
-	var stops := has_ward(ward_for(kind))
-	if kind == "core":
-		stops = not parts.is_empty() and parts.all(func(p: Variant) -> bool: return has_ward(ward_for(String(p))))
-	if stops:
-		var id := ward_for(kind if kind != "core" else String(parts[0]))
+	var id := ward_for(kind)
+	if has_ward(id):
 		_flash_with(id)
 		if id == "mirror":
 			_wear(share * 0.35)   # mirrors as long as the Haltung lasts

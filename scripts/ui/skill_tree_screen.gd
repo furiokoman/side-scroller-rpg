@@ -3,19 +3,19 @@ extends CanvasLayer
 ## One board ("Geflecht", data/weave_data.gd) with every mastery as a strand
 ## that grows upwards as far as it is trained:
 ##   circle            : something a mastery unlocks
-##   circle with ring  : crossing of two strands (fusion or bonus)
+##   circle with ring  : crossing of two strands
 ##   diamond           : an evolution or one of its stages
 ## Names appear once something is unlocked; the next symbol of a strand shows
 ## a small picture and the level it needs. Strands of base skills that are not
 ## learned yet, and of sleeping evolutions, are not there at all.
-## The panel on the right explains the selected symbol and holds the buttons
-## N / M (fusions of base skills) and U (evolutions).
+## The panel on the right explains the selected symbol and holds the button of
+## the evolution (U).
 ##
-## Mouse / touch: drag or wheel to scroll, tap a symbol. Tapping several base
-## skills, or several evolutions, picks them for a fusion.
-## Keyboard: arrows move, Enter / J / Space = tap, N / M / U put the choice on
-## that button, E = element in or out, 1 / 2 / 3 jump, Tab / Esc close.
-## Controller (pad_command): stick / D-pad, A = tap, LB / RB = N / M or jump,
+## Mouse / touch: drag or wheel to scroll, tap a symbol. Tapping several
+## evolutions picks them for a fusion.
+## Keyboard: arrows move, Enter / J / Space = tap, U puts the choice on that
+## button, E = element in or out, 1 / 2 / 3 jump, Tab / Esc close.
+## Controller (pad_command): stick / D-pad, A = tap, LB / RB = jump,
 ## Y = U or element, B back.
 
 signal closed
@@ -40,7 +40,7 @@ var is_open := false
 var _t := 0.0
 var _canvas: Control
 var _selected := ""
-var _pick: Array = []          # strands tapped for a fusion, all of one kind
+var _pick: Array = []          # evolutions tapped for a fusion
 var _nodes := {}               # id -> Rect2 on the board
 var _paths := []               # per strand {"pts", "lvls"}: its line, with the level of every point
 var _next := {}                # node id -> true: the next symbol of a strand
@@ -153,8 +153,6 @@ func _collect() -> void:
 				next = node
 		if next != "":
 			_next[next] = true
-	if GameState.learned_actives().size() == WeaveData.BASE:
-		_nodes["all"] = Rect2(WeaveData._x(4) - 360.0, lay.all - 40.0, 720.0, 80.0)
 	if GameState.learned_evolutions().size() == WeaveData.BASE:
 		_add_node("top", lay.top, 64.0)
 	if not _nodes.has(_selected):
@@ -238,8 +236,6 @@ func unlocked(id: String) -> bool:
 			return GameState.prof_level(parts[1]) >= int(MasteryData.PERKS[parts[1]][int(parts[2])].lvl)
 		"cross":
 			return GameState.crossing_open(int(parts[1]))
-		"all":
-			return GameState.can_fuse(WeaveData.EVO_OF.keys())
 		"top":
 			return GameState.can_fuse(WeaveData.EVO_OF.values())
 	return true
@@ -251,7 +247,7 @@ func progress() -> Array:
 	return [ids.filter(unlocked).size(), ids.size()]
 
 
-## Base skills or evolutions the panel is about: what the player tapped
+## Evolutions the panel is about: what the player tapped
 ## together, or what the selected symbol brings together.
 func parts() -> Array:
 	var p := _selected.split(":")
@@ -259,7 +255,7 @@ func parts() -> Array:
 		"base":
 			if not _pick.is_empty():
 				return _pick
-			return [p[1]] if WeaveData.EVO_OF.has(p[1]) or SkillData.MODES.has(p[1]) else []
+			return [p[1]] if SkillData.MODES.has(p[1]) else []
 		"perk":
 			var perk: Dictionary = MasteryData.PERKS[p[1]][int(p[2])]
 			return [perk.evo] if perk.has("evo") and unlocked(_selected) else []
@@ -267,19 +263,15 @@ func parts() -> Array:
 			if WeaveData.is_fusion(int(p[1])) and unlocked(_selected):
 				var c: Array = WeaveData.CROSSINGS[int(p[1])]
 				return [WeaveData.STRANDS[c[0]], WeaveData.STRANDS[c[1]]]
-		"all":
-			return WeaveData.EVO_OF.keys() if unlocked("all") else []
 		"top":
 			return WeaveData.EVO_OF.values() if unlocked("top") else []
 	return []
 
 
-## Can the current choice go on this button (0 = N, 1 = M, 2 = U)?
-func fits(slot: int) -> bool:
+## Can the current choice go on the button for the evolution?
+func fits() -> bool:
 	var list := parts()
-	if list.is_empty() or SkillData.MODES.has(list[0]) != (slot == 2):
-		return false
-	return GameState.can_fuse(list) or (slot == 2 and list.size() == 1 and GameState.has_evolution(list[0]))
+	return GameState.can_fuse(list) or (list.size() == 1 and GameState.has_evolution(list[0]))
 
 
 ## Element of the selected symbol ("" = none).
@@ -338,10 +330,9 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("skill_tree"):   # maybe not on Tab any more
 		_press("close")
 		return
-	for i in 3:
-		if event.is_action_pressed(_slot_action(i)):
-			_press("slot_%d" % i)
-			return
+	if event.is_action_pressed("ultimate"):
+		_press("evo")
+		return
 	match event.physical_keycode:
 		KEY_TAB, KEY_ESCAPE:
 			_press("close")
@@ -389,15 +380,11 @@ func pad_command(cmd: String) -> void:
 		return
 	match cmd:
 		"prev", "next":
-			var slot := 0 if cmd == "prev" else 1
-			if fits(slot):
-				_press("slot_%d" % slot)
-			else:
-				_press("view_" + ("low" if cmd == "prev" else "high"))
+			_press("view_" + ("low" if cmd == "prev" else "high"))
 		"tree", "start", "back":
 			_press("close")
 		"alt":
-			_press("element" if _element() != "" else "slot_2")
+			_press("element" if _element() != "" else "evo")
 		"ok":
 			_tap(_selected)
 		"up", "down", "left", "right":
@@ -422,11 +409,9 @@ func _tap(id: String) -> void:
 		_overview = false
 		_look_at(id, true)
 	var strand := id.get_slice(":", 1)
-	if not id.begins_with("base:") or not (SkillData.SKILLS.has(strand) or SkillData.MODES.has(strand)):
+	if not id.begins_with("base:") or not SkillData.MODES.has(strand):
 		_pick.clear()
 		return
-	if not _pick.is_empty() and SkillData.MODES.has(_pick[0]) != SkillData.MODES.has(strand):
-		_pick.clear()
 	if _pick.has(strand):
 		_pick.erase(strand)
 	else:
@@ -434,8 +419,8 @@ func _tap(id: String) -> void:
 
 
 func _press(id: String) -> void:
-	if id.begins_with("slot_"):
-		_assign(int(id.substr(5)))
+	if id == "evo":
+		_assign()
 	elif id.begins_with("view_"):
 		Sfx.play("orb", 1.2)
 		var which := id.substr(5)
@@ -451,27 +436,15 @@ func _press(id: String) -> void:
 		close()
 
 
-## Input action of a button in the panel: N, M, U.
-static func _slot_action(slot: int) -> String:
-	return "ultimate" if slot == 2 else SkillData.FUSION_BUTTONS[slot]
-
-
-## Is the current choice on this button already?
-func _on_slot(slot: int) -> bool:
+## Is the current choice on the button already?
+func _is_on() -> bool:
 	var list := parts()
-	if slot == 2:
-		return not list.is_empty() and GameState.evolution == GameState.evo_key(list)
-	return not list.is_empty() and GameState.skill_fusion(slot) == GameState.fusion_key(list)
+	return not list.is_empty() and GameState.evolution == GameState.evo_key(list)
 
 
-## Puts the choice on a button; pressing it again takes a fusion off.
-func _assign(slot: int) -> void:
-	var done := false
-	if fits(slot):
-		if slot == 2:
-			done = GameState.set_evolution(GameState.evo_key(parts()))
-		else:
-			done = GameState.set_skill_fusion(slot, [] if _on_slot(slot) else parts())
+## Puts the choice on the button.
+func _assign() -> void:
+	var done := fits() and GameState.set_evolution(GameState.evo_key(parts()))
 	Sfx.play("levelup" if done else "no", 1.3 if done else 1.0)
 	if done:
 		GameInput.vibrate(60)
@@ -705,6 +678,10 @@ func _draw_node(id: String) -> void:
 			_draw_shape(perk.has("stage") or perk.has("evo"), c, rad, shape_col, state, "q" if secret else String(perk.icon), fade)
 			if perk.has("element") and on and GameState.ras_off.has(perk.element):
 				_canvas.draw_line(c + Vector2(-rad, rad) * 0.8, c + Vector2(rad, -rad) * 0.8, Color(1.0, 0.4, 0.4), 3.0)
+			if perk.has("element") and on:   # its stage
+				for k in 3:
+					var dot := c + Vector2.from_angle((1 - k) * 0.55) * (rad + 9.0 * _scale)
+					_canvas.draw_circle(dot, 4.2 * _scale, Color(shape_col.lightened(0.4) if k < GameState.ras_element_rank(perk.element) else LOCKED.lightened(0.25), fade))
 			if state == 2:
 				label = perk.name
 			elif state == 1:
@@ -722,21 +699,6 @@ func _draw_node(id: String) -> void:
 				label_col = Color(1.0, 0.92, 0.66)
 			elif state == 1:
 				label = Lang.t("ab %d") % cross[2] if cross[2] == cross[3] else "%d / %d" % [cross[2], cross[3]]
-		"all":
-			fade = 0.3 if _pick.size() > 1 and _pick.size() < 5 else 1.0
-			var box := Rect2(_to_screen(r.position), r.size * _scale)
-			var style := StyleBoxFlat.new()
-			style.bg_color = BG
-			style.border_color = Color(1, 1, 1, (1.0 if on else 0.35) * fade)
-			style.set_border_width_all(maxi(2, int(4.0 * _scale)))
-			style.set_corner_radius_all(int(box.size.y * 0.5))
-			_canvas.draw_style_box(style, box)
-			for i in WeaveData.BASE:
-				var s: String = WeaveData.STRANDS[i]
-				_draw_icon(WeaveData.INFO[s].icon, Vector2(_to_screen(Vector2(WeaveData._x(2 + i), 0)).x, c.y), 40.0 * _scale, Color(_color(s), (1.0 if on else 0.4) * fade))
-			if on:
-				label = "Allkern"
-				rad *= 1.1
 		"top":
 			_canvas.draw_circle(c, rad, BG)
 			_canvas.draw_arc(c, rad, 0, TAU, 48, Color(1, 1, 1, 1.0 if on else 0.35), 4.0 * _scale, true)
@@ -747,10 +709,7 @@ func _draw_node(id: String) -> void:
 		_canvas.draw_arc(c, rad * 1.32, 0, TAU, 40, Color(1, 1, 1, 0.95), 3.0, true)
 	if id == _selected:
 		var pulse := 0.75 + 0.25 * sin(_t * 6.0)
-		if id == "all":
-			_canvas.draw_rect(Rect2(_to_screen(r.position), r.size * _scale).grow(8.0), Color(GOLD, pulse), false, 3.0)
-		else:
-			_canvas.draw_arc(c, rad * 1.32 + 6.0, 0, TAU, 40, Color(GOLD, pulse), 3.5, true)
+		_canvas.draw_arc(c, rad * 1.32 + 6.0, 0, TAU, 40, Color(GOLD, pulse), 3.5, true)
 	if label != "":
 		_label(c + Vector2(0, rad * (1.2 if p[0] == "base" else 1.0) + 17.0 * _scale), label, 16, Color(label_col, fade))
 
@@ -828,9 +787,9 @@ func _draw_panel(r: Rect2) -> void:
 	var hidden := WeaveData.BASE - GameState.learned_actives().size()
 	if hidden > 0:
 		_str_fit(Vector2(x, 70), Lang.t("Noch %d Skills zu lernen") % hidden if hidden > 1 else "Noch 1 Skill zu lernen", 13, Color(0.6, 0.58, 0.75), w)
-	var slots_y := r.end.y - 3 * 38.0 - 26.0
+	var slots_y := r.end.y - 64.0
 	_draw_info(Rect2(x, 80, w, slots_y - 84.0))
-	_draw_slots(Rect2(x, slots_y, w, r.end.y - slots_y))
+	_draw_slot(Rect2(x, slots_y, w, r.end.y - slots_y))
 
 
 ## Title, text and what can be done with the selected symbol.
@@ -861,18 +820,17 @@ func _draw_info(r: Rect2) -> void:
 ## What gives this mastery points, one line each, and how many are missing.
 func _draw_sources(id: String, at: Vector2, width: float, small: bool) -> float:
 	var lvl := GameState.prof_level(id)
-	var fuses: bool = WeaveData.EVO_OF.has(id) and WeaveData.EVO_OF.keys().any(func(o: String) -> bool: return o != id and GameState.can_fuse([id, o]))
 	var size := 13 if small else 15
 	var col := _color(id).lightened(0.25)
 	var y := at.y
 	_str_fit(Vector2(at.x, y + size), "Das bringt Erfahrung", size, col, width)
 	y += size + 6.0
 	var font := ThemeDB.fallback_font
-	for row: Array in MasteryData.xp_sources(id, lvl, MasteryData.clone_count(GameState.prof_level("clones")), fuses):
+	for row: Array in MasteryData.xp_sources(id, lvl, MasteryData.clone_count(GameState.prof_level("clones"))):
 		var w := font.get_string_size(row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 		_str(Vector2(at.x + width - w, y + size), row[1], size, col)
 		y += _text_block(Vector2(at.x, y), row[0], size, Color(0.86, 0.85, 0.95), width - w - 12.0) + 1.0
-	_str_fit(Vector2(at.x, y + size), Lang.t("Noch %d Punkte bis Stufe %d") % [MasteryData.points_missing(int(GameState.prof.get(id, 0))), lvl + 1], size, Color(0.62, 0.6, 0.76), width)
+	_str_fit(Vector2(at.x, y + size), Lang.t("Noch %d Punkte bis Lv %d") % [MasteryData.points_missing(int(GameState.prof.get(id, 0))), lvl + 1], size, Color(0.62, 0.6, 0.76), width)
 	return y + size + 10.0
 
 
@@ -894,10 +852,9 @@ func describe() -> Dictionary:
 			if GameState.prof_capped(p[1]):
 				out.texts.append("Mehr gibt es in der Vollversion")
 				return out
+			out.texts.append_array(_next_stage(p[1]))
 			out.grows = p[1]
-			if WeaveData.EVO_OF.has(p[1]) and GameState.learned_actives().size() > 1:
-				out.hint = "Wähle weitere Skills dazu, um sie zu fusionieren."
-			elif SkillData.MODES.has(p[1]) and GameState.learned_evolutions().size() > 1:
+			if SkillData.MODES.has(p[1]) and GameState.learned_evolutions().size() > 1:
 				out.hint = "Wähle weitere Evolutionen dazu, um sie zu fusionieren."
 		"perk":
 			var perk: Dictionary = MasteryData.PERKS[p[1]][int(p[2])]
@@ -909,6 +866,9 @@ func describe() -> Dictionary:
 					out.texts.append("Ihr eigener Strang beginnt weiter oben.")
 				elif perk.has("element"):
 					out.texts.append(Lang.t("Stufe %d von 3") % GameState.ras_element_rank(perk.element))
+					out.texts.append_array(_next_stage(p[1], int(perk.lvl)))
+				elif int(perk.lvl) in MasteryData.stage_levels(p[1]):
+					out.texts.append_array(_next_stage(p[1]))
 			else:
 				out.texts = [Lang.t("%s ab Meisterung %d, du bist auf %d.") % [MasteryData.discipline_name(p[1], GameState.prof_level(p[1])), int(perk.lvl), GameState.prof_level(p[1])]]
 				out.grows = p[1]
@@ -925,17 +885,30 @@ func describe() -> Dictionary:
 				if c[6] != "":
 					out.texts.append(Lang.t(c[6]) + ("" if fusion else " " + Lang.t("Wirkt von selbst.")))
 				if fusion:
-					out.texts.append(Lang.t(WeaveData.EVO_FUSION_DESC) % names if c[0] >= WeaveData.BASE else "Beide lassen sich zu einem Fusionskern verbinden.")
+					out.texts.append(Lang.t(WeaveData.EVO_FUSION_DESC) % names)
 			else:
 				out.title = "Verborgene Fusion" if fusion else "Verborgene Verbindung"
 				out.texts = [Lang.t("Öffnet sich mit %s auf %d und %s auf %d.") % [MasteryData.discipline_name(a, GameState.prof_level(a)), c[2], MasteryData.discipline_name(b, GameState.prof_level(b)), c[3]],
 					Lang.t("Du bist auf %d und %d.") % [GameState.prof_level(a), GameState.prof_level(b)]]
-		"all", "top":
-			var list: Array = WeaveData.EVO_OF.keys() if p[0] == "all" else WeaveData.EVO_OF.values()
+		"top":
+			var list: Array = WeaveData.EVO_OF.values()
 			if on:
 				return _describe_fusion(list)
 			out.texts = [Lang.t("Kreuzungen offen: %d von %d") % _open_crossings(list)]
 	return out
+
+
+## When the next stage comes, as a line of text ([] = nothing to say).
+## element = the level at which an element of the Mahlstrom came.
+func _next_stage(id: String, element := -1) -> Array:
+	var levels := MasteryData.element_levels(element) if element >= 0 else MasteryData.stage_levels(id)
+	if levels.is_empty() or GameState.prof_capped(id):
+		return []
+	var lvl := GameState.prof_level(id)
+	for at: int in levels:
+		if at > lvl:
+			return [Lang.t("Nächste Stufe ab %s %d, du bist auf %d.") % [MasteryData.discipline_name(id, lvl), at, lvl]]
+	return ["Höchste Stufe erreicht."]
 
 
 ## [open, all] crossings between these parts.
@@ -950,46 +923,28 @@ func _open_crossings(list: Array) -> Array:
 
 
 func _describe_fusion(list: Array) -> Dictionary:
-	var evo: bool = SkillData.MODES.has(list[0])
 	var ready := GameState.can_fuse(list)
 	var out := {"title": " × ".join(list.map(func(s: String) -> String: return MasteryData.discipline_name(s, 999))), "color": GOLD if ready else Color(0.7, 0.68, 0.82), "texts": []}
-	if evo:
-		if ready:
-			out.texts.append("Alle laufen gleichzeitig.")
+	if ready:
+		out.texts.append("Alle laufen gleichzeitig.")
 	else:
-		out.title = Lang.t(SkillData.FUSION_TITLES[list.size()]) + ": " + " · ".join(list.map(SkillData.short_name))
-		if ready:
-			for part: String in list:
-				out.texts.append(SkillData.FUSION_TRAITS[part].trait)
-			if SkillData.FUSION_TIERS.has(list.size()):
-				out.texts.append(SkillData.FUSION_TIERS[list.size()])
-	if not ready:
 		out.texts.append(Lang.t("Kreuzungen offen: %d von %d") % _open_crossings(list))
 		out.texts.append("Für diese Fusion müssen alle offen sein.")
 	return out
 
 
-## The three buttons a fusion or an evolution can lie on.
-func _draw_slots(r: Rect2) -> void:
-	_str_fit(Vector2(r.position.x, r.position.y + 14), "Auf deinen Tasten", 14, Color(0.72, 0.7, 0.85), r.size.x)
-	for i in 3:
-		var text := "Noch frei"
-		var col := GOLD
-		if i == 2:
-			if GameState.evolution != "":
-				text = SkillData.evo_name(GameState.evolution)
-				col = SkillData.MODES[SkillData.evo_parts(GameState.evolution)[0]].color
-		elif not GameState.skill_fusion(i).is_empty():
-			text = SkillData.fusion_name(GameState.skill_fusion(i))
-			col = SkillData.fusion_color(GameState.skill_fusion(i))
-		var usable := fits(i)
-		var key := SkillData.key_label(_slot_action(i))
-		var box := Rect2(r.position.x, r.position.y + 21.0 + i * 38.0, r.size.x, 34)
-		if usable and not _on_slot(i):
-			var pad_key := "  [%s]" % Gamepad.command_label(["prev", "next", "alt"][i]) if Gamepad.active else ""
-			text = Lang.t("Hierher legen") + pad_key
-		elif usable and i < 2:
-			text = Lang.t(text) + "  ×"
-		_button("slot_%d" % i, box, "", 15, col, usable, usable)
-		_str(Vector2(box.position.x + 4, box.position.y + 23), key, 16, Color.WHITE, 40, HORIZONTAL_ALIGNMENT_CENTER)
-		_str_fit(Vector2(box.position.x + 48, box.position.y + 23), text, 15, Color(1, 1, 1, 1.0 if usable or text != "Noch frei" else 0.5), box.size.x - 56.0)
+## The button an evolution lies on.
+func _draw_slot(r: Rect2) -> void:
+	_str_fit(Vector2(r.position.x, r.position.y + 14), "Auf deiner Taste", 14, Color(0.72, 0.7, 0.85), r.size.x)
+	var text := "Noch frei"
+	var col := GOLD
+	if GameState.evolution != "":
+		text = SkillData.evo_name(GameState.evolution)
+		col = SkillData.MODES[SkillData.evo_parts(GameState.evolution)[0]].color
+	var usable := fits()
+	if usable and not _is_on():
+		text = Lang.t("Hierher legen") + ("  [%s]" % Gamepad.command_label("alt") if Gamepad.active else "")
+	var box := Rect2(r.position.x, r.position.y + 21.0, r.size.x, 34)
+	_button("evo", box, "", 15, col, usable, usable)
+	_str(Vector2(box.position.x + 4, box.position.y + 23), SkillData.key_label("ultimate"), 16, Color.WHITE, 40, HORIZONTAL_ALIGNMENT_CENTER)
+	_str_fit(Vector2(box.position.x + 48, box.position.y + 23), text, 15, Color(1, 1, 1, 1.0 if usable or text != "Noch frei" else 0.5), box.size.x - 56.0)

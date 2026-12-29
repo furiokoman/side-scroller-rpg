@@ -19,9 +19,6 @@ const RIGHT_BUTTONS := [
 	["skill_3", "3", 30.0, Color(0.5, 0.75, 1.0), Vector2(-432, -50)],
 	["skill_4", "4", 30.0, Color(0.5, 0.75, 1.0), Vector2(-300, -126)],
 	["skill_5", "5", 30.0, Color(0.5, 0.75, 1.0), Vector2(-370, -126)],
-	# Fusion slots 6 / 7 (only shown when a fusion sits there).
-	["skill_6", "6", 30.0, Color(0.8, 0.9, 1.0), Vector2(-440, -126)],
-	["skill_7", "7", 30.0, Color(0.8, 0.9, 1.0), Vector2(-502, -50)],
 	# Block and parry.
 	["guard", "BLOCK", 32.0, Color(0.75, 0.88, 1.0), Vector2(-152, -216)],
 	# Top right, next to the pause button (positive y = from the top).
@@ -156,12 +153,6 @@ func _process(_delta: float) -> void:
 				b.set_state(Lang.t("%d Klone") % player.clones.size(), 1.0, false)
 		elif a == "switch_style":
 			b.set_state("Faust" if GameState.style == "fist" else "Schwert", 1.0, false)
-		elif _fusion_index(a) >= 0:
-			var i := _fusion_index(a)
-			var f := GameState.skill_fusion(i)
-			b.visible = not f.is_empty()
-			if b.visible:
-				b.set_state(SkillData.FUSION_SHORT.get(f.size(), "Kern"), sk.ready_ratio("fusion_%d" % i), false)
 		elif a == "skill_tree":
 			b.visible = not VersusData.on()
 			b.set_state("NEU" if tree_news else "", 1.0, tree_news)
@@ -182,13 +173,6 @@ func _process(_delta: float) -> void:
 static func can_aim_skill() -> bool:
 	return SkillData.SKILL_BUTTONS.any(func(b: Array) -> bool:
 		return b[0] in SkillData.AIMED_SKILLS and GameState.has_skill(b[1]))
-
-
-func _fusion_index(action: String) -> int:
-	for i in SkillData.FUSION_BUTTONS.size():
-		if SkillData.FUSION_BUTTONS[i] == action:
-			return i
-	return -1
 
 
 func _skill_color(action: String) -> Color:

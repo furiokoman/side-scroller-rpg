@@ -13,7 +13,7 @@ class_name AchievementData
 ##   {"skill": id}          an active skill is available
 ##   {"evo": mode}          an evolution is learned
 ##   {"evos": n}            n evolutions are learned
-##   {"skill_fusions": n}   fusion cores on the fusion buttons
+##   {"crossings": n}       n crossings of the Skilltree are open
 ##   {"evo_fusions": 1}     a fused evolution lies on U
 ##   {"elements": n}        elements learned for the Mahlstrom
 ##   {"memories": 1}        all Erinnerungssplitter found
@@ -64,7 +64,7 @@ const LIST := [
 	{"id": "SKILL_SHADOW_WATCH", "name": "Nie mehr allein", "desc": "Schalte die Schattenwacht frei", "if": {"skill": "clones"}},
 	{"id": "SKILL_WARDEN_WILL", "name": "Eiserner Blick", "desc": "Lerne den Willen der Wacht", "if": {"skill": "haoshoku"}},
 	{"id": "ELEMENTS_5", "name": "Fünf Elemente", "desc": "Lerne alle Elemente des Mahlstroms", "if": {"elements": 5}},
-	{"id": "SKILL_FUSION", "name": "Kernschmelze", "desc": "Fusioniere Skills zu einem Fusionskern", "if": {"skill_fusions": 1}},
+	{"id": "FIRST_CROSSING", "name": "Verflochten", "desc": "Öffne im Skilltree die erste Kreuzung", "if": {"crossings": 1}},
 	# --- Evolutions ---
 	{"id": "EVO_EMBER", "name": "Schwarze Glut", "desc": "Lerne die Schwarzglut", "hidden": true, "if": {"evo": "bankai"}},
 	{"id": "EVO_SUN", "name": "Morgenrot", "desc": "Lerne die Sonnenform", "hidden": true, "if": {"evo": "super_saiyan"}},

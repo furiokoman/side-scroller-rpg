@@ -78,7 +78,7 @@ func _match(mode: String, map: String) -> void:
 		print("%s %s: %.0f s, phase %s, round %d, winner %s, %d falls = one per %.1f s and fighter, points %s, way per bot %s, %.1f ms per frame" % [mode, map, t, m.phase, m.round_no, m.winner, falls,
 			t * m.fighters.size() / maxf(1.0, falls), m.team_points, far.values().map(func(v: float) -> int: return int(v / t)), (Time.get_ticks_msec() - began) / (t * 60.0)])
 		for f: Dictionary in m.fighters.values():
-			print("    fighter %d: %d wins, %d falls, %s %s %s" % [f.id, f.wins, f.falls, f.setup.style, f.setup.evo, f.setup.fusion])
+			print("    fighter %d: %d wins, %d falls, %s %s" % [f.id, f.wins, f.falls, f.setup.style, f.setup.evo])
 		if _env("SHORT", "") != "":
 			_vs.end()
 			for i in 10:

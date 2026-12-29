@@ -1,12 +1,11 @@
 extends "res://scripts/player/skills_kamehameha.gd"
 ## SkillRunner: lives under the Player and handles the learned skills
-## (one button each, see SkillData.SKILL_BUTTONS), the fusion cores, U =
-## ultimate, plus passive effects that tick on their own. Numbers:
+## (one button each, see SkillData.SKILL_BUTTONS), U = ultimate, plus passive effects that tick on their own. Numbers:
 ## SkillData.SKILLS. Every skill use trains its mastery, which raises its
 ## damage.
 ##
-## This file reads the buttons and holds Leerenschnitt, Mahlstrom, Wille der Wacht, the
-## shadow clones and the fusion cores. It is the top of six layers, see
+## This file reads the buttons and holds Leerenschnitt, Mahlstrom, Wille der Wacht and
+## the shadow clones. It is the top of six layers, see
 ## skills_base.gd for the map.
 
 ## Until then a held Leerenschnitt / Mahlstrom button does not stop the player.
@@ -100,11 +99,8 @@ func _tick(delta: float) -> void:
 				else:
 					_shoot(skill, 0.0)   # only enough for the small one (or not even that)
 			else:
-				_use(skill, skill)
+				_use(skill)
 			break
-		for i in SkillData.FUSION_BUTTONS.size():
-			if player.inp.is_action_just_pressed(SkillData.FUSION_BUTTONS[i]):
-				_use_fusion(i)
 	_tick_ultimate(delta, can_act)
 
 
@@ -153,72 +149,14 @@ func _shoot(skill: String, seconds: float) -> void:
 		GameFeel.hitstop(minf(0.03 + 0.01 * power, 0.1))
 
 
-## `id` = what fires (fusions may upgrade it), `button_skill` = whose
-## cooldown it uses (and whose proficiency it trains).
-func _use(id: String, button_skill: String) -> void:
+func _use(id: String) -> void:
 	var s: Dictionary = SkillData.SKILLS[id]
 	if not _pay(s):
 		return
-	_set_cooldown(button_skill, s.cd)
+	_set_cooldown(id, s.cd)
 	player.state = player.State.NORMAL
-	_fire(id, GameState.prof_mult(button_skill))
-	player.train(button_skill, MasteryData.PROF_XP_SKILL)
-
-
-## Fusion slot i (keys 7 / 8): launches the fusion core (fusion_orb.gd).
-func _use_fusion(i: int) -> void:
-	var parts: Array = player.my_fusion(i)
-	if parts.is_empty():
-		GameFeel.text_popup(player.global_position + Vector2(0, -110), Lang.t("Keine Fusion auf %s") % SkillData.key_label(SkillData.FUSION_BUTTONS[i]), Color(0.8, 0.8, 0.9))
-		Sfx.play("no", 1.0)
-		return
-	var key := "fusion_%d" % i
-	if float(cooldowns.get(key, 0.0)) > 0.0:
-		return
-	if not _pay_amount(SkillData.fusion_energy(parts)):
-		return
-	_set_cooldown(key, SkillData.fusion_cooldown(parts))
-	player.state = player.State.NORMAL
-	# Proficiency: the average of the parts, and every part trains.
-	var pm := 0.0
-	for part: String in parts:
-		pm += GameState.prof_mult(part)
-		player.train(part, MasteryData.PROF_XP_SKILL)
-	pm /= parts.size()
-	var dmg := SkillData.fusion_damage(parts) * pm
-	var f: float = player.facing
-	var origin: Vector2 = player.global_position + Vector2(f * 40.0, -50.0)
-	var speed := 760.0 if parts.has("getsuga") else 480.0
-	_fusion_orb(parts, origin, Vector2(f * speed, 0), dmg, false)
-	if parts.has("clones"):
-		for dy in [-70.0, 34.0]:
-			_fusion_orb(parts, origin + Vector2(-f * 20.0, dy), Vector2(f * speed * 0.9, 0), dmg * 0.45, true)
-	if parts.has("haoshoku"):
-		var center: Vector2 = player.global_position + Vector2(0, -44)
-		core_hits += 1
-		explode(center, 140.0, dmg * 0.3, SkillData.FUSION_TRAITS.haoshoku.color, 600.0, false, parts)
-		core_hits -= 1
-		for p in get_tree().get_nodes_in_group("enemy_projectiles"):
-			if p.global_position.distance_to(center) < 220.0:
-				p.reflect()
-	player.velocity.x -= f * 120.0
-	Sfx.play("aura", 1.0 + 0.1 * parts.size())
-	GameFeel.text_popup(player.global_position + Vector2(0, -120), SkillData.FUSION_TITLES.get(parts.size(), "Kern"), SkillData.fusion_color(parts).lightened(0.4))
-	GameFeel.shake(4.0 + parts.size())
-
-
-func _fusion_orb(parts: Array, pos: Vector2, vel: Vector2, dmg: float, split: bool) -> void:
-	var o := FusionOrb.new()
-	o.player = player
-	o.set_meta("shooter", player.get_instance_id())
-	o.parts = parts
-	o.position = pos
-	o.velocity = vel
-	o.damage = dmg
-	o.split = split
-	o.lifetime = 1.2 if parts.has("getsuga") else 1.5
-	GameFeel.fx_root.add_child(o)
-	_send_fx({"k": "orb", "parts": parts, "x": roundf(pos.x), "y": roundf(pos.y), "vx": roundf(vel.x), "sp": split, "l": o.lifetime})
+	_fire(id, GameState.prof_mult(id))
+	player.train(id, MasteryData.PROF_XP_SKILL)
 
 
 ## The effect of a skill, without paying for it. `mult` scales damage, `power`
@@ -376,6 +314,8 @@ func _rasengan_ball(s: Dictionary, pos: Vector2, dir: Vector2, mult: float, shar
 	b.power = power
 	b.tier = tier
 	b.elements = elements
+	for e: String in elements:
+		b.stages[e] = GameState.ras_element_rank(e)
 	b.pull = GameState.has_perk("rasengan", "pull")
 	b.explode_twice = GameState.has_perk("rasengan", "chain")
 	b.stuns = GameState.linked("stun_whirl")
@@ -386,7 +326,7 @@ func _rasengan_ball(s: Dictionary, pos: Vector2, dir: Vector2, mult: float, shar
 		b.explode_radius = (70.0 + b.radius) * fin
 	GameFeel.fx_root.add_child(b)
 	_send_fx({"k": "ras", "x": roundf(b.position.x), "y": roundf(b.position.y), "dx": snappedf(dir.x, 0.01), "dy": snappedf(dir.y, 0.01),
-		"sp": roundf(b.speed), "rg": roundf(b.range_px), "r": roundf(b.radius), "el": elements, "tr": tier})
+		"sp": roundf(b.speed), "rg": roundf(b.range_px), "r": roundf(b.radius), "el": elements, "es": elements.map(GameState.ras_element_rank), "tr": tier})
 
 
 ## Wille der Wacht (Aura-Schub + Lihins Wille): pressure wave around the player.

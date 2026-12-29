@@ -25,8 +25,6 @@ const BINDINGS := {
 	"skill_3":    [KEY_I],
 	"skill_4":    [KEY_O],
 	"skill_5":    [KEY_P],
-	"skill_6":    [KEY_N],         # skill fusion slot 1
-	"skill_7":    [KEY_M],         # skill fusion slot 2
 	"switch_style": [KEY_Q],       # sword <-> fist
 	"clones_dismiss": [KEY_X],     # all shadow clones vanish
 	"ultimate":   [KEY_U],

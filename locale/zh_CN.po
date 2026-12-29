@@ -6,8 +6,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: options
-msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skilltree"
-msgstr "%s/%s：移动  %s：跳跃  %s：冲刺  %s：连击  %s：剑/拳  %s %s %s %s %s %s %s：技能  %s：解散分身  %s：进化  %s：技能树"
+msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skilltree"
+msgstr "%s/%s：移动  %s：跳跃  %s：冲刺  %s：连击  %s：剑/拳  %s %s %s %s %s：技能  %s：解散分身  %s：进化  %s：技能树"
 
 #: options
 msgid "%s / %s / Klick zum Starten"
@@ -71,14 +71,6 @@ msgstr "向上 / 瞄准"
 #: options
 msgid "Nach unten / fallen"
 msgstr "向下 / 落下"
-
-#: options
-msgid "Fusion 1"
-msgstr "融合 1"
-
-#: options
-msgid "Fusion 2"
-msgstr "融合 2"
 
 #: options
 msgid "Ton an / aus"
@@ -2132,14 +2124,6 @@ msgid "Klone nutzen alle deine Skills"
 msgstr "分身使用你的所有技能"
 
 #: data/mastery_data.gd
-msgid "Klone fusionieren"
-msgstr "分身融合"
-
-#: data/mastery_data.gd
-msgid "Klone nutzen Fusionskerne"
-msgstr "分身会使用融合核心"
-
-#: data/mastery_data.gd
 msgid "Exakte Kopie"
 msgstr "完全复制"
 
@@ -2290,10 +2274,6 @@ msgstr "第二阶段：影子攻击更强"
 #: data/mastery_data.gd
 msgid "Nachhall"
 msgstr "回响"
-
-#: data/mastery_data.gd
-msgid "Schatten wiederholen auch Fusionskerne"
-msgstr "影子也会重复融合核心"
 
 #: data/mastery_data.gd
 msgid "Schattenraub"
@@ -2458,10 +2438,6 @@ msgstr "使用"
 #: data/mastery_data.gd
 msgid "Etwa alle %d Treffer deiner Klone"
 msgstr "你的分身大约每命中%d次"
-
-#: data/mastery_data.gd
-msgid "Fusionskern damit"
-msgstr "使用含有它的融合核心"
 
 #: data/mastery_data.gd
 msgid "Jede Sekunde Dauerstrahl"
@@ -2656,74 +2632,6 @@ msgstr "剑术"
 #: data/skill_data.gd
 msgid "Faustkampf"
 msgstr "拳术"
-
-#: data/skill_data.gd
-msgid "Klingen: Kern durchschlägt alles, Risse kreisen mit"
-msgstr "刀刃：核心贯穿一切，裂痕环绕飞行"
-
-#: data/skill_data.gd
-msgid "Licht: beim Platzen ein Strahl nach vorn UND hinten"
-msgstr "光：爆裂时向前和向后各射出一道光束"
-
-#: data/skill_data.gd
-msgid "Wirbel: trifft mehrfach, saugt Gegner an"
-msgstr "漩涡：多次命中，吸引敌人"
-
-#: data/skill_data.gd
-msgid "Doppelgänger: der Kern teilt sich in drei"
-msgstr "分身：核心分裂成三个"
-
-#: data/skill_data.gd
-msgid "Wille der Wacht: Start-Druckwelle wirft Geschosse zurück, Getroffene werden betäubt, Finale +60 % Radius"
-msgstr "守望意志：起手冲击波弹回飞行物，眩晕被击中的敌人，终结半径+60%"
-
-#: data/skill_data.gd
-msgid "Resonanz: Finale-Explosion +50 % Radius"
-msgstr "共鸣：终结爆炸半径+50%"
-
-#: data/skill_data.gd
-msgid "Sog: der Kern zieht alle Gegner in der Nähe zusammen"
-msgstr "吸引：核心把附近所有敌人聚到一起"
-
-#: data/skill_data.gd
-msgid "Allfusion: das Finale explodiert zweimal und trifft jeden Gegner auf dem Schirm"
-msgstr "全融合：终结爆炸两次，击中屏幕上所有敌人"
-
-#: data/skill_data.gd
-msgid "Duo-Kern"
-msgstr "双重核心"
-
-#: data/skill_data.gd
-msgid "Trio-Kern"
-msgstr "三重核心"
-
-#: data/skill_data.gd
-msgid "Quartett-Kern"
-msgstr "四重核心"
-
-#: data/skill_data.gd
-msgid "Allkern"
-msgstr "全核心"
-
-#: data/skill_data.gd
-msgid "Duo"
-msgstr "双重"
-
-#: data/skill_data.gd
-msgid "Trio"
-msgstr "三重"
-
-#: data/skill_data.gd
-msgid "Quart"
-msgstr "四重"
-
-#: data/skill_data.gd
-msgid "ALL"
-msgstr "全部"
-
-#: data/skill_data.gd
-msgid "Kern"
-msgstr "核心"
 
 #: data/skill_data.gd
 msgid "SCHNITT"
@@ -4422,10 +4330,6 @@ msgid "Alle Klone sind da"
 msgstr "分身已全部在场"
 
 #: scripts/player/skills.gd
-msgid "Keine Fusion auf %s"
-msgstr "%s上没有融合"
-
-#: scripts/player/skills.gd
 msgid "ZU STARK"
 msgstr "太强了"
 
@@ -4849,10 +4753,6 @@ msgid "Schaltet Schwache aus, betäubt Ebenbürtige"
 msgstr "击倒弱者，眩晕同级的敌人"
 
 #: scripts/ui/menu_layer.gd
-msgid "Fusionskern"
-msgstr "融合核心"
-
-#: scripts/ui/menu_layer.gd
 msgid "Zielen"
 msgstr "瞄准"
 
@@ -5025,10 +4925,6 @@ msgid "Mehr gibt es in der Vollversion"
 msgstr "完整版中还有更多内容"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Wähle weitere Skills dazu, um sie zu fusionieren."
-msgstr "选择更多技能来融合。"
-
-#: scripts/ui/skill_tree_screen.gd
 msgid "Wähle weitere Evolutionen dazu, um sie zu fusionieren."
 msgstr "选择更多进化来融合。"
 
@@ -5038,7 +4934,7 @@ msgstr "它自己的分支从更上方开始。"
 
 #: scripts/ui/skill_tree_screen.gd
 msgid "Stufe %d von 3"
-msgstr "等级%d/3"
+msgstr "阶段%d/3"
 
 #: scripts/ui/skill_tree_screen.gd
 msgid "%s ab Meisterung %d, du bist auf %d."
@@ -5047,10 +4943,6 @@ msgstr "%s需要熟练度%d，你现在是%d。"
 #: scripts/ui/skill_tree_screen.gd
 msgid "Wirkt von selbst."
 msgstr "自动生效。"
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Beide lassen sich zu einem Fusionskern verbinden."
-msgstr "两者可以结合为融合核心。"
 
 #: scripts/ui/skill_tree_screen.gd
 msgid "Verborgene Fusion"
@@ -5081,10 +4973,6 @@ msgid "Für diese Fusion müssen alle offen sein."
 msgstr "此融合需要它们全部开启。"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Auf deinen Tasten"
-msgstr "在你的按键上"
-
-#: scripts/ui/skill_tree_screen.gd
 msgid "Hierher legen"
 msgstr "放到这里"
 
@@ -5093,7 +4981,7 @@ msgid "Das bringt Erfahrung"
 msgstr "经验来源"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Noch %d Punkte bis Stufe %d"
+msgid "Noch %d Punkte bis Lv %d"
 msgstr "还差%d点到等级%d"
 
 #: scripts/ui/touch_controls.gd
@@ -5723,14 +5611,6 @@ msgstr "五大元素"
 #: data/achievement_data.gd
 msgid "Lerne alle Elemente des Mahlstroms"
 msgstr "学会漩流的全部元素"
-
-#: data/achievement_data.gd
-msgid "Kernschmelze"
-msgstr "核心熔融"
-
-#: data/achievement_data.gd
-msgid "Fusioniere Skills zu einem Fusionskern"
-msgstr "将技能融合为融合核心"
 
 #: data/achievement_data.gd
 msgid "Schwarze Glut"
@@ -6916,10 +6796,6 @@ msgid "Bots: %d"
 msgstr "电脑：%d"
 
 #: scripts/ui/versus_screen.gd
-msgid "Fusion"
-msgstr "融合"
-
-#: scripts/ui/versus_screen.gd
 msgid "%d ms direkt"
 msgstr "%d 毫秒 直连"
 
@@ -7034,3 +6910,35 @@ msgstr "按住格挡，最后一刻按下 = 弹反"
 #: data/tutorial_data.gd
 msgid "Halten fängt Treffer von vorn ab. Im letzten Moment drücken: gar kein Schaden."
 msgstr "按住可挡住正面的攻击。在最后一刻按下：完全不受伤害。"
+
+#: data/achievement_data.gd
+msgid "Verflochten"
+msgstr "交织"
+
+#: data/achievement_data.gd
+msgid "Öffne im Skilltree die erste Kreuzung"
+msgstr "打开技能树中的第一个交汇点"
+
+#: data/mastery_data.gd
+msgid "Flinke Klone"
+msgstr "敏捷分身"
+
+#: data/mastery_data.gd
+msgid "Skills der Klone laden 30 % schneller auf"
+msgstr "分身的技能冷却加快30%"
+
+#: data/mastery_data.gd
+msgid "Die Schatten treffen auch den nächsten Gegner daneben, halb so stark"
+msgstr "影子还会击中旁边最近的敌人，威力减半"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Nächste Stufe ab %s %d, du bist auf %d."
+msgstr "下一阶段需要%s %d，你现在是%d。"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Höchste Stufe erreicht."
+msgstr "已达到最高阶段。"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Auf deiner Taste"
+msgstr "在你的按键上"

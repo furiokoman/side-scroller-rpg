@@ -405,39 +405,41 @@ func _scene_tree() -> void:
 	await _frames(60)
 
 
-## 1.5 s. Three skills are picked and become a fusion core.
+## 1.5 s. Two evolutions are picked and fuse.
 func _scene_fuse() -> void:
-	_build({"getsuga": 65, "kamehameha": 83, "rasengan": 83})
-	gs.set_skill_fusion(0, [])
+	_build({"getsuga": 70, "kamehameha": 70, "bankai": 80, "super_saiyan": 80})
+	gs.evolution = "bankai"
 	await _load(1)
 	_put(_wave_x(0))
 	await _frames(10)
 	main._open_tree()
+	main.tree._press("view_high")
 	await _frames(20)
 	_mark()
 	await _frames(10)
-	for id: String in ["getsuga", "kamehameha", "rasengan"]:
+	for id: String in ["bankai", "super_saiyan"]:
 		main.tree._tap("base:" + id)
-		await _frames(14)
+		await _frames(18)
 	await _frames(8)
-	main.tree._press("slot_0")
+	main.tree._press("evo")
 	await _frames(80)
 
 
-## 3 s. The core in a fight.
+## 3 s. Both of them in a fight, with a Mahlstrom full of elements.
 func _scene_core() -> void:
-	_build({"rasengan": 50, "kamehameha": 50})
+	_build({"rasengan": 75, "getsuga": 70, "kamehameha": 70, "bankai": 80, "super_saiyan": 80})
+	gs.evolution = "bankai+super_saiyan"
 	_zoom = 1.2
-	gs.skill_fusions[0] = gs.fusion_key(["getsuga", "kamehameha", "rasengan", "haoshoku"])
 	await _load(3)
 	var x := _wave_x(2)
 	_put(x - 420.0)
 	for i in 7:
 		_foe(["grunt", "charger", "archer", "grunt", "flyer"][i % 5], x - 40.0 + i * 75.0, 5.0)
 	await _frames(24)
+	p.overdrive = 100.0
 	_mark()
-	await _frames(14)
-	await _tap("skill_6", 74)
+	await _tap("ultimate", 60)
+	await _tap("skill_3", 24)
 	_down("move_right")
 	await _tap("dash", 12)
 	await _tap("dash", 10)

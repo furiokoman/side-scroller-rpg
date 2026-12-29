@@ -6,8 +6,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #: options
-msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skilltree"
-msgstr "%s/%s: Run  %s: Jump  %s: Dash  %s: Combo  %s: Sword/Fist  %s %s %s %s %s %s %s: Skills  %s: Dismiss clones  %s: Evolution  %s: Skill tree"
+msgid "%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skilltree"
+msgstr "%s/%s: Run  %s: Jump  %s: Dash  %s: Combo  %s: Sword/Fist  %s %s %s %s %s: Skills  %s: Dismiss clones  %s: Evolution  %s: Skill tree"
 
 #: options
 msgid "%s / %s / Klick zum Starten"
@@ -71,14 +71,6 @@ msgstr "Up / aim"
 #: options
 msgid "Nach unten / fallen"
 msgstr "Down / drop"
-
-#: options
-msgid "Fusion 1"
-msgstr "Fusion 1"
-
-#: options
-msgid "Fusion 2"
-msgstr "Fusion 2"
 
 #: options
 msgid "Ton an / aus"
@@ -2132,14 +2124,6 @@ msgid "Klone nutzen alle deine Skills"
 msgstr "Clones use all your skills"
 
 #: data/mastery_data.gd
-msgid "Klone fusionieren"
-msgstr "Clones Fuse"
-
-#: data/mastery_data.gd
-msgid "Klone nutzen Fusionskerne"
-msgstr "Clones use fusion cores"
-
-#: data/mastery_data.gd
 msgid "Exakte Kopie"
 msgstr "Exact Copy"
 
@@ -2290,10 +2274,6 @@ msgstr "Second stage: the shadows hit harder"
 #: data/mastery_data.gd
 msgid "Nachhall"
 msgstr "Echo"
-
-#: data/mastery_data.gd
-msgid "Schatten wiederholen auch Fusionskerne"
-msgstr "Shadows repeat fusion cores too"
 
 #: data/mastery_data.gd
 msgid "Schattenraub"
@@ -2458,10 +2438,6 @@ msgstr "Use it"
 #: data/mastery_data.gd
 msgid "Etwa alle %d Treffer deiner Klone"
 msgstr "About every %d hits by your clones"
-
-#: data/mastery_data.gd
-msgid "Fusionskern damit"
-msgstr "Fusion core with it"
 
 #: data/mastery_data.gd
 msgid "Jede Sekunde Dauerstrahl"
@@ -2656,74 +2632,6 @@ msgstr "Swordplay"
 #: data/skill_data.gd
 msgid "Faustkampf"
 msgstr "Fistfighting"
-
-#: data/skill_data.gd
-msgid "Klingen: Kern durchschlägt alles, Risse kreisen mit"
-msgstr "Blades: the core pierces everything, rifts circle with it"
-
-#: data/skill_data.gd
-msgid "Licht: beim Platzen ein Strahl nach vorn UND hinten"
-msgstr "Light: when it bursts, a beam fires forward AND backward"
-
-#: data/skill_data.gd
-msgid "Wirbel: trifft mehrfach, saugt Gegner an"
-msgstr "Vortex: hits several times, pulls enemies in"
-
-#: data/skill_data.gd
-msgid "Doppelgänger: der Kern teilt sich in drei"
-msgstr "Doubles: the core splits into three"
-
-#: data/skill_data.gd
-msgid "Wille der Wacht: Start-Druckwelle wirft Geschosse zurück, Getroffene werden betäubt, Finale +60 % Radius"
-msgstr "Will of the Watch: opening shockwave knocks projectiles back, enemies hit are stunned, finale +60% radius"
-
-#: data/skill_data.gd
-msgid "Resonanz: Finale-Explosion +50 % Radius"
-msgstr "Resonance: final explosion +50% radius"
-
-#: data/skill_data.gd
-msgid "Sog: der Kern zieht alle Gegner in der Nähe zusammen"
-msgstr "Suction: the core pulls all nearby enemies together"
-
-#: data/skill_data.gd
-msgid "Allfusion: das Finale explodiert zweimal und trifft jeden Gegner auf dem Schirm"
-msgstr "Total Fusion: the finale explodes twice and hits every enemy on screen"
-
-#: data/skill_data.gd
-msgid "Duo-Kern"
-msgstr "Duo Core"
-
-#: data/skill_data.gd
-msgid "Trio-Kern"
-msgstr "Trio Core"
-
-#: data/skill_data.gd
-msgid "Quartett-Kern"
-msgstr "Quartet Core"
-
-#: data/skill_data.gd
-msgid "Allkern"
-msgstr "Omni Core"
-
-#: data/skill_data.gd
-msgid "Duo"
-msgstr "Duo"
-
-#: data/skill_data.gd
-msgid "Trio"
-msgstr "Trio"
-
-#: data/skill_data.gd
-msgid "Quart"
-msgstr "Quart"
-
-#: data/skill_data.gd
-msgid "ALL"
-msgstr "ALL"
-
-#: data/skill_data.gd
-msgid "Kern"
-msgstr "Core"
 
 #: data/skill_data.gd
 msgid "SCHNITT"
@@ -4422,10 +4330,6 @@ msgid "Alle Klone sind da"
 msgstr "All clones are already here"
 
 #: scripts/player/skills.gd
-msgid "Keine Fusion auf %s"
-msgstr "No fusion on %s"
-
-#: scripts/player/skills.gd
 msgid "ZU STARK"
 msgstr "TOO STRONG"
 
@@ -4849,10 +4753,6 @@ msgid "Schaltet Schwache aus, betäubt Ebenbürtige"
 msgstr "Takes out the weak, stuns your equals"
 
 #: scripts/ui/menu_layer.gd
-msgid "Fusionskern"
-msgstr "Fusion core"
-
-#: scripts/ui/menu_layer.gd
 msgid "Zielen"
 msgstr "Aim"
 
@@ -5025,10 +4925,6 @@ msgid "Mehr gibt es in der Vollversion"
 msgstr "There is more in the full version"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Wähle weitere Skills dazu, um sie zu fusionieren."
-msgstr "Choose more skills to fuse them."
-
-#: scripts/ui/skill_tree_screen.gd
 msgid "Wähle weitere Evolutionen dazu, um sie zu fusionieren."
 msgstr "Choose more evolutions to fuse them."
 
@@ -5038,7 +4934,7 @@ msgstr "Its own strand begins further up."
 
 #: scripts/ui/skill_tree_screen.gd
 msgid "Stufe %d von 3"
-msgstr "Level %d of 3"
+msgstr "Stage %d of 3"
 
 #: scripts/ui/skill_tree_screen.gd
 msgid "%s ab Meisterung %d, du bist auf %d."
@@ -5047,10 +4943,6 @@ msgstr "%s from mastery %d, you are at %d."
 #: scripts/ui/skill_tree_screen.gd
 msgid "Wirkt von selbst."
 msgstr "Works by itself."
-
-#: scripts/ui/skill_tree_screen.gd
-msgid "Beide lassen sich zu einem Fusionskern verbinden."
-msgstr "Both can be joined into a fusion core."
 
 #: scripts/ui/skill_tree_screen.gd
 msgid "Verborgene Fusion"
@@ -5081,10 +4973,6 @@ msgid "Für diese Fusion müssen alle offen sein."
 msgstr "All of them must be open for this fusion."
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Auf deinen Tasten"
-msgstr "On your buttons"
-
-#: scripts/ui/skill_tree_screen.gd
 msgid "Hierher legen"
 msgstr "Put here"
 
@@ -5093,7 +4981,7 @@ msgid "Das bringt Erfahrung"
 msgstr "What gives experience"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Noch %d Punkte bis Stufe %d"
+msgid "Noch %d Punkte bis Lv %d"
 msgstr "%d more points to level %d"
 
 #: scripts/ui/touch_controls.gd
@@ -5723,14 +5611,6 @@ msgstr "Five Elements"
 #: data/achievement_data.gd
 msgid "Lerne alle Elemente des Mahlstroms"
 msgstr "Learn every Maelstrom element"
-
-#: data/achievement_data.gd
-msgid "Kernschmelze"
-msgstr "Meltdown"
-
-#: data/achievement_data.gd
-msgid "Fusioniere Skills zu einem Fusionskern"
-msgstr "Fuse skills into a fusion core"
 
 #: data/achievement_data.gd
 msgid "Schwarze Glut"
@@ -6916,10 +6796,6 @@ msgid "Bots: %d"
 msgstr "Bots: %d"
 
 #: scripts/ui/versus_screen.gd
-msgid "Fusion"
-msgstr "Fusion"
-
-#: scripts/ui/versus_screen.gd
 msgid "%d ms direkt"
 msgstr "%d ms direct"
 
@@ -7034,3 +6910,35 @@ msgstr "Hold; press at the last moment = parry"
 #: data/tutorial_data.gd
 msgid "Halten fängt Treffer von vorn ab. Im letzten Moment drücken: gar kein Schaden."
 msgstr "Holding catches hits from the front. Press at the last moment: no damage at all."
+
+#: data/achievement_data.gd
+msgid "Verflochten"
+msgstr "Interwoven"
+
+#: data/achievement_data.gd
+msgid "Öffne im Skilltree die erste Kreuzung"
+msgstr "Open the first crossing in the skill tree"
+
+#: data/mastery_data.gd
+msgid "Flinke Klone"
+msgstr "Swift Clones"
+
+#: data/mastery_data.gd
+msgid "Skills der Klone laden 30 % schneller auf"
+msgstr "Clones' skills recharge 30% faster"
+
+#: data/mastery_data.gd
+msgid "Die Schatten treffen auch den nächsten Gegner daneben, halb so stark"
+msgstr "The shadows also hit the next enemy beside it, half as hard"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Nächste Stufe ab %s %d, du bist auf %d."
+msgstr "Next stage from %s %d, you are at %d."
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Höchste Stufe erreicht."
+msgstr "Highest stage reached."
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Auf deiner Taste"
+msgstr "On your button"

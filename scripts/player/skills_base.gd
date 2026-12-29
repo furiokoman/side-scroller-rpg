@@ -10,7 +10,7 @@ extends Node
 ##     skills_evolution.gd    U: starting, holding and ending evolutions
 ##     skills_kamehameha.gd   charging and the sustained beam
 ##     skills.gd              reads the buttons; Leerenschnitt, Mahlstrom,
-##                            Wille der Wacht, clones, fusion cores
+##                            Wille der Wacht, clones
 
 signal mode_started(mode_name: String)
 signal mode_ended
@@ -22,7 +22,6 @@ const CloneBrain := preload("res://scripts/player/clone_brain.gd")
 const PLAYER_SCENE := "res://scenes/player.tscn"
 const RingFx := preload("res://scripts/fx/ring_fx.gd")
 const BeamFx := preload("res://scripts/fx/beam_fx.gd")
-const FusionOrb := preload("res://scripts/player/fusion_orb.gd")
 const RasenganBall := preload("res://scripts/player/rasengan_ball.gd")
 const GroundPatch := preload("res://scripts/fx/ground_patch.gd")
 const Afterimage := preload("res://scripts/fx/afterimage.gd")
@@ -170,13 +169,10 @@ const WILL := ["haoshoku"]
 
 func _set_cooldown(skill: String, base: float) -> void:
 	var cd := base * (1.0 - clampf(player.stat("cooldown_reduction"), 0.0, 0.6))
+	if player.is_clone and MasteryData.clone_can(GameState.clone_level(), "quick"):
+		cd *= MasteryData.CLONE_QUICK
 	cooldowns[skill] = cd
 	cooldown_max[skill] = cd
-
-
-## Beam from any point (used by fusion cores).
-func beam_at(origin: Vector2, f: float, length: float, height: float, dmg: float, color: Color, core: Color, used: Array) -> void:
-	_beam(origin, f, length, height, dmg, color, core, true, 0.0, used)
 
 
 ## Aim from the current input (see `aim`).
@@ -233,10 +229,10 @@ func _beam_hits(origin: Vector2, f: float, angle: float, length: float, height: 
 		on_lance_hit(minf(hits, 3) * 0.6)
 
 
-## Instant beam (fusion cores): one hit, then fades.
+## Instant beam: one hit, then fades.
 ## angle: elevation (0 = straight ahead, PI/2 = straight up).
 func _beam(origin: Vector2, f: float, length: float, height: float, dmg: float, color: Color, core: Color, sound := true, angle := 0.0, used: Array = ["kamehameha"]) -> void:
-	hit_tag = "lance_tick"   # (cores have their own, see core_hits)
+	hit_tag = "lance_tick"
 	_beam_hits(origin, f, angle, length, height, dmg, 400.0, 0.0, used)
 	hit_tag = ""
 	if sound:

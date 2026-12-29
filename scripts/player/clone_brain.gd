@@ -4,7 +4,7 @@ extends Node
 ## A clone is a full copy of the player (player.tscn with is_clone = true).
 ## Instead of the keyboard it reads a VirtualInput, and this brain decides
 ## which "buttons" it presses. So the clone can do exactly what the player
-## can: combo, jump, dash, skills, fusions, Evolution.
+## can: combo, jump, dash, skills, Evolution.
 ##
 ## What it may use and how clever it is grows with the clone mastery
 ## (MasteryData.CLONE_ABILITIES, MasteryData.clone_smarts):
@@ -285,7 +285,7 @@ func _face(e) -> void:
 ## Up to a higher target / down to a lower one: jump, air jump, fly.
 func _vertical(dy: float, adx: float, want_fly: bool) -> void:
 	_fly = 0.0
-	var can_fly: bool = _can("fusion") and GameState.prof_level("flight") >= MasteryData.FLIGHT_LEVEL
+	var can_fly: bool = _can("fly") and GameState.prof_level("flight") >= MasteryData.FLIGHT_LEVEL
 	if can_fly and (dy < -170.0 or (want_fly and dy < -40.0)) and adx < 320.0:
 		_fly = -1.0
 		return
@@ -382,13 +382,6 @@ func _use_skill(e: Node, dx: float, dy: float) -> bool:
 	if _can("evolution") and clone.overdrive >= 100.0 and sk.mode == "" and SkillData.evo_parts(clone.my_evolution()).any(func(m: String) -> bool: return not m in ["super_saiyan", "dusk"]) and adx < 320.0:
 		_tap("ultimate")
 		return true
-	if _can("fusion"):
-		for i in SkillData.FUSION_BUTTONS.size():
-			if not clone.my_fusion(i).is_empty() and _ready_to("fusion_%d" % i) and adx < 520.0 and absf(dy) < 80.0 and clone.energy > 40.0:
-				_face(e)
-				if _facing_ok(dx):
-					_tap(SkillData.FUSION_BUTTONS[i])
-					return true
 	for b: Array in _skills():
 		var action: String = b[0]
 		var id: String = b[1]

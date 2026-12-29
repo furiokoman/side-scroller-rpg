@@ -10,6 +10,8 @@ const ROOTS_EVERY := 4.0
 const TIDE_EVERY := 5.0
 ## Zwielicht: hits are collected this long, then the shadows repeat them.
 const ECHO_DELAY := 0.15
+## Nachhall: how far it carries.
+const ECHO_REACH := 240.0
 ## Seconds to change places with the shadow a dash left behind.
 const SWAP_TIME := 1.5
 
@@ -20,8 +22,6 @@ var _echo_t := 0.0
 var _merged := 0               # clones that went into the player
 var _shadow_pos := Vector2.INF # Schattentausch: where the dash started
 var _shadow_t := 0.0
-## > 0 while a fusion core deals its damage (fusion_orb.gd).
-var core_hits := 0
 
 
 func evo_level(m: String) -> int:
@@ -31,6 +31,14 @@ func evo_level(m: String) -> int:
 ## Stage of an active evolution, 0 = not transformed into it.
 func form_stage(m: String) -> int:
 	return MasteryData.evo_stage(evo_level(m)) if has_mode(m) else 0
+
+
+## Active evolution -> its stage, for the partner's screen.
+func form_stages() -> Dictionary:
+	var out := {}
+	for m: String in modes:
+		out[m] = form_stage(m)
+	return out
 
 
 ## Is this evolution active and its mastery that far?
@@ -204,7 +212,7 @@ func shadow_count() -> int:
 
 ## Every hit of the player is written down for the shadows.
 func on_damage(target: Node, amount: int) -> void:
-	if not has_mode("dusk") or (core_hits > 0 and not GameState.has_perk("dusk", "cores")):
+	if not has_mode("dusk"):
 		return
 	if _echo.is_empty():
 		_echo_t = ECHO_DELAY
@@ -222,9 +230,25 @@ func _flush_echo() -> void:
 			sum += n
 			e.take_hit(n, Vector2.ZERO, false)
 			GameFeel.hit_spark(e.global_position + Vector2(randf_range(-14, 14), -45), player.facing, Color(0.62, 0.6, 1.0), 0.9)
+			if GameState.has_perk("dusk", "spread"):
+				_echo_on(e, n)
 	_echo.clear()
 	if GameState.has_perk("dusk", "drain"):
 		player.drain_life(sum * 0.02)
+
+
+## Nachhall: half of what the shadows did also reaches the enemy next to it.
+func _echo_on(from: Node, n: int) -> void:
+	var best: Node = null
+	var best_d := ECHO_REACH
+	for e in alive_enemies():
+		var d: float = e.global_position.distance_to(from.global_position)
+		if e != from and d < best_d and not e.wards_off(["clones"]):
+			best = e
+			best_d = d
+	if best:
+		best.take_hit(maxi(1, n / 2), Vector2.ZERO, false)
+		GameFeel.hit_spark(best.global_position + Vector2(0, -45), player.facing, Color(0.62, 0.6, 1.0), 1.1)
 
 
 ## Clones come out of the player again, rested.

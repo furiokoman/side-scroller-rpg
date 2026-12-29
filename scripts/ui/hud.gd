@@ -267,11 +267,6 @@ func _on_draw() -> void:
 			if GameState.has_skill(b[1]):
 				slots.append([SkillData.key_label(b[0]), SkillData.SKILLS[b[1]].name, sk.ready_ratio(b[1]) if sk else 1.0, SkillData.PATHS[b[2]].color])
 		if show_list:
-			for i in SkillData.FUSION_BUTTONS.size():
-				var fu := GameState.skill_fusion(i)
-				if fu.is_empty():
-					continue
-				slots.append([SkillData.key_label(SkillData.FUSION_BUTTONS[i]), SkillData.fusion_name(fu), sk.ready_ratio("fusion_%d" % i) if sk else 1.0, SkillData.fusion_color(fu).lightened(0.4)])
 			if GameState.evolution != "":
 				slots.append([SkillData.key_label("ultimate"), sk.mode_name() if sk and sk.mode != "" else SkillData.evo_name(GameState.evolution), player.overdrive / 100.0, Color(1.0, 0.75, 0.2)])
 			slots.append([SkillData.key_label("switch_style"), Lang.t("%s (Meisterung %d)") % [Lang.t(SkillData.STYLES[GameState.style].name), GameState.prof_level(GameState.style)], 1.0, SkillData.STYLES[GameState.style].color])
@@ -425,7 +420,7 @@ func _on_draw() -> void:
 		if Gamepad.active:
 			help = Lang.t("Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skilltree  %s: Pause, alle Tasten unter Steuerung") % ["jump", "dash", "attack", "ultimate", "skill_tree", "pause"].map(SkillData.key_label)
 		else:
-			help = Lang.t("%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skilltree") % ["move_left", "move_right", "jump", "dash", "attack", "switch_style", "skill_1", "skill_2", "skill_3", "skill_4", "skill_5", "skill_6", "skill_7", "clones_dismiss", "ultimate", "skill_tree"].map(SkillData.key_label)
+			help = Lang.t("%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skilltree") % ["move_left", "move_right", "jump", "dash", "attack", "switch_style", "skill_1", "skill_2", "skill_3", "skill_4", "skill_5", "clones_dismiss", "ultimate", "skill_tree"].map(SkillData.key_label)
 		var fs := 15
 		while fs > 9 and ThemeDB.fallback_font.get_string_size(help, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > vp.x - 40.0:
 			fs -= 1
