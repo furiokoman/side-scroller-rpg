@@ -1910,6 +1910,7 @@ func _sealed_stage(stage: int) -> void:
 		check((e.hp == e.max_hp) == sd.locked(style), "stage %d: a swing with the %s" % [stage, style])
 		check(sd.shown(style) == sd.locked(style), "stage %d: %s turns grey after the try" % [stage, style])
 	_godmode = false
+	e.queue_free()   # too much life for _kill_all, and a hit would swallow a press
 	_kill_all(main.director)
 	await _frames(120)
 	for b: Array in _skill_data.SKILL_BUTTONS:
