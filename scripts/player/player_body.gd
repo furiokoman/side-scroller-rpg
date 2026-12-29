@@ -157,6 +157,7 @@ func refresh_stats() -> void:
 	elif is_clone:
 		stats.max_hp *= clone_power
 		stats.damage_mult *= clone_power
+		stats.max_energy *= MasteryData.CLONE_TANK
 	if old_max > 0.0 and stats.max_hp > old_max:
 		hp += stats.max_hp - old_max
 	hp = minf(hp, stats.max_hp)
@@ -369,7 +370,14 @@ func add_overdrive(amount: float) -> void:
 	overdrive = clampf(overdrive + amount, 0.0, 100.0)
 
 
+## A clone in the story lives on the energy it came with.
+func burns_out() -> bool:
+	return is_clone and not VersusData.on()
+
+
 func add_energy(amount: float) -> void:
+	if burns_out():
+		amount = minf(amount, 0.0)   # thieves still get theirs
 	energy = clampf(energy + amount, 0.0, stats.max_energy)
 
 
@@ -1132,6 +1140,8 @@ func net_state() -> Dictionary:
 	if is_clone:
 		d["t"] = "pc"
 		d["cl"] = clone_id
+		if burns_out():
+			d["en"] = snappedf(energy / maxf(1.0, stats.max_energy), 0.01)
 	return d
 
 
@@ -1183,6 +1193,8 @@ func net_apply(d: Dictionary) -> void:
 		guard.show_state(int(d.get("gb", 0)), float(d.get("gp", 100.0)))
 	hp = float(d.get("hp", hp))
 	stats["max_hp"] = float(d.get("mhp", 100.0))
+	if d.has("en"):
+		energy = float(d.en) * stats.max_energy
 	stats["reach_mult"] = float(d.get("rm", 1.0))
 	shield = float(d.get("sh", 0.0))
 	invulnerable = bool(d.get("iv", false))

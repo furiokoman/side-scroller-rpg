@@ -264,7 +264,8 @@ func _hit_front() -> void:
 		return
 	if has_element("fire") and front.has_method("apply_burn"):
 		var fire: Dictionary = SkillData.RAS_ELEMENTS.fire
-		var dps: float = damage * (float(fire.burn) + float(fire.burn_rank) * (_rank("fire") - 1)) * front.damage_type_mult("fire")
+		# (a tapped ball hits harder but less often, see SHOT_TAP_TICK)
+		var dps: float = damage * minf(1.0, MasteryData.RAS_TICK / tick) * (float(fire.burn) + float(fire.burn_rank) * (_rank("fire") - 1)) * front.damage_type_mult("fire")
 		front.apply_burn(dps * player.stat("damage_mult"), 3.0)
 	if has_element("earth") and "guard_broken" in front:
 		front.guard_broken = maxf(front.guard_broken, 0.5)

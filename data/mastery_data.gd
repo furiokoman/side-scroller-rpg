@@ -664,6 +664,21 @@ static func clone_hurt(lvl: int) -> float:
 	return lerpf(CLONE_HURT_FROM, CLONE_HURT_TO, k * k)
 
 
+## Clones live on the energy they come with (story and co-op): it never comes
+## back, runs down by itself and pays for their skills. At zero they are gone.
+## CLONE_TANK = their energy compared to the player's, CLONE_TIME = seconds a
+## full tank lasts without skills, CLONE_COOLDOWN = seconds until the next
+## call (no cooldown reduction: it would be over before the clones are).
+const CLONE_TANK := 2.5
+const CLONE_TIME_FROM := 20.0
+const CLONE_TIME_TO := 50.0
+const CLONE_COOLDOWN := 45.0
+
+
+static func clone_time(lvl: int) -> float:
+	return lerpf(CLONE_TIME_FROM, CLONE_TIME_TO, clampf(float(lvl) / CLONE_COPY_LEVEL, 0.0, 1.0))
+
+
 ## 0 = dumb, 1 = as smart as they get (reaction, dodging, target choice).
 static func clone_smarts(lvl: int) -> float:
 	return clampf(float(lvl) / CLONE_COPY_LEVEL, 0.0, 1.0)

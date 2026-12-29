@@ -57,7 +57,7 @@ const MAGNET_MAX := 330.0
 const SKILLS := {
 	# Leerenschnitt and Mahlstrom: tap = weak and small for `cost`, hold = charge
 	# (no limit) for `charge_cost`. `damage` is the strength at x1.0, see
-	# shot_power and shot_size.
+	# shot_blend and charged_power.
 	"getsuga":      {"name": "Leerenschnitt", "cost": 9.0, "charge_cost": 22.0, "cd": 0.8, "damage": 28},
 	# Sonnenlanze: tap = light bolt; hold = charge (no limit), release = beam.
 	# charge_cost is paid when the beam fires; it then drains
@@ -107,17 +107,42 @@ const AIMED_SKILLS := ["skill_1", "skill_2", "skill_3"]
 const CHARGED_SHOTS := ["getsuga", "rasengan"]
 ## Held shorter than this = a tap (also for the Sonnenlanze).
 const TAP_TIME := 0.25
-const SHOT_TAP_POWER := 0.4
-const SHOT_POWER_PER_SECOND := 1.5
+## Leerenschnitt and Mahlstrom: a tap is worth about one light bolt of the
+## Sonnenlanze (its damage times the mastery bonus, no stronger forms). Holding
+## leads from there to the charged one, complete after SHOT_FULL_TIME seconds.
+const SHOT_FULL_TIME := 0.8
+const SHOT_TAP_POWER := 0.2
+const SHOT_TAP_SIZE := 0.35
+## A tapped Mahlstrom hits slowly: seconds between two hits, and how long it is
+## expected to grind (beyond its flight) when its damage is shared out.
+const SHOT_TAP_TICK := 0.25
+const SHOT_TAP_GRIND := 0.6
+## Its explosion (once learned), as a share of the tap's damage.
+const SHOT_TAP_BLAST := 0.2
 
 
-## Damage factor of a Leerenschnitt or Mahlstrom held for `seconds`: a tap
-## x0.4, 0.4 seconds x1.0, one second x1.9, then +1.5 per second without limit.
+## 0 = tap, 1 = everything the charged form has.
+static func shot_blend(seconds: float) -> float:
+	return clampf((seconds - TAP_TIME) / (SHOT_FULL_TIME - TAP_TIME), 0.0, 1.0)
+
+
+## Damage of a tap (per enemy, in all) before the mastery bonus.
+static func tap_damage() -> float:
+	return float(SKILLS.kamehameha.damage)
+
+
+## Damage factor of the charged form after `seconds`: x1.0 after 0.4 seconds,
+## then +1.5 per second without limit.
+static func charged_power(seconds: float) -> float:
+	return 0.4 + 1.5 * seconds
+
+
+## Strength as shown while charging.
 static func shot_power(seconds: float) -> float:
-	return SHOT_TAP_POWER + (SHOT_POWER_PER_SECOND * seconds if seconds >= TAP_TIME else 0.0)
+	return lerpf(SHOT_TAP_POWER, charged_power(seconds), shot_blend(seconds))
 
 
-## Size factor for a shot_power: grows without limit too, but slower.
+## Size factor for a power: grows without limit too, but slower.
 static func shot_size(power: float) -> float:
 	return sqrt(power)
 
