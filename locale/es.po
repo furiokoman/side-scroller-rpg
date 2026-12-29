@@ -4249,6 +4249,732 @@ msgstr "Jugador %d  %s"
 msgid "Ausgewichen!"
 msgstr "¡Esquivado!"
 
+msgid "Glutstahl"
+msgstr "Acero de ascuas"
+
+msgid "Tiefeneisen"
+msgstr "Hierro abisal"
+
+msgid "Sonnenglas"
+msgstr "Vidrio solar"
+
+msgid "Kernholz"
+msgstr "Duramen"
+
+msgid "Rissglas"
+msgstr "Vidrio de la Grieta"
+
+msgid "Splittermühle"
+msgstr "Molino de esquirlas"
+
+msgid "Schmelzofen"
+msgstr "Horno de fundición"
+
+msgid "Echospeicher"
+msgstr "Almacén de ecos"
+
+msgid "Eisenklinge"
+msgstr "Hoja de hierro"
+
+msgid "Eisenfäuste"
+msgstr "Puños de hierro"
+
+msgid "Stahlklinge"
+msgstr "Hoja de acero"
+
+msgid "Stahlfäuste"
+msgstr "Puños de acero"
+
+msgid "Glasschwert"
+msgstr "Espada de vidrio"
+
+msgid "Glasfäuste"
+msgstr "Puños de vidrio"
+
+msgid "Glutschwert"
+msgstr "Espada de ascuas"
+
+msgid "Glutfäuste"
+msgstr "Puños de ascuas"
+
+msgid "Flutklinge"
+msgstr "Hoja de la marea"
+
+msgid "Ankerfäuste"
+msgstr "Puños de ancla"
+
+msgid "Sonnenklinge"
+msgstr "Hoja del sol"
+
+msgid "Sonnenfäuste"
+msgstr "Puños del sol"
+
+msgid "Wurzelklinge"
+msgstr "Hoja de raíz"
+
+msgid "Wurzelfäuste"
+msgstr "Puños de raíz"
+
+msgid "Himmelsklinge"
+msgstr "Hoja del cielo"
+
+msgid "Himmelsfäuste"
+msgstr "Puños del cielo"
+
+msgid "Treffer setzen in Brand"
+msgstr "Los golpes prenden fuego"
+
+msgid "Doppelte Blutung"
+msgstr "Sangrado doble"
+
+msgid "Mehr Rückstoß"
+msgstr "Más retroceso"
+
+msgid "Mehr Energie pro Treffer"
+msgstr "Más energía por golpe"
+
+msgid "Schnellere Hiebe"
+msgstr "Golpes más rápidos"
+
+msgid "Größere Reichweite"
+msgstr "Mayor alcance"
+
+msgid "Betäubt öfter"
+msgstr "Aturde más a menudo"
+
+msgid "Mira"
+msgstr "Mira"
+
+msgid "Die große Eule"
+msgstr "La gran lechuza"
+
+msgid "Mira plustert sich auf und schuhut leise."
+msgstr "Mira ahueca las plumas y ulula bajito."
+
+msgid "Mira legt den Kopf schief. Fast ganz herum."
+msgstr "Mira ladea la cabeza. Casi le da la vuelta entera."
+
+msgid "Mira schließt die Augen und lässt sich kraulen."
+msgstr "Mira cierra los ojos y se deja rascar."
+
+msgid "Danke fürs Retten."
+msgstr "Gracias por el rescate."
+
+msgid "Sie zupft einmal am Mantel der Wacht. Es ist alles noch da."
+msgstr "Tira una vez de la capa de la Guardia. Todo sigue ahí."
+
+msgid "Woher kommt Mira?"
+msgstr "¿De dónde viene Mira?"
+
+msgid "Sie saß am Morgen nach dem Riss auf dem Brunnen. Seitdem geht sie nicht mehr weg."
+msgstr "Estaba en el pozo la mañana después de la Grieta. Desde entonces no se va."
+
+msgid "An ihrem Bein hängt ein alter Ring mit dem Zeichen des Ordens."
+msgstr "En la pata lleva un anillo viejo con el signo de la Orden."
+
+msgid "Im Ring steht ein Name, aber er ist abgewetzt. Er beginnt mit L."
+msgstr "En el anillo hay un nombre, pero está gastado. Empieza por L."
+
+msgid "Seit Lihin da war, sitzt Mira manchmal die ganze Nacht am Wachfeuer."
+msgstr "Desde que vino Lihin, Mira pasa a veces toda la noche junto a la hoguera."
+
+msgid "Oda"
+msgstr "Oda"
+
+msgid "Die Dorfälteste"
+msgstr "La anciana del pueblo"
+
+msgid "Setz ab, Wacht. Das Feuer reicht für alle."
+msgstr "Descansa, Guardia. Hay fuego para todos."
+
+msgid "Da ist ja die Wacht. Und noch an einem Stück."
+msgstr "Mira, la Guardia. Y todavía de una pieza."
+
+msgid "Die Suppe ist dünn, aber sie ist heiß."
+msgstr "La sopa es clara, pero está caliente."
+
+msgid "Wie geht es dem Dorf?"
+msgstr "¿Cómo está el pueblo?"
+
+msgid "Es steht noch. Das ist mehr, als ich in jener Nacht gedacht hätte."
+msgstr "Sigue en pie. Es más de lo que yo esperaba aquella noche."
+
+msgid "Zwei neue Dächer in einer Woche! Die Leere mag keine neuen Dächer."
+msgstr "¡Dos tejados nuevos en una semana! Al Vacío no le gustan los tejados nuevos."
+
+msgid "Die Kinder spielen wieder draußen. Vor einem Monat hätte ich das keinem geglaubt."
+msgstr "Los niños vuelven a jugar fuera. Hace un mes no lo habría creído."
+
+msgid "Der Himmel ist schwarz, aber die Öfen brennen. Wir bleiben."
+msgstr "El cielo es negro, pero los hornos arden. Nos quedamos."
+
+msgid "Es riecht nach Brot statt nach Rauch. So muss ein Dorf riechen."
+msgstr "Huele a pan y no a humo. Así debe oler un pueblo."
+
+msgid "Was gibt es Neues?"
+msgstr "¿Qué hay de nuevo?"
+
+msgid "Am Hafen liegt eine Flotte ohne Gesichter, sagen sie. Mir reicht der Ärger hier."
+msgstr "Dicen que en el puerto hay una flota sin rostros. A mí me basta con lo de aquí."
+
+msgid "Die Masken haben Sprünge, heißt es. Und es spricht jemand dahinter."
+msgstr "Dicen que las máscaras están agrietadas. Y que alguien habla detrás."
+
+msgid "Man erzählt, unter der letzten Maske sei eine Frau. Älter als ich, stell sich das einer vor."
+msgstr "Cuentan que bajo la última máscara hay una mujer. Más vieja que yo, imagínate."
+
+msgid "Hütten, die auf dem Kopf stehen! Als hätte jemand Ascheheim aus dem Gedächtnis gemalt."
+msgstr "¡Cabañas boca abajo! Como si alguien pintara Cenizal de memoria."
+
+msgid "Sterne. Meine Großmutter hat davon erzählt, und ich habe sie für eine Lügnerin gehalten."
+msgstr "Estrellas. Mi abuela hablaba de ellas y yo la creía una mentirosa."
+
+msgid "Wer war Vael für das Dorf?"
+msgstr "¿Quién era Vael para el pueblo?"
+
+msgid "Unser Meister. Er hat hier jedes Kind das Fallen gelehrt. Und das Aufstehen."
+msgstr "Nuestro maestro. Enseñó a caer a todos los niños de aquí. Y a levantarse."
+
+msgid "Ich habe seine Stimme im Rauch gehört. Das war nicht der Mann, den ich kannte."
+msgstr "Oí su voz en el humo. No era el hombre que yo conocía."
+
+msgid "Etwas an seiner Geschichte stimmt nicht. Für so etwas habe ich ein Ohr."
+msgstr "Algo no encaja en su historia. Para eso tengo buen oído."
+
+msgid "Ein Verräter. Und ich habe ihm jeden Winter Suppe gebracht."
+msgstr "Un traidor. Y yo le llevaba sopa cada invierno."
+
+msgid "Seinen Namen sagt hier keiner mehr. Den Rest soll der Riss behalten."
+msgstr "Aquí ya nadie dice su nombre. El resto, que se lo quede la Grieta."
+
+msgid "Tilo"
+msgstr "Tilo"
+
+msgid "Will später Wächter werden"
+msgstr "Quiere ser Guardián de mayor"
+
+msgid "Die Wacht! Die echte Wacht!"
+msgstr "¡La Guardia! ¡La Guardia de verdad!"
+
+msgid "Ich habe heute schon dreimal gegen den Brunnen gewonnen!"
+msgstr "¡Hoy ya le he ganado tres veces al pozo!"
+
+msgid "Pssst. Ich bin gerade ein Schatten."
+msgstr "Chis. Ahora mismo soy una sombra."
+
+msgid "Was übst du da?"
+msgstr "¿Qué estás practicando?"
+
+msgid "Den Leerenschnitt! Bisher schneidet er nur Luft. Und einmal die Wäscheleine."
+msgstr "¡El Corte del Vacío! De momento solo corta aire. Y una vez, el tendedero."
+
+msgid "Jetzt den Doppelsprung. Der erste Sprung klappt schon richtig gut."
+msgstr "Ahora el doble salto. El primer salto ya me sale muy bien."
+
+msgid "Klone! Meine Schwester sagt, sie sieht nur einen Tilo. Sie schaut nicht genau hin."
+msgstr "¡Clones! Mi hermana dice que solo ve un Tilo. No mira bien."
+
+msgid "Nicht wegzulaufen. Oda sagt, das ist die schwerste Lektion."
+msgstr "A no salir corriendo. Oda dice que es la lección más difícil."
+
+msgid "Alle fünf Pfade. Bis zum Winter bin ich fertig, glaube ich."
+msgstr "Los cinco caminos. Creo que acabo antes del invierno."
+
+msgid "Hast du keine Angst?"
+msgstr "¿No tienes miedo?"
+
+msgid "Doch. Aber Mira passt auf, und die sieht im Dunkeln."
+msgstr "Sí. Pero Mira vigila, y ella ve en la oscuridad."
+
+msgid "Nur nachts. Und ein bisschen morgens."
+msgstr "Solo de noche. Y un poquito por la mañana."
+
+msgid "Weniger als früher. Wächter haben auch Angst, sagt Oda, sie gehen nur trotzdem."
+msgstr "Menos que antes. Oda dice que los Guardianes también tienen miedo, pero van igual."
+
+msgid "Nein! Na ja. Der schwarze Himmel ist schon gemein."
+msgstr "¡No! Bueno. El cielo negro sí que es malo."
+
+msgid "Jetzt nicht mehr. Jetzt gibt es ja Sterne."
+msgstr "Ya no. Ahora hay estrellas."
+
+msgid "Ilka"
+msgstr "Ilka"
+
+msgid "Heilerin"
+msgstr "Curandera"
+
+msgid "Hinsetzen, Ärmel hoch. Ach, die Wacht. Dann nur Ärmel hoch."
+msgstr "A sentarse y arriba la manga. Ah, la Guardia. Entonces solo la manga."
+
+msgid "Der Trank schmeckt scheußlich. Daran merkt man, dass er wirkt."
+msgstr "La poción sabe fatal. Así se nota que funciona."
+
+msgid "Schon wieder Brandlöcher im Mantel? Ich heile, ich nähe nicht."
+msgstr "¿Otra vez la capa quemada? Yo curo, no coso."
+
+msgid "Was ist in den Tränken?"
+msgstr "¿Qué llevan las pociones?"
+
+msgid "Aschekraut, Quellwasser und Glutsplitter. Und Honig, sonst trinkt es keiner."
+msgstr "Hierba de ceniza, agua de manantial y esquirlas. Y miel, si no nadie se la bebe."
+
+msgid "Seit der Hafen frei ist, auch Seetang. Es ist nicht besser geworden."
+msgstr "Desde que el puerto es libre, también algas. No ha mejorado."
+
+msgid "Ein Tropfen Sonnenöl aus der Wüste. Bitte nicht in der Nähe von Feuer niesen."
+msgstr "Una gota de aceite solar del desierto. No estornudar cerca del fuego, por favor."
+
+msgid "Alles, was noch wächst. Viel ist das unter diesem Himmel nicht."
+msgstr "Todo lo que aún crece. Bajo este cielo no es mucho."
+
+msgid "Honig. Fast nur noch Honig. Es hat sich ja niemand mehr beschwert, der lebt."
+msgstr "Miel. Casi solo miel. Nadie que siga vivo se ha quejado."
+
+msgid "Wie geht es den Verletzten?"
+msgstr "¿Cómo están los heridos?"
+
+msgid "Drei schlafen, zwei schimpfen. Wer schimpft, wird gesund."
+msgstr "Tres duermen y dos protestan. El que protesta, se cura."
+
+msgid "Einer hatte schon eine halbe Maske im Gesicht. Er hat gestern wieder gelacht."
+msgstr "Uno ya tenía media máscara en la cara. Ayer volvió a reír."
+
+msgid "Die Betten sind leer. Ich habe vor Schreck durchgezählt."
+msgstr "Las camas están vacías. Del susto las conté."
+
+msgid "Sie fragen alle dasselbe: Ob die Wacht wiederkommt. Ich sage immer ja."
+msgstr "Todos preguntan lo mismo: si la Guardia volverá. Siempre digo que sí."
+
+msgid "Der letzte ist heute nach Hause gegangen. Ich habe das Schild umgedreht: geschlossen."
+msgstr "El último se fue hoy a casa. Le di la vuelta al cartel: cerrado."
+
+msgid "Jorun"
+msgstr "Jorun"
+
+msgid "Müllerin und Tüftlerin"
+msgstr "Molinera e inventora"
+
+msgid "Finger weg vom Zahnrad! Ach so, die Wacht. Trotzdem Finger weg."
+msgstr "¡Fuera las manos del engranaje! Ah, la Guardia. Pues también."
+
+msgid "Hört sich das gesund an? Für mich hört sich das gesund an."
+msgstr "¿Suena bien? A mí me suena bien."
+
+msgid "Früher habe ich Mehl gemahlen. Splitter stauben weniger."
+msgstr "Antes molía harina. Las esquirlas hacen menos polvo."
+
+msgid "Wie funktioniert die Mühle?"
+msgstr "¿Cómo funciona el molino?"
+
+msgid "Fällt eine Horde Masken, zittert die Glut im Boden. Das Zittern dreht das Rad. Fertig."
+msgstr "Cuando cae una horda de máscaras, tiemblan las ascuas del suelo. Eso mueve la rueda. Listo."
+
+msgid "Je mehr die Wacht kämpft, desto schneller dreht sie. Steht die Wacht, steht das Rad."
+msgstr "Cuanto más lucha la Guardia, más rápido gira. Si la Guardia para, para la rueda."
+
+msgid "Ganz ehrlich? Beim dritten Rad habe ich aufgehört zu rechnen."
+msgstr "¿La verdad? Dejé de hacer cuentas en la tercera rueda."
+
+msgid "Unter dem schwarzen Himmel läuft sie besser denn je. Das macht mir fast Sorgen."
+msgstr "Bajo el cielo negro va mejor que nunca. Casi me preocupa."
+
+msgid "Wie eine Mühle. Nur dass der Wind aus lauter besiegten Masken besteht."
+msgstr "Como un molino. Solo que el viento son máscaras vencidas."
+
+msgid "Was wird als Nächstes gebaut?"
+msgstr "¿Qué se construye ahora?"
+
+msgid "Ein Schmelzofen, sobald jemand Eisen bringt. Die Steine habe ich schon gestapelt."
+msgstr "Un horno, en cuanto alguien traiga hierro. Las piedras ya están apiladas."
+
+msgid "Ein Speicher für Echos. Klingt verrückt, darum fange ich heute an."
+msgstr "Un almacén de ecos. Suena a locura, por eso empiezo hoy."
+
+msgid "Größere Räder. Es gibt immer größere Räder."
+msgstr "Ruedas más grandes. Siempre las hay más grandes."
+
+msgid "Etwas, das leuchtet. Das Dorf braucht gerade etwas, das leuchtet."
+msgstr "Algo que brille. El pueblo necesita ahora algo que brille."
+
+msgid "Einen Backofen. Nur einen Backofen. Herrlich."
+msgstr "Un horno de pan. Solo un horno de pan. Qué maravilla."
+
+msgid "Pim"
+msgstr "Pim"
+
+msgid "Lehrling am Schmelzofen"
+msgstr "Aprendiz del horno"
+
+msgid "Vorsicht, heiß! Das hier auch. Und das da auch."
+msgstr "¡Cuidado, quema! Esto también. Y eso de ahí."
+
+msgid "Heute ist noch nichts explodiert. Fast nichts."
+msgstr "Hoy aún no ha explotado nada. Casi nada."
+
+msgid "Eisen rein, Klinge raus. Dazwischen bete ich."
+msgstr "Entra hierro, sale una hoja. Entre medias, rezo."
+
+msgid "Kann Pim das schon?"
+msgstr "¿Pim ya sabe hacerlo?"
+
+msgid "Schwerter ja. Handschuhe ja. Suppe nein."
+msgstr "Espadas, sí. Guanteletes, sí. Sopa, no."
+
+msgid "Der Ofen und ich haben uns geeinigt. Er wird heiß, ich bleibe weg."
+msgstr "El horno y yo tenemos un trato. Él se calienta y yo me aparto."
+
+msgid "Meine erste Klinge hängt bei Oda in der Küche. Sie schneidet damit Rüben. Ehre!"
+msgstr "Mi primera hoja está en la cocina de Oda. Corta nabos con ella. ¡Un honor!"
+
+msgid "Unter diesem Himmel ist der Ofen das Hellste weit und breit. Ich lasse ihn an."
+msgstr "Bajo este cielo, el horno es lo que más brilla. Lo dejo encendido."
+
+msgid "Brann hat gestern genickt. Genickt! Ich habe es mir aufgeschrieben."
+msgstr "Brann asintió ayer. ¡Asintió! Lo tengo apuntado."
+
+msgid "Was braucht der Ofen?"
+msgstr "¿Qué necesita el horno?"
+
+msgid "Glutstahl. Den tragen die Starken unter den Masken, und ihre Anführer erst recht."
+msgstr "Acero de ascuas. Lo llevan las máscaras fuertes, y sobre todo sus líderes."
+
+msgid "Tiefeneisen vom Hafen wird härter. Es zischt nur so beleidigt."
+msgstr "El hierro abisal del puerto sale más duro. Solo que sisea como ofendido."
+
+msgid "Sonnenglas! Man darf es nur nicht fallen lassen. Das weiß ich jetzt."
+msgstr "¡Vidrio solar! Solo que no se puede caer. Ahora lo sé."
+
+msgid "Zeit. Und dass die Wacht unterwegs ein paar Horden umwirft, das heizt ihn an."
+msgstr "Tiempo. Y que la Guardia tumbe unas hordas por el camino, eso lo aviva."
+
+msgid "Brann"
+msgstr "Brann"
+
+msgid "Schmied"
+msgstr "Herrero"
+
+msgid "Hm. Zeig die Klinge. Hm. Das geht besser."
+msgstr "Hm. A ver esa hoja. Hm. Se puede mejorar."
+
+msgid "Gutes Eisen lügt nicht. Leute schon."
+msgstr "El buen hierro no miente. La gente sí."
+
+msgid "Leise. Der Stahl hört zu."
+msgstr "Silencio. El acero escucha."
+
+msgid "Woher kommt Brann?"
+msgstr "¿De dónde viene Brann?"
+
+msgid "Aus der Sonnenfeste. Als die Sonne ausging, gingen auch die Essen aus."
+msgstr "De la Fortaleza del Sol. Al apagarse el sol, se apagaron las fraguas."
+
+msgid "Aus der Sonnenfeste. Zurück will ich noch nicht, hier wird mehr gebraucht."
+msgstr "De la Fortaleza del Sol. Aún no quiero volver, aquí hago más falta."
+
+msgid "Aus der Sonnenfeste. Dort schmieden sie jetzt Löffel. Schöne Löffel."
+msgstr "De la Fortaleza del Sol. Ahora allí forjan cucharas. Buenas cucharas."
+
+msgid "Das weiß der schwarze Himmel selbst nicht mehr. Aber der Amboss weiß es."
+msgstr "Ni el cielo negro lo sabe ya. Pero el yunque sí."
+
+msgid "Von hier. Das habe ich gestern beschlossen."
+msgstr "De aquí. Lo decidí ayer."
+
+msgid "Was macht eine gute Waffe aus?"
+msgstr "¿Qué hace buena a un arma?"
+
+msgid "Die Hand, die sie hält. Die Hälfte vom Rest bin ich."
+msgstr "La mano que la sostiene. La mitad del resto soy yo."
+
+msgid "Dass man sie weglegen kann."
+msgstr "Que se pueda dejar a un lado."
+
+msgid "Geduld. Jeder Schlag zu viel ist einer zu viel."
+msgstr "Paciencia. Un golpe de más ya sobra."
+
+msgid "Dass sie am Ende noch ganz ist. Und der Mensch auch."
+msgstr "Que al final siga entera. Y la persona también."
+
+msgid "Sefa"
+msgstr "Sefa"
+
+msgid "Schülerin aus dem Waldtempel"
+msgstr "Alumna del Templo del Bosque"
+
+msgid "Hört die Wacht das auch? Der Stein summt."
+msgstr "¿La Guardia también lo oye? La piedra zumba."
+
+msgid "Jeder Schlag hinterlässt ein Echo. Man muss es nur auffangen."
+msgstr "Cada golpe deja un eco. Solo hay que atraparlo."
+
+msgid "Bitte leise. Er ist gerade beim Zählen."
+msgstr "Silencio, por favor. Está contando."
+
+msgid "Was speichert der Stein?"
+msgstr "¿Qué guarda la piedra?"
+
+msgid "Übung."
+msgstr "Práctica."
+
+msgid "Einen Teil von allem, was die Wacht im Kampf lernt. Der größte Teil bleibt immer im Körper."
+msgstr "Una parte de lo que la Guardia aprende luchando. La mayor parte se queda en el cuerpo."
+
+msgid "Erinnerungen von Händen und Füßen. Der Kopf vergisst zu viel."
+msgstr "Recuerdos de manos y pies. La cabeza olvida demasiado."
+
+msgid "Auch das, was die Leere vergessen machen will. Darum ist er mir jetzt so wichtig."
+msgstr "También lo que el Vacío quiere que se olvide. Por eso ahora me importa tanto."
+
+msgid "Alles, was die nächsten Schüler einmal brauchen."
+msgstr "Todo lo que un día necesitarán los próximos alumnos."
+
+msgid "Wie war es im Tempel?"
+msgstr "¿Cómo era el templo?"
+
+msgid "Still."
+msgstr "Silencioso."
+
+msgid "Still. Dann kam die Nacht, und die Schatten sind ohne ihre Leute gegangen."
+msgstr "Silencioso. Luego llegó la noche y las sombras se fueron sin su gente."
+
+msgid "Leer. Nur nachts übt in der Halle jemand, und es klingt wie Meister Ren."
+msgstr "Vacío. Solo de noche alguien practica en la sala, y suena como el Maestro Ren."
+
+msgid "Er steht kopf, sagen die Boten. Ich hoffe, das ist nur der falsche Tempel."
+msgstr "Los mensajeros dicen que está boca abajo. Espero que sea solo el templo falso."
+
+msgid "Laut! Dreißig neue Schüler. Es ist wunderbar."
+msgstr "¡Ruidoso! Treinta alumnos nuevos. Es maravilloso."
+
+msgid "Ha! Festen Boden mag ich nicht. Aber die Suppe ist gut."
+msgstr "¡Ja! No me gusta la tierra firme. Pero la sopa está buena."
+
+msgid "Die Wacht! Steht wie ein Mast. So gehört sich das."
+msgstr "¡La Guardia! Firme como un mástil. Así debe ser."
+
+msgid "Wie ist es ohne Maske?"
+msgstr "¿Cómo es estar sin máscara?"
+
+msgid "Leicht. Und laut. Ich hatte vergessen, wie laut Möwen sind."
+msgstr "Ligero. Y ruidoso. Había olvidado lo ruidosas que son las gaviotas."
+
+msgid "Ein Rat für den Kampf?"
+msgstr "¿Un consejo para la lucha?"
+
+msgid "Wenn die Flut kommt, nicht schieben. Stehen. Die Flut wird zuerst müde."
+msgstr "Cuando llega la marea, no empujar. Aguantar. La marea se cansa antes."
+
+msgid "Ich habe das Licht einmal gestohlen. Heute trage ich Lampen."
+msgstr "Una vez robé la luz. Hoy llevo lámparas."
+
+msgid "Die Sonne und ich haben uns ausgesprochen."
+msgstr "El sol y yo hemos hecho las paces."
+
+msgid "Bereut Sarukh etwas?"
+msgstr "¿Se arrepiente Sarukh de algo?"
+
+msgid "Jeden Morgen, bis die Sonne aufgeht. Danach gibt es zu tun."
+msgstr "Cada mañana, hasta que sale el sol. Después hay trabajo."
+
+msgid "Energie ist wie Wasser in der Wüste. Wer sie hütet, muss nie um sie kämpfen."
+msgstr "La energía es como el agua en el desierto. Quien la cuida no tiene que luchar por ella."
+
+msgid "Die Wacht geht leiser als früher. Gut."
+msgstr "La Guardia camina con más sigilo que antes. Bien."
+
+msgid "Ich zähle die Schatten im Dorf. Es sind genau so viele wie Leute. Gut so."
+msgstr "Cuento las sombras del pueblo. Hay tantas como personas. Así está bien."
+
+msgid "Woran denkt Ren?"
+msgstr "¿En qué piensa Ren?"
+
+msgid "An den Tag, an dem die junge Wacht zum Orden kam. Sie hat zuerst nach dem Essen gefragt."
+msgstr "En el día en que la joven Guardia llegó a la Orden. Lo primero que preguntó fue por la comida."
+
+msgid "Wer nur einen Pfad übt, dem kann man ihn versperren. Alle fünf versperrt niemand."
+msgstr "Quien sigue un solo camino puede encontrarlo cerrado. Los cinco no los cierra nadie."
+
+msgid "Tausend Jahre, und es riecht immer noch nach Holzfeuer."
+msgstr "Mil años, y sigue oliendo a leña."
+
+msgid "Sie backen hier Brot mit Körnern. Zu meiner Zeit gab es nur Brot mit Steinen."
+msgstr "Aquí hacen pan con semillas. En mis tiempos solo había pan con piedras."
+
+msgid "Wie fühlt sich Freiheit an?"
+msgstr "¿Cómo se siente la libertad?"
+
+msgid "Wie ein Zimmer, in dem man das Fenster wiederfindet."
+msgstr "Como una habitación en la que se vuelve a encontrar la ventana."
+
+msgid "Kennt Lihin Mira?"
+msgstr "¿Lihin conoce a Mira?"
+
+msgid "Es gab einmal eine Eule, die mich jeden Abend nach Hause gebracht hat. Es kann nicht dieselbe sein. Oder?"
+msgstr "Hubo una lechuza que me llevaba a casa cada noche. No puede ser la misma. ¿O sí?"
+
+msgid "Aufbrechen"
+msgstr "Partir"
+
+msgid "Drei Dächer, ein Feuer, und alle rücken zusammen"
+msgstr "Tres tejados, un fuego y todos muy juntos"
+
+msgid "Hinter jedem Fenster brennt wieder Licht"
+msgstr "Vuelve a haber luz en cada ventana"
+
+msgid "Zwischen den Ruinen wird gehämmert"
+msgstr "Suenan martillos entre las ruinas"
+
+msgid "Das Dorf hat einen neuen Namen für die Wacht: Nachbar"
+msgstr "El pueblo tiene un nuevo nombre para la Guardia: vecina"
+
+msgid "Schwarzer Himmel, helle Fenster"
+msgstr "Cielo negro, ventanas claras"
+
+msgid "Brot, Kinderlachen und ein warmer Ofen"
+msgstr "Pan, risas de niños y un horno caliente"
+
+msgid "Nur einer pro Run"
+msgstr "Solo una por partida"
+
+msgid "Gürtel ist voll"
+msgstr "Cinturón lleno"
+
+msgid "TRANK"
+msgstr "POCIÓN"
+
+msgid "ASCHEHEIM"
+msgstr "CENIZAL"
+
+msgid "Im Dorf fertig: %s"
+msgstr "Listo en el pueblo: %s"
+
+msgid "Ins Dorf"
+msgstr "Al pueblo"
+
+msgid "Kein Trank mehr"
+msgstr "No quedan pociones"
+
+msgid "+%d HP"
+msgstr "+%d HP"
+
+msgid "DORF  ·  %s"
+msgstr "PUEBLO  ·  %s"
+
+msgid "Dorf"
+msgstr "Pueblo"
+
+msgid "Heiltrank"
+msgstr "Poción curativa"
+
+msgid "Heilt die Hälfte, im Dorf gibt es mehr"
+msgstr "Cura la mitad, hay más en el pueblo"
+
+msgid "Am Gürtel: %d von %d  ·  heilt die Hälfte des Lebens"
+msgstr "En el cinturón: %d de %d  ·  cura la mitad de la vida"
+
+msgid "Kaufen"
+msgstr "Comprar"
+
+msgid "Platz für %d Tränke"
+msgstr "Espacio para %d pociones"
+
+msgid "Gnadenlos: nur ein Trank pro Run"
+msgstr "Despiadado: solo una poción por partida"
+
+msgid "Trankgürtel"
+msgstr "Cinturón de pociones"
+
+msgid "Größer geht es nicht"
+msgstr "No puede ser más grande"
+
+msgid "Mehr Platz ab Stage %d"
+msgstr "Más espacio desde la etapa %d"
+
+msgid "Erweitern"
+msgstr "Ampliar"
+
+msgid "Glutsplitter"
+msgstr "Esquirlas de ascuas"
+
+msgid "Gemahlen: %d von %d"
+msgstr "Molidas: %d de %d"
+
+msgid "Abholen"
+msgstr "Recoger"
+
+msgid "Noch leer"
+msgstr "Aún vacío"
+
+msgid "%d Glutsplitter pro besiegter Gruppe, später mehr"
+msgstr "%d esquirlas por grupo vencido, luego más"
+
+msgid "Schmiedet einfache Waffen in %d besiegten Gruppen"
+msgstr "Forja armas sencillas en %d grupos vencidos"
+
+msgid "Merkt sich %d %% der verdienten Meisterungs-EP"
+msgstr "Recuerda el %d %% de la XP de maestría ganada"
+
+msgid "  ·  Stufe %d von %d"
+msgstr "  ·  Nivel %d de %d"
+
+msgid "Fertig ausgebaut"
+msgstr "Mejora completa"
+
+msgid "Verbessern"
+msgstr "Mejorar"
+
+msgid "Bauen"
+msgstr "Construir"
+
+msgid "Im Ofen, noch %d besiegte Gruppen"
+msgstr "En el horno, faltan %d grupos vencidos"
+
+msgid "Glüht noch"
+msgstr "Aún al rojo"
+
+msgid "Fertig!"
+msgstr "¡Listo!"
+
+msgid "+%d %% Schaden"
+msgstr "+%d %% de daño"
+
+msgid "Schmieden"
+msgstr "Forjar"
+
+msgid "Im Ofen"
+msgstr "En el horno"
+
+msgid "Ofen ist belegt"
+msgstr "Horno ocupado"
+
+msgid "Benutzen"
+msgstr "Usar"
+
+msgid "In Benutzung"
+msgstr "En uso"
+
+msgid "Verfeinern"
+msgstr "Refinar"
+
+msgid "Gespeichert: %d von %d EP"
+msgstr "Guardado: %d de %d XP"
+
+msgid "Fließt ganz in eine Meisterung. Üben bringt immer mehr."
+msgstr "Todo va a una maestría. Practicar siempre da más."
+
+msgid "Unten wählen"
+msgstr "Elegir abajo"
+
+msgid "Stufe %d"
+msgstr "Nivel %d"
+
+msgid "Bis bald"
+msgstr "Hasta pronto"
+
+msgid "Mit %s reden"
+msgstr "Hablar con %s"
+
 #: scripts/player/player_body.gd
 msgid "Abgestürzt"
 msgstr "Caída"

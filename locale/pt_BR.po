@@ -4265,6 +4265,732 @@ msgstr " É EFICAZ!"
 msgid ": RESISTENT"
 msgstr ": RESISTENTE"
 
+msgid "Glutstahl"
+msgstr "Aço em brasa"
+
+msgid "Tiefeneisen"
+msgstr "Ferro abissal"
+
+msgid "Sonnenglas"
+msgstr "Vidro solar"
+
+msgid "Kernholz"
+msgstr "Cerne"
+
+msgid "Rissglas"
+msgstr "Vidro da Fenda"
+
+msgid "Splittermühle"
+msgstr "Moinho de estilhaços"
+
+msgid "Schmelzofen"
+msgstr "Forno de fundição"
+
+msgid "Echospeicher"
+msgstr "Depósito de ecos"
+
+msgid "Eisenklinge"
+msgstr "Lâmina de ferro"
+
+msgid "Eisenfäuste"
+msgstr "Punhos de ferro"
+
+msgid "Stahlklinge"
+msgstr "Lâmina de aço"
+
+msgid "Stahlfäuste"
+msgstr "Punhos de aço"
+
+msgid "Glasschwert"
+msgstr "Espada de vidro"
+
+msgid "Glasfäuste"
+msgstr "Punhos de vidro"
+
+msgid "Glutschwert"
+msgstr "Espada de brasas"
+
+msgid "Glutfäuste"
+msgstr "Punhos de brasas"
+
+msgid "Flutklinge"
+msgstr "Lâmina da maré"
+
+msgid "Ankerfäuste"
+msgstr "Punhos de âncora"
+
+msgid "Sonnenklinge"
+msgstr "Lâmina do sol"
+
+msgid "Sonnenfäuste"
+msgstr "Punhos do sol"
+
+msgid "Wurzelklinge"
+msgstr "Lâmina de raiz"
+
+msgid "Wurzelfäuste"
+msgstr "Punhos de raiz"
+
+msgid "Himmelsklinge"
+msgstr "Lâmina do céu"
+
+msgid "Himmelsfäuste"
+msgstr "Punhos do céu"
+
+msgid "Treffer setzen in Brand"
+msgstr "Golpes incendeiam"
+
+msgid "Doppelte Blutung"
+msgstr "Sangramento em dobro"
+
+msgid "Mehr Rückstoß"
+msgstr "Mais empurrão"
+
+msgid "Mehr Energie pro Treffer"
+msgstr "Mais energia por golpe"
+
+msgid "Schnellere Hiebe"
+msgstr "Golpes mais rápidos"
+
+msgid "Größere Reichweite"
+msgstr "Maior alcance"
+
+msgid "Betäubt öfter"
+msgstr "Atordoa com mais frequência"
+
+msgid "Mira"
+msgstr "Mira"
+
+msgid "Die große Eule"
+msgstr "A grande coruja"
+
+msgid "Mira plustert sich auf und schuhut leise."
+msgstr "Mira estufa as penas e pia baixinho."
+
+msgid "Mira legt den Kopf schief. Fast ganz herum."
+msgstr "Mira inclina a cabeça. Quase dá a volta inteira."
+
+msgid "Mira schließt die Augen und lässt sich kraulen."
+msgstr "Mira fecha os olhos e aceita o carinho."
+
+msgid "Danke fürs Retten."
+msgstr "Obrigado pelo resgate."
+
+msgid "Sie zupft einmal am Mantel der Wacht. Es ist alles noch da."
+msgstr "Ela puxa a capa da Guarda uma vez. Está tudo lá."
+
+msgid "Woher kommt Mira?"
+msgstr "De onde vem Mira?"
+
+msgid "Sie saß am Morgen nach dem Riss auf dem Brunnen. Seitdem geht sie nicht mehr weg."
+msgstr "Ela estava no poço na manhã depois da Fenda. Desde então não vai embora."
+
+msgid "An ihrem Bein hängt ein alter Ring mit dem Zeichen des Ordens."
+msgstr "Na pata ela leva um anel antigo com o sinal da Ordem."
+
+msgid "Im Ring steht ein Name, aber er ist abgewetzt. Er beginnt mit L."
+msgstr "No anel há um nome, mas está gasto. Começa com L."
+
+msgid "Seit Lihin da war, sitzt Mira manchmal die ganze Nacht am Wachfeuer."
+msgstr "Desde que Lihin veio, Mira às vezes passa a noite junto à fogueira."
+
+msgid "Oda"
+msgstr "Oda"
+
+msgid "Die Dorfälteste"
+msgstr "A anciã da aldeia"
+
+msgid "Setz ab, Wacht. Das Feuer reicht für alle."
+msgstr "Descanse, Guarda. Há fogo para todos."
+
+msgid "Da ist ja die Wacht. Und noch an einem Stück."
+msgstr "Olha a Guarda aí. E ainda inteira."
+
+msgid "Die Suppe ist dünn, aber sie ist heiß."
+msgstr "A sopa é rala, mas está quente."
+
+msgid "Wie geht es dem Dorf?"
+msgstr "Como vai a aldeia?"
+
+msgid "Es steht noch. Das ist mehr, als ich in jener Nacht gedacht hätte."
+msgstr "Ainda de pé. É mais do que eu esperava naquela noite."
+
+msgid "Zwei neue Dächer in einer Woche! Die Leere mag keine neuen Dächer."
+msgstr "Dois telhados novos em uma semana! O Vazio não gosta de telhados novos."
+
+msgid "Die Kinder spielen wieder draußen. Vor einem Monat hätte ich das keinem geglaubt."
+msgstr "As crianças brincam lá fora de novo. Há um mês eu não acreditaria."
+
+msgid "Der Himmel ist schwarz, aber die Öfen brennen. Wir bleiben."
+msgstr "O céu está negro, mas os fornos ardem. Nós ficamos."
+
+msgid "Es riecht nach Brot statt nach Rauch. So muss ein Dorf riechen."
+msgstr "Cheira a pão, não a fumaça. É assim que uma aldeia deve cheirar."
+
+msgid "Was gibt es Neues?"
+msgstr "Alguma novidade?"
+
+msgid "Am Hafen liegt eine Flotte ohne Gesichter, sagen sie. Mir reicht der Ärger hier."
+msgstr "Dizem que há uma frota sem rostos no porto. Já me basta o problema daqui."
+
+msgid "Die Masken haben Sprünge, heißt es. Und es spricht jemand dahinter."
+msgstr "Dizem que as máscaras estão rachadas. E que alguém fala atrás delas."
+
+msgid "Man erzählt, unter der letzten Maske sei eine Frau. Älter als ich, stell sich das einer vor."
+msgstr "Contam que há uma mulher sob a última máscara. Mais velha que eu, imagine só."
+
+msgid "Hütten, die auf dem Kopf stehen! Als hätte jemand Ascheheim aus dem Gedächtnis gemalt."
+msgstr "Cabanas de ponta-cabeça! Como se alguém pintasse Lar das Cinzas de memória."
+
+msgid "Sterne. Meine Großmutter hat davon erzählt, und ich habe sie für eine Lügnerin gehalten."
+msgstr "Estrelas. Minha avó falava delas, e eu achava que ela mentia."
+
+msgid "Wer war Vael für das Dorf?"
+msgstr "Quem era Vael para a aldeia?"
+
+msgid "Unser Meister. Er hat hier jedes Kind das Fallen gelehrt. Und das Aufstehen."
+msgstr "Nosso mestre. Ensinou todas as crianças daqui a cair. E a levantar."
+
+msgid "Ich habe seine Stimme im Rauch gehört. Das war nicht der Mann, den ich kannte."
+msgstr "Ouvi a voz dele na fumaça. Não era o homem que eu conhecia."
+
+msgid "Etwas an seiner Geschichte stimmt nicht. Für so etwas habe ich ein Ohr."
+msgstr "Algo na história dele não bate. Para isso eu tenho bom ouvido."
+
+msgid "Ein Verräter. Und ich habe ihm jeden Winter Suppe gebracht."
+msgstr "Um traidor. E eu levava sopa para ele todo inverno."
+
+msgid "Seinen Namen sagt hier keiner mehr. Den Rest soll der Riss behalten."
+msgstr "Ninguém aqui diz mais o nome dele. O resto, que fique com a Fenda."
+
+msgid "Tilo"
+msgstr "Tilo"
+
+msgid "Will später Wächter werden"
+msgstr "Quer ser Guardião um dia"
+
+msgid "Die Wacht! Die echte Wacht!"
+msgstr "A Guarda! A Guarda de verdade!"
+
+msgid "Ich habe heute schon dreimal gegen den Brunnen gewonnen!"
+msgstr "Hoje já venci o poço três vezes!"
+
+msgid "Pssst. Ich bin gerade ein Schatten."
+msgstr "Psiu. Agora eu sou uma sombra."
+
+msgid "Was übst du da?"
+msgstr "O que você está treinando?"
+
+msgid "Den Leerenschnitt! Bisher schneidet er nur Luft. Und einmal die Wäscheleine."
+msgstr "O Corte do Vazio! Por enquanto só corta o ar. E uma vez o varal."
+
+msgid "Jetzt den Doppelsprung. Der erste Sprung klappt schon richtig gut."
+msgstr "Agora o pulo duplo. O primeiro pulo já sai muito bem."
+
+msgid "Klone! Meine Schwester sagt, sie sieht nur einen Tilo. Sie schaut nicht genau hin."
+msgstr "Clones! Minha irmã diz que só vê um Tilo. Ela não olha direito."
+
+msgid "Nicht wegzulaufen. Oda sagt, das ist die schwerste Lektion."
+msgstr "A não fugir. Oda diz que é a lição mais difícil."
+
+msgid "Alle fünf Pfade. Bis zum Winter bin ich fertig, glaube ich."
+msgstr "Todos os cinco caminhos. Acho que termino até o inverno."
+
+msgid "Hast du keine Angst?"
+msgstr "Você não tem medo?"
+
+msgid "Doch. Aber Mira passt auf, und die sieht im Dunkeln."
+msgstr "Tenho. Mas a Mira vigia, e ela enxerga no escuro."
+
+msgid "Nur nachts. Und ein bisschen morgens."
+msgstr "Só à noite. E um pouquinho de manhã."
+
+msgid "Weniger als früher. Wächter haben auch Angst, sagt Oda, sie gehen nur trotzdem."
+msgstr "Menos que antes. A Oda diz que Guardiões também têm medo, só que vão mesmo assim."
+
+msgid "Nein! Na ja. Der schwarze Himmel ist schon gemein."
+msgstr "Não! Bom. O céu negro é meio malvado."
+
+msgid "Jetzt nicht mehr. Jetzt gibt es ja Sterne."
+msgstr "Agora não. Agora tem estrelas."
+
+msgid "Ilka"
+msgstr "Ilka"
+
+msgid "Heilerin"
+msgstr "Curandeira"
+
+msgid "Hinsetzen, Ärmel hoch. Ach, die Wacht. Dann nur Ärmel hoch."
+msgstr "Sente-se, manga para cima. Ah, a Guarda. Então só a manga."
+
+msgid "Der Trank schmeckt scheußlich. Daran merkt man, dass er wirkt."
+msgstr "A poção tem um gosto horrível. É assim que se sabe que funciona."
+
+msgid "Schon wieder Brandlöcher im Mantel? Ich heile, ich nähe nicht."
+msgstr "Buracos de queimado na capa de novo? Eu curo, não costuro."
+
+msgid "Was ist in den Tränken?"
+msgstr "O que tem nas poções?"
+
+msgid "Aschekraut, Quellwasser und Glutsplitter. Und Honig, sonst trinkt es keiner."
+msgstr "Erva-cinza, água da fonte e estilhaços. E mel, senão ninguém bebe."
+
+msgid "Seit der Hafen frei ist, auch Seetang. Es ist nicht besser geworden."
+msgstr "Desde que o porto está livre, algas também. Não melhorou."
+
+msgid "Ein Tropfen Sonnenöl aus der Wüste. Bitte nicht in der Nähe von Feuer niesen."
+msgstr "Uma gota de óleo solar do deserto. Favor não espirrar perto do fogo."
+
+msgid "Alles, was noch wächst. Viel ist das unter diesem Himmel nicht."
+msgstr "Tudo o que ainda cresce. Sob este céu não é muito."
+
+msgid "Honig. Fast nur noch Honig. Es hat sich ja niemand mehr beschwert, der lebt."
+msgstr "Mel. Quase só mel. Ninguém vivo reclamou."
+
+msgid "Wie geht es den Verletzten?"
+msgstr "Como estão os feridos?"
+
+msgid "Drei schlafen, zwei schimpfen. Wer schimpft, wird gesund."
+msgstr "Três dormem, dois reclamam. Quem reclama, sara."
+
+msgid "Einer hatte schon eine halbe Maske im Gesicht. Er hat gestern wieder gelacht."
+msgstr "Um já tinha meia máscara no rosto. Ontem ele riu de novo."
+
+msgid "Die Betten sind leer. Ich habe vor Schreck durchgezählt."
+msgstr "As camas estão vazias. Levei um susto e contei todas."
+
+msgid "Sie fragen alle dasselbe: Ob die Wacht wiederkommt. Ich sage immer ja."
+msgstr "Todos perguntam a mesma coisa: se a Guarda volta. Eu sempre digo que sim."
+
+msgid "Der letzte ist heute nach Hause gegangen. Ich habe das Schild umgedreht: geschlossen."
+msgstr "O último foi para casa hoje. Virei a placa: fechado."
+
+msgid "Jorun"
+msgstr "Jorun"
+
+msgid "Müllerin und Tüftlerin"
+msgstr "Moleira e inventora"
+
+msgid "Finger weg vom Zahnrad! Ach so, die Wacht. Trotzdem Finger weg."
+msgstr "Tire a mão da engrenagem! Ah, a Guarda. Mesmo assim, tire a mão."
+
+msgid "Hört sich das gesund an? Für mich hört sich das gesund an."
+msgstr "Esse barulho é normal? Para mim parece normal."
+
+msgid "Früher habe ich Mehl gemahlen. Splitter stauben weniger."
+msgstr "Antes eu moía farinha. Estilhaços fazem menos pó."
+
+msgid "Wie funktioniert die Mühle?"
+msgstr "Como funciona o moinho?"
+
+msgid "Fällt eine Horde Masken, zittert die Glut im Boden. Das Zittern dreht das Rad. Fertig."
+msgstr "Quando uma horda de máscaras cai, as brasas do chão tremem. Isso gira a roda. Pronto."
+
+msgid "Je mehr die Wacht kämpft, desto schneller dreht sie. Steht die Wacht, steht das Rad."
+msgstr "Quanto mais a Guarda luta, mais rápido ele gira. Se a Guarda para, a roda para."
+
+msgid "Ganz ehrlich? Beim dritten Rad habe ich aufgehört zu rechnen."
+msgstr "Sinceramente? Parei de fazer contas na terceira roda."
+
+msgid "Unter dem schwarzen Himmel läuft sie besser denn je. Das macht mir fast Sorgen."
+msgstr "Sob o céu negro ele roda melhor que nunca. Isso quase me preocupa."
+
+msgid "Wie eine Mühle. Nur dass der Wind aus lauter besiegten Masken besteht."
+msgstr "Como um moinho. Só que o vento é feito de máscaras vencidas."
+
+msgid "Was wird als Nächstes gebaut?"
+msgstr "O que será construído agora?"
+
+msgid "Ein Schmelzofen, sobald jemand Eisen bringt. Die Steine habe ich schon gestapelt."
+msgstr "Um forno, assim que alguém trouxer ferro. As pedras já estão empilhadas."
+
+msgid "Ein Speicher für Echos. Klingt verrückt, darum fange ich heute an."
+msgstr "Um depósito de ecos. Parece loucura, por isso começo hoje."
+
+msgid "Größere Räder. Es gibt immer größere Räder."
+msgstr "Rodas maiores. Sempre existem rodas maiores."
+
+msgid "Etwas, das leuchtet. Das Dorf braucht gerade etwas, das leuchtet."
+msgstr "Algo que brilhe. A aldeia precisa de algo que brilhe agora."
+
+msgid "Einen Backofen. Nur einen Backofen. Herrlich."
+msgstr "Um forno de pão. Só um forno de pão. Maravilha."
+
+msgid "Pim"
+msgstr "Pim"
+
+msgid "Lehrling am Schmelzofen"
+msgstr "Aprendiz do forno"
+
+msgid "Vorsicht, heiß! Das hier auch. Und das da auch."
+msgstr "Cuidado, quente! Isto também. E aquilo também."
+
+msgid "Heute ist noch nichts explodiert. Fast nichts."
+msgstr "Hoje nada explodiu ainda. Quase nada."
+
+msgid "Eisen rein, Klinge raus. Dazwischen bete ich."
+msgstr "Entra ferro, sai lâmina. No meio, eu rezo."
+
+msgid "Kann Pim das schon?"
+msgstr "O Pim já sabe fazer isso?"
+
+msgid "Schwerter ja. Handschuhe ja. Suppe nein."
+msgstr "Espadas, sim. Manoplas, sim. Sopa, não."
+
+msgid "Der Ofen und ich haben uns geeinigt. Er wird heiß, ich bleibe weg."
+msgstr "O forno e eu temos um acordo. Ele esquenta, eu fico longe."
+
+msgid "Meine erste Klinge hängt bei Oda in der Küche. Sie schneidet damit Rüben. Ehre!"
+msgstr "Minha primeira lâmina está na cozinha da Oda. Ela corta nabos com ela. Uma honra!"
+
+msgid "Unter diesem Himmel ist der Ofen das Hellste weit und breit. Ich lasse ihn an."
+msgstr "Sob este céu o forno é a coisa mais clara por aqui. Vou deixar aceso."
+
+msgid "Brann hat gestern genickt. Genickt! Ich habe es mir aufgeschrieben."
+msgstr "O Brann acenou ontem. Acenou! Eu anotei."
+
+msgid "Was braucht der Ofen?"
+msgstr "Do que o forno precisa?"
+
+msgid "Glutstahl. Den tragen die Starken unter den Masken, und ihre Anführer erst recht."
+msgstr "Aço em brasa. As máscaras fortes carregam, e os líderes ainda mais."
+
+msgid "Tiefeneisen vom Hafen wird härter. Es zischt nur so beleidigt."
+msgstr "O ferro abissal do porto fica mais duro. Só que chia como se ofendido."
+
+msgid "Sonnenglas! Man darf es nur nicht fallen lassen. Das weiß ich jetzt."
+msgstr "Vidro solar! Só não pode deixar cair. Agora eu sei."
+
+msgid "Zeit. Und dass die Wacht unterwegs ein paar Horden umwirft, das heizt ihn an."
+msgstr "Tempo. E que a Guarda derrube umas hordas no caminho, isso o aquece."
+
+msgid "Brann"
+msgstr "Brann"
+
+msgid "Schmied"
+msgstr "Ferreiro"
+
+msgid "Hm. Zeig die Klinge. Hm. Das geht besser."
+msgstr "Hm. Mostre a lâmina. Hm. Dá para melhorar."
+
+msgid "Gutes Eisen lügt nicht. Leute schon."
+msgstr "Ferro bom não mente. Gente, sim."
+
+msgid "Leise. Der Stahl hört zu."
+msgstr "Silêncio. O aço está ouvindo."
+
+msgid "Woher kommt Brann?"
+msgstr "De onde vem Brann?"
+
+msgid "Aus der Sonnenfeste. Als die Sonne ausging, gingen auch die Essen aus."
+msgstr "Da Fortaleza do Sol. Quando o sol apagou, as forjas também apagaram."
+
+msgid "Aus der Sonnenfeste. Zurück will ich noch nicht, hier wird mehr gebraucht."
+msgstr "Da Fortaleza do Sol. Ainda não quero voltar, aqui precisam mais."
+
+msgid "Aus der Sonnenfeste. Dort schmieden sie jetzt Löffel. Schöne Löffel."
+msgstr "Da Fortaleza do Sol. Agora lá eles forjam colheres. Belas colheres."
+
+msgid "Das weiß der schwarze Himmel selbst nicht mehr. Aber der Amboss weiß es."
+msgstr "Nem o céu negro sabe mais. Mas a bigorna sabe."
+
+msgid "Von hier. Das habe ich gestern beschlossen."
+msgstr "Daqui. Decidi isso ontem."
+
+msgid "Was macht eine gute Waffe aus?"
+msgstr "O que faz uma boa arma?"
+
+msgid "Die Hand, die sie hält. Die Hälfte vom Rest bin ich."
+msgstr "A mão que a segura. Metade do resto sou eu."
+
+msgid "Dass man sie weglegen kann."
+msgstr "Que se possa largá-la."
+
+msgid "Geduld. Jeder Schlag zu viel ist einer zu viel."
+msgstr "Paciência. Um golpe a mais já é demais."
+
+msgid "Dass sie am Ende noch ganz ist. Und der Mensch auch."
+msgstr "Que no fim ainda esteja inteira. E a pessoa também."
+
+msgid "Sefa"
+msgstr "Sefa"
+
+msgid "Schülerin aus dem Waldtempel"
+msgstr "Aluna do Templo da Floresta"
+
+msgid "Hört die Wacht das auch? Der Stein summt."
+msgstr "A Guarda também ouve? A pedra zumbe."
+
+msgid "Jeder Schlag hinterlässt ein Echo. Man muss es nur auffangen."
+msgstr "Todo golpe deixa um eco. Basta apanhá-lo."
+
+msgid "Bitte leise. Er ist gerade beim Zählen."
+msgstr "Silêncio, por favor. Ela está contando."
+
+msgid "Was speichert der Stein?"
+msgstr "O que a pedra guarda?"
+
+msgid "Übung."
+msgstr "Prática."
+
+msgid "Einen Teil von allem, was die Wacht im Kampf lernt. Der größte Teil bleibt immer im Körper."
+msgstr "Parte do que a Guarda aprende lutando. A maior parte sempre fica no corpo."
+
+msgid "Erinnerungen von Händen und Füßen. Der Kopf vergisst zu viel."
+msgstr "Memórias de mãos e pés. A cabeça esquece demais."
+
+msgid "Auch das, was die Leere vergessen machen will. Darum ist er mir jetzt so wichtig."
+msgstr "Também o que o Vazio quer que se esqueça. Por isso ela me importa tanto agora."
+
+msgid "Alles, was die nächsten Schüler einmal brauchen."
+msgstr "Tudo de que os próximos alunos vão precisar um dia."
+
+msgid "Wie war es im Tempel?"
+msgstr "Como era no templo?"
+
+msgid "Still."
+msgstr "Quieto."
+
+msgid "Still. Dann kam die Nacht, und die Schatten sind ohne ihre Leute gegangen."
+msgstr "Quieto. Então veio a noite, e as sombras foram embora sem sua gente."
+
+msgid "Leer. Nur nachts übt in der Halle jemand, und es klingt wie Meister Ren."
+msgstr "Vazio. Só à noite alguém treina no salão, e parece o Mestre Ren."
+
+msgid "Er steht kopf, sagen die Boten. Ich hoffe, das ist nur der falsche Tempel."
+msgstr "Está de ponta-cabeça, dizem os mensageiros. Espero que seja só o templo falso."
+
+msgid "Laut! Dreißig neue Schüler. Es ist wunderbar."
+msgstr "Barulhento! Trinta alunos novos. É maravilhoso."
+
+msgid "Ha! Festen Boden mag ich nicht. Aber die Suppe ist gut."
+msgstr "Ha! Não gosto de terra firme. Mas a sopa é boa."
+
+msgid "Die Wacht! Steht wie ein Mast. So gehört sich das."
+msgstr "A Guarda! Firme como um mastro. É assim que se faz."
+
+msgid "Wie ist es ohne Maske?"
+msgstr "Como é sem a máscara?"
+
+msgid "Leicht. Und laut. Ich hatte vergessen, wie laut Möwen sind."
+msgstr "Leve. E barulhento. Eu tinha esquecido como gaivotas gritam."
+
+msgid "Ein Rat für den Kampf?"
+msgstr "Um conselho para a luta?"
+
+msgid "Wenn die Flut kommt, nicht schieben. Stehen. Die Flut wird zuerst müde."
+msgstr "Quando vem a maré, não empurre. Fique firme. A maré se cansa primeiro."
+
+msgid "Ich habe das Licht einmal gestohlen. Heute trage ich Lampen."
+msgstr "Uma vez roubei a luz. Hoje carrego lampiões."
+
+msgid "Die Sonne und ich haben uns ausgesprochen."
+msgstr "O sol e eu fizemos as pazes."
+
+msgid "Bereut Sarukh etwas?"
+msgstr "Sarukh se arrepende de algo?"
+
+msgid "Jeden Morgen, bis die Sonne aufgeht. Danach gibt es zu tun."
+msgstr "Toda manhã, até o sol nascer. Depois há o que fazer."
+
+msgid "Energie ist wie Wasser in der Wüste. Wer sie hütet, muss nie um sie kämpfen."
+msgstr "Energia é como água no deserto. Quem cuida dela nunca precisa lutar por ela."
+
+msgid "Die Wacht geht leiser als früher. Gut."
+msgstr "A Guarda anda mais leve que antes. Bom."
+
+msgid "Ich zähle die Schatten im Dorf. Es sind genau so viele wie Leute. Gut so."
+msgstr "Conto as sombras da aldeia. São tantas quanto pessoas. Muito bem."
+
+msgid "Woran denkt Ren?"
+msgstr "No que Ren está pensando?"
+
+msgid "An den Tag, an dem die junge Wacht zum Orden kam. Sie hat zuerst nach dem Essen gefragt."
+msgstr "No dia em que a jovem Guarda chegou à Ordem. A primeira pergunta foi sobre a comida."
+
+msgid "Wer nur einen Pfad übt, dem kann man ihn versperren. Alle fünf versperrt niemand."
+msgstr "Quem treina um só caminho pode achá-lo fechado. Os cinco ninguém fecha."
+
+msgid "Tausend Jahre, und es riecht immer noch nach Holzfeuer."
+msgstr "Mil anos, e ainda cheira a lenha."
+
+msgid "Sie backen hier Brot mit Körnern. Zu meiner Zeit gab es nur Brot mit Steinen."
+msgstr "Aqui assam pão com grãos. No meu tempo só havia pão com pedras."
+
+msgid "Wie fühlt sich Freiheit an?"
+msgstr "Como é a sensação de liberdade?"
+
+msgid "Wie ein Zimmer, in dem man das Fenster wiederfindet."
+msgstr "Como um quarto onde se reencontra a janela."
+
+msgid "Kennt Lihin Mira?"
+msgstr "Lihin conhece Mira?"
+
+msgid "Es gab einmal eine Eule, die mich jeden Abend nach Hause gebracht hat. Es kann nicht dieselbe sein. Oder?"
+msgstr "Havia uma coruja que me levava para casa toda noite. Não pode ser a mesma. Ou pode?"
+
+msgid "Aufbrechen"
+msgstr "Partir"
+
+msgid "Drei Dächer, ein Feuer, und alle rücken zusammen"
+msgstr "Três telhados, um fogo e todos bem juntos"
+
+msgid "Hinter jedem Fenster brennt wieder Licht"
+msgstr "Há luz de novo em cada janela"
+
+msgid "Zwischen den Ruinen wird gehämmert"
+msgstr "Martelos soam entre as ruínas"
+
+msgid "Das Dorf hat einen neuen Namen für die Wacht: Nachbar"
+msgstr "A aldeia tem um novo nome para a Guarda: vizinha"
+
+msgid "Schwarzer Himmel, helle Fenster"
+msgstr "Céu negro, janelas claras"
+
+msgid "Brot, Kinderlachen und ein warmer Ofen"
+msgstr "Pão, risos de crianças e um forno quente"
+
+msgid "Nur einer pro Run"
+msgstr "Só uma por partida"
+
+msgid "Gürtel ist voll"
+msgstr "Cinto cheio"
+
+msgid "TRANK"
+msgstr "POÇÃO"
+
+msgid "ASCHEHEIM"
+msgstr "LAR DAS CINZAS"
+
+msgid "Im Dorf fertig: %s"
+msgstr "Pronto na aldeia: %s"
+
+msgid "Ins Dorf"
+msgstr "Para a aldeia"
+
+msgid "Kein Trank mehr"
+msgstr "Sem poções"
+
+msgid "+%d HP"
+msgstr "+%d HP"
+
+msgid "DORF  ·  %s"
+msgstr "ALDEIA  ·  %s"
+
+msgid "Dorf"
+msgstr "Aldeia"
+
+msgid "Heiltrank"
+msgstr "Poção de cura"
+
+msgid "Heilt die Hälfte, im Dorf gibt es mehr"
+msgstr "Cura metade, há mais na aldeia"
+
+msgid "Am Gürtel: %d von %d  ·  heilt die Hälfte des Lebens"
+msgstr "No cinto: %d de %d  ·  cura metade da vida"
+
+msgid "Kaufen"
+msgstr "Comprar"
+
+msgid "Platz für %d Tränke"
+msgstr "Espaço para %d poções"
+
+msgid "Gnadenlos: nur ein Trank pro Run"
+msgstr "Impiedoso: só uma poção por partida"
+
+msgid "Trankgürtel"
+msgstr "Cinto de poções"
+
+msgid "Größer geht es nicht"
+msgstr "Não dá para ser maior"
+
+msgid "Mehr Platz ab Stage %d"
+msgstr "Mais espaço a partir da fase %d"
+
+msgid "Erweitern"
+msgstr "Ampliar"
+
+msgid "Glutsplitter"
+msgstr "Estilhaços de brasa"
+
+msgid "Gemahlen: %d von %d"
+msgstr "Moídos: %d de %d"
+
+msgid "Abholen"
+msgstr "Recolher"
+
+msgid "Noch leer"
+msgstr "Ainda vazio"
+
+msgid "%d Glutsplitter pro besiegter Gruppe, später mehr"
+msgstr "%d estilhaços por grupo vencido, depois mais"
+
+msgid "Schmiedet einfache Waffen in %d besiegten Gruppen"
+msgstr "Forja armas simples em %d grupos vencidos"
+
+msgid "Merkt sich %d %% der verdienten Meisterungs-EP"
+msgstr "Lembra %d %% do XP de maestria ganho"
+
+msgid "  ·  Stufe %d von %d"
+msgstr "  ·  Nível %d de %d"
+
+msgid "Fertig ausgebaut"
+msgstr "Melhoria completa"
+
+msgid "Verbessern"
+msgstr "Melhorar"
+
+msgid "Bauen"
+msgstr "Construir"
+
+msgid "Im Ofen, noch %d besiegte Gruppen"
+msgstr "No forno, faltam %d grupos vencidos"
+
+msgid "Glüht noch"
+msgstr "Ainda em brasa"
+
+msgid "Fertig!"
+msgstr "Pronto!"
+
+msgid "+%d %% Schaden"
+msgstr "+%d %% de dano"
+
+msgid "Schmieden"
+msgstr "Forjar"
+
+msgid "Im Ofen"
+msgstr "No forno"
+
+msgid "Ofen ist belegt"
+msgstr "Forno ocupado"
+
+msgid "Benutzen"
+msgstr "Usar"
+
+msgid "In Benutzung"
+msgstr "Em uso"
+
+msgid "Verfeinern"
+msgstr "Refinar"
+
+msgid "Gespeichert: %d von %d EP"
+msgstr "Guardado: %d de %d XP"
+
+msgid "Fließt ganz in eine Meisterung. Üben bringt immer mehr."
+msgstr "Tudo vai para uma maestria. Praticar sempre rende mais."
+
+msgid "Unten wählen"
+msgstr "Escolha abaixo"
+
+msgid "Stufe %d"
+msgstr "Nível %d"
+
+msgid "Bis bald"
+msgstr "Até logo"
+
+msgid "Mit %s reden"
+msgstr "Falar com %s"
+
 #: scripts/player/player_body.gd
 msgid "BLOCK GEBROCHEN"
 msgstr "BLOQUEIO QUEBRADO"

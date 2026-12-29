@@ -52,11 +52,20 @@ const PROLOGUE_THEME := {"name": "Waldtempel", "skyline": "pines", "enemy_tint":
 ## The prologue is running (GameState.start_prologue): its own map in the
 ## daylight of the Waldtempel, no waves.
 static var prologue := false
+## The village is open (GameState.start_village): its own map in Ascheheim.
+static var village := false
+const VILLAGE_STAGE := 1
 const PROLOGUE_STAGE := 4   # whose region and music it borrows
 
 ## The daily random stage that is running (ChallengeData.daily), {} = story.
 ## While it runs, GameState.stage is the story stage it borrows its look from.
 static var daily := {}
+
+
+## No stage at all: the prologue or the village. Nothing is fought for,
+## trained or found there.
+static func peaceful() -> bool:
+	return prologue or village
 
 
 ## A number the rules of the daily stage change. `normal` outside of it.
@@ -132,6 +141,8 @@ static func layout(stage: int) -> Dictionary:
 		return VersusMaps.layout(VersusData.running.map)
 	if prologue:
 		return PrologueData.layout()
+	if village:
+		return VillageData.layout()
 	if not daily.is_empty():
 		if not daily.has("layout"):
 			daily["layout"] = ChallengeData.daily_layout(daily)

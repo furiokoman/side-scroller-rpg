@@ -28,6 +28,7 @@ installiert sie beim Beenden. Alles für Steam steht in [docs/STEAM.md](docs/STE
 | Kombo (Schwert 3 Hiebe, Faust 4 Schläge) | J | ATK |
 | Kampfstil wechseln: Schwert / Faust | Q | STIL oben rechts |
 | Skills (sobald gelernt): Leerenschnitt (halten = aufladen) · Sonnenlanze (halten = Strahl, lädt endlos) · Mahlstrom (halten = aufladen) · Klone · Wille der Wacht | K / L / I / O / P | eigene Buttons 1–5 |
+| Heiltrank (Vorrat am Gürtel, mehr im Dorf) | F | TRANK |
 | Blocken: halten fängt Treffer von vorn ab, im letzten Moment drücken = Parade | E | BLOCK |
 | Alle Klone auflösen | X | AUF oben rechts (nur wenn Klone da sind) |
 | Evolution (bei vollem Overdrive). Sonnenform: U halten = Stufe wählen, im Modus U = nächste Stufe, U halten = abschalten | U | U |
@@ -166,6 +167,8 @@ Titelbildschirm. Die veröffentlichten Versionen melden nur Abstürze des ganzen
 Skriptfehler bemerkt nur ein Export mit `--export-debug`: gut zum Testen, aber langsamer.
 
 ## Story und Stages
+
+Zwischen den Stages liegt das Dorf Ascheheim mit Händlern, Maschinen und Schmied: [docs/VILLAGE.md](docs/VILLAGE.md).
 
 Die Story steht in [docs/STORY.md](docs/STORY.md): Ein Riss im Himmel lässt die Leere ins Reich
 Aurem sickern, die Vier Masken halten die Siegelsteine, und dahinter wartet Nihil, der Leere

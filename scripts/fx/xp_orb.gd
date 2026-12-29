@@ -5,6 +5,8 @@ extends Node2D
 signal collected(amount: int)
 
 var amount := 1
+## A Glutsplitter instead of essence.
+var ember := false
 var velocity := Vector2.ZERO
 var _t := 0.0
 var _pulled := false
@@ -49,6 +51,13 @@ func _physics_process(delta: float) -> void:
 func _draw() -> void:
 	var r := 6.0 + minf(amount, 10) * 0.6
 	var pulse := 1.0 + sin(_t * 10.0) * 0.15
+	if ember:
+		draw_circle(Vector2.ZERO, 13.0 * pulse, Color(EconomyData.EMBER, 0.2))
+		draw_set_transform(Vector2.ZERO, sin(_t * 3.0) * 0.4)
+		draw_colored_polygon(PackedVector2Array([Vector2(0, -10), Vector2(6, -1), Vector2(1, 9), Vector2(-6, 2)]), EconomyData.EMBER)
+		draw_colored_polygon(PackedVector2Array([Vector2(0, -10), Vector2(1, 9), Vector2(-6, 2)]), Color(1.0, 0.82, 0.5))
+		draw_set_transform(Vector2.ZERO)
+		return
 	draw_circle(Vector2.ZERO, r * 2.0 * pulse, Color(0.4, 1.0, 0.7, 0.2))
 	draw_circle(Vector2.ZERO, r, Color(0.5, 1.0, 0.75))
 	draw_circle(Vector2(-r * 0.3, -r * 0.3), r * 0.35, Color(1, 1, 1, 0.9))

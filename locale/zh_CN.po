@@ -4297,6 +4297,732 @@ msgstr "分身已在你体内"
 msgid "Reine Energie!"
 msgstr "纯粹能量！"
 
+msgid "Glutstahl"
+msgstr "余烬钢"
+
+msgid "Tiefeneisen"
+msgstr "深海铁"
+
+msgid "Sonnenglas"
+msgstr "太阳玻璃"
+
+msgid "Kernholz"
+msgstr "心木"
+
+msgid "Rissglas"
+msgstr "裂隙玻璃"
+
+msgid "Splittermühle"
+msgstr "碎片磨坊"
+
+msgid "Schmelzofen"
+msgstr "熔炉"
+
+msgid "Echospeicher"
+msgstr "回响石"
+
+msgid "Eisenklinge"
+msgstr "铁刃"
+
+msgid "Eisenfäuste"
+msgstr "铁拳套"
+
+msgid "Stahlklinge"
+msgstr "钢刃"
+
+msgid "Stahlfäuste"
+msgstr "钢拳套"
+
+msgid "Glasschwert"
+msgstr "玻璃剑"
+
+msgid "Glasfäuste"
+msgstr "玻璃拳套"
+
+msgid "Glutschwert"
+msgstr "余烬剑"
+
+msgid "Glutfäuste"
+msgstr "余烬拳套"
+
+msgid "Flutklinge"
+msgstr "潮汐之刃"
+
+msgid "Ankerfäuste"
+msgstr "铁锚拳套"
+
+msgid "Sonnenklinge"
+msgstr "太阳之刃"
+
+msgid "Sonnenfäuste"
+msgstr "太阳拳套"
+
+msgid "Wurzelklinge"
+msgstr "树根之刃"
+
+msgid "Wurzelfäuste"
+msgstr "树根拳套"
+
+msgid "Himmelsklinge"
+msgstr "天空之刃"
+
+msgid "Himmelsfäuste"
+msgstr "天空拳套"
+
+msgid "Treffer setzen in Brand"
+msgstr "命中会点燃敌人"
+
+msgid "Doppelte Blutung"
+msgstr "流血效果翻倍"
+
+msgid "Mehr Rückstoß"
+msgstr "击退更强"
+
+msgid "Mehr Energie pro Treffer"
+msgstr "每次命中获得更多能量"
+
+msgid "Schnellere Hiebe"
+msgstr "攻击更快"
+
+msgid "Größere Reichweite"
+msgstr "攻击范围更大"
+
+msgid "Betäubt öfter"
+msgstr "更容易击晕"
+
+msgid "Mira"
+msgstr "米拉"
+
+msgid "Die große Eule"
+msgstr "大猫头鹰"
+
+msgid "Mira plustert sich auf und schuhut leise."
+msgstr "米拉抖松羽毛，轻轻地叫了一声。"
+
+msgid "Mira legt den Kopf schief. Fast ganz herum."
+msgstr "米拉歪了歪头，几乎转了一整圈。"
+
+msgid "Mira schließt die Augen und lässt sich kraulen."
+msgstr "米拉闭上眼睛，让人给她挠痒。"
+
+msgid "Danke fürs Retten."
+msgstr "谢谢你救了我。"
+
+msgid "Sie zupft einmal am Mantel der Wacht. Es ist alles noch da."
+msgstr "她扯了扯守望者的斗篷。东西一样没少。"
+
+msgid "Woher kommt Mira?"
+msgstr "米拉从哪里来？"
+
+msgid "Sie saß am Morgen nach dem Riss auf dem Brunnen. Seitdem geht sie nicht mehr weg."
+msgstr "裂隙出现的第二天早上，她就坐在井边，从此再没离开。"
+
+msgid "An ihrem Bein hängt ein alter Ring mit dem Zeichen des Ordens."
+msgstr "她腿上挂着一枚旧环，上面有教团的标记。"
+
+msgid "Im Ring steht ein Name, aber er ist abgewetzt. Er beginnt mit L."
+msgstr "环上刻着一个名字，已经磨掉了，只看得出第一个字是“莉”。"
+
+msgid "Seit Lihin da war, sitzt Mira manchmal die ganze Nacht am Wachfeuer."
+msgstr "自从莉欣来过，米拉有时整夜守在守望之火旁。"
+
+msgid "Oda"
+msgstr "奥达"
+
+msgid "Die Dorfälteste"
+msgstr "村中长老"
+
+msgid "Setz ab, Wacht. Das Feuer reicht für alle."
+msgstr "坐下歇歇吧，守望者。火够大家一起烤。"
+
+msgid "Da ist ja die Wacht. Und noch an einem Stück."
+msgstr "守望者来了，而且还完完整整的。"
+
+msgid "Die Suppe ist dünn, aber sie ist heiß."
+msgstr "汤是稀了点，但是热的。"
+
+msgid "Wie geht es dem Dorf?"
+msgstr "村子怎么样？"
+
+msgid "Es steht noch. Das ist mehr, als ich in jener Nacht gedacht hätte."
+msgstr "还在。那天夜里，我可不敢这么想。"
+
+msgid "Zwei neue Dächer in einer Woche! Die Leere mag keine neuen Dächer."
+msgstr "一周盖了两个新屋顶！虚空可不喜欢新屋顶。"
+
+msgid "Die Kinder spielen wieder draußen. Vor einem Monat hätte ich das keinem geglaubt."
+msgstr "孩子们又在外面玩了。一个月前我可不信。"
+
+msgid "Der Himmel ist schwarz, aber die Öfen brennen. Wir bleiben."
+msgstr "天是黑的，炉火却亮着。我们不走。"
+
+msgid "Es riecht nach Brot statt nach Rauch. So muss ein Dorf riechen."
+msgstr "闻到的是面包，不是烟。村子就该是这个味道。"
+
+msgid "Was gibt es Neues?"
+msgstr "有什么新消息？"
+
+msgid "Am Hafen liegt eine Flotte ohne Gesichter, sagen sie. Mir reicht der Ärger hier."
+msgstr "听说港口停着一支没有脸的舰队。这里的麻烦已经够我受了。"
+
+msgid "Die Masken haben Sprünge, heißt es. Und es spricht jemand dahinter."
+msgstr "听说那些面具裂开了，后面还有人在说话。"
+
+msgid "Man erzählt, unter der letzten Maske sei eine Frau. Älter als ich, stell sich das einer vor."
+msgstr "听说最后那张面具下是个女人，年纪比我还大，想想看。"
+
+msgid "Hütten, die auf dem Kopf stehen! Als hätte jemand Ascheheim aus dem Gedächtnis gemalt."
+msgstr "倒着的房子！就像有人凭记忆画了一座灰烬村。"
+
+msgid "Sterne. Meine Großmutter hat davon erzählt, und ich habe sie für eine Lügnerin gehalten."
+msgstr "星星。我祖母讲过，我还以为她在骗人。"
+
+msgid "Wer war Vael für das Dorf?"
+msgstr "瓦尔对村子来说是谁？"
+
+msgid "Unser Meister. Er hat hier jedes Kind das Fallen gelehrt. Und das Aufstehen."
+msgstr "我们的师父。这里每个孩子都跟他学过怎么跌倒，也学过怎么站起来。"
+
+msgid "Ich habe seine Stimme im Rauch gehört. Das war nicht der Mann, den ich kannte."
+msgstr "我在烟里听见了他的声音。那不是我认识的那个人。"
+
+msgid "Etwas an seiner Geschichte stimmt nicht. Für so etwas habe ich ein Ohr."
+msgstr "他的说法有些不对劲。这种事我听得出来。"
+
+msgid "Ein Verräter. Und ich habe ihm jeden Winter Suppe gebracht."
+msgstr "一个叛徒。亏我每年冬天都给他送汤。"
+
+msgid "Seinen Namen sagt hier keiner mehr. Den Rest soll der Riss behalten."
+msgstr "这里没人再提他的名字。剩下的，就留给裂隙吧。"
+
+msgid "Tilo"
+msgstr "蒂洛"
+
+msgid "Will später Wächter werden"
+msgstr "长大想当守望者"
+
+msgid "Die Wacht! Die echte Wacht!"
+msgstr "守望者！真正的守望者！"
+
+msgid "Ich habe heute schon dreimal gegen den Brunnen gewonnen!"
+msgstr "我今天已经打赢那口井三次了！"
+
+msgid "Pssst. Ich bin gerade ein Schatten."
+msgstr "嘘，我现在是影子。"
+
+msgid "Was übst du da?"
+msgstr "你在练什么？"
+
+msgid "Den Leerenschnitt! Bisher schneidet er nur Luft. Und einmal die Wäscheleine."
+msgstr "虚空斩！目前只能砍空气，还有一次砍断了晾衣绳。"
+
+msgid "Jetzt den Doppelsprung. Der erste Sprung klappt schon richtig gut."
+msgstr "现在练二段跳。第一段已经跳得很好了。"
+
+msgid "Klone! Meine Schwester sagt, sie sieht nur einen Tilo. Sie schaut nicht genau hin."
+msgstr "分身！姐姐说她只看到一个蒂洛，她没仔细看。"
+
+msgid "Nicht wegzulaufen. Oda sagt, das ist die schwerste Lektion."
+msgstr "练习不逃跑。奥达说这是最难的一课。"
+
+msgid "Alle fünf Pfade. Bis zum Winter bin ich fertig, glaube ich."
+msgstr "五条道路全练。我想冬天之前就能练完。"
+
+msgid "Hast du keine Angst?"
+msgstr "你不害怕吗？"
+
+msgid "Doch. Aber Mira passt auf, und die sieht im Dunkeln."
+msgstr "怕。不过有米拉守着，她在黑暗里也看得见。"
+
+msgid "Nur nachts. Und ein bisschen morgens."
+msgstr "只有晚上怕。早上也有一点点。"
+
+msgid "Weniger als früher. Wächter haben auch Angst, sagt Oda, sie gehen nur trotzdem."
+msgstr "比以前少了。奥达说守望者也会怕，只是他们照样往前走。"
+
+msgid "Nein! Na ja. Der schwarze Himmel ist schon gemein."
+msgstr "不怕！好吧，黑色的天空还是有点讨厌。"
+
+msgid "Jetzt nicht mehr. Jetzt gibt es ja Sterne."
+msgstr "现在不怕了，现在有星星了。"
+
+msgid "Ilka"
+msgstr "伊尔卡"
+
+msgid "Heilerin"
+msgstr "治疗师"
+
+msgid "Hinsetzen, Ärmel hoch. Ach, die Wacht. Dann nur Ärmel hoch."
+msgstr "坐下，卷起袖子。哦，是守望者。那就只卷袖子吧。"
+
+msgid "Der Trank schmeckt scheußlich. Daran merkt man, dass er wirkt."
+msgstr "这药水难喝极了，说明它有效。"
+
+msgid "Schon wieder Brandlöcher im Mantel? Ich heile, ich nähe nicht."
+msgstr "斗篷又烧出洞了？我只治伤，不缝衣服。"
+
+msgid "Was ist in den Tränken?"
+msgstr "药水里有什么？"
+
+msgid "Aschekraut, Quellwasser und Glutsplitter. Und Honig, sonst trinkt es keiner."
+msgstr "灰烬草、泉水和余烬碎片，还有蜂蜜，不然没人肯喝。"
+
+msgid "Seit der Hafen frei ist, auch Seetang. Es ist nicht besser geworden."
+msgstr "港口解放以后还加了海带，味道并没有变好。"
+
+msgid "Ein Tropfen Sonnenöl aus der Wüste. Bitte nicht in der Nähe von Feuer niesen."
+msgstr "一滴沙漠的太阳油。请不要在火边打喷嚏。"
+
+msgid "Alles, was noch wächst. Viel ist das unter diesem Himmel nicht."
+msgstr "还能长的都放了。在这样的天空下，也没多少了。"
+
+msgid "Honig. Fast nur noch Honig. Es hat sich ja niemand mehr beschwert, der lebt."
+msgstr "蜂蜜，几乎全是蜂蜜。活着的人都没有抱怨过。"
+
+msgid "Wie geht es den Verletzten?"
+msgstr "伤员们怎么样？"
+
+msgid "Drei schlafen, zwei schimpfen. Wer schimpft, wird gesund."
+msgstr "三个在睡，两个在骂人。会骂人的都能好。"
+
+msgid "Einer hatte schon eine halbe Maske im Gesicht. Er hat gestern wieder gelacht."
+msgstr "有个人脸上已经长了半张面具，昨天他又笑了。"
+
+msgid "Die Betten sind leer. Ich habe vor Schreck durchgezählt."
+msgstr "床都空了，吓得我数了一遍。"
+
+msgid "Sie fragen alle dasselbe: Ob die Wacht wiederkommt. Ich sage immer ja."
+msgstr "他们都问同一件事：守望者会回来吗。我总是说会。"
+
+msgid "Der letzte ist heute nach Hause gegangen. Ich habe das Schild umgedreht: geschlossen."
+msgstr "最后一个今天回家了。我把牌子翻了过来：休息。"
+
+msgid "Jorun"
+msgstr "约伦"
+
+msgid "Müllerin und Tüftlerin"
+msgstr "磨坊主兼发明家"
+
+msgid "Finger weg vom Zahnrad! Ach so, die Wacht. Trotzdem Finger weg."
+msgstr "别碰齿轮！哦，是守望者。那也别碰。"
+
+msgid "Hört sich das gesund an? Für mich hört sich das gesund an."
+msgstr "这声音正常吗？我听着挺正常的。"
+
+msgid "Früher habe ich Mehl gemahlen. Splitter stauben weniger."
+msgstr "以前我磨面粉。磨碎片灰还少些。"
+
+msgid "Wie funktioniert die Mühle?"
+msgstr "磨坊是怎么运转的？"
+
+msgid "Fällt eine Horde Masken, zittert die Glut im Boden. Das Zittern dreht das Rad. Fertig."
+msgstr "一群面具倒下，地里的余烬就会震动，震动带着轮子转。就这么简单。"
+
+msgid "Je mehr die Wacht kämpft, desto schneller dreht sie. Steht die Wacht, steht das Rad."
+msgstr "守望者打得越多，它转得越快。守望者停，轮子也停。"
+
+msgid "Ganz ehrlich? Beim dritten Rad habe ich aufgehört zu rechnen."
+msgstr "说实话？装到第三个轮子我就不算了。"
+
+msgid "Unter dem schwarzen Himmel läuft sie besser denn je. Das macht mir fast Sorgen."
+msgstr "在黑色的天空下它转得比以往都好，我都有点担心了。"
+
+msgid "Wie eine Mühle. Nur dass der Wind aus lauter besiegten Masken besteht."
+msgstr "就像普通磨坊，只不过风是被打败的面具。"
+
+msgid "Was wird als Nächstes gebaut?"
+msgstr "接下来要造什么？"
+
+msgid "Ein Schmelzofen, sobald jemand Eisen bringt. Die Steine habe ich schon gestapelt."
+msgstr "一座熔炉，等有人带铁来就造。石头我已经堆好了。"
+
+msgid "Ein Speicher für Echos. Klingt verrückt, darum fange ich heute an."
+msgstr "存放回响的东西。听着很疯狂，所以我今天就动手。"
+
+msgid "Größere Räder. Es gibt immer größere Räder."
+msgstr "更大的轮子。总会有更大的轮子。"
+
+msgid "Etwas, das leuchtet. Das Dorf braucht gerade etwas, das leuchtet."
+msgstr "会发光的东西。村子现在正需要会发光的东西。"
+
+msgid "Einen Backofen. Nur einen Backofen. Herrlich."
+msgstr "一个烤炉，就一个烤炉。真好。"
+
+msgid "Pim"
+msgstr "皮姆"
+
+msgid "Lehrling am Schmelzofen"
+msgstr "熔炉学徒"
+
+msgid "Vorsicht, heiß! Das hier auch. Und das da auch."
+msgstr "小心，烫！这个也烫，那个也烫。"
+
+msgid "Heute ist noch nichts explodiert. Fast nichts."
+msgstr "今天还没有东西爆炸。几乎没有。"
+
+msgid "Eisen rein, Klinge raus. Dazwischen bete ich."
+msgstr "铁放进去，刀拿出来，中间我祈祷。"
+
+msgid "Kann Pim das schon?"
+msgstr "皮姆已经会了吗？"
+
+msgid "Schwerter ja. Handschuhe ja. Suppe nein."
+msgstr "剑，会。拳套，会。汤，不会。"
+
+msgid "Der Ofen und ich haben uns geeinigt. Er wird heiß, ich bleibe weg."
+msgstr "熔炉和我说好了：它负责发热，我负责躲远。"
+
+msgid "Meine erste Klinge hängt bei Oda in der Küche. Sie schneidet damit Rüben. Ehre!"
+msgstr "我打的第一把刀挂在奥达的厨房里，她用来切萝卜。真光荣！"
+
+msgid "Unter diesem Himmel ist der Ofen das Hellste weit und breit. Ich lasse ihn an."
+msgstr "在这样的天空下，熔炉是最亮的东西。我就让它一直烧着。"
+
+msgid "Brann hat gestern genickt. Genickt! Ich habe es mir aufgeschrieben."
+msgstr "布兰昨天点头了。点头了！我都记下来了。"
+
+msgid "Was braucht der Ofen?"
+msgstr "熔炉需要什么？"
+
+msgid "Glutstahl. Den tragen die Starken unter den Masken, und ihre Anführer erst recht."
+msgstr "余烬钢。强大的面具身上有，它们的首领身上更多。"
+
+msgid "Tiefeneisen vom Hafen wird härter. Es zischt nur so beleidigt."
+msgstr "港口的深海铁打出来更硬，就是嘶嘶响得像在生气。"
+
+msgid "Sonnenglas! Man darf es nur nicht fallen lassen. Das weiß ich jetzt."
+msgstr "太阳玻璃！只是千万不能掉地上，我现在知道了。"
+
+msgid "Zeit. Und dass die Wacht unterwegs ein paar Horden umwirft, das heizt ihn an."
+msgstr "时间。还有守望者在路上多打倒几群敌人，炉火就会更旺。"
+
+msgid "Brann"
+msgstr "布兰"
+
+msgid "Schmied"
+msgstr "铁匠"
+
+msgid "Hm. Zeig die Klinge. Hm. Das geht besser."
+msgstr "哦。让我看看刀。哦。还能更好。"
+
+msgid "Gutes Eisen lügt nicht. Leute schon."
+msgstr "好铁不说谎，人会。"
+
+msgid "Leise. Der Stahl hört zu."
+msgstr "小声点，钢在听。"
+
+msgid "Woher kommt Brann?"
+msgstr "布兰从哪里来？"
+
+msgid "Aus der Sonnenfeste. Als die Sonne ausging, gingen auch die Essen aus."
+msgstr "太阳要塞。太阳熄灭时，锻炉也熄了。"
+
+msgid "Aus der Sonnenfeste. Zurück will ich noch nicht, hier wird mehr gebraucht."
+msgstr "太阳要塞。我还不想回去，这里更需要我。"
+
+msgid "Aus der Sonnenfeste. Dort schmieden sie jetzt Löffel. Schöne Löffel."
+msgstr "太阳要塞。他们现在在那里打勺子，漂亮的勺子。"
+
+msgid "Das weiß der schwarze Himmel selbst nicht mehr. Aber der Amboss weiß es."
+msgstr "连黑色的天空也不记得了，但铁砧记得。"
+
+msgid "Von hier. Das habe ich gestern beschlossen."
+msgstr "就是这里人。我昨天决定的。"
+
+msgid "Was macht eine gute Waffe aus?"
+msgstr "什么才算好武器？"
+
+msgid "Die Hand, die sie hält. Die Hälfte vom Rest bin ich."
+msgstr "握着它的手。剩下的一半是我。"
+
+msgid "Dass man sie weglegen kann."
+msgstr "能够把它放下。"
+
+msgid "Geduld. Jeder Schlag zu viel ist einer zu viel."
+msgstr "耐心。多敲一锤都是多余。"
+
+msgid "Dass sie am Ende noch ganz ist. Und der Mensch auch."
+msgstr "到最后它还完整，人也完整。"
+
+msgid "Sefa"
+msgstr "塞法"
+
+msgid "Schülerin aus dem Waldtempel"
+msgstr "森林神殿的学生"
+
+msgid "Hört die Wacht das auch? Der Stein summt."
+msgstr "守望者也听见了吗？石头在嗡嗡响。"
+
+msgid "Jeder Schlag hinterlässt ein Echo. Man muss es nur auffangen."
+msgstr "每一击都会留下回响，只要接住它就行。"
+
+msgid "Bitte leise. Er ist gerade beim Zählen."
+msgstr "请小声，它正在数数。"
+
+msgid "Was speichert der Stein?"
+msgstr "石头里存着什么？"
+
+msgid "Übung."
+msgstr "练习。"
+
+msgid "Einen Teil von allem, was die Wacht im Kampf lernt. Der größte Teil bleibt immer im Körper."
+msgstr "守望者在战斗中学到的一部分。大部分始终留在身体里。"
+
+msgid "Erinnerungen von Händen und Füßen. Der Kopf vergisst zu viel."
+msgstr "手和脚的记忆。脑袋忘得太多了。"
+
+msgid "Auch das, was die Leere vergessen machen will. Darum ist er mir jetzt so wichtig."
+msgstr "还有虚空想让人忘记的事。所以它现在对我这么重要。"
+
+msgid "Alles, was die nächsten Schüler einmal brauchen."
+msgstr "以后的学生会需要的一切。"
+
+msgid "Wie war es im Tempel?"
+msgstr "神殿里是什么样的？"
+
+msgid "Still."
+msgstr "很安静。"
+
+msgid "Still. Dann kam die Nacht, und die Schatten sind ohne ihre Leute gegangen."
+msgstr "很安静。后来黑夜来了，影子丢下主人自己走了。"
+
+msgid "Leer. Nur nachts übt in der Halle jemand, und es klingt wie Meister Ren."
+msgstr "空荡荡的。只有夜里大厅中有人练功，听着像莲师父。"
+
+msgid "Er steht kopf, sagen die Boten. Ich hoffe, das ist nur der falsche Tempel."
+msgstr "信使说它倒过来了。希望那只是假的神殿。"
+
+msgid "Laut! Dreißig neue Schüler. Es ist wunderbar."
+msgstr "吵死了！来了三十个新学生，太好了。"
+
+msgid "Ha! Festen Boden mag ich nicht. Aber die Suppe ist gut."
+msgstr "哈！我不喜欢踩在陆地上，不过汤不错。"
+
+msgid "Die Wacht! Steht wie ein Mast. So gehört sich das."
+msgstr "守望者！站得像桅杆一样直，这才对。"
+
+msgid "Wie ist es ohne Maske?"
+msgstr "没有面具是什么感觉？"
+
+msgid "Leicht. Und laut. Ich hatte vergessen, wie laut Möwen sind."
+msgstr "轻松，也很吵。我都忘了海鸥有多吵。"
+
+msgid "Ein Rat für den Kampf?"
+msgstr "战斗上有什么建议？"
+
+msgid "Wenn die Flut kommt, nicht schieben. Stehen. Die Flut wird zuerst müde."
+msgstr "潮水来时，别去推，站住。先累的是潮水。"
+
+msgid "Ich habe das Licht einmal gestohlen. Heute trage ich Lampen."
+msgstr "我曾经偷走过光，如今我来提灯。"
+
+msgid "Die Sonne und ich haben uns ausgesprochen."
+msgstr "太阳和我已经把话说开了。"
+
+msgid "Bereut Sarukh etwas?"
+msgstr "萨鲁克有后悔的事吗？"
+
+msgid "Jeden Morgen, bis die Sonne aufgeht. Danach gibt es zu tun."
+msgstr "每天早上，直到太阳升起。然后就有事要忙了。"
+
+msgid "Energie ist wie Wasser in der Wüste. Wer sie hütet, muss nie um sie kämpfen."
+msgstr "能量就像沙漠里的水。懂得珍惜的人，永远不必去争。"
+
+msgid "Die Wacht geht leiser als früher. Gut."
+msgstr "守望者的脚步比以前轻了，很好。"
+
+msgid "Ich zähle die Schatten im Dorf. Es sind genau so viele wie Leute. Gut so."
+msgstr "我在数村里的影子，和人数一样多，这就好。"
+
+msgid "Woran denkt Ren?"
+msgstr "莲在想什么？"
+
+msgid "An den Tag, an dem die junge Wacht zum Orden kam. Sie hat zuerst nach dem Essen gefragt."
+msgstr "年轻的守望者来到教团的那天，第一句话就是问吃的。"
+
+msgid "Wer nur einen Pfad übt, dem kann man ihn versperren. Alle fünf versperrt niemand."
+msgstr "只练一条路的人，路会被堵住。五条路，谁也堵不完。"
+
+msgid "Tausend Jahre, und es riecht immer noch nach Holzfeuer."
+msgstr "一千年了，闻起来还是柴火的味道。"
+
+msgid "Sie backen hier Brot mit Körnern. Zu meiner Zeit gab es nur Brot mit Steinen."
+msgstr "这里的面包里有谷粒。我那时候，面包里只有石子。"
+
+msgid "Wie fühlt sich Freiheit an?"
+msgstr "自由是什么感觉？"
+
+msgid "Wie ein Zimmer, in dem man das Fenster wiederfindet."
+msgstr "就像在一间屋子里，重新找到了窗户。"
+
+msgid "Kennt Lihin Mira?"
+msgstr "莉欣认识米拉吗？"
+
+msgid "Es gab einmal eine Eule, die mich jeden Abend nach Hause gebracht hat. Es kann nicht dieselbe sein. Oder?"
+msgstr "从前有只猫头鹰，每天傍晚都送我回家。不可能是同一只吧？"
+
+msgid "Aufbrechen"
+msgstr "出发"
+
+msgid "Drei Dächer, ein Feuer, und alle rücken zusammen"
+msgstr "三片屋顶，一堆火，大家靠在一起"
+
+msgid "Hinter jedem Fenster brennt wieder Licht"
+msgstr "每扇窗后又亮起了灯"
+
+msgid "Zwischen den Ruinen wird gehämmert"
+msgstr "废墟之间响起了锤声"
+
+msgid "Das Dorf hat einen neuen Namen für die Wacht: Nachbar"
+msgstr "村里给守望者起了新称呼：邻居"
+
+msgid "Schwarzer Himmel, helle Fenster"
+msgstr "黑色的天空，明亮的窗"
+
+msgid "Brot, Kinderlachen und ein warmer Ofen"
+msgstr "面包、孩子的笑声和温暖的炉子"
+
+msgid "Nur einer pro Run"
+msgstr "每局只有一瓶"
+
+msgid "Gürtel ist voll"
+msgstr "腰带已满"
+
+msgid "TRANK"
+msgstr "药水"
+
+msgid "ASCHEHEIM"
+msgstr "灰烬村"
+
+msgid "Im Dorf fertig: %s"
+msgstr "村里已完成：%s"
+
+msgid "Ins Dorf"
+msgstr "前往村庄"
+
+msgid "Kein Trank mehr"
+msgstr "没有药水了"
+
+msgid "+%d HP"
+msgstr "+%d HP"
+
+msgid "DORF  ·  %s"
+msgstr "村庄  ·  %s"
+
+msgid "Dorf"
+msgstr "村庄"
+
+msgid "Heiltrank"
+msgstr "治疗药水"
+
+msgid "Heilt die Hälfte, im Dorf gibt es mehr"
+msgstr "恢复一半生命，村里可以买到"
+
+msgid "Am Gürtel: %d von %d  ·  heilt die Hälfte des Lebens"
+msgstr "腰带上：%d/%d  ·  恢复一半生命"
+
+msgid "Kaufen"
+msgstr "购买"
+
+msgid "Platz für %d Tränke"
+msgstr "可携带%d瓶药水"
+
+msgid "Gnadenlos: nur ein Trank pro Run"
+msgstr "无情：每局只有一瓶药水"
+
+msgid "Trankgürtel"
+msgstr "药水腰带"
+
+msgid "Größer geht es nicht"
+msgstr "已经最大"
+
+msgid "Mehr Platz ab Stage %d"
+msgstr "第%d关起可扩大"
+
+msgid "Erweitern"
+msgstr "扩大"
+
+msgid "Glutsplitter"
+msgstr "余烬碎片"
+
+msgid "Gemahlen: %d von %d"
+msgstr "已磨好：%d/%d"
+
+msgid "Abholen"
+msgstr "领取"
+
+msgid "Noch leer"
+msgstr "还是空的"
+
+msgid "%d Glutsplitter pro besiegter Gruppe, später mehr"
+msgstr "每击败一群敌人产出%d碎片，之后更多"
+
+msgid "Schmiedet einfache Waffen in %d besiegten Gruppen"
+msgstr "击败%d群敌人即可打造一件简单武器"
+
+msgid "Merkt sich %d %% der verdienten Meisterungs-EP"
+msgstr "记下所得熟练度经验的%d%%"
+
+msgid "  ·  Stufe %d von %d"
+msgstr "  ·  等级%d/%d"
+
+msgid "Fertig ausgebaut"
+msgstr "已完全升级"
+
+msgid "Verbessern"
+msgstr "升级"
+
+msgid "Bauen"
+msgstr "建造"
+
+msgid "Im Ofen, noch %d besiegte Gruppen"
+msgstr "在熔炉中，还需击败%d群敌人"
+
+msgid "Glüht noch"
+msgstr "还在烧"
+
+msgid "Fertig!"
+msgstr "完成！"
+
+msgid "+%d %% Schaden"
+msgstr "伤害+%d%%"
+
+msgid "Schmieden"
+msgstr "打造"
+
+msgid "Im Ofen"
+msgstr "在熔炉中"
+
+msgid "Ofen ist belegt"
+msgstr "熔炉正忙"
+
+msgid "Benutzen"
+msgstr "使用"
+
+msgid "In Benutzung"
+msgstr "使用中"
+
+msgid "Verfeinern"
+msgstr "精炼"
+
+msgid "Gespeichert: %d von %d EP"
+msgstr "已储存：%d/%d经验"
+
+msgid "Fließt ganz in eine Meisterung. Üben bringt immer mehr."
+msgstr "全部注入一项熟练度。练习总能得到更多。"
+
+msgid "Unten wählen"
+msgstr "在下方选择"
+
+msgid "Stufe %d"
+msgstr "等级%d"
+
+msgid "Bis bald"
+msgstr "再见"
+
+msgid "Mit %s reden"
+msgstr "和%s交谈"
+
 #: scripts/player/skills_base.gd
 msgid "Keine Energie!"
 msgstr "能量不足！"

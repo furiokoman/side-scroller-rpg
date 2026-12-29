@@ -36,7 +36,8 @@ func process(delta: float) -> void:
 	_t += delta
 
 
-## Keyboard: A / D go along the road, W / S turn the page, J / Enter start.
+## Keyboard: A / D go along the road, W / S turn the page, J / Enter start,
+## V goes to the village.
 func key_choice(event: InputEvent) -> String:
 	if event.is_action_pressed("pause"):
 		return "map_back"
@@ -50,14 +51,16 @@ func key_choice(event: InputEvent) -> String:
 		return "map_page_prev"
 	if event.is_action_pressed("attack") or (event is InputEventKey and event.pressed and event.physical_keycode == KEY_ENTER):
 		return "map_play" if can_play() else ""
+	if event is InputEventKey and event.pressed and event.physical_keycode == KEY_V and village_open():
+		return "map_village"
 	return ""
 
 
 ## Controller: the stick goes along the road, LB / RB turn the page.
 func pad_command(cmd: String) -> void:
 	var id: String = {"left": "map_prev", "right": "map_next", "up": "map_page_next", "down": "map_page_prev",
-		"next": "map_page_next", "prev": "map_page_prev", "ok": "map_play", "start": "map_play", "back": "map_back"}.get(cmd, "")
-	if id != "" and (id != "map_play" or can_play()):
+		"next": "map_page_next", "prev": "map_page_prev", "ok": "map_play", "start": "map_play", "alt": "map_village", "back": "map_back"}.get(cmd, "")
+	if id != "" and (id != "map_play" or can_play()) and (id != "map_village" or village_open()):
 		_menu._press(id)
 
 
@@ -76,6 +79,9 @@ func press(id: String) -> void:
 		"map_play":
 			if can_play():
 				_menu.stage_pressed.emit(stage)
+		"map_village":
+			if village_open():
+				_menu.village_pressed.emit()
 		"map_back":
 			_menu.map_back()
 		_:
@@ -87,6 +93,11 @@ func press(id: String) -> void:
 ## In a co-op room the host's stage is everyone's stage.
 func can_play() -> bool:
 	return not Net.in_room()
+
+
+## Not before the story has begun, and not from where one already is.
+func village_open() -> bool:
+	return can_play() and not StageData.village and not GameState.prologue_due()
 
 
 func _page() -> int:
@@ -234,7 +245,12 @@ func _panel(canvas: Control, r: Rect2, tight: bool) -> void:
 		_menu._button("map_play", Rect2(x, by, w, h), Lang.t("Stage %d spielen") % stage, GREEN)
 	else:
 		_menu._fit_text_centered(Vector2(cx, by + h * 0.6), "Nur allein spielbar, nicht im Koop", 16, w, Color(1.0, 0.75, 0.5))
-	_menu._button("map_back", Rect2(x, by + h + 10.0, w, h), "Zurück", BLUE)
+	if not village_open():
+		_menu._button("map_back", Rect2(x, by + h + 10.0, w, h), "Zurück", BLUE)
+		return
+	var key := "" if GameInput.touch_ui() else "  (%s)" % (Gamepad.command_label("alt") if Gamepad.active else "V")
+	_menu._button("map_village", Rect2(x, by + h + 10.0, w * 0.58 - 5.0, h), Lang.t("Ins Dorf") + key, EconomyData.EMBER)
+	_menu._button("map_back", Rect2(x + w * 0.58 + 5.0, by + h + 10.0, w * 0.42 - 5.0, h), "Zurück", BLUE)
 
 
 func _row(canvas: Control, x: float, y: float, w: float, done: bool, text: String) -> void:

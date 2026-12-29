@@ -34,7 +34,7 @@ const BUTTONS := {
 	JOY_BUTTON_LEFT_SHOULDER: ["skill_3", "prev"],
 	TRIGGER_L: ["guard", ""],
 	JOY_BUTTON_DPAD_UP: ["skill_4", "up"],
-	JOY_BUTTON_DPAD_LEFT: ["", "left"],
+	JOY_BUTTON_DPAD_LEFT: ["potion", "left"],
 	JOY_BUTTON_DPAD_RIGHT: ["", "right"],
 	JOY_BUTTON_DPAD_DOWN: ["clones_dismiss", "down"],
 	JOY_BUTTON_RIGHT_STICK: ["switch_style", ""],
@@ -174,6 +174,13 @@ static func load_actions(saved: Dictionary) -> void:
 		if out.has(code) and code not in FIXED:
 			# (An action that is gone leaves its button free.)
 			out[code] = saved[code] if GameInput.BINDINGS.has(saved[code]) else ""
+	# Saved before there were potions: they take a button that is free.
+	if not saved.is_empty() and not saved.values().has("potion"):
+		out[JOY_BUTTON_DPAD_LEFT] = saved.get(JOY_BUTTON_DPAD_LEFT, "")
+		for code: int in [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT] + out.keys():
+			if not GameInput.BINDINGS.has(out[code]):
+				out[code] = "potion"
+				break
 	var want := default_actions().values()
 	var got := out.values()
 	want.sort()

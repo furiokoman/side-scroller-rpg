@@ -115,7 +115,7 @@ func _process(delta: float) -> void:
 
 ## Where the player is: "run", "fight", "tree" or "" (menu, game over).
 func _place() -> String:
-	if VersusData.on():
+	if VersusData.on() or StageData.village:
 		return ""
 	if main.tree.is_open:
 		return "tree"

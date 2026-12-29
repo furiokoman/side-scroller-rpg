@@ -198,9 +198,34 @@ func _stage_label() -> String:
 		return ""   # versus_hud.gd has the clock there
 	if StageData.prologue:
 		return Lang.t("PROLOG  ·  %s") % Lang.t(StageData.theme(GameState.stage).name)
+	if StageData.village:
+		return Lang.t("DORF  ·  %s") % Lang.t(StageData.theme(GameState.stage).name)
 	if Challenges.daily_running():
 		return Lang.t("TAGESSTAGE  ·  %s") % Lang.t(StageData.theme(GameState.stage).name)
 	return Lang.t("STAGE %d  ·  %s") % [GameState.stage, StageData.stage_title(GameState.stage)]
+
+
+## Potions on the belt and Glutsplitter, below the level.
+func _draw_belt(at: Vector2) -> void:
+	var low: bool = player.hp < player.stats.max_hp * 0.35 and Economy.state().potions > 0 and not StageData.village
+	var pulse := (1.0 if Settings.reduce_flashes else 0.6 + 0.4 * sin(_time * 7.0)) if low else 0.0
+	var x := at.x + 7.0
+	for i in Economy.belt():
+		var c := Vector2(x, at.y - 6.0)
+		var full: bool = i < Economy.state().potions
+		if low and i == Economy.state().potions - 1:
+			_canvas.draw_circle(c, 11.0, Color(0.5, 1.0, 0.6, 0.35 * pulse))
+		_canvas.draw_circle(c + Vector2(0, 1), 6.5, Color(0, 0, 0, 0.6))
+		_canvas.draw_rect(Rect2(c + Vector2(-2.5, -10), Vector2(5, 6)), Color(0.85, 0.8, 0.7) if full else Color(0.4, 0.4, 0.45, 0.8))
+		_canvas.draw_circle(c + Vector2(0, 1), 5.0, Color(0.35, 0.95, 0.5) if full else Color(0.25, 0.25, 0.3, 0.8))
+		x += 18.0
+	if not GameInput.touch_ui():
+		_text(Vector2(x - 4.0, at.y), SkillData.key_label("potion"), 13, Color(1, 1, 1, 0.75), false, 3)
+		x += ThemeDB.fallback_font.get_string_size(SkillData.key_label("potion"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 6.0
+	x = maxf(x + 8.0, 134.0)
+	var c := Vector2(x, at.y - 5.0)
+	_canvas.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -8), c + Vector2(6, 0), c + Vector2(0, 8), c + Vector2(-6, 0)]), EconomyData.EMBER)
+	_text(Vector2(x + 11.0, at.y), str(Economy.embers()), 15, Color(1.0, 0.85, 0.65), false, 4)
 
 
 ## Challenges that are decided in the boss fight: still possible or lost.
@@ -238,7 +263,7 @@ func _draw_overlay_rows(center_x: float, top: float) -> void:
 
 ## How many enemies of the stage are still alive. Returns the height it takes.
 func _draw_enemies_left(at: Vector2) -> float:
-	if director == null or VersusData.on() or StageData.prologue or (Net.is_guest() and director.groups.net_left < 0):
+	if director == null or VersusData.on() or StageData.peaceful() or (Net.is_guest() and director.groups.net_left < 0):
 		return 0.0
 	var n: int = director.groups.left()
 	if n != _left:
@@ -282,8 +307,12 @@ func _on_draw() -> void:
 	# --- Level / XP + skill slots ---
 	if is_instance_valid(player):
 		var y2 := 92.0
+		var list_y := y2 + 22.0   # the skill slots
 		if not VersusData.on():
 			_text(Vector2(20, y2), Lang.t("LV %d") % GameState.level, 16, Color(0.6, 1.0, 0.75), false, 4)
+			if not StageData.prologue:
+				_draw_belt(Vector2(20, y2 + 22))
+				list_y += 20.0
 			_bar(Rect2(64, y2 - 10, 176, 8), 1.0 if GameState.level_capped() else float(GameState.xp) / float(GameState.xp_needed()), Color(0.4, 1.0, 0.65))
 		var sk = player.skills
 		var slots := []
@@ -302,7 +331,7 @@ func _on_draw() -> void:
 		for s: Array in slots:   # the player's own keys can have long names
 			box_w = maxf(box_w, ThemeDB.fallback_font.get_string_size(s[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 6.0)
 		for i in slots.size():
-			var sy := y2 + 22.0 + i * 19.0
+			var sy := list_y + i * 19.0
 			var ratio: float = slots[i][2]
 			var sealed: bool = slots[i].size() > 4 and slots[i][4]
 			var glow: float = slots[i][5] if slots[i].size() > 5 else 0.0
@@ -321,7 +350,7 @@ func _on_draw() -> void:
 		if tree_news:
 			var blink := 0.65 + 0.35 * sin(_time * 5.0)
 			_text(Vector2(250, y2), Lang.t("Neu im Skilltree") + ("" if GameInput.touch_ui() else "  [%s]" % SkillData.key_label("skill_tree")), 15, Color(0.5, 1.0, 0.6, blink), false, 4)
-		var mode_y := y2 + 22.0 + slots.size() * 19.0 - 8.0
+		var mode_y := list_y + slots.size() * 19.0 - 8.0
 		if sk and sk.mode != "":
 			_bar(Rect2(20, mode_y, 220, 6), sk.mode_time / sk.mode_duration, SkillData.MODES[sk.mode].color, -1.0, true)
 		if sk and sk.charge_t >= (0.1 if sk.charge_skill in SkillData.CHARGED_SHOTS else 0.0):
@@ -437,25 +466,31 @@ func _on_draw() -> void:
 		var total := gap * (n - 1)
 		for b: Array in _overlay_buttons:
 			total += float(b[3]) if b.size() > 3 else 230.0
+		var fit := minf(1.0, (vp.x - 24.0) / total)   # big texts: narrower buttons
+		total *= fit
+		gap *= fit
 		var bx := vp.x * 0.5 - total * 0.5
 		var by := minf(ty + 80.0, vp.y - 70.0)
 		for i in n:
 			var b: Array = _overlay_buttons[i]
-			var bw: float = float(b[3]) if b.size() > 3 else 230.0
+			var bw: float = (float(b[3]) if b.size() > 3 else 230.0) * fit
 			var r := Rect2(bx, by, bw, 54)
 			bx += bw + gap
 			_button_rects[b[0]] = r
 			var c: Color = b[2]
 			_canvas.draw_rect(r, Color(c, 0.25 if i == 0 else 0.15))
 			_canvas.draw_rect(r, Color(c, 0.9), false, 3.0)
-			_text(Vector2(r.get_center().x, r.position.y + 35), b[1], 22, Color.WHITE, true, 4)
+			var bs := 22
+			while bs > 11 and ThemeDB.fallback_font.get_string_size(b[1], HORIZONTAL_ALIGNMENT_LEFT, -1, bs).x > bw - 14.0:
+				bs -= 1
+			_text(Vector2(r.get_center().x, r.position.y + 35), b[1], bs, Color.WHITE, true, 4)
 
 	# (Challenges sit below the buttons.)
 		if not overlay_rows.is_empty():
 			_draw_overlay_rows(vp.x * 0.5, by + 78.0)
 
 	# --- Controls help (keyboard / controller, first seconds) ---
-	if not GameInput.touch_ui() and _time < 12.0 and not VersusData.on() and not GameState.tutorial_running() and not StageData.prologue:
+	if not GameInput.touch_ui() and _time < 12.0 and not VersusData.on() and not GameState.tutorial_running() and not StageData.peaceful():
 		var a := clampf(12.0 - _time, 0.0, 1.0) * 0.75
 		var help := ""
 		if Gamepad.active:

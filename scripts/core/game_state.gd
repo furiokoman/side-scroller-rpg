@@ -46,6 +46,8 @@ var memories: Array = []
 var secrets := {}
 ## Scenes of the prologue (PrologueData.SCENES) already done.
 var prologue := 0
+## Everything about the village and what one carries (scripts/core/economy.gd).
+var village: Dictionary = Economy.fresh()
 ## Has the ending (stage 20) been shown?
 var ending_seen := false
 ## Counted over all runs, for the statistics of the ending. "time" in
@@ -83,12 +85,12 @@ func enemy_mult() -> float:
 ## Stage that decides how strong and clever enemies are. Only the daily
 ## random stage looks like another stage than it is strong.
 func power_stage() -> int:
-	return 1 if StageData.prologue else int(StageData.daily.get("power", stage))
+	return 1 if StageData.peaceful() else int(StageData.daily.get("power", stage))
 
 
 ## Story stage for the save file: the daily stage and the prologue don't touch it.
 func saved_stage() -> int:
-	if StageData.prologue:
+	if StageData.peaceful():
 		return _story_stage
 	return Challenges.story_stage() if Challenges.daily_running() else stage
 
@@ -114,6 +116,7 @@ func new_run(start_stage := 1) -> void:
 	stage = clampi(start_stage, 1, best_stage)
 	kills = 0
 	runs += 1
+	Economy.refill()
 	save_progress()
 
 
@@ -137,6 +140,7 @@ func reset() -> void:
 	Challenges.stop_daily()
 	stop_prologue()
 	prologue = 0
+	village = Economy.fresh()
 	challenges = {}
 	runs = 1
 	best_stage = 1
@@ -365,12 +369,18 @@ func prof_mult(id: String) -> float:
 
 
 func add_prof(id: String, amount: int) -> void:
-	if prof_capped(id) or StageData.prologue or VersusData.on():   # straw puppets train nobody
+	if prof_capped(id) or StageData.peaceful() or VersusData.on():   # straw puppets train nobody
 		return
-	var before := prof_level(id)
 	var gain := amount * MasteryData.PROF_XP_GAIN + float(_prof_carry.get(id, 0.0))
 	_prof_carry[id] = gain - floorf(gain)
-	prof[id] = int(prof.get(id, 0)) + int(gain)
+	Economy.earned(int(gain))
+	gain_prof(id, int(gain))
+
+
+## Mastery XP as it is: earned in a fight or out of the Echospeicher.
+func gain_prof(id: String, amount: int) -> void:
+	var before := prof_level(id)
+	prof[id] = int(prof.get(id, 0)) + amount
 	if prof_capped(id):
 		prof[id] = MasteryData.prof_xp_total(Demo.MAX_MASTERY)
 	var after := prof_level(id)
@@ -549,6 +559,7 @@ func to_config() -> ConfigFile:
 	cfg.set_value("progress", "prof", prof)
 	cfg.set_value("progress", "style", style)
 	cfg.set_value("progress", "ras_off", ras_off)
+	cfg.set_value("progress", "village", village)
 	return cfg
 
 
@@ -582,6 +593,7 @@ func _apply(cfg: ConfigFile) -> void:
 	level = int(cfg.get_value("progress", "level", 1))
 	challenges = cfg.get_value("progress", "challenges", {})
 	xp = int(cfg.get_value("progress", "xp", 0))
+	village = Economy.load_state(cfg.get_value("progress", "village", {}))
 	evolution = String(cfg.get_value("progress", "evolution", ""))
 	prof = cfg.get_value("progress", "prof", {})
 	if prof.has("aura_burst"):   # merged into Wille der Wacht (haoshoku)
@@ -680,7 +692,7 @@ func find_memory() -> Array:
 
 ## Secret number `no` of the running stage. true: found for the first time.
 func find_secret(no: int) -> bool:
-	if no < 0 or Challenges.daily_running() or StageData.prologue:
+	if no < 0 or Challenges.daily_running() or StageData.peaceful():
 		return false
 	var bits := int(secrets.get(str(stage), 0))
 	if bits & (1 << no):
@@ -719,7 +731,7 @@ func ending_unlocked() -> bool:
 # Prologue
 # ---------------------------------------------------------------------------
 
-var _story_stage := 1   # to go back to after the prologue
+var _story_stage := 1   # to go back to after the prologue or the village
 
 
 ## Does the story of this save still begin with the prologue? Not for somebody
@@ -731,14 +743,32 @@ func prologue_due() -> bool:
 ## The caller reloads the scene. Also for watching it again.
 func start_prologue() -> void:
 	Challenges.stop_daily()
+	stop_village()
 	if not StageData.prologue:
 		_story_stage = stage
 	StageData.prologue = true
 	stage = StageData.PROLOGUE_STAGE
 
 
-## Back to the story stage.
+## Off to the village. The caller reloads the scene.
+func start_village() -> void:
+	Challenges.stop_daily()
+	stop_prologue()
+	if not StageData.village:
+		_story_stage = stage
+	StageData.village = true
+	stage = StageData.VILLAGE_STAGE
+
+
+func stop_village() -> void:
+	if StageData.village:
+		StageData.village = false
+		stage = _story_stage
+
+
+## Back to the story stage, from the prologue or the village.
 func stop_prologue() -> void:
+	stop_village()
 	if StageData.prologue:
 		StageData.prologue = false
 		stage = _story_stage
@@ -865,6 +895,7 @@ func undo_import() -> void:
 func _take_over(cfg: ConfigFile) -> void:
 	StageData.daily = {}   # the running daily stage or prologue belongs to the old save
 	StageData.prologue = false
+	StageData.village = false
 	_apply(cfg)
 	kills = 0
 	_energy_spent = 0.0

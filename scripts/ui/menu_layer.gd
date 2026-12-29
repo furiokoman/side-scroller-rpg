@@ -15,6 +15,7 @@ extends CanvasLayer
 ##   friends : from the title: co-op, versus or join (ui/friends_screen.gd)
 ##   join : window for a friend's room number (same file)
 ##   versus : room of the versus mode (ui/versus_screen.gd)
+##   village : talking and trading in the village (ui/village_screen.gd)
 ##   reports : saved error reports (core/crash_log.gd), from title or pause
 ## Controller: main.gd passes menu commands on to pad_command().
 
@@ -38,6 +39,9 @@ signal versus_end_pressed
 ## Challenge screen: today's random stage / a story stage from its start.
 signal daily_pressed
 signal stage_pressed(stage: int)
+## The village: walk there (ui/world_map.gd), something was bought or built.
+signal village_pressed
+signal village_changed
 signal screen_changed(which: String)
 
 const Toast := preload("res://scripts/ui/achievement_toast.gd")
@@ -50,9 +54,10 @@ const SaveTransfer := preload("res://scripts/ui/save_transfer.gd")
 const OptionsScreen := preload("res://scripts/ui/options_screen.gd")
 const WorldMap := preload("res://scripts/ui/world_map.gd")
 const VersusScreen := preload("res://scripts/ui/versus_screen.gd")
+const VillageScreen := preload("res://scripts/ui/village_screen.gd")
 const FriendsScreen := preload("res://scripts/ui/friends_screen.gd")
 
-var screen := "":          # "", "title", "pause", "controls", "achievements", "coop", "chronicle", "save", "confirm_run", "options", "reports", "slots", "difficulty", "map", "versus", "friends", "join"
+var screen := "":          # "", "title", "pause", "controls", "achievements", "coop", "chronicle", "save", "confirm_run", "options", "reports", "slots", "difficulty", "map", "versus", "friends", "join", "village"
 	set(value):
 		screen = value
 		screen_changed.emit(value)
@@ -65,6 +70,7 @@ var _slots_from := "title"
 var _difficulty := DifficultyScreen.new(self)
 var _versus := VersusScreen.new(self)
 var _friends := FriendsScreen.new(self)
+var _village := VillageScreen.new(self)
 var _chronicle := Chronicle.new()
 var _coop_from := "title"   # where the coop screen was opened from
 var _save_from := "title"   # where the save screen was opened from
@@ -139,7 +145,12 @@ func open(which: String) -> void:
 	_focus = {"title": "start", "pause": "resume", "controls": "controls_back", "achievements": "ach_next", "challenges": "ch_daily", "coop": "coop_go",
 		"save": "save_copy", "confirm_run": "confirm_no", "chronicle": "chronicle_back", "reports": "reports_back",
 		"slots": "slot_use_%d" % SaveSlots.current(), "difficulty": "diff_" + DifficultyData.NORMAL, "versus": "vs_start",
-		"friends": "coop", "join": "join_key_1"}.get(which, "")
+		"friends": "coop", "join": "join_key_1", "village": "vi_ask_0"}.get(which, "")
+
+
+func open_village(who: Dictionary) -> void:
+	_village.talk_to(who)
+	open("village")
 
 
 ## Options screen; "Zurück" leads to the screen it was opened from.
@@ -150,6 +161,7 @@ func open_options(tab := "") -> void:
 
 func close() -> void:
 	options.stop_capture()
+	_village.closed()
 	screen = ""
 
 
@@ -266,17 +278,17 @@ func _input(event: InputEvent) -> void:
 			if id != "":
 				get_viewport().set_input_as_handled()
 				_press(id)
-		"slots", "difficulty", "map", "versus", "friends", "join":
+		"slots", "difficulty", "map", "versus", "friends", "join", "village":
 			if _t < 0.2:
 				return
-			var id: String = {"slots": _slots, "difficulty": _difficulty, "map": _map, "versus": _versus, "friends": _friends, "join": _friends}[screen].key_choice(event)
+			var id: String = {"slots": _slots, "difficulty": _difficulty, "map": _map, "versus": _versus, "friends": _friends, "join": _friends, "village": _village}[screen].key_choice(event)
 			for b: String in _buttons:
 				if tap_pos.x >= 0.0 and _buttons[b].has_point(tap_pos):
 					id = b
 			if id != "":
 				get_viewport().set_input_as_handled()
 				if tap_pos.x >= 0.0:
-					_t = 0.1 if screen in ["versus", "join"] else 0.0   # one tap can arrive twice (touch + mouse)
+					_t = 0.1 if screen in ["versus", "join", "village"] else 0.0   # one tap can arrive twice (touch + mouse)
 				_press(id)
 		"chronicle":
 			if event.is_action_pressed("pause"):
@@ -400,6 +412,8 @@ func pad_command(cmd: String) -> void:
 					_press("vs_start" if cmd == "start" and _buttons.has("vs_start") else "vs_back")
 				"friends":
 					_press("fr_back")
+				"village":
+					_press("vi_back")
 				"join":
 					_press("join_go" if cmd == "start" else "join_back")
 				"chronicle":
@@ -454,7 +468,7 @@ func _pad_focus() -> String:
 
 
 func _press(id: String) -> void:
-	if id in ["friends", "coop", "versus", "join"] and (Demo.on() or Challenges.daily_running() or StageData.prologue):
+	if id in ["friends", "coop", "versus", "join"] and (Demo.on() or Challenges.daily_running() or StageData.peaceful()):
 		return   # co-op is part of the full version
 	Sfx.play("pick", 1.0)
 	if id.begins_with("ch_"):
@@ -471,6 +485,9 @@ func _press(id: String) -> void:
 		return
 	if id.begins_with("fr_") or id.begins_with("join_"):
 		_friends.press(id)
+		return
+	if id.begins_with("vi_"):
+		_village.press(id)
 		return
 	if id.begins_with("diff_"):
 		_difficulty.press(id)
@@ -646,6 +663,8 @@ func _on_draw() -> void:
 		_map.draw(_canvas, vp)
 	elif screen == "versus":
 		_versus.draw(_canvas, vp)
+	elif screen == "village":
+		_village.draw(_canvas, vp)
 	elif screen in ["friends", "join"]:
 		_friends.draw(_canvas, vp)
 	elif screen == "chronicle":
@@ -783,7 +802,7 @@ func _draw_pause(vp: Vector2) -> void:
 	var top := 64.0 if Updater.visible else 0.0   # its button is up there
 	_draw_pause_list(vp, Rect2(left, 12.0, col_w, vp.y - 24.0), daily)
 	_text(Vector2(cx, top + 56), "PAUSE", 48, Color(1, 0.85, 0.4), 10)
-	var where := Lang.t("Prolog") if StageData.prologue else Lang.t("Tagesstage") if daily else Lang.t("Stage %d") % GameState.stage
+	var where := Lang.t("Prolog") if StageData.prologue else Lang.t("Dorf") if StageData.village else Lang.t("Tagesstage") if daily else Lang.t("Stage %d") % GameState.stage
 	_text(Vector2(cx, top + 88), _difficulty_prefix() + where + Lang.t("  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d") % [GameState.level, GameState.runs, GameState.best_stage], 20, Color.WHITE, 4)
 
 	# How far the five paths are trained
@@ -835,7 +854,7 @@ func _draw_pause_list(vp: Vector2, area: Rect2, daily: bool) -> void:
 	var list := [["resume", "Weiter", Color(0.4, 1.0, 0.6)],
 		["tree", "Skilltree", Color(1.0, 0.85, 0.35)]]
 	var prologue := StageData.prologue
-	if not Demo.on() and not daily and not prologue:   # none of them has co-op
+	if not Demo.on() and not daily and not StageData.peaceful():   # none of them has co-op
 		list.append(["coop", Lang.t("Koop") + (" ✓" if Net.is_coop() else ""), Color(0.5, 0.8, 1.0)])
 	list.append_array([["map", "Weltkarte", Color(0.6, 1.0, 0.75)], ["challenges", "Herausforderungen", Color(1.0, 0.85, 0.35)],
 		["achievements", "Errungenschaften", Toast.GOLD],
@@ -843,9 +862,11 @@ func _draw_pause_list(vp: Vector2, area: Rect2, daily: bool) -> void:
 		["controls", "Steuerung", Color(0.85, 0.85, 1.0)],
 		["options", "Optionen", Color(0.85, 0.85, 1.0)],
 		["sound", "Ton: aus" if Sfx.muted else "Ton: an", Color(0.6, 0.8, 1.0)],
-		["restart", "Überspringen" if prologue else "Zur Story" if daily else "Neuer Run", Color(1.0, 0.45, 0.4)]])
+		["restart", "Überspringen" if prologue else VillageData.GATE_TEXT if StageData.village else "Zur Story" if daily else "Neuer Run", Color(1.0, 0.45, 0.4)]])
 	if prologue:   # both belong to the story after it
 		list = list.filter(func(b: Array) -> bool: return not b[0] in ["map", "challenges", "chronicle"])
+	if StageData.village:
+		list = list.filter(func(b: Array) -> bool: return b[0] != "challenges")
 	if VersusData.on():
 		list = _versus.pause_list()
 	elif Desktop.on:
@@ -885,6 +906,7 @@ func _control_rows(tab: String) -> Array:
 		add.call(["fly_up", "fly_down"], "↑  ↓", "Fliegen", "Hoch und runter, Landen beendet den Flug")
 	add.call(["dash"], "DASH", "Dash", "Schnell ausweichen, auch in der Luft")
 	add.call(["guard"], "BLOCK", "Blocken", "Halten, im letzten Moment drücken = Parade")
+	add.call(["potion"], "TRANK", "Heiltrank", "Heilt die Hälfte, im Dorf gibt es mehr")
 	add.call(["attack"], "ATK", "Kombo", "Mehrmals drücken für die 3er-Kombo")
 	add.call(["switch_style"], "STIL", "Stil wechseln", "Schwert oder Faust")
 

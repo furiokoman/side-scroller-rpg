@@ -4249,6 +4249,732 @@ msgstr "Player %d  %s"
 msgid "Ausgewichen!"
 msgstr "Dodged!"
 
+msgid "Glutstahl"
+msgstr "Ember Steel"
+
+msgid "Tiefeneisen"
+msgstr "Deep Iron"
+
+msgid "Sonnenglas"
+msgstr "Sunglass Ore"
+
+msgid "Kernholz"
+msgstr "Heartwood"
+
+msgid "Rissglas"
+msgstr "Riftglass"
+
+msgid "Splittermühle"
+msgstr "Shard Mill"
+
+msgid "Schmelzofen"
+msgstr "Furnace"
+
+msgid "Echospeicher"
+msgstr "Echo Store"
+
+msgid "Eisenklinge"
+msgstr "Iron Blade"
+
+msgid "Eisenfäuste"
+msgstr "Iron Fists"
+
+msgid "Stahlklinge"
+msgstr "Steel Blade"
+
+msgid "Stahlfäuste"
+msgstr "Steel Fists"
+
+msgid "Glasschwert"
+msgstr "Glass Sword"
+
+msgid "Glasfäuste"
+msgstr "Glass Fists"
+
+msgid "Glutschwert"
+msgstr "Ember Sword"
+
+msgid "Glutfäuste"
+msgstr "Ember Fists"
+
+msgid "Flutklinge"
+msgstr "Tide Blade"
+
+msgid "Ankerfäuste"
+msgstr "Anchor Fists"
+
+msgid "Sonnenklinge"
+msgstr "Sun Blade"
+
+msgid "Sonnenfäuste"
+msgstr "Sun Fists"
+
+msgid "Wurzelklinge"
+msgstr "Root Blade"
+
+msgid "Wurzelfäuste"
+msgstr "Root Fists"
+
+msgid "Himmelsklinge"
+msgstr "Sky Blade"
+
+msgid "Himmelsfäuste"
+msgstr "Sky Fists"
+
+msgid "Treffer setzen in Brand"
+msgstr "Hits set enemies on fire"
+
+msgid "Doppelte Blutung"
+msgstr "Double bleeding"
+
+msgid "Mehr Rückstoß"
+msgstr "More knockback"
+
+msgid "Mehr Energie pro Treffer"
+msgstr "More energy per hit"
+
+msgid "Schnellere Hiebe"
+msgstr "Faster strikes"
+
+msgid "Größere Reichweite"
+msgstr "Longer reach"
+
+msgid "Betäubt öfter"
+msgstr "Stuns more often"
+
+msgid "Mira"
+msgstr "Mira"
+
+msgid "Die große Eule"
+msgstr "The big owl"
+
+msgid "Mira plustert sich auf und schuhut leise."
+msgstr "Mira fluffs herself up and hoots softly."
+
+msgid "Mira legt den Kopf schief. Fast ganz herum."
+msgstr "Mira tilts her head. Almost all the way round."
+
+msgid "Mira schließt die Augen und lässt sich kraulen."
+msgstr "Mira closes her eyes and enjoys a scratch."
+
+msgid "Danke fürs Retten."
+msgstr "Thanks for the rescue."
+
+msgid "Sie zupft einmal am Mantel der Wacht. Es ist alles noch da."
+msgstr "She tugs once at the Watch's cloak. Everything is still there."
+
+msgid "Woher kommt Mira?"
+msgstr "Where does Mira come from?"
+
+msgid "Sie saß am Morgen nach dem Riss auf dem Brunnen. Seitdem geht sie nicht mehr weg."
+msgstr "She sat on the well the morning after the Rift. She has not left since."
+
+msgid "An ihrem Bein hängt ein alter Ring mit dem Zeichen des Ordens."
+msgstr "An old ring with the sign of the Order hangs on her leg."
+
+msgid "Im Ring steht ein Name, aber er ist abgewetzt. Er beginnt mit L."
+msgstr "There is a name in the ring, but it has worn away. It starts with an L."
+
+msgid "Seit Lihin da war, sitzt Mira manchmal die ganze Nacht am Wachfeuer."
+msgstr "Since Lihin came, Mira sometimes sits by the watchfire all night."
+
+msgid "Oda"
+msgstr "Oda"
+
+msgid "Die Dorfälteste"
+msgstr "The village elder"
+
+msgid "Setz ab, Wacht. Das Feuer reicht für alle."
+msgstr "Sit down, Watch. There is fire enough for all."
+
+msgid "Da ist ja die Wacht. Und noch an einem Stück."
+msgstr "There is the Watch. And still in one piece."
+
+msgid "Die Suppe ist dünn, aber sie ist heiß."
+msgstr "The soup is thin, but it is hot."
+
+msgid "Wie geht es dem Dorf?"
+msgstr "How is the village?"
+
+msgid "Es steht noch. Das ist mehr, als ich in jener Nacht gedacht hätte."
+msgstr "Still standing. That is more than I expected that night."
+
+msgid "Zwei neue Dächer in einer Woche! Die Leere mag keine neuen Dächer."
+msgstr "Two new roofs in one week! The Void does not like new roofs."
+
+msgid "Die Kinder spielen wieder draußen. Vor einem Monat hätte ich das keinem geglaubt."
+msgstr "The children play outside again. A month ago I would not have believed it."
+
+msgid "Der Himmel ist schwarz, aber die Öfen brennen. Wir bleiben."
+msgstr "The sky is black, but the stoves are lit. We are staying."
+
+msgid "Es riecht nach Brot statt nach Rauch. So muss ein Dorf riechen."
+msgstr "It smells of bread, not smoke. That is how a village should smell."
+
+msgid "Was gibt es Neues?"
+msgstr "Any news?"
+
+msgid "Am Hafen liegt eine Flotte ohne Gesichter, sagen sie. Mir reicht der Ärger hier."
+msgstr "They say a fleet without faces lies in the harbour. I have trouble enough here."
+
+msgid "Die Masken haben Sprünge, heißt es. Und es spricht jemand dahinter."
+msgstr "The masks are cracked, they say. And someone speaks behind them."
+
+msgid "Man erzählt, unter der letzten Maske sei eine Frau. Älter als ich, stell sich das einer vor."
+msgstr "They say there is a woman under the last mask. Older than me, imagine that."
+
+msgid "Hütten, die auf dem Kopf stehen! Als hätte jemand Ascheheim aus dem Gedächtnis gemalt."
+msgstr "Huts standing on their heads! As if someone had painted Ashenholm from memory."
+
+msgid "Sterne. Meine Großmutter hat davon erzählt, und ich habe sie für eine Lügnerin gehalten."
+msgstr "Stars. My grandmother spoke of them, and I took her for a liar."
+
+msgid "Wer war Vael für das Dorf?"
+msgstr "Who was Vael to the village?"
+
+msgid "Unser Meister. Er hat hier jedes Kind das Fallen gelehrt. Und das Aufstehen."
+msgstr "Our master. He taught every child here how to fall. And how to get up."
+
+msgid "Ich habe seine Stimme im Rauch gehört. Das war nicht der Mann, den ich kannte."
+msgstr "I heard his voice in the smoke. That was not the man I knew."
+
+msgid "Etwas an seiner Geschichte stimmt nicht. Für so etwas habe ich ein Ohr."
+msgstr "Something about his story is not right. I have an ear for that."
+
+msgid "Ein Verräter. Und ich habe ihm jeden Winter Suppe gebracht."
+msgstr "A traitor. And I brought him soup every winter."
+
+msgid "Seinen Namen sagt hier keiner mehr. Den Rest soll der Riss behalten."
+msgstr "Nobody here says his name any more. The Rift can keep the rest."
+
+msgid "Tilo"
+msgstr "Tilo"
+
+msgid "Will später Wächter werden"
+msgstr "Wants to be a Warden one day"
+
+msgid "Die Wacht! Die echte Wacht!"
+msgstr "The Watch! The real Watch!"
+
+msgid "Ich habe heute schon dreimal gegen den Brunnen gewonnen!"
+msgstr "I have beaten the well three times today!"
+
+msgid "Pssst. Ich bin gerade ein Schatten."
+msgstr "Shh. I am a shadow right now."
+
+msgid "Was übst du da?"
+msgstr "What are you practising?"
+
+msgid "Den Leerenschnitt! Bisher schneidet er nur Luft. Und einmal die Wäscheleine."
+msgstr "The Void Slash! So far it only cuts air. And once the washing line."
+
+msgid "Jetzt den Doppelsprung. Der erste Sprung klappt schon richtig gut."
+msgstr "The double jump now. The first jump already works really well."
+
+msgid "Klone! Meine Schwester sagt, sie sieht nur einen Tilo. Sie schaut nicht genau hin."
+msgstr "Clones! My sister says she only sees one Tilo. She is not looking closely."
+
+msgid "Nicht wegzulaufen. Oda sagt, das ist die schwerste Lektion."
+msgstr "Not running away. Oda says that is the hardest lesson."
+
+msgid "Alle fünf Pfade. Bis zum Winter bin ich fertig, glaube ich."
+msgstr "All five paths. I think I will be done by winter."
+
+msgid "Hast du keine Angst?"
+msgstr "Are you not afraid?"
+
+msgid "Doch. Aber Mira passt auf, und die sieht im Dunkeln."
+msgstr "I am. But Mira keeps watch, and she can see in the dark."
+
+msgid "Nur nachts. Und ein bisschen morgens."
+msgstr "Only at night. And a little in the morning."
+
+msgid "Weniger als früher. Wächter haben auch Angst, sagt Oda, sie gehen nur trotzdem."
+msgstr "Less than before. Wardens are afraid too, says Oda, they just go anyway."
+
+msgid "Nein! Na ja. Der schwarze Himmel ist schon gemein."
+msgstr "No! Well. The black sky is a bit mean."
+
+msgid "Jetzt nicht mehr. Jetzt gibt es ja Sterne."
+msgstr "Not any more. There are stars now."
+
+msgid "Ilka"
+msgstr "Ilka"
+
+msgid "Heilerin"
+msgstr "Healer"
+
+msgid "Hinsetzen, Ärmel hoch. Ach, die Wacht. Dann nur Ärmel hoch."
+msgstr "Sit down, sleeve up. Oh, the Watch. Just the sleeve, then."
+
+msgid "Der Trank schmeckt scheußlich. Daran merkt man, dass er wirkt."
+msgstr "The potion tastes awful. That is how you know it works."
+
+msgid "Schon wieder Brandlöcher im Mantel? Ich heile, ich nähe nicht."
+msgstr "Burn holes in the cloak again? I heal, I do not sew."
+
+msgid "Was ist in den Tränken?"
+msgstr "What is in the potions?"
+
+msgid "Aschekraut, Quellwasser und Glutsplitter. Und Honig, sonst trinkt es keiner."
+msgstr "Ashwort, spring water and ember shards. And honey, or nobody drinks it."
+
+msgid "Seit der Hafen frei ist, auch Seetang. Es ist nicht besser geworden."
+msgstr "Seaweed too, now that the harbour is free. It has not improved."
+
+msgid "Ein Tropfen Sonnenöl aus der Wüste. Bitte nicht in der Nähe von Feuer niesen."
+msgstr "A drop of sun oil from the desert. Please do not sneeze near a fire."
+
+msgid "Alles, was noch wächst. Viel ist das unter diesem Himmel nicht."
+msgstr "Whatever still grows. Not much, under this sky."
+
+msgid "Honig. Fast nur noch Honig. Es hat sich ja niemand mehr beschwert, der lebt."
+msgstr "Honey. Almost only honey now. Nobody alive has complained."
+
+msgid "Wie geht es den Verletzten?"
+msgstr "How are the wounded?"
+
+msgid "Drei schlafen, zwei schimpfen. Wer schimpft, wird gesund."
+msgstr "Three are asleep, two are grumbling. Those who grumble get well."
+
+msgid "Einer hatte schon eine halbe Maske im Gesicht. Er hat gestern wieder gelacht."
+msgstr "One had half a mask on his face already. Yesterday he laughed again."
+
+msgid "Die Betten sind leer. Ich habe vor Schreck durchgezählt."
+msgstr "The beds are empty. It gave me such a fright that I counted them."
+
+msgid "Sie fragen alle dasselbe: Ob die Wacht wiederkommt. Ich sage immer ja."
+msgstr "They all ask the same: will the Watch come back. I always say yes."
+
+msgid "Der letzte ist heute nach Hause gegangen. Ich habe das Schild umgedreht: geschlossen."
+msgstr "The last one went home today. I turned the sign round: closed."
+
+msgid "Jorun"
+msgstr "Jorun"
+
+msgid "Müllerin und Tüftlerin"
+msgstr "Miller and tinkerer"
+
+msgid "Finger weg vom Zahnrad! Ach so, die Wacht. Trotzdem Finger weg."
+msgstr "Hands off that gear! Oh, the Watch. Still, hands off."
+
+msgid "Hört sich das gesund an? Für mich hört sich das gesund an."
+msgstr "Does that sound healthy? It sounds healthy to me."
+
+msgid "Früher habe ich Mehl gemahlen. Splitter stauben weniger."
+msgstr "I used to grind flour. Shards make less dust."
+
+msgid "Wie funktioniert die Mühle?"
+msgstr "How does the mill work?"
+
+msgid "Fällt eine Horde Masken, zittert die Glut im Boden. Das Zittern dreht das Rad. Fertig."
+msgstr "When a horde of masks falls, the embers in the ground tremble. That turns the wheel. Done."
+
+msgid "Je mehr die Wacht kämpft, desto schneller dreht sie. Steht die Wacht, steht das Rad."
+msgstr "The more the Watch fights, the faster it turns. If the Watch stops, so does the wheel."
+
+msgid "Ganz ehrlich? Beim dritten Rad habe ich aufgehört zu rechnen."
+msgstr "Honestly? I stopped doing the maths at the third wheel."
+
+msgid "Unter dem schwarzen Himmel läuft sie besser denn je. Das macht mir fast Sorgen."
+msgstr "Under the black sky it runs better than ever. That almost worries me."
+
+msgid "Wie eine Mühle. Nur dass der Wind aus lauter besiegten Masken besteht."
+msgstr "Like a mill. Except that the wind is made of beaten masks."
+
+msgid "Was wird als Nächstes gebaut?"
+msgstr "What will be built next?"
+
+msgid "Ein Schmelzofen, sobald jemand Eisen bringt. Die Steine habe ich schon gestapelt."
+msgstr "A furnace, as soon as someone brings iron. The bricks are stacked already."
+
+msgid "Ein Speicher für Echos. Klingt verrückt, darum fange ich heute an."
+msgstr "A store for echoes. Sounds mad, so I am starting today."
+
+msgid "Größere Räder. Es gibt immer größere Räder."
+msgstr "Bigger wheels. There are always bigger wheels."
+
+msgid "Etwas, das leuchtet. Das Dorf braucht gerade etwas, das leuchtet."
+msgstr "Something that glows. The village needs something that glows right now."
+
+msgid "Einen Backofen. Nur einen Backofen. Herrlich."
+msgstr "A bread oven. Just a bread oven. Wonderful."
+
+msgid "Pim"
+msgstr "Pim"
+
+msgid "Lehrling am Schmelzofen"
+msgstr "Furnace apprentice"
+
+msgid "Vorsicht, heiß! Das hier auch. Und das da auch."
+msgstr "Careful, hot! This too. And that as well."
+
+msgid "Heute ist noch nichts explodiert. Fast nichts."
+msgstr "Nothing has exploded today. Almost nothing."
+
+msgid "Eisen rein, Klinge raus. Dazwischen bete ich."
+msgstr "Iron in, blade out. In between I pray."
+
+msgid "Kann Pim das schon?"
+msgstr "Can Pim do this already?"
+
+msgid "Schwerter ja. Handschuhe ja. Suppe nein."
+msgstr "Swords yes. Gauntlets yes. Soup no."
+
+msgid "Der Ofen und ich haben uns geeinigt. Er wird heiß, ich bleibe weg."
+msgstr "The furnace and I have a deal. It gets hot, I stay away."
+
+msgid "Meine erste Klinge hängt bei Oda in der Küche. Sie schneidet damit Rüben. Ehre!"
+msgstr "My first blade hangs in Oda's kitchen. She cuts turnips with it. An honour!"
+
+msgid "Unter diesem Himmel ist der Ofen das Hellste weit und breit. Ich lasse ihn an."
+msgstr "Under this sky the furnace is the brightest thing around. I am leaving it on."
+
+msgid "Brann hat gestern genickt. Genickt! Ich habe es mir aufgeschrieben."
+msgstr "Brann nodded yesterday. Nodded! I wrote it down."
+
+msgid "Was braucht der Ofen?"
+msgstr "What does the furnace need?"
+
+msgid "Glutstahl. Den tragen die Starken unter den Masken, und ihre Anführer erst recht."
+msgstr "Ember Steel. The strong ones among the masks carry it, their leaders above all."
+
+msgid "Tiefeneisen vom Hafen wird härter. Es zischt nur so beleidigt."
+msgstr "Deep Iron from the harbour turns out harder. It just hisses as if insulted."
+
+msgid "Sonnenglas! Man darf es nur nicht fallen lassen. Das weiß ich jetzt."
+msgstr "Sunglass! It just must not be dropped. I know that now."
+
+msgid "Zeit. Und dass die Wacht unterwegs ein paar Horden umwirft, das heizt ihn an."
+msgstr "Time. And the Watch knocking over a few hordes on the way, that heats it up."
+
+msgid "Brann"
+msgstr "Brann"
+
+msgid "Schmied"
+msgstr "Smith"
+
+msgid "Hm. Zeig die Klinge. Hm. Das geht besser."
+msgstr "Hm. Show me the blade. Hm. That can be better."
+
+msgid "Gutes Eisen lügt nicht. Leute schon."
+msgstr "Good iron does not lie. People do."
+
+msgid "Leise. Der Stahl hört zu."
+msgstr "Quiet. The steel is listening."
+
+msgid "Woher kommt Brann?"
+msgstr "Where does Brann come from?"
+
+msgid "Aus der Sonnenfeste. Als die Sonne ausging, gingen auch die Essen aus."
+msgstr "From the Sun Keep. When the sun went out, so did the forges."
+
+msgid "Aus der Sonnenfeste. Zurück will ich noch nicht, hier wird mehr gebraucht."
+msgstr "From the Sun Keep. I am not going back yet, there is more need here."
+
+msgid "Aus der Sonnenfeste. Dort schmieden sie jetzt Löffel. Schöne Löffel."
+msgstr "From the Sun Keep. They forge spoons there now. Fine spoons."
+
+msgid "Das weiß der schwarze Himmel selbst nicht mehr. Aber der Amboss weiß es."
+msgstr "Even the black sky no longer knows. But the anvil does."
+
+msgid "Von hier. Das habe ich gestern beschlossen."
+msgstr "From here. I decided that yesterday."
+
+msgid "Was macht eine gute Waffe aus?"
+msgstr "What makes a good weapon?"
+
+msgid "Die Hand, die sie hält. Die Hälfte vom Rest bin ich."
+msgstr "The hand that holds it. Half of the rest is me."
+
+msgid "Dass man sie weglegen kann."
+msgstr "That one can put it down."
+
+msgid "Geduld. Jeder Schlag zu viel ist einer zu viel."
+msgstr "Patience. Every blow too many is one too many."
+
+msgid "Dass sie am Ende noch ganz ist. Und der Mensch auch."
+msgstr "That it is still whole in the end. And the person too."
+
+msgid "Sefa"
+msgstr "Sefa"
+
+msgid "Schülerin aus dem Waldtempel"
+msgstr "Student from the Forest Temple"
+
+msgid "Hört die Wacht das auch? Der Stein summt."
+msgstr "Does the Watch hear it too? The stone is humming."
+
+msgid "Jeder Schlag hinterlässt ein Echo. Man muss es nur auffangen."
+msgstr "Every blow leaves an echo. One only has to catch it."
+
+msgid "Bitte leise. Er ist gerade beim Zählen."
+msgstr "Quiet, please. It is counting."
+
+msgid "Was speichert der Stein?"
+msgstr "What does the stone store?"
+
+msgid "Übung."
+msgstr "Practice."
+
+msgid "Einen Teil von allem, was die Wacht im Kampf lernt. Der größte Teil bleibt immer im Körper."
+msgstr "Part of all that the Watch learns in battle. Most of it always stays in the body."
+
+msgid "Erinnerungen von Händen und Füßen. Der Kopf vergisst zu viel."
+msgstr "Memories of hands and feet. The head forgets too much."
+
+msgid "Auch das, was die Leere vergessen machen will. Darum ist er mir jetzt so wichtig."
+msgstr "Also what the Void wants us to forget. That is why it matters so much to me now."
+
+msgid "Alles, was die nächsten Schüler einmal brauchen."
+msgstr "Everything the next students will need one day."
+
+msgid "Wie war es im Tempel?"
+msgstr "What was the temple like?"
+
+msgid "Still."
+msgstr "Quiet."
+
+msgid "Still. Dann kam die Nacht, und die Schatten sind ohne ihre Leute gegangen."
+msgstr "Quiet. Then the night came, and the shadows left without their people."
+
+msgid "Leer. Nur nachts übt in der Halle jemand, und es klingt wie Meister Ren."
+msgstr "Empty. Only at night someone trains in the hall, and it sounds like Master Ren."
+
+msgid "Er steht kopf, sagen die Boten. Ich hoffe, das ist nur der falsche Tempel."
+msgstr "It is upside down, say the messengers. I hope that is only the false temple."
+
+msgid "Laut! Dreißig neue Schüler. Es ist wunderbar."
+msgstr "Loud! Thirty new students. It is wonderful."
+
+msgid "Ha! Festen Boden mag ich nicht. Aber die Suppe ist gut."
+msgstr "Ha! I do not like solid ground. But the soup is good."
+
+msgid "Die Wacht! Steht wie ein Mast. So gehört sich das."
+msgstr "The Watch! Standing like a mast. As it should be."
+
+msgid "Wie ist es ohne Maske?"
+msgstr "What is it like without the mask?"
+
+msgid "Leicht. Und laut. Ich hatte vergessen, wie laut Möwen sind."
+msgstr "Light. And loud. I had forgotten how loud gulls are."
+
+msgid "Ein Rat für den Kampf?"
+msgstr "Any advice for battle?"
+
+msgid "Wenn die Flut kommt, nicht schieben. Stehen. Die Flut wird zuerst müde."
+msgstr "When the tide comes, do not push. Stand. The tide tires first."
+
+msgid "Ich habe das Licht einmal gestohlen. Heute trage ich Lampen."
+msgstr "I stole the light once. Today I carry lamps."
+
+msgid "Die Sonne und ich haben uns ausgesprochen."
+msgstr "The sun and I have talked it over."
+
+msgid "Bereut Sarukh etwas?"
+msgstr "Does Sarukh regret anything?"
+
+msgid "Jeden Morgen, bis die Sonne aufgeht. Danach gibt es zu tun."
+msgstr "Every morning until the sun rises. After that there is work to do."
+
+msgid "Energie ist wie Wasser in der Wüste. Wer sie hütet, muss nie um sie kämpfen."
+msgstr "Energy is like water in the desert. Guard it, and you never have to fight for it."
+
+msgid "Die Wacht geht leiser als früher. Gut."
+msgstr "The Watch walks more softly than before. Good."
+
+msgid "Ich zähle die Schatten im Dorf. Es sind genau so viele wie Leute. Gut so."
+msgstr "I count the shadows in the village. Exactly as many as people. Good."
+
+msgid "Woran denkt Ren?"
+msgstr "What is Ren thinking of?"
+
+msgid "An den Tag, an dem die junge Wacht zum Orden kam. Sie hat zuerst nach dem Essen gefragt."
+msgstr "Of the day the young Watch came to the Order. The first question was about the food."
+
+msgid "Wer nur einen Pfad übt, dem kann man ihn versperren. Alle fünf versperrt niemand."
+msgstr "A single path can be blocked. Nobody can block all five."
+
+msgid "Tausend Jahre, und es riecht immer noch nach Holzfeuer."
+msgstr "A thousand years, and it still smells of wood fire."
+
+msgid "Sie backen hier Brot mit Körnern. Zu meiner Zeit gab es nur Brot mit Steinen."
+msgstr "They bake bread with seeds here. In my day there was only bread with stones."
+
+msgid "Wie fühlt sich Freiheit an?"
+msgstr "What does freedom feel like?"
+
+msgid "Wie ein Zimmer, in dem man das Fenster wiederfindet."
+msgstr "Like a room where one finds the window again."
+
+msgid "Kennt Lihin Mira?"
+msgstr "Does Lihin know Mira?"
+
+msgid "Es gab einmal eine Eule, die mich jeden Abend nach Hause gebracht hat. Es kann nicht dieselbe sein. Oder?"
+msgstr "There was an owl once that brought me home every evening. It cannot be the same one. Or can it?"
+
+msgid "Aufbrechen"
+msgstr "Set out"
+
+msgid "Drei Dächer, ein Feuer, und alle rücken zusammen"
+msgstr "Three roofs, one fire, and everyone moves closer"
+
+msgid "Hinter jedem Fenster brennt wieder Licht"
+msgstr "Light burns behind every window again"
+
+msgid "Zwischen den Ruinen wird gehämmert"
+msgstr "Hammers ring among the ruins"
+
+msgid "Das Dorf hat einen neuen Namen für die Wacht: Nachbar"
+msgstr "The village has a new name for the Watch: neighbour"
+
+msgid "Schwarzer Himmel, helle Fenster"
+msgstr "Black sky, bright windows"
+
+msgid "Brot, Kinderlachen und ein warmer Ofen"
+msgstr "Bread, children laughing and a warm stove"
+
+msgid "Nur einer pro Run"
+msgstr "Only one per run"
+
+msgid "Gürtel ist voll"
+msgstr "Belt is full"
+
+msgid "TRANK"
+msgstr "POTION"
+
+msgid "ASCHEHEIM"
+msgstr "ASHENHOLM"
+
+msgid "Im Dorf fertig: %s"
+msgstr "Ready in the village: %s"
+
+msgid "Ins Dorf"
+msgstr "To the village"
+
+msgid "Kein Trank mehr"
+msgstr "No potion left"
+
+msgid "+%d HP"
+msgstr "+%d HP"
+
+msgid "DORF  ·  %s"
+msgstr "VILLAGE  ·  %s"
+
+msgid "Dorf"
+msgstr "Village"
+
+msgid "Heiltrank"
+msgstr "Healing potion"
+
+msgid "Heilt die Hälfte, im Dorf gibt es mehr"
+msgstr "Heals half, more in the village"
+
+msgid "Am Gürtel: %d von %d  ·  heilt die Hälfte des Lebens"
+msgstr "On the belt: %d of %d  ·  heals half of your life"
+
+msgid "Kaufen"
+msgstr "Buy"
+
+msgid "Platz für %d Tränke"
+msgstr "Room for %d potions"
+
+msgid "Gnadenlos: nur ein Trank pro Run"
+msgstr "Merciless: only one potion per run"
+
+msgid "Trankgürtel"
+msgstr "Potion belt"
+
+msgid "Größer geht es nicht"
+msgstr "As big as it gets"
+
+msgid "Mehr Platz ab Stage %d"
+msgstr "More room from stage %d"
+
+msgid "Erweitern"
+msgstr "Extend"
+
+msgid "Glutsplitter"
+msgstr "Ember Shards"
+
+msgid "Gemahlen: %d von %d"
+msgstr "Ground: %d of %d"
+
+msgid "Abholen"
+msgstr "Collect"
+
+msgid "Noch leer"
+msgstr "Still empty"
+
+msgid "%d Glutsplitter pro besiegter Gruppe, später mehr"
+msgstr "%d Ember Shards per beaten group, more later on"
+
+msgid "Schmiedet einfache Waffen in %d besiegten Gruppen"
+msgstr "Makes simple weapons in %d beaten groups"
+
+msgid "Merkt sich %d %% der verdienten Meisterungs-EP"
+msgstr "Remembers %d %% of the mastery XP you earn"
+
+msgid "  ·  Stufe %d von %d"
+msgstr "  ·  Level %d of %d"
+
+msgid "Fertig ausgebaut"
+msgstr "Fully upgraded"
+
+msgid "Verbessern"
+msgstr "Upgrade"
+
+msgid "Bauen"
+msgstr "Build"
+
+msgid "Im Ofen, noch %d besiegte Gruppen"
+msgstr "In the furnace, %d more beaten groups"
+
+msgid "Glüht noch"
+msgstr "Still glowing"
+
+msgid "Fertig!"
+msgstr "Ready!"
+
+msgid "+%d %% Schaden"
+msgstr "+%d %% damage"
+
+msgid "Schmieden"
+msgstr "Forge"
+
+msgid "Im Ofen"
+msgstr "In the furnace"
+
+msgid "Ofen ist belegt"
+msgstr "Furnace is busy"
+
+msgid "Benutzen"
+msgstr "Use"
+
+msgid "In Benutzung"
+msgstr "In use"
+
+msgid "Verfeinern"
+msgstr "Refine"
+
+msgid "Gespeichert: %d von %d EP"
+msgstr "Stored: %d of %d XP"
+
+msgid "Fließt ganz in eine Meisterung. Üben bringt immer mehr."
+msgstr "All of it flows into one mastery. Practice always brings more."
+
+msgid "Unten wählen"
+msgstr "Choose below"
+
+msgid "Stufe %d"
+msgstr "Level %d"
+
+msgid "Bis bald"
+msgstr "See you"
+
+msgid "Mit %s reden"
+msgstr "Talk to %s"
+
 #: scripts/player/player_body.gd
 msgid "Abgestürzt"
 msgstr "Fell down"

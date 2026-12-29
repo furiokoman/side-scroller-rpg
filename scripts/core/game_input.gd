@@ -25,6 +25,7 @@ const BINDINGS := {
 	"skill_3":    [KEY_I],
 	"skill_4":    [KEY_O],
 	"skill_5":    [KEY_P],
+	"potion":     [KEY_F],         # a Heiltrank from the belt
 	"switch_style": [KEY_Q],       # sword <-> fist
 	"clones_dismiss": [KEY_X],     # all shadow clones vanish
 	"ultimate":   [KEY_U],
@@ -51,7 +52,7 @@ const KEY_NAMES := {
 
 
 ## What the touch buttons are called where it isn't the end of the action name.
-const TOUCH_NAMES := {"ultimate": "U", "skill_tree": "BAUM", "guard": "BLOCK"}
+const TOUCH_NAMES := {"ultimate": "U", "skill_tree": "BAUM", "guard": "BLOCK", "potion": "TRANK"}
 
 
 ## Is the player using the touch buttons right now? (A phone or Steam Deck
@@ -154,6 +155,12 @@ static func load_keys(saved: Dictionary) -> void:
 	for action: String in saved:
 		if out.has(action) and saved[action] is Array and saved[action].size() == out[action].size():
 			out[action] = saved[action]
+	# Saved before there was the key for potions: it takes a free one.
+	if not saved.is_empty() and not saved.has("potion"):
+		for code: int in [KEY_F, KEY_H, KEY_G, KEY_V, KEY_C]:
+			if not saved.values().any(func(l: Variant) -> bool: return l is Array and l.has(code)):
+				out.potion = [code]
+				break
 	var used := {}
 	for action: String in out:
 		for code: Variant in out[action]:

@@ -298,6 +298,13 @@ Stages desselben Akts wieder auf und immer dann, wenn die Story in seine Region 
 
 **Level.** Jede Stage hat eine eigene Map aus dem Mapgenerator. Siehe [MAPS.md](MAPS.md).
 
+## Das Dorf
+
+Ascheheim wird zwischen den Stages wieder aufgebaut (siehe [VILLAGE.md](VILLAGE.md)). Die Bewohner sagen
+in jedem Akt etwas anderes und nie mehr, als die Wacht schon weiß. Korrag, Sarukh, Ren und Lihin
+kommen erst ab Stage 16, Vael nie. Die Eule Mira rettet die Wacht nach jedem Fall. Woher sie
+kommt, wird nur angedeutet: Sie hat wohl schon Lihin nach Hause gebracht.
+
 ## Vorschläge für später (noch nicht gebaut)
 
 1. **Meister als Helfer.** In Stage 15 halten die drei Meister laut Text den Rücken frei.
