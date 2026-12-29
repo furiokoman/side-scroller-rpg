@@ -16,6 +16,7 @@ const CALL := 520.0          # so far a woken one alarms the others
 const FAR := 1800.0          # beyond that they cost nothing (Enemy.doze)
 const LATE_EVERY := 0.35
 const MOST := 16             # so many fight at once at most, the rest waits
+const IN_SIGHT := 10         # ... of which so many are to be seen, more or less
 
 var director: Node2D
 var layout: Dictionary
@@ -325,6 +326,7 @@ func _share_out(who: Array) -> void:
 	var limit := _limit / 2 if boss else _limit
 	for k in all.size():
 		all[k][1].waiting = k >= limit
+		all[k][1].behind = k >= limit + IN_SIGHT
 
 
 # ---------------------------------------------------------------------------

@@ -759,7 +759,7 @@ func _live(delta: float) -> void:
 	if global_position.y < sky:
 		global_position.y = sky
 		velocity.y = maxf(velocity.y, 0.0)
-	queue_redraw()
+	_repaint()
 
 
 ## Enemies can never leave the arena: hard clamp after every move
@@ -1015,15 +1015,54 @@ func _strike(reach: float) -> void:
 		_hit_player(damage())
 
 
+## Where everybody stands in this frame, asked once for all of them.
+static var _crowd: Array = []
+static var _crowd_x := PackedFloat32Array()
+static var _crowd_y := PackedFloat32Array()
+static var _crowd_frame := -1
+
+
+static func _count_crowd(tree: SceneTree) -> void:
+	_crowd_frame = Engine.get_physics_frames()
+	_crowd.clear()
+	_crowd_x.clear()
+	_crowd_y.clear()
+	for e in tree.get_nodes_in_group("enemies"):
+		if e is Enemy and e.ai != AI.DEAD:
+			_crowd.append(e.get_instance_id())
+			_crowd_x.append(e.global_position.x)
+			_crowd_y.append(e.global_position.y)
+
+
 ## Keeps enemies from stacking into one blob.
 func _separate_from_others(delta: float) -> void:
-	for other in get_tree().get_nodes_in_group("enemies"):
-		if other == self or not other is Enemy or other.ai == AI.DEAD or absf(other.global_position.y - global_position.y) > 200.0:
-			continue
-		var d: float = global_position.x - other.global_position.x
-		if absf(d) < 40.0:
-			var push := (40.0 - absf(d)) * (signf(d) if d != 0.0 else randf_range(-1, 1)) * 8.0
-			global_position.x += push * delta
+	if _crowd_frame != Engine.get_physics_frames():
+		_count_crowd(get_tree())
+	var x := global_position.x
+	var y := global_position.y
+	var me := get_instance_id()
+	var push := 0.0
+	for i in _crowd_x.size():
+		var d := x - _crowd_x[i]
+		if d < 40.0 and d > -40.0 and absf(_crowd_y[i] - y) <= 200.0 and _crowd[i] != me:
+			push += (40.0 - absf(d)) * (signf(d) if d != 0.0 else randf_range(-1, 1)) * 8.0
+	global_position.x += push * delta
+
+
+## Drawing is the dearest part of a crowd: nothing out of the picture, and
+## with many of them there every enemy only draws itself in every other frame.
+func _repaint() -> void:
+	if grp >= 0:
+		if not _in_picture():
+			return
+		if _crowd.size() > 24 and _flash <= 0.0 and (Engine.get_physics_frames() + get_instance_id() / 2) % 2 == 0:
+			return
+	queue_redraw()
+
+
+func _in_picture() -> bool:
+	var cam := get_viewport().get_camera_2d()
+	return cam == null or absf(cam.get_screen_center_position().x - global_position.x) < 950.0
 
 
 func _floor() -> bool:

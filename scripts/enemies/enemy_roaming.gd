@@ -18,6 +18,8 @@ const TOO_FAR := 950.0
 var dozing := false
 ## Too many fight already: it holds back.
 var waiting := false
+## ... and so many do that it stays out of the picture.
+var behind := false
 ## The boss arena while it is locked and the enemy is in it, else empty.
 var pen := Vector2.ZERO
 ## While the boss is fought: from here on it waits its turn (left and right).
@@ -120,14 +122,8 @@ func _sleep(delta: float) -> bool:
 		if absf(x - position.x) > 0.05:
 			facing = signf(x - position.x)
 		position.x = x
-	if _in_picture():
-		queue_redraw()
+	_repaint()
 	return true
-
-
-func _in_picture() -> bool:
-	var cam := get_viewport().get_camera_2d()
-	return cam == null or absf(cam.get_screen_center_position().x - global_position.x) < 950.0
 
 
 func _own_eye() -> float:
@@ -168,8 +164,7 @@ func _roam(delta: float) -> bool:
 			velocity.x = (x - global_position.x) / delta
 			global_position.x = x
 		facing = signf(player.global_position.x - global_position.x) if player.global_position.x != global_position.x else facing
-		if _in_picture():
-			queue_redraw()
+		_repaint()
 		return true
 	if _reach and (_leg < 0 or (_runs and _k < 1.0)):
 		_stop()
@@ -180,9 +175,10 @@ func _roam(delta: float) -> bool:
 
 
 func _holds() -> bool:
+	var gap := _gap + (500.0 if behind else 0.0)
 	if camp != Vector2.ZERO:
-		return global_position.x > camp.x - _gap * 0.5 and global_position.x < camp.y + _gap * 0.5 and absf(global_position.y) < 700.0
-	return absf(player.global_position.x - global_position.x) < _gap and absf(player.global_position.y - global_position.y) < 500.0
+		return global_position.x > camp.x - gap * 0.5 and global_position.x < camp.y + gap * 0.5 and absf(global_position.y) < 700.0
+	return absf(player.global_position.x - global_position.x) < gap and absf(player.global_position.y - global_position.y) < 500.0
 
 
 func _stop() -> void:
@@ -295,6 +291,5 @@ func _travel(delta: float) -> bool:
 	if ai != AI.CHASE:
 		_set_ai(AI.CHASE)
 	_t = 0.0
-	if _in_picture():
-		queue_redraw()
+	_repaint()
 	return true

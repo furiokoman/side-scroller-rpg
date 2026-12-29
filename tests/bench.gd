@@ -10,7 +10,7 @@ extends SceneTree
 ##               shadow clones). Default: combo, jump, dash, three skills.
 ##   BENCH_N     enemies kept alive (default 16)
 ##   BENCH_PACK  1 = instead the whole of this stage, every enemy awake and
-##               after the player (BENCH_STAGE, default 18)
+##               after the player, "pile" = and next to him at once (BENCH_STAGE, default 18)
 ##   BENCH_HIDE  parts made invisible, to see what their drawing costs:
 ##               any of hud, enemy, player, clones, bg, stage
 ##
@@ -41,7 +41,7 @@ func _run() -> void:
 	await process_frame
 	var main := current_scene
 	var lay: Dictionary = load("res://data/stage_data.gd").layout(stage)
-	main.player.global_position.x = float(lay.waves[0].at) + 10.0
+	main.player.global_position.x = float(lay.waves[lay.waves.size() / 2 if pack else 0].at) + 10.0
 	for i in 20: await physics_frame
 	var director: Node = main.director
 	if pack:
@@ -49,7 +49,8 @@ func _run() -> void:
 		for g: Array in director.groups._members:
 			for e: Node in g:
 				e.wake()
-				e.global_position = main.player.global_position + Vector2(randf_range(-700.0, 700.0), -4.0)
+				if OS.get_environment("BENCH_PACK") == "pile":
+					e.global_position = main.player.global_position + Vector2(randf_range(-700.0, 700.0), -4.0)
 	else:
 		director.groups.clear()
 	var keys := ["grunt", "archer", "brute", "flyer", "shield", "bomber", "lancer", "golem", "wisp", "warlock", "spinner", "knight", "ghost", "glitch", "banner", "charger"]
@@ -78,9 +79,8 @@ func _run() -> void:
 		while not pack and director._alive.size() < int(OS.get_environment("BENCH_N") if OS.get_environment("BENCH_N") != "" else "16") and guard < 1 and f % 20 == 0:
 			director.spawn_minion(keys[(f + guard) % keys.size()], main.player.global_position.x + (600.0 if (f + guard) % 2 == 0 else -600.0))
 			guard += 1
-		for e in director._alive:
-			if is_instance_valid(e):
-				if "enemy" in hide: e.visible = false
+		for e in main.get_tree().get_nodes_in_group("enemies"):
+			if "enemy" in hide: e.visible = false
 		if "clones" in hide:
 			for c in main.get_tree().get_nodes_in_group("clones"): c.visible = false
 		var t := Time.get_ticks_usec()
