@@ -274,6 +274,49 @@ const PROF_XP_HIT := 1        # every melee hit that lands
 const PROF_XP_SKILL := 3      # every skill use
 
 
+## What trains a mastery, for the Skilltree: [text, points], with the points
+## as in the code that trains it (before PROF_XP_GAIN). Change both together.
+## lvl = its level now, clones = how many clones there can be, fuses = the
+## player can already fuse this skill.
+static func xp_sources(id: String, lvl: int, clones := 1, fuses := false) -> Array:
+	var out := []
+	match id:
+		"sword":
+			out = [["Jeder Gegner, den ein Schwerthieb trifft", "+%d" % PROF_XP_HIT]]
+		"fist":
+			out = [["Jeder Gegner, den ein Faustschlag trifft", "+%d" % PROF_XP_HIT]]
+		"flight":
+			out = [["Sprung vom Boden", "+%d" % FLIGHT_XP_JUMP], ["Sprung in der Luft", "+%d" % FLIGHT_XP_AIR_JUMP]]
+			if lvl >= FLIGHT_LEVEL:
+				out.append(["1,5 Sekunden fliegen", "+1"])
+		"energy_mastery":
+			out = [[Lang.t("%d Energie verbrauchen") % int(ENERGY_PER_XP), "+1"]]
+		"kamehameha":
+			out = [["Lichtpfeil", "+1"], ["Strahl, mehr je länger geladen", Lang.t("ab +%d") % PROF_XP_SKILL],
+				["Jede Sekunde Dauerstrahl", "+1"]]
+		"clones":
+			out = [["Klon rufen", "+%d" % PROF_XP_SKILL],
+				[Lang.t("Etwa alle %d Treffer deiner Klone") % roundi(clones / CLONE_XP_SHARE), "+%d" % CLONE_XP_HIT]]
+		"haoshoku":
+			out = [["Einsetzen", "+%d" % PROF_XP_SKILL], ["Jeder Gegner in der Druckwelle, bis zu 6", "+1"]]
+		"bankai", "super_saiyan", "sage", "gear", "dusk":
+			var most := ssj_max_stage(lvl) if id == "super_saiyan" else evo_stage(lvl)
+			var second := "+%d" % int(EVO_XP_PER_SEC * most)
+			if id == "super_saiyan" and most > 1:   # the player chooses the stage
+				second = Lang.t("+%d bis +%d") % [int(EVO_XP_PER_SEC), int(EVO_XP_PER_SEC * most)]
+			out = [["Verwandeln", "+%d" % EVO_XP_TRANSFORM], ["Jede Sekunde verwandelt", second]]
+		_:
+			out = [["Einsetzen", "+%d" % PROF_XP_SKILL]]
+	if fuses:
+		out.append(["Fusionskern damit", "+%d" % PROF_XP_SKILL])
+	return out
+
+
+## Points (as in xp_sources) that are still missing for the next level.
+static func points_missing(xp: int) -> int:
+	return ceili((prof_xp_total(prof_level_at(xp) + 1) - xp) / PROF_XP_GAIN)
+
+
 ## Proficiency XP needed to go from level L to L+1.
 ## Level 100 takes 11100 XP in total.
 static func prof_xp_for(level: int) -> int:

@@ -2443,6 +2443,78 @@ msgstr "持续%d秒 · 阶段%d/4"
 msgid "Max. Energie +%d · Regeneration +%d %% · Verbrauch -%d %% · Cooldowns -%d %%"
 msgstr "最大能量+%d · 恢复+%d%% · 消耗-%d%% · 冷却-%d%%"
 
+#: data/mastery_data.gd
+msgid "%d Energie verbrauchen"
+msgstr "消耗%d点能量"
+
+#: data/mastery_data.gd
+msgid "+%d bis +%d"
+msgstr "+%d至+%d"
+
+#: data/mastery_data.gd
+msgid "1,5 Sekunden fliegen"
+msgstr "飞行1.5秒"
+
+#: data/mastery_data.gd
+msgid "Einsetzen"
+msgstr "使用"
+
+#: data/mastery_data.gd
+msgid "Etwa alle %d Treffer deiner Klone"
+msgstr "你的分身大约每命中%d次"
+
+#: data/mastery_data.gd
+msgid "Fusionskern damit"
+msgstr "使用含有它的融合核心"
+
+#: data/mastery_data.gd
+msgid "Jede Sekunde Dauerstrahl"
+msgstr "持续光束每1秒"
+
+#: data/mastery_data.gd
+msgid "Jede Sekunde verwandelt"
+msgstr "变身每1秒"
+
+#: data/mastery_data.gd
+msgid "Jeder Gegner in der Druckwelle, bis zu 6"
+msgstr "冲击波中的每个敌人，最多6个"
+
+#: data/mastery_data.gd
+msgid "Jeder Gegner, den ein Faustschlag trifft"
+msgstr "拳击命中的每个敌人"
+
+#: data/mastery_data.gd
+msgid "Jeder Gegner, den ein Schwerthieb trifft"
+msgstr "剑击命中的每个敌人"
+
+#: data/mastery_data.gd
+msgid "Klon rufen"
+msgstr "召唤分身"
+
+#: data/mastery_data.gd
+msgid "Lichtpfeil"
+msgstr "光箭"
+
+#: data/mastery_data.gd
+msgid "Sprung in der Luft"
+msgstr "空中跳跃"
+
+#: data/mastery_data.gd
+msgid "Sprung vom Boden"
+msgstr "地面跳跃"
+
+#: data/mastery_data.gd
+msgid "Strahl, mehr je länger geladen"
+msgstr "光束，蓄力越久越多"
+
+#: data/mastery_data.gd
+msgid "Verwandeln"
+msgstr "变身"
+
+#: data/mastery_data.gd
+msgid "ab +%d"
+msgstr "+%d起"
+
 #: data/skill_data.gd
 msgid "Pfad des Schwertes"
 msgstr "剑之道"
@@ -4965,10 +5037,6 @@ msgid "Noch verborgen"
 msgstr "尚未揭示"
 
 #: scripts/ui/skill_tree_screen.gd
-msgid "Wächst mit jedem Sprung."
-msgstr "随每次跳跃成长。"
-
-#: scripts/ui/skill_tree_screen.gd
 msgid "Mehr gibt es in der Vollversion"
 msgstr "完整版中还有更多内容"
 
@@ -5035,6 +5103,14 @@ msgstr "在你的按键上"
 #: scripts/ui/skill_tree_screen.gd
 msgid "Hierher legen"
 msgstr "放到这里"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Das bringt Erfahrung"
+msgstr "经验来源"
+
+#: scripts/ui/skill_tree_screen.gd
+msgid "Noch %d Punkte bis Stufe %d"
+msgstr "还差%d点到等级%d"
 
 #: scripts/ui/touch_controls.gd
 msgid "%d Klone"
@@ -5853,42 +5929,6 @@ msgid "Druckwelle ohne Schaden: schaltet Schwächere aus, betäubt Gleichstarke.
 msgstr "无伤害的冲击波：淘汰较弱者，使势均力敌者眩晕。"
 
 #: data/weave_data.gd
-msgid "Hiebe schießen Wellen, der Dash schneidet. Wächst, solange du verwandelt bist."
-msgstr "挥砍射出剑波，冲刺可斩击。变身期间成长。"
-
-#: data/weave_data.gd
-msgid "Skills kosten keine Energie, mehr Schaden. Wächst, solange du verwandelt bist."
-msgstr "技能不消耗能量，伤害提高。变身期间成长。"
-
-#: data/weave_data.gd
-msgid "Verlangsamt Gegner und heilt dich. Wächst, solange du verwandelt bist."
-msgstr "减速敌人并治疗你。变身期间成长。"
-
-#: data/weave_data.gd
-msgid "Klone verschmelzen mit dir und wiederholen jeden Angriff. Wächst, solange du verwandelt bist."
-msgstr "分身与你合为一体，重复每次攻击。变身期间成长。"
-
-#: data/weave_data.gd
-msgid "Schild und Schockwellen. Wächst, solange du verwandelt bist."
-msgstr "护盾与冲击波。变身期间成长。"
-
-#: data/weave_data.gd
-msgid "Wächst mit jedem Sprung. Du springst immer höher."
-msgstr "随每次跳跃成长。你会越跳越高。"
-
-#: data/weave_data.gd
-msgid "Wächst mit verbrauchter Energie."
-msgstr "随消耗的能量成长。"
-
-#: data/weave_data.gd
-msgid "Wächst mit jedem Fausttreffer."
-msgstr "随每次拳击命中成长。"
-
-#: data/weave_data.gd
-msgid "Wächst mit jedem Schwerttreffer."
-msgstr "随每次剑击命中成长。"
-
-#: data/weave_data.gd
 msgid "Licht fließt in die Klinge: Schwert +50 % Reichweite."
 msgstr "光芒注入刀刃：剑的攻击范围+50%。"
 
@@ -6111,6 +6151,42 @@ msgstr "拳击会为潮汐形态的护盾充能。"
 #: data/weave_data.gd
 msgid "%s und %s laufen gleichzeitig."
 msgstr "%s和%s同时生效。"
+
+#: data/weave_data.gd
+msgid "Deine Kombo mit dem Schwert."
+msgstr "你的剑术连击。"
+
+#: data/weave_data.gd
+msgid "Deine Kombo mit den Fäusten."
+msgstr "你的拳术连击。"
+
+#: data/weave_data.gd
+msgid "Du springst immer höher."
+msgstr "你会越跳越高。"
+
+#: data/weave_data.gd
+msgid "Hiebe schießen Wellen, der Dash schneidet."
+msgstr "挥砍射出剑波，冲刺可斩击。"
+
+#: data/weave_data.gd
+msgid "Klone verschmelzen mit dir und wiederholen jeden Angriff."
+msgstr "分身与你合为一体，重复每次攻击。"
+
+#: data/weave_data.gd
+msgid "Mehr Energie, und sie kommt schneller zurück."
+msgstr "能量更多，恢复更快。"
+
+#: data/weave_data.gd
+msgid "Schild und Schockwellen."
+msgstr "护盾与冲击波。"
+
+#: data/weave_data.gd
+msgid "Skills kosten keine Energie, mehr Schaden."
+msgstr "技能不消耗能量，伤害提高。"
+
+#: data/weave_data.gd
+msgid "Verlangsamt Gegner und heilt dich."
+msgstr "减速敌人并治疗你。"
 
 #: scripts/player/skills_forms.gd
 msgid "Letzter Funke!"

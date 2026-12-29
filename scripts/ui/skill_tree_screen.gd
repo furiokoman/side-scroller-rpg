@@ -844,6 +844,10 @@ func _draw_info(r: Rect2) -> void:
 		y += 14.0
 	for text: String in info.texts:
 		y += _text_block(Vector2(r.position.x, y), text, 14 if small else 16, Color(0.86, 0.85, 0.95), r.size.x) + (4.0 if small else 8.0)
+	if info.has("grows"):
+		y = _draw_sources(info.grows, Vector2(r.position.x, y + 2.0), r.size.x, small)
+	if info.has("hint") and y + 40.0 < r.end.y:
+		_text_block(Vector2(r.position.x, y), info.hint, 14 if small else 16, Color(0.72, 0.7, 0.85), r.size.x)
 	var el := _element()
 	if el != "":
 		var is_in: bool = not GameState.ras_off.has(el)
@@ -851,7 +855,26 @@ func _draw_info(r: Rect2) -> void:
 		_button("element", Rect2(r.position.x, y + 2.0, r.size.x, 32), Lang.t("Im Mahlstrom: an" if is_in else "Im Mahlstrom: aus") + key, 15, SkillData.RAS_ELEMENTS[el].color, is_in)
 
 
-## {"title", "color", "texts", "strand"} of the selected symbol.
+## What gives this mastery points, one line each, and how many are missing.
+func _draw_sources(id: String, at: Vector2, width: float, small: bool) -> float:
+	var lvl := GameState.prof_level(id)
+	var fuses: bool = WeaveData.EVO_OF.has(id) and WeaveData.EVO_OF.keys().any(func(o: String) -> bool: return o != id and GameState.can_fuse([id, o]))
+	var size := 13 if small else 15
+	var col := _color(id).lightened(0.25)
+	var y := at.y
+	_str_fit(Vector2(at.x, y + size), "Das bringt Erfahrung", size, col, width)
+	y += size + 6.0
+	var font := ThemeDB.fallback_font
+	for row: Array in MasteryData.xp_sources(id, lvl, MasteryData.clone_count(GameState.prof_level("clones")), fuses):
+		var w := font.get_string_size(row[1], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+		_str(Vector2(at.x + width - w, y + size), row[1], size, col)
+		y += _text_block(Vector2(at.x, y), row[0], size, Color(0.86, 0.85, 0.95), width - w - 12.0) + 1.0
+	_str_fit(Vector2(at.x, y + size), Lang.t("Noch %d Punkte bis Stufe %d") % [MasteryData.points_missing(int(GameState.prof.get(id, 0))), lvl + 1], size, Color(0.62, 0.6, 0.76), width)
+	return y + size + 10.0
+
+
+## {"title", "color", "texts"} of the selected symbol, and for a mastery
+## "strand" (its bar), "grows" (what trains it) and "hint" (if there is room).
 func describe() -> Dictionary:
 	var p := _selected.split(":")
 	var on := unlocked(_selected)
@@ -864,14 +887,15 @@ func describe() -> Dictionary:
 			out.title = "%s  %d" % [MasteryData.discipline_name(p[1], lvl), lvl]
 			out.color = _color(p[1]).lightened(0.25)
 			out.strand = p[1]
-			var desc := "Wächst mit jedem Sprung." if p[1] == "flight" and lvl < MasteryData.FLIGHT_LEVEL else String(WeaveData.INFO[p[1]].desc)
-			out.texts = [desc, MasteryData.prof_effect(p[1], lvl)]
+			out.texts = [WeaveData.INFO[p[1]].desc, MasteryData.prof_effect(p[1], lvl)]
 			if GameState.prof_capped(p[1]):
 				out.texts.append("Mehr gibt es in der Vollversion")
-			elif WeaveData.EVO_OF.has(p[1]) and GameState.learned_actives().size() > 1:
-				out.texts.append("Wähle weitere Skills dazu, um sie zu fusionieren.")
+				return out
+			out.grows = p[1]
+			if WeaveData.EVO_OF.has(p[1]) and GameState.learned_actives().size() > 1:
+				out.hint = "Wähle weitere Skills dazu, um sie zu fusionieren."
 			elif SkillData.MODES.has(p[1]) and GameState.learned_evolutions().size() > 1:
-				out.texts.append("Wähle weitere Evolutionen dazu, um sie zu fusionieren.")
+				out.hint = "Wähle weitere Evolutionen dazu, um sie zu fusionieren."
 		"perk":
 			var perk: Dictionary = MasteryData.PERKS[p[1]][int(p[2])]
 			if on:
@@ -884,6 +908,7 @@ func describe() -> Dictionary:
 					out.texts.append(Lang.t("Stufe %d von 3") % GameState.ras_element_rank(perk.element))
 			else:
 				out.texts = [Lang.t("%s ab Meisterung %d, du bist auf %d.") % [MasteryData.discipline_name(p[1], GameState.prof_level(p[1])), int(perk.lvl), GameState.prof_level(p[1])]]
+				out.grows = p[1]
 		"cross":
 			var c: Array = WeaveData.CROSSINGS[int(p[1])]
 			var a: String = WeaveData.STRANDS[c[0]]
