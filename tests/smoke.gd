@@ -697,7 +697,7 @@ func _links() -> void:
 		await _frames(1)
 	check(near.hp == life, "standing near the player does no damage")
 	near.set_physics_process(true)
-	# Whoever falls into a pit comes back, or the wave would never end.
+	# Whoever falls into a pit comes back, or nobody could beat it.
 	near.global_position.y += 5000.0
 	await _frames(5)
 	check(absf(near.global_position.y - p.global_position.y) < 400.0 and near.hp > 0.0 and near.hp < life, "an enemy climbs out of a pit")
@@ -723,10 +723,10 @@ func _links() -> void:
 	await _tap("skill_4", 20)
 	check(p.skills.squad().is_empty(), "no clones while they are part of the player")
 	# Nachhall: the enemy next to the one that was hit gets half.
-	for side: String in ["right", "right"]:
-		main.director._spawn("brute", side)
+	var two := []
+	for i in 2:
+		two.append(main.director.spawn_minion("brute", p.global_position.x + 300.0))
 	await _frames(5)
-	var two: Array = main.director._alive.slice(-2)
 	for i in 2:
 		two[i].set_physics_process(false)
 		two[i].wards = []

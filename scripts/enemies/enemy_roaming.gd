@@ -138,6 +138,7 @@ func _roam(delta: float) -> bool:
 	if _leg < 0 and _route.is_empty() and is_on_floor():
 		_stand = global_position.y
 	if MapGen.fallen(global_position):
+		hp = maxf(1.0, hp - max_hp * FALL_DAMAGE)
 		global_position = MapGen.rescue(global_position) + Vector2(0, -2)
 		velocity = Vector2.ZERO
 		_stand = global_position.y

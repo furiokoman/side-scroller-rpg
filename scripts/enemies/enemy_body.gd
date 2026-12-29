@@ -774,13 +774,13 @@ func _keep_in_arena() -> void:
 
 
 ## Fell into a pit: back on the last solid ground, for a bit of HP. Without
-## this it would fall forever, and the wave would never end.
+## this it would fall forever, and nobody could beat it.
 const FALL_DAMAGE := 0.1
 var _solid := Vector2.INF
 
 
 func _check_fall() -> void:
-	if net_puppet or ai == AI.DEAD:
+	if net_puppet or ai == AI.DEAD or grp >= 0:   # (groups: enemy_roaming.gd)
 		return
 	if is_on_floor() and absf(MapGen.ground_at(global_position.x, global_position.y - 40.0) - global_position.y) < 6.0:
 		_solid = global_position
