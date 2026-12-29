@@ -397,8 +397,8 @@ msgid "GESTOHLENES LICHT"
 msgstr "窃取之光"
 
 #: data/boss_data.gd
-msgid "Sarukh trinkt die Sonne. Treffer unterbrechen ihn!"
-msgstr "萨鲁克正在吞饮阳光，攻击可以打断他！"
+msgid "Sarukh trinkt die Sonne!"
+msgstr "萨鲁克正在吞饮太阳！"
 
 #: data/boss_data.gd
 msgid "SONNENBRECHER"
@@ -425,8 +425,8 @@ msgid "VIELE SCHATTEN"
 msgstr "重重暗影"
 
 #: data/boss_data.gd
-msgid "Ren teilt sich. Solange Schatten leben, kommen neue!"
-msgstr "莲分身了！只要影子还在，就会有新的出现！"
+msgid "Ren teilt sich in viele Schatten!"
+msgstr "莲分裂成许多影子！"
 
 #: data/boss_data.gd
 msgid "DER LETZTE SCHATTEN"
@@ -447,10 +447,6 @@ msgstr "虚空皇帝"
 #: data/boss_data.gd
 msgid "„Ich bin das Ende jeder Geschichte.“"
 msgstr "“我是一切故事的终结。”"
-
-#: data/boss_data.gd
-msgid "Die Ehrengarde schützt den Kaiser!"
-msgstr "仪仗卫队正在保护皇帝！"
 
 #: data/boss_data.gd
 msgid "DER KAISER ERHEBT SICH"
@@ -589,16 +585,12 @@ msgid "„Auf der Tafel stand kein fremder Name.“"
 msgstr "“石板上写的，不是陌生人的名字。”"
 
 #: data/boss_data.gd
-msgid "Im Boden ist der Schatten unverwundbar!"
-msgstr "影子潜入地面时无法被伤害！"
-
-#: data/boss_data.gd
 msgid "SCHATTEN ÜBERALL"
 msgstr "影子无处不在"
 
 #: data/boss_data.gd
-msgid "Das Licht geht aus. Er taucht nur zum Angriff auf!"
-msgstr "光熄灭了。它只在攻击时现身！"
+msgid "Das Licht geht aus!"
+msgstr "灯光熄灭了！"
 
 #: data/boss_data.gd
 msgid "Thron der vier Masken"
@@ -611,10 +603,6 @@ msgstr "尼希尔只是旁观"
 #: data/boss_data.gd
 msgid "„Tausend Jahre. Und noch immer schickt der Orden Kinder.“"
 msgstr "“一千年了，教团还在派孩子来。”"
-
-#: data/boss_data.gd
-msgid "Maske des Schwertes"
-msgstr "剑之面具"
 
 #: data/boss_data.gd
 msgid "MASKE DER KRAFT"
@@ -657,16 +645,12 @@ msgid "„Keine Maske mehr. Diesmal schlage ich mit Absicht zu.“"
 msgstr "“没有面具了。这一次，我是真心出手。”"
 
 #: data/boss_data.gd
-msgid "Erste Lektion"
-msgstr "第一课"
-
-#: data/boss_data.gd
 msgid "ZWEITE LEKTION"
 msgstr "第二课"
 
 #: data/boss_data.gd
-msgid "Vael pariert jeden Hieb von vorn. Lücke nach seinem Angriff!"
-msgstr "维尔会格挡所有正面攻击。趁他出招之后反击！"
+msgid "Jetzt meint es der Lehrer ernst!"
+msgstr "老师现在动真格了！"
 
 #: data/boss_data.gd
 msgid "LETZTE LEKTION"
@@ -689,10 +673,6 @@ msgid "„Kraft heißt: stehen bleiben, wenn die Flut kommt.“"
 msgstr "“所谓力量，就是潮水来时依然站立。”"
 
 #: data/boss_data.gd
-msgid "Der Stein schlägt wie ein Herz. Im Takt springen!"
-msgstr "石头像心脏一样跳动，跟着节拍跳跃！"
-
-#: data/boss_data.gd
 msgid "ÄRMEL HOCH"
 msgstr "挽起袖子"
 
@@ -711,10 +691,6 @@ msgstr "能之大师"
 #: data/boss_data.gd
 msgid "„Energie leiht man sich nur. Mal sehen, was zurückkommt.“"
 msgstr "“能量只是借来的。看看能还回来多少。”"
-
-#: data/boss_data.gd
-msgid "Sonnenkugeln heilen ihn. Zerschlagen!"
-msgstr "太阳球会治疗他，快击碎它们！"
 
 #: data/boss_data.gd
 msgid "MITTAG"
@@ -745,10 +721,6 @@ msgid "„Technik ist, was bleibt, wenn die Kraft nicht reicht.“"
 msgstr "“力量不够时，剩下的就是技艺。”"
 
 #: data/boss_data.gd
-msgid "Zu viel Schaden auf einmal, und Ren ist weg!"
-msgstr "一次受到太多伤害，莲就会消失！"
-
-#: data/boss_data.gd
 msgid "LICHTER AUS"
 msgstr "熄灯"
 
@@ -761,8 +733,8 @@ msgid "TAUSEND VERSTECKE"
 msgstr "千处藏身"
 
 #: data/boss_data.gd
-msgid "Ren ist überall zugleich. Nur einer ist echt!"
-msgstr "莲同时出现在各处，只有一个是真的！"
+msgid "Ren ist überall zugleich!"
+msgstr "莲同时无处不在！"
 
 #: data/boss_data.gd
 msgid "Die Kaisermaske"
@@ -775,10 +747,6 @@ msgstr "初代守望者的面具"
 #: data/boss_data.gd
 msgid "„Sie gehört mir. Ich habe tausend Jahre an ihr genagt.“"
 msgstr "“她是我的。我啃噬了她一千年。”"
-
-#: data/boss_data.gd
-msgid "Lihin hält die Maske immer wieder fest. Dann zuschlagen!"
-msgstr "莉欣会不时抓住面具，趁机攻击！"
 
 #: data/boss_data.gd
 msgid "LIHIN WEHRT SICH"
@@ -845,10 +813,6 @@ msgid "„… Flut … nimmt … alles …“"
 msgstr "“……潮水……带走……一切……”"
 
 #: data/boss_data.gd
-msgid "Die Flut heilt, wenn niemand sie trifft!"
-msgstr "没人攻击时，黑潮会自我恢复！"
-
-#: data/boss_data.gd
 msgid "DIE FLUT FLIESST AUFWÄRTS"
 msgstr "潮水倒流"
 
@@ -875,10 +839,6 @@ msgstr "虚空在练能"
 #: data/boss_data.gd
 msgid "„… Sonne … zerbrochen … was bist …“"
 msgstr "“……太阳……击碎……你算什么……”"
-
-#: data/boss_data.gd
-msgid "Nach jedem Angriff sinkt die Sonne erschöpft herab!"
-msgstr "每次攻击后，黑日都会疲惫地落下！"
 
 #: data/boss_data.gd
 msgid "SCHATTEN AUS LICHT"
@@ -921,8 +881,8 @@ msgid "AUS ALLEN SCHATTEN ZUGLEICH"
 msgstr "从所有影子中同时现身"
 
 #: data/boss_data.gd
-msgid "Nur einer blutet. Den muss die Wacht finden!"
-msgstr "只有一个会流血，守望军必须找到它！"
+msgid "Die Schatten kämpfen jetzt selbst!"
+msgstr "现在影子亲自上阵！"
 
 #: data/boss_data.gd
 msgid "Das Namenlose"
@@ -935,10 +895,6 @@ msgstr "虚空本身"
 #: data/boss_data.gd
 msgid "„Ich brauche kein Gesicht. Ich nehme mir alle.“"
 msgstr "“我不需要脸。我会夺走所有人的脸。”"
-
-#: data/boss_data.gd
-msgid "Vier geliehene Hände"
-msgstr "四只借来的手"
 
 #: data/boss_data.gd
 msgid "ES VERSCHLINGT DIE RUINEN"
@@ -1001,10 +957,6 @@ msgid "„Die Flut nimmt …“ Etwas im Nebel sucht nach dem Rest."
 msgstr "“潮水带走……”雾中有什么在寻找下半句。"
 
 #: data/boss_data.gd
-msgid "Der Krake weicht nicht. Seine Arme sind überall!"
-msgstr "海妖不会后退，它的触手无处不在！"
-
-#: data/boss_data.gd
 msgid "DER KRAKE TAUCHT AB"
 msgstr "海妖下潜"
 
@@ -1031,10 +983,6 @@ msgstr "太阳中的黑斑"
 #: data/boss_data.gd
 msgid "„Ich habe die Sonne …“ Etwas blinzelt ins Licht."
 msgstr "“我击碎了……”有什么在光中眨了眨眼。"
-
-#: data/boss_data.gd
-msgid "Er frisst Licht, um zu heilen. Treffer holen ihn herunter!"
-msgstr "它吞噬光来恢复，攻击能把它打下来！"
 
 #: data/boss_data.gd
 msgid "ES WIRD DUNKLER"
@@ -1065,10 +1013,6 @@ msgid "„Niemand sieht …“ Der Spiegel sieht die Wacht an."
 msgstr "“没有人看得见……”镜子注视着守望军。"
 
 #: data/boss_data.gd
-msgid "Er kämpft mit den Künsten der Wacht!"
-msgstr "它用守望军的招式战斗！"
-
-#: data/boss_data.gd
 msgid "DER SPIEGEL LERNT"
 msgstr "镜子在学习"
 
@@ -1095,10 +1039,6 @@ msgstr "虚空在回忆"
 #: data/boss_data.gd
 msgid "„Ich bin das Ende jeder …“ „Nein“, sagt die Wacht."
 msgstr "“我是一切……”“不。”守望军说。"
-
-#: data/boss_data.gd
-msgid "Erst die Garde, dann der Thron!"
-msgstr "先是卫队，然后是王座！"
 
 #: data/boss_data.gd
 msgid "DER THRON ZERBRICHT"
@@ -2954,8 +2894,8 @@ msgid "Die Leere formt neue Masken!"
 msgstr "虚空在塑造新的面具！"
 
 #: data/story_data.gd
-msgid "Thronwächter parieren jeden Hieb!"
-msgstr "王座守卫会格挡每一击！"
+msgid "Thronwächter treten vor den Riss!"
+msgstr "王座守卫站到了裂隙之前！"
 
 #: data/story_data.gd
 msgid "Schatten der vier Herolde!"
@@ -4161,8 +4101,8 @@ msgid "KONTER!"
 msgstr "反击！"
 
 #: data/defense_data.gd
-msgid "GESPIEGELT"
-msgstr "反射"
+msgid "ZERSTREUT"
+msgstr "驱散"
 
 #: data/defense_data.gd
 msgid "STANDFEST"
@@ -4184,17 +4124,13 @@ msgstr "抵挡"
 msgid "ABWEHR GEBROCHEN"
 msgstr "防御击破"
 
-#: scripts/enemies/boss_core.gd
-msgid "DAZUGELERNT: %s"
-msgstr "已学会：%s"
+#: data/defense_data.gd
+msgid "WEGGESCHLEUDERT"
+msgstr "弹开"
 
-#: data/tutorial_data.gd
-msgid "Dieser Gegner wehrt Fähigkeiten ab"
-msgstr "这个敌人能抵挡技能"
-
-#: data/tutorial_data.gd
-msgid "Sein Schild zeigt, welche. Andere Fähigkeiten oder Hiebe brechen ihn auf."
-msgstr "盾牌标出是哪些技能。用其他技能或普通攻击打破它。"
+#: data/defense_data.gd
+msgid "ZURÜCKGESCHLEUDERT"
+msgstr "反弹"
 
 #: scripts/enemies/boss_core.gd
 msgid "PARIERT"
@@ -5112,21 +5048,9 @@ msgstr "拳"
 msgid "NEU"
 msgstr "新"
 
-#: scripts/world/rift_wind.gd
-msgid "RISSWIND"
-msgstr "裂隙之风"
-
-#: scripts/world/rift_wind.gd
-msgid "Der Wind dreht. Sprünge tragen weiter oder kürzer."
-msgstr "风向变了，跳跃的距离会变长或变短。"
-
 #: scripts/world/sky_shard.gd
 msgid "Leerenkristall"
 msgstr "虚空水晶"
-
-#: scripts/world/tide.gd
-msgid "Hinauf auf die Decks!"
-msgstr "爬上甲板！"
 
 #: scripts/world/watchfire.gd
 msgid "Wachfeuer entzündet"
@@ -6523,25 +6447,9 @@ msgstr "序章  ·  %s"
 msgid "Prolog"
 msgstr "序章"
 
-#: data/tutorial_data.gd
-msgid "Die Umgebung kämpft mit"
-msgstr "周围的一切都能助战"
-
-#: data/tutorial_data.gd
-msgid "Schlag gegen alles, was golden schimmert."
-msgstr "击打一切闪着金光的东西。"
-
 #: scripts/world/objects/cellar.gd
 msgid "Geheimer Fund"
 msgstr "秘密发现"
-
-#: scripts/world/places/fire_tower.gd
-msgid "DER GLOCKENTURM BRENNT"
-msgstr "钟楼着火了"
-
-#: scripts/world/places/fire_tower.gd
-msgid "Nach oben, bevor das Feuer dich einholt!"
-msgstr "快往上爬,别被火追上!"
 
 #: scripts/world/places/rift_fall.gd
 msgid "Perfekter Fall!"
@@ -6579,62 +6487,6 @@ msgstr "本幕的记忆：%d / %d"
 msgid "+%d HP  ·  %s"
 msgstr "+%d HP  ·  %s"
 
-#: scripts/world/places/rising_water.gd
-msgid "DAS WASSER STEIGT"
-msgstr "水位上升"
-
-#: scripts/world/places/rising_water.gd
-msgid "Jeder Sprung ist ein Schwimmzug"
-msgstr "每次跳跃就是划一次水"
-
-#: scripts/world/places/trial.gd
-msgid "PRÜFUNG DER LUFT"
-msgstr "空之试炼"
-
-#: scripts/world/places/trial.gd
-msgid "Treffer aus der Luft sind stärker"
-msgstr "空中攻击更强"
-
-#: scripts/world/places/trial.gd
-msgid "PRÜFUNG DES LICHTS"
-msgstr "光之试炼"
-
-#: scripts/world/places/trial.gd
-msgid "Kämpfe im wandernden Lichtkreis"
-msgstr "在移动的光圈中战斗"
-
-#: scripts/world/places/trial.gd
-msgid "PRÜFUNG DER KETTE"
-msgstr "连击试炼"
-
-#: scripts/world/places/trial.gd
-msgid "Jeder Treffer in Folge ist stärker"
-msgstr "连续命中越来越强"
-
-#: scripts/world/places/trial.gd
-msgid "PRÜFUNG DER RUHE"
-msgstr "静之试炼"
-
-#: scripts/world/places/trial.gd
-msgid "Steh kurz still, dann schlag zu"
-msgstr "静立片刻，然后出击"
-
-#: scripts/world/places/trial.gd
-msgid "PRÜFUNG DES DONNERS"
-msgstr "雷之试炼"
-
-#: scripts/world/places/trial.gd
-msgid "Der Blitz trifft auch deine Gegner"
-msgstr "闪电也会击中敌人"
-
-#: scripts/world/places/trial.gd
-msgid "PRÜFUNG DER EILE"
-msgstr "速之试炼"
-
-#: scripts/world/places/trial.gd
-msgid "Je schneller der Sieg, desto mehr Heilung"
-msgstr "胜利越快，恢复越多"
-
 #: scripts/world/stage_director.gd
 msgid "Gleich geht es weiter"
 msgstr "马上继续"
@@ -6666,46 +6518,6 @@ msgstr "向下跳 ↓"
 #: scripts/world/stage_director.gd
 msgid "← Lauf nach links"
 msgstr "← 向左跑"
-
-#: scripts/world/places/black_sun.gd
-msgid "DIE SCHWARZE SONNE"
-msgstr "黑日"
-
-#: scripts/world/places/black_sun.gd
-msgid "Such Schatten, wenn sie ihr Auge öffnet"
-msgstr "它睁眼时，躲进阴影"
-
-#: scripts/world/places/two_worlds.gd
-msgid "ZWEI WELTEN"
-msgstr "两个世界"
-
-#: scripts/world/places/two_worlds.gd
-msgid "Schlag einen Kristall, um zu wechseln"
-msgstr "击打水晶即可切换"
-
-#: scripts/world/places/sun_lock.gd
-msgid "DAS TOR DES LICHTS"
-msgstr "光之门"
-
-#: scripts/world/places/sun_lock.gd
-msgid "Dreh das Glas mit einem Schlag"
-msgstr "击打玻璃使它转动"
-
-#: scripts/world/places/vanishing.gd
-msgid "DER WALD VERGISST"
-msgstr "森林在遗忘"
-
-#: scripts/world/places/vanishing.gd
-msgid "Folge den Glühwürmchen"
-msgstr "跟着小小的光点走"
-
-#: scripts/world/places/gate.gd
-msgid "DIE SCHWARZE NACHT"
-msgstr "黑夜"
-
-#: scripts/world/places/gate.gd
-msgid "Entzünde jede Lampe mit einem Schlag"
-msgstr "击打每盏灯，把它点亮"
 
 #: scripts/core/net.gd
 msgid "Raum %s  ·  %d Spieler"

@@ -15,9 +15,6 @@ const GOLD := Color(1.0, 0.83, 0.4)
 const AWAKE := 1300.0
 const EVERYWHERE := Rect2(-1e6, -1e6, 2e6, 2e6)
 
-## How often the player here used one (the tutorial watches it).
-static var uses := 0
-
 var id := 0
 var look := ""
 ## Colors of the region.
@@ -105,7 +102,6 @@ static func strike_rect(player: Node, r: Rect2, dir: float, heavy := false) -> v
 
 
 func struck(dir: float, heavy: bool) -> void:
-	uses += 1
 	if Net.is_coop():
 		Net.send({"t": "obj", "i": id, "d": dir, "h": heavy})
 	GameFeel.hit_spark(hit_rect().get_center(), dir, GOLD, 1.1)

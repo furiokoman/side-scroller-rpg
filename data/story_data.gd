@@ -49,7 +49,7 @@ const ACTS := [
 		 "win": "Siegelstein 4/5 zurückerobert. Der Weg in den Riss ist frei."},
 		{"intro": ["Vier Siegelsteine leuchten. Ihr Licht trägt die Wacht in den Riss hinauf.",
 			"Dort wartet Nihil, der Leere Kaiser. Der fünfte Stein steckt in seinem Thron."],
-		 "waves": ["Die Leere formt neue Masken!", "Thronwächter parieren jeden Hieb!",
+		 "waves": ["Die Leere formt neue Masken!", "Thronwächter treten vor den Riss!",
 			"Schatten der vier Herolde!", "Der Riss schreit.",
 			"Unter den Ruinen liegt ein Thron.", "Nihils Ehrengarde!"],
 		 "win": "Siegelstein 5/5 leuchtet. Doch der Riss schließt sich nicht."},

@@ -416,11 +416,9 @@ func _on_boss_spawned(boss: Enemy) -> void:
 	_set_mode(GameMode.PLAYING)
 	hud.boss = boss
 	hud.banner(Lang.t(boss.display_name).to_upper(), Lang.t(boss.title) + "  ·  " + Lang.t(boss.def.line), 4.0)
-	hud.boss_hint(String(boss.bars[0].get("hint", "")))
 	boss.bar_changed.connect(func(i: int) -> void:
 		var bar: Dictionary = boss.bars[i]
-		hud.banner(String(bar.get("label", "NÄCHSTE LEBENSLEISTE")), String(bar.get("line", "")), 3.2)
-		hud.boss_hint(String(bar.get("hint", ""))))
+		hud.banner(String(bar.get("label", "NÄCHSTE LEBENSLEISTE")), String(bar.get("line", "")), 3.2))
 
 
 func _on_boss_defeated() -> void:
@@ -436,7 +434,6 @@ func _on_boss_defeated() -> void:
 	GameState.stats.bosses += 1
 	GameState.save_progress()
 	hud.boss = null
-	hud.boss_hint("")
 	_vacuum_orbs()
 	Music.stop(0.8)
 	GameFeel.shake(16.0)

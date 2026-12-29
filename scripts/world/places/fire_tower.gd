@@ -37,9 +37,6 @@ func _physics_process(delta: float) -> void:
 				_state = 1
 				Sfx.play("warning", 0.8)
 				GameFeel.shake(5.0)
-				var main := get_tree().current_scene
-				if main and main.get("hud") and _bell < 0.0:
-					main.hud.banner("DER GLOCKENTURM BRENNT", "Nach oben, bevor das Feuer dich einholt!", 2.4)
 		1:
 			_fire = minf(_fire + SPEED * delta, _h - 60.0)
 			if _fire >= _h - 61.0:

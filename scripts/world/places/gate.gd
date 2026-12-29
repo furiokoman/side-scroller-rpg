@@ -50,8 +50,6 @@ func _physics_process(delta: float) -> void:
 	if _open < 0.0:
 		if not place.has("lock") and MapGen.cleared >= int(place.after):
 			open()
-		elif place.get("lock", "") == "lamps_0" and MapGen.cleared > 0 and _me(700.0) != null:
-			_tell("DIE SCHWARZE NACHT", "Entzünde jede Lampe mit einem Schlag")
 	elif _open < 1.5:
 		_open += delta
 		_bars.queue_redraw()

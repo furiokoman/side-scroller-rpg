@@ -11,7 +11,6 @@ const PUSH := 170.0      # px/s for players
 const CALM_START := 10.0
 
 var _age := 0.0
-var _told := false
 var _warned := false
 var _force := 0.0        # signed, 0..1
 
@@ -43,11 +42,6 @@ func _physics_process(delta: float) -> void:
 		if not _warned:
 			_warned = true
 			Sfx.play("warning", 0.7)
-			if not _told:
-				_told = true
-				var main := get_tree().current_scene
-				if main and main.get("hud"):
-					main.hud.banner("RISSWIND", "Der Wind dreht. Sprünge tragen weiter oder kürzer.", 2.6)
 		_force = signf(f) * 0.001
 		queue_redraw()
 		return

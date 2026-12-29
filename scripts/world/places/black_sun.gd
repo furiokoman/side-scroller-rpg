@@ -67,7 +67,6 @@ func _physics_process(delta: float) -> void:
 		return
 	if not _warned:
 		_warned = true
-		_tell("DIE SCHWARZE SONNE", "Such Schatten, wenn sie ihr Auge öffnet")
 		Sfx.play("warning", 0.5)
 	if k < 0.0:
 		return

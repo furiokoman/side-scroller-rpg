@@ -63,6 +63,8 @@ func _physics_process(delta: float) -> void:
 			_tick = tick_rate
 			_hit.clear()       # allows hitting the same enemy again
 	_check_hits()
+	if is_queued_for_deletion():
+		return   # or it would send back what was just made of it
 	if deflects and player:
 		for p in get_tree().get_nodes_in_group("enemy_projectiles"):
 			if _getsuga_touches(Rect2(p.global_position - Vector2(10, 10), Vector2(20, 20))):
@@ -139,7 +141,7 @@ func _check_hits() -> void:
 			var done: int = player.deal_damage(e, damage, kb, "skill", false, _damage_kind(), used)
 			player.skills.hit_tag = ""
 			if done <= 0 and not used.is_empty() and not VersusData.on():
-				_finish()   # shatters on the ward
+				_stopped(e.countered)
 				return
 			if style == "ki":
 				player.skills.on_lance_hit(2.0)
@@ -169,6 +171,22 @@ func _getsuga_touches(hb: Rect2) -> bool:
 		if closest.distance_to(pt) <= r:
 			return true
 	return false
+
+
+## A ward stopped it: it shatters, unless the enemy flung it off or threw it
+## back (then the enemy's own projectile takes over).
+func _stopped(countered: String) -> void:
+	if countered == "return":
+		GameFeel.hit_spark(global_position, -signf(velocity.x), _color(), 1.4)
+		queue_free()
+	elif countered == "deflect":
+		player = null   # harmless from now on
+		returns = false
+		explode_damage = 0.0
+		velocity = Vector2(-signf(velocity.x) * 0.55, -1.0).normalized() * maxf(velocity.length(), 700.0)
+		lifetime = _t + 0.5
+	else:
+		_finish()
 
 
 func _finish() -> void:

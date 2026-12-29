@@ -246,11 +246,11 @@ func _on_message(m: Dictionary) -> void:
 				var e := _host_enemy(int(m.get("id", 0)))
 				if e:
 					e.wear_ward(clampf(float(m.get("n", 0.0)), 0.0, 5.0), false)
-		"mirror":
+		"counter":
 			if Net.is_host():
 				var e := _host_enemy(int(m.get("id", 0)))
-				if e and "kamehameha" in e.wards:
-					e.mirror_light()
+				if e and String(m.get("k", "")) in e.counters:
+					e.counter(String(m.k), String(m.get("w", "")))
 		"learn":
 			if Net.is_host():
 				var e := _host_enemy(int(m.get("id", 0)))
