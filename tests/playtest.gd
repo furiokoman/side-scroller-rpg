@@ -41,6 +41,7 @@ var _aim := 0.0
 var _taps := {}
 var _holds := {}
 var _charge := -1.0
+var _charge_key := "skill_2"
 var _hold_beam := 0.0
 var _seen := {}          # attack -> [time to react, react at all]
 var _time := 0.0
@@ -262,7 +263,7 @@ func _play(main: Node, player: Node, delta: float) -> void:
 	if _charge >= 0.0:
 		_charge -= delta
 		if _charge > 0.0:
-			now["skill_2"] = true
+			now[_charge_key] = true
 		else:
 			# Let go for a moment, then hold the beam.
 			_charge = -1.0
@@ -433,8 +434,11 @@ func _use_skill(main: Node, player: Node, d: Vector2, gap: float, facing_ok: boo
 				if steep:
 					_aim = -signf(d.y)
 					_move = signf(d.x) if absf(d.x) > absf(d.y) * 0.45 else 0.0
+				_charge_key = SKILL_KEYS[id]
 				if id != "kamehameha":
-					_taps[SKILL_KEYS[id]] = true
+					# Weak when tapped: charge unless somebody stands close.
+					_charge = lerpf(0.4, 1.2, _skill) * randf_range(0.8, 1.2) if gap > 90.0 else 0.05
+					_move = 0.0 if not steep else _move
 					return true
 				# Charge only with some room; hold the beam while energy lasts.
 				if player.skills._can_afford_beam() and gap > 90.0:

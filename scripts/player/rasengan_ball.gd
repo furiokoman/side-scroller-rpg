@@ -21,6 +21,7 @@ var range_px := 380.0
 var radius := 24.0
 var damage := 6.0           # per tick, on the front enemy
 var tick := 0.1
+var power := 1.0            # how far it was charged (versus counts with it)
 var explode_damage := 0.0
 var explode_radius := 95.0
 var elements: Array = []
@@ -250,8 +251,10 @@ func _hit_front() -> void:
 		kind = String(SkillData.RAS_ELEMENTS[elements[_next_element % elements.size()]].kind)
 		_next_element += 1
 	player.skills.hit_tag = "mahlstrom"
+	player.skills.hit_power = power
 	var done: int = player.deal_damage(front, damage, kb, "skill", false, kind, USED)
 	player.skills.hit_tag = ""
+	player.skills.hit_power = 1.0
 	if done <= 0 and not VersusData.on():
 		if _alive(front) and front.countered in ["deflect", "return"]:
 			_thrown(front.countered)

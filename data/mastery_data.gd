@@ -292,6 +292,8 @@ static func xp_sources(id: String, lvl: int, clones := 1, fuses := false) -> Arr
 		"kamehameha":
 			out = [["Lichtpfeil", "+1"], ["Strahl, mehr je länger geladen", Lang.t("ab +%d") % PROF_XP_SKILL],
 				["Jede Sekunde Dauerstrahl", "+1"]]
+		"getsuga", "rasengan":
+			out = [["Antippen", "+1"], ["Aufgeladen, mehr je länger", Lang.t("ab +%d") % PROF_XP_SKILL]]
 		"clones":
 			out = [["Klon rufen", "+%d" % PROF_XP_SKILL],
 				[Lang.t("Etwa alle %d Treffer deiner Klone") % roundi(clones / CLONE_XP_SHARE), "+%d" % CLONE_XP_HIT]]

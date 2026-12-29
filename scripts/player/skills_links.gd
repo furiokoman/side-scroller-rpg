@@ -164,13 +164,15 @@ func _after_ball(dir: Vector2) -> void:
 			c.skills.small_ball(c.global_position + Vector2(0, -48) + dir * 30.0, dir, 0.4)
 
 
-## After a Leerenschnitt.
-func _after_cut(dir: Vector2, dmg: float) -> void:
+## After a Leerenschnitt. The clones' cuts are as strong and big as it was charged.
+func _after_cut(dir: Vector2, dmg: float, power := 1.0) -> void:
 	_judge_t = 0.0
 	if _linked("shadow_cut"):
 		for c in skilled_squad():
-			var p: Node2D = c.skills._projectile("getsuga", c.global_position + Vector2(0, -48) + dir * 30.0, dir * MasteryData.GETSUGA_SPEED, dmg * 0.4, true, 0.8, {"sc": 0.7})
-			p.size_scale = 0.7
+			var size := snappedf(0.7 * SkillData.shot_size(power), 0.01)
+			var p: Node2D = c.skills._projectile("getsuga", c.global_position + Vector2(0, -48) + dir * 30.0, dir * MasteryData.GETSUGA_SPEED, dmg * 0.4, true, 0.8, {"sc": size})
+			p.size_scale = size
+			p.power = power
 
 
 ## Richterhieb: factor of the next Leerenschnitt.
@@ -255,7 +257,8 @@ func small_will(center: Vector2, radius: float) -> void:
 # ---------------------------------------------------------------------------
 
 func _tick_passives(delta: float) -> void:
-	_judge_t = maxf(0.0, _judge_t - delta)
+	if charge_t < 0.0 or charge_skill != "getsuga":   # waits for a cut that is being charged
+		_judge_t = maxf(0.0, _judge_t - delta)
 	# Springflut: push enemies away (no damage) and regenerate HP.
 	if GameState.linked("spring_tide"):
 		player.heal(1.5 * delta)
