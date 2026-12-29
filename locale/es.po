@@ -2004,10 +2004,6 @@ msgid "Mahlstrom"
 msgstr "Vorágine"
 
 #: data/mastery_data.gd
-msgid "Nahe Gegner nehmen ständig Schaden"
-msgstr "Los enemigos cercanos sufren daño constante"
-
-#: data/mastery_data.gd
 msgid "Der Aufwärtshaken betäubt, andere Treffer manchmal"
 msgstr "El gancho aturde; otros golpes, a veces"
 
@@ -2580,10 +2576,6 @@ msgstr "Agua"
 #: data/skill_data.gd
 msgid "Erde"
 msgstr "Tierra"
-
-#: data/skill_data.gd
-msgid "Klingendruck"
-msgstr "Presión de hoja"
 
 #: data/skill_data.gd
 msgid "Rissschritt"
