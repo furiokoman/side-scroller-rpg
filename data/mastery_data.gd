@@ -631,6 +631,19 @@ static func clone_power(lvl: int) -> float:
 	return clampf(0.25 + 0.75 * float(lvl) / CLONE_COPY_LEVEL, 0.25, 1.0)
 
 
+## Enemies and bosses hit clones this many times harder than the player
+## (story and co-op; versus has its own rules). It climbs steeply toward the
+## top: beginners are fragile anyway, but strong clones lost a tenth of
+## their life per hit and had it back from lifesteal before the next one.
+const CLONE_HURT_FROM := 1.5
+const CLONE_HURT_TO := 5.0
+
+
+static func clone_hurt(lvl: int) -> float:
+	var k := clampf(float(lvl) / CLONE_COPY_LEVEL, 0.0, 1.0)
+	return lerpf(CLONE_HURT_FROM, CLONE_HURT_TO, k * k)
+
+
 ## 0 = dumb, 1 = as smart as they get (reaction, dodging, target choice).
 static func clone_smarts(lvl: int) -> float:
 	return clampf(float(lvl) / CLONE_COPY_LEVEL, 0.0, 1.0)

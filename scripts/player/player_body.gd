@@ -291,6 +291,8 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 	if GameState.has_perk("energy_mastery", "armor") and energy > stats.max_energy * 0.5:
 		dmg *= 0.9
 	dmg *= skills.form_armor()
+	if is_clone:
+		dmg *= MasteryData.clone_hurt(GameState.clone_level())
 	var blocked: bool = guard != null and guard.blocks(dmg / stats.max_hp, knockback)
 	if blocked:
 		dmg *= VersusData.BLOCK_PART
