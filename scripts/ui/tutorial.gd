@@ -141,6 +141,8 @@ func _watch(delta: float, place: String) -> void:
 		_mark("jump")
 	if Input.is_action_just_pressed("dash"):
 		_mark("dash")
+	if Input.is_action_just_pressed("guard"):
+		_mark("block")
 	if _hits >= ATTACK_HITS:
 		_mark("attack")
 	if GameState.style != _style:
@@ -170,7 +172,7 @@ func _fits(s: Dictionary, place: String) -> bool:
 			return GameState.tutorial.has("learn")
 		"close":
 			return GameState.tutorial.has("mastery")
-		"style":
+		"block", "style":
 			return GameState.tutorial.has("attack")
 		"skill":
 			return _first_skill().size() > 0
@@ -187,6 +189,8 @@ func _is_done(s: Dictionary) -> bool:
 			return _jumps >= 2
 		"dash":
 			return Input.is_action_just_pressed("dash")
+		"block":
+			return Input.is_action_just_pressed("guard")
 		"attack":
 			return _hits >= ATTACK_HITS
 		"style":

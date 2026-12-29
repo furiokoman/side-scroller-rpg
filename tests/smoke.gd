@@ -57,7 +57,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _menu_ways]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _blocking, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _menu_ways]
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
 		units.append(_boss.bind(stage))
 	var shard := OS.get_environment("SMOKE_SHARD").split("/")
@@ -2407,6 +2407,68 @@ func _versus(mode: String, map: String, bots: int, powers := {}) -> Node:
 	check(m != null and m.fighters.size() == bots + 1, "versus %s on %s starts with everyone" % [mode, map])
 	await _until(func() -> bool: return m.fighting(), 600)
 	return m
+
+
+## Blocking and parrying enemies in the story, and its buttons.
+func _blocking() -> void:
+	print("SMOKE blocking")
+	_max_out()
+	var main := await _load_stage(1)
+	main.director.set_physics_process(false)
+	var p: Node = main.player
+	for key: String in ["dodge", "armor"]:
+		p.stats[key] = 0.0
+	await _until(func() -> bool: return p.is_on_floor(), 200)
+	p.facing = 1.0
+	var hit := func(from: float) -> float:
+		p._iframes = 0.0
+		p.shield = 0.0
+		p.hp = p.stats.max_hp
+		p.take_hit(int(p.stats.max_hp * 0.1), Vector2(-from * 200.0, -120.0))
+		return p.stats.max_hp - p.hp
+	var open: float = hit.call(1.0)
+	await _until(func() -> bool: return p.state == p.State.NORMAL, 120)
+	p.facing = 1.0
+	Input.action_press("guard")
+	await _frames(40)
+	check(p.guard.active, "holding the key blocks")
+	var front: float = hit.call(1.0)
+	check(open > 0.0 and front < open * 0.45 and p.state == p.State.NORMAL, "a hit from the front mostly stops at the block")
+	check(p.guard.posture < 100.0, "and wears down the Haltung")
+	check(absf(hit.call(-1.0) - open) < open * 0.3 and p.state == p.State.HURT, "a hit from behind goes through")
+	Input.action_release("guard")
+	await _until(func() -> bool: return p.state == p.State.NORMAL, 120)
+	await _frames(40)
+	p.facing = 1.0
+	var foe: Node = load("res://scripts/enemies/enemy.gd").new()
+	foe.setup("grunt", 1.0)
+	foe.position = p.global_position + Vector2(80, 0)
+	main.director.add_child(foe)
+	foe.set_physics_process(false)
+	foe.ai = foe.AI.ATTACK
+	await _tap("guard", 1)
+	check(hit.call(1.0) == 0.0 and foe.stunned > 0.5, "pressed right before the hit: parry, and the attacker staggers")
+	foe.free()   # the shot would hit it
+	await _frames(60)
+	var shot: Node = load("res://scripts/enemies/enemy_projectile.gd").new()
+	shot.velocity = Vector2(-300, 0)
+	shot.knockback = Vector2(-200, -100)
+	shot.position = p.global_position + Vector2(34, -45)
+	main.fx.add_child(shot)
+	p._iframes = 0.0
+	p.facing = 1.0
+	await _tap("guard", 6)
+	check(is_instance_valid(shot) and shot.reflected and shot.velocity.x > 0.0, "a parried shot flies back")
+	# Controller: L2 blocks, L3 is Wille der Wacht, also for old settings.
+	var pad: GDScript = load("res://scripts/core/gamepad.gd")
+	check(pad.button_of("guard") == pad.TRIGGER_L and pad.button_of("skill_5") == JOY_BUTTON_LEFT_STICK, "L2 blocks, L3 is Wille der Wacht")
+	check(pad.from_old_layout({JOY_BUTTON_A: "dash", JOY_BUTTON_B: "jump"})[pad.TRIGGER_L] == "guard", "old button settings get the new places")
+	check(pad.from_old_layout({JOY_BUTTON_X: "skill_5", pad.TRIGGER_L: "attack"})[JOY_BUTTON_LEFT_STICK] == "guard", "own choices stay")
+	_axis(JOY_AXIS_TRIGGER_LEFT, 1.0)
+	await _frames(3)
+	check(Input.is_action_pressed("guard"), "left trigger blocks in the story")
+	_axis(JOY_AXIS_TRIGGER_LEFT, 0.0)
+	await _frames(3)
 
 
 ## Two clones that only know the bare hit, unless the host wants more.

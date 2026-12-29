@@ -18,6 +18,7 @@ enum State { NORMAL, DASH, ATTACK, HURT, DEAD }
 const Afterimage := preload("res://scripts/fx/afterimage.gd")
 const SkillRunner := preload("res://scripts/player/skills.gd")
 const MapObject := preload("res://scripts/world/objects/map_object.gd")
+const Block := preload("res://scripts/player/block.gd")
 const ENEMY_LAYER := 1 << 2  # physics layer 3 "enemies"
 
 const M := PlayerData.MOVEMENT
@@ -71,7 +72,8 @@ var skills: Node              # SkillRunner
 # --- versus mode (scripts/versus) ---
 ## Number of this fighter in the match, 0 = story.
 var fighter := 0
-## Defence of a fighter (scripts/versus/guard.gd), null in the story.
+## Blocking: scripts/versus/guard.gd in a match, block.gd in the story and
+## co-op. Clones have none in the story.
 var guard: Node2D
 ## What this fighter chose; empty = whatever GameState says (bots differ).
 var setup: Dictionary = {}
@@ -133,6 +135,10 @@ func _ready() -> void:
 	refresh_stats()
 	hp = stats.max_hp
 	energy = stats.max_energy
+	if not is_clone and not VersusData.on():
+		guard = Block.new()
+		guard.name = "Guard"
+		add_child(guard)
 
 
 ## Mastery XP for an action. Clones don't train the player's masteries;
@@ -273,6 +279,8 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 		Net.send(msg)
 		_iframes = 0.25
 		return true
+	if guard and guard.parries(knockback):
+		return false
 	if randf() < stat("dodge"):
 		_iframes = 0.3
 		Sfx.play("dash")
@@ -282,6 +290,9 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 	if GameState.has_perk("energy_mastery", "armor") and energy > stats.max_energy * 0.5:
 		dmg *= 0.9
 	dmg *= skills.form_armor()
+	var blocked: bool = guard != null and guard.blocks(dmg / stats.max_hp, knockback)
+	if blocked:
+		dmg *= VersusData.BLOCK_PART
 	if shield > 0.0:
 		var absorbed := minf(shield, dmg)
 		shield -= absorbed
@@ -294,6 +305,13 @@ func take_hit(damage: int, knockback: Vector2, _crit := false) -> bool:
 	add_overdrive(final_dmg * stats.overdrive_per_damage_taken)
 	damaged.emit(final_dmg)
 	GameFeel.damage_number(global_position + Vector2(0, -100), final_dmg, false, Color(1.0, 0.35, 0.35))
+	if blocked and hp > 0.0:
+		Sfx.play("hit", 0.7)
+		GameInput.vibrate(20)
+		GameFeel.shake(2.0)
+		velocity.x = knockback.x * 0.35
+		_iframes = Block.REST
+		return true
 	if not is_clone:
 		Sfx.play("hurt")
 		GameInput.vibrate(45)
@@ -872,7 +890,7 @@ func _check_fall() -> void:
 	var back := _safe_pos if _has_safe else Vector2(global_position.x, MapGen.floor_at(global_position.x))
 	if MapGen.current.has("layered") and (not _has_safe or absf(MapGen.ground_at(back.x, back.y - 40.0) - back.y) > 6.0):
 		back = MapGen.rescue(back)   # the ground one stood on is gone
-	if guard:
+	if VersusData.on():
 		back = Versus.match_node.after_fall(back)
 	global_position = back + Vector2(0, -4)
 	velocity = Vector2.ZERO
@@ -1132,6 +1150,7 @@ func _net_state() -> Dictionary:
 		"ss": skills.ssj_stage, "pu": skills.powerup_target if skills.powering_up() else 0,
 		"sj": GameState.prof_level("super_saiyan"), "sd": skills.shadow_count(),
 		"as": snappedf(attack_speed(), 0.01),
+		"gb": guard.state_bits() if guard else 0, "gp": roundf(guard.posture) if guard else 0.0,
 	}
 
 
@@ -1160,6 +1179,8 @@ func net_apply(d: Dictionary) -> void:
 	puppet_path_lvl = int(d.get("pl", 0))
 	puppet_floor = bool(d.get("og", true))
 	flying = bool(d.get("fl", false))
+	if guard:
+		guard.show_state(int(d.get("gb", 0)), float(d.get("gp", 100.0)))
 	hp = float(d.get("hp", hp))
 	stats["max_hp"] = float(d.get("mhp", 100.0))
 	stats["reach_mult"] = float(d.get("rm", 1.0))

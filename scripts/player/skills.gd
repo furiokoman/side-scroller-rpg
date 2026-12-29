@@ -210,7 +210,7 @@ func _fire_getsuga(s: Dictionary, mult: float) -> void:
 		size *= float(MasteryData.GETSUGA_BANKAI.size)
 		reach *= float(MasteryData.GETSUGA_BANKAI.range)
 		dmg *= float(MasteryData.GETSUGA_BANKAI.damage)
-	if player.guard:
+	if VersusData.on():
 		size *= VersusData.SLASH_SIZE
 	var origin: Vector2 = player.global_position + Vector2(0, -48.0) + dir * 30.0
 	_getsuga_wave(origin, dir, dmg, reach, size, tier, bankai)

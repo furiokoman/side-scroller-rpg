@@ -196,7 +196,7 @@ static func aim_dir(f: float, a: float) -> Vector2:
 func _send_fx(d: Dictionary) -> void:
 	if player.is_clone:
 		d["cl"] = player.clone_id
-	if player.guard:
+	if VersusData.on():
 		d["fi"] = player.fighter
 	Net.fx(d)
 
@@ -261,7 +261,7 @@ func _projectile(style: String, pos: Vector2, vel: Vector2, dmg: float, pierce: 
 	p.pierce = pierce
 	p.lifetime = life
 	p.player = player
-	if player.guard:
+	if VersusData.on():
 		p.owner_color = Versus.match_node.color_of(player.fighter)
 	p.set_meta("shooter", player.get_instance_id())
 	GameFeel.fx_root.add_child(p)
