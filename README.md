@@ -29,6 +29,7 @@ installiert sie beim Beenden. Alles für Steam steht in [docs/STEAM.md](docs/STE
 | Kampfstil wechseln: Schwert / Faust | Q | STIL oben rechts |
 | Skills (sobald gelernt): Leerenschnitt (halten = aufladen) · Sonnenlanze (halten = Strahl, lädt endlos) · Mahlstrom (halten = aufladen) · Klone · Wille der Wacht | K / L / I / O / P | eigene Buttons 1–5 |
 | Heiltrank (Vorrat am Gürtel, mehr im Dorf) | F | TRANK |
+| Durch eine offene Tür oder einen Riss gehen | V | GEHEN (erscheint an der Tür) |
 | Blocken: halten fängt Treffer von vorn ab, im letzten Moment drücken = Parade | E | BLOCK |
 | Alle Klone auflösen | X | AUF oben rechts (nur wenn Klone da sind) |
 | Evolution (bei vollem Overdrive). Sonnenform: U halten = Stufe wählen, im Modus U = nächste Stufe, U halten = abschalten | U | U |
@@ -61,7 +62,8 @@ Gerät zuletzt benutzt wurde, und zeigt überall die passenden Tastennamen (hier
 | A / B / X / Y | Springen / Dash / Kombo / Evolution | OK / Zurück / – / Evolution oder Element einsetzen |
 | RB / RT / LB / LT | Leerenschnitt / Sonnenlanze / Mahlstrom (alle drei halten = aufladen) / Blocken | LB, RB = Reiter wechseln |
 | Linken Stick drücken | Wille der Wacht | |
-| Steuerkreuz ↑ / ↓ (← und → sind frei) | Klone / Klone auflösen | Auswählen |
+| Steuerkreuz ↑ / ↓ | Klone / Klone auflösen | Auswählen |
+| Steuerkreuz ← / → | Heiltrank / durch eine Tür gehen | Auswählen |
 | Rechten Stick drücken | Schwert / Faust | |
 | View / Menu | Skilltree / Pause | Schließen |
 

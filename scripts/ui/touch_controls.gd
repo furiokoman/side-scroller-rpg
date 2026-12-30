@@ -23,6 +23,8 @@ const RIGHT_BUTTONS := [
 	["guard", "BLOCK", 32.0, Color(0.75, 0.88, 1.0), Vector2(-152, -216)],
 	# A Heiltrank from the belt.
 	["potion", "TRANK", 26.0, Color(0.5, 1.0, 0.6), Vector2(-440, -126)],
+	# Only while standing at an open door.
+	["use", "GEHEN", 34.0, Color(1.0, 0.85, 0.4), Vector2(-244, -224)],
 	# Top right, next to the pause button (positive y = from the top).
 	["skill_tree", "BAUM", 26.0, Color(1.0, 0.85, 0.35), Vector2(-104, 36)],
 	["switch_style", "STIL", 26.0, Color(1.0, 0.6, 0.35), Vector2(-166, 36)],
@@ -148,6 +150,12 @@ func _process(_delta: float) -> void:
 		elif a == "potion":
 			b.visible = not VersusData.on() and not StageData.peaceful()
 			b.set_state("%d / %d" % [Economy.state().potions, Economy.belt()], 1.0 if Economy.state().potions > 0 else 0.0, Economy.state().potions > 0 and player.hp < player.stats.max_hp * 0.35)
+		elif a == "use":
+			var here := is_instance_valid(player.door)
+			if b.visible and not here:
+				b.force_release()
+			b.visible = here
+			b.set_state("", 1.0, true)
 		elif a == "ultimate":
 			b.visible = GameState.evolution != ""
 			var label := SkillData.evo_name(GameState.evolution)

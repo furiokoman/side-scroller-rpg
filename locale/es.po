@@ -7740,3 +7740,23 @@ msgstr "Allí espera el propio Vacío y lo quita todo. Solo las hogueras lo devu
 #: data/seal_data.gd
 msgid "VERSCHLUCKT"
 msgstr "TRAGADO"
+
+#: scripts/core/game_input.gd
+msgid "GEHEN"
+msgstr "ENTRAR"
+
+#: scripts/ui/menu_layer.gd
+msgid "Durchgehen"
+msgstr "Atravesar"
+
+#: scripts/ui/menu_layer.gd
+msgid "Vor einer offenen Tür oder einem Riss drücken"
+msgstr "Pulsa ante una puerta abierta o una grieta"
+
+#: scripts/world/places/portal.gd
+msgid "Eintreten"
+msgstr "Entrar"
+
+#: scripts/world/places/portal.gd
+msgid "Weitergehen"
+msgstr "Seguir"

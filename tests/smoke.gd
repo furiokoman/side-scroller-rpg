@@ -57,7 +57,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _groups, _groups_follow, _arenas, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _economy, _village, _menu_ways]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _groups, _groups_follow, _arenas, _doors, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _economy, _village, _menu_ways]
 	for stage: int in [2, 11, 12, 13, 14, 15, 17]:   # nothing sealed, and what can be left
 		units.append(_sealed_stage.bind(stage))
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
@@ -2351,8 +2351,12 @@ func _boss(stage: int) -> void:
 	# The last group, as the map generator planned it.
 	await _to_wave(main, lay.waves.size() - 1)
 	await _mash(main, 200)
-	for i in 12:   # some hide under the ground and have to come out first
+	for i in 12:   # some hide under the ground and only come out near the player
 		_kill_all(director)
+		for e: Node in director.groups._members[lay.waves.size() - 1]:
+			if is_instance_valid(e) and e.ai != e.AI.DEAD:
+				main.player.global_position = e.global_position + Vector2(60.0, -4.0)
+				main.player.velocity = Vector2.ZERO
 		if await _until(func() -> bool: return map_gen.won.has(lay.waves.size() - 1), 50):
 			break
 	check(map_gen.won.has(lay.waves.size() - 1), "stage %d: the last group can be beaten" % stage)
@@ -2823,6 +2827,60 @@ func _arenas() -> void:
 			break
 	check(up, "enemies climb a step")
 	_godmode = false
+
+
+## Doors only open at the press of a button: running past never takes one in.
+func _doors() -> void:
+	print("SMOKE doors")
+	_max_out()
+	var main := await _load_stage(4)
+	_godmode = true
+	var p: Node = main.player
+	var door: Node = null
+	for n: Node in main.find_children("*", "Node2D", true, false):
+		if door == null and n.has_method("_draw_sign") and n.is_open() and not n.place.has("arena"):
+			door = n
+	check(door != null, "a door stands open")
+	if door == null:
+		return
+	var at := Vector2((door.x0 + door.x1) * 0.5, door.y - 4.0)
+	p.global_position = at - Vector2(110.0, 0.0)
+	p.velocity = Vector2.ZERO
+	await _frames(20)
+	check(p.door == null and not door._sign.visible, "no sign from afar")
+	Input.action_press("move_right")
+	var seen := false
+	var far := 0.0
+	for i in 60:
+		var was: Vector2 = p.global_position
+		await _frames(1)
+		seen = seen or p.door == door and door._sign.visible
+		far = maxf(far, was.distance_to(p.global_position))
+	Input.action_release("move_right")
+	check(seen and far < 60.0 and p.global_position.x > at.x, "running past an open door shows the button and goes on")
+	p.global_position = at
+	p.velocity = Vector2.ZERO
+	await _frames(60)
+	check(p.global_position.distance_to(at) < 60.0 and p.door == door, "standing at it does nothing")
+	await _tap("use", 5)
+	check(p.global_position.distance_to(door.place.to) < 60.0, "the button goes through")
+	check(p.door != door and not door._sign.visible, "the sign is gone behind it")
+	_godmode = false
+	# Settings saved before there was the button get it on a free one.
+	var inp: GDScript = load("res://scripts/core/game_input.gd")
+	var keys: Dictionary = inp.BINDINGS.duplicate(true)
+	keys.erase("use")
+	keys.potion = [KEY_V]
+	inp.load_keys(keys)
+	check(inp.keys.potion == [KEY_V] and inp.keys.use == [KEY_H], "old keys: the door button takes a free one")
+	inp.reset_keys()
+	var pad: GDScript = load("res://scripts/core/gamepad.gd")
+	var acts: Dictionary = pad.default_actions()
+	acts[JOY_BUTTON_DPAD_RIGHT] = "potion"
+	acts[JOY_BUTTON_DPAD_LEFT] = ""
+	pad.load_actions(acts)
+	check(pad.actions[JOY_BUTTON_DPAD_LEFT] == "use" and pad.actions[JOY_BUTTON_DPAD_RIGHT] == "potion", "old buttons: the door button takes the free one")
+	pad.actions = pad.default_actions()
 
 
 ## The generator: every idea with few and many waves, both ways round, and

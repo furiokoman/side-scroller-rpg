@@ -26,6 +26,7 @@ const BINDINGS := {
 	"skill_4":    [KEY_O],
 	"skill_5":    [KEY_P],
 	"potion":     [KEY_F],         # a Heiltrank from the belt
+	"use":        [KEY_V],         # through a door (places/portal.gd)
 	"switch_style": [KEY_Q],       # sword <-> fist
 	"clones_dismiss": [KEY_X],     # all shadow clones vanish
 	"ultimate":   [KEY_U],
@@ -52,7 +53,7 @@ const KEY_NAMES := {
 
 
 ## What the touch buttons are called where it isn't the end of the action name.
-const TOUCH_NAMES := {"ultimate": "U", "skill_tree": "BAUM", "guard": "BLOCK", "potion": "TRANK"}
+const TOUCH_NAMES := {"ultimate": "U", "skill_tree": "BAUM", "guard": "BLOCK", "potion": "TRANK", "use": "GEHEN"}
 
 
 ## Is the player using the touch buttons right now? (A phone or Steam Deck
@@ -155,11 +156,14 @@ static func load_keys(saved: Dictionary) -> void:
 	for action: String in saved:
 		if out.has(action) and saved[action] is Array and saved[action].size() == out[action].size():
 			out[action] = saved[action]
-	# Saved before there was the key for potions: it takes a free one.
-	if not saved.is_empty() and not saved.has("potion"):
-		for code: int in [KEY_F, KEY_H, KEY_G, KEY_V, KEY_C]:
-			if not saved.values().any(func(l: Variant) -> bool: return l is Array and l.has(code)):
-				out.potion = [code]
+	# Saved before there were these keys: they take a free one.
+	for late: Array in [["potion", KEY_F], ["use", KEY_V]]:
+		if saved.is_empty() or saved.has(late[0]):
+			continue
+		out.erase(late[0])
+		for code: int in [late[1], KEY_H, KEY_G, KEY_C, KEY_N]:
+			if not out.values().any(func(l: Variant) -> bool: return l is Array and l.has(code)):
+				out[late[0]] = [code]
 				break
 	var used := {}
 	for action: String in out:

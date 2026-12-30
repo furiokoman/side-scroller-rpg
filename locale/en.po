@@ -7740,3 +7740,23 @@ msgstr "There the Void itself waits and takes everything. Only the fires give it
 #: data/seal_data.gd
 msgid "VERSCHLUCKT"
 msgstr "SWALLOWED"
+
+#: scripts/core/game_input.gd
+msgid "GEHEN"
+msgstr "ENTER"
+
+#: scripts/ui/menu_layer.gd
+msgid "Durchgehen"
+msgstr "Go through"
+
+#: scripts/ui/menu_layer.gd
+msgid "Vor einer offenen Tür oder einem Riss drücken"
+msgstr "Press at an open door or a rift"
+
+#: scripts/world/places/portal.gd
+msgid "Eintreten"
+msgstr "Enter"
+
+#: scripts/world/places/portal.gd
+msgid "Weitergehen"
+msgstr "Go on"

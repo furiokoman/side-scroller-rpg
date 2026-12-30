@@ -541,7 +541,7 @@ static func route(a: int, b: int) -> Array:
 ## The portal the way takes from a to b, {} = none.
 static func portal_between(a: Vector2, b: Vector2) -> Dictionary:
 	for p: Dictionary in current.get("places", []):
-		if p.kind == "portal" and absf(p.y - a.y) < 10.0 and a.x > p.x0 - 60.0 and a.x < p.x1 + 60.0 and (p.to as Vector2).distance_to(b) < 150.0:
+		if p.kind == "portal" and absf(p.y - a.y) < 10.0 and a.x > p.x0 - 80.0 and a.x < p.x1 + 80.0 and (p.to as Vector2).distance_to(b) < 150.0:
 			return p
 	return {}
 
@@ -586,8 +586,9 @@ static func next_step(at: Vector2, goal: Vector2) -> Vector2:
 	if i < 0 or i == j:
 		return goal
 	var next: Vector2 = way[i + signi(j - i)]
-	if leads_away(way[i], next):
-		return way[i]   # through the door that stands there
+	var door := portal_between(way[i], next)
+	if not door.is_empty():
+		return Vector2((door.x0 + door.x1) * 0.5, door.y)   # one has to stop at it
 	# In the air over the point, and the next is no higher: already there.
 	if absf(at.x - way[i].x) < 95.0 and at.y < way[i].y and at.y > way[i].y - 220.0 and next.y > way[i].y - 110.0:
 		return next

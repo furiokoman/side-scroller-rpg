@@ -51,6 +51,8 @@ Eine Idee erweitert `MapBuilder` und baut in `lay()` von (`x`, `y`) aus ihre Str
   1 bis 9 Gruppen, in jeder Region und gespiegelt funktionieren (`turns = false`, wenn nicht).
 - Fallen und Gefahren kosten Leben, töten aber nie. Regeln gelten möglichst auch für Gegner.
 
+Durch Türen und Risse (`scripts/world/places/portal.gd`) geht man nur auf Knopfdruck (Aktion `use`: V,
+Steuerkreuz rechts, Handy GEHEN), nie durch bloßes Vorbeilaufen (Wunsch von Marcel).
 Im Mix verbindet ein Riss in der Luft zwei Strecken (`portal`, Aussehen `rift`). Die Boss-Arena liegt
 immer auf Höhe 0. Plattformen mit `groups` kommen und gehen zusammen (`platform_group.gd`).
 

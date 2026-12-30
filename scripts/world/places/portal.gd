@@ -1,6 +1,7 @@
 extends "res://scripts/world/places/place.gd"
 ## A way to somewhere else on the map: a door between two rooms or a tear in
-## the air between two stretches. Walk into it and you come out at `to`.
+## the air between two stretches. Stand at it and press
+## the "use" button to come out at `to`: walking past never takes you in.
 ## Opens once the group before number `after` is beaten, or the groups of `all`
 ## (or with open() when it has a `lock`).
 ##   look  "door" (default), "rift", "well"
@@ -13,6 +14,7 @@ var _to := Vector2.ZERO
 var _was_open := false
 var _forced := false
 var _art: Node2D
+var _sign: Node2D
 static var _last_use := -10.0
 
 
@@ -26,6 +28,12 @@ func _build() -> void:
 	if _look != "rift" and _look != "turn":
 		_layer(-1, _paint_frame)
 	_art = _layer(-1, _paint_way)
+	_sign = Node2D.new()
+	_sign.position = Vector2((x0 + x1) * 0.5, y - 206.0)
+	_sign.z_index = 50
+	_sign.visible = false
+	_sign.draw.connect(_draw_sign)
+	add_child(_sign)
 
 
 func is_open() -> bool:
@@ -45,18 +53,55 @@ func _physics_process(delta: float) -> void:
 		_art.queue_redraw()
 		if now and _awake():
 			Sfx.play("levelup", 0.7)
+	_at_hand(_reached_by() if now and _awake() else null)
 	if not now or not _awake():
 		return
 	_t += delta
 	if _look == "rift":
 		_art.queue_redraw()
-	var p := _me()
-	if p == null or p.global_position.y > y + 30.0 or p.global_position.y < y - 150.0:
+	if _guest == null or not _guest.inp.is_action_just_pressed("use"):
 		return
 	if Engine.get_physics_frames() / 60.0 - _last_use < COOL:
 		return
 	_last_use = Engine.get_physics_frames() / 60.0
+	var p := _guest
+	_at_hand(null)
 	_go(p)
+
+
+var _guest: Node2D         # the player standing at it
+
+func _reached_by() -> Node2D:
+	var p := _me()
+	return null if p == null or p.global_position.y > y + 30.0 or p.global_position.y < y - 150.0 else p
+
+
+## Shows the button to press, here and on the touch controls (`door`).
+func _at_hand(p: Node2D) -> void:
+	if is_instance_valid(_guest) and _guest != p and _guest.door == self:
+		_guest.door = null
+	_guest = p
+	_sign.visible = p != null
+	if p:
+		p.door = self
+		_sign.queue_redraw()
+
+
+func _draw_sign() -> void:
+	var font := ThemeDB.fallback_font
+	var key := SkillData.key_label("use")
+	var text := Lang.t("Eintreten") if _look in ["door", "well"] else Lang.t("Weitergehen")
+	var kw := font.get_string_size(key, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 16.0
+	var w := kw + font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 24.0
+	var gold := Color(1.0, 0.85, 0.4)
+	_sign.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, MapGen.text_y()) * Settings.ui_scale)
+	var r := Rect2(-w * 0.5, -17, w, 34)
+	_sign.draw_rect(r, Color(0.05, 0.05, 0.1, 0.85))
+	var cap := Rect2(r.position + Vector2(6, 5), Vector2(kw, 24))
+	_sign.draw_rect(cap, Color(gold, 0.25))
+	_sign.draw_rect(cap, Color(gold, 0.95), false, 2.0)
+	_sign.draw_string(font, r.position + Vector2(14, 23), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
+	_sign.draw_string(font, r.position + Vector2(kw + 14, 23), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1.0, 0.95, 0.85))
 
 
 func _go(p: Node2D) -> void:
