@@ -907,6 +907,7 @@ func _control_rows(tab: String) -> Array:
 	add.call(["dash"], "DASH", "Dash", "Schnell ausweichen, auch in der Luft")
 	add.call(["guard"], "BLOCK", "Blocken", "Halten, im letzten Moment drücken = Parade")
 	add.call(["potion"], "TRANK", "Heiltrank", "Heilt die Hälfte, im Dorf gibt es mehr")
+	add.call(["use"], "GEHEN", "Durchgehen", "Vor einer offenen Tür oder einem Riss drücken")
 	add.call(["attack"], "ATK", "Kombo", "Mehrmals drücken für die 3er-Kombo")
 	add.call(["switch_style"], "STIL", "Stil wechseln", "Schwert oder Faust")
 

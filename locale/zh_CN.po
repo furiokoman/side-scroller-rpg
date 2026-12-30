@@ -7740,3 +7740,23 @@ msgstr "虚空本身在那里等待，夺走一切。只有守望之火能将其
 #: data/seal_data.gd
 msgid "VERSCHLUCKT"
 msgstr "被吞没"
+
+#: scripts/core/game_input.gd
+msgid "GEHEN"
+msgstr "进入"
+
+#: scripts/ui/menu_layer.gd
+msgid "Durchgehen"
+msgstr "通过"
+
+#: scripts/ui/menu_layer.gd
+msgid "Vor einer offenen Tür oder einem Riss drücken"
+msgstr "在打开的门或裂隙前按下"
+
+#: scripts/world/places/portal.gd
+msgid "Eintreten"
+msgstr "进入"
+
+#: scripts/world/places/portal.gd
+msgid "Weitergehen"
+msgstr "继续前进"

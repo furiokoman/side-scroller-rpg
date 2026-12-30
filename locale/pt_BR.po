@@ -7740,3 +7740,23 @@ msgstr "Ali o próprio Vazio espera e toma tudo. Só as fogueiras devolvem."
 #: data/seal_data.gd
 msgid "VERSCHLUCKT"
 msgstr "ENGOLIDO"
+
+#: scripts/core/game_input.gd
+msgid "GEHEN"
+msgstr "ENTRAR"
+
+#: scripts/ui/menu_layer.gd
+msgid "Durchgehen"
+msgstr "Atravessar"
+
+#: scripts/ui/menu_layer.gd
+msgid "Vor einer offenen Tür oder einem Riss drücken"
+msgstr "Aperte diante de uma porta aberta ou fenda"
+
+#: scripts/world/places/portal.gd
+msgid "Eintreten"
+msgstr "Entrar"
+
+#: scripts/world/places/portal.gd
+msgid "Weitergehen"
+msgstr "Seguir"

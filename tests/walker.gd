@@ -139,6 +139,7 @@ func _walk(stage: int) -> bool:
 		for o in get_nodes_in_group("map_objects"):
 			if (o.get("lit") == false or o.get("_press") != null and o.can_use()) and o.global_position.distance_to(p.global_position) < 110.0:
 				o.struck(1.0, false)
+		_through = false
 		_steer(p, _target(p, goal))
 	return false
 
@@ -190,13 +191,16 @@ func _target(p: Node, goal: Vector2) -> Vector2:
 		return goal
 	var next: Vector2 = way[_i + signi(j - _i)]
 	if _map.leads_away(way[_i], next):
-		return way[_i]
+		_through = true
+		var door: Dictionary = _map.portal_between(way[_i], next)
+		return Vector2((door.x0 + door.x1) * 0.5, door.y)
 	if p.is_on_floor() and absf(at.x - way[_i].x) < 75.0 and absf(at.y - way[_i].y) < 70.0:
 		_i += signi(j - _i)
 		return goal if _i == j else way[_i]
 	return way[_i]
 
 
+var _through := false   # the way goes on through a door
 var _hold := 0.0
 var _wait := 0.0
 
@@ -227,4 +231,6 @@ func _steer(p: Node, to: Vector2) -> void:
 			_hold = 0.3
 	if _hold > 0.0:
 		held["jump"] = true
+	if _through and is_instance_valid(p.door) and not _vin.held.has("use"):
+		held["use"] = true
 	_vin.set_held(held)

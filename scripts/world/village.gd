@@ -2,7 +2,7 @@ extends Node2D
 ## The village (data/village_data.gd): people, machines, the way out. main.gd
 ## adds this node instead of telling the story of a stage; the stage director
 ## has nothing to do here. The attack button talks to whoever is closest, and
-## so does ↑ on the controller stick or the keyboard.
+## so do the door button and ↑ on the controller stick or the keyboard.
 
 signal talk(who: Dictionary)
 signal leave
@@ -77,7 +77,7 @@ func _physics_process(delta: float) -> void:
 	_near = closest(main.player.global_position)
 	if _near.is_empty() or _wait > 0.0:
 		return
-	if Input.is_action_just_pressed("attack") or (Input.is_action_just_pressed("fly_up") and main.player.is_on_floor()):
+	if Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("use") or (Input.is_action_just_pressed("fly_up") and main.player.is_on_floor()):
 		_wait = 0.25
 		if _near.has("who"):
 			talk.emit(_near.who)

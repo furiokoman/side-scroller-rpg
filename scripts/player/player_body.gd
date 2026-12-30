@@ -49,6 +49,8 @@ var invulnerable := false
 ## Where the controls come from: Input for the player, a VirtualInput fed by
 ## clone_brain.gd for a clone. Same API (is_action_pressed, get_axis, ...).
 var inp: Object = Input
+## The open door it stands at (world/places/portal.gd), null = none.
+var door: Node
 ## true: this is a shadow clone, a full copy of the player driven by AI.
 var is_clone := false
 var clone_id := 0             # per owner, for co-op sync

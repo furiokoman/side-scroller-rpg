@@ -10,13 +10,13 @@ extends RefCounted
 const PERCENT := [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
 ## Actions on the key screen, in reading order. "pause" is missing on purpose:
 ## Esc always works, also to get out of here.
-const KEY_ACTIONS := ["move_left", "move_right", "fly_up", "fly_down", "jump", "dash", "attack", "guard", "potion",
+const KEY_ACTIONS := ["move_left", "move_right", "fly_up", "fly_down", "jump", "dash", "attack", "guard", "potion", "use",
 	"switch_style", "skill_1", "skill_2", "skill_3", "skill_4", "skill_5",
 	"clones_dismiss", "ultimate", "skill_tree", "mute", "restart"]
 const ACTION_NAMES := {
 	"move_left": "Nach links", "move_right": "Nach rechts",
 	"fly_up": "Nach oben / zielen", "fly_down": "Nach unten / fallen",
-	"jump": "Springen", "dash": "Dash", "attack": "Kombo", "guard": "Blocken", "potion": "Heiltrank", "switch_style": "Stil wechseln",
+	"jump": "Springen", "dash": "Dash", "attack": "Kombo", "guard": "Blocken", "potion": "Heiltrank", "use": "Durchgehen", "switch_style": "Stil wechseln",
 	"ultimate": "Evolution",
 	"skill_tree": "Skilltree", "mute": "Ton an / aus", "restart": "Neuer Run",
 }
