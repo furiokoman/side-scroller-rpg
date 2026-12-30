@@ -45,6 +45,9 @@ func open(_quiet := false) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# (Time stands still for a moment at a hit: a press then must not get lost.)
+	if is_instance_valid(_guest) and _guest.inp.is_action_just_pressed("use"):
+		_wish = 0.2
 	if delta <= 0.0:
 		return
 	var now := is_open()
@@ -59,17 +62,20 @@ func _physics_process(delta: float) -> void:
 	_t += delta
 	if _look == "rift":
 		_art.queue_redraw()
-	if _guest == null or not _guest.inp.is_action_just_pressed("use"):
+	_wish -= delta
+	if _guest == null or _wish <= 0.0:
 		return
 	if Engine.get_physics_frames() / 60.0 - _last_use < COOL:
 		return
 	_last_use = Engine.get_physics_frames() / 60.0
+	_wish = 0.0
 	var p := _guest
 	_at_hand(null)
 	_go(p)
 
 
 var _guest: Node2D         # the player standing at it
+var _wish := 0.0           # "use" was pressed: seconds left to go through
 
 func _reached_by() -> Node2D:
 	var p := _me()

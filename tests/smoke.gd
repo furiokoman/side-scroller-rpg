@@ -2862,7 +2862,12 @@ func _doors() -> void:
 	p.velocity = Vector2.ZERO
 	await _frames(60)
 	check(p.global_position.distance_to(at) < 60.0 and p.door == door, "standing at it does nothing")
-	await _tap("use", 5)
+	Engine.time_scale = 0.0   # a hit in that very moment must not swallow it
+	Input.action_press("use")
+	await _frames(3)
+	Engine.time_scale = 1.0
+	await _frames(5)
+	Input.action_release("use")
 	check(p.global_position.distance_to(door.place.to) < 60.0, "the button goes through")
 	check(p.door != door and not door._sign.visible, "the sign is gone behind it")
 	_godmode = false
