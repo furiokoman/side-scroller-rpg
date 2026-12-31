@@ -1176,8 +1176,8 @@ msgid "Danke fürs Spielen!"
 msgstr "感谢游玩！"
 
 #: scripts/main.gd
-msgid "Nachzulesen im Pausenmenü unter Chronik"
-msgstr "可在暂停菜单的编年史中重读"
+msgid "Nachzulesen im Pausenmenü unter Fortschritt"
+msgstr "可在暂停菜单的“进度”中重读"
 
 #: scripts/ui/chronicle.gd
 msgid "CHRONIK"
@@ -3901,8 +3901,8 @@ msgid "Das war’s schon!"
 msgstr "就是这些！"
 
 #: data/tutorial_data.gd
-msgid "Alle Tasten stehen im Pausenmenü unter „Steuerung“."
-msgstr "所有按键都在暂停菜单的“操作”里。"
+msgid "Alle Tasten stehen in den Optionen unter „Steuerung“."
+msgstr "所有按键都在选项的“操作”里。"
 
 #: data/tutorial_data.gd
 msgid "Alles wächst durch Benutzen"
@@ -5088,8 +5088,8 @@ msgid "Ein mächtiger Gegner nähert sich"
 msgstr "强敌正在接近"
 
 #: scripts/ui/hud.gd
-msgid "Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skilltree  %s: Pause, alle Tasten unter Steuerung"
-msgstr "摇杆：移动  %s：跳跃  %s：冲刺  %s：连击  %s：进化  %s：技能树  %s：暂停，所有按键见“操作”"
+msgid "Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skilltree  %s: Pause, alle Tasten in den Optionen"
+msgstr "摇杆：移动  %s：跳跃  %s：冲刺  %s：连击  %s：进化  %s：技能树  %s：暂停，所有按键见选项"
 
 #: scripts/ui/hud.gd
 msgid "Bitte Handy quer halten"
@@ -5223,8 +5223,8 @@ msgid "Laufen Stick  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
 msgstr "移动 摇杆  ·  跳跃 %s  ·  冲刺 %s  ·  连击 %s"
 
 #: scripts/ui/menu_layer.gd
-msgid "Evolution %s  ·  Skilltree %s  ·  Pause %s  ·  alle Tasten: Pause, dann Steuerung"
-msgstr "进化 %s  ·  技能树 %s  ·  暂停 %s  ·  所有按键：暂停后选“操作”"
+msgid "Evolution %s  ·  Skilltree %s  ·  Pause %s  ·  alle Tasten: Optionen, dann Steuerung"
+msgstr "进化 %s  ·  技能树 %s  ·  暂停 %s  ·  所有按键：选项中选“操作”"
 
 #: scripts/ui/menu_layer.gd
 msgid "Mit Freunden spielen"
@@ -5249,6 +5249,36 @@ msgstr "声音：关"
 #: scripts/ui/menu_layer.gd
 msgid "Ton: an"
 msgstr "声音：开"
+
+msgid "Fortschritt"
+msgstr "进度"
+
+msgid "FORTSCHRITT"
+msgstr "进度"
+
+msgid "Hauptmenü"
+msgstr "主菜单"
+
+msgid "ZUM HAUPTMENÜ?"
+msgstr "返回主菜单？"
+
+msgid "Level und Skilltree sind gespeichert. Stage %d beginnt danach wieder von vorne."
+msgstr "等级和技能树已保存。之后第%d关将从头开始。"
+
+msgid "Dein Fortschritt ist gespeichert."
+msgstr "你的进度已保存。"
+
+msgid "Dein Fortschritt ist gespeichert. Danach geht es mit Stage %d weiter."
+msgstr "你的进度已保存。之后将从第%d关继续。"
+
+msgid "Dein Fortschritt ist gespeichert. Die Tagesstage endet hier."
+msgstr "你的进度已保存。每日关卡到此结束。"
+
+msgid "Du verlässt damit auch den Koop-Raum."
+msgstr "你也会离开联机房间。"
+
+msgid "Stärkste Meisterungen"
+msgstr "最高熟练度"
 
 #: scripts/ui/menu_layer.gd
 msgid "Koop"
@@ -5923,8 +5953,8 @@ msgid "Herausforderungen"
 msgstr "挑战"
 
 #: scripts/ui/menu_layer.gd
-msgid "  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d"
-msgstr "  ·  等级%d  ·  第%d局  ·  最高：第%d关"
+msgid "Run %d  ·  Rekord: Stage %d"
+msgstr "第%d局  ·  最高：第%d关"
 
 #: scripts/core/game_state.gd
 msgid "Darin steckt kein vollständiger Spielstand-Code."
@@ -5987,8 +6017,8 @@ msgid "Davor:"
 msgstr "此前："
 
 #: scripts/core/crash_log.gd
-msgid "Ein Fehler wurde gespeichert (Pause, dann Fehlerberichte)"
-msgstr "已保存一个错误（暂停后查看错误报告）"
+msgid "Ein Fehler wurde gespeichert (Optionen, dann Fehlerberichte)"
+msgstr "已保存一个错误（在选项中查看错误报告）"
 
 #: scripts/core/crash_log.gd
 msgid "Das Spiel ist abgestürzt. Dein zuletzt gespeicherter Fortschritt bleibt erhalten."
@@ -6363,8 +6393,8 @@ msgid "%d Errungenschaften nachgetragen"
 msgstr "已补记%d项成就"
 
 #: scripts/core/achievements.gd
-msgid "Pausenmenü: Errungenschaften"
-msgstr "暂停菜单：成就"
+msgid "Pausenmenü: Fortschritt"
+msgstr "暂停菜单：进度"
 
 #: scripts/ui/achievement_toast.gd
 msgid "+%d weitere Errungenschaften"

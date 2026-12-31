@@ -43,7 +43,7 @@ func _catch_up(before: int) -> void:
 	_check(true)
 	if done.size() > before:
 		_save()
-		_toast.note(Lang.t("%d Errungenschaften nachgetragen") % (done.size() - before), "Pausenmenü: Errungenschaften")
+		_toast.note(Lang.t("%d Errungenschaften nachgetragen") % (done.size() - before), "Pausenmenü: Fortschritt")
 
 
 func _process(delta: float) -> void:

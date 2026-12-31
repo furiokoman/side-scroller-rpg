@@ -494,7 +494,7 @@ func _on_draw() -> void:
 		var a := clampf(12.0 - _time, 0.0, 1.0) * 0.75
 		var help := ""
 		if Gamepad.active:
-			help = Lang.t("Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skilltree  %s: Pause, alle Tasten unter Steuerung") % ["jump", "dash", "attack", "ultimate", "skill_tree", "pause"].map(SkillData.key_label)
+			help = Lang.t("Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skilltree  %s: Pause, alle Tasten in den Optionen") % ["jump", "dash", "attack", "ultimate", "skill_tree", "pause"].map(SkillData.key_label)
 		else:
 			help = Lang.t("%s/%s: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Schwert/Faust  %s %s %s %s %s: Skills  %s: Klone weg  %s: Evolution  %s: Skilltree") % ["move_left", "move_right", "jump", "dash", "attack", "switch_style", "skill_1", "skill_2", "skill_3", "skill_4", "skill_5", "clones_dismiss", "ultimate", "skill_tree"].map(SkillData.key_label)
 		var fs := 15

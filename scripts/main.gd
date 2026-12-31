@@ -136,6 +136,13 @@ func _ready() -> void:
 		_pick_stage = GameState.stage
 		_game_over_title = "NEUER RUN"
 		_show_game_over())
+	menu.title_pressed.connect(func() -> void:
+		if Net.in_room():
+			Net.leave()
+		Challenges.stop_daily()
+		GameState.stop_prologue()   # (and the village) the story stage is the one to save
+		GameState.save_progress()
+		_to_title())
 	menu.wipe_pressed.connect(func() -> void:
 		GameState.reset()
 		_to_title())
@@ -332,7 +339,7 @@ func show_memory() -> void:
 	var list := StoryData.memory_list(m[0])
 	var lines := [String(list[m[1]][1])]
 	if GameState.memories.size() == 1:
-		lines.append("Nachzulesen im Pausenmenü unter Chronik")
+		lines.append("Nachzulesen im Pausenmenü unter Fortschritt")
 	hud.story("%s %d / %d  ·  %s" % [Lang.t("Erinnerungssplitter"), m[1] + 1, list.size(), Lang.t(list[m[1]][0])], lines, 7.0)
 
 
@@ -350,7 +357,7 @@ func _set_paused(on: bool) -> void:
 		menu.open("pause")
 		Sfx.play("pick", 1.0)
 	else:
-		if menu.screen not in ["pause", "controls", "achievements", "coop", "challenges", "chronicle", "save", "confirm_run", "options", "slots", "versus", "village"]:
+		if menu.screen not in ["pause", "controls", "achievements", "coop", "challenges", "chronicle", "save", "confirm_run", "confirm_title", "progress", "options", "slots", "versus", "village"]:
 			return
 		menu.close()
 		_freeze_world(false)

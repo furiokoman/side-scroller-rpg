@@ -2,26 +2,30 @@ extends CanvasLayer
 ## Title screen and pause menu. Runs while the game is paused.
 ##   title : shown on first start, tap / J / Space / Enter starts
 ##   pause : Esc or the "II" button (top right); buttons for
-##           resume, restart and sound on/off; shows the current build.
-##   controls : opened from the pause menu, two tabs: mouse and keyboard (on
+##           what one needs in a run, a new run and the title screen; shows
+##           the current build. See _pause_entries()
+##   progress : opened from the pause menu: challenges, Errungenschaften, Chronik
+##   controls : opened from the options (versus: pause menu), two tabs: mouse and keyboard (on
 ##           phones the touch buttons) and controller
-##   chronicle : opened from the pause menu, memories found (chronicle.gd)
+##   chronicle : opened from "progress", memories found (chronicle.gd)
 ##   save : take the save to another device as a code (ui/save_transfer.gd)
-##   slots : save slots (ui/slot_screen.gd), from title or pause
+##   slots : save slots (ui/slot_screen.gd), from the title
 ##   difficulty : asked before a new game (ui/difficulty_screen.gd)
 ##   confirm_run : the restart key asks before it ends the run
-##   achievements : opened from the pause menu, all Errungenschaften in pages
+##   confirm_title : "Hauptmenü" asks before it leaves the stage
+##   achievements : opened from "progress" (prologue: pause menu), all Errungenschaften in pages
 ##   options : see options_screen.gd, opened from title, pause and controls
 ##   friends : from the title: co-op, versus or join (ui/friends_screen.gd)
 ##   join : window for a friend's room number (same file)
 ##   versus : room of the versus mode (ui/versus_screen.gd)
 ##   village : talking and trading in the village (ui/village_screen.gd)
-##   reports : saved error reports (core/crash_log.gd), from title or pause
+##   reports : saved error reports (core/crash_log.gd), from title or options
 ## Controller: main.gd passes menu commands on to pad_command().
 
 signal start_pressed
 signal resume_pressed
 signal restart_pressed
+signal title_pressed
 signal pause_requested
 signal tree_requested
 signal wipe_pressed
@@ -91,13 +95,19 @@ var _page := 0               # achievements screen
 ## Pause menu, for the controller: the list from top to bottom, the small
 ## buttons below it from left to right.
 var _pause_list: Array[String] = []
-var _pause_side: Array[String] = []
+var _controls_from := "pause"
+var _achievements_from := "progress"
 var _focus := ""             # button the controller has selected
 var _focus_rect := Rect2()   # where it was, in case it goes away
 var _pause_btn := Rect2()
 ## Set by main while the skill tree is open. In co-op the tree doesn't pause
 ## the game, so this (not get_tree().paused) hides the pause button.
 var overlay_open := false
+
+
+const CALM := Color(0.7, 0.8, 1.0)          # buttons of the pause menu, see _pause_entries()
+const QUIT_COLOR := Color(1.0, 0.45, 0.4)
+const LIST_GAP := 18.0
 
 
 func _ready() -> void:
@@ -134,7 +144,11 @@ func open(which: String) -> void:
 		_versus.opened()
 	if which == "join":
 		_friends.opened()
+	if which == "achievements" and screen != "achievements":
+		_achievements_from = screen
 	if which == "controls":
+		if screen != "options" or options.from != "controls":   # else: back from "Tasten ändern"
+			_controls_from = screen
 		_controls_tab = "pad" if Gamepad.active else "keys"
 	if which == "reports":
 		_reports_from = screen
@@ -143,7 +157,7 @@ func open(which: String) -> void:
 	_focus_rect = Rect2()
 	_t = 0.0
 	_focus = {"title": "start", "pause": "resume", "controls": "controls_back", "achievements": "ach_next", "challenges": "ch_daily", "coop": "coop_go",
-		"save": "save_copy", "confirm_run": "confirm_no", "chronicle": "chronicle_back", "reports": "reports_back",
+		"save": "save_copy", "confirm_run": "confirm_no", "confirm_title": "confirm_no", "chronicle": "chronicle_back", "reports": "reports_back",
 		"slots": "slot_use_%d" % SaveSlots.current(), "difficulty": "diff_" + DifficultyData.NORMAL, "versus": "vs_start",
 		"friends": "coop", "join": "join_key_1", "village": "vi_ask_0"}.get(which, "")
 
@@ -157,6 +171,13 @@ func open_village(who: Dictionary) -> void:
 func open_options(tab := "") -> void:
 	options.open(screen, tab)
 	open("options")
+
+
+## Back to the options as they were left (their "Zurück" keeps its target).
+func _return_to_options(tab := "") -> void:
+	options.resume(tab)
+	screen = "options"
+	_t = 0.0
 
 
 func close() -> void:
@@ -233,7 +254,7 @@ func _input(event: InputEvent) -> void:
 			if event.is_action_pressed("mute"):
 				Sfx.toggle_mute()
 			# Short guard: one tap can arrive twice (touch + emulated mouse),
-			# and "Zurück" on the controls screen sits where "Steuerung" is.
+			# and "Zurück" in a submenu sits where its button was.
 			if tap_pos.x >= 0.0 and _t >= 0.2:
 				for id: String in _buttons:
 					if _buttons[id].has_point(tap_pos):
@@ -258,7 +279,7 @@ func _input(event: InputEvent) -> void:
 		"achievements":
 			if event.is_action_pressed("pause"):
 				get_viewport().set_input_as_handled()
-				_press("controls_back")
+				_press("ach_back")
 			elif event.is_action_pressed("move_left") or event.is_action_pressed("move_right"):
 				get_viewport().set_input_as_handled()
 				_press("ach_prev" if event.is_action_pressed("move_left") else "ach_next")
@@ -339,7 +360,18 @@ func _input(event: InputEvent) -> void:
 						get_viewport().set_input_as_handled()
 						_press(id)
 						return
-		"save", "confirm_run":
+		"progress":
+			if event.is_action_pressed("pause"):
+				get_viewport().set_input_as_handled()
+				_press("progress_back")
+				return
+			if tap_pos.x >= 0.0 and _t >= 0.2:
+				for id: String in _buttons:
+					if _buttons[id].has_point(tap_pos):
+						get_viewport().set_input_as_handled()
+						_press(id)
+						return
+		"save", "confirm_run", "confirm_title":
 			if _t < 0.2:
 				return
 			if event.is_action_pressed("pause"):
@@ -347,9 +379,9 @@ func _input(event: InputEvent) -> void:
 				_press(_back_button())
 				return
 			# Enter and not J or Leertaste: those are being hammered in a fight.
-			if screen == "confirm_run" and event is InputEventKey and event.pressed and event.physical_keycode == KEY_ENTER:
+			if screen != "save" and event is InputEventKey and event.pressed and event.physical_keycode == KEY_ENTER:
 				get_viewport().set_input_as_handled()
-				_press("confirm_yes")
+				_press("confirm_yes" if screen == "confirm_run" else "title_yes")
 				return
 			if tap_pos.x >= 0.0:
 				for id: String in _buttons:
@@ -375,7 +407,7 @@ func pad_command(cmd: String) -> void:
 		return
 	match cmd:
 		"up", "down", "left", "right":
-			var next := _pause_step(cmd) if screen == "pause" else Gamepad.neighbor(_buttons, _pad_focus(), cmd)
+			var next := _pause_step(cmd) if screen in ["pause", "progress"] else Gamepad.neighbor(_buttons, _pad_focus(), cmd)
 			if next != _focus:
 				_focus = next
 				Sfx.play("orb", 1.4)
@@ -398,8 +430,10 @@ func pad_command(cmd: String) -> void:
 					_press("resume")
 				"controls":
 					_press("controls_back")
+				"progress":
+					_press("progress_back")
 				"achievements":
-					_press("controls_back")
+					_press("ach_back")
 				"coop":
 					_press("coop_back")
 				"challenges":
@@ -418,34 +452,24 @@ func pad_command(cmd: String) -> void:
 					_press("join_go" if cmd == "start" else "join_back")
 				"chronicle":
 					_press("chronicle_back")
-				"save", "confirm_run":
+				"save", "confirm_run", "confirm_title":
 					_press(_back_button())
 				"reports":
 					_press("reports_back")
 
 
-## Pause menu: up / down go through the list one by one, then to the row of
-## small buttons, then start over. Left / right only move inside that row, and
-## between it and a list button that really stands beside it.
+## Pause menu: up / down go through the list one by one, then start over.
 func _pause_step(cmd: String) -> String:
 	var at := _pad_focus()
 	var i := _pause_list.find(at)
-	if i >= 0:
-		var to := i + (1 if cmd == "down" else -1)
-		if cmd in ["up", "down"]:
-			if to >= 0 and to < _pause_list.size():
-				return _pause_list[to]
-			return _pause_list[posmod(to, _pause_list.size())] if _pause_side.is_empty() else _pause_side[0]
-	elif cmd == "up":
-		return _pause_list.back()
-	elif cmd == "down":
-		return _pause_list[0]
+	if i >= 0 and cmd in ["up", "down"]:
+		return _pause_list[posmod(i + (1 if cmd == "down" else -1), _pause_list.size())]
 	return Gamepad.neighbor(_buttons, at, cmd)
 
 
 ## The button that leaves the save screen or the question on it.
 func _back_button() -> String:
-	if screen == "confirm_run":
+	if screen != "save":
 		return "confirm_no"
 	return "save_cancel" if _transfer.pending else "save_back"
 
@@ -527,8 +551,23 @@ func _press(id: String) -> void:
 			_page += 1
 		"quit":
 			Desktop.quit()
-		"controls_back", "chronicle_back":
+		"controls_back":
+			if _controls_from == "options":
+				_return_to_options()
+			else:
+				open("pause")
+		"progress":
+			open("progress")
+		"progress_back":
 			open("pause")
+		"ach_back":
+			open("progress" if _achievements_from == "progress" else "pause")
+		"chronicle_back":
+			open("progress")
+		"to_title":
+			open("confirm_title")
+		"title_yes":
+			title_pressed.emit()
 		"chronicle":
 			_chronicle.opened()
 			open("chronicle")
@@ -547,14 +586,20 @@ func _press(id: String) -> void:
 		"options":
 			open_options()
 		"rebind":
-			open_options(_controls_tab)
+			if _controls_from == "options":
+				_return_to_options(_controls_tab)
+			else:
+				open_options(_controls_tab)
 		"tutorial":
 			tutorial_pressed.emit()
 		"reports":
 			open("reports")
 			CrashLog.mark_read()
 		"reports_back":
-			open(_reports_from)
+			if _reports_from == "options":
+				_return_to_options()
+			else:
+				open(_reports_from)
 		"report_prev", "report_next":
 			_report_i = clampi(_report_i + (1 if id == "report_next" else -1), 0, maxi(0, CrashLog.reports.size() - 1))
 			_copied_t = 0.0
@@ -673,6 +718,10 @@ func _on_draw() -> void:
 		_transfer.draw(vp)
 	elif screen == "confirm_run":
 		_draw_confirm_run(vp)
+	elif screen == "confirm_title":
+		_draw_confirm_title(vp)
+	elif screen == "progress":
+		_draw_progress(vp)
 	elif screen == "options":
 		options.draw(_canvas, vp)
 	elif screen == "reports":
@@ -718,7 +767,7 @@ func _draw_title(vp: Vector2) -> void:
 	if Gamepad.active:
 		lines = [
 			Lang.t("Laufen Stick  ·  Springen %s  ·  Dash %s  ·  Kombo %s") % ["jump", "dash", "attack"].map(SkillData.key_label),
-			Lang.t("Evolution %s  ·  Skilltree %s  ·  Pause %s  ·  alle Tasten: Pause, dann Steuerung") % ["ultimate", "skill_tree", "pause"].map(SkillData.key_label),
+			Lang.t("Evolution %s  ·  Skilltree %s  ·  Pause %s  ·  alle Tasten: Optionen, dann Steuerung") % ["ultimate", "skill_tree", "pause"].map(SkillData.key_label),
 		]
 	for k in lines.size():
 		_text(Vector2(vp.x * 0.5, vp.y * 0.81 + k * 26), lines[k], 18, Color(0.85, 0.85, 0.95, 0.85), 4)
@@ -749,7 +798,7 @@ func _draw_title(vp: Vector2) -> void:
 		_button("quit", Rect2(vp.x - 166.0, vp.y - 56.0, 150, 40), "Beenden", Color(1.0, 0.45, 0.4))
 
 
-## "Take the save with me", at the bottom of the title and the pause menu.
+## "Take the save with me", at the bottom of the title.
 func _save_button(x: float, w := 214.0) -> void:
 	var r := Rect2(x, _canvas.get_viewport_rect().size.y - 50.0, w, 36.0)
 	_buttons["save"] = r
@@ -786,99 +835,116 @@ func _draw_confirm_run(vp: Vector2) -> void:
 	_button("confirm_yes", Rect2(vp.x * 0.5 + 8.0, y + 84.0, bw, 54), Lang.t("Nochmal" if daily else "Neuer Run") + ("  (%s)" % "Enter" if keys else ""), Color(1.0, 0.45, 0.4))
 
 
+## Back to the title screen: asks first, because the stage starts over.
+func _draw_confirm_title(vp: Vector2) -> void:
+	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.01, 0.01, 0.03, 0.85))
+	var y := vp.y * 0.36
+	_text(Vector2(vp.x * 0.5, y), "ZUM HAUPTMENÜ?", 44, Color(1, 0.85, 0.4), 10)
+	var line := Lang.t("Level und Skilltree sind gespeichert. Stage %d beginnt danach wieder von vorne.") % GameState.saved_stage()
+	if StageData.prologue:
+		line = Lang.t("Dein Fortschritt ist gespeichert.")
+	elif StageData.village:
+		line = Lang.t("Dein Fortschritt ist gespeichert. Danach geht es mit Stage %d weiter.") % GameState.saved_stage()
+	elif Challenges.daily_running():
+		line = Lang.t("Dein Fortschritt ist gespeichert. Die Tagesstage endet hier.")
+	_text(Vector2(vp.x * 0.5, y + 44.0), line, 20, Color.WHITE, 4)
+	if Net.in_room():
+		_text(Vector2(vp.x * 0.5, y + 70.0), "Du verlässt damit auch den Koop-Raum.", 18, Color(1.0, 0.75, 0.4), 4)
+	var keys := not GameInput.touch_ui() and not Gamepad.active
+	var bw := 260.0
+	_button("confirm_no", Rect2(vp.x * 0.5 - bw - 8.0, y + 88.0, bw, 54), Lang.t("Weiterspielen") + ("  (Esc)" if keys else ""), Color(0.4, 1.0, 0.6))
+	_button("title_yes", Rect2(vp.x * 0.5 + 8.0, y + 88.0, bw, 54), Lang.t("Hauptmenü") + ("  (Enter)" if keys else ""), QUIT_COLOR)
+
+
 ## Left the menu, one button per line; right of it how the run stands.
 func _draw_pause(vp: Vector2) -> void:
 	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.01, 0.01, 0.03, 0.85))
-	var daily := Challenges.daily_running()
-	var col_w := minf(250.0, vp.x * 0.245)
 	if VersusData.on():
-		_pause_side = []
-		_draw_pause_list(vp, Rect2(vp.x * 0.06, 12.0, col_w, vp.y - 24.0), false)
+		_draw_list(Rect2(vp.x * 0.06, 12.0, minf(250.0, vp.x * 0.245), vp.y - 24.0), _versus.pause_list())
 		_versus.draw_pause(_canvas, vp)
 		return
-	var side_w := minf(900.0, vp.x - col_w - 48.0)
-	var left := (vp.x - col_w - 24.0 - side_w) * 0.5
-	var cx := left + col_w + 24.0 + side_w * 0.5
-	var top := 64.0 if Updater.visible else 0.0   # its button is up there
-	_draw_pause_list(vp, Rect2(left, 12.0, col_w, vp.y - 24.0), daily)
-	_text(Vector2(cx, top + 56), "PAUSE", 48, Color(1, 0.85, 0.4), 10)
+	var daily := Challenges.daily_running()
+	var col_w := minf(280.0, vp.x * 0.27)
+	var side_w := minf(760.0, vp.x - col_w - 80.0)
+	var left := (vp.x - col_w - 48.0 - side_w) * 0.5
+	var cx := left + col_w + 48.0 + side_w * 0.5
+	_draw_list(Rect2(left, 12.0, col_w, vp.y - 24.0), _pause_entries(daily))
+
+	var y := vp.y * 0.5 - 150.0
+	_text(Vector2(cx, y + 30.0), "PAUSE", 52, Color(1, 0.85, 0.4), 10)
 	var where := Lang.t("Prolog") if StageData.prologue else Lang.t("Dorf") if StageData.village else Lang.t("Tagesstage") if daily else Lang.t("Stage %d") % GameState.stage
-	_text(Vector2(cx, top + 88), _difficulty_prefix() + where + Lang.t("  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d") % [GameState.level, GameState.runs, GameState.best_stage], 20, Color.WHITE, 4)
+	_fit_text_centered(Vector2(cx, y + 74.0), where + "  ·  " + _difficulty_prefix() + Lang.t("Level %d") % GameState.level, 24, side_w, Color.WHITE)
+	_fit_text_centered(Vector2(cx, y + 102.0), Lang.t("Run %d  ·  Rekord: Stage %d") % [GameState.runs, GameState.best_stage], 17, side_w, Color(0.75, 0.78, 0.9))
 
 	# How far the five paths are trained
-	var x := cx - 295.0
-	var y := top + 106.0
-	var i := 0
+	var gap := 10.0
+	var w := (side_w + gap) / SkillData.PATHS.size() - gap
+	var x := cx - side_w * 0.5
 	for p: String in SkillData.PATHS:
 		var info: Dictionary = SkillData.PATHS[p]
-		var bx := x + i * 120.0
-		_canvas.draw_rect(Rect2(bx, y, 110, 56), Color(info.color, 0.2))
-		_canvas.draw_rect(Rect2(bx, y, 110, 6), info.color)
-		_text(Vector2(bx + 55, y + 28), info.short, 18, Color.WHITE, 3)
-		_text(Vector2(bx + 55, y + 50), Lang.t("Lv %d") % GameState.path_level(p), 16, info.color.lightened(0.3), 3)
-		i += 1
+		var r := Rect2(x, y + 130.0, w, 72.0)
+		_canvas.draw_rect(r, Color(info.color, 0.18))
+		_canvas.draw_rect(Rect2(r.position, Vector2(w, 5.0)), info.color)
+		_fit_text_centered(Vector2(r.get_center().x, r.position.y + 32.0), info.short, 18, w - 8.0, Color.WHITE)
+		_text(Vector2(r.get_center().x, r.position.y + 58.0), Lang.t("Lv %d") % GameState.path_level(p), 20, info.color.lightened(0.3), 3)
+		x += w + gap
 
-	var names: Array[String] = []
-	for id: String in GameState.disciplines():
+	# Only the best three: all of them are in the Skilltree.
+	var best: Array = GameState.disciplines().duplicate()
+	best.sort_custom(func(a: String, b: String) -> bool: return GameState.prof_level(a) > GameState.prof_level(b))
+	var names := best.slice(0, 3).map(func(id: String) -> String:
 		var lvl := GameState.prof_level(id)
-		# No-break spaces: lines only break between masteries.
-		names.append(("%s %d" % [MasteryData.discipline_name(id, lvl), lvl]).replace(" ", "\u00a0"))
-	var listing := ", ".join(names)
-	# The whole list has to fit above the small buttons: smaller text if needed.
-	var font := ThemeDB.fallback_font
-	var list_w := side_w
-	var list_top := y + 72.0
-	var list_max := vp.y - 88.0 - list_top
-	var fs := 16
-	var list_h := font.get_multiline_string_size(listing, HORIZONTAL_ALIGNMENT_CENTER, list_w, fs).y
-	while fs > 9 and list_h > list_max:
-		fs -= 1
-		list_h = font.get_multiline_string_size(listing, HORIZONTAL_ALIGNMENT_CENTER, list_w, fs).y
-	_canvas.draw_multiline_string(font, Vector2(cx - list_w * 0.5, list_top + font.get_ascent(fs)), listing, HORIZONTAL_ALIGNMENT_CENTER, list_w, fs, -1, Color(0.88, 0.88, 0.97))
-
-	# Version, so players can compare builds, and the small buttons below it.
-	_text(Vector2(cx, vp.y - 62.0), Updater.version_text(), 15, Color(0.8, 0.85, 1.0, 0.75), 3)
-	_pause_side = ["save", "slots"]
-	if not CrashLog.reports.is_empty():
-		_pause_side.append("reports")
-	var bw := minf(214.0, (side_w - 24.0) / 3.0)
-	var bx0 := cx - (bw + 12.0) * _pause_side.size() * 0.5 + 6.0
-	_save_button(bx0, bw)
-	_slots_button(bx0 + bw + 12.0, bw)
-	if "reports" in _pause_side:
-		_button("reports", Rect2(bx0 + (bw + 12.0) * 2.0, vp.y - 50.0, bw, 36), Lang.t("Fehlerberichte (%d)") % CrashLog.reports.size(), Color(1.0, 0.6, 0.4))
+		return "%s %d" % [MasteryData.discipline_name(id, lvl), lvl])
+	if not names.is_empty():
+		_text(Vector2(cx, y + 240.0), "Stärkste Meisterungen", 15, Color(0.75, 0.78, 0.9), 3)
+		_fit_text_centered(Vector2(cx, y + 266.0), "  ·  ".join(names), 20, side_w, Color.WHITE)
+	# Version, so players can compare builds.
+	_text(Vector2(cx, vp.y - 16.0), Updater.version_text(), 13, Color(0.8, 0.85, 1.0, 0.6), 2)
 
 
-## The menu itself. On phones it fills the whole height of the screen.
-func _draw_pause_list(vp: Vector2, area: Rect2, daily: bool) -> void:
-	var list := [["resume", "Weiter", Color(0.4, 1.0, 0.6)],
-		["tree", "Skilltree", Color(1.0, 0.85, 0.35)]]
+## Buttons of the pause menu: [id, text, color]. Color only for what matters:
+## green goes on, red ends the stage. An empty entry is a gap.
+func _pause_entries(daily: bool) -> Array:
 	var prologue := StageData.prologue
+	var list := [["resume", "Weiter", Color(0.4, 1.0, 0.6)], ["tree", "Skilltree", Color(1.0, 0.85, 0.35)]]
+	if prologue:   # world map, challenges and Chronik belong to the story after it
+		list.append(["achievements", "Errungenschaften", CALM])
+	else:
+		list.append_array([["map", "Weltkarte", CALM], ["progress", "Fortschritt", CALM]])
 	if not Demo.on() and not daily and not StageData.peaceful():   # none of them has co-op
-		list.append(["coop", Lang.t("Koop") + (" ✓" if Net.is_coop() else ""), Color(0.5, 0.8, 1.0)])
-	list.append_array([["map", "Weltkarte", Color(0.6, 1.0, 0.75)], ["challenges", "Herausforderungen", Color(1.0, 0.85, 0.35)],
-		["achievements", "Errungenschaften", Toast.GOLD],
-		["chronicle", "Chronik", Color(0.7, 0.85, 1.0)],
-		["controls", "Steuerung", Color(0.85, 0.85, 1.0)],
-		["options", "Optionen", Color(0.85, 0.85, 1.0)],
-		["sound", "Ton: aus" if Sfx.muted else "Ton: an", Color(0.6, 0.8, 1.0)],
-		["restart", "Überspringen" if prologue else VillageData.GATE_TEXT if StageData.village else "Zur Story" if daily else "Neuer Run", Color(1.0, 0.45, 0.4)]])
-	if prologue:   # both belong to the story after it
-		list = list.filter(func(b: Array) -> bool: return not b[0] in ["map", "challenges", "chronicle"])
-	if StageData.village:
-		list = list.filter(func(b: Array) -> bool: return b[0] != "challenges")
-	if VersusData.on():
-		list = _versus.pause_list()
-	elif Desktop.on:
-		list.append(["quit", "Beenden", Color(1.0, 0.45, 0.4)])
-	var step := minf(area.size.y / list.size(), 58.0)
-	var gap := minf(10.0, step * 0.13)
-	var y := vp.y * 0.5 - step * list.size() * 0.5
+		list.append(["coop", Lang.t("Koop") + (" ✓" if Net.is_coop() else ""), CALM])
+	list.append_array([["options", "Optionen", CALM], []])
+	if not Net.is_coop():   # the host's stage is everyone's stage
+		list.append(["restart", "Überspringen" if prologue else VillageData.GATE_TEXT if StageData.village else "Zur Story" if daily else "Neuer Run", QUIT_COLOR])
+	list.append(["to_title", "Hauptmenü", QUIT_COLOR])
+	return list
+
+
+## Buttons one below the other in the middle of `area`. On phones they fill
+## its whole height. Also sets the controller's way through them.
+func _draw_list(area: Rect2, list: Array) -> void:
+	var gaps := list.count([])
+	var step := minf((area.size.y - LIST_GAP * gaps) / (list.size() - gaps), 62.0)
+	var margin := minf(12.0, step * 0.16)
+	var y := area.get_center().y - (step * (list.size() - gaps) + LIST_GAP * gaps) * 0.5
 	_pause_list.clear()
 	for b: Array in list:
+		if b.is_empty():
+			y += LIST_GAP
+			continue
 		_pause_list.append(b[0])
-		_button(b[0], Rect2(area.position.x, y + gap * 0.5, area.size.x, step - gap), b[1], b[2])
+		_button(b[0], Rect2(area.position.x, y + margin * 0.5, area.size.x, step - margin), b[1], b[2])
 		y += step
+
+
+## Submenu of the pause menu: everything one collects.
+func _draw_progress(vp: Vector2) -> void:
+	_canvas.draw_rect(Rect2(Vector2.ZERO, vp), Color(0.01, 0.01, 0.03, 0.85))
+	_text(Vector2(vp.x * 0.5, vp.y * 0.5 - 150.0), "FORTSCHRITT", 46, Color(1, 0.85, 0.4), 10)
+	var list := [["achievements", "Errungenschaften", CALM], ["chronicle", "Chronik", CALM], ["progress_back", "Zurück", Color(0.4, 1.0, 0.6)]]
+	if not StageData.village:
+		list.push_front(["challenges", "Herausforderungen", CALM])
+	_draw_list(Rect2(vp.x * 0.5 - 170.0, vp.y * 0.5 - 124.0, 340.0, 248.0), list)
 
 
 ## Steam Deck set to a keyboard layout: how to get the real buttons.
@@ -989,7 +1055,8 @@ func _draw_controls(vp: Vector2) -> void:
 		_button("rebind", Rect2(bx + bw + 12.0, vp.y - 60.0, bw, 46), "Knöpfe ändern" if pad else "Tasten ändern", Color(0.85, 0.85, 1.0))
 	_button("controls_back", Rect2(bx, vp.y - 60.0, bw, 46), "Zurück", Color(0.6, 0.8, 1.0))
 	var tut := "Tutorial überspringen" if GameState.tutorial_running() else "Tutorial wiederholen"
-	_button("tutorial", Rect2(bx + (bw + 12.0) * (1.0 if touch else 2.0), vp.y - 60.0, bw, 46), tut, Color(0.5, 1.0, 0.7))
+	if not GameState.show_title:   # it needs a running game
+		_button("tutorial", Rect2(bx + (bw + 12.0) * (1.0 if touch else 2.0), vp.y - 60.0, bw, 46), tut, Color(0.5, 1.0, 0.7))
 
 
 func _draw_control_row(pos: Vector2, width: float, height: float, row: Array, caps_w: float) -> void:
@@ -1050,7 +1117,7 @@ func _draw_achievements(vp: Vector2) -> void:
 		_button("ach_prev", Rect2(vp.x * 0.5 - 240.0, by, 120, 46), "◀", Color(0.6, 0.8, 1.0))
 		_button("ach_next", Rect2(vp.x * 0.5 + 120.0, by, 120, 46), "▶", Color(0.6, 0.8, 1.0))
 		_text(Vector2(vp.x * 0.5 + 300.0, by + 29.0), Lang.t("Seite %d / %d") % [_page + 1, pages], 15, Color(0.85, 0.88, 1.0), 3)
-	_button("controls_back", Rect2(vp.x * 0.5 - 100.0, by, 200, 46), "Zurück", Color(0.6, 0.8, 1.0))
+	_button("ach_back", Rect2(vp.x * 0.5 - 100.0, by, 200, 46), "Zurück", Color(0.6, 0.8, 1.0))
 
 
 func _draw_achievement(r: Rect2, a: Dictionary) -> void:
