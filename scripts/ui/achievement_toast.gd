@@ -29,7 +29,7 @@ func note(title: String, text: String, unlock := false) -> void:
 	# A flood (first start after an update, big level jumps) ends in one line.
 	if _queue.size() >= MAX_WAITING:
 		_more += 1
-		_queue[-1] = [Lang.t("+%d weitere Errungenschaften") % (_more + 1), "Pausenmenü: Errungenschaften", false]
+		_queue[-1] = [Lang.t("+%d weitere Errungenschaften") % (_more + 1), "Pausenmenü: Fortschritt", false]
 		return
 	_more = 0
 	_queue.append([title, text, unlock])

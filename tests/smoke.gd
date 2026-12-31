@@ -57,7 +57,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _groups, _groups_follow, _arenas, _doors, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _economy, _village, _menu_ways]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _groups, _groups_follow, _arenas, _doors, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _economy, _village, _menu_ways, _to_main_menu]
 	for stage: int in [2, 11, 12, 13, 14, 15, 17]:   # nothing sealed, and what can be left
 		units.append(_sealed_stage.bind(stage))
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
@@ -1172,7 +1172,9 @@ func _controller() -> void:
 	await _pad(JOY_BUTTON_START, 20)
 	check(main.menu.screen == "pause" and paused, "Start pauses")
 	await _check_pause_list(main.menu)
-	main.menu._focus = "controls"
+	main.menu._focus = "options"
+	await _pad(JOY_BUTTON_A, 20)
+	main.menu.options.focus = "controls"
 	await _pad(JOY_BUTTON_A, 20)
 	check(main.menu.screen == "controls", "A opens the controls screen")
 	check(main.menu._controls_tab == "pad" and main.menu._control_rows("pad")[1][0] == ["A"], "with a controller its tab is open")
@@ -1180,6 +1182,8 @@ func _controller() -> void:
 	await _pad(JOY_BUTTON_LEFT_SHOULDER)
 	check(main.menu._controls_tab == "keys" and "A" in main.menu._control_rows("keys")[0][0], "LB shows the keyboard, with its keys")
 	await _pad(JOY_BUTTON_RIGHT_SHOULDER)
+	await _pad(JOY_BUTTON_B, 20)
+	check(main.menu.screen == "options", "B goes back to the options")
 	await _pad(JOY_BUTTON_B, 20)
 	check(main.menu.screen == "pause", "B goes back")
 	await _stick(Vector2(1, 0))
@@ -1311,6 +1315,7 @@ func _challenges() -> void:
 	# Screen, from the pause menu and back.
 	main = await _load_stage(2)
 	main._set_paused(true)
+	main.menu._press("progress")
 	main.menu._press("challenges")
 	await _frames(5)
 	check(main.menu.screen == "challenges", "challenge screen opens")
@@ -1318,7 +1323,9 @@ func _challenges() -> void:
 	for id: String in ["ch_next", "ch_prev", "ch_back"]:
 		main.menu._press(id)
 		await _frames(3)
-	check(main.menu.screen == "pause", "challenge screen goes back to the pause menu")
+	check(main.menu.screen == "progress", "challenge screen goes back to where it was opened")
+	main.menu._press("progress_back")
+	check(main.menu.screen == "pause", "and from there to the pause menu")
 	main._set_paused(false)
 
 
@@ -1566,9 +1573,12 @@ func _error_reports() -> void:
 	check(crash_log.reports.size() == 3 and crash_log.reports[1].state == "Stage 9", "reports survive a restart")
 	main._set_paused(true)
 	await _frames(20)
-	check(main.menu._buttons.has("reports"), "the pause menu offers the reports")
 	await _check_pause_list(main.menu)
-	main.menu._press("reports")
+	main.menu._press("options")
+	await _frames(3)
+	check(main.menu.options.selectable().has("reports"), "the options offer the reports")
+	_check_reach(pad, main.menu.options.selectable(), "options with reports")
+	main.menu.options._press("reports")
 	await _frames(5)
 	check(main.menu.screen == "reports" and not crash_log.has_unread(), "looking at the reports marks them as read")
 	main.menu._press("report_next")
@@ -1580,7 +1590,9 @@ func _error_reports() -> void:
 		await _frames(3)
 	check(crash_log.reports.is_empty() and main.menu._buttons.keys() == ["reports_back"], "reports can be deleted")
 	main.menu._press("reports_back")
-	check(main.menu.screen == "pause", "back leads to the pause menu")
+	check(main.menu.screen == "options", "back leads to the options")
+	main.menu.options._press("back")
+	check(main.menu.screen == "pause", "and then to the pause menu")
 	main._set_paused(false)
 	await _frames(3)
 
@@ -1597,7 +1609,7 @@ func _menu_ways() -> void:
 		root.content_scale_size = size
 		var main := await _load_stage(1, false)
 		var menu: Node = main.menu
-		for screen: String in ["title", "controls", "achievements", "challenges", "coop", "chronicle", "save", "confirm_run", "slots", "difficulty", "reports", "friends", "join"]:
+		for screen: String in ["title", "controls", "achievements", "challenges", "coop", "chronicle", "save", "confirm_run", "confirm_title", "slots", "difficulty", "reports", "friends", "join"]:
 			menu.open(screen)
 			await _frames(3)
 			_check_reach(pad, menu._buttons, "%s %s" % [screen, size])
@@ -1641,8 +1653,95 @@ func _menu_ways() -> void:
 	root.content_scale_size = before
 
 
+## "Hauptmenü" in the pause menu, from everywhere it can be pressed, and the
+## ways between options, controls and pause menu.
+func _to_main_menu() -> void:
+	print("SMOKE to the main menu")
+	_max_out()
+	_gs.prologue = 99
+	var main := await _load_stage(8)
+	main._set_paused(true)
+	await _check_pause_list(main.menu)
+	check(not main.menu._buttons.has("quit") and main.menu._buttons.has("to_title"), "the pause menu leads to the main menu")
+	main.menu._press("progress")
+	await _check_pause_list(main.menu)
+	for id: String in ["achievements", "chronicle"]:
+		main.menu._press(id)
+		await _frames(20)
+		main.menu.pad_command("back")
+		check(main.menu.screen == "progress", "%s goes back to Fortschritt" % id)
+		await _frames(3)
+	main.menu._press("progress_back")
+	# Options -> controls -> change keys -> options, and out again.
+	main.menu._press("options")
+	main.menu.options._press("controls")
+	main.menu._press("rebind")
+	check(main.menu.screen == "options" and main.menu.options.tab in ["keys", "pad"], "the keys are changed in the options")
+	main.menu.options._press("back")
+	check(main.menu.screen == "pause", "the options still lead to the pause menu")
+	# As in versus: controls opened from the pause menu.
+	main.menu._press("controls")
+	main.menu._press("rebind")
+	main.menu.options._press("controls")
+	main.menu._press("controls_back")
+	check(main.menu.screen == "pause", "controls and options don't go round in circles")
+	main.menu._press("to_title")
+	await _frames(20)
+	main.menu.pad_command("back")
+	check(main.menu.screen == "" and not paused, "the question can be left")
+	main._set_paused(true)
+	var level: int = _gs.level
+	var runs: int = _gs.runs
+	main.menu._press("to_title")
+	await _frames(20)
+	await _key(KEY_ENTER)
+	main = await _reloaded()
+	check(main.menu.screen == "title" and _gs.stage == 8 and _gs.level == level and _gs.runs == runs, "main menu, with stage and level kept")
+	await _frames(20)
+	main._on_start_pressed()
+	check(main.menu.screen == "" and not paused and _gs.stage == 8, "and on with the same stage")
+	# Out of the daily stage: the story goes on where it was.
+	main._start_daily()
+	main = await _reloaded()
+	main._set_paused(true)
+	await _frames(3)
+	main.menu._press("to_title")
+	await _frames(3)
+	main.menu._press("title_yes")
+	main = await _reloaded()
+	check(main.menu.screen == "title" and _stage_data.daily.is_empty() and _gs.stage == 8, "main menu from the daily stage")
+	# Out of the village.
+	_gs.show_title = false
+	main = await _load_stage(8)
+	main._enter_village()
+	main = await _reloaded()
+	main._set_paused(true)
+	await _frames(3)
+	await _check_pause_list(main.menu)
+	main.menu._press("to_title")
+	await _frames(3)
+	main.menu._press("title_yes")
+	main = await _reloaded()
+	check(main.menu.screen == "title" and not _stage_data.village and _gs.stage == 8, "main menu from the village")
+	# Out of the prologue: it goes on with the scene that was reached.
+	_gs.reset()
+	_gs.difficulty = "normal"
+	main = await _load_stage(1, false)
+	main._on_start_pressed()
+	main = await _reloaded()
+	_gs.prologue_scene_done(2)
+	main._set_paused(true)
+	await _frames(3)
+	await _check_pause_list(main.menu)
+	main.menu._press("to_title")
+	await _frames(3)
+	main.menu._press("title_yes")
+	main = await _reloaded()
+	check(main.menu.screen == "title" and not _stage_data.prologue and _gs.prologue_from() == 2, "main menu from the prologue, which goes on later")
+
+
 ## Pause menu: down goes through the list in the order one sees, left and right
-## never move inside it, and the small buttons below it are reachable.
+## never move inside it.
 func _check_pause_list(menu: Node) -> void:
 	await _frames(20)
 	var pad := root.get_node("Gamepad")
@@ -1658,18 +1757,10 @@ func _check_pause_list(menu: Node) -> void:
 		check(menu._focus == id or pad.same_row(menu._buttons[id], menu._buttons[menu._focus]), "right from %s doesn't leave its row" % id)
 		menu._focus = id
 		menu.pad_command("down")
-	if not menu._pause_side.is_empty():
-		check(menu._focus == menu._pause_side[0], "the small buttons come after the list")
-		menu.pad_command("down")
 	check(menu._focus == list[0], "the list starts over at its end")
 	menu.pad_command("up")
-	for id: String in menu._pause_side:
-		check(menu._focus == id, "right reaches %s" % id)
-		menu.pad_command("right")
-	if not menu._pause_side.is_empty():
-		menu.pad_command("up")
 	check(menu._focus == list.back(), "up leads back to the end of the list")
-	check(list.size() + menu._pause_side.size() == menu._buttons.size(), "nothing in the pause menu is out of reach")
+	check(list.size() == menu._buttons.size(), "nothing in the pause menu is out of reach")
 
 
 ## Can the controller get from the first rectangle to every other one?

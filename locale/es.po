@@ -1176,8 +1176,8 @@ msgid "Danke fürs Spielen!"
 msgstr "¡Gracias por jugar!"
 
 #: scripts/main.gd
-msgid "Nachzulesen im Pausenmenü unter Chronik"
-msgstr "Puedes releerlo en el menú de pausa, en Crónica"
+msgid "Nachzulesen im Pausenmenü unter Fortschritt"
+msgstr "Puedes releerlo en el menú de pausa, en Progreso"
 
 #: scripts/ui/chronicle.gd
 msgid "CHRONIK"
@@ -3901,8 +3901,8 @@ msgid "Das war’s schon!"
 msgstr "¡Eso es todo!"
 
 #: data/tutorial_data.gd
-msgid "Alle Tasten stehen im Pausenmenü unter „Steuerung“."
-msgstr "Todos los botones están en el menú de pausa, en “Controles”."
+msgid "Alle Tasten stehen in den Optionen unter „Steuerung“."
+msgstr "Todos los botones están en las opciones, en “Controles”."
 
 #: data/tutorial_data.gd
 msgid "Alles wächst durch Benutzen"
@@ -5088,8 +5088,8 @@ msgid "Ein mächtiger Gegner nähert sich"
 msgstr "Se acerca un enemigo poderoso"
 
 #: scripts/ui/hud.gd
-msgid "Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skilltree  %s: Pause, alle Tasten unter Steuerung"
-msgstr "Stick: Correr  %s: Saltar  %s: Dash  %s: Combo  %s: Evolución  %s: Árbol  %s: Pausa, todos los botones en Controles"
+msgid "Stick: Laufen  %s: Springen  %s: Dash  %s: Kombo  %s: Evolution  %s: Skilltree  %s: Pause, alle Tasten in den Optionen"
+msgstr "Stick: Correr  %s: Saltar  %s: Dash  %s: Combo  %s: Evolución  %s: Árbol  %s: Pausa, todos los botones en Opciones"
 
 #: scripts/ui/hud.gd
 msgid "Bitte Handy quer halten"
@@ -5223,8 +5223,8 @@ msgid "Laufen Stick  ·  Springen %s  ·  Dash %s  ·  Kombo %s"
 msgstr "Correr Stick  ·  Saltar %s  ·  Dash %s  ·  Combo %s"
 
 #: scripts/ui/menu_layer.gd
-msgid "Evolution %s  ·  Skilltree %s  ·  Pause %s  ·  alle Tasten: Pause, dann Steuerung"
-msgstr "Evolución %s  ·  Árbol %s  ·  Pausa %s  ·  todos los botones: Pausa y luego Controles"
+msgid "Evolution %s  ·  Skilltree %s  ·  Pause %s  ·  alle Tasten: Optionen, dann Steuerung"
+msgstr "Evolución %s  ·  Árbol %s  ·  Pausa %s  ·  todos los botones: Opciones y luego Controles"
 
 #: scripts/ui/menu_layer.gd
 msgid "Mit Freunden spielen"
@@ -5249,6 +5249,36 @@ msgstr "Sonido: no"
 #: scripts/ui/menu_layer.gd
 msgid "Ton: an"
 msgstr "Sonido: sí"
+
+msgid "Fortschritt"
+msgstr "Progreso"
+
+msgid "FORTSCHRITT"
+msgstr "PROGRESO"
+
+msgid "Hauptmenü"
+msgstr "Menú principal"
+
+msgid "ZUM HAUPTMENÜ?"
+msgstr "¿IR AL MENÚ PRINCIPAL?"
+
+msgid "Level und Skilltree sind gespeichert. Stage %d beginnt danach wieder von vorne."
+msgstr "Nivel y habilidades están guardados. La Etapa %d empezará de nuevo."
+
+msgid "Dein Fortschritt ist gespeichert."
+msgstr "Tu progreso está guardado."
+
+msgid "Dein Fortschritt ist gespeichert. Danach geht es mit Stage %d weiter."
+msgstr "Tu progreso está guardado. Después sigues con la Etapa %d."
+
+msgid "Dein Fortschritt ist gespeichert. Die Tagesstage endet hier."
+msgstr "Tu progreso está guardado. La etapa diaria acaba aquí."
+
+msgid "Du verlässt damit auch den Koop-Raum."
+msgstr "También saldrás de la sala cooperativa."
+
+msgid "Stärkste Meisterungen"
+msgstr "Mejores Maestrías"
 
 #: scripts/ui/menu_layer.gd
 msgid "Koop"
@@ -5923,8 +5953,8 @@ msgid "Herausforderungen"
 msgstr "Desafíos"
 
 #: scripts/ui/menu_layer.gd
-msgid "  ·  Level %d  ·  Run %d  ·  Rekord: Stage %d"
-msgstr "  ·  Nivel %d  ·  Partida %d  ·  Récord: Etapa %d"
+msgid "Run %d  ·  Rekord: Stage %d"
+msgstr "Partida %d  ·  Récord: Etapa %d"
 
 #: scripts/core/game_state.gd
 msgid "Darin steckt kein vollständiger Spielstand-Code."
@@ -5987,8 +6017,8 @@ msgid "Davor:"
 msgstr "Antes:"
 
 #: scripts/core/crash_log.gd
-msgid "Ein Fehler wurde gespeichert (Pause, dann Fehlerberichte)"
-msgstr "Se guardó un error (Pausa, luego Informes de error)"
+msgid "Ein Fehler wurde gespeichert (Optionen, dann Fehlerberichte)"
+msgstr "Se guardó un error (Opciones, luego Informes de error)"
 
 #: scripts/core/crash_log.gd
 msgid "Das Spiel ist abgestürzt. Dein zuletzt gespeicherter Fortschritt bleibt erhalten."
@@ -6363,8 +6393,8 @@ msgid "%d Errungenschaften nachgetragen"
 msgstr "%d logros añadidos"
 
 #: scripts/core/achievements.gd
-msgid "Pausenmenü: Errungenschaften"
-msgstr "Menú de pausa: Logros"
+msgid "Pausenmenü: Fortschritt"
+msgstr "Menú de pausa: Progreso"
 
 #: scripts/ui/achievement_toast.gd
 msgid "+%d weitere Errungenschaften"

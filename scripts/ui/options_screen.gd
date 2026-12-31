@@ -23,6 +23,9 @@ const ACTION_NAMES := {
 ## Keys that can't be bound: Esc is pause, the others belong to the system.
 const NOT_BINDABLE := [KEY_ESCAPE, KEY_META, KEY_F11, KEY_PRINT, KEY_CAPSLOCK, KEY_NUMLOCK, KEY_SCROLLLOCK]
 
+## Buttons below the tab; "controls" and "reports" are screens of menu_layer.gd.
+const BUTTONS := ["reset", "controls", "reports", "back"]
+
 const ACCENT := Color(0.6, 0.8, 1.0)
 const GOLD := Color(1.0, 0.85, 0.4)
 
@@ -30,7 +33,7 @@ var menu: CanvasLayer          # menu_layer.gd, for its text helpers
 var from := "pause"            # screen "Zurück" goes to
 var tab := "sound"
 ## id -> Rect2, rebuilt every draw. "row:<key>", "key:<action>:<slot>",
-## "reset", "back" can be selected; the rest is only for mouse and touch.
+## BUTTONS can be selected; the rest is only for mouse and touch.
 var rects := {}
 var focus := ""
 ## Action waiting for its new key or button: [action, slot]; empty = none.
@@ -49,6 +52,15 @@ func open(from_screen: String, which := "") -> void:
 	_t = 0.0
 	_by_keys = false
 	stop_capture()
+
+
+## Back from a screen that was opened from here.
+func resume(which := "") -> void:
+	if which != "":
+		tab = which
+		focus = ""
+	_note = ""
+	_t = 0.0
 
 
 func close() -> void:
@@ -324,7 +336,7 @@ func _open_tab(id: String) -> void:
 func selectable() -> Dictionary:
 	var out := {}
 	for id: String in rects:
-		if id.begins_with("row:") or id.begins_with("key:") or id in ["reset", "back"]:
+		if id.begins_with("row:") or id.begins_with("key:") or id in BUTTONS:
 			out[id] = rects[id]
 	return out
 
@@ -359,6 +371,10 @@ func _press(id: String) -> void:
 	elif id == "reset":
 		Sfx.play("pick", 1.0)
 		_reset()
+	elif id == "controls" and from == "controls":
+		close()   # it was opened from there
+	elif id in ["controls", "reports"]:
+		menu._press(id)
 	elif id == "back":
 		Sfx.play("pick", 1.0)
 		close()
@@ -407,8 +423,12 @@ func draw(canvas: Control, vp: Vector2) -> void:
 		note = Lang.t("Knopf wählen und den neuen drücken. %s und %s bleiben fest.") % [Gamepad.label("skill_tree"), Gamepad.label("pause")] if tab == "pad" \
 			else "Taste anklicken und die neue drücken. Esc bleibt Pause."
 	menu._text(Vector2(vp.x * 0.5, vp.y - 66), note, 14, Color(0.8, 0.9, 1.0, 0.9), 3)
-	_button(canvas, "reset", Rect2(vp.x * 0.5 - 232.0, vp.y - 56.0, 220, 42), "Standard", Color(0.85, 0.85, 1.0))
-	_button(canvas, "back", Rect2(vp.x * 0.5 + 12.0, vp.y - 56.0, 220, 42), "Zurück", ACCENT)
+	var buttons := [["reset", "Standard", Color(0.85, 0.85, 1.0)], ["controls", "Steuerung", Color(0.85, 0.85, 1.0)], ["back", "Zurück", ACCENT]]
+	if not CrashLog.reports.is_empty():
+		buttons.insert(2, ["reports", Lang.t("Fehlerberichte (%d)") % CrashLog.reports.size(), Color(1.0, 0.6, 0.4)])
+	var w := minf(232.0, (vp.x - 20.0) / buttons.size())
+	for i in buttons.size():
+		_button(canvas, buttons[i][0], Rect2(vp.x * 0.5 + w * (i - buttons.size() * 0.5) + 6.0, vp.y - 56.0, w - 12.0, 42), buttons[i][1], buttons[i][2])
 	if (_by_keys or Gamepad.active) and capturing.is_empty() and rects.has(current()):
 		Gamepad.draw_focus(canvas, rects[current()])
 	if not capturing.is_empty():

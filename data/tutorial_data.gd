@@ -43,7 +43,7 @@ const STEPS := [
 
 ## Closing card after the introduction.
 const DONE_TITLE := "Das war’s schon!"
-const DONE_TEXT := "Alle Tasten stehen im Pausenmenü unter „Steuerung“."
+const DONE_TEXT := "Alle Tasten stehen in den Optionen unter „Steuerung“."
 
 
 ## Every id once.

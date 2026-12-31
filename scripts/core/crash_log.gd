@@ -264,7 +264,7 @@ func _on_script_error(e: Dictionary) -> void:
 	_open[e.key] = [r, 1]
 	_remember("Fehler: " + String(e.text).left(160))
 	if _note_t <= 0.0:
-		_note = Lang.t("Ein Fehler wurde gespeichert (Pause, dann Fehlerberichte)")
+		_note = Lang.t("Ein Fehler wurde gespeichert (Optionen, dann Fehlerberichte)")
 		_note_t = NOTE_TIME
 
 
