@@ -49,6 +49,11 @@ var _tick := 0.0
 
 func _ready() -> void:
 	z_index = 30
+	if style == "getsuga" and get_tree().has_group("foto_fx"):
+		# Photo test piece (foto/): a tear in the air instead of the drawn one.
+		var rift: Node2D = load("res://foto/rift.gd").new()
+		rift.shot = self
+		add_child(rift)
 
 
 func _physics_process(delta: float) -> void:
@@ -226,7 +231,8 @@ func _draw() -> void:
 	var fade := clampf((lifetime - _t) / 0.15, 0.0, 1.0)
 	match style:
 		"getsuga":
-			_draw_getsuga(fade)
+			if not get_tree().has_group("foto_fx"):
+				_draw_getsuga(fade)
 		"air_ball":
 			Ink.disc(self, Vector2.ZERO, 26.0, Color(c, 0.25 * fade))
 			for i in 3:
