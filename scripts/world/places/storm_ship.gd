@@ -125,12 +125,7 @@ func _paint_rig(b: MeshBrush) -> void:
 			var sy := top + 60.0 + lvl * 150.0
 			var w := 92.0 + lvl * 22.0
 			b.draw_rect(Rect2(x - w - 12, sy - 6, w * 2.0 + 24, 9), wood.darkened(0.2))
-			# Full of wind, one of them torn.
-			var pts := PackedVector2Array([Vector2(x - w, sy), Vector2(x + w, sy)])
-			for n in range(8, -1, -1):
-				var k := n / 8.0
-				pts.append(Vector2(x - w + w * 2.0 * k + 14.0, sy + 108.0 + sin(k * PI) * 20.0 - (26.0 if (i + lvl + n) % 5 == 0 else 0.0)))
-			b.draw_colored_polygon(pts, sail.darkened(0.12 * lvl + 0.08 * (i % 2)))
+			b.sail(Rect2(x - w, sy, w * 2.0, 112.0), sail.darkened(0.12 * lvl + 0.08 * (i % 2)), 16.0, 34.0 if (i + lvl) % 2 == 0 else 12.0)
 			for n in 3:
 				b.draw_line(Vector2(x - w * 0.5 + n * w * 0.5, sy + 4), Vector2(x - w * 0.5 + n * w * 0.5 + 9, sy + 100), sail.darkened(0.3), 2.0)
 		b.draw_colored_polygon(PackedVector2Array([Vector2(x, top - 4), Vector2(x + 58, top + 8), Vector2(x, top + 22)]), Color(0.65, 0.16, 0.16))

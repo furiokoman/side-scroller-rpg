@@ -521,8 +521,11 @@ def spread(W,a,b,g0,g1,seed):      # places along the strip, the last gap closes
     return L
 if REG=='masts':
     WAT=plain('wat',(.010,.030,.045),.12); SAIL=CL
+    def fade(y1):      # the nearer strips let the far sea shine through behind their ships
+        m=WAT.copy(); nt=m.node_tree; g=nt.nodes.new('ShaderNodeNewGeometry'); x=nt.nodes.new('ShaderNodeSeparateXYZ'); r=nt.nodes.new('ShaderNodeMapRange'); nt.links.new(g.outputs['Position'],x.inputs[0]); nt.links.new(x.outputs['Y'],r.inputs[0])
+        r.inputs[1].default_value=y1*.45; r.inputs[2].default_value=y1-1; r.inputs[3].default_value=1; r.inputs[4].default_value=0; b=next(n for n in nt.nodes if n.type=='BSDF_PRINCIPLED'); nt.links.new(r.outputs[0],b.inputs['Alpha']); return m
     def water(W):
-        o=land_(W,lambda x,y:.10*noise.noise(Vector((math.cos(x*6.2832/W)*W*.12,math.sin(x*6.2832/W)*W*.12,y*.5)))+.03*noise.noise(Vector((math.cos(x*6.2832/W)*W*.5,math.sin(x*6.2832/W)*W*.5,y*2))),-6,160 if W>100 else 90,.8,WAT)
+        o=land_(W,lambda x,y:.10*noise.noise(Vector((math.cos(x*6.2832/W)*W*.12,math.sin(x*6.2832/W)*W*.12,y*.5)))+.03*noise.noise(Vector((math.cos(x*6.2832/W)*W*.5,math.sin(x*6.2832/W)*W*.5,y*2))),-6,160,.8,WAT) if W>100 else land_(W,lambda x,y:.10*noise.noise(Vector((math.cos(x*6.2832/W)*W*.12,math.sin(x*6.2832/W)*W*.12,y*.5)))+.03*noise.noise(Vector((math.cos(x*6.2832/W)*W*.5,math.sin(x*6.2832/W)*W*.5,y*2))),-6,34 if W>80 else 18,.8,fade(34 if W>80 else 18))
     def ship(L,H,m=2,lit=True):
         hull(L,H)
         for i in range(m):
@@ -873,12 +876,12 @@ if REG=='rooms':
     tile('front',front_,6.,0,7.5)
 # ------------------------------------------------ render
 def shoot(name):
-    f,xa,xb,lo,hi,loop=PARTS[name]; keep=set(C.objects); KEEP[0]=keep; PX=BACK[name[2:]][1]*1.3 if name[:2]=='b_' else PX0; rnd.seed(sum(map(ord,name))*7); f(); cv=(lo+hi)/2; w,h=xb-xa,hi-lo
-    sc.render.resolution_x=round(w*PX); sc.render.resolution_y=round(h*PX); cam.data.ortho_scale=max(w,h); cam.location=((xa+xb)/2,-60*CP,cv/CP+60*SP); sc.cycles.samples=SPP; bl.render(f'{OUT}/{name}.png')
+    f,xa,xb,lo,hi,loop=PARTS[name]; keep=set(C.objects); KEEP[0]=keep; PX=BACK[name[2:]][1]*1.3 if name[:2]=='b_' else PX0; rnd.seed(sum(map(ord,name))*7); f(); OV=.8 if name in('ground','hang') else 0; cv=(lo+hi)/2; w,h=xb+OV-xa,hi-lo      # (OV: shown twice, packkit.py fades one end into the other)
+    sc.render.resolution_x=round(w*PX); sc.render.resolution_y=round(h*PX); cam.data.ortho_scale=max(w,h); cam.location=((xa+xb+OV)/2,-60*CP,cv/CP+60*SP); sc.cycles.samples=SPP; bl.render(f'{OUT}/{name}.png')
     for o in set(C.objects)-keep: D.objects.remove(o)
     for l in(D.meshes,D.curves,D.lights):
         for q in [q for q in l if q.users==0]: l.remove(q)
-    json.dump([xa,xb,lo,hi,loop,PX],open(f'{OUT}/{name}.part','w')); print('KIT',REG,name,sc.render.resolution_x,sc.render.resolution_y,flush=True)
+    json.dump([xa,xb,lo,hi,loop,PX,OV],open(f'{OUT}/{name}.part','w')); print('KIT',REG,name,sc.render.resolution_x,sc.render.resolution_y,flush=True)
 if __name__=='__main__':
     import time
     for q in D.meshes: q.use_fake_user=True

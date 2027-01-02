@@ -1,6 +1,4 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://foto/foto.gd" id="1"]
-
-[node name="Foto" type="Node2D"]
-script = ExtResource("1")
+; Only a mark: web-deploy.yml publishes this branch under /foto/ when it finds this file.
+[node name="Foto" type="Node"]

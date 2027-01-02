@@ -7,9 +7,11 @@ uniform vec4 hair : source_color = vec4(0.0);
 uniform vec4 night : source_color = vec4(0.0);   // the half turned away
 uniform vec2 head = vec2(0.0, -76.0);
 varying vec2 at;
+varying vec4 tone;
 
 void vertex() {
 	at = VERTEX;
+	tone = COLOR;
 }
 
 vec3 tint(vec3 c, vec4 to, float mid) {
@@ -31,5 +33,5 @@ void fragment() {
 	c = mix(c, tint(c, scarf, 0.33), red * (1.0 - brown));
 	c = mix(c, tint(c, coat, 0.24), blue);
 	c = mix(c, night.rgb, night.a * (1.0 - smoothstep(-3.0, 2.0, at.x)));
-	COLOR = vec4(c, t.a) * COLOR;
+	COLOR = vec4(c, t.a) * tone;      // (COLOR holds the picture already)
 }

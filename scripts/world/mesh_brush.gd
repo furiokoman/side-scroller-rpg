@@ -128,6 +128,8 @@ func stamp(k: FotoWorld.Kit, n: String, at: Vector2, c := Color.WHITE, sc := Vec
 
 
 func part(k: FotoWorld.Kit, n: String, cut: Rect2, to: Rect2, top: Color, low: Color) -> void:
+	if not k.has(n):
+		return
 	_picture(k.tex.get_rid())
 	var p: Array = k.parts[n]
 	var u0 := Vector2(p[0] + p[2] * cut.position.x, p[1] + p[3] * cut.position.y) / k.size
@@ -196,6 +198,29 @@ func eave(x0: float, x1: float, y: float, h: float, c: Color) -> void:
 		var db := w * (1.0 - 0.86 * b)
 		_quad(Vector2(m - da, ya), Vector2(m + da, ya), Vector2(m + db, yb), Vector2(m - db, yb), c, c, c, c)
 	_quad(Vector2(x0, y), Vector2(x1, y), Vector2(x1 - 8, y + 7), Vector2(x0 + 8, y + 7), c, c, c, c)
+
+
+## A sail or an awning: hangs from the upper edge of `r`, full of wind, torn below.
+func sail(r: Rect2, c: Color, wind := 14.0, torn := 22.0) -> void:
+	const N := 14
+	const M := 5
+	var was := _uv
+	_uv = Vector2(-0.7, -1)
+	var base := _pts.size()
+	for j in M + 1:
+		var v := j / float(M)
+		for i in N + 1:
+			var u := i / float(N)
+			var tear := torn * (0.5 + 0.5 * sin(r.position.x * 0.7 + i * 2.9)) * (1.0 if i % 3 == 1 else 0.35)
+			var at := Vector2(r.position.x + r.size.x * u + sin(v * PI) * wind * (0.4 + u), r.position.y + (r.size.y + sin(u * PI) * 16.0 - tear) * v)
+			var fold := 0.1 * cos(u * PI * 7.0) * (1.0 - 0.5 * v)
+			_add(at, Color(c * (1.0 + fold + 0.16 * sin(v * PI) - 0.26 * v), c.a))
+	for j in M:
+		for i in N:
+			var o := base + j * (N + 1) + i
+			_tri(o, o + 1, o + N + 2)
+			_tri(o, o + N + 2, o + N + 1)
+	_uv = was
 
 
 ## Rough stone.

@@ -30,6 +30,15 @@ static func material(force := false) -> ShaderMaterial:
 	return _mats[key]
 
 
+## A new stage: lets go of the pictures of the last one (Main calls it before
+## anything is drawn; what is on the screen does not hold on to its pictures).
+static func begin() -> void:
+	for n: String in _kits.keys():
+		if not n in ["things", "rooms", sky()]:
+			_kits.erase(n)
+	_pics.clear()
+
+
 class Kit:
 	extends RefCounted
 	var tex: Texture2D
@@ -41,7 +50,7 @@ class Kit:
 		return parts.has(n)
 
 	func box(n: String) -> Rect2:
-		var p: Array = parts[n]
+		var p: Array = parts.get(n, [0, 0, 1, 1, 0.0, 0.0, 1.0, 1.0])
 		return Rect2(p[4], p[5], p[6] - p[4], p[7] - p[5])
 
 
@@ -53,8 +62,6 @@ static func kit(skyline: String) -> Kit:
 			k.parts = (load(DIR + skyline + ".json") as JSON).data
 			k.tex = load(DIR + skyline + ".webp")
 			k.size = k.tex.get_size()
-		if _kits.size() > 2:
-			_kits.clear()
 		_kits[skyline] = k
 	return _kits[skyline]
 

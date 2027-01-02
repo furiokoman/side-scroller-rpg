@@ -113,8 +113,7 @@ func _paint_hull(b: MeshBrush) -> void:
 			# Mast with a torn sail, castles under the side decks
 			b.grad(Rect2(m + 86, y - 560, 20, 560), c.lightened(0.1), c)
 			var sail := Color(0.62, 0.66, 0.66)
-			b.draw_polygon(PackedVector2Array([Vector2(m - 130, y - 530), Vector2(m + 320, y - 530), Vector2(m + 300, y - 300), Vector2(m + 180, y - 330), Vector2(m + 90, y - 262), Vector2(m - 20, y - 330), Vector2(m - 110, y - 296)]),
-				PackedColorArray([sail.darkened(0.3), sail.darkened(0.3), sail.darkened(0.45), sail.darkened(0.4), sail.darkened(0.5), sail.darkened(0.4), sail.darkened(0.45)]))
+			b.sail(Rect2(m - 130, y - 532, 450, 232), sail.darkened(0.12), 20.0, 60.0)
 			b.draw_rect(Rect2(m - 146, y - 540, 484, 11), c.lightened(0.05))
 			for i in 2:
 				var r: Rect2 = place.decks[i]

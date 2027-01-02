@@ -64,10 +64,14 @@ func _go() -> void:
 		b.arena = Vector2(p.position.x - 3000, p.position.x + 3000)
 		b.facing = -1.0
 		main.add_child(b)
+		b.set_physics_process(false)
 	if o.modes != "":
 		p.skills.modes.assign(o.modes.split(","))
 		p.skills.ssj_stage = 2
 		p.skills.mode = o.modes.split(",")[0]
+	if o.modes != "":
+		p.skills.mode_time = 60.0
+		p.skills.mode_duration = 60.0
 	await create_timer(float(o.warm)).timeout
 	var acts: PackedStringArray = o.acts.split(",", false)
 	for i in int(o.shots):

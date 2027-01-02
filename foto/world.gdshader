@@ -15,7 +15,12 @@ void vertex() {
 }
 
 void fragment() {
-	if (UV.x < -0.5 || force > 0.5) {
+	if (UV.x < -0.6 && UV.x > -0.8) {
+		// Cloth: long fibres downwards, stains.
+		float fibre = texture(details, vec2(at.y / 1500.0, at.x / 330.0)).g;
+		float stain = texture(details, at / 1700.0 + 0.2).r;
+		COLOR = vec4(tone.rgb * (0.62 + fibre * 0.55) * (0.72 + stain * 0.6), tone.a);
+	} else if (UV.x < -0.5 || force > 0.5) {
 		vec3 c = tone.rgb;
 		float mx = max(c.r, max(c.g, c.b));
 		float mn = min(c.r, min(c.g, c.b));

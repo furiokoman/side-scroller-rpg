@@ -266,6 +266,8 @@ const FIST_FORMS := ["korrag", "gloeckner", "gm_korrag"]
 
 static func boss_fig(kind: String, id: String, form: String) -> String:
 	var n: String = id if kind == "rig" else String(BOSSES.get(kind, [kind])[0])
+	if id == "teacher":
+		return "gm_vael"
 	if kind == "nihil" and id == "kaisermaske":
 		n = "kaisermaske"
 	if kind == "sun" and form == "core":

@@ -1,12 +1,12 @@
 """packfig.py framesdir outdir name... : crops the frames of each figure, packs them into one or more webp pages,
-writes <name>.json (places, anchors). Pages are 2048 wide at most, as small as they fit."""
+writes <name>.json (places, anchors). --to=80: shrinks them to that many pixels per metre first (the game shows 45 to 70). Pages are 2048 wide at most, as small as they fit."""
 import sys,glob,os,re,json,numpy as np
 from PIL import Image
 from multiprocessing import Pool
 def one(a):
-    src,out,name,pxm,step=a; d=f'{src}/{name}'; AX,AY=int(4.2*pxm)//2,int(3.0*pxm)-round(.42*pxm); fr=[]
+    src,out,name,pxr,pxm=a; d=f'{src}/{name}'; AX,AY=int(4.2*pxm)//2,int(3.0*pxm)-round(.42*pxm); fr=[]
     for f in sorted(glob.glob(d+'/*.png')):
-        im=Image.open(f).convert('RGBA'); al=np.array(im)[...,3]>6; ys=np.where(al.any(1))[0]; xs=np.where(al.any(0))[0]; k=re.match(r'(.+)_(\d+)\.png',os.path.basename(f))
+        im=Image.open(f).convert('RGBA'); im=im.convert('RGBa').resize((round(im.width*pxm/pxr),round(im.height*pxm/pxr)),Image.LANCZOS).convert('RGBA') if pxm!=pxr else im; al=np.array(im)[...,3]>6; ys=np.where(al.any(1))[0]; xs=np.where(al.any(0))[0]; k=re.match(r'(.+)_(\d+)\.png',os.path.basename(f))
         if not len(xs): b=(AX,AY,AX+2,AY+2)
         else: b=(max(int(xs[0])-1,0),max(int(ys[0])-1,0),min(int(xs[-1])+2,im.width),min(int(ys[-1])+2,im.height))
         fr.append((k[1],int(k[2]),b,im.crop(b)))
@@ -37,6 +37,6 @@ def one(a):
     if os.path.exists(d+'/anchors.json'): j['at']=json.load(open(d+'/anchors.json'))
     json.dump(j,open(f'{out}/{name}.json','w'),separators=(',',':')); return name,len(fr),img,sum(os.path.getsize(f'{out}/{name}_{p}.webp') for p in range(len(pages)))//1024
 if __name__=='__main__':
-    src,out=sys.argv[1:3]; names=[n for n in sys.argv[3:] if n[0]!='-']; px=next((int(n[5:]) for n in sys.argv if n.startswith('--px=')),120); os.makedirs(out,exist_ok=True)
+    src,out=sys.argv[1:3]; names=[n for n in sys.argv[3:] if n[0]!='-']; px=next((int(n[5:]) for n in sys.argv if n.startswith('--px=')),120); to=next((int(n[5:]) for n in sys.argv if n.startswith('--to=')),px); os.makedirs(out,exist_ok=True)
     with Pool(3) as p:
-        for r in p.imap_unordered(one,[(src,out,n,px,1) for n in names]): print(*r,flush=True)
+        for r in p.imap_unordered(one,[(src,out,n,px,to) for n in names]): print(*r,flush=True)

@@ -17,6 +17,10 @@ const LIGHTS := {          # style -> [x, height above the floor, radius, color]
 }
 
 
+## The rock between rooms has the light of its region.
+const EARTH := {"roofs": Color(0.92, 0.8, 0.76), "masts": Color(0.62, 0.86, 1.02), "towers": Color(1.3, 1.12, 0.92), "pines": Color(0.7, 0.92, 0.66), "ruins": Color(0.72, 0.6, 1.12)}
+
+
 static func _kit() -> FotoWorld.Kit:
 	return FotoWorld.kit("rooms")
 
@@ -52,9 +56,13 @@ static func wall(b: MeshBrush, r: Rect2, style: String, warped: bool) -> bool:
 	var h := minf(y - r.position.y, box.size.y)
 	_row(b, n, WALL, r.position.x, r.end.x, Vector2(1.0 - h / box.size.y, 1.0 - box.end.y / box.size.y), y - h, y1, c, c, shift)
 	y -= h
+	var dark := 0.12
 	while y > r.position.y + 1.0:
+		# (Every further row lies deeper in the dark.)
+		var next := lerpf(dark, 0.8, 0.45)
 		h = minf(y - r.position.y, box.size.y * 0.62)
-		_row(b, n, WALL, r.position.x, r.end.x, Vector2(0.62 - h / box.size.y, 0.62), y - h, y, c.darkened(0.3), c.darkened(0.12), shift)
+		_row(b, n, WALL, r.position.x, r.end.x, Vector2(0.62 - h / box.size.y, 0.62), y - h, y, c.darkened(next), c.darkened(dark), shift)
+		dark = next
 		y -= h
 	b.smooth = true
 	if LIGHTS.has(style):
@@ -82,11 +90,12 @@ static func solid(b: MeshBrush, r: Rect2, look: String, a: float, e: float) -> b
 	if k == null or not k.has(n):
 		return false
 	var h := k.box(n).size.y
+	var c: Color = EARTH.get(FotoWorld.sky(), Color.WHITE) if n in ["k_earth", "k_stone"] else Color(0.8, 0.8, 0.8)
 	var i := floorf(r.position.y / h)
 	while i * h < r.end.y:
 		var t := maxf(r.position.y, i * h)
 		var l := minf(r.end.y, (i + 1.0) * h)
-		_row(b, n, BLOCK, a, e, Vector2(t / h - i, l / h - i), t, l, Color(0.8, 0.8, 0.8), Color(0.72, 0.72, 0.72))
+		_row(b, n, BLOCK, a, e, Vector2(t / h - i, l / h - i), t, l, c, c.darkened(0.1))
 		i += 1.0
 	# Lit rims, so the way through reads clearly.
 	b.smooth = true

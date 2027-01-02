@@ -48,7 +48,7 @@ def hero_hair(c,mat,seed=2):
     for i in range(16):        # sides and back, lying down
         az=(75+ (i%8)*15)*(1 if i<8 else -1); el=18+r.uniform(-8,22); p=f(sph(az,el))+sph(az,el)*.006; L.append(lock(p,nz(sph(az,el)*.3+V(0,-.15,-.9)),.15*r.uniform(.8,1.1),.032,(-.25*np.sign(az),-.5,-.7),1.2,side=nz(np.cross(sph(az,el),V(0,-.5,-1)))))
     for az,ln,x in((-36,.125,-.5),(-18,.15,-.4),(4,.10,.25),(24,.13,.5),(-58,.16,-.25),(56,.15,.25)):  # fringe
-        p=f(sph(az,40))+sph(az,40)*.006; L.append(lock(p,nz(sph(az,40)*.75+V(x*.5,-.35,.0)),ln,.022,(x*.3,-1,-.35),1.5,side=V(1,0,0)))
+        p=f(sph(az,40))+sph(az,40)*.006; L.append(lock(p,nz(sph(az,40)*.28+V(x*.62,-.95,.0)),ln*.82,.022,(x*.2,-1,-1.1),1.5,side=V(1,0,0)))
     for i in range(9):         # tail
         a=i*2.4; p=f(sph(180,28))+V(0,0,-.012)+V(math.cos(a),math.sin(a),0)*.014; L.append(lock(p,nz(V(math.cos(a)*.2,.1+math.sin(a)*.2,-1)),.22*r.uniform(.85,1.1),.024,(0,-1,-.1),2.1))
     P,F=merge(L); c.rigid('hair','Head',P,F,mat)

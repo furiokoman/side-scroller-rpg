@@ -112,9 +112,6 @@ func text_popup(pos: Vector2, text: String, color := Color.WHITE) -> void:
 func hit_spark(pos: Vector2, direction: float, color := Color.WHITE, size := 1.0) -> void:
 	if not fx_root or not on_screen(pos):
 		return
-	if get_tree().has_group("foto_fx"):   # photo test piece (foto/)
-		get_tree().call_group("foto_fx", "sparks", pos, direction, color, size)
-		return
 	var s := HitSpark.new()
 	s.setup(direction, color, size)
 	s.position = pos

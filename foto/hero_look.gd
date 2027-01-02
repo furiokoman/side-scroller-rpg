@@ -133,7 +133,7 @@ func _draw() -> void:
 	if fig == null:
 		return
 	_colors()
-	var col := Color(1.2, 1.2, 1.2)
+	var col := Color(1.06, 1.06, 1.06)
 	if who._iframes > 0.0 and who.state != who.State.HURT and who.state != who.State.DEAD and not Settings.reduce_flashes:
 		col.a = 0.62 + 0.3 * sin(who._anim * 40.0)
 	elif who.state == who.State.DASH:

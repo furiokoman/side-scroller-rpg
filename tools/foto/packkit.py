@@ -2,14 +2,17 @@
 strips of the distance with haze (<region>_far|mid|near.webp, all in <region>_back.json). roofs takes its distance from land.py."""
 import sys,glob,os,json,numpy as np
 from PIL import Image,ImageFilter
-K,R,O=sys.argv[1:4]; U=49.; os.makedirs(O,exist_ok=True)
+K,R,O=sys.argv[1:4]; U=49.; TO=80     # pixels per metre in the game
+os.makedirs(O,exist_ok=True)
 GAIN={'roofs':1.25,'masts':1.25,'towers':.98,'pines':1.2,'ruins':1.25,'things':1.08,'rooms':1.15}[R]; HAZE={'roofs':(150,104,88),'masts':(70,104,122),'towers':(226,160,98),'pines':(128,158,112),'ruins':(84,42,116),'things':(0,0,0),'rooms':(0,0,0)}[R]
 fr=[]
 for f in sorted(glob.glob(f'{K}/{R}/*.part')):
     n=os.path.basename(f)[:-5]
     if n[:2]=='b_': continue
-    xa,xb,lo,hi,loop,px=json.load(open(f)); im=Image.open(f[:-5]+'.png').convert('RGBA'); a=np.array(im).astype(float); a[...,:3]=255*(a[...,:3]/255*GAIN).clip(0,1)**(.92)
-    L,T,Ri,B=xa*U,-hi*U,xb*U,-lo*U; W,H=im.size
+    xa,xb,lo,hi,loop,px,*ov=json.load(open(f)); ov=ov[0] if ov else 0; im=Image.open(f[:-5]+'.png').convert('RGBA'); im=im.convert('RGBa').resize((round(im.width*TO/px),round(im.height*TO/px)),Image.LANCZOS).convert('RGBA') if px>TO else im; a=np.array(im).astype(float); a[...,:3]=255*(a[...,:3]/255*GAIN).clip(0,1)**(.92)
+    if ov:
+        q=round(ov*min(px,TO)); t=np.linspace(0,1,q)[None,:,None]; p0,p1=a[:,-q:],a[:,:q]; al=p0[...,3:]*(1-t)+p1[...,3:]*t; a[:,:q,:3]=(p0[...,:3]*p0[...,3:]*(1-t)+p1[...,:3]*p1[...,3:]*t)/np.maximum(al,1); a[:,:q,3:]=al; a=a[:,:-q]
+    L,T,Ri,B=xa*U,-hi*U,xb*U,-lo*U; W,H=im.size; W-=round(ov*min(px,TO))
     if not loop:
         al=a[...,3]>5; ys=np.where(al.any(1))[0]; xs=np.where(al.any(0))[0]; x0,x1,y0,y1=max(xs[0]-1,0),min(xs[-1]+2,W),max(ys[0]-1,0),min(ys[-1]+2,H)
         L,Ri=L+(Ri-L)*x0/W,L+(Ri-L)*x1/W; T,B=T+(B-T)*y0/H,T+(B-T)*y1/H; a=a[y0:y1,x0:x1]
