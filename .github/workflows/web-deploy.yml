@@ -98,32 +98,11 @@ jobs:
           test -f build/web/index.wasm
           printf '{"sha": "%s", "build": %s}\n' "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" > build/web/version.json
 
-      # Experiment "photo look": a test piece on its own branch, published next
-      # to the game under /foto/ with its own save. It is never merged into main
-      # and must never stop the real game from being published.
-      - name: Photo test piece, get the branch
-        id: foto
-        if: github.ref == 'refs/heads/main'
-        continue-on-error: true
-        uses: actions/checkout@v4
-        with:
-          ref: claude/project-thread-ouv1vc
-          path: foto-src
-
-      - name: Photo test piece, export to /foto/
-        if: github.ref == 'refs/heads/main' && steps.foto.outcome == 'success'
-        continue-on-error: true
-        timeout-minutes: 10
+      # The photo look was tried out under /foto/ before it became the game.
+      - name: Old link /foto/ leads to the game
         run: |
-          test -f foto-src/foto/foto.tscn || { echo "No photo test piece on the branch."; exit 0; }
-          SHA="$(git -C foto-src rev-parse HEAD)"
-          printf 'extends RefCounted\nconst SHA := "%s"\nconst BUILD := %s\nconst VERSION := "Foto"\n' "$SHA" "$GITHUB_RUN_NUMBER" > foto-src/build_info.gd
-          mkdir -p foto-out
-          ~/godot/godot --headless --path foto-src --import
-          ~/godot/godot --headless --path foto-src --export-release "Web" "$PWD/foto-out/index.html"
-          test -f foto-out/index.wasm && test -f foto-out/index.pck
-          printf '{"sha": "%s", "build": %s}\n' "$SHA" "$GITHUB_RUN_NUMBER" > foto-out/version.json
-          mv foto-out build/web/foto
+          mkdir -p build/web/foto
+          echo '<!DOCTYPE html><meta charset="utf-8"><title>Aurem</title><meta http-equiv="refresh" content="0; url=../"><a href="../">Aurem</a>' > build/web/foto/index.html
 
       - name: Upload build (downloadable from the run page)
         uses: actions/upload-artifact@v4

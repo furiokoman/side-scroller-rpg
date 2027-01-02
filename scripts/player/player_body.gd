@@ -561,6 +561,9 @@ func _state_dash(delta: float) -> void:
 func _spawn_afterimage() -> void:
 	if not GameFeel.fx_root or GameFeel.light or not GameFeel.on_screen(global_position, 300.0):
 		return
+	if get("foto"):
+		GameFeel.fx_root.add_child(get("foto").ghost(Color(0.5, 0.6, 0.95), 0.25, global_position, facing < 0.0))
+		return
 	var a := Afterimage.new()
 	a.facing = facing
 	a.position = global_position

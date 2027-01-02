@@ -46,6 +46,11 @@ var _coop_down := false   # knocked out in co-op, waiting for a group to be beat
 var _wiping := false
 
 
+func _enter_tree() -> void:
+	FotoWorld.begin()
+	FotoBank.prepare([])
+
+
 func _ready() -> void:
 	Engine.time_scale = 1.0
 	GameFeel.fx_root = fx

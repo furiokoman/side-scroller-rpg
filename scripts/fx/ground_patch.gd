@@ -51,11 +51,9 @@ func _draw() -> void:
 	var fade := clampf((lifetime - _t) / 0.4, 0.0, 1.0)
 	match style:
 		"ember":
-			Ink.line(self, Vector2(-width * 0.5, 0), Vector2(width * 0.5, 0), Color(1.0, 0.45, 0.12, 0.5 * fade), 6.0)
-			for i in int(width / 14.0) + 1:
-				var x := -width * 0.5 + i * 14.0
-				var h := 10.0 + 9.0 * absf(sin(_t * 7.0 + i * 1.9))
-				Ink.poly(self, PackedVector2Array([Vector2(x - 6, 0), Vector2(x + 1.5, -h * fade), Vector2(x + 7, 0)]), Color(1.0, 0.5 + 0.2 * sin(i * 2.3), 0.15, 0.8 * fade))
+			var g := FotoGlow.of(self, FotoGlow.FIRE).begin()
+			for i in maxi(1, int(width / 34.0)):
+				g.fire(Vector2(-width * 0.5 + 17.0 + i * 34.0, 3), 62.0, 46.0 + 12.0 * sin(i * 2.3), Color(1.0, 0.36, 0.08, fade), i % 9)
 		"blossom":
 			var grow := minf(_t * 3.0, 1.0)
 			Ink.line(self, Vector2.ZERO, Vector2(0, -14.0 * grow), Color(0.4, 0.75, 0.3, fade), 3.0)

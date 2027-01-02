@@ -10,8 +10,12 @@ extends RefCounted
 ## here is made of them, all with the picture of a white disc: discs show all of
 ## it, the rest only its middle. (Scenery that stands still: MeshBrush.)
 
-const DISC_UV: PackedVector2Array = [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
-const FULL_UV: PackedVector2Array = [Vector2(0.5, 0.5), Vector2(0.5, 0.5), Vector2(0.5, 0.5), Vector2(0.5, 0.5)]
+## The picture holds two: a disc on the left, a soft glow on the right. Discs one
+## can see through are light in this version, so they get the glow.
+const DISC_UV: PackedVector2Array = [Vector2(0, 0), Vector2(0.5, 0), Vector2(0.5, 1), Vector2(0, 1)]
+const GLOW_UV: PackedVector2Array = [Vector2(0.5, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0.5, 1)]
+const FULL_UV: PackedVector2Array = [Vector2(0.25, 0.5), Vector2(0.25, 0.5), Vector2(0.25, 0.5), Vector2(0.25, 0.5)]
+const GLOW_BELOW := 0.55
 const SIZE := 128
 
 static var _picture: ImageTexture
@@ -19,18 +23,25 @@ static var _picture: ImageTexture
 
 static func picture() -> ImageTexture:
 	if _picture == null:
-		var img := Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGBA8)
+		var img := Image.create_empty(SIZE * 2, SIZE, false, Image.FORMAT_RGBA8)
 		var mid := (SIZE - 1) * 0.5
 		for y in SIZE:
 			for x in SIZE:
 				img.set_pixel(x, y, Color(1, 1, 1, clampf(SIZE * 0.5 - Vector2(x - mid, y - mid).length(), 0.0, 1.0)))
+				var q := maxf(0.0, 1.0 - Vector2(x - mid, y - mid).length() / mid)
+				img.set_pixel(SIZE + x, y, Color(1, 1, 1, q * q * (3.0 - 2.0 * q)))
 		_picture = ImageTexture.create_from_image(img)
 	return _picture
 
 
 static func disc(ci: CanvasItem, at: Vector2, r: float, c: Color) -> void:
+	var uv := DISC_UV
+	if c.a < GLOW_BELOW:
+		uv = GLOW_UV
+		r *= 1.35
+		c.a = minf(1.0, c.a * 1.5)
 	ci.draw_primitive(PackedVector2Array([at + Vector2(-r, -r), at + Vector2(r, -r), at + Vector2(r, r), at + Vector2(-r, r)]),
-		PackedColorArray([c, c, c, c]), DISC_UV, picture())
+		PackedColorArray([c, c, c, c]), uv, picture())
 
 
 static func line(ci: CanvasItem, a: Vector2, b: Vector2, c: Color, w := 1.0) -> void:

@@ -119,7 +119,6 @@ func _ready() -> void:
 			cp.rect = r
 			cp.body_color = Color(0.36, 0.26, 0.17) if kind == "crumble_plank" else ground_c.lightened(0.15)
 			cp.island = kind == "crumble_island"
-			cp.roof = kind == "crumble"
 			cp.edge_color = edge_c.lightened(0.2)
 			add_child(cp)
 		else:
@@ -131,8 +130,6 @@ func _ready() -> void:
 		mp.period = float(m.period)
 		mp.phase = float(m.phase)
 		mp.look = String(m.get("look", "crane"))
-		mp.body_color = ground_c
-		mp.edge_color = edge_c
 		add_child(mp)
 	match String(lay.get("mechanic", "")):
 		"tide":
@@ -250,7 +247,6 @@ func _draw_ropes(ci: Node2D, x0: float, x1: float, y: float) -> void:
 ## the scenery is.
 const CHUNK := 640.0
 var _art: RegionArt
-const RoomArt := preload("res://scripts/world/room_art.gd")
 
 
 func _build_chunks() -> void:
@@ -263,7 +259,7 @@ func _build_chunks() -> void:
 		c.z_index = -3
 		c.draw.connect(func() -> void:
 			var b := MeshBrush.new()
-			RoomArt.wall(b, r.rect, r.style, _warped)
+			FotoRooms.wall(b, r.rect, r.style, _warped)
 			b.commit(c))
 		add_child(c)
 	while x0 < length + 200.0:

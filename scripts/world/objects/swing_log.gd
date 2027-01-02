@@ -64,12 +64,4 @@ func _paint(b: MeshBrush) -> void:
 	var at := _at()
 	for s: float in [-1.0, 1.0]:
 		b.draw_line(Vector2(s * 54, top), at + Vector2(s * 54, -SIZE.y * 0.5), Color(0.62, 0.5, 0.32), 4.0)
-	var r := Rect2(at - SIZE * 0.5, SIZE)
-	b.grad(r, wood.lightened(0.22), dark)
-	for k in 4:
-		b.draw_line(r.position + Vector2(10, 7 + k * 7), r.position + Vector2(SIZE.x - 12, 8 + k * 7), Color(dark, 0.55), 1.5)
-	for s: float in [-1.0, 1.0]:
-		b.draw_rect(Rect2(at.x + s * 54 - 6, r.position.y - 2, 12, SIZE.y + 4), Color(0.62, 0.5, 0.32))
-		b.draw_circle(at + Vector2(s * SIZE.x * 0.5, 0), SIZE.y * 0.5, wood.lightened(0.3))
-		b.draw_circle(at + Vector2(s * SIZE.x * 0.5, 0), SIZE.y * 0.3, wood.lightened(0.05))
-		b.draw_circle(at + Vector2(s * SIZE.x * 0.5, 0), SIZE.y * 0.12, wood.lightened(0.3))
+	FotoThings.put(b, "log", at, FotoThings.shade(ground))

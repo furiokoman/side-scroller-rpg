@@ -52,12 +52,12 @@ func _draw() -> void:
 	var r := 6.0 + minf(amount, 10) * 0.6
 	var pulse := 1.0 + sin(_t * 10.0) * 0.15
 	if ember:
-		draw_circle(Vector2.ZERO, 13.0 * pulse, Color(EconomyData.EMBER, 0.2))
+		Ink.disc(self, Vector2.ZERO, 16.0 * pulse, Color(EconomyData.EMBER, 0.45))
 		draw_set_transform(Vector2.ZERO, sin(_t * 3.0) * 0.4)
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -10), Vector2(6, -1), Vector2(1, 9), Vector2(-6, 2)]), EconomyData.EMBER)
 		draw_colored_polygon(PackedVector2Array([Vector2(0, -10), Vector2(1, 9), Vector2(-6, 2)]), Color(1.0, 0.82, 0.5))
 		draw_set_transform(Vector2.ZERO)
 		return
-	draw_circle(Vector2.ZERO, r * 2.0 * pulse, Color(0.4, 1.0, 0.7, 0.2))
-	draw_circle(Vector2.ZERO, r, Color(0.5, 1.0, 0.75))
-	draw_circle(Vector2(-r * 0.3, -r * 0.3), r * 0.35, Color(1, 1, 1, 0.9))
+	Ink.disc(self, Vector2.ZERO, r * 2.6 * pulse, Color(0.3, 1.0, 0.62, 0.35))
+	Ink.disc(self, Vector2.ZERO, r * 1.2, Color(0.45, 1.0, 0.72, 0.54))
+	Ink.disc(self, Vector2.ZERO, r * 0.6, Color(0.9, 1.0, 0.94, 0.54))

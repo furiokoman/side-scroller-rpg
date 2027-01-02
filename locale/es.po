@@ -1164,6 +1164,9 @@ msgid "Aufgenommene Stimme"
 msgstr "Voz grabada"
 
 #: data/ending_data.gd
+msgid "Körper, Fotos und Bewegungen"
+msgstr "Cuerpos, fotos y movimientos"
+
 msgid "Schriften"
 msgstr "Fuentes"
 

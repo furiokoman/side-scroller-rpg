@@ -251,68 +251,48 @@ func _rect() -> Rect2:
 
 
 func _draw() -> void:
+	FotoGlow.clear(self)
 	var d := signf(velocity.x) if velocity.x != 0.0 else 1.0
 	var tint := Color(0.6, 0.9, 1.0) if reflected else Color.WHITE
 	match style:
 		"orb":
-			var c := Color(0.85, 0.2, 0.4) * tint
-			draw_circle(Vector2.ZERO, 16.0, Color(c, 0.3))
-			draw_circle(Vector2.ZERO, 10.0, c)
-			draw_circle(Vector2.ZERO, 5.0, Color(1, 0.9, 0.9))
-			draw_line(Vector2.ZERO, Vector2(-d * 30.0, 0), Color(c, 0.4), 8.0)
+			var g := FotoGlow.of(self, FotoGlow.ORB).begin()
+			var c := Color(0.95, 0.12, 0.35) * tint
+			g.ball(Vector2(-d * 16.0, 0), 24.0, Color(c, 0.7), 0.0, Vector2(1.6, 0.6))
+			g.ball(Vector2.ZERO, 27.0, c)
 		"ray":
+			var g := FotoGlow.of(self, FotoGlow.ORB).begin()
 			var way := velocity.normalized()
-			var c := Color(1.0, 0.8, 0.3) * tint
-			draw_line(-way * 46.0, way * 16.0, Color(c, 0.35), 14.0)
-			draw_line(-way * 30.0, way * 18.0, c, 7.0)
-			draw_line(-way * 16.0, way * 16.0, Color(1, 1, 0.92), 3.0)
+			var c := Color(1.0, 0.72, 0.22) * tint
+			g.ball(-way * 14.0, 30.0, Color(c, 0.8), way.angle(), Vector2(2.0, 0.5))
+			g.ball(way * 4.0, 18.0, c, way.angle(), Vector2(1.8, 0.6))
 		"rift":
 			# The player's own rift, turned around: its edge glows red.
-			var way := velocity.normalized() if velocity != Vector2.ZERO else Vector2(d, 0)
-			var side := way.orthogonal()
-			var hurt := Color(1.0, 0.35, 0.4) * tint
-			draw_colored_polygon(PackedVector2Array([side * 56.0 - way * 12.0, way * 20.0, -side * 56.0 - way * 12.0, -way * 16.0]), hurt)
-			draw_colored_polygon(PackedVector2Array([side * 44.0 - way * 10.0, way * 12.0, -side * 44.0 - way * 10.0, -way * 10.0]), Color(0.6, 0.35, 0.95) * tint)
-			draw_line(side * 34.0 - way * 6.0, -side * 34.0 - way * 6.0, Color(0.1, 0.03, 0.2), 6.0)
-			draw_line(-way * 24.0, -way * 60.0, Color(hurt, 0.35), 18.0)
+			FotoGlow.of(self, FotoGlow.TEAR).begin().tear(Vector2.ZERO, 74.0, velocity.angle() if velocity != Vector2.ZERO else 0.0, Color(1.0, 0.25, 0.32) * tint)
 		"whirl":
-			var hurt := Color(1.0, 0.35, 0.4) * tint
-			draw_circle(Vector2.ZERO, 32.0, Color(hurt, 0.25))
-			draw_circle(Vector2.ZERO, 25.0, Color(0.05, 0.25, 0.3, 0.9))
-			for i in 4:
-				draw_arc(Vector2.ZERO, 22.0 - i * 3.0, -_t * 16.0 + i * TAU / 4.0, -_t * 16.0 + i * TAU / 4.0 + 2.2, 10, Color(0.3, 0.9, 0.85) * tint, 4.0)
-			draw_arc(Vector2.ZERO, 28.0, 0, TAU, 24, hurt, 3.0)
+			FotoGlow.of(self, FotoGlow.ORB, true).begin().ball(Vector2.ZERO, 62.0, Color(1.0, 0.2, 0.28) * tint)
+			FotoGlow.of(self, FotoGlow.WHIRL).begin().ball(Vector2.ZERO, 42.0, Color(0.25, 0.85, 0.8) * tint, -_t * 4.0)
 		"cero":
-			var c := Color(0.95, 0.15, 0.3) * tint
+			var g := FotoGlow.of(self, FotoGlow.ORB).begin()
+			var c := Color(0.95, 0.10, 0.26) * tint
 			var pulse := 1.0 + sin(_t * 25.0) * 0.08
-			draw_circle(Vector2.ZERO, 46.0 * pulse, Color(c, 0.2))
-			draw_circle(Vector2.ZERO, 32.0 * pulse, Color(c, 0.55))
-			draw_circle(Vector2.ZERO, 18.0, Color(1, 0.85, 0.9))
-			draw_line(Vector2.ZERO, Vector2(-d * 70.0, 0), Color(c, 0.35), 30.0)
+			g.ball(Vector2(-d * 40.0, 0), 62.0, Color(c, 0.7), 0.0, Vector2(1.6, 0.6))
+			g.ball(Vector2.ZERO, 76.0 * pulse, c)
 		"pillar":
 			_draw_pillar(tint)
 		"beam":
 			_draw_beam()
 		"tide":
 			var kk := scale_k
-			var wob := sin(_t * 18.0) * 4.0
-			var crest := PackedVector2Array([Vector2(-22 * kk * d, 0), Vector2(-10 * kk * d, -52 * kk + wob),
-				Vector2(8 * kk * d, -58 * kk), Vector2(22 * kk * d, -30 * kk), Vector2(20 * kk * d, 0)])
-			draw_colored_polygon(crest, Color(0.2, 0.5, 0.95, 0.85) * tint)
-			draw_polyline(PackedVector2Array([Vector2(-10 * kk * d, -52 * kk + wob), Vector2(8 * kk * d, -58 * kk), Vector2(22 * kk * d, -30 * kk)]), Color(0.85, 0.95, 1.0), 4.0)
-			for i in 4:
-				draw_circle(Vector2((14 + i * 6) * kk * d, (-44 + i * 9) * kk), 4.0 + i, Color(1, 1, 1, 0.7))
+			FotoGlow.of(self, FotoGlow.WAVE).begin().box(Rect2(-52 * kk, -74 * kk, 104 * kk, 78 * kk), d, Color(0.2, 0.6, 0.95) * tint)
 		"wave":
 			var k := 0.8 + sin(_t * 30.0) * 0.2
-			draw_colored_polygon(PackedVector2Array([
-				Vector2(-16, 0), Vector2(-4 * d, -46 * k), Vector2(16, 0),
-			]), Color(0.9, 0.3, 0.4, 0.85) * tint)
-			draw_line(Vector2(-20, 0), Vector2(20, 0), Color(1, 0.8, 0.8), 3.0)
+			FotoGlow.of(self, FotoGlow.FIRE).begin().fire(Vector2(0, 3), 62.0, 78.0 * k, Color(1.0, 0.16, 0.26) * tint, int(_origin.x) % 7 if "_origin" in self else 0, Vector2(-d * 0.3, -1).normalized())
 		"bomb":
 			var bk := maxf(scale_k / 1.5, 0.67) if scale_k != 1.0 else 1.0
-			draw_circle(Vector2.ZERO, 10.0 * bk, Color(0.12, 0.12, 0.14))
-			draw_circle(Vector2(-3, -3) * bk, 3.0 * bk, Color(0.5, 0.5, 0.55))
-			draw_circle(Vector2(4, -11) * bk, 3.0 * bk + sin(_t * 30.0), Color(1.0, 0.7, 0.2))
+			Ink.disc(self, Vector2.ZERO, 10.0 * bk, Color(0.12, 0.12, 0.14))
+			Ink.disc(self, Vector2(-3, -3) * bk, 3.0 * bk, Color(0.5, 0.5, 0.55))
+			FotoGlow.of(self, FotoGlow.ORB).begin().ball(Vector2(4, -11) * bk, 13.0 * bk + 2.0 * sin(_t * 30.0), Color(1.0, 0.6, 0.15))
 		"crescent":
 			# Sword wave: a bright arc bulging the way it flies.
 			var cdir := velocity.normalized() if velocity != Vector2.ZERO else Vector2(d, 0)
@@ -325,8 +305,8 @@ func _draw() -> void:
 			var dark := Color(0.12, 0.05, 0.2, 0.85 if _t >= arm else (0.5 if int(_t * 24.0) % 2 == 0 else 0.15))
 			var lean := d * (18.0 if _t >= arm else 0.0)
 			draw_colored_polygon(PackedVector2Array([Vector2(-16, 0), Vector2(16, 0), Vector2(14 + lean, -78), Vector2(-14 + lean, -78)]), dark)
-			draw_circle(Vector2(lean, -90), 13.0, dark)
-			draw_circle(Vector2(lean + 5.0 * d, -92), 3.0, Color(1, 0.3, 0.3, dark.a))
+			Ink.disc(self, Vector2(lean, -90), 13.0, dark)
+			Ink.disc(self, Vector2(lean + 5.0 * d, -92), 3.0, Color(1, 0.3, 0.3, dark.a))
 			if _t >= arm:
 				for i in 3:
 					draw_rect(Rect2(-d * (40.0 + i * 26.0) - 8.0, -80.0 + i * 12.0, 16.0, 60.0), Color(0.3, 0.1, 0.5, 0.25 - 0.07 * i))
@@ -337,7 +317,7 @@ func _draw() -> void:
 			var fade3 := clampf(lifetime - _t, 0.0, 1.0)
 			var p3 := clampf(_t / maxf(arm, 0.01), 0.0, 1.0)
 			draw_set_transform(Vector2(0, -3), 0.0, Vector2(1.0, 0.22))
-			draw_circle(Vector2.ZERO, 80.0, Color(0.1, 0.0, 0.2, (0.3 + 0.4 * p3) * fade3))
+			Ink.disc(self, Vector2.ZERO, 80.0, Color(0.1, 0.0, 0.2, (0.3 + 0.4 * p3) * fade3))
 			draw_arc(Vector2.ZERO, 80.0, 0, TAU, 24, Color(0.8, 0.4, 1.0, (0.4 + 0.5 * p3) * fade3), 6.0)
 			draw_set_transform(Vector2.ZERO)
 			if armed:
@@ -350,7 +330,7 @@ func _draw() -> void:
 			var back := _origin - global_position
 			var n := int(back.length() / 16.0)
 			for i in n:
-				draw_circle(back * (float(i) / maxf(n, 1.0)), 2.5, Color(c, 0.8))
+				Ink.disc(self, back * (float(i) / maxf(n, 1.0)), 2.5, Color(c, 0.8))
 			draw_arc(Vector2(d * 4.0, 0), 10.0, -PI * 0.5 if d > 0.0 else PI * 0.5, (PI * 0.6) if d > 0.0 else PI * 1.6, 8, c, 4.0)
 			draw_line(Vector2(-d * 8.0, 0), Vector2(d * 4.0, 0), c, 4.0)
 		"glass":
@@ -364,33 +344,28 @@ func _draw() -> void:
 			var sd := velocity.normalized() if velocity != Vector2.ZERO else Vector2(d, 0)
 			draw_colored_polygon(PackedVector2Array([sd * 14.0, sd.orthogonal() * 4.0 - sd * 6.0, -sd.orthogonal() * 4.0 - sd * 6.0]), Color(0.8, 0.95, 1.0) * tint)
 		"spirit":
-			var c := Color(0.4, 1.0, 0.55) * tint
-			draw_circle(Vector2.ZERO, 14.0, Color(c, 0.25))
-			draw_circle(Vector2.ZERO, 8.0, c)
-			draw_line(Vector2.ZERO, -velocity.normalized() * 28.0, Color(c, 0.35), 7.0)
+			var g := FotoGlow.of(self, FotoGlow.ORB).begin()
+			var c := Color(0.25, 1.0, 0.45) * tint
+			var way := velocity.normalized()
+			g.ball(-way * 16.0, 22.0, Color(c, 0.7), way.angle(), Vector2(1.7, 0.55))
+			g.ball(Vector2.ZERO, 22.0, c)
 		"ki":
-			var c := Color(1.0, 0.85, 0.3) * tint
-			draw_circle(Vector2.ZERO, 9.0, Color(c, 0.5))
-			draw_circle(Vector2.ZERO, 5.0, Color(1, 1, 0.9))
+			var g := FotoGlow.of(self, FotoGlow.ORB).begin()
+			g.ball(Vector2.ZERO, 20.0, Color(1.0, 0.75, 0.22) * tint)
 		"big_bang":
-			var c := Color(0.4, 0.7, 1.0) * tint
+			var g := FotoGlow.of(self, FotoGlow.ORB).begin()
 			var pulse := 1.0 + sin(_t * 20.0) * 0.1
-			draw_circle(Vector2.ZERO, 40.0 * scale_k * pulse, Color(c, 0.25))
-			draw_circle(Vector2.ZERO, 26.0 * scale_k, Color(c, 0.7))
-			draw_circle(Vector2.ZERO, 12.0 * scale_k, Color(1, 1, 1))
+			g.ball(Vector2.ZERO, 70.0 * scale_k * pulse, Color(0.3, 0.6, 1.0) * tint)
 		"fireball":
-			var c := Color(1.0, 0.45, 0.1) * tint
-			draw_circle(Vector2.ZERO, 38.0, Color(c, 0.3))
-			draw_circle(Vector2.ZERO, 26.0, Color(c, 0.8))
-			draw_circle(Vector2.ZERO, 12.0, Color(1.0, 0.9, 0.5))
-			for i in 4:
-				draw_circle(Vector2(-d * (30 + i * 14), sin(_t * 20.0 + i) * 8.0), 14.0 - i * 3, Color(c, 0.4))
+			var g := FotoGlow.of(self, FotoGlow.ORB).begin()
+			var c := Color(1.0, 0.36, 0.06) * tint
+			FotoGlow.of(self, FotoGlow.FIRE, true).begin().fire(Vector2(d * 18.0, 0), 74.0, 130.0, c, 2, Vector2(-d, -0.12).normalized())
+			g.ball(Vector2.ZERO, 54.0, c)
 		"fire":
 			var fade2 := clampf(lifetime - _t, 0.0, 1.0)
-			for i in 5:
-				var x := -36.0 + i * 18.0
-				var h := 22.0 + sin(_t * 14.0 + i * 1.7) * 10.0
-				draw_colored_polygon(PackedVector2Array([Vector2(x - 9, 0), Vector2(x + 9, 0), Vector2(x, -h)]), Color(1.0, 0.45 + i * 0.05, 0.1, 0.8 * fade2))
+			var g := FotoGlow.of(self, FotoGlow.FIRE).begin()
+			for i in 2:
+				g.fire(Vector2(-20.0 + i * 40.0, 3), 68.0, 62.0 + i * 8.0, Color(Color(1.0, 0.36, 0.06), fade2), i * 3)
 		"shuriken", "anchor":
 			var r := 30.0 * scale_k
 			var rot := _t * (18.0 if style == "shuriken" else 9.0)
@@ -402,7 +377,7 @@ func _draw() -> void:
 						Vector2(cos(a), sin(a)) * r,
 						Vector2(cos(a - 0.4), sin(a - 0.4)) * r * 0.3,
 					]), Color(0.75, 0.78, 0.85) * tint)
-				draw_circle(Vector2.ZERO, r * 0.18, Color(0.2, 0.2, 0.25))
+				Ink.disc(self, Vector2.ZERO, r * 0.18, Color(0.2, 0.2, 0.25))
 			else:
 				var dirv := Vector2(cos(rot), sin(rot))
 				draw_line(-dirv * r, dirv * r, Color(0.35, 0.35, 0.4) * tint, 8.0)
@@ -417,7 +392,7 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([
 				Vector2(d * 14.0, 0), Vector2(0, -4), Vector2(-d * 6.0, 0), Vector2(0, 4),
 			]), Color(0.8, 0.85, 0.9) * tint)
-			draw_circle(Vector2(-d * 9.0, 0), 3.0, Color(0.4, 0.3, 0.3))
+			Ink.disc(self, Vector2(-d * 9.0, 0), 3.0, Color(0.4, 0.3, 0.3))
 
 
 func _draw_pillar(tint: Color) -> void:
@@ -436,13 +411,8 @@ func _draw_pillar(tint: Color) -> void:
 	var rise := clampf(age / 0.12, 0.0, 1.0)
 	var fade := clampf((lifetime - _t) / 0.25, 0.0, 1.0)
 	var h := 340.0 * k * rise
-	var c := Color(0.45, 0.1, 0.85, 0.85 * fade) * tint
-	draw_rect(Rect2(-34 * k, -h, 68 * k, h), Color(c, 0.3 * fade))
-	draw_rect(Rect2(-24 * k, -h, 48 * k, h), c)
-	draw_rect(Rect2(-8 * k, -h, 16 * k, h), Color(0.95, 0.85, 1.0, 0.9 * fade))
-	for i in 5:
-		var y := -fmod(age * 600.0 + i * 70.0, maxf(h, 1.0))
-		draw_circle(Vector2(sin(age * 20.0 + i) * 18.0 * k, y), 5.0, Color(1, 0.9, 1, 0.8 * fade))
+	FotoGlow.of(self, FotoGlow.BEAM).begin().beam(Vector2(0, 6), Vector2(0, -h), 62.0 * k, Color(Color(0.55, 0.16, 1.0) * tint, fade))
+	FotoGlow.of(self, FotoGlow.ORB).begin().ball(Vector2(0, -2), 74.0 * k, Color(Color(0.55, 0.16, 1.0) * tint, fade), 0.0, Vector2(1.3, 0.5))
 
 
 func _draw_beam() -> void:
@@ -452,11 +422,10 @@ func _draw_beam() -> void:
 		var p := clampf(_t / maxf(arm, 0.01), 0.0, 1.0)
 		draw_rect(Rect2(x0, -2, length, 4), Color(1.0, 0.3, 0.4, 0.3 + 0.6 * p))
 		draw_rect(Rect2(x0, -26 * p, length, 52 * p), Color(1.0, 0.2, 0.3, 0.08 + 0.1 * p))
-		draw_circle(Vector2.ZERO, 10.0 + 22.0 * p, Color(1.0, 0.4, 0.5, 0.5 + 0.4 * p))
+		Ink.disc(self, Vector2.ZERO, 10.0 + 22.0 * p, Color(1.0, 0.4, 0.5, 0.5 + 0.4 * p))
 		return
 	var fade := clampf((lifetime - _t) / 0.2, 0.0, 1.0)
 	var pulse := 1.0 + sin(_t * 40.0) * 0.12
-	draw_rect(Rect2(x0, -34 * pulse, length, 68 * pulse), Color(0.95, 0.15, 0.3, 0.3 * fade))
-	draw_rect(Rect2(x0, -22, length, 44), Color(0.95, 0.2, 0.35, 0.85 * fade))
-	draw_rect(Rect2(x0, -8, length, 16), Color(1.0, 0.9, 0.95, fade))
-	draw_circle(Vector2.ZERO, 40.0 * pulse, Color(1.0, 0.85, 0.9, 0.9 * fade))
+	var c := Color(1.0, 0.12, 0.28, fade)
+	FotoGlow.of(self, FotoGlow.BEAM).begin().beam(Vector2.ZERO, Vector2(length * beam_dir, 0), 48.0 * pulse, c)
+	FotoGlow.of(self, FotoGlow.ORB).begin().ball(Vector2.ZERO, 74.0 * pulse, c)

@@ -259,6 +259,9 @@ func _step_out(n: int) -> void:
 
 ## A dark figure that fades.
 func _shade(pos: Vector2, f: float, seconds: float) -> void:
+	if player.get("foto"):
+		GameFeel.fx_root.add_child(player.foto.ghost(Color(0.35, 0.3, 0.75), seconds, pos, f < 0.0))
+		return
 	var a := Afterimage.new()
 	a.facing = f
 	a.position = pos

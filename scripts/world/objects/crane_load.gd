@@ -70,11 +70,7 @@ func _paint(b: MeshBrush) -> void:
 	b.draw_line(Vector2(WINCH - 34, top + 66), Vector2(WINCH + 34, top), dark, 8.0)
 	b.draw_circle(Vector2(0, top + 4), 9, Color(0.25, 0.25, 0.28))
 	# The winch.
-	b.draw_line(Vector2(WINCH - 18, 0), Vector2(WINCH - 4, -40), dark, 8.0)
-	b.draw_line(Vector2(WINCH + 18, 0), Vector2(WINCH + 4, -40), dark, 8.0)
-	b.draw_circle(Vector2(WINCH, -40), 18, wood.lightened(0.12))
-	b.draw_circle(Vector2(WINCH, -40), 11, Color(0.62, 0.52, 0.36))
-	b.draw_circle(Vector2(WINCH, -40), 4, Color(0.2, 0.2, 0.24))
+	FotoThings.put(b, "winch", Vector2(WINCH, 0), FotoThings.shade(ground))
 	var a := _drop * 0.05 - 0.8
 	b.draw_line(Vector2(WINCH, -40), Vector2(WINCH, -40) + Vector2(cos(a), sin(a)) * 32.0, Color(0.75, 0.3, 0.2), 6.0)
 	b.draw_line(Vector2(WINCH + 8, -50), Vector2(0, top + 4), Color(0.6, 0.55, 0.42), 2.5)
@@ -87,13 +83,7 @@ func _paint(b: MeshBrush) -> void:
 		cy += 11.0
 	b.draw_line(Vector2(0, y - 24), Vector2(-SIZE.x * 0.4, y), chain, 3.0)
 	b.draw_line(Vector2(0, y - 24), Vector2(SIZE.x * 0.4, y), chain, 3.0)
-	var box := Color(0.55, 0.37, 0.21)
-	b.grad(Rect2(-SIZE.x * 0.5, y, SIZE.x, SIZE.y), box, box.darkened(0.35))
-	for i in 3:
-		b.draw_line(Vector2(-SIZE.x * 0.5, y + 20 + i * 19), Vector2(SIZE.x * 0.5, y + 20 + i * 19), box.darkened(0.45), 2.0)
-	b.draw_line(Vector2(-SIZE.x * 0.5 + 6, y + SIZE.y - 6), Vector2(SIZE.x * 0.5 - 6, y + 6), box.lightened(0.1), 9.0)
-	for e: Rect2 in [Rect2(-SIZE.x * 0.5, y, SIZE.x, 9), Rect2(-SIZE.x * 0.5, y + SIZE.y - 9, SIZE.x, 9), Rect2(-SIZE.x * 0.5, y, 9, SIZE.y), Rect2(SIZE.x * 0.5 - 9, y, 9, SIZE.y)]:
-		b.draw_rect(e, box.lightened(0.16))
+	FotoThings.put(b, "cargo", Vector2(0, y + SIZE.y), FotoThings.shade(ground))
 	# Where it will land.
 	if _drop <= 0.0:
 		b.draw_rect(Rect2(-SIZE.x * 0.5, -3, SIZE.x, 3), Color(0, 0, 0, 0.3))

@@ -114,8 +114,7 @@ func _paint_hull(b: MeshBrush) -> void:
 		for k in 2:
 			var ty := y - 620.0 + k * 210.0
 			var hw := 190.0 + k * 45.0
-			b.draw_polygon(PackedVector2Array([Vector2(m - hw, ty), Vector2(m + hw, ty), Vector2(m + hw + 46, ty + 90), Vector2(m + hw - 10, ty + 180), Vector2(m, ty + 200), Vector2(m - hw + 30, ty + 176), Vector2(m - hw + 50, ty + 90)]),
-				PackedColorArray([cloth.darkened(0.25), cloth.darkened(0.25), cloth, cloth.darkened(0.3), cloth.darkened(0.45), cloth.darkened(0.35), cloth.darkened(0.3)]))
+			b.sail(Rect2(m - hw, ty, hw * 2.0, 184.0), cloth.lightened(0.08), 40.0, 36.0)
 			b.draw_rect(Rect2(m - hw - 14, ty - 7, hw * 2.0 + 28, 10), c.lightened(0.1))
 
 

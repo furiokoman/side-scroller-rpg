@@ -49,6 +49,11 @@ var _tick := 0.0
 
 func _ready() -> void:
 	z_index = 30
+	if style == "getsuga":
+		# A tear in the air (foto/).
+		var rift: Node2D = load("res://foto/rift.gd").new()
+		rift.shot = self
+		add_child(rift)
 
 
 func _physics_process(delta: float) -> void:
@@ -226,18 +231,17 @@ func _draw() -> void:
 	var fade := clampf((lifetime - _t) / 0.15, 0.0, 1.0)
 	match style:
 		"getsuga":
-			_draw_getsuga(fade)
+			pass   # foto/rift.gd shows it
 		"air_ball":
-			Ink.disc(self, Vector2.ZERO, 26.0, Color(c, 0.25 * fade))
-			for i in 3:
-				draw_arc(Vector2.ZERO, 26.0 - i * 7.0, _t * 14.0 + i * 2.1, _t * 14.0 + i * 2.1 + 3.6, 14, Color(1, 1, 1, 0.8 * fade), 3.0)
+			FotoGlow.of(self, FotoGlow.WHIRL).begin().ball(Vector2.ZERO, 38.0, Color(Color(0.85, 0.82, 0.78), 0.55 * fade), _t * 9.0)
 		"bankai_wave":
 			# A row of glowing shards, the middle one leads.
+			var glow := FotoGlow.of(self, FotoGlow.ORB, true).begin()
 			for i in 5:
 				var k := i - 2
 				var at := Vector2(-d * (absf(k) * 13.0) + d * 8.0, k * 19.0 + sin(_t * 30.0 + i) * 2.0)
 				var pts := PackedVector2Array([at + Vector2(d * 17.0, 0), at + Vector2(0, -7), at + Vector2(-d * 13.0, 0), at + Vector2(0, 7)])
-				Ink.line(self, at, at - Vector2(d * 34.0, 0), Color(c, 0.3 * fade), 9.0)
+				glow.ball(at - Vector2(d * 12.0, 0), 20.0, Color(c, 0.8 * fade), 0.0, Vector2(1.7, 0.7))
 				Ink.poly(self, pts, Color(0.16, 0.1, 0.1, 0.95 * fade))
 				pts.append(pts[0])
 				draw_polyline(pts, Color(c, fade), 2.5)
@@ -251,17 +255,7 @@ func _draw() -> void:
 			Ink.line(self, Vector2(d * 6, -8), Vector2(d * 46, -14), Color(c, fade), 4.0)
 		"tide_wave":
 			# A wall of water with a curling crest
-			var pts := PackedVector2Array()
-			for i in 9:
-				var k := i / 8.0
-				pts.append(Vector2(d * (-90.0 + 130.0 * k), 70.0 - 190.0 * pow(k, 1.6) + sin(_t * 12.0 + i) * 4.0 * k))
-			for at: Vector2 in [Vector2(58, -112), Vector2(68, -92), Vector2(52, -99), Vector2(40, -80)]:
-				pts.append(Vector2(d * at.x, at.y))
-			pts.append(Vector2(d * 46, 70))
-			Ink.poly(self, pts, Color(c, 0.5 * fade))
-			draw_polyline(pts.slice(0, 12), Color(0.9, 0.98, 1.0, 0.95 * fade), 5.0)
-			for i in 6:
-				Ink.disc(self, Vector2(d * (30.0 + 9.0 * sin(i * 2.7 + _t * 9.0)), -110.0 + i * 30.0), 5.0, Color(1, 1, 1, 0.7 * fade))
+			FotoGlow.of(self, FotoGlow.WAVE).begin().box(Rect2(-130, -150, 260, 224), d, Color(c, fade))
 		"sword_wave":
 			# A gust: three thin lines bent like a drawn bow.
 			for i in 3:
@@ -271,14 +265,13 @@ func _draw() -> void:
 		"ki":
 			# Bolt of light
 			var dirv := velocity.normalized() if velocity != Vector2.ZERO else Vector2(d, 0)
-			var side := dirv.orthogonal()
-			Ink.line(self, -dirv * 34.0, Vector2.ZERO, Color(c, 0.4), 7.0)
-			Ink.poly(self, PackedVector2Array([dirv * 18.0, side * 6.0, -dirv * 14.0, -side * 6.0]), Color(c, 0.95))
-			Ink.poly(self, PackedVector2Array([dirv * 14.0, side * 2.5, -dirv * 8.0, -side * 2.5]), Color(1, 1, 1, 0.95))
+			var g := FotoGlow.of(self, FotoGlow.ORB).begin()
+			g.ball(-dirv * 16.0, 24.0, Color(c, 0.8), dirv.angle(), Vector2(1.9, 0.5))
+			g.ball(dirv * 4.0, 17.0, Color(c, 1.0), dirv.angle(), Vector2(1.5, 0.7))
 		_:
-			Ink.line(self, Vector2(-d * 30.0, 0), Vector2.ZERO, Color(c, 0.4), 10.0)
-			Ink.disc(self, Vector2.ZERO, 11.0, Color(c, 0.5))
-			Ink.disc(self, Vector2.ZERO, 6.0, Color(1, 1, 1, 0.95))
+			var g := FotoGlow.of(self, FotoGlow.ORB).begin()
+			g.ball(Vector2(-d * 14.0, 0), 22.0, Color(c, 0.7), 0.0, Vector2(1.7, 0.55))
+			g.ball(Vector2.ZERO, 20.0, Color(c, 1.0))
 
 
 ## Leerenschnitt look: a jagged rift in the air across the flight direction.

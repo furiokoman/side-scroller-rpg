@@ -50,7 +50,7 @@ extends "res://scripts/enemies/boss_core.gd"
 ##   eruption: pillars at many random spots and under you at once
 ##
 ## What a boss is apart from its moves (life bars, rules, decisions) is in
-## boss_core.gd. The bodies are in boss_art.gd.
+## boss_core.gd. The bodies are in foto/enemy_look.gd.
 
 
 # ---------------------------------------------------------------------------
@@ -671,7 +671,6 @@ func _draw() -> void:
 	if decoy and not white:
 		a *= 0.92
 	var f := facing
-	var breathe := sin(_anim * 3.0) * 3.0
 	var sz: Vector2 = data.size
 
 	# Marked spots where rubble will fall (world space relative to the boss)
@@ -684,16 +683,16 @@ func _draw() -> void:
 		var k := clampf(1.0 - float(m[1]) / 1.2, 0.0, 1.0)
 		draw_arc(Vector2(mx, my - 2), (30.0 + 20.0 * (1.0 - k)) * mk, 0, TAU, 20, Color(1.0, 0.2, 0.2, 0.4 + 0.5 * k), 3.0)
 		if mk > 1.0:
-			draw_circle(Vector2(mx, my - 2), 85.0 * mk, Color(1.0, 0.2, 0.2, 0.06 + 0.1 * k))
+			Ink.disc(self, Vector2(mx, my - 2), 85.0 * mk, Color(1.0, 0.2, 0.2, 0.06 + 0.1 * k))
 		draw_line(Vector2(mx - 12, my - 14), Vector2(mx + 12, my + 10), Color(1, 0.3, 0.3, 0.8), 3.0)
 		draw_line(Vector2(mx + 12, my - 14), Vector2(mx - 12, my + 10), Color(1, 0.3, 0.3, 0.8), 3.0)
 
 	# Korrag's Siegelstein, once he has put it down.
 	if not is_nan(_stone_x):
-		BossArt.stone(self, Vector2(_stone_x - global_position.x, _gy - global_position.y), a)
+		_draw_stone(Vector2(_stone_x - global_position.x, _gy - global_position.y), a)
 
 	if "submerge" in mods and ai in [AI.IDLE, AI.CHASE] and stunned <= 0.0 and _shift_t <= 0.0:
-		BossArt.puddle(self, a)
+		_draw_puddle(a)
 		return
 
 	# Aura: stronger with every bar and while winding up.
@@ -707,7 +706,7 @@ func _draw() -> void:
 		var aura_strength := 0.15 + 0.1 * float(mini(bar_i, 3)) + (0.25 if ai == AI.WINDUP else 0.0)
 		for i in 3:
 			var r: float = sz.y * 0.5 + i * 14.0 + sin(_anim * 8.0 + i) * 6.0
-			draw_circle(Vector2(0, -sz.y * 0.55), r, Color(aura_col, aura_strength * a / (i + 1)))
+			Ink.disc(self, Vector2(0, -sz.y * 0.55), r, Color(aura_col, aura_strength * a / (i + 1)))
 		if form == "lihin" and bar_i >= 1:
 			# The Erste Wächterin fights back from inside: warm light breaks out.
 			var core := Vector2(0, -sz.y * 0.62)
@@ -732,7 +731,7 @@ func _draw() -> void:
 	if "armor" in mods:
 		draw_arc(Vector2(0, -sz.y * 0.5), sz.y * 0.62, -PI * 0.5 - 1.0, -PI * 0.5 + 1.0, 16, Color(0.9, 0.85, 0.7, 0.45 * a), 5.0)
 
-	BossArt.draw(self, f, breathe, white, a)
+	FotoLook.boss(self, a)
 	if ai != AI.DEAD and _shift_t <= 0.0:
 		_draw_ward_flash()
 
@@ -740,7 +739,7 @@ func _draw() -> void:
 	if ai == AI.WINDUP:
 		var k := clampf(_t / maxf(_windup_time(), 0.01), 0.0, 1.0)
 		var top := Vector2(0, -sz.y - 50)
-		draw_circle(top, 12.0 + 6.0 * k, Color(1.0, 0.3, 0.2, 0.3 + 0.5 * k))
+		Ink.disc(self, top, 12.0 + 6.0 * k, Color(1.0, 0.3, 0.2, 0.3 + 0.5 * k))
 		draw_string(ThemeDB.fallback_font, top + Vector2(-5, 8), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
 		match _attack:
 			"iaido":
@@ -753,7 +752,7 @@ func _draw() -> void:
 				var col := Color(0.6, 0.3, 0.9) if _attack == "vortex" else Color(1.0, 0.9, 0.5)
 				draw_arc(Vector2(0, -sz.y * 0.5), 200.0 * (1.0 - k) + 40.0, 0, TAU, 28, Color(col, 0.6 * a), 3.0)
 			"kame":
-				draw_circle(Vector2(f * (sz.x * 0.5 + 20.0), -50), 10.0 + 26.0 * k, Color(1.0, 0.82, 0.35, 0.4 + 0.4 * k))
+				Ink.disc(self, Vector2(f * (sz.x * 0.5 + 20.0), -50), 10.0 + 26.0 * k, Color(1.0, 0.82, 0.35, 0.4 + 0.4 * k))
 	elif ai == AI.ATTACK:
 		match _attack:
 			"counter":
@@ -767,7 +766,7 @@ func _draw() -> void:
 				for i in 6:
 					var ang := _anim * 2.0 + i * TAU / 6.0
 					var r := 150.0 - fmod(_anim * 160.0 + i * 25.0, 130.0)
-					draw_circle(Vector2(cos(ang) * r, -sz.y * 0.5 + sin(ang) * r), 5.0, Color(1.0, 0.9, 0.5, 0.8 * a))
+					Ink.disc(self, Vector2(cos(ang) * r, -sz.y * 0.5 + sin(ang) * r), 5.0, Color(1.0, 0.9, 0.5, 0.8 * a))
 			"cleave":
 				var arc_r: float = 150.0 + sz.x * 0.5
 				draw_arc(Vector2(0, -sz.y * 0.5), arc_r, (-1.2 if f > 0.0 else PI - 1.2), (1.2 if f > 0.0 else PI + 1.2), 14, Color(1, 1, 1, 0.5 * clampf(1.0 - _t * 2.0, 0.0, 1.0)), 8.0)
@@ -777,3 +776,22 @@ func _draw() -> void:
 	if "heartbeat" in mods and is_nan(_stone_x):
 		var hb := fmod(float(_mt.get("heart", 3.4)), 3.4) / 3.4
 		draw_arc(Vector2(0, -sz.y * 0.5), 30.0 + 60.0 * hb, 0, TAU, 20, Color(1.0, 0.4, 0.4, 0.5 * (1.0 - hb)), 3.0)
+
+
+## Korrag's heart, put down somewhere in the arena.
+func _draw_stone(at: Vector2, a: float) -> void:
+	var beat := maxf(0.0, sin(_anim * TAU / 3.4 * 2.0))
+	Ink.poly(self, PackedVector2Array([at + Vector2(-26, 0), at + Vector2(-18, -40), at + Vector2(20, -44), at + Vector2(28, 0)]), Color(0.35, 0.36, 0.42, a))
+	Ink.disc(self, at + Vector2(1, -22), 9.0 + 4.0 * beat, Color(1.0, 0.45, 0.45, (0.5 + 0.4 * beat) * a))
+	Ink.disc(self, at + Vector2(1, -22), 4.0, Color(1.0, 0.9, 0.9, a))
+
+
+## Dived into its own shadow: a dark pool with two eyes.
+func _draw_puddle(a: float) -> void:
+	var w: float = 70.0 + sin(_anim * 5.0) * 8.0
+	draw_set_transform(Vector2(0, -3), 0.0, Vector2(1.0, 0.2))
+	Ink.disc(self, Vector2.ZERO, w, Color(0.03, 0.0, 0.08, 0.9 * a))
+	Ink.disc(self, Vector2.ZERO, w * 0.6, Color(0.2, 0.05, 0.35, 0.8 * a))
+	draw_set_transform(Vector2.ZERO)
+	Ink.disc(self, Vector2(-12, -5), 3.0, Color(1, 1, 1, 0.9 * a))
+	Ink.disc(self, Vector2(12, -5), 3.0, Color(1, 1, 1, 0.9 * a))

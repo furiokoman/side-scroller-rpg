@@ -55,26 +55,22 @@ func _draw() -> void:
 	var start := clampf(ball - MUZZLE_BACK, 0.0, length * 0.5)
 	var body := length - start
 	var x0 := start if facing > 0 else -length
-	var glow: float = GLOW[clampi(tier, 0, GLOW.size() - 1)]
-	Ink.rect(self, Rect2(x0, -h * glow * 0.5, body, h * glow), Color(color, 0.22 * a))
-	if tier >= 1:
-		Ink.rect(self, Rect2(x0, -h * glow * 0.35, body, h * glow * 0.7), Color(color, 0.2 * a))
-	Ink.rect(self, Rect2(x0, -h * 0.5, body, h), Color(color, 0.8 * a))
-	Ink.rect(self, Rect2(x0, -h * 0.18, body, h * 0.36), Color(core, a))
-	# Tip: the shaft runs out in a long point
-	var tip_len := h * 1.6
 	var end := facing * length
-	Ink.poly(self, PackedVector2Array([Vector2(end, -h * 0.95), Vector2(end + facing * tip_len, 0), Vector2(end, h * 0.95)]), Color(color, 0.8 * a))
-	Ink.poly(self, PackedVector2Array([Vector2(end, -h * 0.4), Vector2(end + facing * tip_len * 0.75, 0), Vector2(end, h * 0.4)]), Color(core, a))
-	# Sun at the grip
+	var glow: float = GLOW[clampi(tier, 0, GLOW.size() - 1)]
+	var beam := FotoGlow.of(self, FotoGlow.BEAM).begin()
+	beam.beam(Vector2(facing * start, 0), Vector2(end, 0), h * glow * 0.75, Color(color, 0.35 * a))
+	beam.beam(Vector2(facing * start, 0), Vector2(end, 0), h * 1.15, Color(color, a))
+	var sun := FotoGlow.of(self, FotoGlow.ORB).begin()
+	# The long point it runs out in, and the sun at the grip with its rays.
+	sun.ball(Vector2(end, 0), h * 1.3, Color(color, a), 0.0, Vector2(1.7, 0.75))
 	var grip := Vector2(facing * start, 0)
 	var n := 10 + 2 * tier
 	for i in n:
 		var d := Vector2.from_angle(_anim * 2.0 + i * TAU / n)
-		var ln := ball * (1.35 if i % 2 == 0 else 1.15)
-		Ink.poly(self, PackedVector2Array([grip + d * ball * 0.7 + d.orthogonal() * ball * 0.14, grip + d * ln, grip + d * ball * 0.7 - d.orthogonal() * ball * 0.14]), Color(color, 0.75 * a))
-	Ink.disc(self, grip, ball * 0.85, Color(color, 0.75 * a))
-	Ink.disc(self, grip, ball * 0.45, Color(core, 0.9 * a))
+		var ln := ball * (1.75 if i % 2 == 0 else 1.4)
+		var o := d.orthogonal() * ball * 0.1
+		draw_primitive(PackedVector2Array([grip + d * ball * 0.5 + o, grip + d * ln, grip + d * ln, grip + d * ball * 0.5 - o]), PackedColorArray([Color(color, 0.55 * a), Color(color, 0), Color(color, 0), Color(color, 0.55 * a)]), Ink.FULL_UV, Ink.picture())
+	sun.ball(grip, ball * 2.0, Color(color, a))
 	if tier >= 1:
 		_draw_heads(h, a, start)
 	if tier >= 2:

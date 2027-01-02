@@ -71,10 +71,4 @@ func _paint(b: MeshBrush) -> void:
 			var at := Vector2(-30.0 + (i * 29) % 62, -S + (i * 23) % 70 + 90.0 * k * k)
 			b.draw_circle(at, 9.0 * (1.0 - k), Color(c, 1.0 - k))
 		return
-	b.grad(Rect2(-S * 0.5, -S, S, S), c, c.darkened(0.28))
-	for i in 5:
-		var y := -S + 9.0 + i * 15.0
-		b.draw_line(Vector2(-S * 0.5 + 5, y + (i * 7) % 5), Vector2(S * 0.5 - 5, y - (i * 5) % 6), c.darkened(0.16), 2.5)
-	b.draw_rect(Rect2(-S * 0.5, -S, S, 4), c.lightened(0.25))
-	b.draw_rect(Rect2(-S * 0.5, -S, 3, S), c.lightened(0.12))
-	b.draw_rect(Rect2(S * 0.5 - 3, -S, 3, S), c.darkened(0.35))
+	FotoThings.put(b, "sandblock")

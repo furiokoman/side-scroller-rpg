@@ -9,7 +9,7 @@ class_name BossData
 ## Boss keys
 ##   name, title, line   shown in the intro banner (story text)
 ##   win                 optional: replaces the chapter's victory line
-##   body                how it is drawn (boss_art.gd)
+##   body                how it is drawn (foto/enemy_look.gd)
 ##   look                colors / parts for the "rig" body
 ##   size, speed, hp     hurtbox, walk speed, total HP factor (all bars)
 ##   damage              optional damage factor (the very first boss is gentler)

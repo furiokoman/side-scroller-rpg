@@ -100,6 +100,10 @@ BLUE
 © 2014 Godot Engine contributors
 © 2007–2014 Juan Linietsky, Ariel Manzur
 WelvynZPorterSamples, freesound.org (CC0)
+MakeHuman (CC0)
+Poly Haven (CC0)
+ambientCG (CC0)
+CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu
 DejaVu Fonts
 Noto Sans SC, SIL Open Font License 1.1
 Meldung: 

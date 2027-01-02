@@ -30,13 +30,5 @@ func _tick(delta: float) -> void:
 
 
 func _paint(b: MeshBrush) -> void:
-	var gold := Color(0.86, 0.64, 0.28)
-	# A bracket: stands on what is below it, or hangs in its ring.
-	b.draw_line(Vector2(0, 24), Vector2(0, 60), gold.darkened(0.5), 7.0)
-	b.draw_line(Vector2(-22, 60), Vector2(22, 60), gold.darkened(0.45), 7.0)
-	b.draw_arc(Vector2.ZERO, 40, 0.0, TAU, 28, gold.darkened(0.35), 5.0)
-	b.draw_set_transform(Vector2.ZERO, _shown)
-	b.draw_colored_polygon(PackedVector2Array([Vector2(-12, -34), Vector2(4, -34), Vector2(4, 34), Vector2(-12, 34)]), gold.darkened(0.2))
-	b.draw_colored_polygon(PackedVector2Array([Vector2(4, -32), Vector2(12, -24), Vector2(12, 24), Vector2(4, 32)]), Color(1.0, 0.95, 0.78))
-	b.draw_colored_polygon(PackedVector2Array([Vector2(24, -9), Vector2(39, 0), Vector2(24, 9)]), gold.lightened(0.3))
-	b.draw_set_transform(Vector2.ZERO)
+	FotoThings.put(b, "hallfoot")
+	FotoThings.turn(b, "hallmirror", Vector2.ZERO, _shown)

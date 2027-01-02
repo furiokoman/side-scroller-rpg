@@ -1,15 +1,28 @@
 extends "res://scripts/player/player_body.gd"
 ## The player (also the co-op partner's copy and every shadow clone).
-## This file is the look: body, sword or fists, auras, charge effects, all
-## drawn by code, no image files needed. What the player does (movement,
+## This file is the look: auras, forms, charge effects, drawn by code around
+## the pictures of the body (foto/hero_look.gd). What the player does (movement,
 ## combo, damage, co-op) is in player_body.gd.
 
 
 const VersusHud := preload("res://scripts/versus/versus_hud.gd")
 const RasenganBall := preload("res://scripts/player/rasengan_ball.gd")
+const FotoHero := preload("res://foto/hero_look.gd")
+
+var foto: Node2D              # the body
+var foto_on: CanvasItem       # where the shared form drawings go (null = here)
 
 
-## Current sword angle in radians (0 = pointing forward).
+func _ready() -> void:
+	super()
+	foto = FotoHero.new()
+	foto.name = "Foto"
+	foto.who = self
+	add_child(foto)
+	move_child(foto, 0)
+
+
+## Current sword angle in radians (0 = pointing forward), for the shadows of Zwielicht.
 func _sword_angle() -> float:
 	if state != State.ATTACK:
 		return deg_to_rad(-120.0) if _floor() else deg_to_rad(-60.0)
@@ -47,6 +60,7 @@ func _own_color() -> Color:
 
 
 func _draw() -> void:
+	FotoGlow.clear(self)
 	if is_clone:
 		# Small HP bar over every clone (yours and the partner's).
 		var cw := 32.0 * clampf(hp / maxf(1.0, float(stats.get("max_hp", 100.0))), 0.0, 1.0)
@@ -72,11 +86,9 @@ func _draw() -> void:
 		if VersusData.teams():
 			VersusHud.team_sign(self, Versus.match_node.fighters[fighter].team, Vector2(-w * 0.5 - 14.0, -117), 9.0)
 	var f := facing
-	# Blink while invulnerable after a hit.
 	var blinking: bool = _iframes > 0.0 and state != State.HURT and not (guard and guard.steady())
 	self_modulate.a = 0.55 if blinking and Settings.reduce_flashes else 1.0
-	if blinking and not Settings.reduce_flashes and int(_iframes * 20.0) % 2 == 0:
-		return
+	foto.self_modulate.a = self_modulate.a
 
 	var path := puppet_path if puppet else GameState.dominant_path()
 	var mode: String = skills.mode if skills else ""
@@ -124,176 +136,8 @@ func _draw() -> void:
 			var y := 6.0 + i * 14.0 + fmod(_anim * 120.0, 14.0)
 			Ink.disc(self, Vector2(sin(_anim * 20.0 + i) * 4.0, y), 10.0 - i * 3.0, Color(0.7, 0.95, 1.0, 0.35 - i * 0.1))
 
-	if state == State.DEAD:
-		draw_set_transform(Vector2(0, -10), PI * 0.5 * -f, Vector2.ONE)
-	else:
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(_squash.x, _squash.y))
-
-	var flash := invulnerable and state == State.DASH
-	var coat := Color(0.13, 0.22, 0.29) if not flash else Color(0.6, 0.9, 1.0)
-	if state == State.HURT:
-		coat = Color(0.9, 0.3, 0.3)
-	var trim := Color(0.80, 0.66, 0.36)
-	var skin := Color(1.0, 0.82, 0.66)
-	var hair := _own_color()
-	var scarf := Color(0.9, 0.2, 0.25)
-	if path == "technique":
-		scarf = Color(0.35, 0.75, 0.45)
-	elif path == "shadow":
-		scarf = Color(0.56, 0.42, 0.85)
-	elif path == "power":
-		scarf = Color(0.3, 0.5, 0.95)
-	# (The hair keeps the player's own color in every form.)
-	if ssj > 0:
-		trim = Color(1.0, 0.9, 0.5)
-		scarf = Color(1.0, 0.8, 0.3) if ssj < 4 else Color(0.95, 0.95, 1.0)
-	if "sage" in modes:
-		trim = Color(0.65, 0.9, 0.35)
-		scarf = Color(0.35, 0.65, 0.25)
-	if "gear" in modes:
-		trim = Color(0.7, 0.95, 1.0)
-		scarf = Color(0.2, 0.6, 0.95)
-	if "bankai" in modes:
-		coat = Color(0.33, 0.31, 0.33) if state != State.HURT else coat
-		scarf = Color(1.0, 0.45, 0.12)
-	if "dusk" in modes:
-		scarf = Color(0.56, 0.55, 0.95)
-		if modes.size() == 1:
-			coat = Color(0.17, 0.15, 0.32) if state != State.HURT else coat
-			trim = Color(0.75, 0.74, 1.0)
-	if is_fist() and modes.is_empty():
-		# Brawler look: open vest, red sash
-		coat = coat.lerp(Color(0.35, 0.2, 0.12), 0.6) if state != State.HURT else coat
-
-	# Legs (simple run cycle)
-	var moving := absf(velocity.x) > 30.0 and _floor() and state == State.NORMAL
-	var swing := sin(_run_cycle) * 10.0 if moving else 0.0
-	var air := not _floor()
-	var leg_l := Vector2(-6 + swing, 0) if not air else Vector2(-10, -8)
-	var leg_r := Vector2(6 - swing, 0) if not air else Vector2(8, -14)
-	Ink.line(self, Vector2(-5, -30), leg_l, coat, 8.0)
-	Ink.line(self, Vector2(5, -30), leg_r, coat, 8.0)
-
-	# Torso / coat
-	var lean := 4.0 * f if (moving or state != State.NORMAL) else 0.0
-	var torso := PackedVector2Array([
-		Vector2(-13 + lean, -64), Vector2(13 + lean, -64),
-		Vector2(16, -26), Vector2(-16, -26),
-	])
-	Ink.poly(self, torso, coat)
-	Ink.line(self, Vector2(-15, -36), Vector2(15, -36), trim, 3.0)  # belt
-	if "bankai" in modes:
-		# Schwarzglut: an ash-gray coat with glowing cracks.
-		var glow := Color(1.0, 0.5 + 0.12 * sin(_anim * 5.0), 0.12)
-		var heat := _stage_of("bankai")   # brighter and wider with every stage
-		glow = glow.lerp(Color(1.0, 0.95, 0.75), 0.22 * (heat - 1))
-		for crack: Array in [
-			[Vector2(-8, -61), Vector2(-3, -53), Vector2(-9, -46), Vector2(-4, -39)],
-			[Vector2(9, -60), Vector2(4, -50), Vector2(10, -43)],
-			[Vector2(-3, -53), Vector2(4, -50)],
-			[Vector2(-10, -33), Vector2(-6, -27)], [Vector2(8, -33), Vector2(11, -27)]]:
-			var pts := PackedVector2Array(crack)
-			for i in pts.size():
-				pts[i].x += lean * clampf((-pts[i].y - 26.0) / 38.0, 0.0, 1.0)
-			draw_polyline(pts, Color(glow, 0.35), 4.0 + heat)
-			draw_polyline(pts, glow, 1.7 + 0.3 * heat)
-	if "gear" in modes:
-		_draw_water_armor(lean, _stage_of("gear"))
-	if "dusk" in modes:
-		# Zwielicht: the half that faces away is night.
-		Ink.poly(self, PackedVector2Array([Vector2(-13 * f + lean, -64), Vector2(lean, -64), Vector2(3 * f, -45), Vector2(-2 * f, -26), Vector2(-16 * f, -26)]), Color(0.05, 0.04, 0.12, 0.85))
-	# Scarf flowing behind
-	var flow := -f * (14.0 + absf(velocity.x) * 0.03)
-	Ink.poly(self, PackedVector2Array([
-		Vector2(-8 + lean, -66), Vector2(8 + lean, -66),
-		Vector2(flow + lean, -58 + sin(_run_cycle * 0.7) * 3.0),
-	]), scarf)
-
-	# Head + hair combed back into a short tail
-	var head := Vector2(lean, -76)
-	Ink.disc(self, head, 11.0, skin)
-	var sway := sin(_run_cycle * 0.7 + _anim * 2.0) * 2.0
-	var hair_pts := PackedVector2Array()
-	for p: Vector2 in [Vector2(12, -4), Vector2(11, -12), Vector2(3, -16), Vector2(-7, -14),
-			Vector2(-13, -6), Vector2(-12, 4), Vector2(-6, -4), Vector2(3, -7)]:
-		hair_pts.append(head + Vector2(p.x * f, p.y))  # mirror with facing
-	Ink.poly(self, hair_pts, hair)
-	Ink.poly(self, PackedVector2Array([head + Vector2(-10 * f, -10), head + Vector2(-12 * f, -2),
-		head + Vector2(-25 * f, 5 + sway)]), hair)
-	Ink.line(self, head + Vector2(-11 * f, -10), head + Vector2(-13 * f, -3), trim, 3.0)   # hair tie
-	if "dusk" in modes:
-		var night := PackedVector2Array([head + Vector2(0, -11)])
-		for i in 9:
-			night.append(head + Vector2(-f * sin(i * PI / 8.0) * 11.0, -cos(i * PI / 8.0) * 11.0))
-		Ink.poly(self, night, Color(0.05, 0.04, 0.12, 0.8))
-	if "sage" in modes:
-		_draw_antlers(head, f, _stage_of("sage"))
-	Ink.disc(self, head + Vector2(5 * f, -1), 2.0, Color(0.1, 0.1, 0.15) if not "bankai" in modes else Color(1.0, 0.5, 0.1))
-	if powering:
-		# Scream: open mouth and shout lines.
-		var mouth := head + Vector2(6 * f, 5)
-		Ink.disc(self, mouth, 3.0 + sin(_anim * 40.0) * 0.8, Color(0.25, 0.05, 0.05))
-		for i in 3:
-			var ray := deg_to_rad(-35.0 + i * 30.0)
-			var d := Vector2(cos(ray) * f, sin(ray))
-			var r0 := 16.0 + fmod(_anim * 120.0 + i * 7.0, 14.0)
-			Ink.line(self, mouth + d * r0, mouth + d * (r0 + 9.0), Color(1, 1, 1, 0.8), 2.0)
-	if is_fist():
-		_draw_fists(f, lean, modes)
-		draw_set_transform(Vector2.ZERO)
-		_draw_charge(f)
-		return
-
-	# Sword: hand at shoulder, blade rotates with the swing
-	var hand := Vector2(8 * f + lean, -50)
-	var ang := _sword_angle()
-	var dir := Vector2(cos(ang) * f, sin(ang))
-	var blade_len := 62.0 * stat("reach_mult")
-	var blade_col := Color(0.85, 0.9, 1.0)
-	var blade_w := 4.0
-	if path == "sword":
-		blade_col = Color(0.75, 0.78, 0.85)
-		blade_w = 6.0
-	var forged := Economy.weapon("sword") if not puppet else ""
-	if forged != "":
-		blade_col = EconomyData.WEAPONS[forged].color
-		blade_w = 6.0
-	if "gear" in modes:
-		blade_col = Color(0.35, 0.75, 1.0)
-	if path == "power" and mode == "":
-		Ink.disc(self, hand + dir * 4.0, 7.0, Color(0.5, 0.55, 0.62))   # iron glove
-	Ink.line(self, hand - dir * 10.0, hand, Color(0.3, 0.2, 0.15), 5.0)          # grip
-	Ink.line(self, hand + dir.orthogonal() * 6.0, hand - dir.orthogonal() * 6.0, Color(0.85, 0.7, 0.2), 4.0)  # guard
-	if "bankai" in modes:
-		_draw_ember_blade(hand, dir, blade_len, _stage_of("bankai"))
-	else:
-		Ink.line(self, hand, hand + dir * blade_len, blade_col, blade_w)              # blade
-		Ink.line(self, hand, hand + dir * blade_len, Color(1, 1, 1, 0.6), 1.5)
-
-	# Slash trail during active frames
-	if state == State.ATTACK:
-		var move: Dictionary = _move()
-		var t := _attack_time
-		if t >= move.startup and t <= move.startup + move.active + 0.06:
-			var arc: Vector2 = move.arc
-			var a0 := deg_to_rad(arc.x)
-			var a1 := ang
-			var fade := 1.0 - clampf((t - move.startup - move.active) / 0.06, 0.0, 1.0)
-			var trail_col := Color(0.7, 0.9, 1.0, 0.55 * fade)
-			if _combo_index == _combo().size() - 1:
-				trail_col = Color(1.0, 0.8, 0.4, 0.65 * fade)
-			if "bankai" in modes:
-				trail_col = Color(1.0, 0.42, 0.1, 0.7 * fade)
-			elif aura.a > 0.0:
-				trail_col = Color(aura.lerp(trail_col, 0.5), trail_col.a)
-			# Mirror angles when facing left.
-			if f < 0.0:
-				a0 = PI - a0
-				a1 = PI - a1
-			draw_arc(hand, blade_len * 0.8, a0, a1, 16, trail_col, 18.0)
-			draw_arc(hand, blade_len * 0.98, a0, a1, 16, Color(1, 1, 1, 0.8 * fade), 3.0)
-
-	draw_set_transform(Vector2.ZERO)
+	foto.scale = _squash if state != State.DEAD else Vector2.ONE
+	foto.show_body()
 	_draw_charge(f)
 
 
@@ -332,8 +176,9 @@ func _draw_embers(stage: int, f: float) -> void:
 ## Schwarzglut blade: broken into shards that hang in the air behind each
 ## other, black cores with a glowing edge.
 func _draw_ember_blade(hand: Vector2, dir: Vector2, blade_len: float, stage: int) -> void:
+	var on: CanvasItem = foto_on if foto_on else self
 	var side := dir.orthogonal()
-	Ink.line(self, hand, hand + dir * blade_len, Color(1.0, 0.45, 0.1, 0.22), 9.0 + 3.0 * stage)
+	Ink.line(on, hand, hand + dir * blade_len, Color(1.0, 0.45, 0.1, 0.22), 9.0 + 3.0 * stage)
 	var n := 4 + stage
 	var edge := Color(1.0, 0.5, 0.12).lerp(Color(1.0, 0.93, 0.7), 0.25 * (stage - 1))
 	for i in n:
@@ -345,29 +190,30 @@ func _draw_ember_blade(hand: Vector2, dir: Vector2, blade_len: float, stage: int
 		var p1 := hand + dir * b + off
 		var mid := p0.lerp(p1, 0.45)
 		var pts := PackedVector2Array([p0, mid + side * w, p1, mid - side * w])
-		Ink.poly(self, pts, Color(0.16, 0.12, 0.13))
+		Ink.poly(on, pts, Color(0.16, 0.12, 0.13))
 		pts.append(p0)
-		draw_polyline(pts, edge, 1.7 + 0.3 * stage)
+		on.draw_polyline(pts, edge, 1.7 + 0.3 * stage)
 
 
 ## Wurzelwacht: antlers of light.
 func _draw_antlers(head: Vector2, f: float, stage: int) -> void:
+	var on: CanvasItem = foto_on if foto_on else self
 	var big := 0.9 + 0.12 * stage
 	var c := Color(0.8, 1.0, 0.5, 0.9 + 0.1 * sin(_anim * 4.0))
 	for side: float in [-1.0, 1.0]:
 		var base := head + Vector2(side * 6.0 - f * 2.0, -12)
 		var stem := PackedVector2Array([base, base + Vector2(side * 7, -10) * big, base + Vector2(side * 9, -22) * big, base + Vector2(side * 5, -32) * big])
-		draw_polyline(stem, Color(c, 0.25), 7.0)
-		draw_polyline(stem, c, 2.5)
-		Ink.line(self, stem[1], stem[1] + Vector2(side * 11, -5), c, 2.0)
-		Ink.line(self, stem[2], stem[2] + Vector2(side * 9, -8), c, 2.0)
+		on.draw_polyline(stem, Color(c, 0.25), 7.0)
+		on.draw_polyline(stem, c, 2.5)
+		Ink.line(on, stem[1], stem[1] + Vector2(side * 11, -5), c, 2.0)
+		Ink.line(on, stem[2], stem[2] + Vector2(side * 9, -8), c, 2.0)
 		if stage >= 2:   # they blossom
 			for at: Vector2 in [stem[1] + Vector2(side * 11, -5), stem[2] + Vector2(side * 9, -8), stem[3]]:
-				Ink.disc(self, at, 2.0 + 0.6 * stage, Color(1.0, 0.75, 0.85, 0.95))
-				Ink.disc(self, at, 1.2, Color(1.0, 0.95, 0.6))
+				Ink.disc(on, at, 2.0 + 0.6 * stage, Color(1.0, 0.75, 0.85, 0.95))
+				Ink.disc(on, at, 1.2, Color(1.0, 0.95, 0.6))
 		if stage >= 3:
-			Ink.line(self, stem[2], stem[2] + Vector2(side * 16, 3), c, 2.0)
-			Ink.line(self, stem[3], stem[3] + Vector2(side * 10, -9), c, 2.0)
+			Ink.line(on, stem[2], stem[2] + Vector2(side * 16, 3), c, 2.0)
+			Ink.line(on, stem[3], stem[3] + Vector2(side * 10, -9), c, 2.0)
 
 
 ## Wurzelwacht: roots of light on the ground and leaves circling the body.
@@ -449,24 +295,6 @@ func _draw_tide_swirl(stage: int) -> void:
 			draw_polyline(crest.slice(1, 5), Color(0.9, 0.98, 1.0, 0.95), 2.5)
 
 
-## Flutform: breastplate and shoulders of clear water.
-func _draw_water_armor(lean: float, stage: int) -> void:
-	var water := Color(0.3, 0.7, 1.0, 0.65)
-	var foam := Color(0.85, 0.97, 1.0, 0.95)
-	var wob := sin(_anim * 6.0) * 1.5
-	Ink.poly(self, PackedVector2Array([Vector2(-13 + lean, -63), Vector2(13 + lean, -63), Vector2(12, -44 + wob), Vector2(0, -38 - wob), Vector2(-12, -44 + wob)]), water)
-	draw_polyline(PackedVector2Array([Vector2(-12, -44 + wob), Vector2(0, -38 - wob), Vector2(12, -44 + wob)]), foam, 2.0)
-	for side: float in [-1.0, 1.0]:
-		var c := Vector2(side * 14.0 + lean, -62)
-		var r := 7.0 + stage + wob * 0.5
-		Ink.disc(self, c, r, water)
-		draw_arc(c, r, PI, TAU, 10, foam, 2.0)
-	if stage >= 4:   # crown of foam
-		for i in 5:
-			var x := (i - 2) * 5.0 + lean
-			Ink.poly(self, PackedVector2Array([Vector2(x - 3.0, -88), Vector2(x, -97 - absf(sin(_anim * 5.0 + i)) * 5.0 - (4.0 if i == 2 else 0.0)), Vector2(x + 3.0, -88)]), foam)
-
-
 ## Sonnenform aura: a quiet disc of light that grows with the stage and
 ## the mastery; while transforming a sunbeam falls on the player.
 func _draw_sun_aura(stage: int, lvl: int, powering: bool) -> void:
@@ -546,18 +374,17 @@ func _draw_charge(f: float) -> void:
 	var cols: Array = MasteryData.kame_colors(tier)
 	var col: Color = cols[0]
 	var flick := 1.0 + 0.08 * sin(_anim * 40.0)
-	Ink.disc(self, pos, r * (1.5 + 0.3 * tier) * flick, Color(col, 0.18))
-	# Rays turning around the disc, more of them per tier
 	var n := 8 + 4 * tier
 	for i in n:
 		var d := Vector2.from_angle(_anim * 1.5 + i * TAU / n)
-		var ln := r * (1.45 if i % 2 == 0 else 1.25) * flick
-		Ink.poly(self, PackedVector2Array([pos + d * r * 0.8 + d.orthogonal() * r * 0.16, pos + d * ln, pos + d * r * 0.8 - d.orthogonal() * r * 0.16]), Color(col, 0.85))
-	Ink.disc(self, pos, r * 0.95, Color(col, 0.85))
-	Ink.disc(self, pos, r * 0.6, Color(cols[1], 0.95))
+		var ln := r * (2.0 if i % 2 == 0 else 1.6) * flick
+		var o := d.orthogonal() * r * 0.12
+		draw_primitive(PackedVector2Array([pos + d * r * 0.5 + o, pos + d * ln, pos + d * ln, pos + d * r * 0.5 - o]), PackedColorArray([Color(col, 0.6), Color(col, 0), Color(col, 0), Color(col, 0.6)]), Ink.FULL_UV, Ink.picture())
+	var sun := FotoGlow.of(self, FotoGlow.ORB).begin()
+	sun.ball(pos, r * 3.4 * flick, Color(col, 0.4))
 	# The tip of the lance already shows
-	var tip := pos + dirv * r * (1.9 + 0.2 * tier)
-	Ink.poly(self, PackedVector2Array([pos + dirv.orthogonal() * r * 0.3, tip, pos - dirv.orthogonal() * r * 0.3]), Color(cols[1], 0.9))
+	sun.ball(pos + dirv * r * 0.9, r * 1.5, Color(col, 0.9), dirv.angle(), Vector2(1.5, 0.4))
+	sun.ball(pos, r * 2.1 * flick, Color(col, 1.0))
 	# Light being pulled in
 	for i in 4:
 		var a := _anim * 2.0 + i * TAU / 4.0
@@ -584,11 +411,7 @@ func _draw_charged_shot(f: float) -> void:
 		var w := 9.0 * size
 		var side := dirv.orthogonal()
 		var at := from + dirv * (30.0 + w)
-		for layer: Array in [[1.08, 2.0, Color(col, 0.2)], [1.0, 1.1, Color(col, 0.75 if full else 0.5)], [0.86, 0.55, Color(cols[1], 0.85)]]:
-			var h: float = half * float(layer[0])
-			var b: float = w * float(layer[1])
-			Ink.poly(self, PackedVector2Array([at - side * h - dirv * b, at - side * h * 0.4 + dirv * b * 0.8, at + side * h * 0.4 + dirv * b * 0.8,
-				at + side * h - dirv * b, at + side * h * 0.35 - dirv * b * 0.7, at - side * h * 0.35 - dirv * b * 0.7]), layer[2])
+		FotoGlow.of(self, FotoGlow.TEAR).begin().tear(at - dirv * half * 0.2, half * 1.3, dirv.angle(), Color(col, 1.0 if full else 0.7))
 		reach += w * 2.0
 		# Air torn into the rift
 		for i in 5:
@@ -600,17 +423,7 @@ func _draw_charged_shot(f: float) -> void:
 		var elements: Array = [] if puppet else GameState.ras_elements()
 		col = SkillData.ras_color(elements)
 		var at := from + dirv * (16.0 + r)
-		Ink.disc(self, at, r * 1.15, Color(col, 0.18))
-		Ink.disc(self, at, r * 0.92, Color(col.darkened(0.55), 0.7))
-		for i in 5:
-			var pts := PackedVector2Array()
-			for k in 7:
-				var q := k / 6.0
-				pts.append(at + Vector2.from_angle(_anim * 15.0 + i * TAU / 5.0 - q * 2.3) * r * lerpf(0.28, 1.15, q))
-			# (as in rasengan_ball.gd: with several elements every arm shows one)
-			var arm: Color = SkillData.RAS_ELEMENTS[elements[i % elements.size()]].color if elements.size() >= 2 else col.lightened(0.15 if i % 2 == 0 else 0.5)
-			draw_polyline(pts, Color(arm, 0.9 if full else 0.6), maxf(2.0, r * 0.13))
-		Ink.disc(self, at, r * 0.28, Color(0.02, 0.07, 0.1))
+		RasenganBall.draw_ball(self, at, r, col, elements, _anim * 30.0, 1.0 if full else 0.75)
 		for e: String in elements:
 			RasenganBall.draw_element(self, at, e, GameState.ras_element_rank(e), r, dirv, _anim * 30.0, _anim, 0.9 if full else 0.5)
 		reach += r * 2.0
@@ -618,64 +431,3 @@ func _draw_charged_shot(f: float) -> void:
 		for i in 6:
 			var p0 := from + dirv * (reach + 24.0 + i * 46.0)
 			Ink.line(self, p0, p0 + dirv * 22.0, Color(col.lightened(0.3), 0.5 - i * 0.07), 3.0)
-
-
-## Fist style: sword on the back, two fists that punch with the combo.
-func _draw_fists(f: float, lean: float, modes: Array) -> void:
-	# Sheathed sword across the back
-	Ink.line(self, Vector2(-14 * f + lean, -70), Vector2(10 * f + lean, -30), Color(0.25, 0.2, 0.2), 5.0)
-	var skin := Color(1.0, 0.82, 0.66)
-	var fist_col := skin
-	if (GameState.has_perk("fist", "armament") and not puppet) or "gear" in modes:
-		fist_col = Color(0.5, 0.55, 0.62)   # iron glove
-	var size := 7.0 * (1.6 if "gear" in modes else 1.0)
-	var shoulder := Vector2(6 * f + lean, -56)
-	var back_shoulder := Vector2(-4 * f + lean, -56)
-	# Guard pose
-	var front := shoulder + Vector2(16 * f, 4)
-	var back := back_shoulder + Vector2(12 * f, -2)
-	if state == State.ATTACK:
-		var move: Dictionary = _move()
-		var t := _attack_time
-		var k := 0.0
-		if t >= move.startup:
-			k = clampf((t - move.startup) / float(move.active), 0.0, 1.0)
-			k = 1.0 - pow(1.0 - k, 3.0)
-		var reach := 40.0 * stat("reach_mult") * fist_reach()
-		var hgt: float = -float(move.get("punch", 0.0)) * 30.0
-		var punch_end := shoulder + Vector2(reach * f, hgt)
-		if _combo_index % 2 == 1:
-			back = back_shoulder.lerp(back_shoulder + Vector2(reach * 1.1 * f, hgt), k)
-		else:
-			front = front.lerp(punch_end, k)
-		# Impact streaks
-		if k > 0.2 and k < 1.0:
-			var tip := back if _combo_index % 2 == 1 else front
-			var c := _aura() if _aura().a > 0.0 else Color(1.0, 0.85, 0.5)
-			for i in 3:
-				Ink.line(self, tip - Vector2(f * (12 + i * 8), -6 + i * 6), tip - Vector2(f * (26 + i * 10), -6 + i * 6), Color(c, 0.6 * (1.0 - k)), 3.0)
-			if _combo_index == _combo().size() - 1:
-				Ink.disc(self, tip, 20.0 * k, Color(c, 0.25 * (1.0 - k)))
-	# Sleeve up to the elbow; a fist that flies further hangs on a chain.
-	for arm: Array in [[back_shoulder, back], [shoulder, front]]:
-		var a0: Vector2 = arm[0]
-		var a1: Vector2 = arm[1]
-		var elbow := a0 + (a1 - a0).limit_length(20.0)
-		Ink.line(self, a0, elbow, Color(0.12, 0.2, 0.27), 6.0)
-		var gap := elbow.distance_to(a1)
-		if gap > 14.0:
-			var along := (a1 - elbow).normalized()
-			for i in int(gap / 8.0):
-				var link := elbow + along * (i * 8.0 + 4.0)
-				var half := (along if i % 2 == 0 else along * 0.6) * 4.5
-				Ink.line(self, link - half, link + half, Color(0.62, 0.66, 0.74), 4.0 if i % 2 == 0 else 2.0)
-		elif gap > 0.5:
-			Ink.line(self, elbow, a1, skin.darkened(0.1), 5.0)
-	Ink.disc(self, back, size, fist_col.darkened(0.2))
-	Ink.disc(self, front, size, fist_col)
-	if "gear" in modes:
-		# Anchor flukes on the big fists
-		for at: Vector2 in [back, front]:
-			draw_arc(at, size + 3.0, (-1.3 if f > 0.0 else PI - 1.3), (1.3 if f > 0.0 else PI + 1.3), 10, Color(0.75, 0.95, 1.0), 4.0)
-	# Wraps on the fists
-	Ink.line(self, front + Vector2(-size * 0.6, 0), front + Vector2(size * 0.6, 0), Color(0.9, 0.9, 0.95, 0.8), 2.0)

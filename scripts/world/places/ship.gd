@@ -113,8 +113,7 @@ func _paint_hull(b: MeshBrush) -> void:
 			# Mast with a torn sail, castles under the side decks
 			b.grad(Rect2(m + 86, y - 560, 20, 560), c.lightened(0.1), c)
 			var sail := Color(0.62, 0.66, 0.66)
-			b.draw_polygon(PackedVector2Array([Vector2(m - 130, y - 530), Vector2(m + 320, y - 530), Vector2(m + 300, y - 300), Vector2(m + 180, y - 330), Vector2(m + 90, y - 262), Vector2(m - 20, y - 330), Vector2(m - 110, y - 296)]),
-				PackedColorArray([sail.darkened(0.3), sail.darkened(0.3), sail.darkened(0.45), sail.darkened(0.4), sail.darkened(0.5), sail.darkened(0.4), sail.darkened(0.45)]))
+			b.sail(Rect2(m - 130, y - 532, 450, 232), sail.darkened(0.12), 20.0, 60.0)
 			b.draw_rect(Rect2(m - 146, y - 540, 484, 11), c.lightened(0.05))
 			for i in 2:
 				var r: Rect2 = place.decks[i]
@@ -148,9 +147,12 @@ func _paint_sea(b: MeshBrush) -> void:
 		while x < x1 + 100.0:
 			var a := top + sin(t * 1.6 + x * 0.02) * 5.0
 			var e := top + sin(t * 1.6 + (x + 40.0) * 0.02) * 5.0
+			# (Runs out softly at both ends.)
+			var l := smoothstep(x0 - 90.0, x0 + 110.0, x) * (1.0 - smoothstep(x1 - 100.0, x1 + 100.0, x))
+			var r := smoothstep(x0 - 90.0, x0 + 110.0, x + 40.0) * (1.0 - smoothstep(x1 - 100.0, x1 + 100.0, x + 40.0))
 			b.draw_polygon(PackedVector2Array([Vector2(x, a), Vector2(x + 40, e), Vector2(x + 40, top + 190), Vector2(x, top + 190)]),
-				PackedColorArray([Color(0.13, 0.35, 0.43, 0.75), Color(0.13, 0.35, 0.43, 0.75), Color(0.04, 0.12, 0.18, 0.95), Color(0.04, 0.12, 0.18, 0.95)]))
-			b.draw_line(Vector2(x, a), Vector2(x + 40, e), Color(0.75, 0.93, 0.98, 0.8), 3.0)
+				PackedColorArray([Color(0.13, 0.35, 0.43, 0.75 * l), Color(0.13, 0.35, 0.43, 0.75 * r), Color(0.04, 0.12, 0.18, 0.95 * r), Color(0.04, 0.12, 0.18, 0.95 * l)]))
+			b.draw_line(Vector2(x, a), Vector2(x + 40, e), Color(0.75, 0.93, 0.98, 0.8 * l), 3.0)
 			x += 40.0
 	elif place.style == "galley" and _down > 0.0:
 		var low := y + float(place.h)
