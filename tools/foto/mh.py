@@ -1,6 +1,6 @@
 """MakeHuman (CC0) body + clothes/hair fitting + skinning with numpy. Units metres, Y up, faces +Z."""
 import os
-import json,base64,numpy as np
+import json,base64,functools,numpy as np
 import pack
 S=0.1
 class Body:
@@ -44,6 +44,7 @@ for s_,l in (('Left','L'),('Right','R')):
 PAR={'Spine':'Hips','Spine1':'Spine','Spine2':'Spine1','Neck':'Spine2','Head':'Neck'}
 for s_ in('Left','Right'): PAR.update({s_+'Shoulder':'Spine2',s_+'Arm':s_+'Shoulder',s_+'ForeArm':s_+'Arm',s_+'Hand':s_+'ForeArm',s_+'UpLeg':'Hips',s_+'Leg':s_+'UpLeg',s_+'Foot':s_+'Leg',s_+'Toe':s_+'Foot'})
 ORDER=['Hips','Spine','Spine1','Spine2','Neck','Head']+[a+b for a in('Left','Right') for b in('Shoulder','Arm','ForeArm','Hand','UpLeg','Leg','Foot','Toe')]
+@functools.lru_cache(None)
 def group(b):
     """MH bone -> driving joint (fingers keep their own)"""
     side='Left' if b.endswith('.L') else 'Right' if b.endswith('.R') else ''
@@ -90,7 +91,9 @@ def fk(body,R,hips):
         p=PAR[j]; Rp,op=T[p]; o=op+Rp@(body.J[SEG[j][0]]-body.J[SEG[p][0]])
         T[j]=(R.get(j,Rp),o)
     return T
-def skin(body,P,W,T,curl=None):
+def skin(body,P,W,T,curl=None): return blend(bones(body,T,curl),P,W)
+def blend(M,P,W): B=(W@M.reshape(len(M),12)).reshape(-1,3,4); return np.einsum('vij,vj->vi',B[:,:,:3],P)+B[:,:,3]
+def bones(body,T,curl=None):
     """linear blend skinning; curl={'Left':deg,'Right':deg} bends the fingers"""
     M=np.zeros((len(body.bn),3,4))
     F={}
@@ -110,5 +113,4 @@ def skin(body,P,W,T,curl=None):
                         a2=np.cross(along/np.linalg.norm(along),ax)*sg*.6+ax*.5; a2=a2/np.linalg.norm(a2)
                     R=axis(a2,d); p=Jh[b+'____head']
                     acc=(acc[0]@R,acc[0]@(p-R@p)+acc[1]); i=body.bn.index(b); M[i,:,:3]=acc[0]; M[i,:,3]=acc[1]
-    B=np.einsum('vb,bij->vij',W,M)
-    return np.einsum('vij,vj->vi',B[:,:,:3],P)+B[:,:,3]
+    return M

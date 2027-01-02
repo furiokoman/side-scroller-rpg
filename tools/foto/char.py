@@ -77,10 +77,14 @@ class Char:
         d=s.add(name,P,W,faces,None,mat,**k)
         if not smooth_: d['o'].data.polygons.foreach_set('use_smooth',[False]*len(faces))
         return d
-    def apply(s,T,curl,skip=()):
-        out={}
+    def apply(s,T,curl,cloth=None):
+        """cloth True: only the loose parts (target for the cloth), False: only the rest, None: all"""
+        out={}; M=mh.bones(s.b,T,curl)
         for d in s.parts:
-            P=mh.skin(s.b,d['P'],d['W'],T,curl); d['pos']=P; out[d['name']]=P
+            if cloth is not None and bool(d.get('cloth'))!=cloth: continue
+            if not len(d['P']): continue
+            if 'rj' not in d: one=(d['W'].max(0)>.999)&(d['W'].min(0)>.999); d['rj']=int(np.where(one)[0][0]) if one.any() else -1
+            P=d['P']@M[d['rj'],:,:3].T+M[d['rj'],:,3] if d['rj']>=0 else mh.blend(M,d['P'],d['W']); d['pos']=P; out[d['name']]=P
             if d.get('cloth'): continue
             bl.setP(d['o'],P)
         return out
@@ -117,12 +121,16 @@ def ikpose(b,p):
         d1,d2=k-a,e-k; ax=np.cross(d1,d2); ax=nz(ax) if np.linalg.norm(ax)>1e-4 else V(sg,0,0)
         r1,r2=J(s_+'ForeArm')-J(s_+'Arm'),J(s_+'Hand')-J(s_+'ForeArm'); rax=nz(np.cross(r1,r2))
         R[s_+'Arm']=bone(b,s_+'Arm',d1,ax,rax); R[s_+'ForeArm']=bone(b,s_+'ForeArm',d2,ax,rax); R[s_+'Hand']=R[s_+'ForeArm']
-        if g('blade') is not None and l=='R':
+        if g('blade') is not None and l=='R' and hasattr(b,'grip'):
             # the fist holds the grip: rest grip axis (across the palm) -> blade direction, palm normal kept close
             G=b.grip; d=nz(V(*p['blade'])); R[s_+'Hand']=arc(R[s_+'ForeArm']@G,d)@R[s_+'ForeArm']
             # limit wrist bend visually by rolling forearm half way
             R[s_+'ForeArm']=mix(R[s_+'ForeArm'],R[s_+'Hand'],.0)
     return R,h
+def solve(b,p):
+    """ikpose, plus the second hand on a long weapon: p['two'] = distance along the shaft"""
+    if p.get('two') is None or not hasattr(b,'grip'): return ikpose(b,p)
+    R,h=ikpose(b,p); T=mh.fk(b,R,h); l=b.J['wrist.L____head']; f=b.J['finger3-1.L____head']; r=b.J['finger3-1.R____head']; fist=T['RightHand'][1]+T['RightHand'][0]@((r-b.J['wrist.R____head'])*.8); q=dict(p); q['handL']=list(fist+nz(V(*p['blade']))*p['two']-nz(V(.25,.1,.2))*.07); q['worldL']=1; return ikpose(b,q)
 def mix(A,B,t): return A if t==0 else A@rotpow(A.T@B,t)
 def rotpow(R,t):
     a=math.acos(np.clip((np.trace(R)-1)/2,-1,1))
@@ -150,7 +158,9 @@ class Cloth:
             if n==4: E.add(tuple(sorted((v[0],v[2])))); E.add(tuple(sorted((v[1],v[3]))))
         E=np.array([e for e in E if free[e[0]]>0 or free[e[1]]>0]); s.E=E; s.L=np.linalg.norm(P[E[:,0]]-P[E[:,1]],axis=1)
         s.cnt=np.maximum(np.bincount(E.ravel(),minlength=len(P)),1)[:,None]
-        s.x=None
+        from scipy.sparse import csr_matrix
+        w0=(free[E[:,0]]>.02)*1.; w1=(free[E[:,1]]>.02)*1.; s.ws=np.maximum(w0+w1,1e-6); n=len(E); r=np.arange(n); s.M=csr_matrix((np.r_[w0,-w1],(np.r_[E[:,0],E[:,1]],np.r_[r,r])),shape=(len(P),n))
+        s.act=free>.02; s.x=None
     def step(s,target,T,dt,sub=6,it=10,vel=0.):
         """vel: forward speed of the character (air drag), T: joints"""
         if s.x is None: s.x=target.copy(); s.v=np.zeros_like(target); s.tp=target.copy()
@@ -162,14 +172,15 @@ class Cloth:
             if s.wind: a+=V(np.sin(s.t*3.1)*.6 if hasattr(s,'t') else 0,0,-s.wind)
             s.v+=a*h; old=s.x.copy(); x=s.x+s.v*h*fr
             x=tg*(1-fr)+x*fr+ (tg-x)*fr*s.stiff*h*60*.05
-            w0=np.where(s.free[s.E[:,0]]>0.02,1.,0.); w1=np.where(s.free[s.E[:,1]]>0.02,1.,0.); ws=np.maximum(w0+w1,1e-6)
-            for _ in range(it):
-                d=x[s.E[:,1]]-x[s.E[:,0]]; l=np.linalg.norm(d,axis=1); c=((l-s.L)/np.maximum(l,1e-6)/ws)[:,None]*d
-                dx=np.zeros_like(x); np.add.at(dx,s.E[:,0],c*w0[:,None]); np.add.at(dx,s.E[:,1],-c*w1[:,None]); x+=dx/s.cnt*2.2
+            e0,e1=s.E[:,0],s.E[:,1]
+            for n_ in range(it):
+                d=x[e1]-x[e0]; l=np.sqrt(np.einsum('ij,ij->i',d,d)); d*=((l-s.L)/np.maximum(l,1e-6)/s.ws)[:,None]; x=x+(s.M@d)/s.cnt*2.2
+                if n_%3<2 and n_<it-1: continue
                 x=s.collide(x,T,fr)
             s.v=(x-old)/h*s.damp; s.v*=fr; s.x=x
         s.tp=target.copy(); return x
     def collide(s,x,T,fr):
+        i=np.where(s.act)[0]; y=x[i]
         for (ja,jb,ra,rb) in s.col:
-            a=ja(T); b=jb(T); d=b-a; t=np.clip(((x-a)@d)/(d@d),0,1)[:,None]; c=a+t*d; r=ra+(rb-ra)*t; e=x-c; l=np.linalg.norm(e,axis=1,keepdims=True); pen=np.maximum(r-l,0); x=x+e/np.maximum(l,1e-6)*pen*(fr>0.02)
-        x[:,1]=np.maximum(x[:,1],.015); return x
+            a=ja(T); b=jb(T); d=b-a; t=np.clip(((y-a)@d)/(d@d),0,1)[:,None]; r=ra+(rb-ra)*t; e=y-a-t*d; l=np.sqrt(np.einsum('ij,ij->i',e,e))[:,None]; y=y+e/np.maximum(l,1e-6)*np.maximum(r-l,0)
+        y[:,1]=np.maximum(y[:,1],.015); x=x.copy(); x[i]=y; return x

@@ -51,3 +51,55 @@ FOE={'idle':(2.0,10,True,[(0,FG),(.5,FB),(1,FG)]),
  'attack':(.67,12,False,[(0,FW2),(.1,FM),(.19,FE),(.6,P(FE,lean=44)),(1,FG)]),
  'hurt':(.3,4,False,[(0,FG),(.3,FH),(1,P(FH,lean=-8))]),
  'die':(.6,12,False,[(0,FH),(.4,FFALL),(.75,DIE2),(1,P(DIE3,footL=[.2,.075,.6,-20,15]))])}
+
+# ---------------------------------------------------------------- enemies and bosses: one set of moves per way of fighting
+LOOK=-26      # everyone turns the face a little towards us
+def E(p,**k): d=dict(p); d.setdefault('headyaw',LOOK); d.update(k); return d
+def swing(g,w,m,e,idle=(2.0,8),wind=(.5,5),att=(.6,9),two=None,walk='walk_slouch',hurt=None):
+    """guard, wind-up, middle and end of the blow -> full set"""
+    o=dict(two=two) if two is not None else {}
+    g,w,m,e=[E(dict(p,**o)) for p in(g,w,m,e)]; b=E(g,hip=[g['hip'][0],g['hip'][1]-.014,g['hip'][2]],lean=g.get('lean',0)+2.5)
+    h=E(dict(hurt or FH,**o)); w0=lerp(g,w,.9); ho=[w['hip'][0],w['hip'][1]-.02,w['hip'][2]-.035]; w2=E(w,hip=ho,lean=w.get('lean',0)-3)
+    fall=E(dict(FFALL),headyaw=0); d2=E(dict(DIE2),headyaw=0); d3=E(P(DIE3,footL=[.2,.075,.6,-20,15]),headyaw=0)
+    return {'idle':(idle[0],idle[1],True,[(0,g),(.5,b),(1,g)]),'walk':(1.1167,12,True,walk),'run':(.733,12,True,'run'),
+     'windup':(wind[0],wind[1],False,[(0,g),(.6,w),(1,w2)]),'attack':(att[0],att[1],False,[(0,w2),(.13,m),(.25,e),(.6,E(e,lean=e.get('lean',0)-3)),(1,g)]),
+     'hurt':(.3,3,False,[(0,g),(.35,h),(1,E(h,lean=h.get('lean',0)+8))]),'die':(.6,9,False,[(0,h),(.4,fall),(.75,d2),(1,d3)])}
+# upright stances
+SG=P(FG,hip=[0,.9,0],hyaw=-30,hpitch=3,lean=8,handR=[-.28,-.34,.24],handL=[.22,-.14,.34],elbL=[.9,-.7,-.2],blade=bd(28,-.3),footL=[.15,.075,.24,0,4],footR=[-.18,.075,-.24,0,-45])
+FN=P(GUARD,hip=[0,.91,0],hyaw=-50,lean=2,twist=-8,handR=[-.14,-.18,.44],handL=[.3,-.12,-.2],elbL=[1,-.4,-.8],blade=bd(-48,-.05),footL=[.12,.075,.28,0,0],footR=[-.14,.075,-.26,0,-70])
+SP=P(GUARD,hip=[0,.87,0],hyaw=-48,lean=12,twist=-10,handR=[-.24,-.3,.02],elbR=[-.8,.1,-1],elbL=[.6,-1,0],blade=bd(8,.05),footL=[.13,.075,.34,0,0],footR=[-.17,.075,-.34,0,-65])
+TH=P(GUARD,hip=[0,.89,0],hyaw=-38,lean=7,handR=[-.24,-.2,.28],handL=[.2,-.1,.38],blade=bd(-35,-.3))
+ST=P(GUARD,hip=[0,.92,0],hyaw=-30,hpitch=0,lean=5,handR=[-.3,-.16,.32],handL=[.24,-.34,.14],elbR=[-1,-.7,-.2],blade=[-.06,1,.05],footL=[.12,.075,.18,0,4],footR=[-.15,.075,-.18,0,-40])
+SL=P(GUARD,hip=[0,.86,0],hyaw=-32,hpitch=5,lean=18,handR=[-.24,-.42,.24],handL=[.2,-.4,.3],blade=bd(18,.35),footL=[.2,.075,.26,0,6],footR=[-.24,.075,-.26,0,-42])
+FI=P(GUARD,hip=[0,.86,0],hyaw=-42,hpitch=5,lean=16,handR=[-.14,-.1,.3],handL=[.14,-.02,.42],elbR=[-.7,-1,0],elbL=[.7,-1,0],footL=[.17,.075,.3,0,0],footR=[-.2,.075,-.3,0,-55])
+FL=P(GUARD,hip=[0,1.06,0],hyaw=-32,hpitch=2,lean=5,handR=[-.38,-.26,.2],handL=[.38,-.22,.26],elbR=[-1,-.5,-.3],elbL=[1,-.5,-.3],footL=[.09,.3,.06,55,0],footR=[-.09,.36,-.1,60,-10],blade=bd(30,-.3))
+TW=P(GUARD,hip=[0,.8,0],hyaw=-35,hpitch=8,lean=24,handR=[-.3,-.3,.24],handL=[.28,-.2,.36],blade=bd(-15,-.5),footL=[.17,.075,.36,0,0],footR=[-.2,.075,-.36,0,-55])
+SETS={
+ 'hero':HERO,
+ 'slash':swing(FG,FW,FM,FE),
+ 'guard':swing(SG,P(FW,handL=[.3,-.12,.3]),P(FM,handL=[.34,-.2,.1]),P(FE,lean=34,hip=[0,.76,.16],handL=[.38,-.15,.05]),wind=(.6,5)),
+ 'fence':swing(FN,P(FN,hip=[0,.86,-.14],hyaw=-62,lean=-4,handR=[-.3,-.06,.06],handL=[.2,.05,.4],blade=bd(-8,.1),elbR=[-1,.3,-.6]),P(FN,hip=[0,.8,.14],lean=14,handR=[-.05,-.02,.5],blade=bd(2,.1),footL=[.12,.075,.6,0,0]),P(FN,hip=[0,.74,.24],hyaw=-42,lean=24,handR=[.0,.0,.56],handL=[.3,.06,-.42],blade=bd(3,.06),footL=[.12,.075,.72,0,0],footR=[-.14,.1,-.44,25,-60]),walk='walk_slouch'),
+ 'thrust':swing(SP,P(SP,hip=[0,.83,-.18],hyaw=-58,lean=6,handR=[-.3,-.26,-.24],blade=bd(4,.1)),P(SP,hip=[0,.8,.1],hyaw=-30,lean=22,handR=[-.16,-.22,.24],blade=bd(6,.02),footL=[.13,.075,.56,0,0]),P(SP,hip=[0,.74,.22],hyaw=-10,twist=10,lean=30,handR=[-.08,-.18,.46],blade=bd(6,.02),footL=[.13,.075,.7,0,0],footR=[-.17,.11,-.42,30,-50]),two=.5,att=(.7,9)),
+ 'slam':swing(SL,P(SL,hip=[0,.9,-.12],hyaw=-26,twist=-12,lean=-14,handR=[-.12,.46,.0],elbR=[-1,.3,.2],elbL=[1,.3,.3],blade=bd(-140,.1)),P(SL,hip=[0,.84,.1],hyaw=-10,lean=20,handR=[-.08,.16,.5],blade=bd(-30,.05),footL=[.2,.075,.44,0,0]),P(SL,hip=[0,.66,.16],hyaw=-5,lean=52,handR=[-.05,-.34,.44],blade=bd(20,.05),footL=[.2,.075,.52,0,0],footR=[-.24,.13,-.36,38,-25],headpitch=14),two=-.2,idle=(2.4,8),wind=(.9,6),att=(1.1,10)),
+ 'throw':swing(TH,P(TH,hip=[0,.88,-.14],hyaw=-55,twist=-28,lean=-10,handR=[-.34,.3,-.14],handL=[.1,.08,.48],elbR=[-1,.2,-.4],blade=bd(-120,-.2)),P(TH,hip=[0,.88,.06],hyaw=-15,twist=8,lean=10,handR=[-.14,.22,.46],handL=[.3,-.14,.1],blade=bd(-25,0),footL=[.14,.075,.44,0,0]),P(TH,hip=[0,.84,.1],hyaw=0,twist=24,lean=26,handR=[.04,-.12,.5],handL=[.32,-.2,-.1],blade=bd(20,.1),footL=[.14,.075,.46,0,0],footR=[-.17,.1,-.34,26,-30]),wind=(.6,5),att=(.6,7)),
+ 'cast':swing(ST,P(ST,hip=[0,.93,-.04],lean=-8,handR=[-.24,.16,.3],handL=[.34,.2,.24],elbL=[1,-.3,0],blade=[-.05,1,-.12],headpitch=-10),P(ST,hip=[0,.9,.05],hyaw=-14,lean=10,handR=[-.14,.06,.46],handL=[.2,.1,.42],blade=[0,.75,.65]),P(ST,hip=[0,.88,.08],hyaw=-8,lean=14,handR=[-.1,-.02,.48],handL=[.18,.02,.46],blade=[0,.62,.78]),wind=(.8,6),att=(.8,8)),
+ 'staffbig':swing(P(ST,handR=[-.16,-.14,.38],two=.0),P(ST,hip=[0,.9,-.12],hyaw=-50,twist=-20,lean=-6,handR=[-.3,.14,-.05],handL=[.0,.1,.1],blade=[-.1,.9,-.5]),P(ST,hip=[0,.86,.08],hyaw=-14,lean=14,handR=[-.14,.1,.4],blade=[0,.5,.8],footL=[.12,.075,.4,0,0]),P(ST,hip=[0,.8,.14],hyaw=-4,lean=24,handR=[-.05,-.1,.46],blade=[0,-.02,1],footL=[.12,.075,.52,0,0],footR=[-.15,.1,-.32,28,-35]),two=-.3),
+ 'twin':swing(TW,P(TW,hip=[0,.76,-.14],hyaw=-45,twist=-25,lean=14,handR=[-.36,-.02,-.1],handL=[.05,.05,.44],blade=bd(160,-.4)),P(TW,hip=[0,.8,.12],hyaw=-10,lean=22,handR=[-.1,.06,.5],handL=[.32,.06,.2],blade=bd(-10,.1),footL=[.15,.075,.5,0,0]),P(TW,hip=[0,.72,.2],hyaw=10,twist=24,lean=36,handR=[.12,-.2,.44],handL=[.4,.02,-.2],blade=bd(20,.4),footL=[.15,.075,.58,0,0],footR=[-.2,.12,-.42,35,-30])),
+ 'fists':swing(FI,P(FI,hip=[0,.84,-.12],hyaw=-58,twist=-25,lean=8,handR=[-.3,-.08,-.2],elbR=[-.8,0,-1],handL=[.06,.05,.46]),P(FI,hip=[0,.84,.1],hyaw=-10,twist=10,lean=18,handR=[-.05,.02,.5],handL=[.18,-.06,.2],footL=[.17,.075,.5,0,0]),P(FI,hip=[0,.8,.18],hyaw=8,twist=24,lean=26,handR=[.04,.02,.58],handL=[.2,-.12,.1],elbR=[-.8,-.3,0],footL=[.17,.075,.58,0,0],footR=[-.2,.11,-.38,30,-35])),
+ 'float':swing(FL,P(FL,hip=[0,1.08,-.06],lean=-10,handR=[-.34,.3,.14],handL=[.36,.34,.18],elbR=[-1,-.2,0],elbL=[1,-.2,0],headpitch=-8),P(FL,hip=[0,1.06,.04],lean=8,handR=[-.16,.14,.44],handL=[.18,.16,.44]),P(FL,hip=[0,1.05,.08],lean=14,handR=[-.14,-.0,.52],handL=[.16,.02,.52]),wind=(.8,5),att=(.8,8),hurt=P(FL,lean=-20,hip=[0,1.06,-.1],handR=[-.46,-.05,.2],handL=[.46,0,.2],headpitch=-15)),
+}
+for k in('float',):    # no steps while hovering: leaning forward instead
+    s=SETS[k]; f=E(FL,hip=[0,1.06,0],hpitch=14,lean=16,footL=[.09,.36,-.22,60,0],footR=[-.09,.44,-.34,65,-10],handR=[-.34,-.3,-.05],handL=[.34,-.26,.0]); s['walk']=(1.2,6,True,[(0,f),(.5,E(f,hip=[0,1.045,0])),(1,f)]); s['run']=s['walk']
+GAIT={'slam':dict(walk='walk_slouch')}
+# bosses without weapon, straw puppet, villagers
+SF=P(FI,hip=[0,.86,0],lean=14,handR=[-.34,-.42,.2],handL=[.34,-.4,.24],elbR=[-1,-.7,-.2],elbL=[1,-.7,-.2])
+SETS['fistslam']=swing(SF,P(SF,hip=[0,.9,-.1],lean=-14,handR=[-.2,.48,.02],handL=[.2,.48,.04],elbR=[-1,.3,.2],elbL=[1,.3,.2]),P(SF,hip=[0,.84,.1],lean=20,handR=[-.16,.15,.5],handL=[.16,.15,.5],footL=[.17,.075,.44,0,0]),P(SF,hip=[0,.68,.16],lean=50,handR=[-.14,-.36,.4],handL=[.14,-.36,.4],footL=[.17,.075,.52,0,0],footR=[-.2,.13,-.36,38,-25],headpitch=14),idle=(2.4,8),wind=(.9,6),att=(1.1,10))
+CF=P(ST,handR=[-.3,-.3,.24],handL=[.28,-.2,.32],blade=bd(20))
+SETS['castfist']=swing(CF,P(CF,hip=[0,.9,-.08],hyaw=-46,lean=-4,handR=[-.34,-.02,-.1],handL=[.06,.1,.44]),P(CF,hip=[0,.89,.05],hyaw=-12,lean=8,handR=[-.08,.08,.5],handL=[.24,-.1,.1],footL=[.12,.075,.36,0,0]),P(CF,hip=[0,.87,.08],hyaw=-4,lean=14,handR=[-.02,.06,.56],handL=[.28,-.2,-.05],footL=[.12,.075,.4,0,0]),wind=(.6,5),att=(.7,8))
+CA=P(GUARD,hip=[0,.93,0],hyaw=-30,hpitch=0,lean=1,twist=0,handR=[-.3,-.42,.16],handL=[.3,-.5,.06],elbR=[-.8,-1,-.4],elbL=[.8,-1,-.4],blade=[-.1,1,.2],footL=[.11,.075,.08,0,8],footR=[-.12,.075,-.06,0,-35],headpitch=2)
+def calm(a): a=E(a,headyaw=-34); return {'idle':(2.6,8,True,[(0,a),(.5,E(a,hip=[0,a['hip'][1]-.008,0],lean=a['lean']+1.5,headyaw=-28)),(1,a)]),'walk':(1.1167,12,True,'walk_slouch')}
+SETS['calm']=calm(CA); SETS['calmbent']=calm(P(CA,hip=[0,.88,-.03],hpitch=10,lean=26,handR=[-.26,-.28,.36],blade=[-.05,1,.05],headpitch=8))
+T_=P(CA,hyaw=-20,hip=[0,1.0,0],handR=[-.5,0,0],handL=[.5,0,0]); SETS['stand']={'idle':(1.,1,True,[(0,T_),(1,T_)])}
+def turn_(n,a0=0,a1=360,**k): return [(i/n,P(T_,hyaw=a0+(a1-a0)*i/n,headyaw=a0+(a1-a0)*i/n,**k)) for i in range(n+1)]
+SETS['spin']={'idle':(1.6,6,True,[(0,T_),(.5,P(T_,hroll=3)),(1,T_)]),'walk':(.8,6,True,[(0,P(T_,hroll=6)),(.5,P(T_,hroll=-6)),(1,P(T_,hroll=6))]),'windup':(.55,4,False,[(0,T_),(1,P(T_,hyaw=-75,headyaw=-75))]),'attack':(.25,8,True,turn_(8)),'hurt':(.3,2,False,[(0,T_),(1,P(T_,hroll=12))]),'die':(.6,5,False,[(0,T_),(.5,P(T_,hroll=40,hip=[0,.8,0])),(1,P(T_,hroll=86,hip=[0,.3,0]))])}
+SETS['spin']['run']=SETS['spin']['walk']

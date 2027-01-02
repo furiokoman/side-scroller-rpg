@@ -1,5 +1,7 @@
 """All figures of the game, built from one kit: body, clothes, armour, hair, weapons."""
 from anime import *
+import functools
+from char import solve
 BUILD={}
 def fig(f): BUILD[f.__name__]=f; return f
 def dyed(name,col,tex='outfit_mindfront_kimono_dye.jpg',dirt=None): return cloth_tex('uv'+name,tex,col,dirt=dirt or tuple(x*.45 for x in col))
@@ -64,6 +66,12 @@ def ball(ctr,r,n=14,m=9,cut=None,R=None):
     P=np.array(P); P=P if R is None else P@R.T; return P+np.array(ctr,float),F
 def tube(pts,rad,n=10,flat_=1.,up=None):
     pts=np.array(pts,float); S=[]
+    if 3<=len(pts)<=8 and flat_==1. and n>=7:      # round off the corners
+        m=len(pts); rr=np.array(rad if hasattr(rad,'__len__') else [rad]*m,float); Q=[];R_=[]
+        for i in range(m-1):
+            a,b,c,d=pts[max(i-1,0)],pts[i],pts[i+1],pts[min(i+2,m-1)]
+            for t in(0,1/3,2/3): Q.append(.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3)); R_.append(rr[i]+(rr[i+1]-rr[i])*t)
+        pts=np.array(Q+[pts[-1]]); rad=R_+[rr[-1]]
     for i,p in enumerate(pts):
         d=nz(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)]); u=up if up is not None else (V(0,1,0) if abs(d[1])<.9 else V(1,0,0)); a=nz(np.cross(d,u)); q=np.cross(a,d); r=rad[i] if hasattr(rad,'__len__') else rad
         S.append(np.array([p+(a*math.cos(t)+q*math.sin(t)*flat_)*r for t in np.linspace(0,2*math.pi,n+1)[:-1]]))
@@ -230,16 +238,16 @@ def greaves(c,m,t0=.02):
         c.shell('greave'+s,s+'Leg',t0,1.0,.03,m,.007); l='L' if s=='Left' else 'R'; c.rigid('knee'+s,s+'Leg',*ball(c.b.J[f'lowerleg01.{l}____head']+V(0,.0,.045),(.062,.07,.05)),m)
 def shield_(c,m,rim,boss,h=.5,w=.3,tower=False,glow=None):
     """strapped to the left forearm"""
-    J=c.b.J; a=J['lowerarm01.L____head']; b_=J['wrist.L____head']; p=a*.25+b_*.75; d=nz(b_-a); out=nz(np.cross(d,V(0,0,1)))*1; n=V(0,0,1) # front side of the forearm
-    R=np.c_[nz(np.cross(d,n)),d,n]; prof=[]; P=[];F=[]; N=24
+    J=c.b.J; a=J['lowerarm01.L____head']; b_=J['wrist.L____head']; p=a*.25+b_*.75; d=nz(b_-a); out=nz(np.cross(d,V(0,0,1)))*1; n=V(0,0,-1) # outer side of the forearm
+    import poses; G=solve(c.b,poses.SG)[0]['LeftForeArm']; n=nz(V(-.62,.06,.78)); up=V(0,1,0); R=G.T@np.c_[nz(np.cross(n,up)),nz(np.cross(nz(np.cross(n,up)),n)),n]; R=R[:,[1,0,2]]; P=[];F=[]; N=24
     for r in(0.,.35,.7,1.):
         for i in range(N):
             t=i/N*2*math.pi; x,y=math.sin(t),math.cos(t)
             if tower: x=np.sign(x)*abs(x)**.45; y=np.sign(y)*abs(y)**.55; 
-            P.append(p+R@V(y*h*r,x*w*r,.10-.07*r*r*(1 if not tower else abs(x)**2)))
+            P.append(p+R@V(y*h*r,x*w*r,.19-.07*r*r*(1 if not tower else abs(x)**2)))
     for q in range(3):
         for i in range(N): F.append([q*N+i,q*N+(i+1)%N,(q+1)*N+(i+1)%N,(q+1)*N+i])
-    c.rigid('shield','LeftForeArm',np.array(P),F,m,solid=.02); c.rigid('shrim','LeftForeArm',*tube([np.array(P[3*N+i%N]) for i in range(N+1)],.016,6),rim); c.rigid('shboss','LeftForeArm',*ball(p+R@V(0,0,.10),.06),boss)
+    c.rigid('shield','LeftForeArm',np.array(P),F,m,solid=.02); c.rigid('shrim','LeftForeArm',*tube([np.array(P[3*N+i%N]) for i in range(N+1)],.016,6),rim); c.rigid('shboss','LeftForeArm',*ball(p+R@V(0,0,.19),.06),boss)
 # ---------------------------------------------------------------- bodies
 AVG='macrodetails/universal-male-young-averagemuscle-averageweight'; MUS='macrodetails/universal-male-young-maxmuscle-averageweight'; BIG='macrodetails/universal-male-young-maxmuscle-maxweight'
 SHAPES=dict(slim={AVG:1},fit={AVG:.5,MUS:.5,'torso/torso-vshape-incr':.35},strong={MUS:.9,BIG:.25,'torso/torso-vshape-incr':.6},huge={BIG:1.25,MUS:.35,'torso/torso-vshape-incr':1.3,'torso/torso-scale-horiz-incr':1.1,'torso/torso-scale-depth-incr':.8,'armslegs/l-upperarm-scale-horiz-incr':.9,'armslegs/r-upperarm-scale-horiz-incr':.9,'armslegs/l-lowerarm-scale-horiz-incr':1.,'armslegs/r-lowerarm-scale-horiz-incr':1.,'armslegs/l-hand-scale-incr':.9,'armslegs/r-hand-scale-incr':.9})
@@ -312,8 +320,8 @@ def duelist():
 @fig
 def banner():
     c=person('fit'); bu=dyed('r',C(.24,.38,.60)); bm=mat('bm',(.22,.34,.55)); gd=mat('gd',(1.,.80,.32)); pants(c,mat('tr',(.2,.22,.3))); shoes(c,LEA()); co=robe(c,bu,.42,.01); face_black(c,c.dele); skin(c,keep=lambda q:q[1]<c.b.J['neck02____head'][1]); mask(c,mat('mk',(.94,.92,.86)),style='calm',glow=(1,.8,.3)); hood(c,bm); brimhat(c,bm,gd,.17,.09); belt(c,gd,co,gd); bracers(c,gd); boots(c,LEA(),gd); pad(c,'Left',gd); pad(c,'Right',gd)
-    W(c,dict(grip=shaft(-.75,1.55,.018),guard=join(ball((0,1.58,0),.045),tube([[0,1.48,-.02],[0,1.48,.02]],.01,6))),dict(grip=LEA(),guard=gd))
-    J=c.b.J; G=c.b.grip; p=c.parts[-2]['P'].mean(0); top=c.parts[-1]['P'].mean(0); X=nz(np.cross(G,V(0,0,1))); d,fr=strip(c,'flag','RightHand',top-G*.05,nz(np.cross(G,X)*1.),-G,.55,.72,12,7,bm,taper=.9); k=np.repeat(np.arange(13),8); Cloth(d,np.clip(k/12*1.2-.05,0,1),[],wind=9,damp=.95); c.curl={'Left':30,'Right':72}; c.set='staffbig'; return c
+    W(c,dict(grip=shaft(-.75,1.2,.018),guard=join(ball((0,1.23,0),.045),tube([[0,1.13,-.02],[0,1.13,.02]],.01,6))),dict(grip=LEA(),guard=gd))
+    J=c.b.J; G=c.b.grip; p=c.parts[-2]['P'].mean(0); top=c.parts[-1]['P'].mean(0); X=nz(np.cross(G,V(0,0,1))); d,fr=strip(c,'flag','RightHand',top-G*.36,nz(np.cross(G,X)*1.),-G,.55,.72,12,7,bm,taper=.9); k=np.repeat(np.arange(13),8); Cloth(d,np.clip(k/12*1.2-.05,0,1),[],wind=9,damp=.95); c.curl={'Left':30,'Right':72}; c.set='staffbig'; return c
 @fig
 def hooker():
     c=person('strong'); oi=dyed('r',C(.26,.46,.50)); om=mat('om',(.32,.50,.53)); sv=IRON(2.6); pants(c,mat('tr',(.24,.27,.3))); shoes(c,LEA()); co=robe(c,oi,.36,.02); eyes(c,angry=.8,glow=(1,.55,.2),white=(.05,.03,.03)); skin(c,'grey'); simplehair(c,mat('hr',(.45,.47,.45)),'short',ln=.1); brimhat(c,om,mat('bd2',(.8,.62,.2)),.19,.11,back=1.7); beard(c,mat('bd',(.5,.52,.5)),.12); boots(c,LEA(),LEA()); belt(c,LEA(),co,sv)
@@ -325,7 +333,7 @@ def student():
     c=person('slim',head=1.22); gr=dyed('r',C(.26,.54,.42)); dk=mat('dk',(.12,.26,.20)); mi=mat('mi',(.75,1.,.85)); pants(c,dk); shoes(c,LEA()); co=robe(c,gr,.68,.02); eyes(c,iris=(.05,.25,.15),angry=.35); skin(c); simplehair(c,mat('hr',(.16,.13,.14)),'short',ln=.09); hood(c,dk,tip=.34,off=.034); cap(c,mi,lambda az,el:18<el<34,.016,'band'); bracers(c,mi); boots(c,dk,mi,.15); belt(c,mi,co); tails(c,mi,((.0,.6,.08),)); W(c,dagger(.24),dict(blade=STEEL(),grip=LEA(),guard=mi,pommel=mi)); c.curl={'Left':35,'Right':70}; c.set='throw'; return c
 @fig
 def warlock():
-    c=person('slim'); pu=dyed('r',C(.32,.17,.55)); pm=mat('pm',(.26,.13,.46)); gl=(.8,.45,1.); gd=mat('gd',(.72,.5,.9)); pants(c,pm); co=robe(c,pu,.06,.09,19); face_black(c,c.dele); skin(c,'grey',keep=lambda q:q[1]<c.b.J['neck02____head'][1]); eyes(c,glow=gl,white=(.03,.0,.05),brow=(.0,.0,.0),lash=(.02,0,.03),angry=.8); hood(c,pm,point=.16,off=.036,open_=50); ringcloth(c,'cw',gd,.13,.03,turns=1); belt(c,gd,co,gd); cape(c,pm,1.05,.4); c.curl={'Left':18,'Right':18}; c.set='float'; return c
+    c=person('slim'); pu=dyed('r',C(.32,.17,.55)); pm=mat('pm',(.26,.13,.46)); gl=(.8,.45,1.); gd=mat('gd',(.72,.5,.9)); pants(c,pm); co=robe(c,pu,.06,.09,19); face_black(c,c.dele); skin(c,'grey',keep=lambda q:q[1]<c.b.J['neck02____head'][1]); eyes(c,glow=gl,white=(.03,.0,.05),brow=(.0,.0,.0),lash=(.02,0,.03),angry=.8); hood(c,pm,point=.12,off=.034,open_=72); ringcloth(c,'cw',gd,.13,.03,turns=1); belt(c,gd,co,gd); cape(c,pm,1.05,.4); c.curl={'Left':18,'Right':18}; c.set='float'; return c
 @fig
 def juggernaut():
     c=person('huge',head=.98); ir=IRON(2.2); rp=mat('rp',(.72,.60,.40)); nv=mat('nv',(.24,.33,.45)); pants(c,nv,1.02); shoes(c,LEA()); eyes(c,angry=.9,size=.9); skin(c,'tan'); beard(c,mat('bd',(.42,.35,.3)),.17); bandana(c,nv); body=c.parts[0]; b0=[d for d in c.parts if d['name']=='body'][0]
