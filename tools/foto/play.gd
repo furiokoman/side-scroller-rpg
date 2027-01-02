@@ -2,7 +2,7 @@ extends SceneTree
 ## Starts a stage of the real game, puts enemies or a boss there, takes pictures.
 ##   godot -s tools/foto/play.gd -- <out.jpg prefix> key=value ...
 ##   stage=7 x=900 foes=archer,brute boss=3 modes=bankai,gear style=fist acts=attack,skill_1 shots=3 wait=0.6 zoom=
-var o := {"stage": "1", "x": "", "foes": "", "modes": "", "style": "sword", "acts": "", "shots": "1", "wait": "0.5", "warm": "1.0", "boss": "", "god": "1", "path": "", "gap": "120", "bosses": "", "place": "", "state": "", "y": ""}
+var o := {"stage": "1", "x": "", "foes": "", "modes": "", "style": "sword", "acts": "", "shots": "1", "wait": "0.5", "warm": "1.0", "boss": "", "god": "1", "path": "", "gap": "120", "bosses": "", "place": "", "state": "", "clean": "", "y": ""}
 
 
 func _initialize() -> void:
@@ -41,6 +41,10 @@ func _go() -> void:
 		var cam := root.get_camera_2d()
 		if cam:
 			cam.reset_smoothing()
+	if o.clean != "":
+		for n: CanvasLayer in [main.tutorial, main.hud]:
+			n.process_mode = Node.PROCESS_MODE_DISABLED
+			n.visible = false
 	var k := 0
 	for f: String in o.foes.split(",", false):
 		k += 1
