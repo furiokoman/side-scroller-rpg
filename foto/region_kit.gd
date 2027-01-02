@@ -65,7 +65,11 @@ func ground(a: float, e: float, y: float, deep: float, left: bool, right: bool) 
 	b.smooth = true
 	for side: Array in [[left, a, 1.0], [right, e, -1.0]]:
 		if side[0]:
-			b.stamp(k, "end", Vector2(side[1], y), _c(0.95), Vector2(side[2], 1.0))
+			var eb := k.box("end")
+			var l: float = side[1] + eb.position.x * side[2]
+			var r: float = side[1] + eb.end.x * side[2]
+			b.part(k, "end", Rect2(0, 0, 1, 0.6), Rect2(l, y + eb.position.y, r - l, eb.size.y * 0.6), _c(0.95), _c(0.8))
+			b.part(k, "end", Rect2(0, 0.6, 1, 0.4), Rect2(l, y + eb.position.y + eb.size.y * 0.6, r - l, eb.size.y * 0.4), _c(0.8), Color(_c(0.5), 0.0))
 			b.smooth = true
 			b.grad(Rect2(side[1] if side[2] > 0.0 else side[1] - 3.0, y + 14.0, 3, 130), Color(_c(1.0), 0.16), Color(_c(1.0), 0.0))
 	b.smooth = false

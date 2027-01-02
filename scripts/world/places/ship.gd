@@ -147,9 +147,12 @@ func _paint_sea(b: MeshBrush) -> void:
 		while x < x1 + 100.0:
 			var a := top + sin(t * 1.6 + x * 0.02) * 5.0
 			var e := top + sin(t * 1.6 + (x + 40.0) * 0.02) * 5.0
+			# (Runs out softly at both ends.)
+			var l := smoothstep(x0 - 90.0, x0 + 110.0, x) * (1.0 - smoothstep(x1 - 100.0, x1 + 100.0, x))
+			var r := smoothstep(x0 - 90.0, x0 + 110.0, x + 40.0) * (1.0 - smoothstep(x1 - 100.0, x1 + 100.0, x + 40.0))
 			b.draw_polygon(PackedVector2Array([Vector2(x, a), Vector2(x + 40, e), Vector2(x + 40, top + 190), Vector2(x, top + 190)]),
-				PackedColorArray([Color(0.13, 0.35, 0.43, 0.75), Color(0.13, 0.35, 0.43, 0.75), Color(0.04, 0.12, 0.18, 0.95), Color(0.04, 0.12, 0.18, 0.95)]))
-			b.draw_line(Vector2(x, a), Vector2(x + 40, e), Color(0.75, 0.93, 0.98, 0.8), 3.0)
+				PackedColorArray([Color(0.13, 0.35, 0.43, 0.75 * l), Color(0.13, 0.35, 0.43, 0.75 * r), Color(0.04, 0.12, 0.18, 0.95 * r), Color(0.04, 0.12, 0.18, 0.95 * l)]))
+			b.draw_line(Vector2(x, a), Vector2(x + 40, e), Color(0.75, 0.93, 0.98, 0.8 * l), 3.0)
 			x += 40.0
 	elif place.style == "galley" and _down > 0.0:
 		var low := y + float(place.h)

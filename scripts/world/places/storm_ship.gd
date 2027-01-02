@@ -173,9 +173,13 @@ func _paint_sea(b: MeshBrush) -> void:
 			var x := lerpf(a, e, i / float(n))
 			pts.append(Vector2(x, y + 98.0 + row * 34.0 + sin(x * 0.012 + _t * (1.9 - row * 0.5) + row * 2.0) * 17.0 + sin(x * 0.031 - _t * 2.3) * 7.0))
 		var top := Color(c.lightened(0.12 - row * 0.06), 0.88)
+		var low := c.darkened(0.6)
 		for i in n:
-			b.draw_polygon(PackedVector2Array([pts[i], pts[i + 1], Vector2(pts[i + 1].x, y + 900.0), Vector2(pts[i].x, y + 900.0)]), PackedColorArray([top, top, c.darkened(0.6), c.darkened(0.6)]))
-			b.draw_line(pts[i], pts[i + 1], Color(0.75, 0.92, 0.97, 0.75 - row * 0.3), 4.0)
+			# (Runs out softly at both ends.)
+			var l := clampf(minf(i, n - i) / 6.0, 0.0, 1.0)
+			var r := clampf(minf(i + 1, n - i - 1) / 6.0, 0.0, 1.0)
+			b.draw_polygon(PackedVector2Array([pts[i], pts[i + 1], Vector2(pts[i + 1].x, y + 900.0), Vector2(pts[i].x, y + 900.0)]), PackedColorArray([Color(top, top.a * l), Color(top, top.a * r), Color(low, r), Color(low, l)]))
+			b.draw_line(pts[i], pts[i + 1], Color(0.75, 0.92, 0.97, (0.75 - row * 0.3) * l), 4.0)
 	var k := fmod(MapClock.now(), CYCLE) - (CYCLE - SWEEP)
 	if k > -WARN and k < 0.0:
 		# Spray where it will come from.
