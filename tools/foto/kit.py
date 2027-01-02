@@ -537,8 +537,8 @@ if REG=='masts':
     @back('far')
     def _(W):
         water(W); r=random.Random(4)
-        hz=lambda x,y:max(-2,min(1,max(0,(y-70)/14))*(10+pn(x,W,.05,26,3)+abs(pn(x,W,.22,6,5)))-.8); land_(W,hz,66,120,1.0,ST)
-        x=34; z=hz(x,84)-1; [cyl(x,82,z+k*3.2+1.6,2.5-k*.28,3.25,PLA if k%2 else CL,r2=2.5-k*.28-.28) for k in range(4)]; cyl(x,82,z+13.3,1.8,.5,IRON); cyl(x,82,z+14.6,1.1,2.2,LAMP); cyl(x,82,z+16.3,1.6,1.5,IRON,r2=.1); light(x,78,z+14.6,9000,(1,.75,.4),1)
+        hz=lambda x,y:max(-2,min(1,max(0,(y-70)/14))*min(18,(6.5+pn(x,W,.05,15,3)+abs(pn(x,W,.22,5,5))))-.8); land_(W,hz,66,120,1.0,ST)
+        x=34; z=min(4,hz(x,84)-1); [cyl(x,82,z+k*3.2+1.6,2.5-k*.28,3.25,PLA if k%2 else CL,r2=2.5-k*.28-.28) for k in range(4)]; cyl(x,82,z+13.3,1.8,.5,IRON); cyl(x,82,z+14.6,1.1,2.2,LAMP); cyl(x,82,z+16.3,1.6,1.5,IRON,r2=.1); light(x,78,z+14.6,9000,(1,.75,.4),1)
         for i,(a,w) in enumerate(spread(W,16,26,14,34,6)): grp(lambda:ship(9,2.2,2),a,34+r.uniform(-6,16),0,r.uniform(.8,1.2))
     @back('mid')
     def _(W):
@@ -566,7 +566,7 @@ elif REG=='towers':
         land_(W,lambda x,y:pn(x+y*.2,W,.09,1.6,y*.05)+max(0,y-20)*.05,-4,50,.6,EA); r=random.Random(5)
         for i,(a,w) in enumerate(spread(W,13,20,1,6,21)):
             h=r.uniform(5,9); rnd.seed(50+i); wall(a,a+w,14,lambda x:h,1.0,[(a+w*.3,a+w*.3+1.8,-1,3.4),(a+w*.7,a+w*.7+.9,h*.5,h*.5+1.6)],0,.8); [put(N_,a+.5+k*1.5,13.6,h+.4,.8,.8,1.0) for k in range(int(w/1.5))]
-            H=h*r.uniform(1.4,2.1); x=a+(w-2.5 if i%2 else 2.5); [put(N_,x,13,k*1.0+.5,4.4-k*.10,4.2,1.03) for k in range(int(H))]; [put(N_,x+q*1.5,12,H+.9,.8,.9,1.2) for q in(-1,0,1)]; put([rough_box(WARM,0,1,0,1)],x,10.98,H*.72,.7,.1,1.5); cloth(x-1,10.85,H*.58,2.0,min(4.5,H*.4),CL,i,.3); light(x,9,2,90)
+            H=int(h*r.uniform(1.4,2.1))-.5; x=a+(w-2.5 if i%2 else 2.5); [put(N_,x,13,k*1.0+.5,4.4-k*.10,4.2,1.03) for k in range(int(H+.6))]; [put(N_,x+q*1.5,12,H+.9,.8,.9,1.2) for q in(-1,0,1)]; put([rough_box(WARM,0,1,0,1)],x,10.98,H*.72,.7,.1,1.5); cloth(x-1,10.85,H*.58,2.0,min(4.5,H*.4),CL,i,.3); light(x,9,2,90)
             if i%3==1: sph(a+w*.5,18,h+1,3.4,GOLD,(1,1,.9))
     @back('near')
     def _(W):
