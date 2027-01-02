@@ -1,16 +1,15 @@
-# Foto-Look: so entstehen die Bilder
+# So entstehen die Bilder des Spiels
 
-Das ganze Spiel im gerenderten Look, Figuren mit Anime-Touch. Lebt nur auf diesem
-Branch und wird nie nach main gemischt. Bewegung, Kampf, Karten und Texte sind die
-Skripte des echten Spiels, nur das Aussehen kommt aus Bildern.
+Figuren (mit Anime-Touch) und Landschaft sind 3D-Modelle, in Blender zu Bildern gerendert. Seit Januar 2027
+ist das die Grafik des Spiels; die alte, ganz per Code gezeichnete, steht noch in der Geschichte von git
+(letzter Stand: Commit cdc8ccf).
 
 ## Was wo ist
 
 - `foto/bank.gd` lädt Figuren, `enemy_look.gd` und `hero_look.gd` zeichnen sie, `hero.gdshader` färbt die Formen.
 - `foto/world_look.gd` und `world.gdshader`: Oberflächen für alles, was MeshBrush malt. `region_kit.gd` (Boden, Plattformen,
-  Häuser), `rooms.gd` (Innenräume), `things.gd` (Objekte) setzen Bilder aus `art/kit` ein. Fehlt ein Bild, wird wie früher gemalt.
+  Häuser), `rooms.gd` (Innenräume), `things.gd` (Objekte) setzen Bilder aus `art/kit` ein. Fehlt ein Bild, fehlt die Sache im Spiel: `tests/smoke.gd` prüft das.
 - `foto/glow.gd` und `glow.gdshader`: Licht der Fähigkeiten.
-- `foto/foto.tscn` ist nur ein Merkzeichen: web-deploy.yml baut den Branch nur, wenn es die Datei gibt.
 
 ## Ablauf
 
@@ -27,7 +26,6 @@ Skripte des echten Spiels, nur das Aussehen kommt aus Bildern.
 6. Nach neuen Bildern importieren, dann `sh imports.sh` (verlustbehaftete Kompression, kleiner Download), noch einmal importieren.
 
 Prüfen: `play.gd` spielt Abläufe durch und macht Bilder, `tour.gd` macht Bilder aller Orte einer Stage.
-Veröffentlicht wird es mit jedem Web-Build von main unter `/foto/` (web-deploy.yml); ein Push hier allein veröffentlicht nichts.
 `hero.py`, `pack.py`, `packat.py`, `layers.py`, `fire.py` und `textures.py` sind noch vom ersten Teststück.
 
 Maßstab: 49 Spielpixel = 1 m.

@@ -1,6 +1,6 @@
 class_name FotoBank
 extends RefCounted
-## All figures of the photo look, loaded when somebody first needs them.
+## All figures, loaded when somebody first needs them.
 ## A figure is a picture atlas made by tools/foto (art/fig/<name>_N.webp and
 ## <name>.json with the places of the pictures and of head, hands and blade).
 

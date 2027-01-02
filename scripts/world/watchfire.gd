@@ -36,15 +36,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var b := MeshBrush.new()
-	var stone := Color(0.3, 0.27, 0.33)
-	var dark := Color(0.16, 0.14, 0.2)
-	# Stone pillar with a bowl
-	if not FotoThings.put(b, "firebowl"):
-		b.draw_colored_polygon(PackedVector2Array([Vector2(-34, 0), Vector2(34, 0), Vector2(20, -22), Vector2(-20, -22)]), dark)
-		b.draw_rect(Rect2(-14, -118, 28, 96), stone)
-		b.draw_rect(Rect2(-14, -118, 8, 96), stone.lightened(0.12))
-		b.draw_colored_polygon(PackedVector2Array([Vector2(-44, -146), Vector2(44, -146), Vector2(26, -116), Vector2(-26, -116)]), dark)
-		b.draw_rect(Rect2(-46, -152, 92, 8), stone.lightened(0.2))
+	FotoThings.put(b, "firebowl")
 	# Five marks, one per path
 	var marks := [Color(0.9, 0.3, 0.4), Color(0.4, 0.7, 1.0), Color(1.0, 0.8, 0.3), Color(0.4, 0.9, 0.5), Color(0.68, 0.5, 0.98)]
 	for i in 5:

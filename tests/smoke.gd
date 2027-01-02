@@ -57,7 +57,7 @@ func _run() -> void:
 	# One unit = one scenario or one stage. SMOKE_SHARD="2/4" runs every
 	# fourth unit starting with the second, so the runner can split the work
 	# over several processes.
-	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _groups, _groups_follow, _arenas, _doors, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _economy, _village, _menu_ways, _to_main_menu]
+	var units: Array[Callable] = [_fresh_player, _prologue, _tutorial, _death_and_new_run, _pictures, _all_enemies, _all_skills, _charged_shots, _weave, _old_tree, _stages_of_evolutions, _links, _menus, _controller, _memories, _ending, _demo, _challenges, _daily_stage, _saves, _slots, _difficulties, _wards, _seals, _blocking, _clones_hurt, _clones_burn_out, _characters, _error_reports, _options, _world_map, _achievements, _map_objects, _places, _forks, _groups, _groups_follow, _arenas, _doors, _mixes, _versus_clones, _versus_room, _versus_defence, _versus_modes, _versus_maps, _friends, _economy, _village, _menu_ways, _to_main_menu]
 	for stage: int in [2, 11, 12, 13, 14, 15, 17]:   # nothing sealed, and what can be left
 		units.append(_sealed_stage.bind(stage))
 	for stage: int in range(1, BOSS_STAGES + 1) + LATE_STAGES:
@@ -520,6 +520,40 @@ func _village() -> void:
 
 
 ## Every enemy type, plain and as each kind of elite, fights and dies.
+## There are no drawn stand-ins: what has no picture can't be seen.
+func _pictures() -> void:
+	print("SMOKE everything has its picture")
+	var bank: GDScript = load("res://foto/bank.gd")
+	var look: GDScript = load("res://foto/enemy_look.gd")
+	for key: String in _enemy_data.TYPES:
+		if not key in ["boss", "decoy"]:
+			check(bank.has("brood" if key == "broodling" else key), "picture of the enemy " + key)
+	for n: String in ["hero", "hero_f", "puppet", "owl", "gm_vael"]:
+		check(bank.has(n), "picture of " + n)
+	for v: Array in look.VILLAGERS.values():
+		check(bank.has(v[0]), "picture of " + String(v[0]))
+	for def: Dictionary in load("res://data/boss_data.gd").BOSSES:
+		for bar: Dictionary in def.bars:
+			var n: String = look.boss_fig(String(bar.get("body", def.body)), def.get("id", ""), bar.get("form", ""))
+			check(bank.has(n), "picture of the boss %s (%s)" % [def.id, n])
+	var world: GDScript = load("res://foto/world_look.gd")
+	for theme: Dictionary in _stage_data.THEMES:
+		var sky: String = theme.skyline
+		check(world.kit(sky) != null and world.kit(sky).has("ground"), "pictures of the region " + sky)
+		check(not world.distance(sky).is_empty(), "backdrop of the region " + sky)
+		check(world.picture(sky + "_sky") != null, "sky of the region " + sky)
+	# Names of the objects, as the scripts write them.
+	var names := RegEx.create_from_string("FotoThings\\.(?:put|turn)\\(b, \"(\\w+)\"")
+	var found := 0
+	for dir: String in ["res://scripts/world/", "res://scripts/world/objects/"]:
+		for file in DirAccess.get_files_at(dir):
+			if file.ends_with(".gd"):
+				for m in names.search_all(FileAccess.get_file_as_string(dir + file)):
+					found += 1
+					check(world.kit("things").has(m.get_string(1)), "picture of the object " + m.get_string(1))
+	check(found > 20, "found the names of the objects")
+
+
 func _all_enemies() -> void:
 	print("SMOKE enemies")
 	_max_out()

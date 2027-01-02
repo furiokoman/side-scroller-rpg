@@ -1,5 +1,5 @@
 extends Node2D
-## The player in the photo look: pictures of FotoBank ("hero" with the sword,
+## The body of the player: pictures of FotoBank ("hero" with the sword,
 ## "hero_f" with bare fists) below the effects of the forms. Hangs on every
 ## player (partner and shadow clones too); who.gd keeps drawing what lies behind
 ## the body, this node draws the body, its child the light in front of it.
@@ -46,10 +46,7 @@ func _charging() -> bool:
 
 
 ## Called by the player while it draws itself.
-func show_body(hidden_now: bool) -> void:
-	visible = not hidden_now
-	if hidden_now:
-		return
+func show_body() -> void:
 	fig = FotoBank.fig("hero_f" if who.is_fist() else "hero")
 	_l = look()
 	queue_redraw()

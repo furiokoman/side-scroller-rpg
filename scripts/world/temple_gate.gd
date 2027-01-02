@@ -63,18 +63,6 @@ func _draw() -> void:
 		var top := -H + 26.0
 		var h := (H - 26.0) * (1.0 - _open)
 		var k := FotoWorld.kit("things")
-		if k and k.has("door"):
-			b.part(k, "door", Rect2(0, 1.0 - h / (H - 26.0), 1, h / (H - 26.0)), Rect2(-14, top, 28, h), Color.WHITE, Color.WHITE)
-		else:
-			b.draw_rect(Rect2(-13, top, 26, h), wood)
-		for i in 0 if k else int(h / 30.0):
-			b.draw_rect(Rect2(-13, top + 22.0 + i * 30.0, 26, 3), wood.darkened(0.35))
-	if FotoThings.put(b, "bossgate"):
-		b.commit(self)
-		return
-	for x in [-HALF, HALF]:
-		b.draw_rect(Rect2(x - 7, -H, 14, H), red)
-		b.draw_rect(Rect2(x - 9, -12, 18, 12), red.darkened(0.45))
-	b.draw_rect(Rect2(-HALF - 14, -H + 22, HALF * 2 + 28, 9), red.darkened(0.15))
-	b.draw_colored_polygon(PackedVector2Array([Vector2(-HALF - 40, -H - 12), Vector2(HALF + 40, -H - 12), Vector2(HALF + 26, -H + 4), Vector2(-HALF - 26, -H + 4)]), red.darkened(0.3))
+		b.part(k, "door", Rect2(0, 1.0 - h / (H - 26.0), 1, h / (H - 26.0)), Rect2(-14, top, 28, h), Color.WHITE, Color.WHITE)
+	FotoThings.put(b, "bossgate")
 	b.commit(self)

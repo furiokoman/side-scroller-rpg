@@ -1,8 +1,7 @@
 class_name FotoRooms
 extends RefCounted
 ## Insides out of rendered pictures: far walls, blocks between rooms, floors
-## and house fronts (atlas art/kit/rooms, made by "kit.py rooms"). RoomArt asks
-## here first. Everything repeats along the world, so pieces fit together.
+## and house fronts (atlas art/kit/rooms, made by "kit.py rooms"). Everything repeats along the world, so pieces fit together.
 
 const WALL := 196.0        # 4 m
 const BLOCK := 147.0       # 3 m
@@ -42,11 +41,10 @@ static func _row(b: MeshBrush, n: String, period: float, a: float, e: float, cut
 		i += 1.0
 
 
-static func wall(b: MeshBrush, r: Rect2, style: String, warped: bool) -> bool:
+## The far wall of a room (MapGen `rooms`). `warped`: act IV.
+static func wall(b: MeshBrush, r: Rect2, style: String, warped: bool) -> void:
 	var k := _kit()
 	var n := "w_" + style
-	if k == null or not k.has(n):
-		return false
 	var box := k.box(n)
 	var y1 := r.end.y
 	var shift := fposmod(r.position.x, WALL)
@@ -81,14 +79,16 @@ static func wall(b: MeshBrush, r: Rect2, style: String, warped: bool) -> bool:
 		var z := Color(0, 0, 0, 0)
 		b.draw_polygon(PackedVector2Array([Vector2(s[0], r.position.y), Vector2(s[0] + s[1], r.position.y), Vector2(s[0] + s[1], y1), Vector2(s[0], y1)]), PackedColorArray([v, z, z, v]))
 	b.smooth = false
-	return true
 
 
-static func solid(b: MeshBrush, r: Rect2, look: String, a: float, e: float) -> bool:
+## Wall or ceiling between rooms, the part of it between x0 and x1.
+static func solid(b: MeshBrush, r: Rect2, look: String, x0: float, x1: float) -> void:
+	var a := maxf(r.position.x, x0)
+	var e := minf(r.end.x, x1)
+	if e <= a:
+		return
 	var k := _kit()
 	var n: String = {"wood": "k_wood", "stone": "k_stone", "brick": "k_brick"}.get(look, "k_earth")
-	if k == null or not k.has(n):
-		return false
 	var h := k.box(n).size.y
 	var c: Color = EARTH.get(FotoWorld.sky(), Color.WHITE) if n in ["k_earth", "k_stone"] else Color(0.8, 0.8, 0.8)
 	var i := floorf(r.position.y / h)
@@ -107,14 +107,12 @@ static func solid(b: MeshBrush, r: Rect2, look: String, a: float, e: float) -> b
 	b.grad(Rect2(a, r.position.y, e - a, 3), lit, Color(lit, 0.1))
 	b.grad(Rect2(a, r.end.y - 16, e - a, 16), Color(0, 0, 0, 0), Color(0, 0, 0, 0.7))
 	b.smooth = false
-	return true
 
 
-static func floor_slab(b: MeshBrush, a: float, e: float, y: float, h: float, skin: String, warped: bool) -> bool:
+## A floor that is no earth: "boards", "tiles" (a roof), "stone", "brick".
+static func floor_slab(b: MeshBrush, a: float, e: float, y: float, h: float, skin: String, warped: bool) -> void:
 	var k := _kit()
 	var n := "f_" + skin
-	if k == null or not k.has(n):
-		return false
 	var box := k.box(n)
 	var c := _tint(warped)
 	if h > 200.0 and skin == "tiles":
@@ -128,7 +126,7 @@ static func floor_slab(b: MeshBrush, a: float, e: float, y: float, h: float, ski
 			b.draw_rect(Rect2(a, fy + fh, e - a, h - 26.0 - fh), Color(0.03, 0.02, 0.025))
 		b.smooth = false
 		_row(b, n, BLOCK, a, e, Vector2(0, 1), y + box.position.y, y + box.end.y, c, c)
-		return true
+		return
 	var hh := minf(h, box.end.y)
 	_row(b, n, BLOCK, a, e, Vector2(0, (hh - box.position.y) / box.size.y), y + box.position.y, y + hh, c, c.darkened(0.25 * hh / box.end.y))
 	if h > hh:
@@ -137,4 +135,3 @@ static func floor_slab(b: MeshBrush, a: float, e: float, y: float, h: float, ski
 		b.smooth = false
 		if h > 200.0:
 			_row(b, n, BLOCK, a, e, Vector2(0.55, 1.0), y + hh - 2.0, y + hh + box.size.y * 0.45, c.darkened(0.5), c.darkened(0.95))
-	return true

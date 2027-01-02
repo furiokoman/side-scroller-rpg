@@ -14,7 +14,7 @@ config/name="Aurem: Watch of the Five Paths"
 ; The save folder keeps its first name: without this, a new config/name would
 ; start every player from zero.
 config/use_custom_user_dir=true
-config/custom_user_dir_name="godot/app_userdata/Aurem Foto"
+config/custom_user_dir_name="godot/app_userdata/Spirit Clash"
 config/description="2D Side-Scrolling Action-RPG"
 run/main_scene="res://scenes/main.tscn"
 ; Android: the back gesture must not close the game mid-run.
@@ -25,9 +25,9 @@ config/icon="res://icon.png"
 ; after the release, or every player starts from zero.
 ; It keeps the former working title for the same reason as the folder above.
 config/use_custom_user_dir.windows=true
-config/custom_user_dir_name.windows="Aurem Foto"
+config/custom_user_dir_name.windows="Wardens of Aurem"
 config/use_custom_user_dir.linux=true
-config/custom_user_dir_name.linux="Aurem Foto"
+config/custom_user_dir_name.linux="Wardens of Aurem"
 
 [autoload]
 

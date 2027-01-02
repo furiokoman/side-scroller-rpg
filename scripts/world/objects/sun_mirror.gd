@@ -43,30 +43,12 @@ func _tick(delta: float) -> void:
 
 
 func _paint(b: MeshBrush) -> void:
-	var gold := Color(0.86, 0.64, 0.28)
-	var stone := ground.lightened(0.12)
-	var pic := FotoThings.put(b, "mirrorfoot")
-	if not pic:
-		b.draw_colored_polygon(PackedVector2Array([Vector2(-30, 0), Vector2(-20, -16), Vector2(20, -16), Vector2(30, 0)]), stone.darkened(0.25))
-		b.draw_rect(Rect2(-22, -20, 44, 6), stone.lightened(0.1))
-		b.draw_line(Vector2(0, -18), Vector2(0, -44), gold.darkened(0.45), 8.0)
+	FotoThings.put(b, "mirrorfoot")
 	# The disc: narrower the more it is turned to the side.
 	var w := lerpf(34.0, 13.0, absf(_turn))
 	var c := Vector2(0, -HEIGHT - 6.0)
-	if pic:
-		FotoThings.put(b, "mirrordisc", c, Color.WHITE, Vector2(w / 34.0, 1.0))
-	for ring: Array in [] if pic else [[1.0, gold.darkened(0.3)], [0.86, gold], [0.7, Color(1.0, 0.93, 0.7)]]:
-		var k: float = ring[0]
-		var pts := PackedVector2Array()
-		for i in 20:
-			var a := TAU * i / 20.0
-			pts.append(c + Vector2(cos(a) * w * k + _turn * 5.0 * (1.0 - k), sin(a) * 40.0 * k))
-		b.draw_colored_polygon(pts, ring[1])
+	FotoThings.put(b, "mirrordisc", c, Color.WHITE, Vector2(w / 34.0, 1.0))
 	b.draw_line(c + Vector2(-w * 0.35, 12), c + Vector2(w * 0.3, -20), Color(1, 1, 1, 0.8), 4.0)
-	for i in 0 if pic else 8:
-		var a := TAU * i / 8.0
-		var o := c + Vector2(cos(a) * (w + 3.0), sin(a) * 43.0)
-		b.draw_line(o, o + Vector2(cos(a) * 7.0, sin(a) * 7.0), gold, 4.0)
 	if _beam > 0.0:
 		var a := minf(1.0, _beam * 4.0) * minf(1.0, (LASTS - _beam) * 9.0) * (0.55 if Settings.reduce_flashes else 1.0)
 		var far := _dir * ObjectData.MIRROR_LENGTH

@@ -55,17 +55,10 @@ func _paint(b: MeshBrush) -> void:
 	var on := 1.0 if _cool <= 0.0 or _lift > 0.0 else 0.35
 	var bob := sin(_t * 1.8) * 5.0 - (14.0 if _lift > 0.0 else 0.0)
 	var c := Color(0.66, 0.4, 1.0)
-	var pic := FotoThings.put(b, "claw", Vector2.ZERO, FotoThings.shade(ground))
-	for s: float in [] if pic else [-1.0, 1.0]:
-		b.draw_colored_polygon(PackedVector2Array([Vector2(s * 34, 0), Vector2(s * 12, 0), Vector2(s * 28, -26)]), ground.lightened(0.1))
+	FotoThings.put(b, "claw", Vector2.ZERO, FotoThings.shade(ground))
 	b.glow(Vector2(0, -60 + bob), 70, 80, Color(c, 0.35 * on))
 	var at := Vector2(0, -60 + bob)
-	if pic:
-		FotoThings.put(b, "crystal", at + Vector2(0, 47), Color.WHITE.darkened(0.45 * (1.0 - on)))
-	else:
-		b.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -44), at + Vector2(20, -12), at + Vector2(0, 40)]), c.darkened(0.45).lerp(c, on * 0.4))
-		b.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -44), at + Vector2(-20, -12), at + Vector2(0, 40)]), c.lerp(Color.WHITE, 0.25 * on).darkened(0.35 * (1.0 - on)))
-		b.draw_colored_polygon(PackedVector2Array([at + Vector2(0, -44), at + Vector2(6, -14), at + Vector2(-20, -12)]), Color(0.95, 0.85, 1.0, 0.4 + 0.5 * on))
+	FotoThings.put(b, "crystal", at + Vector2(0, 47), Color.WHITE.darkened(0.45 * (1.0 - on)))
 	for i in 4:
 		var a := _t * 1.3 + i * TAU / 4.0
 		b.draw_rect(Rect2(at + Vector2(cos(a) * 34 - 3, sin(a) * 9 + 6), Vector2(6, 6)), Color(ground.lightened(0.35), 0.5 + 0.5 * on))

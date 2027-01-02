@@ -40,15 +40,6 @@ func commit(ci: CanvasItem, offsets: Array = [Vector2.ZERO]) -> void:
 	ci.draw_set_transform(Vector2.ZERO)
 
 
-## Runs every color through `f` (weather of an act, the warped act IV).
-func tone(f: Callable) -> void:
-	for i in _cols.size():
-		_cols[i] = f.call(_cols[i])
-	for l: Array in _below:
-		for i in l[2].size():
-			l[2][i] = f.call(l[2][i])
-
-
 func triangle_count() -> int:
 	return _idx.size() / 3
 

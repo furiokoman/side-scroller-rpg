@@ -1,4 +1,0 @@
-[gd_scene format=3]
-
-; Only a mark: web-deploy.yml publishes this branch under /foto/ when it finds this file.
-[node name="Foto" type="Node"]

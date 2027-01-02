@@ -146,7 +146,7 @@ func block(a: float, top: float, b: float, low: float, look := "") -> void:
 	blocks.append({"rect": Rect2(a, top, b - a, low - top), "look": look})
 
 
-## The far wall of a room (RoomArt styles).
+## The far wall of a room (styles: w_* in foto/rooms.gd).
 func room(a: float, top: float, b: float, low: float, style: String) -> void:
 	rooms.append({"rect": Rect2(a, top, b - a, low - top), "style": style})
 

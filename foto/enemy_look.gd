@@ -9,7 +9,6 @@ const SIZES := {"brute": 1.24, "juggernaut": 1.38, "golem": 1.36, "knight": 1.36
 	"brood": 1.08, "broodling": 0.55, "flyer": 1.1, "wisp": 0.95, "grabber": 1.12, "thief": 0.9, "student": 0.92, "assassin": 0.93, "archer": 0.94, "spinner": 1.0, "shard": 1.0, "turret": 1.03}
 ## How much ground one walk cycle covers.
 const STRIDES := {"charger": 105.0, "glassbull": 105.0, "leaper": 90.0, "brood": 60.0, "broodling": 34.0, "spinner": 60.0}
-const WALKS := ["walk", "run"]
 
 
 static func _tone(e: Enemy, a: float) -> Color:

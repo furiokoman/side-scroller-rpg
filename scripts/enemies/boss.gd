@@ -50,7 +50,7 @@ extends "res://scripts/enemies/boss_core.gd"
 ##   eruption: pillars at many random spots and under you at once
 ##
 ## What a boss is apart from its moves (life bars, rules, decisions) is in
-## boss_core.gd. The bodies are in boss_art.gd.
+## boss_core.gd. The bodies are in foto/enemy_look.gd.
 
 
 # ---------------------------------------------------------------------------
@@ -671,7 +671,6 @@ func _draw() -> void:
 	if decoy and not white:
 		a *= 0.92
 	var f := facing
-	var breathe := sin(_anim * 3.0) * 3.0
 	var sz: Vector2 = data.size
 
 	# Marked spots where rubble will fall (world space relative to the boss)
@@ -690,10 +689,10 @@ func _draw() -> void:
 
 	# Korrag's Siegelstein, once he has put it down.
 	if not is_nan(_stone_x):
-		BossArt.stone(self, Vector2(_stone_x - global_position.x, _gy - global_position.y), a)
+		_draw_stone(Vector2(_stone_x - global_position.x, _gy - global_position.y), a)
 
 	if "submerge" in mods and ai in [AI.IDLE, AI.CHASE] and stunned <= 0.0 and _shift_t <= 0.0:
-		BossArt.puddle(self, a)
+		_draw_puddle(a)
 		return
 
 	# Aura: stronger with every bar and while winding up.
@@ -732,8 +731,7 @@ func _draw() -> void:
 	if "armor" in mods:
 		draw_arc(Vector2(0, -sz.y * 0.5), sz.y * 0.62, -PI * 0.5 - 1.0, -PI * 0.5 + 1.0, 16, Color(0.9, 0.85, 0.7, 0.45 * a), 5.0)
 
-	if not FotoLook.boss(self, a):
-		BossArt.draw(self, f, breathe, white, a)
+	FotoLook.boss(self, a)
 	if ai != AI.DEAD and _shift_t <= 0.0:
 		_draw_ward_flash()
 
@@ -778,3 +776,22 @@ func _draw() -> void:
 	if "heartbeat" in mods and is_nan(_stone_x):
 		var hb := fmod(float(_mt.get("heart", 3.4)), 3.4) / 3.4
 		draw_arc(Vector2(0, -sz.y * 0.5), 30.0 + 60.0 * hb, 0, TAU, 20, Color(1.0, 0.4, 0.4, 0.5 * (1.0 - hb)), 3.0)
+
+
+## Korrag's heart, put down somewhere in the arena.
+func _draw_stone(at: Vector2, a: float) -> void:
+	var beat := maxf(0.0, sin(_anim * TAU / 3.4 * 2.0))
+	Ink.poly(self, PackedVector2Array([at + Vector2(-26, 0), at + Vector2(-18, -40), at + Vector2(20, -44), at + Vector2(28, 0)]), Color(0.35, 0.36, 0.42, a))
+	Ink.disc(self, at + Vector2(1, -22), 9.0 + 4.0 * beat, Color(1.0, 0.45, 0.45, (0.5 + 0.4 * beat) * a))
+	Ink.disc(self, at + Vector2(1, -22), 4.0, Color(1.0, 0.9, 0.9, a))
+
+
+## Dived into its own shadow: a dark pool with two eyes.
+func _draw_puddle(a: float) -> void:
+	var w: float = 70.0 + sin(_anim * 5.0) * 8.0
+	draw_set_transform(Vector2(0, -3), 0.0, Vector2(1.0, 0.2))
+	Ink.disc(self, Vector2.ZERO, w, Color(0.03, 0.0, 0.08, 0.9 * a))
+	Ink.disc(self, Vector2.ZERO, w * 0.6, Color(0.2, 0.05, 0.35, 0.8 * a))
+	draw_set_transform(Vector2.ZERO)
+	Ink.disc(self, Vector2(-12, -5), 3.0, Color(1, 1, 1, 0.9 * a))
+	Ink.disc(self, Vector2(12, -5), 3.0, Color(1, 1, 1, 0.9 * a))

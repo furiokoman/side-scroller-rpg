@@ -106,40 +106,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	if FotoLook.puppet(self):
-		return
-	var white := _flash > 0.0 and not Settings.reduce_flashes
-	var wood := Color.WHITE if white else Color(0.5, 0.33, 0.2)
-	var straw := Color.WHITE if white else Color(0.88, 0.75, 0.4)
-	var rope := Color.WHITE if white else Color(0.5, 0.3, 0.2)
-	var paint := Color.WHITE if white else Color(0.75, 0.17, 0.15)
-	var k: float = data.size.y / 96.0
-	var fat: float = data.size.x / 44.0 / k
-	draw_set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.25))
-	draw_circle(Vector2.ZERO, data.size.x * 0.6, Color(0, 0, 0, 0.25))
-	draw_set_transform(Vector2(0, -20.0 * k * fat * _fall), deg_to_rad(clampf(_wobble, -35.0, 35.0)) + facing * -1.45 * _fall * _fall, Vector2(k * fat, k))
-	draw_line(Vector2(0, 0), Vector2(0, -34), wood, 8.0)
-	draw_colored_polygon(PackedVector2Array([Vector2(-19, -28), Vector2(19, -28), Vector2(21, -72), Vector2(-21, -72)]), straw)
-	for i in 5:   # loose ends
-		draw_line(Vector2(-16 + i * 8, -28), Vector2(-18 + i * 9, -19), straw.darkened(0.12), 3.0)
-	draw_line(Vector2(-20, -42), Vector2(20, -42), rope, 3.0)
-	draw_line(Vector2(-21, -61), Vector2(21, -61), rope, 3.0)
-	draw_line(Vector2(-33, -65), Vector2(33, -65), wood, 6.0)
-	draw_circle(Vector2(0, -84), 13.0, straw)
-	draw_arc(Vector2(0, -84), 8.0, 0, TAU, 16, paint, 2.5)
-	draw_circle(Vector2(0, -84), 2.5, paint)
-	if kind == "heavy":   # filled with stones, bound in iron
-		draw_line(Vector2(-22, -51), Vector2(22, -51), Color(0.35, 0.36, 0.4), 6.0)
-		draw_line(Vector2(-20, -32), Vector2(20, -32), Color(0.35, 0.36, 0.4), 6.0)
-	draw_set_transform(Vector2.ZERO)
-	if rolls or (toppled and _wheels()):
-		for x in [-14.0, 14.0]:
-			draw_circle(Vector2(x, -7), 8.0, wood.darkened(0.3))
-			draw_line(Vector2(x, -7) - Vector2.from_angle(global_position.x * 0.12) * 7.0, Vector2(x, -7) + Vector2.from_angle(global_position.x * 0.12) * 7.0, straw, 2.0)
-	if stunned > 0.0 and not toppled:
-		for i in 3:
-			var ang := _anim * 6.0 + i * TAU / 3.0
-			draw_circle(Vector2(cos(ang) * 18.0, -data.size.y - 10 + sin(ang) * 5.0), 4.0, Color(1.0, 0.9, 0.3))
+	FotoLook.puppet(self)
 
 
 func _wheels() -> bool:

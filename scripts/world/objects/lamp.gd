@@ -48,23 +48,9 @@ func _tick(delta: float) -> void:
 
 
 func _paint(b: MeshBrush) -> void:
-	var c := ground.lightened(0.3)
-	var pic := FotoThings.put(b, "lamp", Vector2.ZERO, FotoThings.shade(ground))
-	if not pic:
-		_paint_stone(b, c)
+	FotoThings.put(b, "lamp", Vector2.ZERO, FotoThings.shade(ground))
 	if lit:
 		var f := 1.0 + 0.07 * sin(_t * 9.0) + _flare
 		b.glow(Vector2(0, -88), 210 * f, 190 * f, Color(WARM, 0.33))
-		if pic:
-			b.glow(Vector2(0, -84), 20, 22, Color(1.0, 0.6, 0.2, 0.9))
-		else:
-			b.draw_rect(Rect2(-15, -100, 30, 26), WARM)
+		b.glow(Vector2(0, -84), 20, 22, Color(1.0, 0.6, 0.2, 0.9))
 		b.draw_colored_polygon(PackedVector2Array([Vector2(-8, -75), Vector2(8, -75), Vector2(sin(_t * 7.0) * 3.0, -99)]), Color(1, 0.97, 0.8))
-
-
-func _paint_stone(b: MeshBrush, c: Color) -> void:
-	b.grad(Rect2(-9, -62, 18, 62), c, c.darkened(0.3))
-	b.draw_rect(Rect2(-22, -8, 44, 8), c.darkened(0.15))
-	b.draw_colored_polygon(PackedVector2Array([Vector2(-26, -62), Vector2(26, -62), Vector2(20, -72), Vector2(-20, -72)]), c.lightened(0.1))
-	b.draw_rect(Rect2(-18, -102, 36, 30), Color(0.06, 0.05, 0.05))
-	b.draw_colored_polygon(PackedVector2Array([Vector2(-34, -102), Vector2(34, -102), Vector2(12, -120), Vector2(-12, -120)]), c)

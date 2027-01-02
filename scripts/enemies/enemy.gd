@@ -1,8 +1,8 @@
 class_name Enemy
 extends "res://scripts/enemies/enemy_special_types.gd"
 ## Data-driven enemy. The type key picks stats from EnemyData.TYPES, the
-## behaviour (_think) and the look (_draw, bodies in enemy_art.gd). Elites
-## get a golden aura and an affix. Graphics are procedural.
+## behaviour (_think) and the look (_draw, pictures in foto/enemy_look.gd). Elites
+## get a golden aura and an affix.
 ##
 ## This is the top of five layers, see enemy_body.gd for the map.
 
@@ -65,28 +65,7 @@ func _think(delta: float) -> void:
 # ---------------------------------------------------------------------------
 
 func _draw() -> void:
-	var pal := _palette()
-	var white := _flash > 0.0 and not Settings.reduce_flashes
-	var body: Color = Color.WHITE if white else pal.body
-	var accent: Color = Color.WHITE if white else pal.accent
-	var mask: Color = Color.WHITE if white else pal.mask
-	var alpha := 1.0
-	if ai == AI.DEAD:
-		alpha = clampf(1.0 - _death_t / 0.6, 0.0, 1.0)
-		body.a = alpha
-		accent.a = alpha
-		mask.a = alpha
-
-	var f := facing
-	var bob := sin(_anim * 10.0) * 2.0 if ai == AI.CHASE else 0.0
-	var lean := 0.0
-	if ai == AI.WINDUP:
-		lean = -6.0 * f     # pull back
-	elif ai == AI.ATTACK:
-		lean = 10.0 * f     # lunge
-	elif ai == AI.HURT:
-		lean = -8.0 * f
-
+	var alpha := clampf(1.0 - _death_t / 0.6, 0.0, 1.0) if ai == AI.DEAD else 1.0
 	# Elites: golden aura and bigger body
 	if elite and ai != AI.DEAD:
 		for i in 3:
@@ -111,11 +90,7 @@ func _draw() -> void:
 		Ink.disc(self, Vector2.ZERO, data.size.y * 0.7, Color(0.45, 0.2, 0.85, 0.35 * ra))
 		Ink.disc(self, Vector2.ZERO, data.size.y * 0.45, Color(0.05, 0.0, 0.1, 0.6 * ra))
 		draw_set_transform(Vector2.ZERO)
-	if elite:
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * 1.15)
-	draw_set_transform(Vector2.ZERO)
-	if not FotoLook.enemy(self):
-		EnemyArt.draw(self, bob, lean, body, accent, mask, alpha)
+	FotoLook.enemy(self)
 	draw_set_transform(Vector2.ZERO)
 	if ai != AI.DEAD:
 		_draw_ward_flash()

@@ -29,7 +29,6 @@ extends Enemy
 
 signal bar_changed(index: int)
 
-const BossArt := preload("res://scripts/enemies/boss_art.gd")
 const MapZone := preload("res://scripts/world/map_zone.gd")
 
 ## What the attack picker knows about a move: min / max distance it makes

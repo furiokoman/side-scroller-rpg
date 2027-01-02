@@ -1164,6 +1164,9 @@ msgid "Aufgenommene Stimme"
 msgstr "录制人声"
 
 #: data/ending_data.gd
+msgid "Körper, Fotos und Bewegungen"
+msgstr "人体模型、照片与动作"
+
 msgid "Schriften"
 msgstr "字体"
 

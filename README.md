@@ -2,7 +2,8 @@
 
 Lineares 2D-Side-Scrolling-Action-RPG im Reich Aurem: fünf Pfade, eigene
 Verwandlungen, frei verschmelzbare Skills, solo oder im Online-Koop.
-Gebaut mit **Godot 4.8**, komplett prozedurale Grafik (keine Bilddateien).
+Gebaut mit **Godot 4.8**. Figuren und Landschaft sind in 3D selbst modelliert und als Bilder gerendert,
+Effekte und Menüs zeichnet der Code.
 
 ## Spielen
 
@@ -104,7 +105,7 @@ scenes/                    main, player
 scripts/core/              Autoloads: Settings (Optionen), GameInput (Tasten), Gamepad (Controller), GameFeel (Hitstop, Shake, FX), GameState (Fortschritt, Speichern), Sfx, Music, Net (Koop-Verbindung), Updater, CrashLog (Fehlerberichte)
 scripts/player/            Spielfigur, Skills, Klone, Projektile
   player_body.gd           Was die Figur tut: Bewegung, Sprung, Flug, Dash, Kombo, Schadensformel, Koop
-  player.gd                Wie die Figur aussieht (alles per Code gezeichnet)
+  player.gd                Auren, Formen und Effekte um die Spielfigur
   skills_base.gd           Was alle Skills teilen: Kosten, Cooldowns, Zielen, Projektile, Strahlen, Explosionen
   skills_forms.gd          Was die Stufen von Schwarzglut, Wurzelwacht, Flutform und Zwielicht können
   skills_links.gd          Was die Kreuzungen im Skilltree bewirken
@@ -116,10 +117,9 @@ scripts/enemies/           Gegner und Bosse (Schnittstelle: take_hit(damage, kno
   enemy_basic_types.gd     Verhalten der Gegnertypen aus Stage 1 bis 4
   enemy_special_types.gd   Verhalten der Gegnertypen ab Stage 5
   enemy.gd                 Klasse Enemy: wählt das Verhalten, zeichnet
-  enemy_art.gd             Aussehen aller Gegnertypen
   boss_core.gd             Was jeder Boss kann: Lebensleisten, Regeln einer Leiste, Entscheidungen
   boss.gd                  Klasse Boss: die 41 Angriffe
-  boss_art.gd              Aussehen aller Bosse
+foto/                      Aussehen: Bilder (foto/art) und die Skripte, die sie zeichnen: Spielfigur, Gegner und Bosse, Regionen, Räume, Objekte, Licht
 scripts/net/               Koop: Abgleich zwischen Gastgeber und Gästen
 scripts/versus/            Versus: Kampf, Verteidigung, Bots, Maps in Bewegung, Anzeige (siehe docs/VERSUS.md)
 scripts/fx/                Schadenszahlen, Treffer-Funken, Afterimages, Kamera-Shake
@@ -128,6 +128,7 @@ scripts/world/             Stage-Geometrie, Gegnergruppen, Boss-Arena, Parallax-
 assets/music/              Soundtrack als OGG-Loops (erzeugt von tools/music/generate_music.py)
 assets/fonts/              Symbol-Schrift (Pfeile, Haken) und chinesische Schrift, weil die Web-Version keine Systemschriften hat (chinesisch: tools/fonts/make_chinese_font.py)
 locale/                    Übersetzungen: Englisch, Spanisch, Portugiesisch (Brasilien), Chinesisch (vereinfacht)
+tools/foto/                Rendert alle Bilder in Blender neu (Ablauf, Quellen und Lizenzen: tools/foto/README.md)
 tools/trailer/             Filmt die Szenen des Steam-Trailers im Spiel und schneidet ihn, macht auch die Screenshots für den Shop (make_trailer.py)
 tests/                     Automatischer Test, der das ganze Spiel einmal durchspielt
 .github/workflows/         Test, Web-Export + Deploy auf GitHub Pages, Android-APK, PC-Builds (Windows, Linux)
@@ -218,6 +219,12 @@ Fortschritt (`scripts/core/save_slots.gd`). Platz 1 ist die Datei `save.cfg` von
 Leicht, Mittel, Schwer, Gnadenlos: vor dem ersten Start eines Spielstands gewählt, danach fest. Alle Zahlen
 stehen in `data/difficulty_data.gd`. „Mittel“ ist die Balance, auf die alles andere abgestimmt ist, ältere
 Spielstände laufen darauf weiter. Im Koop gilt der Grad des Gastgebers für alle.
+
+## Grafik
+
+Alles, was neu ins Spiel kommt (Gegner, Boss, Region, Objekt), braucht ein gerendertes Bild, sonst ist es
+unsichtbar; der Test meldet fehlende Bilder. Wie sie entstehen, steht in [tools/foto/README.md](tools/foto/README.md), dort
+stehen auch alle Quellen mit Lizenz (CC0, Bewegungen von mocap.cs.cmu.edu).
 
 ## Soundeffekte
 

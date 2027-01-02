@@ -343,14 +343,7 @@ func _draw_jug(b: MeshBrush, j: Dictionary) -> void:
 		b.draw_set_transform(Vector2.ZERO)
 		b.glow(j.at + Vector2(0, -20 - 60 * j.t), 26, 26, Color(0.45, 0.8, 1.0, 0.7 * (1.0 - j.t)))
 		return
-	if FotoThings.put(b, "jug", j.at, Color.WHITE if _region != 4 else Color(0.75, 0.68, 1.1)):
-		return
-	var o: Vector2 = j.at
-	b.draw_colored_polygon(PackedVector2Array([o + Vector2(-7, 0), o + Vector2(-13, -11), o + Vector2(-9, -23), o + Vector2(9, -23), o + Vector2(13, -11), o + Vector2(7, 0)]), clay)
-	b.draw_colored_polygon(PackedVector2Array([o + Vector2(-7, 0), o + Vector2(-13, -11), o + Vector2(-9, -23), o + Vector2(-4, -23), o + Vector2(-6, -11), o + Vector2(-2, 0)]), clay.lightened(0.16))
-	b.draw_rect(Rect2(o + Vector2(-6, -29), Vector2(12, 6)), clay.darkened(0.15))
-	b.draw_rect(Rect2(o + Vector2(-8, -32), Vector2(16, 4)), clay.lightened(0.05))
-	b.draw_line(o + Vector2(-11, -14), o + Vector2(11, -14), Color(0.35, 0.65, 0.85), 3.0)
+	FotoThings.put(b, "jug", j.at, Color.WHITE if _region != 4 else Color(0.75, 0.68, 1.1))
 
 
 func _draw_bird(b: MeshBrush, d: Dictionary) -> void:

@@ -89,6 +89,11 @@ func slab(a: float, e: float, y: float, h: float, left: bool, right: bool) -> vo
 			b.part(k, "end", Rect2(0, 0, 1, cut), Rect2(x0, y + eb.position.y, x1 - x0, eb.size.y * cut), _c(0.95), _c(0.6))
 
 
+## Only the top, over water.
+func boards(a: float, e: float, y: float) -> void:
+	strip("topM", a, e, y, MID, _c(1.0), _c(1.0))
+
+
 func platform(r: Rect2, kind: String, floating: bool) -> void:
 	var w := r.size.x
 	if kind == "plank":
