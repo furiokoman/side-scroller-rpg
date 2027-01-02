@@ -12,6 +12,7 @@ signal boss_warning
 signal boss_spawned(boss: Enemy)
 signal enemy_killed(enemy: Enemy)
 
+const FotoLook := preload("res://foto/enemy_look.gd")
 const EnemyScript := preload("res://scripts/enemies/enemy.gd")
 const BossScript := preload("res://scripts/enemies/boss.gd")
 const Groups := preload("res://scripts/world/enemy_groups.gd")
@@ -123,6 +124,9 @@ func reached(p: Node2D, a: Dictionary) -> bool:
 
 func _start_boss() -> void:
 	_boss_started = true
+	var def := StageData.boss_def(GameState.stage)
+	for bar: Dictionary in def.get("bars", []):
+		FotoBank.want(FotoLook.boss_fig(String(bar.get("body", def.body)), def.get("id", ""), bar.get("form", "")))
 	_lock_arena(float(_layout.boss_at), 0.0)
 	_boss_warning_t = BOSS_WARNING_TIME
 	boss_warning.emit()
@@ -149,6 +153,7 @@ func make(key: String) -> Enemy:
 	key = key.trim_suffix("!")
 	var e: Enemy = EnemyScript.new()
 	e.setup(key, GameState.enemy_mult())
+	FotoBank.want(key)
 	e.theme_tint = EnemyData.enemy_tint(GameState.stage)
 	if forced or randf() < EnemyData.elite_chance(GameState.power_stage()) + StageData.mod("elite_add", 0.0) + _elite_extra():
 		e.make_elite(EnemyData.elite_affixes(GameState.stage).pick_random())
@@ -472,6 +477,8 @@ func arena_range() -> Vector2:
 var _drawn := false
 
 func _process(_delta: float) -> void:
+	if Engine.get_process_frames() % 4 == 0:
+		FotoBank.step()
 	if fighting() or _drawn:
 		_drawn = fighting()
 		queue_redraw()

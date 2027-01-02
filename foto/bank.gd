@@ -39,6 +39,7 @@ class Fig:
 
 
 static var _figs := {}
+static var _wanted: Array[String] = []
 
 
 static func has(name: String) -> bool:
@@ -60,9 +61,24 @@ static func fig(name: String) -> Fig:
 
 ## Loads what the next stage needs and lets go of the rest.
 static func prepare(names: Array) -> void:
+	_wanted.clear()
 	for n: String in _figs.keys():
 		if not n in names and not n.begins_with("hero"):
 			_figs.erase(n)
 	for n: String in names:
 		if has(n):
 			fig(n)
+
+
+
+
+## Will be needed soon: loaded by `step`, one after the other, so that no
+## enemy stops the game when he first comes into the picture.
+static func want(n: String) -> void:
+	if not _figs.has(n) and not n in _wanted and has(n):
+		_wanted.append(n)
+
+
+static func step() -> void:
+	if not _wanted.is_empty():
+		fig(_wanted.pop_front())

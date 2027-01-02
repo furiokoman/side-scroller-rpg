@@ -172,11 +172,41 @@ func _draw_photo_sky(tex: Texture2D) -> void:
 	elif _skyline == "pines":
 		b.glow(Vector2(_size.x * 0.62, h * 0.42), 560, 380, Color(0.95, 1.0, 0.75, 0.45))
 	if _skyline == "ruins":
-		Backdrop._rift(b, _size, h)
+		_photo_rift(b, h)
 	b.commit(_sky)
 	if _skyline in ["roofs", "masts"] and not _warped and FotoWorld.picture("moon"):
 		var r := 44.0
 		_sky.draw_texture_rect(FotoWorld.picture("moon"), Rect2(m - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(1.75, 1.5, 1.25) if _skyline == "roofs" else Color(1.45, 1.65, 1.8))
+
+
+## The rift for the rendered sky: frayed, and its light fades out softly.
+func _photo_rift(b: MeshBrush, h: float) -> void:
+	var noise := FastNoiseLite.new()
+	noise.seed = 77
+	noise.frequency = 1.0
+	const N := 90
+	# How far out [share of the half width, color]; from the middle to nothing.
+	const RINGS := [[0.0, Color(1, 0.97, 1, 1)], [0.35, Color(1.0, 0.9, 1.0, 1)], [0.7, Color(0.9, 0.55, 1.0, 1)], [1.0, Color(0.5, 0.16, 0.85, 0.9)], [1.5, Color(0.4, 0.12, 0.8, 0.34)], [4.2, Color(0.35, 0.1, 0.8, 0.0)]]
+	for side: float in [-1.0, 1.0]:
+		var last: Array[Vector2] = []
+		for k in N + 1:
+			var t := k / float(N)
+			var at := Vector2(_size.x * lerpf(0.26, 1.04, t), h * (0.1 + 0.36 * t) + noise.get_noise_1d(t * 7.0) * 46.0 + noise.get_noise_1d(t * 31.0 + 50.0) * 12.0)
+			var w := (sin(t * PI) * 25.0 + 1.0) * (1.0 + 0.55 * noise.get_noise_1d(t * 46.0 + 200.0 * side) + 0.3 * noise.get_noise_1d(t * 120.0 + 90.0 * side))
+			var now: Array[Vector2] = []
+			for r: Array in RINGS:
+				now.append(at + Vector2(0, side * w * float(r[0])))
+			if k > 0:
+				for j in RINGS.size() - 1:
+					b.draw_polygon(PackedVector2Array([last[j], now[j], now[j + 1], last[j + 1]]), PackedColorArray([RINGS[j][1], RINGS[j][1], RINGS[j + 1][1], RINGS[j + 1][1]]))
+			last = now
+			if k % 9 == 4:
+				b.glow(at, 230, 150, Color(0.6, 0.25, 1.0, 0.16))
+				var e := at + Vector2(0, side * w)
+				for j in 6:
+					var n := e + Vector2(noise.get_noise_1d(k * 3.0 + j * 1.7 + side) * 60.0, side * (12.0 + 10.0 * absf(noise.get_noise_1d(k + j * 2.3))))
+					b.draw_line(e, n, Color(0.85, 0.6, 1.0, 0.75 - j * 0.12), 3.2 - j * 0.45)
+					e = n
 
 
 func _draw_sky() -> void:

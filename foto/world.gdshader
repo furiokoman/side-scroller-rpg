@@ -30,6 +30,7 @@ void fragment() {
 		vec4 w = mix(vec4(1.0, 0.0, 0.0, 0.0), brown, warm);
 		w = mix(w, vec4(0.0, 0.0, 0.0, 1.0), green);
 		float solid = smoothstep(0.55, 0.9, tone.a) * (1.0 - smoothstep(0.72, 0.95, mx) * (0.4 + 0.6 * sat));
+		solid *= 1.0 - smoothstep(2.0, 3.0, min(c.g, c.b) / max(c.r, 0.02)) * smoothstep(0.1, 0.2, mx);   // teal = water
 		float fine = dot(texture(details, at / 430.0), w);
 		float dirt = texture(details, at / 2900.0 + 0.37).r;
 		c *= mix(1.0, fine * 2.0, solid * 0.9) * mix(1.0, 0.45 + dirt * 1.1, solid * 0.75);

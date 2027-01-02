@@ -582,10 +582,14 @@ elif REG=='pines':
         r=random.Random(seed); cyl(0,0,h/2,.022*h,h,BM,r2=.004*h)
         for k in range(int(h*1.5)):
             z=h*(.16+.84*k/(h*1.5)); R=(h-z)*.27+.15; [leaves((math.cos(a)*R*.5,math.sin(a)*R*.5,z-.16*R),R*.52,26,.30,LEAF,.28,.35) for a in [k*2.4+q*1.257 for q in range(5)]]
+    GE=plain('ge',(.045,.085,.022),.95)
+    def roof_(W,ya,yb,z0,z1,R,n,sz,seed):      # the crowns close the picture above
+        q=random.Random(seed)
+        for x in np.arange(0,W,R*.62): leaves((x+q.uniform(-.4,.4)*R,q.uniform(ya,yb),q.uniform(z0,z1)),R*q.uniform(.75,1.15),n,sz,LEAF,.62,.3)
     def big(h,w,seed): grp(lambda:trunk(w,h,seed),0,0); [leaves((rnd.gauss(0,w*2.2),rnd.gauss(0,w),h*.88+rnd.gauss(0,1.2)),w*1.5,150,.24,LEAF,.6,.3) for _ in range(9)]
     @back('far')
     def _(W):
-        land_(W,lambda x,y:pn(x,W,.05,5,y*.03)*max(0,min(1,(y-6)/20))+max(0,y-10)*.16,-4,70,1.,EA); r=random.Random(3)
+        land_(W,lambda x,y:pn(x,W,.05,5,y*.03)*max(0,min(1,(y-6)/20))+max(0,y-10)*.16,-4,70,1.,GE); r=random.Random(3)
         protos=[]
         for s in range(5): n0=set(C.objects); conif(12,s); protos.append(list(set(C.objects)-n0))
         for i in range(150):
@@ -601,13 +605,15 @@ elif REG=='pines':
         cyl(79,36,22.6,.12,4.5,GOLD)
     @back('mid')
     def _(W):
-        land_(W,lambda x,y:pn(x,W,.08,2,y*.05)*max(.2,min(1,y/12)),-4,44,.7,EA); r=random.Random(12)
-        for i,(a,w) in enumerate(spread(W,1.6,3.0,2,6.5,9)): grp(lambda:big(24,w*.62,i),a+w/2,r.uniform(2,24)); 
+        land_(W,lambda x,y:pn(x,W,.08,2,y*.05)*max(.2,min(1,y/12)),-4,44,.7,GE); r=random.Random(12)
+        for i,(a,w) in enumerate(spread(W,1.6,3.0,2,6.5,9)): grp(lambda:big(21,w*.62,i),a+w/2,r.uniform(2,24)); 
         for i in range(40): grp(lambda:leaves((0,0,.6),1.3,170,.18,LEAF,.6,.2),r.uniform(0,W),r.uniform(-1,14),0,r.uniform(.7,1.6))
+        roof_(W,2,24,17.5,21.,2.6,330,.36,5); roof_(W,2,14,15.5,20.,2.2,200,.34,6)
     @back('near')
     def _(W):
-        land_(W,lambda x,y:pn(x,W,.15,1.0,y*.1),-4,18,.4,EA); r=random.Random(22); grass(0,W,-3,6,9000,.5,LEAF,.1)
-        for i,(a,w) in enumerate(spread(W,2.0,3.4,3.5,9,17)): grp(lambda:trunk(w*.62,17,i*5+2),a+w/2,r.uniform(1.5,6)); [grp(PARTS['p2'][0],a+w+q*1.5,r.uniform(0,3)-1,.1,r.uniform(1.3,2.1)) for q in range(2)]
+        land_(W,lambda x,y:pn(x,W,.15,1.0,y*.1),-4,18,.4,GE); r=random.Random(22); grass(0,W,-3,6,9000,.5,LEAF,.1)
+        for i,(a,w) in enumerate(spread(W,2.0,3.4,3.5,9,17)): grp(lambda:trunk(w*.62,12.5,i*5+2),a+w/2,r.uniform(1.5,6)); [grp(PARTS['p2'][0],a+w+q*1.5,r.uniform(0,3)-1,.1,r.uniform(1.3,2.1)) for q in range(2)]
+        roof_(W,1,7,11.4,13.2,1.7,300,.26,7); roof_(W,0,4,10.6,12.8,1.3,150,.24,8)
         for i in range(12): grp(PARTS['p6'][0],r.uniform(0,W),r.uniform(0,4),0,r.uniform(1,2))
 elif REG=='ruins':
     def isle(w,d=None):

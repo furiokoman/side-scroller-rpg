@@ -50,14 +50,19 @@ func strip(n: String, a: float, e: float, y: float, period: float, top: Color, l
 
 
 func ground(a: float, e: float, y: float, deep: float, left: bool, right: bool) -> void:
-	strip("ground", a, e, y, PERIOD, _c(1.0), _c(0.62))
 	var box := k.box("ground")
 	var y1 := y + box.end.y
-	strip("ground", a, e, y, PERIOD, _c(0.62), _c(0.16), Vector2(0.35, 1.0), y1 - 1.0)
-	var y2 := y1 + box.size.y * 0.65 - 2.0
+	var y2 := y1 + box.size.y * 0.5
+	if deep > y2 - 60.0:
+		b.smooth = true
+		b.draw_rect(Rect2(a, y2 - 60.0, e - a, deep - y2 + 60.0), {"roofs": Color(0.035, 0.03, 0.03), "masts": Color(0.02, 0.03, 0.036), "towers": Color(0.11, 0.07, 0.04), "pines": Color(0.025, 0.03, 0.02)}.get(sky, Color(0.03, 0.02, 0.05)))
+		b.smooth = false
+	# The picture goes on below, a second time and darker; every edge fades into what lies under it.
+	strip("ground", a, e, y, PERIOD, _c(0.6), _c(0.3), Vector2(0.3, 0.7), y1 - box.size.y * 0.2)
+	strip("ground", a, e, y, PERIOD, _c(0.3), Color(_c(0.1), 0.0), Vector2(0.7, 1.0), y1 + box.size.y * 0.2)
+	strip("ground", a, e, y, PERIOD, _c(1.0), _c(0.66), Vector2(0.0, 0.78))
+	strip("ground", a, e, y, PERIOD, _c(0.66), Color(_c(0.55), 0.0), Vector2(0.78, 1.0), y + box.position.y + box.size.y * 0.78)
 	b.smooth = true
-	if deep > y2:
-		b.draw_rect(Rect2(a, y2, e - a, deep - y2), {"roofs": Color(0.035, 0.03, 0.03), "masts": Color(0.02, 0.03, 0.036), "towers": Color(0.11, 0.07, 0.04), "pines": Color(0.025, 0.03, 0.02)}.get(sky, Color(0.03, 0.02, 0.05)))
 	for side: Array in [[left, a, 1.0], [right, e, -1.0]]:
 		if side[0]:
 			b.stamp(k, "end", Vector2(side[1], y), _c(0.95), Vector2(side[2], 1.0))
