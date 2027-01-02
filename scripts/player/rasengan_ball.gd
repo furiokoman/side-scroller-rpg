@@ -326,23 +326,7 @@ func _draw() -> void:
 	var c := _color
 	var spin := _t * (30.0 if _grind <= 0.0 else 42.0)
 	var fade := clampf((_max_time() - _t) / 0.15, 0.0, 1.0)
-	# A whirl seen from above: long arms winding out of a dark eye.
-	Ink.disc(self, Vector2.ZERO, r * 1.2, Color(c, 0.14 * fade))
-	Ink.disc(self, Vector2.ZERO, r * 0.95, Color(c.darkened(0.55), 0.75 * fade))
-	const ARMS := 5
-	for i in ARMS:
-		# With several elements every arm shows one element's color.
-		var sc := c.lightened(0.15 if i % 2 == 0 else 0.5)
-		if elements.size() >= 2:
-			sc = SkillData.RAS_ELEMENTS[elements[i % elements.size()]].color
-		var pts := PackedVector2Array()
-		for k in 9:
-			var q := k / 8.0
-			pts.append(Vector2.from_angle(spin * 0.5 + i * TAU / ARMS - q * 2.3) * r * lerpf(0.28, 1.22, q))
-		draw_polyline(pts.slice(4), Color(sc, 0.55 * fade), maxf(2.0, r * 0.1))
-		draw_polyline(pts.slice(0, 6), Color(sc, 0.95 * fade), maxf(3.0, r * 0.2))
-	draw_arc(Vector2.ZERO, r * 0.32, 0, TAU, 20, Color(c.lightened(0.7), fade), maxf(2.0, r * 0.08))
-	Ink.disc(self, Vector2.ZERO, r * 0.28, Color(0.02, 0.07, 0.1, fade))
+	draw_ball(self, Vector2.ZERO, r, c, elements, spin, fade)
 	for el: String in elements:
 		draw_element(self, Vector2.ZERO, el, _rank(el), r, dir, spin, _t, fade)
 	# Grinding: sparks flying off the front
@@ -351,6 +335,16 @@ func _draw() -> void:
 			var a := atan2(dir.y, dir.x) + PI + randf_range(-1.2, 1.2)
 			var p := dir * r * 0.9
 			Ink.line(self, p, p + Vector2(cos(a), sin(a)) * randf_range(r * 0.4, r * 1.0), Color(c.lightened(0.6), 0.9), 2.0)
+
+
+## The whirl itself: dark eye, arms of water and light. With several elements
+## each one glows from its own side.
+static func draw_ball(host: Node2D, at: Vector2, r: float, c: Color, els: Array, spin: float, fade: float) -> void:
+	if els.size() >= 2:
+		var g := FotoGlow.of(host, FotoGlow.ORB, true).begin()
+		for i in els.size():
+			g.ball(at + Vector2.from_angle(spin * 0.3 + i * TAU / els.size()) * r * 0.7, r * 1.3, Color(SkillData.RAS_ELEMENTS[els[i]].color, 0.85 * fade))
+	FotoGlow.of(host, FotoGlow.WHIRL).begin().ball(at, r * 1.55, Color(c, fade), spin * 0.12)
 
 
 ## One element around a whirl at `at`, stronger with every stage (1..3). Also
@@ -443,7 +437,7 @@ static func draw_element(ci: CanvasItem, at: Vector2, el: String, stage: int, r:
 static func _flame(ci: CanvasItem, from: Vector2, to: Vector2, w: float, c: Color) -> void:
 	var side := (to - from).normalized().orthogonal() * w
 	var belly := from.lerp(to, 0.3)
-	Ink.poly(ci, PackedVector2Array([from, belly + side, to, belly - side]), c)
+	ci.draw_primitive(PackedVector2Array([from, belly + side, to, belly - side]), PackedColorArray([Color(c, c.a * 0.4), c, Color(c, 0.0), c]), Ink.FULL_UV, Ink.picture())
 
 
 static func _rock(ci: CanvasItem, p: Vector2, s: float, c: Color, cracked: bool, fade: float) -> void:

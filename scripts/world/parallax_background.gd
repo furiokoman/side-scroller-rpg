@@ -61,6 +61,10 @@ func _ready() -> void:
 			layer.add_child(_beam)
 
 
+## What lies below the photos, seen past the edges of the map and in deep pits.
+const DEEP := {"roofs": Color(0.17, 0.12, 0.105), "masts": Color(0.07, 0.11, 0.13), "towers": Color(0.33, 0.22, 0.13), "pines": Color(0.10, 0.13, 0.08), "ruins": Color(0.06, 0.025, 0.1)}
+
+
 ## More pictures on top for the other regions of the map.
 func _add_regions() -> void:
 	var found := []
@@ -129,8 +133,7 @@ func _draw_strip(ci: Node2D, p: Dictionary) -> void:
 	for i in 4:
 		ci.draw_texture_rect_region(tex, Rect2(i * float(p.width), p.top, float(p.width) + 0.5, h), src)
 	# What lies below the picture: seen in deep pits only.
-	var low: Color = Backdrop.SKY[_skyline][0]
-	ci.draw_rect(Rect2(0, float(p.top) + h - 1.0, float(p.width) * 4.0, 1400), low.darkened(0.4))
+	ci.draw_rect(Rect2(0, float(p.top) + h - 1.0, float(p.width) * 4.0, 1400), DEEP.get(_skyline, DEEP.ruins))
 
 
 ## The same region feels different in every act (as _tone does for the painted one).
@@ -153,7 +156,7 @@ func _draw_photo_sky(tex: Texture2D) -> void:
 	_sky.draw_texture_rect(tex, Rect2((_size.x - w) * 0.5, 0, w, h), false, _mood())
 	var b := MeshBrush.new()
 	b.smooth = true
-	b.draw_rect(Rect2(0, h - 1.0, _size.x, _size.y), (Backdrop.SKY[_skyline][3] as Color).darkened(0.5))
+	b.draw_rect(Rect2(0, h - 1.0, _size.x, _size.y), DEEP.get(_skyline, DEEP.ruins))
 	var m := Vector2(_size.x * 0.75, h * 0.24)
 	if _warped:
 		b.glow(m, 210, 210, Color(0.8, 0.35, 1.0, 0.6))
@@ -173,7 +176,7 @@ func _draw_photo_sky(tex: Texture2D) -> void:
 	b.commit(_sky)
 	if _skyline in ["roofs", "masts"] and not _warped and FotoWorld.picture("moon"):
 		var r := 44.0
-		_sky.draw_texture_rect(FotoWorld.picture("moon"), Rect2(m - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(1, 0.9, 0.78) if _skyline == "roofs" else Color(0.86, 0.95, 1.0))
+		_sky.draw_texture_rect(FotoWorld.picture("moon"), Rect2(m - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(1.75, 1.5, 1.25) if _skyline == "roofs" else Color(1.45, 1.65, 1.8))
 
 
 func _draw_sky() -> void:

@@ -35,6 +35,12 @@ elif REG=='towers':
 elif REG=='pines':
     sky('autumn_hockey_2k.hdr',.42,(.72,1.0,.74)); sun(3.6,-38,30,(.95,1,.62),.06); sun(1.3,50,-30,(.85,1,.78),.4)
     ST=pmat('st',MO,None,.6,(.85,.95,.80),.7,1.05,.9,.1); EA=pmat('ea',GR,None,.42,(.62,.66,.48),.6,.8); PLA=pmat('pl',SA,None,.5,(.75,.80,.62),.5,.95); BM=pmat('bm',BK,None,.8,(.95,.90,.75),.6,1.); WD=pmat('wd',PL,None,.9,(.85,.85,.66),.5,1.05); TI=pmat('ti',MO,None,1.2,(.55,.75,.55),.6,.9); CL=pmat('cl2',FA,None,2,(.7,.12,.08),1,1.1)
+elif REG=='rooms':
+    sky('dikhololo_night_edit_1k.hdr',.55,(1,.86,.76)); sun(2.5,42,-26,(1,.82,.66),.2)
+    ST=pmat('st',R5,None,.7,(.95,.88,.86),.4,1.0,.5,.2); EA=ST; PLA=pmat('pl',SA,None,.5,(.92,.78,.64),.5,1.0,.6,.3); BM=pmat('bm',WO,None,1.3,(.95,.72,.58),.6,.95); WD=pmat('wd',PL,None,.9,(1.05,.78,.58),.7,1.1); TI=pmat('ti',R5,None,1.4,(.52,.50,.62),.5,.95,.5); CL=pmat('cl2',FA,None,2,(.6,.06,.05),1,1.1)
+elif REG=='things':
+    sky('winter_lake_01_2k.hdr',.5,(1,.95,.9)); sun(4.6,46,-34,(1,.90,.76),.04); sun(1.6,-60,40,(.8,.85,1),.1)
+    ST=pmat('st',R5,None,.7,(1.0,.97,1.0),.35,1.05,.5,.2); EA=ST; PLA=pmat('pl',SA,None,.5,(1.0,.9,.8),.5,1.05); BM=pmat('bm',WO,None,1.3,(1.05,.85,.7),.6,1.0); WD=pmat('wd',PL,None,.9,(1.25,.98,.72),.7,1.2); TI=pmat('ti',SA,None,1.1,(1.25,.62,.36),.9,1.1); CL=pmat('cl2',FA,None,2,(.7,.08,.06),1,1.2)
 else:
     sky('dikhololo_night_edit_1k.hdr',1.3,(.72,.55,1.15)); sun(3.0,-52,-30,(.75,.50,1.0),.05); sun(1.5,52,28,(.66,.62,1),.3)
     ST=pmat('st',R5,None,.6,(.72,.66,1.0),.35,1.05,.7,.15); EA=pmat('ea',R5,None,.35,(.50,.44,.75),.4,.75); PLA=pmat('pl',SA,None,.5,(.62,.56,.85),.4,.85); BM=pmat('bm',R5,None,1.,(.45,.4,.65),.4,.7); WD=pmat('wd',PL,None,.9,(.66,.6,.8),.4,.85); TI=pmat('ti',R5,None,1.4,(.5,.42,.8),.5,.8); CL=pmat('cl2',FA,None,2,(.32,.14,.55),1,1.1)
@@ -627,6 +633,244 @@ elif REG=='ruins':
             elif k==1: grp(PARTS['s2'][0],a+2,3,-.6,1.2); grp(PARTS['p0'][0],a+5,2,-.5,1.5)
             else: [grp(lambda h=h:pillar(1.0,h),a+q*2.4,4,-.6) for q,h in enumerate((7.5,4.2,2.2))]
         [put(R_,r.uniform(0,W),r.uniform(0,6),r.uniform(3,14),s_,s_,s_*.7,r.random()*6,r.random()*6,0) for s_ in [r.uniform(.2,.8) for _ in range(40)]]
+# ------------------------------------------------ things every region shares: objects to hit, jugs, chest, village (drawn by foto/things.gd)
+if REG=='things':
+    PARTS.clear(); u=1/49.; RED=pmat('red',WO,None,1.2,(1.9,.42,.30),.9,1.25); BRZ=plain('bronze',(.42,.24,.08),.38,.85); HOT=glow('hot',(1,.14,.01),1.5); LAMP=glow('lamp2',(1,.20,.02),1.5); WARM=glow('win2',(1,.25,.03),1.0); VGL=plain('vg2',(.30,.10,.62),.14,.35); VGL.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value=(.45,.14,1,1); VGL.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=.16; SKIN=plain('fruit',(.50,.07,.02),.28); SIL=plain('silver',(.75,.78,.84),.12,1.); BLUE=plain('blue',(.12,.35,.6),.5); CLAY=TI
+    def lathe(pr,mat,x=0,y=0,z=0,s=1,m=36,rot=None):
+        V=[];F=[]
+        for h,r in pr: V+=[(math.cos(i*2*math.pi/m)*r*s,math.sin(i*2*math.pi/m)*r*s,h*s) for i in range(m)]
+        for q in range(len(pr)-1): F+=[[q*m+i,q*m+(i+1)%m,(q+1)*m+(i+1)%m,(q+1)*m+i] for i in range(m)]
+        o=mesh(V,F,mat,True); o.location=(x,y,z); o.rotation_euler=rot or (0,0,0); return o
+    def thing(name,xa,xb,lo,hi):
+        def deco(f): PARTS[name]=(f,xa,xb,lo,hi,0); return f
+        return deco
+    @thing('jug',-.35,.35,-.1,.75)
+    def _(): jug(0,0,1.12); torus(0,0,.28,.272,.014,BLUE); torus(0,0,.34,.268,.010,BLUE)
+    @thing('bomb',-.6,.6,-.1,1.4)
+    def _():
+        barrel(0,0,1.26); put([rough_box(HOT,.05,0,.1,1)],0,-.40,.54,.26,.05,.26,0,.785); cyl(0,0,1.1,.16,.06,IRON); rope([(0,0,1.1),(.03,0,1.2),(.12,-.03,1.27)],.018)
+    @thing('fruit',-.85,.85,-.1,1.35)
+    def _():
+        for i in range(8): a=i*math.pi/4; sph(math.cos(a)*.16,math.sin(a)*.16,.70,.29,SKIN,(1,1,1.16)); rope([(math.cos(a+.39)*r_,math.sin(a+.39)*r_,z) for r_,z in((.10,1.02),(.33,.93),(.405,.70),(.33,.48))],.022,HOT)
+        for k in range(46):
+            a=k*2.4; z=-.85+1.7*k/45; r_=(1-z*z)**.5; d=Vector((math.cos(a)*r_,math.sin(a)*r_,z)); q=Vector((0,0,.70))+d*.43; o=cyl(q.x,q.y,q.z,.035,.13,BM,(0,0,0),0,8); o.rotation_mode='QUATERNION'; o.rotation_quaternion=d.to_track_quat('Z','Y')
+        for i in range(7):
+            a=i*2*math.pi/7+.3; mesh([(0,0,.02),(math.cos(a+.3)*.4,math.sin(a+.3)*.4,.22),(math.cos(a)*.8,math.sin(a)*.8,.10),(math.cos(a-.3)*.4,math.sin(a-.3)*.4,.22),(math.cos(a)*.42,math.sin(a)*.42,.30)],[[0,1,4],[0,4,3],[1,2,4],[4,2,3]],LEAF,True)
+        for i in range(5): a=i*2*math.pi/5; mesh([(0,0,1.10),(math.cos(a+.5)*.14,math.sin(a+.5)*.14,1.10),(math.cos(a)*.34,math.sin(a)*.34,.98),(math.cos(a-.5)*.14,math.sin(a-.5)*.14,1.10)],[[0,1,2,3]],LEAF)
+        rope([(0,0,1.03),(.03,0,1.15),(.10,0,1.22)],.035,BM)
+    @thing('pot',-.6,.6,-.1,1.1)
+    def _():
+        lathe([(0,.25),(.38,.48),(.72,.44),(.78,.40),(.80,.47),(.90,.47),(.90,.40),(.78,.36)],CLAY); rnd.seed(2); [put([rough_box(HOT if k%2 else BM,.2,k,.5,2)],rnd.uniform(-.26,.26),rnd.uniform(-.26,.26),.88+rnd.random()*.08,.16,.16,.14,rnd.random()*6,rnd.random()*6) for k in range(22)]; light(0,-.2,1.1,10)
+        for k in(-1,0,1): rope([(k*.2-.05,-.44,.62),(k*.2+.05,-.50,.5),(k*.2-.02,-.50,.38),(k*.2+.06,-.44,.28)],.016,HOT)
+    L=156*u; lh=34*u
+    @thing('log',-L/2-.2,L/2+.2,-.5,.5)
+    def _():
+        V=[];F=[];m=30;n=30
+        for k in range(n+1):
+            for i in range(m): a=i*2*math.pi/m; r=lh/2*(1+.07*noise.noise(Vector((math.cos(a)*2,math.sin(a)*2,k*.12)))+.03*math.cos(a*9)); V.append((-L/2+L*k/n,math.cos(a)*r,math.sin(a)*r))
+        F=[[k*m+i,k*m+(i+1)%m,(k+1)*m+(i+1)%m,(k+1)*m+i] for k in range(n) for i in range(m)]; mesh(V,F,BM,True); [cyl(a*L/2,0,0,lh*.47,.03,WD,(0,math.pi/2,0)) for a in(-1,1)]; [torus(a*54*u+k*.05,0,0,lh*.52,.028,ROPE,(0,math.pi/2,0)) for a in(-1,1) for k in(-1,0,1)]; [torus(a*(L/2-.12),0,0,lh*.51,.03,IRON,(0,math.pi/2,0)) for a in(-1,1)]
+    @thing('bell',-.95,.95,-2.05,.1)
+    def _():
+        pr=[(-.14,.0),(-.15,.16),(-.22,.27),(-.33,.42),(-.68,.52),(-1.20,.58),(-1.60,.70),(-1.80,.80),(-1.80,.72),(-1.5,.6)]; lathe(pr,BRZ); [torus(0,0,-z,r,.022,BRZ) for z,r in((.5,.485),(.66,.525),(1.25,.60),(1.68,.75))]; torus(0,0,-.07,.09,.03,IRON,(math.pi/2,0,0)); [sph(math.cos(a)*.5,math.sin(a)*.5,-.58,.03,BRZ) for a in np.arange(0,6.28,.5)]; sph(0,0,-1.88,.13,IRON)
+    @thing('bellframe',-2.,2.,-.15,4.6)
+    def _():
+        [put(B_,a*1.08,0,1.9,.24,.24,3.8,0,-a*.055) for a in(-1,1)]; [put(N_,a*1.18,0,.1,.5,.5,.24) for a in(-1,1)]; put(B_,0,0,3.56,2.5,.2,.24); put(B_,0,0,3.05,2.3,.12,.14)
+        for i in range(24):
+            x=(i-11.5)*.14; [put(T_,x,y,3.98-abs(x)*.05+.02*x*x-(abs(y)*.55),.125,.62,.05,y*1.1,0) for y in(-.3,.3)]
+        put(B_,0,0,4.16,3.3,.16,.14); [sph(a*1.65,0,4.22,.12,GOLD) for a in(-1,1)]
+    @thing('mirrorfoot',-.75,.75,-.1,1.0)
+    def _(): put(N_,0,0,.16,1.2,.8,.32); put(N_,0,0,.38,.9,.6,.14); cyl(0,0,.68,.085,.5,GOLD); sph(0,0,.9,.12,GOLD)
+    @thing('mirrordisc',-1.05,1.05,-1.2,1.2)
+    def _():
+        f=(math.pi/2,0,0); cyl(0,0,0,.70,.10,GOLD,f,None,40); torus(0,-.05,0,.68,.07,GOLD,f); torus(0,-.06,0,.50,.022,GOLD,f); cyl(0,-.075,0,.55,.03,SIL,f,None,40)
+        for i in range(12): a=i*math.pi/6; cyl(math.cos(a)*.84,0,math.sin(a)*.84,.055,.24,GOLD,(0,math.pi/2-a,0),.0,8)
+    @thing('cargo',-1.2,1.2,-.1,1.85)
+    def _():
+        w,h=104*u,78*u; put([rough_box(WD,.0,1,.0,2)],0,0,h/2,w*.96,1.0,h*.96)
+        for k in range(5): put(W_,0,-.50,h*(k+.5)/5,w*.97,.05,h/5*.94)
+        for a in(-1,1): put(W_,a*(w/2-.1),-.55,h/2,.2,.07,h); put(W_,0,-.55,h/2+a*(h/2-.1),w,.07,.2)
+        put(W_,0,-.54,h/2,2.4,.05,.18,0,-.60); [put([rough_box(IRON,0,1,0,1)],a*(w/2-.1),-.60,h/2+b*(h/2-.1),.26,.04,.26) for a in(-1,1) for b in(-1,1)]; [put(W_,-w/2+(k+.5)*w/6,0,h-.02,w/6*.94,1.05,.05) for k in range(6)]
+    @thing('winch',-.75,.75,-.1,1.35)
+    def _():
+        [beam((a*.36,y,0),(a*.10,y,.95),.12) for a in(-1,1) for y in(-.3,.3)]; cyl(0,0,.82,.2,.5,ROPE,(math.pi/2,0,0)); [cyl(0,y,.82,.36,.06,WD,(math.pi/2,0,0)) for y in(-.27,.27)]; cyl(0,-.36,.82,.07,.1,IRON,(math.pi/2,0,0))
+    @thing('chest',-.75,.75,-.1,1.0)
+    def _(): chest(0)
+    @thing('chestopen',-.75,.75,-.1,1.5)
+    def _(): chest(1)
+    def chest(op):
+        put([rough_box(WD,.01,1,.02,3)],0,0,.27,1.1,.72,.52); [put(B_,0,-.37,z,1.12,.03,.05) for z in(.06,.5)]; [put([rough_box(GOLD,0,1,0,1)],x,0,.27,.10,.78,.55) for x in(-.42,.42)]
+        V=[];F=[];n=12
+        for a in(-.56,.56): V+=[(a,-math.cos(t*math.pi/n)*.37,math.sin(t*math.pi/n)*.27) for t in range(n+1)]
+        F=[[t,t+1,n+2+t,n+1+t] for t in range(n)]+[list(range(n+1)),list(range(n+1,2*n+2))]; o=mesh(V,F,WD,False)
+        bands=[torus(x,0,0,.37,.02,GOLD,(0,math.pi/2,0)) for x in(-.42,.42)]
+        for q in bands: q.scale=(.75,1.0,2.4)
+        if op: [D.objects.remove(q) for q in bands]; bands=[]
+        for q in [o]+bands:
+            q.location.z=.54
+            if op: q.location=(q.location.x,.34,.66); q.rotation_euler=(-1.15,q.rotation_euler.y,0)
+        if op:
+            for k in range(60): cyl(rnd.uniform(-.45,.45),rnd.uniform(-.28,.28),.50+rnd.random()*.10,.055,.014,GOLD,(rnd.gauss(0,.5),rnd.gauss(0,.5),0),None,14)
+            light(0,-.1,.9,16,(1,.75,.3))
+        else: put([rough_box(GOLD,0,1,0,1)],0,-.39,.50,.2,.05,.24); sph(0,-.42,.48,.03,IRON)
+    @thing('coins',-1.4,1.4,-.1,.35)
+    def _():
+        for k in range(150): x=rnd.gauss(0,.5); cyl(max(-1.3,min(1.3,x)),rnd.uniform(-.3,.3),.02+rnd.random()*.16*math.exp(-x*x*2),.06,.016,GOLD,(rnd.gauss(0,.25),rnd.gauss(0,.25),0),None,14)
+    @thing('lamp',-.85,.85,-.1,2.65)
+    def _():
+        for z,w,h in((.08,.9,.18),(.72,.34,1.2),(1.33,.95,.16),(2.10,1.25,.12),(2.22,.9,.14),(2.34,.5,.12)): put(N_,0,0,z,w,w,h)
+        [put(N_,a*.32,b*.32,1.72,.13,.13,.64) for a in(-1,1) for b in(-1,1)]; put([rough_box(IRON,0,1,0,1)],0,.3,1.72,.6,.04,.6); sph(0,0,2.47,.10,ST)
+    @thing('prism',-.55,.55,-.1,1.35)
+    def _(): put(N_,0,0,.09,1.0,.8,.18); lathe([(.18,.3),(.26,.13),(.9,.10),(1.0,.2),(1.08,.24),(1.1,.0)],GOLD)
+    @thing('gem',-.6,.6,-.8,.8)
+    def _(): gem=plain('gem',(.55,.80,.95),.05,.3); gem.node_tree.nodes['Principled BSDF'].inputs['Emission Color'].default_value=(.3,.65,1,1); gem.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=.12; mesh([(0,0,.74),(0,0,-.74)]+[(math.cos(i*math.pi/3+.2)*.52,math.sin(i*math.pi/3+.2)*.52,0) for i in range(6)],[[0,2+i,2+(i+1)%6] for i in range(6)]+[[1,2+(i+1)%6,2+i] for i in range(6)],gem)
+    @thing('crystal',-.7,.7,-.1,2.05)
+    def _(): mesh([(0,0,1.9),(0,0,.1)]+[(math.cos(i*math.pi/3+.2)*.42,math.sin(i*math.pi/3+.2)*.42,1.3+.1*(i%2)) for i in range(6)],[[0,2+i,2+(i+1)%6] for i in range(6)]+[[1,2+(i+1)%6,2+i] for i in range(6)],VGL)
+    @thing('claw',-.8,.8,-.1,.75)
+    def _(): [crystal(a*.48,0,.62,.14,(-a*.25,0),ST) for a in(-1,1)]; [put(R_,rnd.uniform(-.6,.6),rnd.uniform(-.2,.2),.05,.25,.25,.16,rnd.random()*6) for _ in range(12)]
+    @thing('hallfoot',-.95,.95,-1.35,.95)
+    def _(): torus(0,0,0,.82,.05,GOLD,(math.pi/2,0,0)); cyl(0,0,-1.0,.06,.5,GOLD); put(N_,0,0,-1.25,.95,.4,.14)
+    @thing('hallmirror',-.5,.95,-.85,.85)
+    def _(): put([rough_box(GOLD,0,1,0,1)],-.08,0,0,.32,.5,1.42); put([rough_box(SIL,0,1,0,1)],.16,0,0,.14,.44,1.25); cyl(.62,0,0,.14,.3,GOLD,(0,math.pi/2,0),0)
+    def torii(w,h,ex,t=.18):
+        [cyl(a*w,0,h/2,t,h,RED,(0,0,0),t*.9) for a in(-1,1)]; [cyl(a*w,0,.16,t*1.35,.34,IRON) for a in(-1,1)]; put([rough_box(RED,.01,1,.02,3)],0,0,h*.80,w*2+.5,.16,.22)
+        V=[];F=[];n=24
+        for i in range(n+1): x=-w-ex+(2*w+2*ex)*i/n; c=.10*(abs(x)/(w+ex))**3*2; [V.append((x,y,h+z+c)) for y,z in((-.24,0),(.24,0),(.30,.28),(-.30,.28))]
+        F=[[i*4+j,i*4+(j+1)%4,i*4+4+(j+1)%4,i*4+4+j] for i in range(n) for j in range(4)]+[[0,1,2,3],[n*4+j for j in range(4)]]; mesh(V,F,RED); o=mesh([(v[0]*1.03,v[1]*1.25,v[2]+(.17 if k%4>1 else .26)) for k,v in enumerate(V)],F,IRON); put([rough_box(RED,0,1,0,1)],0,0,h*.91,.24,.14,h*.2)
+    @thing('turngate',-2.7,2.7,-.15,6.1)
+    def _(): torii(74*u,5.1,.8); put([rough_box(RED,.01,1,.02,3)],0,0,.95,3.6,.16,.18)
+    @thing('bossgate',-1.8,1.8,-.2,5.2)
+    def _(): torii(HG[0],HG[1],.8,.17); rope([(x,-.25,HG[1]*.78-.35*(1-(x/HG[0])**2)) for x in np.linspace(-HG[0],HG[0],9)],.06); [mesh([(x-.09,-.27,z),(x+.09,-.27,z),(x+.14,-.27,z-.25),(x-.02,-.27,z-.25),(x+.05,-.27,z-.5)],[[0,1,2,3],[3,2,4]],plain('paper',(.85,.82,.76))) for x,z in [(q,HG[1]*.78-.4*(1-(q/HG[0])**2)) for q in np.linspace(-HG[0]*.7,HG[0]*.7,5)]]
+    @thing('door',-.35,.35,-.05,3.3)
+    def _(): [put(W_,(k-1)*.17,0,1.6,.165,.3,3.2) for k in range(3)]; [put([rough_box(IRON,0,1,0,1)],0,-.02,z,.54,.34,.09) for z in np.arange(.3,3.2,.6)]
+    @thing('sandblock',-.85,.85,-.1,1.7)
+    def _(): SAN=pmat('sanb',SA,None,.8,(1.5,1.12,.72),.7,1.3,.9,0); put([rough_box(SAN,.05,3,.05,10)],0,0,76*u/2,76*u,1.1,76*u); torus(0,-.55,.78,.42,.04,SAN,(math.pi/2,0,0)); [put([rough_box(SAN,.03,4,.1,3)],a*.6,-.55,.78+b*.6,.24,.1,.24) for a in(-1,1) for b in(-1,1)]
+    @thing('firebowl',-1.05,1.05,-.15,3.3)
+    def _():
+        put(N_,0,0,.1,1.5,1.0,.24); put(N_,0,0,.34,1.0,.75,.26); [put(N_,0,0,.68+k*.42,.58-.012*k,.56,.43) for k in range(5)]; lathe([(2.46,.22),(2.6,.55),(2.9,.86),(3.06,.93),(3.06,.84),(2.9,.7)],BRZ); rnd.seed(1); [put([rough_box(BM,.2,k,.5,2)],rnd.uniform(-.6,.6),rnd.uniform(-.5,.5),3.0,.3,.14,.14,0,rnd.gauss(0,.4),rnd.random()*6) for k in range(18)]
+    # ---- the village
+    @thing('campfire',-2.3,1.0,-.15,1.75)
+    def _():
+        [put(R_,math.cos(a)*.62,math.sin(a)*.45,.08,.28,.24,.24,rnd.random()*6) for a in np.arange(0,6.28,.52)]; [beam((math.cos(a)*.42,math.sin(a)*.3,.05),(-math.cos(a)*.1,-math.sin(a)*.1,.42),.10) for a in np.arange(0,6.28,1.05)]; [beam((a*.55,b*.3,0),(0,0,1.58),.05) for a in(-1,1) for b in(-1,1)]; rope([(0,0,1.55),(0,0,1.1)],.012,IRON); lathe([(.72,.0),(.74,.15),(.84,.27),(1.0,.27),(1.05,.22),(1.05,.27)],IRON); o=cyl(-1.6,.1,.19,.18,1.1,BM,(0,math.pi/2,0)); [cyl(-1.6+a*.55,.1,.19,.17,.02,WD,(0,math.pi/2,0)) for a in(-1,1)]; light(0,-.3,.5,24)
+    @thing('anvil',-.8,.9,-.1,1.05)
+    def _(): cyl(0,0,.24,.34,.48,BM); put([rough_box(IRON,.02,1,.1,2)],0,0,.55,.52,.34,.16); put([rough_box(IRON,.02,1,.1,2)],0,0,.66,.3,.24,.2); put([rough_box(IRON,.02,1,.06,2)],.05,0,.80,.86,.32,.18); cyl(-.56,0,.82,.13,.5,IRON,(0,-math.pi/2,0),.02); beam((.1,-.1,.93),(.55,-.3,.95),.05); put([rough_box(IRON,0,1,0,1)],.1,-.1,.95,.12,.26,.12)
+    @thing('blades',-.3,1.5,-1.3,.2)
+    def _(): [(put([rough_box(SIL,0,1,0,1)],x,0,-.62,.10,.03,.95),put([rough_box(GOLD,0,1,0,1)],x,0,-.12,.34,.07,.07),cyl(x,0,0,.03,.24,BM)) for x in(0,.53,1.06)]
+    @thing('site',-1.35,1.7,-.1,2.0)
+    def _(): [put(N_,-.85+i*.55+j*.12,0,.11+j*.21,.52,.5,.2) for j in range(3) for i in range(3-j)]; [put(W_,.85,-.1+k*.05,.07+k*.10,1.4,.3,.08,0,rnd.gauss(0,.02),rnd.gauss(0,.06)) for k in range(5)]; post(0,1.5,0,.12); [put(W_,0,-.1,1.30+k*.19,1.15,.05,.18,0,rnd.gauss(0,.02)) for k in range(3)]; beam((-.25,-.16,1.35),(.2,-.16,1.65),.05); put([rough_box(IRON,0,1,0,1)],.22,-.17,1.67,.24,.08,.12,0,.6)
+    @thing('mill',-2.5,1.75,-.15,4.3)
+    def _():
+        rnd.seed(8); [course(-1.27,1.27,0,k*.33,.33,1.4,S_,(.4,.7)) for k in range(8)]; put(B_,0,-.74,2.58,2.9,.2,.2)
+        for y,a in((-.45,.85),(.45,-.85)):
+            for i in range(15): put(T_,(i-7)*.21,y*.98,3.18,.20,1.45,.05,a)
+        put(B_,0,0,3.78,3.3,.14,.14); cyl(.75,.35,3.5,.13,1.3,IRON); window(-.62,.75,.5,.62,True,-.70); beam((-1.2,-.6,.75),(-1.95,-.6,.36),.22,W_); crate(-1.95,-.55,0,.5); 
+    @thing('wheel',-1.15,1.15,-1.15,1.15)
+    def _():
+        f=(math.pi/2,0,0); [torus(0,y,0,.86,.05,BM,f) for y in(-.2,.2)]; [beam((0,y,0),(math.cos(a)*.86,y,math.sin(a)*.86),.07) for a in np.arange(0,6.28,math.pi/4) for y in(-.2,.2)]; [put(W_,math.cos(a)*.98,0,math.sin(a)*.98,.28,.5,.05,0,-a) for a in np.arange(0,6.28,math.pi/6)]; cyl(0,0,0,.14,.6,IRON,f)
+    @thing('forge',-1.5,1.5,-.15,4.6)
+    def _():
+        rnd.seed(4)
+        for k in range(6): w=1.18-.085*k; course(-w,w,0,k*.32,.33,1.7-.1*k,S_+R_[:3],(.3,.55))
+        for k in range(8): course(-.34,.34,.1,1.92+k*.30,.30,.7,S_,(.3,.4))
+        put(N_,0,.1,4.4,.95,.9,.16); put([rough_box(plain('dk',(.01,.006,.005),.9),0,1,0,1)],0,-.88,.55,.75,.1,.8); [put(N_,math.cos(t)*.5,-.92,.62+math.sin(t)*.5,.26,.2,.2,0,-(t-math.pi/2)) for t in np.arange(0,3.2,.52)]; [put(N_,a*.5,-.92,.3,.24,.2,.62) for a in(-1,1)]; rnd.seed(3); [put([rough_box(HOT if k%3 else BM,.2,k,.5,2)],rnd.uniform(-.3,.3),-.95,.24+rnd.random()*.14,.15,.1,.13,rnd.random()*6) for k in range(16)]; light(0,-1.2,.6,20); [torus(0,0,z,0.01,.01,IRON) for z in(.1,)]
+    @thing('echo',-1.9,1.9,-.15,1.8)
+    def _():
+        [put(N_,0,0,.10+i*.20,2.4-i*.5,1.5-.25*i,.21) for i in range(3)]; [crystal(a*1.32,0,1.5-.3*abs(a),.17,(-a*.18,0),VGL) for a in(-1,1)]; [put(N_,a*1.35,.25,.35,.46,.4,.7) for a in(-1,1)]; [crystal(a*1.05,.2,.7,.10,(a*.1,0),VGL) for a in(-1,1)]
+    @thing('gate',-2.3,2.3,-.2,5.0)
+    def _():
+        [put(B_,a*1.27,0,1.9,.30,.30,3.8) for a in(-1,1)]; [put(N_,a*1.27,0,.14,.52,.5,.3) for a in(-1,1)]; put(B_,0,0,3.66,3.6,.22,.28); put(B_,0,0,3.2,2.5,.14,.16); rnd.seed(6)
+        for i in range(30):
+            x=(i-14.5)*.14; [put(T_,x,y,4.22+.035*x*x*.6-abs(y)*.5,.13,.66,.05,y*1.2,0) for y in(-.32,.32)]
+        put(B_,0,0,4.42,4.0,.16,.14)
+        for a in(-1,1): lantern(a*1.27,-.32,2.5,1.15,None,.3); light(a*1.27,-.8,2.5,10)
+    @thing('herbs',-.25,2.0,-1.2,.1)
+    def _():
+        for i in range(5): x=i*.42; rope([(x,0,.05),(x,0,-.45)],.012); leaves((x,0,-.72),.16,90,.06,[LEAF,DRY,MOSS][i%3],1.6,.6)
+    HG=(.72,4.0)
+# ------------------------------------------------ insides: far walls (4 m that repeat, 6 m high, 0 = floor), blocks between rooms, floors, house fronts (drawn by foto/rooms.gd)
+if REG=='rooms':
+    PARTS.clear(); LAMP=glow('lamp2',(1,.20,.02),1.5); WARM=glow('win2',(1,.27,.035),1.15); GLS=plain('gls',(.25,.34,.45),.06,1.); RED=pmat('red',WO,None,1.2,(1.9,.42,.30),.9,1.25); PAP=glow('pap',(1,.62,.28),.55); SAN=pmat('san',SA,None,.45,(1.25,.92,.60),.75,1.25,.6,0); SS=[rough_box(SAN,.05,200+i,.05,6) for i in range(6)]; GRN=pmat('grn',R5,None,.7,(.62,.82,.66),.5,.95,.4); GS=[rough_box(GRN,.06,220+i,.07,8) for i in range(6)]; PUR=pmat('pur',R5,None,.7,(.66,.48,.72),.6,.9,.4); PS=[rough_box(PUR,.05,240+i,.05,8) for i in range(6)]; BLU=pmat('blu',R5,None,.7,(.58,.72,.95),.5,.9,.4); BS=[rough_box(BLU,.05,260+i,.05,8) for i in range(6)]; WP=4.; WH=6.2
+    def tile(name,f,w=WP,lo=-.1,hi=WH-.2):
+        def g():
+            for s in(-w,0,w): rnd.seed(name); n0=set(C.objects); f(); [setattr(o.location,'x',o.location.x+s) for o in set(C.objects)-n0]
+        PARTS[name]=(g,0,w,lo,hi,1)
+    def bricks(ms,h,w,d=.5,y=.3):
+        z=-.1; k=0
+        while z<WH+.3:
+            x=(k%2)*w*.5
+            while x<WP+(k%2)*w*.5-.01: put(ms,x+w/2,y+rnd.gauss(0,.012),z+h/2,w*1.0,d,h*1.0,rnd.gauss(0,.008),rnd.gauss(0,.006),0); x+=w
+            z+=h; k+=1
+    def skirt(mat,h=.3): put(mat,WP/2,-.02,h/2,WP+.02,.16,h)
+    def house_():
+        for k in range(20): put(W_,WP/2,.12,k*.33+.16,WP+.05,.06,.32,rnd.gauss(0,.01))
+        put(PN,WP/2,.10,3.0,WP+.05,.06,4.2)
+        [put(B_,x,-.02,WH/2,.24,.26,WH+.4) for x in(0,)]; put(B_,2.0,-.0,WH/2,.18,.2,WH+.4); put(B_,WP/2,-.05,5.45,WP+.1,.3,.28); put(B_,WP/2,-.0,2.45,WP+.1,.16,.16); skirt(B_,.3)
+        window(1.0,3.0,1.15,1.5,True,-.02); beam((2.15,0,.35),(3.85,0,2.35),.15); 
+        put(W_,3.0,-.25,3.25,1.5,.34,.07); [put(B_,x,-.2,3.1,.07,.3,.26) for x in(2.45,3.55)]; [jug(2.5+i*.36,-.25,.62,[CL,PLA,ROPE,BM][i]).location.__setattr__('z',3.28) for i in range(4)]; put(W_,3.0,-.2,4.15,1.5,.3,.07); [put([rough_box([CL,PLA,BM][i%3],.01,i,.01,3)],2.45+i*.13,-.2,4.36,.10,.24,.34,0,rnd.gauss(0,.05)) for i in range(8)]
+    tile('w_house',house_)
+    def hold_():
+        for k in range(20): put(W_,WP/2,.10+.02*(k%2),k*.33+.1,WP+.05,.07,.325,rnd.gauss(0,.01)); [sph(x+.03*k%1,.055,k*.33+.1,.018,IRON) for x in(.4,1.6,2.4,3.6)]
+        put(B_,0,-.1,WH/2,.44,.42,WH+.4); put(B_,2.0,-.04,WH/2,.26,.3,WH+.4); [beam((a*.2,-.1,4.7),(a*1.1,-.1,5.9),.24) for a in(-1,1)]; put(B_,WP/2,-.12,5.75,WP+.1,.4,.34); skirt(B_,.34)
+        for x in(1.0,3.0): torus(x,.0,3.7,.42,.07,GOLD,(math.pi/2,0,0)); cyl(x,.03,3.7,.40,.05,plain('sea',(.03,.12,.16),.1,.2),(math.pi/2,0,0)); [sph(x+math.cos(a)*.42,-.07,3.7+math.sin(a)*.42,.03,IRON) for a in np.arange(0,6.2,.785)]
+        barrel(2.9,-.3,.9); crate(3.45,-.25,0,.62); rope([(.3,-.3,2.6),(1.,-.34,2.05),(1.7,-.2,2.6)],.03); torus(1.35,-.1,1.55,.24,.05,ROPE,(math.pi/2,0,0))
+    tile('w_hold',hold_)
+    def banner(x,z,w,h,mat,seed): cloth(x-w/2,-.20,z,w,h,mat,seed,.12); put(W_,x,-.22,z+.03,w+.3,.07,.07); torus(x,-.42,z-h*.38,w*.24,.035,GOLD,(math.pi/2,0,0)); sph(x,-.42,z-h*.38,w*.11,GOLD,(1,.3,1))
+    def fort_():
+        bricks(SS,.52,1.0); skirt(SS,.42); put(SS,WP/2,-.05,5.72,WP+.05,.5,.3); put([rough_box(WARM,0,1,0,1)],1.0,.02,3.7,.84,.06,1.5); cyl(1.0,.02,4.45,.42,.06,WARM,(math.pi/2,0,0)); [put(SS,1.0+a*.56,-.06,3.6,.28,.36,1.8) for a in(-1,1)]; put(SS,1.0,-.08,2.8,1.5,.5,.2); [put(SS,1.0-math.cos(t)*.58,-.06,4.45+math.sin(t)*.58,.30,.36,.26,0,t-math.pi/2+math.pi/2*0) for t in(.3,.85,1.57,2.29,2.84)]; [put(B_,1.0+q*.28,-.03,3.85,.05,.05,1.9) for q in(-1,0,1)]; put(B_,1.0,-.03,3.75,.84,.05,.05); light(1.0,-.8,3.6,22); banner(3.0,5.2,1.15,2.7,CL,3)
+    tile('w_fort',fort_)
+    def shaft_():
+        bricks(S_,.5,1.0); skirt(S_,.3); [cyl(3.0+q*.26,-.1,WH/2,.08,WH+.5,[IRON,BRZ][q%2],(0,0,0)) for q in(0,1)]; [torus(3.0+q*.26,-.1,z,.10,.025,IRON) for q in(0,1) for z in(1.2,3.2,5.2)]; torus(1.0,-.05,3.4,.62,.10,ST,(math.pi/2,0,0)); cyl(1.0,.02,3.4,.56,.05,IRON,(math.pi/2,0,0)); [put([rough_box(IRON,0,1,0,1)],1.0+q*.2,-.06,3.4,.05,.05,1.15) for q in(-2,-1,0,1,2)]; hang(.5,1.5,-.12,2.85,60,1.6,MOSS)
+    BRZ=plain('bronze',(.42,.24,.08),.38,.85); tile('w_shaft',shaft_)
+    def col(x,ms,r=.48,mat=None):
+        cyl(x,-.2,WH/2,r*.82,WH+.4,mat,(0,0,0),None,40); [cyl(x+math.cos(a)*r*.80,-.2+math.sin(a)*r*.80,WH/2,.045,WH-.8,mat) for a in np.arange(-3.1,.1,.34)]; [put(ms,x,-.2,z,w,w,h) for z,w,h in((.16,1.35,.34),(.42,1.12,.18),(5.62,1.3,.3),(5.36,1.1,.18))]
+    def temple_():
+        bricks(GS,.5,1.3); skirt(GS,.35); col(.0,GS,.5,GRN); col(WP,GS,.5,GRN) if 0 else None; torus(2.0,-.0,3.6,.80,.07,GOLD,(math.pi/2,0,0)); torus(2.0,-.0,3.6,.56,.04,GOLD,(math.pi/2,0,0)); [cyl(2.0+math.cos(a)*.68,0,3.6+math.sin(a)*.68,.05,.3,GOLD,(0,math.pi/2-a,0),0,8) for a in np.arange(0,6.2,.785)]; sph(2.0,-.05,3.6,.16,glow('jade',(.1,1,.3),1.2)); light(2.0,-.7,3.6,16,(.4,1,.5)); hang(1.0,3.0,-.02,5.5,160,1.6,MOSS); grass(.7,3.3,-.2,0,240,.35,LEAF); stonelamp(3.05,-.35,.9)
+    tile('w_temple',temple_)
+    def throne_():
+        bricks(PS,.5,1.3); skirt(PS,.35); col(0,PS,.5,PUR); put(PS,2.0,-.05,5.75,WP,.5,.24); banner(2.0,5.3,1.7,3.5,CL,7); [cyl(x,-.35,.75,.05,1.5,GOLD) for x in(1.0,3.0)]; [(cyl(x,-.35,1.52,.2,.06,GOLD),cyl(x,-.35,1.62,.04,.2,plain('wax',(.85,.8,.7))),sph(x,-.35,1.78,.05,LAMP,(1,1,1.8)),light(x,-.5,1.9,12)) for x in(1.0,3.0)]
+    tile('w_throne',throne_)
+    def mirror_():
+        bricks(BS,.5,1.3); skirt(BS,.3)
+        for x in(1.0,3.0): put([rough_box(GLS,0,1,0,1)],x,.02,3.1,1.35,.05,4.6); [put([rough_box(GOLD,.01,1,.02,3)],x+a*.74,-.02,3.1,.14,.16,4.9) for a in(-1,1)]; [put([rough_box(GOLD,.01,1,.02,3)],x,-.02,z,1.6,.16,.14) for z in(.72,5.45)]; sph(x,-.08,5.6,.16,GOLD,(1,.5,1)); mesh([(x-.5,-.02,5.3),(x-.1,-.02,5.3),(x-.45,-.02,1.0),(x-.62,-.02,1.0),(x-.62,-.02,3.)],[[0,1,2,3,4]],plain('shine',(.5,.6,.72),.5))
+    tile('w_mirror',mirror_)
+    def dojo_():
+        for k in range(20): put(W_,WP/2,.12,k*.33+.16,WP+.05,.06,.32)
+        put([rough_box(PAP,0,1,0,1)],2.0,.05,2.75,3.5,.05,4.6); put(PN,WP/2,.08,5.7,WP+.05,.08,.9); [put(B_,x,-.0,2.7,.09,.12,4.7) for x in(.26,1.12,2.0,2.88,3.74)]; [put(B_,2.0,-.0,z,3.5,.08,.045) for z in(1.0,1.75,2.5,3.25,4.0,4.75)]; [put(B_,.26+.87*k+.435,-.0,2.7,.035,.06,4.6) for k in range(4)]; put(B_,0,-.05,WH/2,.28,.3,WH+.4); put(B_,WP/2,-.04,5.2,WP+.1,.24,.26); put(W_,2.0,-.02,.5,3.5,.1,.7); skirt(B_,.2)
+    tile('w_dojo',dojo_)
+    CR=[rough_box(ST,.16,300+i,.45,3) for i in range(8)]
+    def cave_():
+        for k in range(150): x=rnd.uniform(0,WP); z=rnd.uniform(-.2,WH+.2); q=rnd.uniform(.6,1.5); put(CR,x,.5+rnd.gauss(0,.12),z,q*1.3,.8,q*.9,rnd.gauss(0,.4),rnd.gauss(0,.5),rnd.random()*6)
+        for k in range(9): x=rnd.uniform(0,WP); h=rnd.uniform(.3,1.3); cyl(x,.0,WH-h/2,.0,h,ST,(0,0,0),rnd.uniform(.1,.22),9)
+        for k in range(5): x=rnd.uniform(0,WP); h=rnd.uniform(.2,.7); cyl(x,.0,h/2-.1,rnd.uniform(.12,.2),h,ST,(0,0,0),0,9)
+    tile('w_cave',cave_)
+    def block(ms,h,w,hh=3.0):
+        def f():
+            z=0; k=0
+            while z<hh-.01:
+                x=(k%2)*w*.5
+                while x<3+(k%2)*w*.5-.01: put(ms,x+w/2,.2,z+h/2,w,.5,h,0,0,0); x+=w
+                z+=h; k+=1
+            put(ms,1.5,.2,-.1,4,.5,.2); put(ms,1.5,.2,hh+.1,4,.5,.2)
+        return f
+    for n,ms,h,w in(('b_wood',W_,.25,3.0),('b_stone',S_,.5,.75),('b_brick',SS,.375,.75)): tile(n.replace('b_','k_'),block(ms,h,w),3.,0,3*CP)
+    def earth_():
+        for k in range(130): q=rnd.uniform(.35,.95); put(CR,rnd.uniform(0,3),.5+rnd.gauss(0,.08),rnd.uniform(-.3,3.3),q*1.4,.7,q,rnd.gauss(0,.4),rnd.gauss(0,.5),rnd.random()*6)
+    tile('k_earth',earth_,3.,0,3*CP)
+    def boards_(): planks(0,3,-.9,1.0,0,.10,(.24,.34)); put(B_,1.5,-.9,-.22,3.05,.2,.34); [put(B_,x,-.95,-.75,.26,.24,.9) for x in(.75,2.25)]; [put(W_,1.5,-.75,-.55-k*.26,3.05,.06,.25) for k in range(4)]
+    tile('f_boards',boards_,3.,-1.2,.2)
+    def slabs(ms,w,h=.3): return lambda:([put(ms,(i+.5)*w,-.1,-h/2,w*1.0,1.7,h,0,0,0) for i in range(round(3/w))],[put(ms,(i+.5)*w+(k%2)*w*.5,-.85,-h-.2-k*.4,w,.5,.4) for k in range(3) for i in range(round(3/w))])
+    tile('f_stone',slabs(S_,.75),3.,-1.2,.2); tile('f_brick',slabs(SS,1.0),3.,-1.2,.2)
+    def tiles_():
+        ye,ze=-1.3,-.75; n=6; slope=lambda t:(ye*t,ze*(t**.8)-.04)
+        for i in range(14):
+            x=(i+.5)*3/14
+            for k in range(n):
+                (ya,za),(yb,zb)=slope(k/n),slope((k+1)/n); dy,dz=yb-ya,zb-za; ang=math.atan2(-dy,dz); L=math.hypot(dy,dz); cyl(x,(ya+yb)/2,(za+zb)/2+.02,.074,L*1.12,TI,(ang,0,0),.062,12); put(T_,x+.107,(ya+yb)/2,(za+zb)/2-.015,.13,L*1.1,.035,math.atan2(dz,dy)+math.pi)
+            yb,zb=slope(1); cyl(x,yb-.02,zb+.01,.09,.05,TI,(math.pi/2,0,0),None,16); put(T_,x,.05,-.03,.212,.4,.1)
+        put(B_,1.5,ye+.1,ze-.14,3.05,.14,.14)
+    tile('f_tiles',tiles_,3.,-1.1,.15)
+    def front_():
+        keep_=rnd.getstate(); housefront(6.,7.6,23)
+    tile('front',front_,6.,0,7.5)
 # ------------------------------------------------ render
 def shoot(name):
     f,xa,xb,lo,hi,loop=PARTS[name]; keep=set(C.objects); KEEP[0]=keep; PX=BACK[name[2:]][1]*1.3 if name[:2]=='b_' else PX0; rnd.seed(sum(map(ord,name))*7); f(); cv=(lo+hi)/2; w,h=xb-xa,hi-lo

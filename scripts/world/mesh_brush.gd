@@ -13,6 +13,7 @@ var _cols := PackedColorArray()
 var _idx := PackedInt32Array()
 var _uvs := PackedVector2Array()
 var _tex: RID
+var _below: Array = []            # finished layers with another picture
 var _uv := Vector2(-1, -1)        # plain shape; a picture of the kit otherwise
 var smooth := false:              # light, water, air: no surface on it
 	set(on):
@@ -25,12 +26,16 @@ var _moved := false
 ## Puts everything on the canvas item, once per offset. A repeating backdrop
 ## draws the same shapes several times side by side.
 func commit(ci: CanvasItem, offsets: Array = [Vector2.ZERO]) -> void:
-	if _idx.is_empty():
+	if _idx.is_empty() and _below.is_empty():
 		return
 	if ci.material == null and ci is Node2D:
 		ci.material = FotoWorld.material()
 	for o: Vector2 in offsets:
 		ci.draw_set_transform(o)
+		for l: Array in _below:
+			RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), l[0], l[1], l[2], l[3], PackedInt32Array(), PackedFloat32Array(), l[4])
+		if _idx.is_empty():
+			continue
 		RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), _idx, _pts, _cols, _uvs, PackedInt32Array(), PackedFloat32Array(), _tex)
 	ci.draw_set_transform(Vector2.ZERO)
 
@@ -39,6 +44,9 @@ func commit(ci: CanvasItem, offsets: Array = [Vector2.ZERO]) -> void:
 func tone(f: Callable) -> void:
 	for i in _cols.size():
 		_cols[i] = f.call(_cols[i])
+	for l: Array in _below:
+		for i in l[2].size():
+			l[2][i] = f.call(l[2][i])
 
 
 func triangle_count() -> int:
@@ -120,7 +128,7 @@ func stamp(k: FotoWorld.Kit, n: String, at: Vector2, c := Color.WHITE, sc := Vec
 
 
 func part(k: FotoWorld.Kit, n: String, cut: Rect2, to: Rect2, top: Color, low: Color) -> void:
-	_tex = k.tex.get_rid()
+	_picture(k.tex.get_rid())
 	var p: Array = k.parts[n]
 	var u0 := Vector2(p[0] + p[2] * cut.position.x, p[1] + p[3] * cut.position.y) / k.size
 	var u1 := Vector2(p[0] + p[2] * cut.end.x, p[1] + p[3] * cut.end.y) / k.size
@@ -131,6 +139,17 @@ func part(k: FotoWorld.Kit, n: String, cut: Rect2, to: Rect2, top: Color, low: C
 	smooth = smooth
 	_tri(base, base + 1, base + 2)
 	_tri(base, base + 2, base + 3)
+
+
+## Everything from here on uses picture `t`; what was drawn with another one is a layer below.
+func _picture(t: RID) -> void:
+	if _tex.is_valid() and _tex != t and not _idx.is_empty():
+		_below.append([_idx, _pts, _cols, _uvs, _tex])
+		_idx = PackedInt32Array()
+		_pts = PackedVector2Array()
+		_cols = PackedColorArray()
+		_uvs = PackedVector2Array()
+	_tex = t
 
 
 # -- extras --------------------------------------------------------------------

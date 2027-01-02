@@ -41,25 +41,30 @@ func _tick(delta: float) -> void:
 func _paint(b: MeshBrush) -> void:
 	var wood := Color(0.34, 0.17, 0.14).lerp(ground, 0.3)
 	var dark := wood.darkened(0.4)
-	for s: float in [-1.0, 1.0]:
+	var pic := FotoThings.put(b, "bellframe", Vector2.ZERO, FotoThings.shade(ground))
+	for s: float in [] if pic else [-1.0, 1.0]:
 		b.draw_line(Vector2(s * 58, 0), Vector2(s * 48, -186), dark, 12.0)
 		b.draw_line(Vector2(s * 58 - 3, 0), Vector2(s * 48 - 3, -186), wood, 4.0)
 		b.draw_rect(Rect2(s * 58 - 12, -10, 24, 10), Color(0.4, 0.38, 0.38).lerp(ground, 0.3))
-	b.grad(Rect2(-62, -180, 124, 11), wood, dark)
-	b.eave(-80, 80, -184, 26, wood.darkened(0.25))
+	if not pic:
+		b.grad(Rect2(-62, -180, 124, 11), wood, dark)
+		b.eave(-80, 80, -184, 26, wood.darkened(0.25))
 	# The bell, swinging around its hook.
 	b.draw_set_transform(Vector2(0, HANG), -_angle)
 	var g := Color(0.8, 0.58, 0.26)
 	var shape := [[8, 13], [16, 21], [34, 26], [62, 29], [78, 35], [88, 39]]
 	b.draw_line(Vector2.ZERO, Vector2(0, 12), dark, 5.0)
+	if FotoThings.turn(b, "bell", Vector2(0, HANG), -_angle):
+		shape = []
 	for i in shape.size() - 1:
 		var p: Array = shape[i]
 		var q: Array = shape[i + 1]
 		b.draw_polygon(PackedVector2Array([Vector2(-p[1], p[0]), Vector2(p[1], p[0]), Vector2(q[1], q[0]), Vector2(-q[1], q[0])]),
 			PackedColorArray([g.lightened(0.16), g.darkened(0.42), g.darkened(0.45), g.lightened(0.1)]))
-	b.draw_line(Vector2(-28, 58), Vector2(28, 58), g.darkened(0.5), 2.5)
-	b.draw_line(Vector2(-26, 32), Vector2(26, 32), g.darkened(0.5), 2.0)
-	b.draw_circle(Vector2(sin(_angle * 2.0) * 9.0, 93), 7.0, g.darkened(0.5))
+	if shape:
+		b.draw_line(Vector2(-28, 58), Vector2(28, 58), g.darkened(0.5), 2.5)
+		b.draw_line(Vector2(-26, 32), Vector2(26, 32), g.darkened(0.5), 2.0)
+		b.draw_circle(Vector2(sin(_angle * 2.0) * 9.0, 93), 7.0, g.darkened(0.5))
 	b.draw_set_transform(Vector2.ZERO)
 	if _ring < 1.2:
 		var calm := 0.4 if Settings.reduce_flashes else 1.0

@@ -105,7 +105,7 @@ func _paint(b: MeshBrush) -> void:
 		b.draw_colored_polygon(PackedVector2Array([Vector2(nx - 4, -114), Vector2(nx + 4, -114), Vector2(nx, -128)]), Color(1.0, 0.8, 0.4))
 		b.glow(Vector2(nx, -118), 74, 66, Color(1.0, 0.7, 0.35, 0.4))
 	var c := chest()
-	for i in 14:
+	for i in 0 if FotoThings.put(b, "coins", c) else 14:
 		b.draw_circle(c + Vector2(-62 + i * 9.4 + (i % 3) * 2.0, -4 - (i * 7) % 5), 5.0, GOLD.darkened(0.1 * (i % 3)))
 	Treasure.paint(b, c, _opened, _open_t)
 

@@ -29,11 +29,12 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var k := _t / LIFETIME
 	var a := (1.0 - k) * (0.4 if Settings.reduce_flashes else 1.0)
-	# Flash ring
-	draw_arc(Vector2.ZERO, (14.0 + 30.0 * k) * _size, 0, TAU, 20, Color(_color, a * 0.8), 3.0 * a + 1.0)
-	# Rays
+	var g := FotoGlow.of(self, FotoGlow.ORB).begin()
+	g.ball(Vector2.ZERO, (30.0 + 34.0 * k) * _size, Color(_color, a * a))
+	# Hot splinters: bright at their front, fading behind them.
 	for r in _rays:
 		var dir := Vector2.from_angle(r.x)
-		var start := dir * (8.0 + 40.0 * k) * _size
-		var end := start + dir * 28.0 * r.y * (1.0 - k) * _size
-		Ink.line(self, start, end, Color(_color, a), 3.0 * (1.0 - k) + 1.0)
+		var end := dir * (14.0 + 62.0 * sqrt(k) * r.y) * _size + Vector2(0, 26.0 * k * k)
+		var start := end - dir * 34.0 * r.y * (1.0 - k) * _size
+		var o := dir.orthogonal() * (2.6 * (1.0 - k) + 0.6)
+		draw_primitive(PackedVector2Array([start, end + o, end + dir * 4.0, end - o]), PackedColorArray([Color(_color, 0), Color(_color.lightened(0.45), a), Color(1, 1, 1, a), Color(_color.lightened(0.45), a)]), Ink.FULL_UV, Ink.picture())

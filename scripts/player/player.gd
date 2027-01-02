@@ -61,6 +61,7 @@ func _own_color() -> Color:
 
 
 func _draw() -> void:
+	FotoGlow.clear(self)
 	if is_clone:
 		# Small HP bar over every clone (yours and the partner's).
 		var cw := 32.0 * clampf(hp / maxf(1.0, float(stats.get("max_hp", 100.0))), 0.0, 1.0)
@@ -571,18 +572,17 @@ func _draw_charge(f: float) -> void:
 	var cols: Array = MasteryData.kame_colors(tier)
 	var col: Color = cols[0]
 	var flick := 1.0 + 0.08 * sin(_anim * 40.0)
-	Ink.disc(self, pos, r * (1.5 + 0.3 * tier) * flick, Color(col, 0.18))
-	# Rays turning around the disc, more of them per tier
 	var n := 8 + 4 * tier
 	for i in n:
 		var d := Vector2.from_angle(_anim * 1.5 + i * TAU / n)
-		var ln := r * (1.45 if i % 2 == 0 else 1.25) * flick
-		Ink.poly(self, PackedVector2Array([pos + d * r * 0.8 + d.orthogonal() * r * 0.16, pos + d * ln, pos + d * r * 0.8 - d.orthogonal() * r * 0.16]), Color(col, 0.85))
-	Ink.disc(self, pos, r * 0.95, Color(col, 0.85))
-	Ink.disc(self, pos, r * 0.6, Color(cols[1], 0.95))
+		var ln := r * (2.0 if i % 2 == 0 else 1.6) * flick
+		var o := d.orthogonal() * r * 0.12
+		draw_primitive(PackedVector2Array([pos + d * r * 0.5 + o, pos + d * ln, pos + d * ln, pos + d * r * 0.5 - o]), PackedColorArray([Color(col, 0.6), Color(col, 0), Color(col, 0), Color(col, 0.6)]), Ink.FULL_UV, Ink.picture())
+	var sun := FotoGlow.of(self, FotoGlow.ORB).begin()
+	sun.ball(pos, r * 3.4 * flick, Color(col, 0.4))
 	# The tip of the lance already shows
-	var tip := pos + dirv * r * (1.9 + 0.2 * tier)
-	Ink.poly(self, PackedVector2Array([pos + dirv.orthogonal() * r * 0.3, tip, pos - dirv.orthogonal() * r * 0.3]), Color(cols[1], 0.9))
+	sun.ball(pos + dirv * r * 0.9, r * 1.5, Color(col, 0.9), dirv.angle(), Vector2(1.5, 0.4))
+	sun.ball(pos, r * 2.1 * flick, Color(col, 1.0))
 	# Light being pulled in
 	for i in 4:
 		var a := _anim * 2.0 + i * TAU / 4.0
@@ -609,11 +609,7 @@ func _draw_charged_shot(f: float) -> void:
 		var w := 9.0 * size
 		var side := dirv.orthogonal()
 		var at := from + dirv * (30.0 + w)
-		for layer: Array in [[1.08, 2.0, Color(col, 0.2)], [1.0, 1.1, Color(col, 0.75 if full else 0.5)], [0.86, 0.55, Color(cols[1], 0.85)]]:
-			var h: float = half * float(layer[0])
-			var b: float = w * float(layer[1])
-			Ink.poly(self, PackedVector2Array([at - side * h - dirv * b, at - side * h * 0.4 + dirv * b * 0.8, at + side * h * 0.4 + dirv * b * 0.8,
-				at + side * h - dirv * b, at + side * h * 0.35 - dirv * b * 0.7, at - side * h * 0.35 - dirv * b * 0.7]), layer[2])
+		FotoGlow.of(self, FotoGlow.TEAR).begin().tear(at - dirv * half * 0.2, half * 1.3, dirv.angle(), Color(col, 1.0 if full else 0.7))
 		reach += w * 2.0
 		# Air torn into the rift
 		for i in 5:
@@ -625,17 +621,7 @@ func _draw_charged_shot(f: float) -> void:
 		var elements: Array = [] if puppet else GameState.ras_elements()
 		col = SkillData.ras_color(elements)
 		var at := from + dirv * (16.0 + r)
-		Ink.disc(self, at, r * 1.15, Color(col, 0.18))
-		Ink.disc(self, at, r * 0.92, Color(col.darkened(0.55), 0.7))
-		for i in 5:
-			var pts := PackedVector2Array()
-			for k in 7:
-				var q := k / 6.0
-				pts.append(at + Vector2.from_angle(_anim * 15.0 + i * TAU / 5.0 - q * 2.3) * r * lerpf(0.28, 1.15, q))
-			# (as in rasengan_ball.gd: with several elements every arm shows one)
-			var arm: Color = SkillData.RAS_ELEMENTS[elements[i % elements.size()]].color if elements.size() >= 2 else col.lightened(0.15 if i % 2 == 0 else 0.5)
-			draw_polyline(pts, Color(arm, 0.9 if full else 0.6), maxf(2.0, r * 0.13))
-		Ink.disc(self, at, r * 0.28, Color(0.02, 0.07, 0.1))
+		RasenganBall.draw_ball(self, at, r, col, elements, _anim * 30.0, 1.0 if full else 0.75)
 		for e: String in elements:
 			RasenganBall.draw_element(self, at, e, GameState.ras_element_rank(e), r, dirv, _anim * 30.0, _anim, 0.9 if full else 0.5)
 		reach += r * 2.0

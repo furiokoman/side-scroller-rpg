@@ -122,7 +122,7 @@ func _draw_still() -> void:
 		_paint_anvil(b, 1960.0)
 	_paint_gate(b)
 	# The healer's herbs hang under her roof.
-	for i in 5:
+	for i in 0 if FotoThings.put(b, "herbs", Vector2(800, -138)) else 5:
 		var x := 800.0 + i * 38.0
 		b.draw_line(Vector2(x, -138), Vector2(x, -116), Color(0.3, 0.25, 0.2), 2.0)
 		b.draw_colored_polygon(PackedVector2Array([Vector2(x - 8, -98), Vector2(x, -120), Vector2(x + 8, -98)]), [Color(0.4, 0.62, 0.35), Color(0.62, 0.5, 0.7)][i % 2])
@@ -130,6 +130,8 @@ func _draw_still() -> void:
 
 
 func _paint_fire_place(b: MeshBrush, rng: RandomNumberGenerator) -> void:
+	if FotoThings.put(b, "campfire", Vector2(VillageData.FIRE, 0)):
+		return
 	var x := VillageData.FIRE
 	for i in 6:
 		b.rock(Vector2(x - 34 + i * 13.5, -4), 9, 8, STONE, rng)
@@ -150,6 +152,9 @@ func _paint_mill(b: MeshBrush, lvl: int) -> void:
 		_paint_site(b, x)
 		return
 	var h := 96.0 + lvl * 16.0
+	if FotoThings.put(b, "mill", Vector2(x, 0), Color.WHITE, Vector2.ONE * (0.82 + 0.06 * lvl)):
+		b.glow(Vector2(x - 30, -48), 70, 60, Color(EconomyData.EMBER, 0.45))
+		return
 	b.grad(Rect2(x - 62, -h, 124, h), STONE.lightened(0.1), STONE.darkened(0.25))
 	for i in int(h / 24.0):
 		b.draw_line(Vector2(x - 62, -i * 24.0), Vector2(x + 62, -i * 24.0), STONE.darkened(0.35), 2.0)
@@ -173,6 +178,8 @@ func _paint_forge(b: MeshBrush, lvl: int) -> void:
 		_paint_site(b, x)
 		return
 	var w := 46.0 + lvl * 8.0
+	if FotoThings.put(b, "forge", Vector2(x, 0), Color.WHITE, Vector2.ONE * (0.8 + 0.07 * lvl)):
+		return
 	b.draw_polygon(PackedVector2Array([Vector2(x - w, 0), Vector2(x - w * 0.62, -92), Vector2(x + w * 0.62, -92), Vector2(x + w, 0)]),
 		PackedColorArray([STONE.darkened(0.3), STONE.lightened(0.08), STONE, STONE.darkened(0.4)]))
 	b.draw_rect(Rect2(x - 15, -150 - lvl * 14.0, 30, 62 + lvl * 14.0), STONE.darkened(0.15))
@@ -189,7 +196,7 @@ func _paint_echo(b: MeshBrush, lvl: int, rng: RandomNumberGenerator) -> void:
 	if lvl <= 0:
 		_paint_site(b, x)
 		return
-	for i in 3:
+	for i in 0 if FotoThings.put(b, "echo", Vector2(x, 0)) else 3:
 		b.draw_rect(Rect2(x - 58 + i * 12, -10 - i * 10, 116 - i * 24, 10), STONE.lightened(0.05 * i))
 	for i in lvl:   # stones around it, one per level
 		var a := PI + PI * (i + 0.5) / lvl
@@ -197,6 +204,9 @@ func _paint_echo(b: MeshBrush, lvl: int, rng: RandomNumberGenerator) -> void:
 
 
 func _paint_anvil(b: MeshBrush, x: float) -> void:
+	if FotoThings.put(b, "anvil", Vector2(x, 0)):
+		FotoThings.put(b, "blades", Vector2(x + 84, -100))
+		return
 	b.draw_rect(Rect2(x - 16, -22, 32, 22), WOOD)
 	b.draw_colored_polygon(PackedVector2Array([Vector2(x - 32, -42), Vector2(x + 24, -42), Vector2(x + 14, -30), Vector2(x + 10, -22), Vector2(x - 12, -22), Vector2(x - 14, -30)]), IRON)
 	for i in 3:   # finished blades on the wall
@@ -207,6 +217,8 @@ func _paint_anvil(b: MeshBrush, x: float) -> void:
 
 ## Not built yet: stones, planks and a sign.
 func _paint_site(b: MeshBrush, x: float) -> void:
+	if FotoThings.put(b, "site", Vector2(x, 0)):
+		return
 	for i in 3:
 		b.draw_rect(Rect2(x - 58 + i * 5, -10 - i * 10, 56, 9), STONE.lightened(0.04 * i))
 		b.draw_line(Vector2(x + 8, -4 - i * 8), Vector2(x + 74, -7 - i * 8), WOOD.lightened(0.06 * i), 7.0)
@@ -217,6 +229,10 @@ func _paint_site(b: MeshBrush, x: float) -> void:
 
 
 func _paint_gate(b: MeshBrush) -> void:
+	if FotoThings.put(b, "gate", Vector2(VillageData.GATE, 0)):
+		for s: float in [-1.0, 1.0]:
+			b.glow(Vector2(VillageData.GATE + s * 62, -120), 80, 80, Color(1.0, 0.45, 0.16, 0.5))
+		return
 	var x := VillageData.GATE
 	for s: float in [-1.0, 1.0]:
 		b.draw_rect(Rect2(x + s * 62 - 9, -176, 18, 176), WOOD)
@@ -261,6 +277,11 @@ func _draw_moving() -> void:
 
 
 func _draw_wheel(c: CanvasItem, at: Vector2, r: float) -> void:
+	if FotoThings.has("wheel"):
+		var b := MeshBrush.new()
+		FotoThings.turn(b, "wheel", at, _t * 0.9, Color.WHITE, Vector2.ONE * r / 48.0)
+		b.commit(c)
+		return
 	for i in 8:
 		var a := _t * 0.9 + i * TAU / 8.0
 		var d := Vector2(cos(a), sin(a))

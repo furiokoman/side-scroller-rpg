@@ -74,6 +74,17 @@ func _paint(b: MeshBrush) -> void:
 			return
 		b.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * (1.0 - _cool / 0.6))
 	var hot := c.lightened(0.5) if _fuse >= 0.0 else c
+	var pic: String = {"fruit": "fruit", "barrel": "bomb", "pot": "pot"}.get(look, "")
+	if pic != "" and FotoThings.has(pic):
+		var beat := 1.0 if _fuse >= 0.0 else 0.35
+		b.glow(Vector2(0, -36), 46, 46, Color(hot, 0.4 * beat))
+		FotoThings.put(b, pic, Vector2.ZERO, Color.WHITE if _fuse < 0.0 else Color(1.5, 1.1, 0.9))
+		if look == "barrel":
+			b.glow(Vector2(6, -63), 18, 18, Color(1, 0.7, 0.3, 0.9))
+		elif look == "pot":
+			b.glow(Vector2(0, -48), 34, 26, Color(1, 0.45, 0.12, 0.5))
+		b.draw_set_transform(Vector2.ZERO)
+		return
 	match look:
 		"fruit":
 			_stalk(b)

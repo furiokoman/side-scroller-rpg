@@ -31,6 +31,9 @@ func _tick(delta: float) -> void:
 
 func _paint(b: MeshBrush) -> void:
 	var gold := Color(0.86, 0.64, 0.28)
+	if FotoThings.put(b, "hallfoot"):
+		FotoThings.turn(b, "hallmirror", Vector2.ZERO, _shown)
+		return
 	# A bracket: stands on what is below it, or hangs in its ring.
 	b.draw_line(Vector2(0, 24), Vector2(0, 60), gold.darkened(0.5), 7.0)
 	b.draw_line(Vector2(-22, 60), Vector2(22, 60), gold.darkened(0.45), 7.0)

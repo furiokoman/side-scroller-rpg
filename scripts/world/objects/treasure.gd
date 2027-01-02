@@ -35,6 +35,10 @@ static func give(player: Node, at: Vector2, id: int, rich: bool) -> void:
 static func paint(b: MeshBrush, c: Vector2, opened: bool, open_t: float) -> void:
 	var wood := Color(0.45, 0.26, 0.15)
 	b.glow(c + Vector2(0, -20), 74, 60, Color(GOLD, 0.35 + 0.25 * float(opened)))
+	if FotoThings.put(b, "chestopen" if opened else "chest", c):
+		if opened:
+			b.glow(c + Vector2(0, -30), 60, 46, Color(1, 0.9, 0.5, 0.8 * (1.0 - minf(open_t, 0.8))))
+		return
 	b.grad(Rect2(c.x - 27, c.y - 27, 54, 27), wood, wood.darkened(0.35))
 	var lift := minf(open_t * 5.0, 1.0) * 17.0
 	if opened:

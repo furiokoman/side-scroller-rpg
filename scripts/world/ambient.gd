@@ -57,13 +57,13 @@ func _draw() -> void:
 		# each cost their own).
 		match style:
 			"masts":
-				draw_rect(Rect2(pos, Vector2(1.5, 13)), Color(0.7, 0.8, 0.9, 0.25))
+				Ink.rect(self, Rect2(pos, Vector2(1.2, 13)), Color(0.7, 0.8, 0.9, 0.25))
 			"towers":
-				draw_rect(Rect2(pos, Vector2(3, 3)), Color(1.0, 0.85, 0.55, 0.35 * tw))
+				Ink.disc(self, pos, 2.6, Color(1.0, 0.85, 0.55, 0.3 * tw))
 			"pines":
-				draw_rect(Rect2(pos, Vector2(8, 3 + 3 * tw)), Color(0.45, 0.7, 0.35, 0.7))
+				Ink.poly(self, PackedVector2Array([pos, pos + Vector2(5, -2 - 2 * tw), pos + Vector2(9, 0), pos + Vector2(4, 2 + tw)]), Color(0.36, 0.5, 0.2, 0.75))
 			"ruins":
 				var r := 3.0 + tw * 2.0
-				draw_rect(Rect2(pos, Vector2(r, r)), Color(0.7, 0.45, 1.0, 0.25 + 0.4 * tw))
+				Ink.disc(self, pos, r, Color(0.7, 0.45, 1.0, 0.2 + 0.34 * tw))
 			_:
-				draw_rect(Rect2(pos, Vector2(3.5, 3.5)), Color(1.0, 0.55 + 0.3 * tw, 0.2, 0.3 + 0.5 * tw))
+				Ink.disc(self, pos, 2.2 + tw * 1.4, Color(1.0, 0.5 + 0.3 * tw, 0.2, 0.2 + 0.34 * tw))

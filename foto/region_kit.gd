@@ -1,3 +1,4 @@
+class_name FotoRegion
 extends RefCounted
 ## Builds ground, platforms and scenery of a region out of the rendered parts
 ## of its kit (FotoWorld.Kit). RegionArt asks here first and paints by itself
@@ -11,14 +12,15 @@ var b: MeshBrush
 var k: FotoWorld.Kit
 var sky := ""
 var tint := Color.WHITE
+var alpha := 1.0
 var rng := RandomNumberGenerator.new()
 
 
-static func make(brush: MeshBrush, skyline: String, warped: bool) -> RefCounted:
+static func make(brush: MeshBrush, skyline: String, warped: bool) -> FotoRegion:
 	var kit := FotoWorld.kit(skyline)
 	if kit == null or not kit.has("ground"):
 		return null
-	var r: RefCounted = load("res://foto/region_kit.gd").new()
+	var r := FotoRegion.new()
 	r.b = brush
 	r.k = kit
 	r.sky = skyline
@@ -27,7 +29,7 @@ static func make(brush: MeshBrush, skyline: String, warped: bool) -> RefCounted:
 
 
 func _c(v: float, a := 1.0) -> Color:
-	return Color(tint.r * v, tint.g * v, tint.b * v, a)
+	return Color(tint.r * v, tint.g * v, tint.b * v, a * alpha)
 
 
 ## A repeating part between x = a and e, lined up with the world. cut: share of its height that is shown.

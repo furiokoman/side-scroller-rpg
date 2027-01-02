@@ -27,6 +27,8 @@ static func _rng(r: Rect2) -> RandomNumberGenerator:
 
 ## The far wall. `warped`: act IV.
 static func wall(b: MeshBrush, r: Rect2, style: String, warped := false) -> void:
+	if FotoRooms.wall(b, r, style, warped):
+		return
 	var c: Array = WALLS.get(style, WALLS.cave).duplicate()
 	if warped:
 		for i in 3:
@@ -187,6 +189,8 @@ static func solid(b: MeshBrush, r: Rect2, look: String, ground: Color, x0: float
 	var e := minf(r.end.x, x1)
 	if e <= a:
 		return
+	if FotoRooms.solid(b, r, look, a, e):
+		return
 	var c := ground.darkened(0.3)
 	match look:
 		"wood":
@@ -230,6 +234,8 @@ static func solid(b: MeshBrush, r: Rect2, look: String, ground: Color, x0: float
 
 ## A floor that is no earth: "boards", "tiles" (a roof), "stone".
 static func floor_slab(b: MeshBrush, a: float, e: float, y: float, h: float, skin: String, warped: bool) -> void:
+	if FotoRooms.floor_slab(b, a, e, y, h, skin, warped):
+		return
 	var c: Color = {"boards": Color(0.35, 0.25, 0.18), "tiles": Color(0.23, 0.155, 0.22), "stone": Color(0.36, 0.35, 0.4), "brick": Color(0.55, 0.39, 0.25)}.get(skin, Color(0.3, 0.25, 0.22))
 	if warped:
 		c = c.darkened(0.3).lerp(Color(0.25, 0.08, 0.38), 0.4)

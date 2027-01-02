@@ -3,7 +3,7 @@ strips of the distance with haze (<region>_far|mid|near.webp, all in <region>_ba
 import sys,glob,os,json,numpy as np
 from PIL import Image,ImageFilter
 K,R,O=sys.argv[1:4]; U=49.; os.makedirs(O,exist_ok=True)
-GAIN={'roofs':1.25,'masts':1.25,'towers':.98,'pines':1.2,'ruins':1.25}[R]; HAZE={'roofs':(150,104,88),'masts':(70,104,122),'towers':(226,160,98),'pines':(128,158,112),'ruins':(84,42,116)}[R]
+GAIN={'roofs':1.25,'masts':1.25,'towers':.98,'pines':1.2,'ruins':1.25,'things':1.08,'rooms':1.15}[R]; HAZE={'roofs':(150,104,88),'masts':(70,104,122),'towers':(226,160,98),'pines':(128,158,112),'ruins':(84,42,116),'things':(0,0,0),'rooms':(0,0,0)}[R]
 fr=[]
 for f in sorted(glob.glob(f'{K}/{R}/*.part')):
     n=os.path.basename(f)[:-5]
@@ -31,6 +31,7 @@ for _ in range(3):
     f=(al==0)&(c>0); rgb=np.where(f,s/np.maximum(c,1),rgb); al=np.where(f,.01,al)
 Image.fromarray(np.dstack([rgb,np.where(al<1,0,al)]).clip(0,255).astype(np.uint8)).save(f'{O}/{R}.webp',quality=90,alpha_quality=92,method=5,exact=True)
 json.dump({n:[pos[n][0]+2,pos[n][1]+2,a.shape[1]-4,a.shape[0]-4]+[round(v,2) for v in b] for n,a,b in fr},open(f'{O}/{R}.json','w'),separators=(',',':')); print(R,P.shape,os.path.getsize(f'{O}/{R}.webp')//1024,'KB')
+if R in('things','rooms'): sys.exit()
 # --- distance
 hz=np.array(HAZE,float)/255; J=[]
 def fog(im,base,low,ppm,hi,sat,gain,name,speed,scale,width):

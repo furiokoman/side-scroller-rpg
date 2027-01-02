@@ -2,7 +2,7 @@ extends SceneTree
 ## Starts a stage of the real game, puts enemies or a boss there, takes pictures.
 ##   godot -s tools/foto/play.gd -- <out.jpg prefix> key=value ...
 ##   stage=7 x=900 foes=archer,brute boss=3 modes=bankai,gear style=fist acts=attack,skill_1 shots=3 wait=0.6 zoom=
-var o := {"stage": "1", "x": "", "foes": "", "modes": "", "style": "sword", "acts": "", "shots": "1", "wait": "0.5", "warm": "1.0", "boss": "", "god": "1", "path": "", "gap": "120", "state": "", "y": ""}
+var o := {"stage": "1", "x": "", "foes": "", "modes": "", "style": "sword", "acts": "", "shots": "1", "wait": "0.5", "warm": "1.0", "boss": "", "god": "1", "path": "", "gap": "120", "bosses": "", "place": "", "state": "", "y": ""}
 
 
 func _initialize() -> void:
@@ -23,6 +23,10 @@ func _go() -> void:
 	for sk: String in load("res://data/skill_data.gd").SKILLS:
 		if not gs.has_skill(sk):
 			gs.skills.append(sk)
+	if o.place == "village":
+		gs.start_village()
+	elif o.place == "prologue":
+		gs.start_prologue()
 	change_scene_to_file("res://scenes/main.tscn")
 	for i in 20:
 		await process_frame
@@ -51,6 +55,15 @@ func _go() -> void:
 			e.ready.connect(func() -> void: e.ai = int(o.state))
 			e.ai = int(o.state)
 			e._t = 0.2
+	for f: String in o.bosses.split(",", false):
+		k += 1
+		var b = load("res://scripts/enemies/boss.gd").new()
+		b.setup("boss", 1.0)
+		b.def = load("res://data/boss_data.gd").BOSSES[int(f)]
+		b.position = p.position + Vector2(float(o.gap) * k, -4)
+		b.arena = Vector2(p.position.x - 3000, p.position.x + 3000)
+		b.facing = -1.0
+		main.add_child(b)
 	if o.modes != "":
 		p.skills.modes.assign(o.modes.split(","))
 		p.skills.ssj_stage = 2

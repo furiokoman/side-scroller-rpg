@@ -64,6 +64,8 @@ func _paint(b: MeshBrush) -> void:
 	var at := _at()
 	for s: float in [-1.0, 1.0]:
 		b.draw_line(Vector2(s * 54, top), at + Vector2(s * 54, -SIZE.y * 0.5), Color(0.62, 0.5, 0.32), 4.0)
+	if FotoThings.put(b, "log", at, FotoThings.shade(ground)):
+		return
 	var r := Rect2(at - SIZE * 0.5, SIZE)
 	b.grad(r, wood.lightened(0.22), dark)
 	for k in 4:
