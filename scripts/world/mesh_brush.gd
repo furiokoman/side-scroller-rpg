@@ -11,6 +11,13 @@ extends RefCounted
 var _pts := PackedVector2Array()
 var _cols := PackedColorArray()
 var _idx := PackedInt32Array()
+var _uvs := PackedVector2Array()
+var _tex: RID
+var _uv := Vector2(-1, -1)        # plain shape; a picture of the kit otherwise
+var smooth := false:              # light, water, air: no surface on it
+	set(on):
+		smooth = on
+		_uv = Vector2(-0.2, -0.2) if on else Vector2(-1, -1)
 var _xf := Transform2D.IDENTITY
 var _moved := false
 
@@ -20,9 +27,11 @@ var _moved := false
 func commit(ci: CanvasItem, offsets: Array = [Vector2.ZERO]) -> void:
 	if _idx.is_empty():
 		return
+	if ci.material == null and ci is Node2D:
+		ci.material = FotoWorld.material()
 	for o: Vector2 in offsets:
 		ci.draw_set_transform(o)
-		RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), _idx, _pts, _cols)
+		RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), _idx, _pts, _cols, _uvs, PackedInt32Array(), PackedFloat32Array(), _tex)
 	ci.draw_set_transform(Vector2.ZERO)
 
 
@@ -65,6 +74,7 @@ func draw_polygon(pts: PackedVector2Array, cols: PackedColorArray) -> void:
 	for i in n:
 		_pts.append(_xf * pts[i] if _moved else pts[i])
 		_cols.append(cols[i])
+		_uvs.append(_uv)
 	if n == 3:
 		_idx.append(base)
 		_idx.append(base + 1)
@@ -98,6 +108,31 @@ func draw_arc(at: Vector2, r: float, from: float, to: float, n: int, c: Color, w
 	draw_polyline(pts, c, w)
 
 
+# -- pictures of the region's kit (FotoWorld) ---------------------------------
+
+## Picture `n` of the kit with its anchor at `at`. cut: part of it in shares of
+## its box (0..1); to: where that part goes, otherwise its own size.
+func stamp(k: FotoWorld.Kit, n: String, at: Vector2, c := Color.WHITE, sc := Vector2.ONE) -> void:
+	if not k.has(n):
+		return
+	var b := k.box(n)
+	part(k, n, Rect2(0, 0, 1, 1), Rect2(at + b.position * sc, b.size * sc), c, c)
+
+
+func part(k: FotoWorld.Kit, n: String, cut: Rect2, to: Rect2, top: Color, low: Color) -> void:
+	_tex = k.tex.get_rid()
+	var p: Array = k.parts[n]
+	var u0 := Vector2(p[0] + p[2] * cut.position.x, p[1] + p[3] * cut.position.y) / k.size
+	var u1 := Vector2(p[0] + p[2] * cut.end.x, p[1] + p[3] * cut.end.y) / k.size
+	var base := _pts.size()
+	for q: Array in [[to.position, u0, top], [Vector2(to.end.x, to.position.y), Vector2(u1.x, u0.y), top], [to.end, u1, low], [Vector2(to.position.x, to.end.y), Vector2(u0.x, u1.y), low]]:
+		_uv = q[1]
+		_add(q[0], q[2])
+	smooth = smooth
+	_tri(base, base + 1, base + 2)
+	_tri(base, base + 2, base + 3)
+
+
 # -- extras --------------------------------------------------------------------
 
 ## Rectangle that runs from one color to another, top to bottom.
@@ -109,6 +144,8 @@ func grad(r: Rect2, top: Color, low: Color) -> void:
 func glow(at: Vector2, rx: float, ry: float, c: Color) -> void:
 	const N := 18
 	const RINGS := [[0.22, 0.62], [0.5, 0.22], [1.0, 0.0]]
+	var was := smooth
+	smooth = true
 	var base := _pts.size()
 	_add(at, c)
 	for ring: Array in RINGS:
@@ -123,6 +160,7 @@ func glow(at: Vector2, rx: float, ry: float, c: Color) -> void:
 			var o := base + 1 + k * N
 			_tri(o + i, o + N + i, o + N + j)
 			_tri(o + i, o + N + j, o + j)
+	smooth = was
 
 
 ## Curved temple roof between x0 and x1, its eaves at height y.
@@ -168,6 +206,7 @@ func _fan(at: Vector2, rx: float, ry: float, inner: Color, rim: Color) -> void:
 func _add(p: Vector2, c: Color) -> void:
 	_pts.append(_xf * p if _moved else p)
 	_cols.append(c)
+	_uvs.append(_uv)
 
 
 func _tri(a: int, b: int, c: int) -> void:

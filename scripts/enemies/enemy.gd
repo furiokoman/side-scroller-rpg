@@ -90,7 +90,7 @@ func _draw() -> void:
 	# Elites: golden aura and bigger body
 	if elite and ai != AI.DEAD:
 		for i in 3:
-			draw_circle(Vector2(0, -data.size.y * 0.5), data.size.y * (0.55 + i * 0.12) + sin(_anim * 6.0 + i) * 4.0, Color(1.0, 0.8, 0.2, 0.1 / (i + 1)))
+			Ink.disc(self, Vector2(0, -data.size.y * 0.5), data.size.y * (0.55 + i * 0.12) + sin(_anim * 6.0 + i) * 4.0, Color(1.0, 0.8, 0.2, 0.1 / (i + 1)))
 	if slowed > 0.0 and ai != AI.DEAD:
 		draw_arc(Vector2(0, -data.size.y * 0.5), data.size.y * 0.6, _anim * 3.0, _anim * 3.0 + 4.0, 16, Color(1.0, 0.55, 0.15, 0.6), 3.0)
 	if rooted > 0.0 and ai != AI.DEAD:
@@ -101,19 +101,21 @@ func _draw() -> void:
 	if ai != AI.DEAD and not _is_flyer() and not is_buried():
 		var sk := 1.0 if _floor() else 0.6
 		draw_set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.25))
-		draw_circle(Vector2.ZERO, data.size.x * 0.6 * sk, Color(0, 0, 0, 0.28 * alpha))
+		Ink.disc(self, Vector2.ZERO, data.size.x * 0.6 * sk, Color(0, 0, 0, 0.28 * alpha))
 		draw_set_transform(Vector2.ZERO)
 	# Just spawned: it steps out of a small rift of void.
 	if _spawn_t < SPAWN_TIME and type_key != "boss":
 		var k := _spawn_t / SPAWN_TIME
 		var ra := sin(k * PI)
 		draw_set_transform(Vector2(0, -data.size.y * 0.5), 0.0, Vector2(0.35 + 0.3 * ra, 1.0))
-		draw_circle(Vector2.ZERO, data.size.y * 0.7, Color(0.45, 0.2, 0.85, 0.35 * ra))
-		draw_circle(Vector2.ZERO, data.size.y * 0.45, Color(0.05, 0.0, 0.1, 0.6 * ra))
+		Ink.disc(self, Vector2.ZERO, data.size.y * 0.7, Color(0.45, 0.2, 0.85, 0.35 * ra))
+		Ink.disc(self, Vector2.ZERO, data.size.y * 0.45, Color(0.05, 0.0, 0.1, 0.6 * ra))
 		draw_set_transform(Vector2.ZERO)
 	if elite:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * 1.15)
-	EnemyArt.draw(self, bob, lean, body, accent, mask, alpha)
+	draw_set_transform(Vector2.ZERO)
+	if not FotoLook.enemy(self):
+		EnemyArt.draw(self, bob, lean, body, accent, mask, alpha)
 	draw_set_transform(Vector2.ZERO)
 	if ai != AI.DEAD:
 		_draw_ward_flash()
@@ -137,13 +139,13 @@ func _draw() -> void:
 	if stunned > 0.0 and ai != AI.DEAD:
 		for i in 3:
 			var ang := _anim * 6.0 + i * TAU / 3.0
-			draw_circle(Vector2(cos(ang) * 18.0, -data.size.y - 10 + sin(ang) * 5.0), 4.0, Color(1.0, 0.9, 0.3))
+			Ink.disc(self, Vector2(cos(ang) * 18.0, -data.size.y - 10 + sin(ang) * 5.0), 4.0, Color(1.0, 0.9, 0.3))
 
 	# Attack telegraph: "!" and a glow while winding up.
 	if ai == AI.WINDUP:
 		var k := clampf(_t / maxf(data.windup, 0.01), 0.0, 1.0)
 		var top := Vector2(0, -data.size.y - 26)
-		draw_circle(top, 10.0 + 4.0 * k, Color(1.0, 0.85, 0.2, 0.25 + 0.5 * k))
+		Ink.disc(self, top, 10.0 + 4.0 * k, Color(1.0, 0.85, 0.2, 0.25 + 0.5 * k))
 		draw_string(ThemeDB.fallback_font, top + Vector2(-4, 7), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 1, 1, 0.9))
 
 	# Bleeding (cut wounds): drops falling off the body.
@@ -156,7 +158,7 @@ func _draw() -> void:
 		for i in 4:
 			var ph := fmod(_anim * 2.2 + i * 0.27, 1.0)
 			var x: float = (i - 1.5) * data.size.x * 0.22 + sin(_anim * 9.0 + i) * 3.0
-			draw_circle(Vector2(x, -data.size.y * (0.25 + 0.6 * ph)), 5.0 * (1.0 - ph) + 1.5, Color(1.0, 0.5 + 0.3 * ph, 0.1, 0.85 * (1.0 - ph)))
+			Ink.disc(self, Vector2(x, -data.size.y * (0.25 + 0.6 * ph)), 5.0 * (1.0 - ph) + 1.5, Color(1.0, 0.5 + 0.3 * ph, 0.1, 0.85 * (1.0 - ph)))
 	# HP bar shortly after a hit
 	if _hp_bar > 0.0 and ai != AI.DEAD:
 		var a := clampf(_hp_bar, 0.0, 1.0)
@@ -181,7 +183,7 @@ func _draw_lunge() -> void:
 	var mid: float = -data.size.y * 0.5
 	if k < 1.0:
 		_upright(Vector2(0, -data.size.y - 26))
-		draw_circle(Vector2.ZERO, 10.0 + 4.0 * k, Color(1.0, 0.3, 0.2, 0.3 + 0.5 * k))
+		Ink.disc(self, Vector2.ZERO, 10.0 + 4.0 * k, Color(1.0, 0.3, 0.2, 0.3 + 0.5 * k))
 		draw_string(ThemeDB.fallback_font, Vector2(-4, 7), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHITE)
 		draw_set_transform(Vector2.ZERO)
 		draw_line(Vector2(0, mid), Vector2(facing * DefenseData.LUNGE_SPEED * DefenseData.LUNGE_TIME, mid), Color(1.0, 0.5, 0.4, 0.2 + 0.5 * k), 3.0)

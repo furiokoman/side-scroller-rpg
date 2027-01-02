@@ -7,6 +7,20 @@ extends "res://scripts/player/player_body.gd"
 
 const VersusHud := preload("res://scripts/versus/versus_hud.gd")
 const RasenganBall := preload("res://scripts/player/rasengan_ball.gd")
+const FotoHero := preload("res://foto/hero_look.gd")
+
+var foto: Node2D              # the body in the photo look
+var foto_on: CanvasItem       # where the shared form drawings go (null = here)
+
+
+func _ready() -> void:
+	super()
+	if FotoBank.has("hero"):
+		foto = FotoHero.new()
+		foto.name = "Foto"
+		foto.who = self
+		add_child(foto)
+		move_child(foto, 0)
 
 
 ## Current sword angle in radians (0 = pointing forward).
@@ -75,7 +89,9 @@ func _draw() -> void:
 	# Blink while invulnerable after a hit.
 	var blinking: bool = _iframes > 0.0 and state != State.HURT and not (guard and guard.steady())
 	self_modulate.a = 0.55 if blinking and Settings.reduce_flashes else 1.0
-	if blinking and not Settings.reduce_flashes and int(_iframes * 20.0) % 2 == 0:
+	if foto:
+		foto.self_modulate.a = self_modulate.a
+	if foto == null and blinking and not Settings.reduce_flashes and int(_iframes * 20.0) % 2 == 0:
 		return
 
 	var path := puppet_path if puppet else GameState.dominant_path()
@@ -128,6 +144,13 @@ func _draw() -> void:
 		draw_set_transform(Vector2(0, -10), PI * 0.5 * -f, Vector2.ONE)
 	else:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(_squash.x, _squash.y))
+
+	if foto:
+		draw_set_transform(Vector2.ZERO)
+		foto.scale = _squash if state != State.DEAD else Vector2.ONE
+		foto.show_body(false)
+		_draw_charge(f)
+		return
 
 	var flash := invulnerable and state == State.DASH
 	var coat := Color(0.13, 0.22, 0.29) if not flash else Color(0.6, 0.9, 1.0)
@@ -332,8 +355,9 @@ func _draw_embers(stage: int, f: float) -> void:
 ## Schwarzglut blade: broken into shards that hang in the air behind each
 ## other, black cores with a glowing edge.
 func _draw_ember_blade(hand: Vector2, dir: Vector2, blade_len: float, stage: int) -> void:
+	var on: CanvasItem = foto_on if foto_on else self
 	var side := dir.orthogonal()
-	Ink.line(self, hand, hand + dir * blade_len, Color(1.0, 0.45, 0.1, 0.22), 9.0 + 3.0 * stage)
+	Ink.line(on, hand, hand + dir * blade_len, Color(1.0, 0.45, 0.1, 0.22), 9.0 + 3.0 * stage)
 	var n := 4 + stage
 	var edge := Color(1.0, 0.5, 0.12).lerp(Color(1.0, 0.93, 0.7), 0.25 * (stage - 1))
 	for i in n:
@@ -345,29 +369,30 @@ func _draw_ember_blade(hand: Vector2, dir: Vector2, blade_len: float, stage: int
 		var p1 := hand + dir * b + off
 		var mid := p0.lerp(p1, 0.45)
 		var pts := PackedVector2Array([p0, mid + side * w, p1, mid - side * w])
-		Ink.poly(self, pts, Color(0.16, 0.12, 0.13))
+		Ink.poly(on, pts, Color(0.16, 0.12, 0.13))
 		pts.append(p0)
-		draw_polyline(pts, edge, 1.7 + 0.3 * stage)
+		on.draw_polyline(pts, edge, 1.7 + 0.3 * stage)
 
 
 ## Wurzelwacht: antlers of light.
 func _draw_antlers(head: Vector2, f: float, stage: int) -> void:
+	var on: CanvasItem = foto_on if foto_on else self
 	var big := 0.9 + 0.12 * stage
 	var c := Color(0.8, 1.0, 0.5, 0.9 + 0.1 * sin(_anim * 4.0))
 	for side: float in [-1.0, 1.0]:
 		var base := head + Vector2(side * 6.0 - f * 2.0, -12)
 		var stem := PackedVector2Array([base, base + Vector2(side * 7, -10) * big, base + Vector2(side * 9, -22) * big, base + Vector2(side * 5, -32) * big])
-		draw_polyline(stem, Color(c, 0.25), 7.0)
-		draw_polyline(stem, c, 2.5)
-		Ink.line(self, stem[1], stem[1] + Vector2(side * 11, -5), c, 2.0)
-		Ink.line(self, stem[2], stem[2] + Vector2(side * 9, -8), c, 2.0)
+		on.draw_polyline(stem, Color(c, 0.25), 7.0)
+		on.draw_polyline(stem, c, 2.5)
+		Ink.line(on, stem[1], stem[1] + Vector2(side * 11, -5), c, 2.0)
+		Ink.line(on, stem[2], stem[2] + Vector2(side * 9, -8), c, 2.0)
 		if stage >= 2:   # they blossom
 			for at: Vector2 in [stem[1] + Vector2(side * 11, -5), stem[2] + Vector2(side * 9, -8), stem[3]]:
-				Ink.disc(self, at, 2.0 + 0.6 * stage, Color(1.0, 0.75, 0.85, 0.95))
-				Ink.disc(self, at, 1.2, Color(1.0, 0.95, 0.6))
+				Ink.disc(on, at, 2.0 + 0.6 * stage, Color(1.0, 0.75, 0.85, 0.95))
+				Ink.disc(on, at, 1.2, Color(1.0, 0.95, 0.6))
 		if stage >= 3:
-			Ink.line(self, stem[2], stem[2] + Vector2(side * 16, 3), c, 2.0)
-			Ink.line(self, stem[3], stem[3] + Vector2(side * 10, -9), c, 2.0)
+			Ink.line(on, stem[2], stem[2] + Vector2(side * 16, 3), c, 2.0)
+			Ink.line(on, stem[3], stem[3] + Vector2(side * 10, -9), c, 2.0)
 
 
 ## Wurzelwacht: roots of light on the ground and leaves circling the body.

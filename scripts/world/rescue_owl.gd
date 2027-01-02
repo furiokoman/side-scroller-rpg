@@ -57,6 +57,8 @@ func _draw() -> void:
 
 ## fly: 0 = sits with folded wings, 1 = wings spread and beating.
 static func paint(ci: CanvasItem, at: Vector2, dir: float, fly: float, t: float, k: float) -> void:
+	if load("res://foto/enemy_look.gd").owl(ci, at, dir, fly, t, k):
+		return
 	var body := Color(0.52, 0.41, 0.34)
 	var light := Color(0.88, 0.8, 0.68)
 	var dark := Color(0.32, 0.24, 0.22)

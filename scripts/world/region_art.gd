@@ -23,6 +23,9 @@ var _spots: Array = []     # {x, y, big, seed}
 var _groups := {}
 var _home := {}            # the stage's own theme
 
+const FotoKit := preload("res://foto/region_kit.gd")
+var _kit_of := {}
+var _ends := Vector2i.ZERO      # does the piece of ground begin / end in this chunk?
 const RoomArt := preload("res://scripts/world/room_art.gd")
 
 const WOOD := Color(0.27, 0.21, 0.18)
@@ -84,6 +87,15 @@ func _rng(idx: int, salt: int) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = GameState.stage * 7919 + idx * 31 + salt
 	return rng
+
+
+## The rendered parts of the region in use, null where there are none.
+func _kit() -> RefCounted:
+	if not _kit_of.has(_sky):
+		_kit_of[_sky] = FotoKit.make(_ci, _sky, _warped)
+	if _kit_of[_sky]:
+		_kit_of[_sky].b = _ci
+	return _kit_of[_sky]
 
 
 # ---------------------------------------------------------------------------
@@ -230,6 +242,7 @@ func _pool(p: Dictionary, a: float, b: float) -> void:
 
 
 func _water(a: float, b: float, top: float, deep: float) -> void:
+	_ci.smooth = true
 	_ci.grad(Rect2(a, top, b - a, 170), Color(0.13, 0.35, 0.43, 0.82), Color(0.03, 0.1, 0.16, 0.97))
 	_ci.draw_rect(Rect2(a, top + 170, b - a, deep - top - 170), Color(0.03, 0.1, 0.16, 0.97))
 	var x := floorf(a / 16.0) * 16.0
@@ -242,6 +255,7 @@ func _water(a: float, b: float, top: float, deep: float) -> void:
 			var y := top + 14.0 + float(int(x * 7.3) % 70)
 			_ci.draw_rect(Rect2(l, y, minf(r - l + 24.0, b - l), 2), Color(0.55, 0.8, 0.86, 0.25))
 		x += 16.0
+	_ci.smooth = false
 
 
 func _ground_piece(g: Dictionary, x0: float, x1: float, rng: RandomNumberGenerator) -> void:
@@ -262,7 +276,10 @@ func _ground_piece(g: Dictionary, x0: float, x1: float, rng: RandomNumberGenerat
 	if _sky == "masts" and not _warped and float(g.x1) - float(g.x0) > 420.0 and not g.has("lid"):
 		_jetty(g, a, b, deep, rng)
 	else:
+		_ends = Vector2i(int(g.x0 >= x0 and g.x0 < x1), int(g.x1 > x0 and g.x1 <= x1))
 		_soil(a, b, y, deep, ground, edge, rng)
+		if _kit():
+			return
 		# Walls of steps and pit edges get a lit rim, so heights read clearly.
 		if g.x0 >= x0 and g.x0 < x1:
 			_ci.grad(Rect2(g.x0, y, 6, 320), ground.lightened(0.28), ground.darkened(0.3))
@@ -273,6 +290,9 @@ func _ground_piece(g: Dictionary, x0: float, x1: float, rng: RandomNumberGenerat
 
 ## Earth with stones in it under a crust of rounded slabs.
 func _soil(a: float, b: float, y: float, deep: float, ground: Color, edge: Color, rng: RandomNumberGenerator) -> void:
+	if _kit():
+		_kit().ground(a, b, y, deep, _ends.x == 1, _ends.y == 1)
+		return
 	var top := ground.darkened(0.05)
 	var low := ground.darkened(0.72)
 	_ci.grad(Rect2(a, y, b - a, 260), top, low)
@@ -321,6 +341,9 @@ func _slab_of_earth(g: Dictionary, a: float, b: float, rng: RandomNumberGenerato
 	var ground: Color = _theme.ground
 	var y: float = g.y
 	var h: float = g.thick
+	if _kit():
+		_kit().slab(a, b, y, h, a > float(g.x0) - 1.0 and a < float(g.x0) + 1.0, b > float(g.x1) - 1.0 and b < float(g.x1) + 1.0)
+		return
 	var c := ground.lightened(0.06)
 	var low := ground.darkened(0.5)
 	_ci.grad(Rect2(a, y, b - a, h), c, low)
@@ -340,6 +363,9 @@ func _slab_of_earth(g: Dictionary, a: float, b: float, rng: RandomNumberGenerato
 func _tunnel_roof(a: float, b: float, y: float, rng: RandomNumberGenerator) -> void:
 	var ground: Color = _theme.ground
 	var low := y + MapGen.SLAB
+	if _kit():
+		_kit().slab(a, b, y, MapGen.SLAB, false, false)
+		return
 	_ci.grad(Rect2(a, y, b - a, MapGen.SLAB), ground.darkened(0.05), ground.darkened(0.45))
 	var x := a
 	while x < b - 1.0:
@@ -362,15 +388,18 @@ func _jetty(g: Dictionary, a: float, b: float, deep: float, rng: RandomNumberGen
 		_ci.draw_line(Vector2(x + 18, y + 22), Vector2(minf(x + 130, b), wy), WOOD.darkened(0.55), 7.0)
 		x += 160.0
 	_water(a, b, wy, deep)
-	x = a
-	while x < b - 1.0:
-		var w := minf(rng.randf_range(36, 60), b - x)
-		var c := WOOD.lightened(rng.randf_range(0.0, 0.12))
-		_ci.draw_rect(Rect2(x, y, w - 2, 17), c)
-		_ci.draw_rect(Rect2(x + 5, y + 8, 2, 2), WOOD.darkened(0.6))
-		x += w
-	_ci.draw_rect(Rect2(a, y, b - a, 3), Color(0.52, 0.6, 0.62))
-	_ci.draw_rect(Rect2(a, y + 17, b - a, 8), WOOD.darkened(0.55))
+	if _kit():
+		_kit().strip("topM", a, b, y, 147.0, _kit()._c(1.0), _kit()._c(1.0))
+	else:
+		x = a
+		while x < b - 1.0:
+			var w := minf(rng.randf_range(36, 60), b - x)
+			var c := WOOD.lightened(rng.randf_range(0.0, 0.12))
+			_ci.draw_rect(Rect2(x, y, w - 2, 17), c)
+			_ci.draw_rect(Rect2(x + 5, y + 8, 2, 2), WOOD.darkened(0.6))
+			x += w
+		_ci.draw_rect(Rect2(a, y, b - a, 3), Color(0.52, 0.6, 0.62))
+		_ci.draw_rect(Rect2(a, y + 17, b - a, 8), WOOD.darkened(0.55))
 	for px: float in [g.x0, float(g.x1) - 54.0]:
 		var pa := maxf(px, a)
 		var pb := minf(px + 54.0, b)
@@ -446,6 +475,9 @@ func _platform_body(i: int, r: Rect2) -> void:
 	if not is_finite(base):
 		return
 	var seed_v := absi(int(r.position.x * 7.0 + r.position.y * 3.0))
+	if _kit():
+		_kit().body(r, base, seed_v, is_equal_approx(base, MapGen.floor_at(r.get_center().x, base - 10.0)))
+		return
 	match _sky:
 		"roofs": _house(r, base, seed_v)
 		"masts":
@@ -642,6 +674,9 @@ func _platform(i: int, r: Rect2, rng: RandomNumberGenerator) -> void:
 		return   # draws itself (crumble_platform.gd)
 	var ground: Color = _theme.ground
 	var edge: Color = _theme.edge
+	if _kit() and kind != "shade":
+		_kit().platform(r, kind, kind in ["island", "stone"] or (kind not in ["plank", "branch", "deck"] and not is_finite(_support_y(i, r))))
+		return
 	match kind:
 		"plank":
 			_plank(r)
@@ -788,6 +823,9 @@ func _slab(r: Rect2, ground: Color, edge: Color, rng: RandomNumberGenerator) -> 
 
 ## One background prop per theme, standing at `p` on the ground.
 func _prop(sky: String, p: Vector2, rng: RandomNumberGenerator, ground: Color, edge: Color) -> void:
+	if _kit():
+		_kit().prop(p, rng)
+		return
 	var dark := ground.darkened(0.35)
 	var pick := rng.randi() % 6
 	if pick >= 3:
@@ -967,6 +1005,9 @@ func _prop_extra(sky: String, p: Vector2, rng: RandomNumberGenerator, ground: Co
 
 ## Large background structure per region, darker than the props.
 func _structure(sky: String, p: Vector2, rng: RandomNumberGenerator, ground: Color, _edge: Color) -> void:
+	if _kit():
+		_kit().structure(p, rng)
+		return
 	var c := ground.lightened(0.06)
 	var c2 := ground.darkened(0.15)
 	match sky:

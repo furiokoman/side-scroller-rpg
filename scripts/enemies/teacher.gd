@@ -120,12 +120,13 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	draw_set_transform(Vector2(0, -2), 0.0, Vector2(1.0, 0.25))
-	draw_circle(Vector2.ZERO, 26.0, Color(0, 0, 0, 0.28))
+	Ink.disc(self, Vector2.ZERO, 26.0, Color(0, 0, 0, 0.28))
 	draw_set_transform(Vector2.ZERO)
 	if _ghost_t > 0.0:
 		for side: float in [-1.0, 1.0]:
 			draw_set_transform(Vector2(side * minf(1.0, (1.8 - _ghost_t) * 4.0) * 70.0, 0))
-			BossArt.draw(self, facing, 0.0, false, 0.45 * minf(1.0, _ghost_t * 3.0))
+			if not FotoLook.boss_ghost(self, Vector2(side * minf(1.0, (1.8 - _ghost_t) * 4.0) * 70.0, 0), 0.45 * minf(1.0, _ghost_t * 3.0)):
+				BossArt.draw(self, facing, 0.0, false, 0.45 * minf(1.0, _ghost_t * 3.0))
 		draw_set_transform(Vector2.ZERO)
 	if _bow > 0.0:
 		# Leans forward from the feet, they stay where they are.

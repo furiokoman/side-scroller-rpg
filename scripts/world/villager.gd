@@ -7,6 +7,7 @@ extends Node2D
 ## stick, wood, bottle, wrench, hammer, scroll. kind "owl" = Mira.
 
 const Owl := preload("res://scripts/world/rescue_owl.gd")
+const FotoLook := preload("res://foto/enemy_look.gd")
 
 var def: Dictionary
 var portrait := false      # big, on the screen of the conversation
@@ -56,6 +57,9 @@ func _draw() -> void:
 		Ink.rect(self, Rect2(-5, -30, 10, 30), Color(0.24, 0.17, 0.14))
 		Ink.rect(self, Rect2(-20, -32, 40, 6), Color(0.3, 0.21, 0.16))
 		Owl.paint(self, Vector2(0, -58), _facing, 0.0, _t, 0.72)
+		return
+	draw_set_transform(Vector2.ZERO)
+	if FotoLook.villager(self):
 		return
 	var k := float(look.get("size", 1.0))
 	var walking := _step > 0.05

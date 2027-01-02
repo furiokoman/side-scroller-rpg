@@ -259,15 +259,25 @@ def robe(c,m,hem,rag=.03,f=30,stiff=.15,sleeve=None): co,x=coat(c,m,hem,rag,f,st
 SKIN=dict(pale=((.80,.52,.37),(.84,.57,.42)),tan=((.58,.33,.20),(.64,.38,.24)),dark=((.20,.095,.055),(.24,.12,.07)),grey=((.30,.30,.34),(.36,.36,.40)))
 def skin(c,k='pale',keep=None): return c.bodymesh(plain('skin',*(SKIN[k] if isinstance(k,str) else (k,tuple(x*1.1 for x in k)))),c.dele,keep=keep)
 # ---------------------------------------------------------------- the figures
-@fig
-def hero():
+def hero_(fist=False):
     c=person('fit'); lea=plain('leather',(.12,.06,.03)); dark=plain('dleather',(.045,.033,.03)); gold=plain('gold',(.62,.42,.14)); red=plain('scarf',(.62,.035,.045),(.72,.06,.06))
     d,p=c.proxy('outfit_male_casualsuit01',dyed('tr',(.16,.14,.15),'outfit_male_casualsuit01_dye.jpg'),keep=lambda q:q[1]<.99 or (q[1]>1.3 and abs(q[0])<.075 and q[2]>.0)); c.dele|=set(p['dele'].tolist()); shoes(c,dark)
     co=robe(c,dyed('coat',(.085,.15,.225)),.47); eyes(c); skin(c); hero_hair(c,plain('hair',(.16,.075,.032),(.25,.12,.05),9))
     bracers(c,lea); boots(c,dark,lea); c.shell('pauld','LeftArm',-.12,.5,.018,dark,.008,src=co); c.shell('pauld2','LeftArm',-.2,.24,.032,lea,.01,src=co); belt(c,lea,co,gold)
-    sc=sword(.98,.066,.03); pts,f=sc['blade']; R=frame(nz(V(.25,-.55,-.8)),V(0,1,.3)); R=np.c_[R[:,1],R[:,0],R[:,2]]; c.rigid('scabbard','Hips',V(.2,1.06,.05)+pts@R.T,f,dark)
+    sc=sword(.98,.066,.03); pts,f=sc['blade']
+    if not fist: R=frame(nz(V(.25,-.55,-.8)),V(0,1,.3)); R=np.c_[R[:,1],R[:,0],R[:,2]]; c.rigid('scabbard','Hips',V(.2,1.06,.05)+pts@R.T,f,dark)
+    else:
+        R=frame(nz(V(.55,-.83,.0)),V(0,0,-1)); R=np.c_[R[:,1],R[:,0],R[:,2]]; o=V(-.20,1.50,-.20); c.rigid('scabbard','Spine2',o+pts@R.T,f,dark); sw=sword(1.05,.06,.012)
+        for k,m in(('grip',lea),('guard',gold),('pommel',gold)): P,F=sw[k]; c.rigid('bk'+k,'Spine2',o+P@R.T,F,m)
+        wr=plain('wr',(.66,.62,.56))
+        for s in('Left','Right'): c.shell('wrap'+s,s+'Hand',-.3,1.0,.008,wr,.004,wmin=.35)
     ringcloth(c,'scarf',red,.098,.034); tails(c,red,((.03,.7,.11),(-.035,.55,.11)))
-    W(c,sword(1.05,.06,.012),dict(blade=plain('steel',(.62,.66,.74),(.78,.81,.86)),grip=dark,guard=gold,pommel=gold)); c.curl={'Left':35,'Right':72}; c.set='hero'; return c
+    if not fist: W(c,sword(1.05,.06,.012),dict(blade=plain('steel',(.62,.66,.74),(.78,.81,.86)),grip=dark,guard=gold,pommel=gold))
+    c.curl={'Left':35,'Right':72} if not fist else {'Left':68,'Right':68}; c.set='herof' if fist else 'hero'; return c
+@fig
+def hero(): return hero_()
+@fig
+def hero_f(): return hero_(True)
 def STEEL(): return plain('steel',(.52,.55,.62),(.70,.73,.78))
 def IRON(d=1.): return plain('iron',(.13*d,.125*d,.14*d),(.21*d,.20*d,.21*d))
 def LEA(): return plain('lea',(.10,.05,.028))

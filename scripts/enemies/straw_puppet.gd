@@ -106,6 +106,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if FotoLook.puppet(self):
+		return
 	var white := _flash > 0.0 and not Settings.reduce_flashes
 	var wood := Color.WHITE if white else Color(0.5, 0.33, 0.2)
 	var straw := Color.WHITE if white else Color(0.88, 0.75, 0.4)

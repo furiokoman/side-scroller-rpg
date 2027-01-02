@@ -103,3 +103,21 @@ T_=P(CA,hyaw=-20,hip=[0,1.0,0],handR=[-.5,0,0],handL=[.5,0,0]); SETS['stand']={'
 def turn_(n,a0=0,a1=360,**k): return [(i/n,P(T_,hyaw=a0+(a1-a0)*i/n,headyaw=a0+(a1-a0)*i/n,**k)) for i in range(n+1)]
 SETS['spin']={'idle':(1.6,6,True,[(0,T_),(.5,P(T_,hroll=3)),(1,T_)]),'walk':(.8,6,True,[(0,P(T_,hroll=6)),(.5,P(T_,hroll=-6)),(1,P(T_,hroll=6))]),'windup':(.55,4,False,[(0,T_),(1,P(T_,hyaw=-75,headyaw=-75))]),'attack':(.25,8,True,turn_(8)),'hurt':(.3,2,False,[(0,T_),(1,P(T_,hroll=12))]),'die':(.6,5,False,[(0,T_),(.5,P(T_,hroll=40,hip=[0,.8,0])),(1,P(T_,hroll=86,hip=[0,.3,0]))])}
 SETS['spin']['run']=SETS['spin']['walk']
+# player: casting, powering up, bare fists
+def heroset(G,fist):
+    c1=P(G,hip=[0,.84,-.04],hyaw=-34,lean=3,twist=10,handL=[.10,.02,.40],elbL=[.9,-.8,-.2],handR=[-.34,-.28,-.05] if not fist else [-.06,-.04,.38],footL=[.15,.075,.36,0,0],footR=[-.18,.075,-.34,0,-55],headyaw=-10,blade=bd(150,-.3))
+    c2=P(c1,hip=[0,.83,.06],lean=12,twist=26,handL=[.04,.04,.56],handR=[-.38,-.28,-.12] if not fist else [-.06,.0,.54]); pw=P(G,hip=[0,.84,0],hyaw=-24,lean=-8,twist=0,handR=[-.42,-.26,.08],handL=[.42,-.26,.10],elbR=[-1,-.1,-.5],elbL=[1,-.1,-.5],footL=[.24,.075,.18,0,10],footR=[-.25,.075,-.18,0,-45],headpitch=-22,headyaw=-22,blade=bd(70,-.7))
+    return {'castc':(.5,4,True,[(0,c1),(.5,P(c1,hip=[0,.832,-.045])),(1,c1)]),'cast':(.3,4,False,[(0,c1),(.3,c2),(1,P(c2,lean=9,hip=[0,.84,.02]))]),'power':(.4,4,True,[(0,pw),(.5,P(pw,hip=[0,.83,0],lean=-10)),(1,pw)])}
+HERO.update(heroset(GUARD,False)); HERO['castc'],HERO['cast']=HERO['castc'],HERO['cast']
+HG=P(FI,headyaw=-10,hip=[0,.87,0],lean=12,handR=[-.13,-.06,.30],handL=[.13,.0,.42])
+def punch(a,b,c,dur=.28,n=6,end=None): return (dur,n,False,[(0,HG),(.16,a),(.34,b),(.55,c),(1,end or HG)])
+HEROF=dict(HERO); HEROF.update(heroset(HG,True)); K=dict(hip=[0,.86,0],hyaw=-42,lean=12)
+HEROF.update({'idle':(1.4,10,True,[(0,HG),(.5,P(HG,hip=[0,.855,0],lean=14,handR=[-.13,-.08,.3],handL=[.13,-.02,.42])),(1,HG)]),
+ 'atk1':punch(P(HG,hyaw=-58,twist=-20,handR=[-.28,-.06,-.1],elbR=[-.8,0,-1]),P(HG,hip=[0,.85,.1],hyaw=-12,twist=14,lean=16,handR=[-.03,.02,.58],handL=[.16,-.06,.2],footL=[.17,.075,.44,0,0]),P(HG,hip=[0,.84,.12],hyaw=-8,twist=20,lean=18,handR=[.0,.02,.60],handL=[.18,-.08,.16],footL=[.17,.075,.44,0,0],footR=[-.2,.1,-.34,26,-35])),
+ 'atk2':punch(P(HG,hyaw=-10,twist=20,handL=[.3,-.05,-.05],elbL=[.8,0,-1],handR=[-.1,.0,.36]),P(HG,hip=[0,.85,.1],hyaw=-58,twist=-16,lean=14,handL=[.0,.02,.60],handR=[-.16,-.05,.2],footL=[.17,.075,.44,0,0]),P(HG,hip=[0,.84,.12],hyaw=-62,twist=-22,lean=15,handL=[-.02,.02,.60],handR=[-.18,-.08,.18],footL=[.17,.075,.44,0,0])),
+ 'atk3':punch(P(HG,hip=[0,.74,.02],hyaw=-50,twist=-20,lean=26,handR=[-.24,-.42,.08]),P(HG,hip=[0,.88,.12],hyaw=-8,twist=14,lean=4,handR=[-.05,.1,.5],footL=[.17,.075,.42,0,0]),P(HG,hip=[0,.95,.12],hyaw=6,twist=26,lean=-10,handR=[.0,.46,.34],handL=[.2,-.2,.1],footL=[.17,.1,.38,10,0],footR=[-.2,.16,-.2,40,-25],headpitch=-16),dur=.32,n=7),
+ 'atk4':punch(P(HG,hip=[0,.86,-.08],hyaw=-70,twist=-20,lean=-4,handR=[-.3,.2,-.16],handL=[.1,.05,.44]),P(HG,hip=[0,.88,.08],hyaw=10,twist=10,lean=-14,footR=[-.1,.9,.72,-60,10],footL=[.12,.075,.1,0,20],handR=[-.3,-.2,.0],handL=[.3,.1,.2]),P(HG,hip=[0,.88,.1],hyaw=18,twist=14,lean=-20,footR=[-.06,.98,.84,-60,14],footL=[.12,.075,.1,0,30],handR=[-.36,-.24,-.1],handL=[.34,.08,.1]),dur=.4,n=8),
+ 'charge':HEROF['castc'],'jump':(1.,8,False,[(0,P(JUP,handR=[-.24,-.1,.28],handL=[.24,.05,.34])),(.5,P(JMID,handR=[-.3,.0,.24],handL=[.3,.1,.26])),(1,P(JDN,handR=[-.4,.16,.12],handL=[.4,.18,.1]))]),
+ 'block':(.4,2,True,[(0,P(HG,lean=14,handR=[-.07,.16,.32],handL=[.09,.20,.34],elbR=[-.5,-1,.2],elbL=[.5,-1,.2])),(1,P(HG,lean=14,handR=[-.07,.16,.32],handL=[.09,.20,.34],elbR=[-.5,-1,.2],elbL=[.5,-1,.2]))])})
+for d_ in(HERO,HEROF): d_['idle']=(d_['idle'][0],d_['idle'][1],True,[(t,E(p,headyaw=-16)) for t,p in d_['idle'][3]])
+SETS['hero']=HERO; SETS['herof']=HEROF

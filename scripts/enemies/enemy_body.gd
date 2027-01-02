@@ -25,6 +25,7 @@ const FRICTION := 1600.0
 const EnemyProjectile := preload("res://scripts/enemies/enemy_projectile.gd")
 const RingFx := preload("res://scripts/fx/ring_fx.gd")
 const EnemyArt := preload("res://scripts/enemies/enemy_art.gd")
+const FotoLook := preload("res://foto/enemy_look.gd")
 
 var type_key := "grunt"
 var data: Dictionary
@@ -83,6 +84,7 @@ var _poise_left := 0.0
 var _flash := 0.0
 var _hp_bar := 0.0
 var _anim := 0.0
+var foto_step := 0.0   # ground covered, for the legs of the photo look
 var _attack_hit := false
 var _death_t := 0.0
 var player  # the Player node (untyped: we call its custom methods)
@@ -690,6 +692,7 @@ func _live(delta: float) -> void:
 	if stunned <= 0.0:
 		_t += td
 	_anim += delta
+	foto_step += velocity.x * facing * delta
 	_spawn_t += delta
 	_jump_cd = maxf(0.0, _jump_cd - delta)
 	_dodge_cd = maxf(0.0, _dodge_cd - delta)
@@ -1268,6 +1271,7 @@ func _puppet_tick(delta: float) -> void:
 	if delta <= 0.0:
 		return
 	_anim += delta
+	foto_step += velocity.x * facing * delta
 	_spawn_t += delta
 	_type_popup = maxf(0.0, _type_popup - delta)
 	_tick_wards(delta)

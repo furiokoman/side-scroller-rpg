@@ -23,6 +23,9 @@ var _warped := false
 ## -1 = the stage's own, always there.
 var only := -1
 var _shown := 0.0
+## Rendered strips of the photo look (FotoWorld), far to near.
+var _photos: Array = []
+var _strips: Array[Node2D] = []
 
 
 func _ready() -> void:
@@ -33,9 +36,18 @@ func _ready() -> void:
 		_skyline = "roofs"
 	if only < 0:
 		_add_regions.call_deferred()
+	_photos = FotoWorld.distance(_skyline)
 	_sky = Node2D.new()
 	_sky.draw.connect(_draw_sky)
 	add_child(_sky)
+	if not _photos.is_empty():
+		for p: Dictionary in _photos:
+			var strip := Node2D.new()
+			strip.modulate = _mood()
+			strip.draw.connect(_draw_strip.bind(strip, p))
+			add_child(strip)
+			_strips.append(strip)
+		return
 	_defs = Backdrop.LAYERS[_skyline]
 	for d: Array in _defs:
 		var layer := Node2D.new()
@@ -92,6 +104,11 @@ func _process(delta: float) -> void:
 	# A world on its head, sky and all.
 	scale.y = -1.0 if MapGen.upside != null else 1.0
 	position.y = size.y if MapGen.upside != null else 0.0
+	for i in _strips.size():
+		var p: Dictionary = _photos[i]
+		var w: float = float(p.width) * _scale
+		_strips[i].scale = Vector2.ONE * _scale
+		_strips[i].position = Vector2(-fposmod((center.x + MapGen.drift) * float(p.speed), w), _rest + rise * float(p.speed) * 0.8)
 	for i in _layers.size():
 		var factor: float = _defs[i][1]
 		var period := Backdrop.PERIOD * _scale
@@ -104,8 +121,69 @@ func _process(delta: float) -> void:
 		_beam.modulate.a = absf(_beam.scale.x)
 
 
-func _draw_sky() -> void:
+func _draw_strip(ci: Node2D, p: Dictionary) -> void:
+	var tex := FotoWorld.picture(p.file)
+	var h: float = p.height
+	# (2 pixels on each side continue the other end.)
+	var src := Rect2(2, 0, tex.get_width() - 4, tex.get_height())
+	for i in 4:
+		ci.draw_texture_rect_region(tex, Rect2(i * float(p.width), p.top, float(p.width) + 0.5, h), src)
+	# What lies below the picture: seen in deep pits only.
+	var low: Color = Backdrop.SKY[_skyline][0]
+	ci.draw_rect(Rect2(0, float(p.top) + h - 1.0, float(p.width) * 4.0, 1400), low.darkened(0.4))
+
+
+## The same region feels different in every act (as _tone does for the painted one).
+func _mood() -> Color:
+	if StageData.prologue:
+		return Color(1.3, 1.3, 1.2)
+	if _warped:
+		return Color(0.62, 0.34, 0.9)
+	match StoryData.act(GameState.stage):
+		2:
+			return Color(0.92, 0.72, 0.7)
+		3:
+			return Color(1.02, 1.06, 1.16)
+	return Color.WHITE
+
+
+func _draw_photo_sky(tex: Texture2D) -> void:
+	var h := maxf(_rest, _size.y * 0.5) + 30.0
+	var w := maxf(_size.x, h * tex.get_width() / tex.get_height())
+	_sky.draw_texture_rect(tex, Rect2((_size.x - w) * 0.5, 0, w, h), false, _mood())
 	var b := MeshBrush.new()
+	b.smooth = true
+	b.draw_rect(Rect2(0, h - 1.0, _size.x, _size.y), (Backdrop.SKY[_skyline][3] as Color).darkened(0.5))
+	var m := Vector2(_size.x * 0.75, h * 0.24)
+	if _warped:
+		b.glow(m, 210, 210, Color(0.8, 0.35, 1.0, 0.6))
+		b.draw_circle(m, 54, Color(0.95, 0.7, 1.0))
+		b.draw_circle(m, 50, Color(0, 0, 0.01))
+	elif _skyline == "roofs":
+		b.glow(m, 200, 200, Color(1.0, 0.75, 0.6, 0.3))
+	elif _skyline == "masts":
+		b.glow(m, 260, 260, Color(0.6, 0.82, 0.95, 0.5))
+	elif _skyline == "towers":
+		b.glow(Vector2(_size.x * 0.7, h * 0.4), 460, 460, Color(1.0, 0.9, 0.6, 0.6))
+		b.glow(Vector2(_size.x * 0.7, h * 0.4), 90, 90, Color(1.0, 0.97, 0.85, 1.0))
+	elif _skyline == "pines":
+		b.glow(Vector2(_size.x * 0.62, h * 0.42), 560, 380, Color(0.95, 1.0, 0.75, 0.45))
+	if _skyline == "ruins":
+		Backdrop._rift(b, _size, h)
+	b.commit(_sky)
+	if _skyline in ["roofs", "masts"] and not _warped and FotoWorld.picture("moon"):
+		var r := 44.0
+		_sky.draw_texture_rect(FotoWorld.picture("moon"), Rect2(m - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(1, 0.9, 0.78) if _skyline == "roofs" else Color(0.86, 0.95, 1.0))
+
+
+func _draw_sky() -> void:
+	var photo := FotoWorld.picture(_skyline + "_sky") if not StageData.prologue else FotoWorld.picture("day_sky")
+	if photo and not _photos.is_empty():
+		_sky.texture_repeat = CanvasItem.TEXTURE_REPEAT_DISABLED
+		_draw_photo_sky(photo)
+		return
+	var b := MeshBrush.new()
+	b.smooth = true
 	Backdrop.draw_sky(b, _skyline, _size, _rest, _warped, StageData.prologue)
 	b.tone(_tone.bind(true))
 	b.commit(_sky)
@@ -113,6 +191,7 @@ func _draw_sky() -> void:
 
 func _draw_layer(layer: Node2D, which: String) -> void:
 	var b := MeshBrush.new()
+	b.smooth = true
 	Backdrop.draw_layer(b, which)
 	b.tone(_tone.bind(false))
 	b.commit(layer, [Vector2(-Backdrop.PERIOD, 0), Vector2.ZERO, Vector2(Backdrop.PERIOD, 0)])
