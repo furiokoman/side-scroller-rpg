@@ -128,6 +128,9 @@ func _process(delta: float) -> void:
 func _draw_strip(ci: Node2D, p: Dictionary) -> void:
 	var tex := FotoWorld.picture(p.file)
 	var h: float = p.height
+	if p == _photos[-1]:
+		# The land of the nearest one ends a little above the edge of its picture.
+		ci.draw_rect(Rect2(0, float(p.top) + h * 0.9, float(p.width) * 4.0, h * 0.11), DEEP.get(_skyline, DEEP.ruins))
 	# (2 pixels on each side continue the other end.)
 	var src := Rect2(2, 0, tex.get_width() - 4, tex.get_height())
 	for i in 4:
