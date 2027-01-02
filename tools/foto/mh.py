@@ -4,7 +4,7 @@ import json,base64,numpy as np
 import pack
 S=0.1
 class Body:
-    def __init__(s,targets,height=1.8):
+    def __init__(s,targets,height=1.8,head=1.,slim=1.):
         m,a=pack.load('base.pack'); s.m=m
         P=a['positions'].reshape(-1,3).astype(float).copy()
         tm,t=pack.load('targets.pack')
@@ -15,12 +15,14 @@ class Body:
             o,n,q=tm['targets'][k]; i=np.cumsum(t['idx'][o:o+n].astype(int))
             s.dbg=(k,i[:5])
             P[i]+=w*np.c_[ax('x',o,n,q),ax('y',o,n,q),ax('z',o,n,q)]
+        nb=len(m['bones']); W=np.zeros((len(P),nb)); off=a['wOff']
+        for v in range(len(P)): W[v,a['wBone'][off[v]:off[v+1]]]=a['wVal'][off[v]:off[v+1]]
+        W/=np.maximum(W.sum(1,keepdims=True),1e-9); s.Wfull=W; s.bn=[b['name'] for b in m['bones']]
+        if head!=1:   # bigger head, helpers (hair, eyes) come along
+            hw=W[:,[i for i,n in enumerate(s.bn) if group(n)=='Head']].sum(1); ce=P[m['joints']['head____head']].mean(0); P=P+(head-1)*(P-ce)*hw[:,None]
         s.P0=P
         s.F=a['faceVerts'].reshape(-1,4).astype(int); s.FU=a['faceUVs'].reshape(-1,4).astype(int); s.UV=a['uvs'].reshape(-1,2)
         s.reg=a['regions']
-        nb=len(m['bones']); W=np.zeros((len(P),nb)); off=a['wOff']
-        for v in range(len(P)): W[v,a['wBone'][off[v]:off[v+1]]]=a['wVal'][off[v]:off[v+1]]
-        W/=np.maximum(W.sum(1,keepdims=True),1e-9); s.Wfull=W
         s.bn=[b['name'] for b in m['bones']]; s.par={b['name']:b.get('parent') for b in m['bones']}
         body=P[:13380]; s.y0=body[:,1].min(); s.k=height/(body[:,1].max()-s.y0)
         s.P=s.tr(P)
